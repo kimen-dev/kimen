@@ -1,8 +1,6 @@
 // @native:ki-fab-menu
 // @native:ki-fab-menu-item
 // @spec:128-ki-fab-menu
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
@@ -80,14 +78,24 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
-it('S24 records the native click path as adapted for the trigger and the command', () => {
-  const spec = readFileSync(
-    join(__dirname, '../../../specs/283-react-native-overlay-composites/spec.md'),
-    'utf8',
-  );
-  expect(
-    spec.match(
-      /^\| S24 \| Adapted \| RN 0\.88 hardware Space and Enter .+ focus ring and action result .+\|$/gm,
-    ) ?? [],
-  ).toHaveLength(2);
+it('S24 the installed Pressability emits activation alone for a non-pointer click', () => {
+  const Pressability = jest.requireActual<{
+    default: new (config: {
+      onPress: () => void;
+      onPressIn: () => void;
+      onPressOut: () => void;
+    }) => { getEventHandlers: () => Record<string, (event: unknown) => void> };
+  }>('react-native/Libraries/Pressability/Pressability').default;
+  const onPress = jest.fn();
+  const onPressIn = jest.fn();
+  const onPressOut = jest.fn();
+  const events = new Pressability({ onPress, onPressIn, onPressOut }).getEventHandlers();
+  const target = {};
+  expect(events.onKeyDown).toBeUndefined();
+  expect(events.onKeyUp).toBeUndefined();
+  expect(events.onClick).toBeDefined();
+  events.onClick?.({ currentTarget: target, target, nativeEvent: {} });
+  expect(onPress).toHaveBeenCalledTimes(1);
+  expect(onPressIn).not.toHaveBeenCalled();
+  expect(onPressOut).not.toHaveBeenCalled();
 });

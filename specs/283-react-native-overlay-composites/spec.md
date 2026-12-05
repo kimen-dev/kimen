@@ -250,7 +250,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S21 | Adapted | Closed secondary uses the menu trigger tokens. Closed primary and surface use their FAB variant tokens. All open triggers use primary. |
 | S22 | Adapted | Commands and links use the active fill and layer tokens for their own variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | The native item exposes link semantics. |
@@ -288,7 +288,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | Native pressed paint follows the action variant. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for link semantics. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A destination uses the native link role. |
