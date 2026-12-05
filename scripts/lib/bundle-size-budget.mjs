@@ -702,6 +702,12 @@ const SUBDIVISION_MODULE_SHARED_DELTAS = {
   mcpServer: { brotli: 317 },
 };
 
+// After the Combobox and Calendar fixes, MCP startup measures 767_615 B
+// Brotli with bundled zlib. Allow 64 B above that measurement.
+const WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS = {
+  mcpServer: { brotli: 348 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -769,6 +775,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     SHARED_FORM_AND_WEEK_MERGE_DELTAS,
     SUBDIVISION_MODULE_SHARED_DELTAS,
+    WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

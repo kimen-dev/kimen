@@ -3,13 +3,14 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
+import { settleFrames } from './visual/fixtures';
 
-it('S2 S9 keeps the same event action focused when the week redraws', async () => {
+it('S2 S9 S12 retries on F2 and keeps the event action focused when the week redraws', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
   const fixture = document.createElement('main');
   const styles = document.createElement('style');
   styles.textContent = tokensCss;
-  await commands.holdDatePickerSubdivisionChunk();
+  await commands.holdDatePickerSubdivisionChunk(true);
   Reflect.deleteProperty(Intl, 'Locale');
   try {
     defineAllComponents();
@@ -26,10 +27,18 @@ it('S2 S9 keeps the same event action focused when the week redraws', async () =
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     const heading = page.getByRole('columnheader').first();
     await expect.element(heading).toHaveAccessibleName('Monday');
+    await commands.releaseDatePickerSubdivisionChunk();
+    await commands.holdDatePickerSubdivisionChunk(false, true);
+    await settleFrames(2);
+
     const cell = page.getByRole('gridcell', { name: /18 November 2026/u });
     const release = cell.getByRole('button', { name: /Release/u });
     (cell.element() as HTMLElement).focus();
-    await userEvent.keyboard('{F2}{ArrowDown}');
+    await userEvent.keyboard('{F2}');
+    await expect.element(cell.getByRole('button', { name: /Planning/u })).toHaveFocus();
+    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(heading).toHaveAccessibleName('Monday');
     await expect.element(release).toHaveFocus();
 
     await commands.releaseDatePickerSubdivisionChunk();

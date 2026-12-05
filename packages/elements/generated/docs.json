@@ -11201,8 +11201,18 @@
       ],
       "listeners": [
         {
+          "event": "keydown",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "pointerdown",
+          "capture": true,
+          "passive": true
+        },
+        {
           "event": "click",
-          "capture": false,
+          "capture": true,
           "passive": false
         }
       ],

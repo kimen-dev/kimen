@@ -73,3 +73,10 @@ Feature: ki-calendar shows scheduled events
     When the connection returns on the same page
     Then the grid retains its fallback week until the page reloads
     And the calendar remains usable with that week
+
+  # S12
+  Scenario: Entering an event's keyboard actions retries the subdivision download
+    Given a fallback week after the first subdivision download failed and a day with events has focus
+    When the user presses F2 and the retry succeeds
+    Then the calendar uses the locale subdivision's week start
+    And the focused event action retains focus

@@ -236,8 +236,10 @@ export class KiCalendar {
     this.date = changeCalendarPeriod(this.#anchor, this.#mode, direction);
   };
 
-  @Listen('click')
-  protected retryWeekData(event: MouseEvent): void {
+  @Listen('keydown', { capture: true })
+  @Listen('pointerdown', { capture: true })
+  @Listen('click', { capture: true })
+  protected retryWeekData(event: globalThis.Event): void {
     this.#weekData.retry(event);
   }
 
@@ -269,7 +271,6 @@ export class KiCalendar {
         );
     if (!target) return;
     event.preventDefault();
-    this.#weekData.retry(event);
     if (target !== day) {
       this.#focusAfterRender = [target];
       this.date = target;
