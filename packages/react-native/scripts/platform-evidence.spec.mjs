@@ -6,11 +6,17 @@ import { afterAll, expect, it, vi } from 'vitest';
 const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-platform-evidence-')));
 const nativeRoot = join(workspace, 'native');
 const suites = [];
+let unreportedCases = 0;
 
 vi.mock('./shared-logic.mjs', () => ({ nativeRoot, workspace }));
 vi.mock('node:child_process', () => ({
   execFileSync(_command, args) {
-    writeFileSync(args.at(-1), JSON.stringify({ success: true, testResults: suites }));
+    const numTotalTests =
+      unreportedCases + suites.reduce((count, suite) => count + suite.assertionResults.length, 0);
+    writeFileSync(
+      args.at(-1),
+      JSON.stringify({ success: true, testResults: suites, numTotalTests }),
+    );
   },
 }));
 
@@ -31,13 +37,24 @@ it('requires a passed case for every native overlay scenario', async () => {
     suites.push({
       name,
       assertionResults: ids.map((id) => ({
+        fullName: `${id} measures the overlay`,
         title: `${id} measures the overlay`,
         status: id === skipped ? 'pending' : 'passed',
       })),
     });
   }
-  expect(() => checkNativeTraceability({})).toThrow('282-react-native-overlay-primitives');
-  suites.at(-1).assertionResults.at(-1).status = 'passed';
+  expect(() => checkNativeTraceability({})).toThrow('S10 measures the overlay');
+  const overlay = suites.at(-1).assertionResults;
+  const last = overlay.pop();
+  expect(() => checkNativeTraceability({})).toThrow(
+    '282-react-native-overlay-primitives requires native tests for S10',
+  );
+  overlay.push({ ...last, status: 'passed' });
+  unreportedCases++;
+  expect(() => checkNativeTraceability({})).toThrow(
+    'Native Jest did not report every registered test',
+  );
+  unreportedCases--;
   expect(() => checkNativeTraceability({})).not.toThrow();
   writeFileSync(join(nativeRoot, 'tests', 'unreported.test.ts'), 'test("runs", () => {});');
   expect(() => checkNativeTraceability({})).toThrow('unreported.test.ts');

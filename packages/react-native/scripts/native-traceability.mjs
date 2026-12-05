@@ -42,6 +42,14 @@ export function requireEvidence(tests, tag, spec, ids) {
     throw new Error(`${tag ?? 'platform'} ${spec} requires native tests for ${missing.join(', ')}`);
 }
 
+export function requireCompleteSuite(path, results) {
+  const omitted = results.filter(({ failing, status }) => status !== 'passed' || failing);
+  if (omitted.length)
+    throw new Error(
+      `Native Jest did not execute every test normally in ${path}: ${omitted.map(({ fullName }) => fullName).join(', ')}`,
+    );
+}
+
 function scenarioIds(source) {
   return [...source.matchAll(/^\s*# (S\d+)\s*$/gmu)].map((match) => match[1]).sort();
 }
@@ -75,6 +83,12 @@ function runJest(root) {
     });
     const report = JSON.parse(readFileSync(output, 'utf8'));
     if (!report.success) throw new Error('Native Jest did not pass');
+    const reported = report.testResults.reduce(
+      (count, suite) => count + suite.assertionResults.length,
+      0,
+    );
+    if (reported !== report.numTotalTests)
+      throw new Error('Native Jest did not report every registered test');
     return report.testResults;
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -94,9 +108,11 @@ export function checkNativeTraceability(manifest) {
   if (missing.length) {
     throw new Error(`Native Jest did not report expected suites: ${missing.join(', ')}`);
   }
-  const tests = sources.map(({ path, text }) =>
-    testEvidence(text, reports.get(path).assertionResults),
-  );
+  const tests = sources.map(({ path, text }) => {
+    const { assertionResults } = reports.get(path);
+    requireCompleteSuite(path, assertionResults);
+    return testEvidence(text, assertionResults);
+  });
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;
     if (!traceability?.length) throw new Error(`${tag} lacks native applicability metadata`);

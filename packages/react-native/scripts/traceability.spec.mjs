@@ -7,13 +7,30 @@ import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import { expect, it } from 'vitest';
 import nativeLint from './native-lint.mjs';
-import { requireEvidence, testEvidence } from './native-traceability.mjs';
+import { requireCompleteSuite, requireEvidence, testEvidence } from './native-traceability.mjs';
 
 const lint = (source) =>
   new Linter().verify(source, {
     plugins: { native: nativeLint },
     rules: { 'native/direct-jest-registration': 'error' },
   });
+
+it.each([
+  "it.only('S1 focuses a case', () => {});",
+  "test.only.each([1])('S1 focuses a table case %i', () => {});",
+  "fit('S1 focuses a case', () => {});",
+  "fdescribe('focused suite', () => test('S1 focuses a case', () => {}));",
+])('rejects focused registrations and their incomplete Circus report %s', (source) => {
+  const ordinary = "test('S1 would fail', () => { throw new Error('ordinary case'); });";
+  const results = circusResults(`${ordinary}
+${source}`);
+  expect(results.map(({ status }) => status)).toContain('pending');
+  expect(lint(source)).toEqual([
+    expect.objectContaining({ ruleId: 'native/direct-jest-registration', severity: 2 }),
+  ]);
+  expect(() => requireCompleteSuite('scenarios.test.js', results)).toThrow('S1 would fail');
+  expect(() => requireCompleteSuite('scenarios.test.js', circusResults(source))).not.toThrow();
+});
 
 it('credits passed test titles, including table cases and multiple scenario IDs', () => {
   const source = `

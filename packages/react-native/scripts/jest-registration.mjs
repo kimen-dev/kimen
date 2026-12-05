@@ -3,8 +3,8 @@ import ts from 'typescript';
 const suites = new Set(['describe', 'xdescribe', 'fdescribe']);
 const cases = new Set(['test', 'it', 'xtest', 'xit', 'fit']);
 const modifiers = new Set(['only', 'skip', 'todo', 'each', 'concurrent', 'failing']);
-const omittedRegistrars = new Set(['xdescribe', 'xtest', 'xit']);
-const excludedModes = new Set(['skip', 'todo', 'failing']);
+const excludedRegistrars = new Set(['xdescribe', 'xtest', 'xit', 'fdescribe', 'fit']);
+const excludedModes = new Set(['only', 'skip', 'todo', 'failing']);
 const realms = new Set(['global', 'globalThis']);
 const jestLoaders = new Set(['requireActual', 'requireMock']);
 const jestModule = '@jest/globals';
@@ -226,12 +226,12 @@ export function checkDirectJestRegistration(text, fileName) {
             'Call Jest registration APIs directly. Aliases and computed members are forbidden.',
           );
         if (
-          omittedRegistrars.has(call.name) ||
+          excludedRegistrars.has(call.name) ||
           call.members.some((name) => excludedModes.has(name))
         )
           fail(
             node,
-            'Native Jest evidence requires ordinary test registrations. Skipped, pending and expected-failure modes are forbidden.',
+            'Native Jest evidence requires ordinary test registrations. Focused, skipped, pending and expected-failure modes are forbidden.',
           );
         if (
           call.members.includes('each') &&
