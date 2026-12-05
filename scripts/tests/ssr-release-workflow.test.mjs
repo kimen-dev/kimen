@@ -25,7 +25,7 @@ test('S15: Elements size checks the built SSR output without rebuilding the prob
   assert.match(size, /node scripts\/ssr-size\.mjs/u);
   assert.match(
     size,
-    /node --test --test-name-pattern 'existing release build' scripts\/ssr-probe\.test\.mjs/u,
+    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
   );
   assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });
