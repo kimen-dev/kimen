@@ -61,6 +61,14 @@ test('the release guide points to the source-map rules and explains the explaine
   assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
 });
 
+test('the changelog attributes capability binding to Linux release CI', async () => {
+  const note = await readFile(join(workspaceRoot, 'changes/release-tarball-validation.md'), 'utf8');
+  const binding = note.split('\n').filter((line) => /bind.*capability evidence/u.test(line));
+  assert.equal(binding.length, 1);
+  assert.match(binding[0], /Linux release CI/u);
+  assert.match(note, /local audit diagnostic/u);
+});
+
 test('packaging reports both publint failures and still checks Angular types', async () => {
   const calls = [];
   await assert.rejects(
