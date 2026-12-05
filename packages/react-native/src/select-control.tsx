@@ -14,6 +14,7 @@ import type { TextProps } from 'react-native';
 
 import { ChoiceRow } from './choice-row.js';
 import { composeRefs } from './compose-refs.js';
+import { useFocusOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -63,6 +64,7 @@ export function SelectControl({
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const { hovered, pointer } = usePointerHover();
+  const typeaheadFocus = useFocusOutline();
   const [typed, setTyped] = useState('');
   const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
@@ -194,6 +196,7 @@ export function SelectControl({
     <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
       <Text
         accessible={false}
+        accessibilityState={options.disabled ? { disabled: true } : undefined}
         importantForAccessibility="no"
         style={{
           fontFamily: tokens['ki-typography-family-base'],
@@ -238,7 +241,10 @@ export function SelectControl({
           const state = pressed && visual === 'hover' ? 'rest' : visual;
           return {
             minHeight: target,
-            minWidth: tokens['ki-select-min-inline-size'],
+            minWidth: Math.max(
+              tokens['ki-control-size-touch'],
+              tokens['ki-select-min-inline-size'],
+            ),
             maxWidth: 'auto',
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -297,6 +303,7 @@ export function SelectControl({
             <TextInput
               accessibilityLabel={name}
               value={typed}
+              {...typeaheadFocus.events}
               onChangeText={(text) => {
                 if (!presentation.active()) return;
                 if (text === '') {
@@ -320,8 +327,10 @@ export function SelectControl({
                 borderWidth: tokens['ki-select-border-width'],
                 borderRadius: tokens['ki-select-radius'],
                 minHeight: target,
+                minWidth: tokens['ki-control-size-touch'],
                 paddingStart: tokens['ki-select-padding-inline'],
                 paddingEnd: tokens['ki-select-padding-inline'],
+                ...typeaheadFocus.outline,
               }}
             />
           )

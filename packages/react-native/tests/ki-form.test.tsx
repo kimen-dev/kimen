@@ -1095,3 +1095,11 @@ it.each([false, true])(
     expect(submit).toHaveBeenCalledWith({ values: { answer: [2, 'North'] } });
   },
 );
+
+it('S3 keeps schema text entry at least 44 dp wide and high', async () => {
+  await renderThemed(
+    <KiForm schema={{ type: 'object', properties: { City: { type: 'string' } } }} />,
+    { groups },
+  );
+  expect(await screen.findByLabelText('City')).toHaveStyle({ minWidth: 44, minHeight: 44 });
+});

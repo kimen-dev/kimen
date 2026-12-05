@@ -745,3 +745,20 @@ it('S29 uses the themed trigger fill while the pointer is over it', async () => 
   await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(control).backgroundColor).toBe(rest);
 });
+
+it('S22 draws the shared focus ring on the open typeahead field', async () => {
+  await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
+    groups,
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Region' }));
+  const editor =
+    hosts('TextInput').find((host) => host.props.accessibilityLabel === 'Region') ??
+    hosts('AndroidTextInput').find((host) => host.props.accessibilityLabel === 'Region');
+  expect(editor).toBeDefined();
+  if (!editor) throw new Error('Missing native typeahead');
+  await fireEvent(editor, 'focus');
+  expect(styles(editor)).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(editor, 'blur');
+  expect(styles(editor).outlineWidth).toBeUndefined();
+});

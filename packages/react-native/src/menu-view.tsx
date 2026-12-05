@@ -281,6 +281,7 @@ export function useMenuView(
                     style={{
                       ...text,
                       minHeight: tokens['ki-layout-touch-target'],
+                      minWidth: tokens['ki-layout-touch-target'],
                       paddingHorizontal: tokens['ki-menu-inline-padding'],
                       borderColor: tokens['ki-outline-control'],
                       borderWidth: tokens['ki-menu-border-width'],

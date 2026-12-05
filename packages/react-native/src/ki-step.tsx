@@ -17,6 +17,7 @@ import { NavigationName } from './navigation-accessibility.js';
 import { navigateNative } from './navigation.js';
 import { StepContext, defaultStepLabels } from './step-context.js';
 import { textContent } from './text-content.js';
+import { useFocusOutline } from './content-focus.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiStepProps } from './generated/ki-step.js';
@@ -38,6 +39,7 @@ function authoredLink(children: ReactNode): ReactElement<LinkProps> | null {
 export function KiStep(props: KiStepProps): ReactElement {
   const { children, description, href, state } = resolveKiStepProps(props);
   const row = use(StepContext);
+  const focus = useFocusOutline();
   const { route } = useThemeContext();
   const { tokens, direction, boldText, fontScale } = useComponentTheme(
     'ki-step',
@@ -176,6 +178,7 @@ export function KiStep(props: KiStepProps): ReactElement {
             accessibilityLabel={accessibleName}
             accessibilityHint={description}
             focusable
+            {...focus.events}
             onAccessibilityTap={activate}
             onPress={activate}
             style={{
@@ -183,6 +186,7 @@ export function KiStep(props: KiStepProps): ReactElement {
               minHeight: target,
               alignSelf: 'flex-start',
               justifyContent: 'center',
+              ...focus.outline,
             }}
           >
             {title}

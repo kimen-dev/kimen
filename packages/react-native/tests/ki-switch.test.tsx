@@ -260,3 +260,11 @@ it('S31 two visible-label activations return the switch to off and keep its labe
   expect(state(control()).checked).toBe(false);
   expect(label().props.selectable).not.toBe(true);
 });
+
+it('S14 omits a glyph whose resolved ink is fully transparent', async () => {
+  await renderFields(<KiSwitch>Notifications</KiSwitch>, [tokens], {
+    tokens: { 'ki-switch-glyph-unchecked': 'rgba(0, 0, 0, 0)' },
+  });
+  expect(screen.getByRole('switch', { name: 'Notifications' })).toBeVisible();
+  expect(hosts('RNSVGPath')).toHaveLength(0);
+});

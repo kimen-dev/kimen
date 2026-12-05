@@ -181,3 +181,21 @@ it('S10 keeps both status glyphs and distinct current and upcoming marker outlin
     paint(palette['ki-stepper-error-fg']),
   ]);
 });
+
+it('S6 S15 keeps native focus visible on the compact summary and completed links', async () => {
+  android();
+  await renderNavigation(horizontal(), groups, { tokens: { 'ki-focus-ring-color': '#226699' } });
+  await layout(240);
+  const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+  await fireEvent(summary, 'focus');
+  expect(styles(summary)).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(summary, 'blur');
+  expect(styles(summary).outlineWidth).toBeUndefined();
+
+  await fireEvent.press(summary);
+  const link = screen.getByRole('link', { name: 'Account, Completed' });
+  await fireEvent(link, 'focus');
+  expect(styles(link)).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(link, 'blur');
+  expect(styles(link).outlineWidth).toBeUndefined();
+});

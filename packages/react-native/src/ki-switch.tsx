@@ -6,7 +6,7 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { processColor, View } from 'react-native';
 import { markInteractive } from './interactive-mark.js';
 import { SvgXml } from 'react-native-svg';
 
@@ -60,7 +60,11 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
           ? 'ki-switch-glyph-checked'
           : 'ki-switch-glyph-unchecked'
     ];
-  const glyph = glyphColor === 'transparent' ? undefined : getIcon(checked ? 'check' : 'minus');
+  const packed = processColor(glyphColor);
+  const glyph =
+    typeof packed === 'number' && packed >>> 24 === 0
+      ? undefined
+      : getIcon(checked ? 'check' : 'minus');
 
   return (
     <View style={{ direction, alignSelf: row ? 'stretch' : 'flex-start', flexShrink: 1 }}>

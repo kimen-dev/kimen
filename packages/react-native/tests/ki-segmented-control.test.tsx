@@ -5,12 +5,14 @@ import { increasedTheme } from './visual-contrast.fixture.js';
 import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import '@kimen/react-native/icons/layout-dashboard';
+import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiSegment } from '@kimen/react-native/ki-segment';
 import { KiSegmentedControl } from '@kimen/react-native/ki-segmented-control';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { formContrast } from '../src/form-contrast.js';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-segmented-control';
-import { first, renderThemed, state, styles, themed } from './support.js';
+import { first, paint, renderThemed, state, styles, themed } from './support.js';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 
 const groups = [tokens];
 
@@ -114,3 +116,22 @@ it.each(['light', 'dark'] as const)(
     expect(formContrast(String(inside.borderColor), fill, track)).toBeGreaterThanOrEqual(3);
   },
 );
+
+it('S13 uses the selected segment’s on-colour for its visible glyph', async () => {
+  const scheme = 'dark';
+  const theme = tokens.select({ scheme });
+  await renderThemed(
+    <KiSegmentedControl label="View" value="board">
+      <KiSegment value="board" start={<KiIcon name="layout-dashboard" />}>
+        Board
+      </KiSegment>
+    </KiSegmentedControl>,
+    { groups: [tokens, icon], scheme },
+  );
+  const board = screen.getByRole('radio', { name: 'Board' });
+  expect(styles(board).backgroundColor).toBe(theme['ki-segmented-selected-bg']);
+  const strokes = board.queryAll((host) => host.type.startsWith('RNSVGGroup'));
+  expect(strokes.map((host) => paint(host.props.stroke))).toContain(
+    paint(theme['ki-segmented-selected-fg']),
+  );
+});

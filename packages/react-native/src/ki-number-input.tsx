@@ -17,6 +17,7 @@ import type { AccessibilityActionInfo } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { useAnnouncement } from './activity.js';
+import { focusOutline } from './content-focus.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
 import type { KiNumberInputProps } from './generated/ki-number-input.js';
@@ -105,6 +106,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     !disabled &&
     increase !== candidate &&
     (max === undefined || candidate === undefined || candidate < max);
+  const [focusedStepper, setFocusedStepper] = useState<boolean>();
   const target = tokens['ki-control-size-touch'];
   const actions: AccessibilityActionInfo[] = [];
   if (canDecrease) actions.push({ name: 'decrement' });
@@ -169,6 +171,12 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
         accessibilityState={{ disabled: !available }}
         disabled={!available}
         focusable={available}
+        onFocus={() => {
+          setFocusedStepper(up);
+        }}
+        onBlur={() => {
+          setFocusedStepper(undefined);
+        }}
         onPress={activate}
         onAccessibilityTap={activate}
         style={{
@@ -179,6 +187,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           paddingStart: tokens['ki-number-input-stepper-padding-inline'],
           paddingEnd: tokens['ki-number-input-stepper-padding-inline'],
           backgroundColor: tokens['ki-number-input-stepper-bg'],
+          ...focusOutline(tokens, available && focusedStepper === up),
         }}
       >
         {glyph && (
@@ -228,6 +237,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   return (
     <View style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
       <Text
+        accessibilityState={disabled ? { disabled } : undefined}
         style={{
           ...theme.typography['body-1'],
           color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
@@ -254,9 +264,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           borderTopWidth: tokens['ki-number-input-border-block-start-width'],
           borderBottomWidth: tokens['ki-number-input-border-block-end-width'],
           minHeight: Math.max(target, tokens['ki-number-input-height']),
-          outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
-          outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
-          outlineOffset: focused && !disabled ? tokens['ki-focus-ring-offset'] : undefined,
+          ...focusOutline(tokens, focused && !disabled),
         }}
       >
         {options.steppers && stepper(false)}

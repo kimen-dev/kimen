@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useNativeFocus } from './native-focus.js';
 import { useThemeContext } from './theme-context.js';
 
 function outline(radius: number, inset: number, width: number, ink: string): ViewStyle {
@@ -26,6 +27,30 @@ function OutlineLayer({ style }: { readonly style: ViewStyle }): ReactElement {
       style={style}
     />
   );
+}
+
+type FocusTokens = Pick<
+  ReturnType<typeof useThemeContext>['value']['tokens'],
+  'ki-focus-ring-color' | 'ki-focus-ring-width' | 'ki-focus-ring-offset'
+>;
+
+export function focusOutline(tokens: FocusTokens, focused: boolean): ViewStyle | undefined {
+  return focused
+    ? {
+        outlineColor: tokens['ki-focus-ring-color'],
+        outlineWidth: tokens['ki-focus-ring-width'],
+        outlineOffset: tokens['ki-focus-ring-offset'],
+      }
+    : undefined;
+}
+
+export function useFocusOutline() {
+  const { tokens } = useThemeContext().value;
+  const { focused, focusEvents: events } = useNativeFocus();
+  return {
+    events,
+    outline: focusOutline(tokens, focused),
+  };
 }
 
 /** Focus paint for a content action, including Android versions without outset shadows. */

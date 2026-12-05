@@ -109,7 +109,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
 | S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
-| S12 | Applies | Native gallery fixtures verify meaningful and decorative glyphs, sizes and ink in both schemes of onmars and Material 3. |
+| S12 | Applies | Native gallery fixtures verify meaningful and decorative glyphs, sizes and ink in both schemes of onmars and Material 3. Native device observations are recorded in the [gallery checklist](../295-react-native-expo-gallery/spec.md#gherkin). |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
@@ -172,7 +172,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S35 | Adapted | A supported theme layout value stretches both native action modes. |
 | S36 | Applies | Pressed paint follows variant and tone. |
 | S37 | Applies | Disabled paint follows tone. |
-| S38 | Adapted | Test compact layout at 200% font scaling. |
+| S38 | Adapted | Set Compact density and system text size to 200% for the extra-small button. Compare its visible height with the space it occupies and verify its 44 dp touch target. |
 | S39 | Adapted | After a rejected activation, the next proposal still starts at the same checked state. The host can accept it by writing selected. Native toggles have no HTML form owner. |
 
 ### ki-icon-button

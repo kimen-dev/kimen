@@ -258,3 +258,16 @@ it('S7 validates the displayed controlled number when a bound changes', async ()
   expect(submit).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Quantity: Outside the range' })).toBeTruthy();
 });
+
+it('S3 paints shared focus independently on either enabled stepper', async () => {
+  await renderFields(<KiNumberInput label="Seats" value={3} steppers />, [tokens], {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  for (const stepper of [decrement, increment]) {
+    expect(styles(stepper()).outlineWidth).toBeUndefined();
+    await fireEvent(stepper(), 'focus');
+    expect(styles(stepper())).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
+    await fireEvent(stepper(), 'blur');
+    expect(styles(stepper()).outlineWidth).toBeUndefined();
+  }
+});

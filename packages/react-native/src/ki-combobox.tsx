@@ -265,6 +265,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             typography['body-1'].fontSize,
             tokens['ki-combobox-input-touch-font-size'],
           ),
+          minWidth: tokens['ki-control-size-touch'],
           minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-combobox-field-height']),
           borderColor: error
             ? tokens['ki-text-danger-high-em']

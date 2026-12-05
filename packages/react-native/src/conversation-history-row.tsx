@@ -6,10 +6,10 @@ import {
 } from '#kimen-shared/ki-conversation-list-data';
 import type { KiConversationHistoryItem } from '#kimen-shared/ki-conversation-list-data';
 import { conversationHref } from '#kimen-shared/ki-conversation-list-href';
-import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
+import { useFocusOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
 import type { KiMenuSelectDetail } from './generated/ki-menu.js';
@@ -30,7 +30,7 @@ interface HistoryOptionsProps {
 
 function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
   const { tokens } = useComponentTheme();
-  const [focused, setFocused] = useState(false);
+  const focus = useFocusOutline();
   const target = tokens['ki-layout-touch-target'];
   return (
     <SimpleActionMenu
@@ -40,12 +40,7 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
           accessibilityLabel={name}
           focusable
           onAccessibilityTap={() => undefined}
-          onFocus={() => {
-            setFocused(true);
-          }}
-          onBlur={() => {
-            setFocused(false);
-          }}
+          {...focus.events}
           style={({ pressed }) => ({
             minWidth: target,
             minHeight: target,
@@ -53,7 +48,8 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
             justifyContent: 'center',
             borderRadius: tokens['ki-control-radius-item'],
             borderWidth: tokens['ki-focus-ring-width'],
-            borderColor: focused || pressed ? ink : tokens['ki-surface-transparent'],
+            borderColor: pressed ? ink : tokens['ki-surface-transparent'],
+            ...focus.outline,
           })}
         >
           <DecorativeGlyph
@@ -113,9 +109,10 @@ export function HistoryRow({
   const fill = tokens['ki-conversation-list-bg'];
   const ink = tokens['ki-conversation-list-fg'];
   const gap = tokens['ki-layout-spacing-sm'];
+  const renameFocus = useFocusOutline();
   const field = {
     flex: 1,
-    minWidth: tokens['ki-layout-spacing-zero'],
+    minWidth: tokens['ki-layout-touch-target'],
     minHeight: tokens['ki-layout-touch-target'],
     paddingHorizontal: gap,
     borderWidth: tokens['ki-control-border-width'],
@@ -156,7 +153,8 @@ export function HistoryRow({
             onSubmitEditing={() => {
               finishRename(false);
             }}
-            style={field}
+            {...renameFocus.events}
+            style={{ ...field, ...renameFocus.outline }}
           />
           <CompositeAction
             label={renameLabel}

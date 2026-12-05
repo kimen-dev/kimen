@@ -400,6 +400,7 @@ export function TextField(options: TextFieldProps): ReactElement {
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens[`${tag}-label-hint-gap`] }}
         >
           <Text
+            accessibilityState={disabled ? { disabled } : undefined}
             style={{
               ...theme.typography['body-1'],
               fontSize: tokens[`${metric}-label-font-size`],

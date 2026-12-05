@@ -157,6 +157,29 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
   }
 });
 
+it('S4 paints the shared focus ring on conversation search', async () => {
+  await renderNavigation(<KiConversationList items={items} searchable />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  const search = screen.getByLabelText('Search chats');
+  await fireEvent(search, 'focus');
+  expect(search).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(search, 'blur');
+  expect(search).not.toHaveStyle({ outlineWidth: 2 });
+});
+
+it('S5 paints and clears the shared outline on the rename editor opened from the row menu', async () => {
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  await choose('Rename');
+  const editor = screen.getByLabelText('Chat name');
+  await fireEvent(editor, 'focus');
+  expect(editor).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(editor, 'blur');
+  expect(editor).not.toHaveStyle({ outlineWidth: 2 });
+});
+
 it('S8 marks the current native link and routes it independently of button requests', async () => {
   const route = jest.fn();
   const open = jest.fn();
@@ -367,3 +390,15 @@ it.each([
     expect(pin.mock.calls).toEqual([[detail]]);
   },
 );
+
+it('S5 paints and clears the shared keyboard focus ring on history options', async () => {
+  const ring = '#226699';
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': ring },
+  });
+  const opener = action('Options for Release notes');
+  await fireEvent(opener, 'focus');
+  expect(opener).toHaveStyle({ outlineColor: ring });
+  await fireEvent(opener, 'blur');
+  expect(opener).not.toHaveStyle({ outlineColor: ring });
+});
