@@ -52,13 +52,14 @@ React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter ac
 
 For unit formatting, iOS Hermes delegates to Foundation without exposing its `providedUnit` option. Foundation can convert the quantity and unit before Kimen can compose the compact reading. When composition fails, the view keeps the original platform measurement. [Hermes Apple formatter](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2516-L2539) · [Foundation measurement unit options](https://developer.apple.com/documentation/foundation/measurementformatter/unitoptions-swift.property)
 
-Hermes has no `Intl.RelativeTimeFormat`. RelativeTime and Timeline use platform `Intl` and display the localized absolute date when relative formatting is unavailable or rejects the call. When the constructor is missing, neither view subscribes to a relative refresh clock. RelativeTime exposes the absolute date as its accessible name. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+Stock Hermes has no `Intl.RelativeTimeFormat`. RelativeTime displays the localized absolute date from first render in either numeric mode, including with sync enabled. Recent Timeline timestamps also display the localized absolute date. When the constructor is missing, neither view subscribes to a relative refresh clock. RelativeTime exposes the absolute date as its accessible name. A formatter that rejects the call also triggers the absolute-date fallback. [Registered Hermes Intl constructors](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
 
 ## Device checklist
 
 - On stock iOS Hermes with US measurement settings, display `59320` meters with compact notation and zero maximum fraction digits. Verify that the platform reading, such as `37 mi`, stays visible when Foundation converts the unit.
+- On stock iOS and Android Hermes, verify that a day-old RelativeTime displays the same localized absolute date in `numeric="auto"` and `numeric="always"`. Start a synchronized timestamp at 59 seconds with a 60-second threshold and verify it stays absolute as the threshold passes. Check a static timestamp after a minute and a five-minute-old Timeline row. Both display the localized absolute date.
 
 ## Weekday lookup and web parity
 
@@ -113,7 +114,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S3 | Not applicable | This scenario covers another view in the web feature. |
 | S4 | Adapted | The platform supplies automatic and numeric wording when supported. Hermes displays the absolute date in both modes. |
 | S5 | Adapted | Foreground sync crosses the threshold when relative formatting is supported. Hermes displays the absolute date throughout. |
-| S6 | Applies | With sync off, the displayed wording stays fixed on both formatter paths. |
+| S6 | Adapted | With sync off, the displayed wording stays fixed. Stock Hermes keeps the initial absolute date. |
 | S7 | Applies | An impossible timestamp renders no text. |
 | S8 | Adapted | Native text stays out of hardware traversal. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |

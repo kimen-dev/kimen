@@ -295,7 +295,9 @@ Import each view from its own entry. Add the following groups from your selected
 | `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
 | `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
 
-Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device. Relative time with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date.
+Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device.
+
+`KiRelativeTime` and `KiTimelineItem` use `Intl.RelativeTimeFormat` for relative wording. When the runtime provides the formatter, `KiRelativeTime` with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date. On stock React Native 0.88 Hermes, both views show a localized absolute date from first render, including in both `numeric` modes and with `sync` enabled. [Hermes Intl constructors](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 On iOS Hermes, `KiFormatNumber` can display the platform’s converted measurement when Foundation prevents compact formatting in the requested unit. A US device can show `37 mi` for `59320` meters with compact notation and zero fraction digits.
 
