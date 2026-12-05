@@ -115,9 +115,9 @@ export function Control({
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
   const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
-  const tracksHover = variant === 'quaternary' && !toggle;
+  const paintsHover = variant === 'quaternary' && !toggle;
   const hoverPalette =
-    tracksHover && hovered && !blocked && !active
+    paintsHover && hovered && !blocked && !active
       ? (`ki-button-quaternary-${tone}-hover` as const)
       : undefined;
   const basePalette = `${palette}-${paint}` as const;
@@ -230,20 +230,12 @@ export function Control({
       onBlur={() => {
         setFocused(false);
       }}
-      onPointerEnterCapture={
-        tracksHover
-          ? (event) => {
-              updateHover(event, true);
-            }
-          : undefined
-      }
-      onPointerLeaveCapture={
-        tracksHover
-          ? (event) => {
-              updateHover(event, false);
-            }
-          : undefined
-      }
+      onPointerEnterCapture={(event) => {
+        updateHover(event, true);
+      }}
+      onPointerLeaveCapture={(event) => {
+        updateHover(event, false);
+      }}
       onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);

@@ -477,3 +477,28 @@ it('keeps the rest paint on hover with a token group published before hover toke
   await dispatchPointer(control, 'pointerEnter', 'mouse');
   expect(controlPaint(control)).toEqual(restingPaint);
 });
+
+it('recomputes quaternary hover paint on the same host after variant changes', async () => {
+  enablePressabilityPointerHover();
+  const render = (variant: 'primary' | 'quaternary') => (
+    <KiButton variant={variant}>{name}</KiButton>
+  );
+  const view = await renderThemed(render('quaternary'));
+  const anchor = button();
+  const rest = painted().backgroundColor;
+  await dispatchPointer(anchor, 'pointerEnter', 'mouse');
+  const hover = painted().backgroundColor;
+  expect(hover).not.toBe(rest);
+
+  await view.rerender(themed(render('primary')));
+  await dispatchPointer(anchor, 'pointerLeave', 'mouse');
+  await view.rerender(themed(render('quaternary')));
+  expect(button()).toBe(anchor);
+  expect(painted().backgroundColor).toBe(rest);
+
+  await view.rerender(themed(render('primary')));
+  await dispatchPointer(anchor, 'pointerEnter', 'pen');
+  await view.rerender(themed(render('quaternary')));
+  expect(button()).toBe(anchor);
+  expect(painted().backgroundColor).toBe(hover);
+});
