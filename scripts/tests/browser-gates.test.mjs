@@ -1000,3 +1000,48 @@ test('235 S4 isolates the trusted touch case from the ordinary light page in eac
     assert.ok(ordinary?.exclude.includes(touchPath));
   }
 });
+
+test('235 S4 dispatches a swipe from a fresh page without hover setup', async () => {
+  const { default: config } = await import(pathToFileURL(browserConfig).href);
+  const swipe = config.test.browser.commands.swipeWithCoarsePointer;
+  const selector = 'ki-lightbox [part="stage"]';
+  const types = [];
+  let detached = false;
+  let sessions = 0;
+  const target = {
+    count: async () => 1,
+    first: () => target,
+    scrollIntoViewIfNeeded: async () => undefined,
+    boundingBox: async () => ({ x: 20, y: 30, width: 240, height: 100 }),
+  };
+  const page = {
+    frames: () => [
+      {
+        locator: (actual) => {
+          assert.equal(actual, selector);
+          return target;
+        },
+      },
+    ],
+    viewportSize: () => ({ width: 600, height: 400 }),
+    context: () => ({
+      newCDPSession: async (targetPage) => {
+        assert.equal(targetPage, page);
+        sessions += 1;
+        return {
+          send: async (method, { type }) => {
+            assert.equal(method, 'Input.dispatchTouchEvent');
+            types.push(type);
+          },
+          detach: async () => {
+            detached = true;
+          },
+        };
+      },
+    }),
+  };
+  await swipe({ page }, selector);
+  assert.equal(sessions, 1);
+  assert.deepEqual(types, ['touchStart', ...Array(12).fill('touchMove'), 'touchEnd']);
+  assert.equal(detached, true);
+});
