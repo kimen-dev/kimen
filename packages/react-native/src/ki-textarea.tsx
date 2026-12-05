@@ -1,6 +1,4 @@
-import { normalizeLengthLimit } from '#kimen-shared/field-count';
 import {
-  fitKiTextareaEdit,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
   textareaValidationMessages,
@@ -19,7 +17,6 @@ export type { KiTextareaProps } from './generated/ki-textarea.js';
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
   const { rows, showCount, provided, maxlengthMode, ...field } = options;
-  const limit = maxlengthMode === 'hard' ? normalizeLengthLimit(field.maxlength) : undefined;
   const strings = textareaValidationMessages(new Intl.DateTimeFormat().resolvedOptions().locale);
   return (
     <TextField
@@ -34,7 +31,8 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}
-      limitEdit={(draft, input, selection) => fitKiTextareaEdit(draft, input, limit, selection)}
+      softMaxlength={maxlengthMode !== 'hard'}
+      normalizeEdit={normalizeKiTextareaNewlines}
     />
   );
 }

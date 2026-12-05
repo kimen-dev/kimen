@@ -4,8 +4,7 @@ import {
   fieldTextLength,
   normalizeLengthLimit,
 } from '#kimen-shared/field-count';
-import type { DraftSelection } from '#kimen-shared/ki-prompt-input-mentions';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import type { TextInputProps, TextStyle } from 'react-native';
@@ -78,9 +77,8 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
-  readonly limitEdit?:
-    | ((draft: string, input: string, selection: DraftSelection | undefined) => string)
-    | undefined;
+  readonly softMaxlength?: boolean;
+  readonly normalizeEdit?: (input: string) => string;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
   readonly validationMessages?: {
@@ -108,8 +106,6 @@ export function TextField(options: TextFieldProps): ReactElement {
   const [previous, setPrevious] = useState(controlled);
   const [local, setLocal] = useState(value);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
-  const [hostSelection, setHostSelection] = useState<TextInputProps['selection']>();
-  const nativeSelection = useRef<DraftSelection>(undefined);
   const [focused, setFocused] = useState(false);
   const androidReadonly = Platform.OS === 'android' && options.readonly;
   const [touched, setTouched] = useState(false);
@@ -120,13 +116,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     if (controlled === undefined) setLocal(previous ?? value);
     // A live callback echo keeps the edit's original baseline. A new owner
     // or an unrelated host write replaces the draft without committing it.
-    if (previous === undefined || controlled !== editSession?.text) {
-      setEditSession(undefined);
-      if (options.limitEdit && controlled !== undefined) {
-        const end = controlled.length;
-        setHostSelection({ start: end, end });
-      }
-    }
+    if (previous === undefined || controlled !== editSession?.text) setEditSession(undefined);
   }
   if (androidReadonly && focused) setFocused(false);
   const settled = controlled ?? local;
@@ -214,12 +204,7 @@ export function TextField(options: TextFieldProps): ReactElement {
 
   function edit(input: string): void {
     if (!editable) return;
-    const selection = hostSelection
-      ? { start: hostSelection.start, end: hostSelection.end ?? hostSelection.start, text: draft }
-      : nativeSelection.current;
-    const next = options.limitEdit?.(draft, input, selection) ?? input;
-    if (hostSelection) setHostSelection(undefined);
-    nativeSelection.current = next === draft ? selection : undefined;
+    const next = options.normalizeEdit?.(input) ?? input;
     if (next === draft) return;
     custom.withdraw();
     setEditSession({ start: editSession?.start ?? settled, text: next });
@@ -305,21 +290,10 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            // The textarea fits edits after newline normalization in onChangeText.
-            maxLength={tag === 'ki-textarea' ? undefined : max}
+            maxLength={options.softMaxlength ? undefined : max}
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}
-            // Apply the host value and caret together. Native selection
-            // events take over again as soon as the platform reports one.
-            selection={hostSelection}
-            onSelectionChange={
-              options.limitEdit &&
-              (({ nativeEvent }) => {
-                nativeSelection.current = { ...nativeEvent.selection, text: draft };
-                if (hostSelection) setHostSelection(undefined);
-              })
-            }
             onFocus={() => {
               setFocused(true);
             }}
