@@ -8,8 +8,8 @@ import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/t
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
 // The integration train measures 933,946 B with pinned gzip and 4,162,986 B unpacked.
-// Authored form participation and URL validation measure 4,169,088 B unpacked.
-const limits = { size: 934_406, unpackedSize: 4_169_152 };
+// Native form close-out measures 4,170,243 B unpacked. The cap adds 64 B.
+const limits = { size: 934_406, unpackedSize: 4_170_307 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;
