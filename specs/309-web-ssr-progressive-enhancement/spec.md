@@ -67,6 +67,9 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
   authored validation and native form validity, initial field values, visible
   open surfaces, effective disabled states and generated attribute and CSS
   values against their authored source.
+  Run this matrix against the published renderer in Node and through the
+  compiled Next route with package transpilation enabled. Use in-process
+  transport for the compiled route and run browser enhancement separately.
   Defer network requests, layout and top-layer work until browser enhancement.
   Reject any render diagnostics even if HTML is returned.
   Treat framework hydration recovery, browser errors and loss of user state as

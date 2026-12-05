@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
-import { renderToString } from '../dist/hydrate/index.mjs';
 import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs';
-import { trackBrowserCalls } from './ssr-browser-apis.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
 import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { observeSsrBatch } from './ssr-observed-render.mjs';
 import {
   checkFirstPaint,
   composeExample,
@@ -19,9 +18,6 @@ import {
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
 const { catalogStructure } = await import(catalogSource.href);
 const { Window } = await import(createRequire(import.meta.resolve('vitest')).resolve('happy-dom'));
-const formWindow = new Window({
-  settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
-});
 const inventory = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url)));
 const shadowTags = new Set(
   inventory.components
@@ -46,17 +42,6 @@ const annotationModes = [
   ['unannotated', { clientHydrateAnnotations: false }],
   ['static', { staticComponents: inventory.components.map(({ tag }) => tag) }],
 ];
-const seen = new Set();
-const failures = [];
-const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
-const fixtures = [...exampleFixtures, ...stateFixtures];
-let nativeFormsChecked = 0;
-let fetchAttempts = 0;
-globalThis.fetch = () => {
-  fetchAttempts += 1;
-  throw new Error('Documented examples must not fetch during server rendering');
-};
-
 function documentHtml(markup) {
   return /^\s*(?:<!doctype\b|<html\b)/iu.test(markup)
     ? markup
@@ -272,29 +257,49 @@ function assertOpenStates(authored, output) {
   }
 }
 
-for (const { name, markup } of fixtures) {
-  const authored = createFragment(markup);
-  const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
-  for (const tag of tags) seen.add(tag);
-  const dsdTrees = new Map();
-  for (const [mode, serializeShadowRoot] of modes) {
-    for (const fullDocument of [true, false]) {
-      for (const [annotations, annotationOptions] of annotationModes) {
-        const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
-        const browserCalls = new Set();
-        const restores = [];
+function renderCases(markup) {
+  return modes.flatMap(([mode, serializeShadowRoot]) =>
+    [true, false].flatMap((fullDocument) => {
+      const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
+      return annotationModes.map(([annotations, annotationOptions]) => ({
+        mode,
+        fullDocument,
+        annotations,
+        input,
+        renderOptions: { ...options, ...annotationOptions, fullDocument, serializeShadowRoot },
+      }));
+    }),
+  );
+}
+
+export async function assertSsrMatrix(renderBatch) {
+  const formWindow = new Window({
+    settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
+  });
+  const seen = new Set();
+  const failures = [];
+  const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
+  const fixtures = [...exampleFixtures, ...stateFixtures];
+  let nativeFormsChecked = 0;
+  let renders = 0;
+  try {
+    for (const { name, markup } of fixtures) {
+      const authored = createFragment(markup);
+      const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
+      for (const tag of tags) seen.add(tag);
+      const dsdTrees = new Map();
+      const cases = renderCases(markup);
+      const responses = await renderBatch(
+        cases.map(({ input, renderOptions }) => ({ input, options: renderOptions })),
+      );
+      assert.equal(responses.length, cases.length, name + ' render response count');
+      for (const [index, response] of responses.entries()) {
+        const { mode, fullDocument, annotations, input } = cases[index];
+        const { result, errors, browserCalls, fetchAttempts } = response;
+        renders += 1;
         try {
-          const before = fetchAttempts;
-          const result = await renderToString(input, {
-            ...options,
-            ...annotationOptions,
-            fullDocument,
-            serializeShadowRoot,
-            beforeHydrate(document) {
-              trackBrowserCalls(document, browserCalls, restores);
-            },
-          });
-          assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
+          if (errors?.length) throw new Error([...new Set(errors)].join(' | '));
+          assert.equal(fetchAttempts, 0, 'SSR attempted to fetch');
           assert.deepEqual(result.diagnostics, []);
           const output = createFragment(result.html);
           const both = createFragment(input);
@@ -353,33 +358,32 @@ for (const { name, markup } of fixtures) {
             }
           }
         } catch (error) {
-          const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
-            error.message,
-          ];
           failures.push(
-            `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}, ${annotations}): ${[...new Set(reasons)].join(' | ')}`,
+            `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}, ${annotations}): ${error.message}`,
           );
-        } finally {
-          for (const restore of restores.reverse()) restore();
         }
       }
     }
+  } finally {
+    await formWindow.happyDOM.close();
   }
-}
-await formWindow.happyDOM.close();
 
-const required = [
-  ...new Set([
-    ...Object.keys(catalogStructure.components),
-    ...inventory.components.map(({ tag }) => tag),
-  ]),
-];
-assert.deepEqual(
-  required.filter((tag) => !seen.has(tag)),
-  [],
-  'Every catalog and published tag needs a real example',
-);
-if (failures.length) throw new Error(failures.join('\n'));
-console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * annotationModes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`,
-);
+  const required = [
+    ...new Set([
+      ...Object.keys(catalogStructure.components),
+      ...inventory.components.map(({ tag }) => tag),
+    ]),
+  ];
+  assert.deepEqual(
+    required.filter((tag) => !seen.has(tag)),
+    [],
+    'Every catalog and published tag needs a real example',
+  );
+  if (failures.length) throw new Error(failures.join('\n'));
+  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`;
+}
+
+if (import.meta.main) {
+  const { renderToString } = await import('../dist/hydrate/index.mjs');
+  console.log(await assertSsrMatrix((requests) => observeSsrBatch(renderToString, requests)));
+}

@@ -11,6 +11,14 @@ const reporter = fileURLToPath(
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' };
 const run = (args, cwd, runEnv = env) =>
   execFileSync(process.execPath, args, { cwd, env: runEnv, stdio: 'inherit' });
+const nodeTests = [
+  '--unhandled-rejections=strict',
+  '--test',
+  '--test-reporter=spec',
+  '--test-reporter-destination=stdout',
+  `--test-reporter=${reporter}`,
+  '--test-reporter-destination=stderr',
+];
 
 let fixture;
 let server;
@@ -24,6 +32,13 @@ try {
   const cli = 'node_modules/next/dist/bin/next';
   run([cli, 'build', '--webpack'], fixture);
   if (!process.argv.includes('--build-only')) {
+    run(
+      [...nodeTests, 'tests/next-in-process.test.mjs', 'tests/next-lowered-client.test.mjs'],
+      packageRoot,
+      { ...env, NODE_ENV: 'production', KIMEN_NEXT_FIXTURE: fixture },
+    );
+  }
+  if (!process.argv.includes('--build-only') && !process.argv.includes('--in-process')) {
     server = spawn(process.execPath, [cli, 'start', '--hostname', '127.0.0.1', '--port', '0'], {
       cwd: fixture,
       env,
@@ -46,18 +61,10 @@ try {
       });
     });
     // The smoke test uses the same prepared Playwright engine as the workspace gate.
-    run(
-      [
-        '--test',
-        '--test-reporter=spec',
-        '--test-reporter-destination=stdout',
-        `--test-reporter=${reporter}`,
-        '--test-reporter-destination=stderr',
-        'tests/next.browser.spec.mjs',
-      ],
-      packageRoot,
-      { ...env, KIMEN_NEXT_URL: url },
-    );
+    run([...nodeTests, 'tests/next.browser.spec.mjs'], packageRoot, {
+      ...env,
+      KIMEN_NEXT_URL: url,
+    });
   }
 } finally {
   if (server && server.exitCode === null && server.signalCode === null) {

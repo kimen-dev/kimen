@@ -27,6 +27,9 @@ await Promise.all([
     cp(join(source, file), join(fixture, file), { recursive: true }),
   ),
   mkdir(join(modules, '@kimen'), { recursive: true }),
+  ...['ssr-observed-render.mjs', 'ssr-browser-apis.mjs'].map((file) =>
+    cp(resolve(packageRoot, '../elements/scripts', file), join(fixture, file)),
+  ),
 ]);
 await Promise.all([
   symlink(packageRoot, join(modules, '@kimen/react'), 'dir'),

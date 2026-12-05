@@ -1,6 +1,7 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { assertSsrMatrix } from '../../elements/scripts/ssr-example-acceptance.mjs';
 import { inProcessNext } from './next-in-process.mjs';
 
 test('S18: the compiled App Router page renders the open sources and citation', async () => {
@@ -18,6 +19,27 @@ test('S18: the compiled App Router page renders the open sources and citation', 
       response.body,
       /BAILOUT_TO_CLIENT_SIDE_RENDERING|NEXT_HTTP_ERROR_FALLBACK/u,
     );
+  } finally {
+    await next.close();
+  }
+});
+
+test('S14, S18: the transpiled route passes every documented example and metadata state', {
+  timeout: 300_000,
+}, async (t) => {
+  const fixture = process.env.KIMEN_NEXT_FIXTURE;
+  assert.ok(fixture, 'Build the Next fixture before running the in-process request');
+  const next = await inProcessNext(fixture);
+  try {
+    const counts = await assertSsrMatrix(async (requests) => {
+      const response = await next.request('/ssr-matrix', {
+        method: 'POST',
+        body: JSON.stringify(requests),
+      });
+      assert.equal(response.status, 200, 'The compiled route must return batch results');
+      return JSON.parse(response.body);
+    });
+    t.diagnostic(counts);
   } finally {
     await next.close();
   }
