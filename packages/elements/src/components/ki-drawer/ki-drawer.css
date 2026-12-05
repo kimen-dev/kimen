@@ -77,6 +77,16 @@
   border-end-start-radius: 0;
 }
 
+[part="dialog"][data-ssr-fallback] {
+  position: relative;
+  inset-block: auto;
+  inset-inline: auto;
+  display: flex;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+}
+
 [part="dialog"]::backdrop {
   background-color: var(--ki-surface-transparent);
 }

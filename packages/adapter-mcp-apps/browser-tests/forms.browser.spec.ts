@@ -225,7 +225,7 @@ it('tracks an actual time selection before Confirm and only dispatches on Confir
   await frame.getByRole('button', { name: 'Confirm' }).click();
   expect(onAction).toHaveBeenCalledOnce();
   expect(onAction.mock.calls[0]?.[0].action).toBe('save');
-  expect(onAction.mock.calls[0]?.[0].data.value).toBe(start);
+  expect(onAction.mock.calls[0]?.[0].data['value']).toBe(start);
 });
 
 it('clears live color and time attributes and their required form state', async () => {

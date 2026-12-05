@@ -1505,14 +1505,14 @@ export declare interface KiFeatureIcon extends Components.KiFeatureIcon {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFileCard,
-  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel']
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'thumbnailBlob', 'type', 'uploadingLabel']
 })
 @Component({
   selector: 'ki-file-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'type', 'uploadingLabel'],
+  inputs: ['action', 'downloadLabel', 'errorLabel', 'locale', 'name', 'progress', 'removeLabel', 'size', 'state', 'thumbnail', 'thumbnailBlob', 'type', 'uploadingLabel'],
 })
 export class KiFileCard {
   protected el: HTMLKiFileCardElement;
@@ -3378,14 +3378,14 @@ export declare interface KiTestResults extends Components.KiTestResults {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiTextarea,
-  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'maxlengthErrorText', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value']
+  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value']
 })
 @Component({
   selector: 'ki-textarea',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'maxlength', 'maxlengthErrorText', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value'],
+  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value'],
 })
 export class KiTextarea {
   protected el: HTMLKiTextareaElement;

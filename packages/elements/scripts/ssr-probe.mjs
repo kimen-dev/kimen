@@ -1,3 +1,4 @@
+import { enforcePairedClientBudget } from './ssr-policy.mjs';
 import { execFile } from 'node:child_process';
 import {
   cp,
@@ -15,13 +16,17 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { createFragment } from '@stencil/core/mock-doc';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { generateIconModules } from './generate-icons.mjs';
 import { PAGES, compressedSizes, measureScript, sizeGateEsbuild } from './page-weight.mjs';
 import { SSR_WORKSPACE_ROOT as workspaceRoot, badgeInputHash } from './ssr-fixture-inputs.ts';
-import { BADGE_HTML, SSR_ARTIFACT, badgeDocument, badgeRegistration } from './ssr-fixtures.ts';
+import { BADGE_HTML, SSR_ARTIFACT, browserFixtures } from './ssr-fixtures.ts';
+import { alert, card, fixtures, input, inputFalse, referenceRoute } from './ssr-markup.mjs';
 import { buildReleaseVariants } from './ssr-release-build.mjs';
+import { linkShadowStyles } from './ssr-shadow-css.mjs';
+import { measureServerModules, renderDeliveredDocument, ssrDocument } from './ssr-measurement.mjs';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -34,29 +39,6 @@ const modes = {
   scoped: 'scoped',
 };
 const stylePattern = /<style\b[^>]*>([\s\S]*?)<\/style>/giu;
-const input = '<ki-input label="Topic" value="Kimen"></ki-input>';
-const inputFalse = '<ki-input label="Topic" value="Kimen" disabled="false"></ki-input>';
-const alert = '<ki-alert tone="danger" heading="Notice">Check the settings.</ki-alert>';
-const card = '<ki-card heading="Settings">Account preferences</ki-card>';
-const button = '<ki-button>Save</ki-button>';
-// The registrations and initial markup follow the same settings route as size.
-const referenceRoute = [
-  button,
-  input,
-  '<ki-select label="Region"><ki-option value="eu">Europe</ki-option></ki-select>',
-  '<ki-checkbox>Notifications</ki-checkbox>',
-  '<ki-dialog heading="Confirm">Confirm settings</ki-dialog>',
-  card,
-  '<ki-tabs><ki-tab value="general">General</ki-tab><ki-tab-panel value="general">Account</ki-tab-panel></ki-tabs>',
-  alert,
-  '<ki-toast>Settings saved</ki-toast>',
-  '<ki-table><table><thead><tr><th>Setting</th></tr></thead><tbody><tr><td>Language</td></tr></tbody></table></ki-table>',
-].join('');
-const fixtures = {
-  button,
-  mixed: `<section>${BADGE_HTML}${card}${input}${alert}${button}</section>`,
-  dialog: `<ki-dialog heading="Preferences">${input}${alert}${button}</ki-dialog>`,
-};
 
 async function buildSandbox(root, hydrate) {
   const elements = join(root, 'packages/elements');
@@ -150,22 +132,47 @@ async function render(renderToString, html, mode) {
   return { html: result.html, diagnostics: diagnosticMessages(result.diagnostics) };
 }
 
-async function measureHtml(renderToString) {
+function requireVisibleStyledTable(html) {
+  const fragment = createFragment(html);
+  const table = fragment.querySelector('ki-table > table:not([hidden])');
+  const css = fragment.querySelector('style[data-ki-ssr-table]')?.textContent ?? '';
+  const visible = Boolean(table?.querySelector('tbody > tr'));
+  const styled = /border-spacing:\s*0\b/u.test(css);
+  if (!visible || !styled)
+    throw new Error('SSR release route must include a visible, styled table');
+  return { visible, styled };
+}
+
+async function measureHtml(hydrate, releaseBuild) {
   const measurements = {};
   for (const [name, markup] of Object.entries({ ...fixtures, referenceRoute })) {
     measurements[name] = {};
     for (const count of name === 'referenceRoute' ? [1] : [1, 20]) {
-      const plain = document(markup.repeat(count));
+      const content = markup.repeat(count);
+      const plain = releaseBuild ? ssrDocument(content) : document(content);
       const plainBytes = compressedSizes(plain);
       const instance = { plain: plainBytes };
       for (const mode of Object.keys(modes)) {
-        const { html, diagnostics } = await render(renderToString, plain, mode);
+        const { html, diagnostics } = releaseBuild
+          ? await renderDeliveredDocument(hydrate, content, {
+              serializeShadowRoot: modes[mode],
+              buildId: 'kimen-ssr',
+              removeUnusedStyles: false,
+            })
+          : await render(hydrate.renderToString, plain, mode);
         const bytes = compressedSizes(html);
         const styleBytes = [...html.matchAll(stylePattern)].reduce(
           (sum, match) => sum + Buffer.byteLength(match[1]),
           0,
         );
-        instance[mode] = { bytes, delta: delta(plainBytes, bytes), styleBytes, diagnostics };
+        instance[mode] = {
+          bytes,
+          delta: delta(plainBytes, bytes),
+          styleBytes,
+          diagnostics,
+          ...(releaseBuild &&
+            name === 'referenceRoute' && { table: requireVisibleStyledTable(html) }),
+        };
       }
       measurements[name][count] = instance;
     }
@@ -220,27 +227,52 @@ async function probeDiagnostics(renderToString) {
   return cases;
 }
 
-async function prepareBadge(hydrateReady, renderToString, inputHash) {
-  const html = requireCleanRender(await render(renderToString, badgeDocument, 'dsd'));
-  const { outputFiles } = await sizeGateEsbuild(packageRoot).build({
-    absWorkingDir: hydrateReady,
-    bundle: true,
-    format: 'esm',
-    minify: true,
-    platform: 'browser',
-    stdin: { contents: badgeRegistration, resolveDir: hydrateReady },
-    target: 'es2022',
-    write: false,
-  });
-  const script = outputFiles[0].text;
+async function prepareBrowserFixtures() {
+  const inputHash = badgeInputHash(workspaceRoot);
+  const { renderToString, tokenStylesheets } = await import('../dist/hydrate/index.mjs');
+  const esbuild = sizeGateEsbuild(packageRoot);
+  const fixtures = {};
+  const shadowAssets = {};
+  for (const [name, fixture] of Object.entries(browserFixtures)) {
+    const result = await renderToString(fixture.document, {
+      serializeShadowRoot: 'shadow' in fixture ? fixture.shadow : modes.dsd,
+      removeUnusedStyles: false,
+    });
+    const sheets = tokenStylesheets(result.components.map(({ tag }) => tag)).map((specifier) =>
+      specifier.split('/').at(-1),
+    );
+    const links = sheets.map(
+      (sheet) => `<link rel="stylesheet" href="/__kimen_ssr__/tokens/${sheet}.css">`,
+    );
+    let html = result.html.replace(/<\/head>(?=\s*<body\b)/u, links.join('') + '</head>');
+    if (name === 'linked') {
+      const linked = linkShadowStyles(html);
+      html = linked.html;
+      Object.assign(shadowAssets, Object.fromEntries(linked.sheets));
+    }
+    const { outputFiles } = await esbuild.build({
+      absWorkingDir: packageRoot,
+      bundle: true,
+      format: 'esm',
+      minify: true,
+      platform: 'browser',
+      stdin: { contents: fixture.registration, resolveDir: packageRoot },
+      target: 'es2022',
+      write: false,
+    });
+    fixtures[name] = { html, script: outputFiles[0].text, sheets };
+  }
   if (badgeInputHash(workspaceRoot) !== inputHash) {
-    throw new Error('SSR badge inputs changed during preparation. Run the command again.');
+    throw new Error('SSR fixture inputs changed during preparation. Run the command again.');
   }
   const output = join(workspaceRoot, SSR_ARTIFACT);
   await mkdir(dirname(output), { recursive: true });
   const staged = `${output}.${process.pid}.tmp`;
   try {
-    await writeFile(staged, JSON.stringify({ html, script, inputHash }));
+    await writeFile(
+      staged,
+      JSON.stringify({ ...fixtures.badge, fixtures, shadowAssets, inputHash }),
+    );
     await rename(staged, output);
   } finally {
     await rm(staged, { force: true });
@@ -248,58 +280,71 @@ async function prepareBadge(hydrateReady, renderToString, inputHash) {
   return { fixture: SSR_ARTIFACT };
 }
 
-async function buildProbeVariants(scratch, prepareBrowser) {
+async function buildProbeVariants(scratch) {
   return {
-    clientOnly: prepareBrowser ? undefined : await buildSandbox(join(scratch, 'client'), false),
+    clientOnly: await buildSandbox(join(scratch, 'client'), false),
     hydrateReady: await buildSandbox(join(scratch, 'server'), true),
   };
 }
 
-async function runProbe({ prepareBrowser, releaseBuild }) {
-  let inputHash;
-  if (prepareBrowser) {
-    await rm(join(workspaceRoot, SSR_ARTIFACT), { force: true });
-    inputHash = badgeInputHash(workspaceRoot);
-  }
+async function measureBuiltRelease(directory) {
+  const serverDirectory = pathToFileURL(join(directory, 'dist/hydrate', '/'));
+  const hydrate = await import(new URL('index.mjs', serverDirectory).href);
+  return {
+    hydrate,
+    report: {
+      server: await measureServerModules(serverDirectory),
+      html: await measureHtml(hydrate, true),
+    },
+  };
+}
+
+async function runProbe({ prepareBrowser, releaseBuild, existingBuild }) {
+  if (prepareBrowser) return prepareBrowserFixtures();
+  if (existingBuild) return (await measureBuiltRelease(packageRoot)).report;
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {
     const builds = releaseBuild
       ? await buildReleaseVariants(workspaceRoot, scratch)
-      : await buildProbeVariants(scratch, prepareBrowser);
+      : await buildProbeVariants(scratch);
     const { clientOnly, hydrateReady } = builds;
-    const hydrateDirectory = releaseBuild ? 'hydrate-measurement' : 'dist/hydrate';
-    const serverEntry = join(hydrateReady, hydrateDirectory, 'index.mjs');
-    const { renderToString } = await import(pathToFileURL(serverEntry).href);
-    if (clientOnly === undefined)
-      return await prepareBadge(hydrateReady, renderToString, inputHash);
-    const diagnostics = await probeDiagnostics(renderToString);
+    const serverDirectory = pathToFileURL(join(hydrateReady, 'dist/hydrate', '/'));
+    const serverEntry = new URL('index.mjs', serverDirectory);
+    const release = releaseBuild ? await measureBuiltRelease(hydrateReady) : undefined;
+    const hydrate = release?.hydrate ?? (await import(serverEntry.href));
+    const diagnostics = await probeDiagnostics(hydrate.renderToString);
+    const server = release?.report.server ?? { esm: compressedSizes(await readFile(serverEntry)) };
     const measureRuntime = async (directory) =>
       compressedSizes(await readFile(join(directory, 'dist/components', RUNTIME_CHUNK), 'utf8'));
     const esbuild = sizeGateEsbuild(packageRoot);
     const measureReference = (directory) =>
       measureScript(PAGES.tenComponents.tags, { esbuild, packageRoot: directory });
 
+    const client = {
+      standaloneRuntime: comparison(
+        await measureRuntime(clientOnly),
+        await measureRuntime(hydrateReady),
+      ),
+      referenceRoute: comparison(
+        await measureReference(clientOnly),
+        await measureReference(hydrateReady),
+      ),
+    };
+    if (releaseBuild) enforcePairedClientBudget(client);
     return {
       schemaVersion: 1,
-      ...(releaseBuild ? { sourceCommit: builds.sourceCommit } : {}),
+      ...(releaseBuild
+        ? { sourceCommit: builds.sourceCommit, buildMilliseconds: builds.buildMilliseconds }
+        : {}),
       environment: {
         node: process.version,
         stencil: require(join(stencilRoot, 'package.json')).version,
         zlib: process.versions.zlib,
         brotli: process.versions.brotli,
       },
-      server: { esm: compressedSizes(await readFile(serverEntry, 'utf8')) },
-      client: {
-        standaloneRuntime: comparison(
-          await measureRuntime(clientOnly),
-          await measureRuntime(hydrateReady),
-        ),
-        referenceRoute: comparison(
-          await measureReference(clientOnly),
-          await measureReference(hydrateReady),
-        ),
-      },
-      html: await measureHtml(renderToString),
+      server,
+      client,
+      html: release?.report.html ?? (await measureHtml(hydrate, false)),
       diagnostics,
     };
   } finally {
@@ -309,12 +354,16 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length > 1 || args.some((arg) => arg !== '--prepare-browser' && arg !== '--release')) {
-    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser | --release]');
+  if (
+    args.length > 1 ||
+    args.some((arg) => !['--prepare-browser', '--release', '--release-built'].includes(arg))
+  ) {
+    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser | --release | --release-built]');
   }
   const report = await runProbe({
     prepareBrowser: args[0] === '--prepare-browser',
     releaseBuild: args[0] === '--release',
+    existingBuild: args[0] === '--release-built',
   });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }

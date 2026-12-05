@@ -1,3 +1,4 @@
+import { browserCheckApplies } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:011-ki-alert
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -1206,54 +1207,61 @@ describe('ki-alert card, icon and actions', () => {
     expect(signOut.left).toBeGreaterThan(stay.right);
   });
 
-  it('S33 under forced colors the alert keeps its edge and a visible icon', async (test) => {
-    cleanup();
-    if ((await browserCommands.emulateForcedColors('active')) === false) {
-      test.skip('this engine cannot emulate forced colors');
-    }
-    try {
-      const el = await mountComposed({ tone: 'info', icon: ICON, actions: ['Review'] });
-      const canvasText = (() => {
-        const probe = document.createElement('span');
-        probe.style.color = 'CanvasText';
-        document.body.append(probe);
-        const value = getComputedStyle(probe).color;
-        probe.remove();
-        return value;
-      })();
-      const shell = getComputedStyle(part(el, 'alert'));
+  if (browserCheckApplies('forced-colors')) {
+    it('S33 under forced colors the alert keeps its edge and a visible icon', async (test) => {
+      cleanup();
+      if ((await browserCommands.emulateForcedColors('active')) === false) {
+        test.skip('this engine cannot emulate forced colors');
+      }
+      try {
+        const el = await mountComposed({ tone: 'info', icon: ICON, actions: ['Review'] });
+        const canvasText = (() => {
+          const probe = document.createElement('span');
+          probe.style.color = 'CanvasText';
+          document.body.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        })();
+        const shell = getComputedStyle(part(el, 'alert'));
 
-      expect(shell.borderTopStyle).toBe('solid');
-      expect(shell.borderTopColor).toBe(canvasText);
-      expect(getComputedStyle(part(el, 'icon')).color).toBe(canvasText);
-    } finally {
-      await browserCommands.emulateForcedColors(null);
-    }
-  });
+        expect(shell.borderTopStyle).toBe('solid');
+        expect(shell.borderTopColor).toBe(canvasText);
+        expect(getComputedStyle(part(el, 'icon')).color).toBe(canvasText);
+      } finally {
+        await browserCommands.emulateForcedColors(null);
+      }
+    });
+  }
 
-  it('S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation', async (test) => {
-    cleanup();
-    document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
-    // A theme that raises the card (the A1 master values); onmars v2 lays it flat.
-    document.documentElement.style.setProperty('--ki-alert-card-shadow', 'var(--ki-elevation-e5)');
-    if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
-      document.documentElement.style.removeProperty('--ki-alert-card-shadow');
-      test.skip('this engine cannot emulate prefers-reduced-transparency');
-    }
-    try {
-      const el = await mountComposed({ tone: 'info', icon: ICON });
-      const shell = getComputedStyle(part(el, 'alert'));
-      const card = getComputedStyle(part(el, 'card'));
+  if (browserCheckApplies('reduced-transparency')) {
+    it('S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation', async (test) => {
+      cleanup();
+      document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
+      // A theme that raises the card (the A1 master values); onmars v2 lays it flat.
+      document.documentElement.style.setProperty(
+        '--ki-alert-card-shadow',
+        'var(--ki-elevation-e5)',
+      );
+      if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
+        document.documentElement.style.removeProperty('--ki-alert-card-shadow');
+        test.skip('this engine cannot emulate prefers-reduced-transparency');
+      }
+      try {
+        const el = await mountComposed({ tone: 'info', icon: ICON });
+        const shell = getComputedStyle(part(el, 'alert'));
+        const card = getComputedStyle(part(el, 'card'));
 
-      expect(['none', 'blur(0px)']).toContain(shell.backdropFilter);
-      expect(shell.backgroundColor).toMatch(/^rgb\(/u);
-      expect(card.backgroundColor).toMatch(/^rgb\(/u);
-      expect(hasVisibleShadow(card.boxShadow)).toBe(true);
-    } finally {
-      document.documentElement.style.removeProperty('--ki-alert-card-shadow');
-      await browserCommands.emulateReducedTransparency(null);
-    }
-  });
+        expect(['none', 'blur(0px)']).toContain(shell.backdropFilter);
+        expect(shell.backgroundColor).toMatch(/^rgb\(/u);
+        expect(card.backgroundColor).toMatch(/^rgb\(/u);
+        expect(hasVisibleShadow(card.boxShadow)).toBe(true);
+      } finally {
+        document.documentElement.style.removeProperty('--ki-alert-card-shadow');
+        await browserCommands.emulateReducedTransparency(null);
+      }
+    });
+  }
 
   it('S35 without an icon the heading leaves room for the dismiss control', async () => {
     cleanup();

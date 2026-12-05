@@ -1,4 +1,5 @@
 // @spec:129-ki-tool-call
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
@@ -240,37 +241,39 @@ it('S8 repaints the disclosure and its CodeBlock from token overrides', async ()
   expect(getComputedStyle(part(block, 'figure')).backgroundColor).toBe('rgb(230, 240, 250)');
 });
 
-it('S9 keeps the status and keyboard focus visible in forced colors', async (context) => {
-  const host = await mount('name="run_tests" status="running"');
-  await browser.emulateForcedColors('active');
-  const canvas = document.createElement('span');
-  const witnessColor = 'rgb(1, 2, 3)';
-  canvas.style.backgroundColor = witnessColor;
-  fixture.append(canvas);
-  await settleFrames(2);
-  const paletteApplied = () =>
-    matchMedia('(forced-colors: active)').matches &&
-    getComputedStyle(canvas).backgroundColor !== witnessColor;
-  if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('The browser cannot apply a forced palette under emulation');
-  }
-  await expect.poll(paletteApplied).toBe(true);
+if (browserCheckApplies('forced-colors')) {
+  it('S9 keeps the status and keyboard focus visible in forced colors', async (context) => {
+    const host = await mount('name="run_tests" status="running"');
+    await browser.emulateForcedColors('active');
+    const canvas = document.createElement('span');
+    const witnessColor = 'rgb(1, 2, 3)';
+    canvas.style.backgroundColor = witnessColor;
+    fixture.append(canvas);
+    await settleFrames(2);
+    const paletteApplied = () =>
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(canvas).backgroundColor !== witnessColor;
+    if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
+      context.skip('The browser cannot apply a forced palette under emulation');
+    }
+    await expect.poll(paletteApplied).toBe(true);
 
-  const control = part(host, 'summary');
-  const before = document.createElement('button');
-  before.textContent = 'Previous';
-  before.tabIndex = 0;
-  fixture.prepend(before);
-  before.focus();
-  await userEvent.tab();
-  await expect.poll(() => host.shadowRoot?.activeElement).toBe(control);
-  const focus = getComputedStyle(control);
-  expect(focus.outlineStyle).toBe('solid');
-  expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThan(0);
-  expect(focus.outlineColor).not.toBe(getComputedStyle(canvas).backgroundColor);
-  await expect.poll(statusHasVisibleBox).toBe(true);
-  await expect.element(badge()).toHaveTextContent('Running');
-});
+    const control = part(host, 'summary');
+    const before = document.createElement('button');
+    before.textContent = 'Previous';
+    before.tabIndex = 0;
+    fixture.prepend(before);
+    before.focus();
+    await userEvent.tab();
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(control);
+    const focus = getComputedStyle(control);
+    expect(focus.outlineStyle).toBe('solid');
+    expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThan(0);
+    expect(focus.outlineColor).not.toBe(getComputedStyle(canvas).backgroundColor);
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Running');
+  });
+}
 
 it.each(['disclosure', 'passive'])(
   'S10 keeps Running visible and stops the activity animation in the %s row',

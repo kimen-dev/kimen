@@ -3,7 +3,7 @@ import '../../../icons/log-out.js';
 import '../../../icons/monitor.js';
 import '../../../icons/moon.js';
 import '../../../icons/sun.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
+import { Build, Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
@@ -155,6 +155,7 @@ export class KiUserMenu {
   }
 
   private syncOverlay(): void {
+    if (!Build.isBrowser) return;
     const { panel, trigger } = this;
     if (!panel || !trigger || !this.host.isConnected) return;
     if (this.open) {
@@ -325,7 +326,7 @@ export class KiUserMenu {
         </div>
         <div
           part="panel"
-          popover="manual"
+          {...((Build.isBrowser || !this.open) && { popover: 'manual' as const })}
           ref={(element) => {
             this.panel = element;
           }}

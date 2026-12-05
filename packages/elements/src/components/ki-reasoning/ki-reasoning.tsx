@@ -1,7 +1,8 @@
 import '../../../icons/chevron-down.js';
 import '../../../icons/sparkles.js';
 
-import { Component, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { initialDisclosureOpen } from '../../utils/ssr-disclosure';
 
 import { formatElapsedTime } from './ki-reasoning.duration';
 
@@ -93,12 +94,18 @@ export class KiReasoning {
 
     return [
       <details
+        {...(!Build.isBrowser && { open: this.open, 'data-ki-ssr-open': String(this.open) })}
         onToggle={this.handleToggle}
         ref={(details) => {
           // Only a new element takes the property; a later render never
           // rewrites a native toggle with a stale value.
-          if (details instanceof HTMLDetailsElement && details !== this.details) {
+          if (
+            Build.isBrowser &&
+            details instanceof HTMLDetailsElement &&
+            details !== this.details
+          ) {
             this.details = details;
+            this.open = initialDisclosureOpen(details, this.open);
             details.open = this.open;
           }
         }}

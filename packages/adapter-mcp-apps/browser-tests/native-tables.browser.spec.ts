@@ -9,6 +9,7 @@ import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createKimenSurfaceResource, surfaceToolResult } from '../src/index.js';
+import { sdkToolResult } from './sdk-tool-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 const FRAME_TITLE = 'Kimen surface';
@@ -104,7 +105,7 @@ describe('158 — a table from a spec inside the real ki-table', () => {
   it('S1 the surface holds one captioned table with a header row and two body rows of badges', async () => {
     const { bridge, view } = await embed();
 
-    await bridge.sendToolResult(surfaceToolResult(pedidosSpec, 'Pedidos'));
+    await bridge.sendToolResult(sdkToolResult(surfaceToolResult(pedidosSpec, 'Pedidos')));
 
     await expect
       .poll(() => view.document.querySelectorAll('ki-table > table > tbody > tr').length)
@@ -130,7 +131,7 @@ describe('158 — a table from a spec inside the real ki-table', () => {
     const { bridge, view } = await embed();
     view.document.documentElement.style.setProperty('--ki-table-header-bg', 'rgb(10, 20, 30)');
 
-    await bridge.sendToolResult(surfaceToolResult(pedidosSpec, 'Pedidos'));
+    await bridge.sendToolResult(sdkToolResult(surfaceToolResult(pedidosSpec, 'Pedidos')));
 
     await expect
       .poll(() => {

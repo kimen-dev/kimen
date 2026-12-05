@@ -363,11 +363,61 @@ export const normalizePrintedSignature = (source) =>
     .join('\n')
     .replace(/^export interface /u, 'interface ');
 
-const printSignature = (declaration) =>
+const inheritedInterface = (declaration, checker, packageRoot) => {
+  if (
+    !checker ||
+    !packageRoot ||
+    !ts.isInterfaceDeclaration(declaration) ||
+    !declaration.heritageClauses
+  ) {
+    return declaration;
+  }
+  const type = checker.getTypeAtLocation(declaration);
+  const own = new Set(declaration.members.map((member) => member.name?.getText()));
+  const inherited = checker
+    .getPropertiesOfType(type)
+    .filter(
+      (property) =>
+        !own.has(property.name) &&
+        property.declarations?.some((member) =>
+          resolve(member.getSourceFile().fileName).startsWith(packageRoot + '/'),
+        ),
+    );
+  if (inherited.length === 0) return declaration;
+  const members = inherited.map((property) => {
+    const member = property.valueDeclaration ?? property.declarations?.[0];
+    const readonly =
+      member && ts.getModifiers(member)?.some(({ kind }) => kind === ts.SyntaxKind.ReadonlyKeyword);
+    return ts.factory.createPropertySignature(
+      readonly ? [ts.factory.createModifier(ts.SyntaxKind.ReadonlyKeyword)] : undefined,
+      ts.isIdentifier(member?.name ?? {})
+        ? ts.factory.createIdentifier(property.name)
+        : ts.factory.createStringLiteral(property.name),
+      (property.flags & ts.SymbolFlags.Optional) !== 0
+        ? ts.factory.createToken(ts.SyntaxKind.QuestionToken)
+        : undefined,
+      checker.typeToTypeNode(
+        checker.getTypeOfPropertyOfType(type, property.name),
+        declaration,
+        ts.NodeBuilderFlags.NoTruncation,
+      ),
+    );
+  });
+  return ts.factory.updateInterfaceDeclaration(
+    declaration,
+    declaration.modifiers,
+    declaration.name,
+    declaration.typeParameters,
+    declaration.heritageClauses,
+    [...declaration.members, ...members],
+  );
+};
+
+const printSignature = (declaration, checker, packageRoot) =>
   normalizePrintedSignature(
     declarationPrinter.printNode(
       ts.EmitHint.Unspecified,
-      printableDeclaration(declaration),
+      printableDeclaration(inheritedInterface(declaration, checker, packageRoot)),
       declaration.getSourceFile(),
     ),
   );
@@ -395,7 +445,7 @@ const symbolKinds = (symbol, typeOnly, label) => {
   return kinds;
 };
 
-const publicModuleSymbols = ({ checker, sourceFile, label }) => {
+const publicModuleSymbols = ({ checker, inheritedRoot, sourceFile, label }) => {
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile) ?? sourceFile.symbol;
   if (!moduleSymbol) throw new Error(`${label} declaration is not an external module`);
   return sortedObject(
@@ -413,7 +463,13 @@ const publicModuleSymbols = ({ checker, sourceFile, label }) => {
       if (declarations.length === 0) {
         throw new Error(`${label} symbol ${exportedSymbol.name} has no resolvable declaration`);
       }
-      const signatures = [...new Set(declarations.map(printSignature).filter(Boolean))];
+      const signatures = [
+        ...new Set(
+          declarations
+            .map((declaration) => printSignature(declaration, checker, inheritedRoot))
+            .filter(Boolean),
+        ),
+      ];
       if (signatures.length === 0) {
         throw new Error(`${label} symbol ${exportedSymbol.name} has no public signature`);
       }
@@ -454,7 +510,7 @@ function elementBaseTypes(program, checker, sourceFile) {
       }
     }
   }
-  return [...new Set([...declarations].map(printSignature))].sort();
+  return [...new Set([...declarations].map((declaration) => printSignature(declaration)))].sort();
 }
 
 const packageModules = ({ packageName, definitions, sources }) => {
@@ -513,6 +569,7 @@ const packageModules = ({ packageName, definitions, sources }) => {
           declaration: definition.declaration,
           symbols: publicModuleSymbols({
             checker,
+            inheritedRoot: subpath === './hydrate' ? input.packageRoot : undefined,
             sourceFile,
             label: `${packageName} module ${subpath}`,
           }),

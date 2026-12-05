@@ -1,12 +1,8 @@
-import { modeValueName, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
+import { resolveModeTokens } from '../../../tokens/scripts/theme-stylesheet.mjs';
 
-const reference = /\{([^{}]+)\}/gu;
-const variable = /var\(--([a-z0-9-]+)\)/gu;
 const numberWithUnit = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|r?em|ms|s)?$/u;
-const standaloneReference = /^\{([^{}]+)\}$/u;
 const dimensionUnit = /^(?:-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|r?em)$/u;
 const CSS_BASE_DP = 16;
-const schemeColor = /^light-dark\(\s*(#[\da-f]+)\s*,\s*(#[\da-f]+)\s*\)$/iu;
 
 function numeric(value, em = CSS_BASE_DP) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -158,62 +154,18 @@ function convert(name, type, value, resolveMix, fontSize) {
 
 /** Resolve from the original values so a mode can reassign an alias before its consumers read it. */
 export function resolveNativeComposition(dictionary, mode, resolveMix, included, scheme = 'light') {
-  const paths = new Map(dictionary.allTokens.map((token) => [token.path.join('.'), token.name]));
-  const source = new Map(dictionary.allTokens.map((token) => [token.name, token]));
-  const resolved = new Map();
-  const visiting = new Set();
-
-  const activation = MODES.find(({ name }) => name === mode)?.activations[0];
-  const active = MODES.filter(({ activations }) => activations.includes(activation));
-  function tokenValue(name) {
-    if (resolved.has(name)) return resolved.get(name);
-    if (visiting.has(name)) throw new Error(`Native token cycle at ${name}`);
-    const original = source.get(name);
-    if (!original) throw new Error(`Missing native token ${name}`);
-    visiting.add(name);
-    const override = active
-      .map((item) => source.get(modeValueName(item, `--${name}`).slice(2)))
-      .findLast(Boolean);
-    const token = override ?? original;
-    const value = token.original.$value;
-    const direct = typeof value === 'string' && standaloneReference.exec(value);
-    const aliased = direct ? tokenValue(paths.get(direct[1])) : undefined;
-    const result = {
-      type: original.$type ?? token.$type ?? aliased?.type,
-      value: aliased ? aliased.value : expand(value),
-    };
-    visiting.delete(name);
-    resolved.set(name, result);
-    return result;
-  }
-
-  function expand(value) {
-    if (Array.isArray(value)) return value.map(expand);
-    if (value !== null && typeof value === 'object') {
-      return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
-    }
-    if (typeof value !== 'string') return value;
-    const direct = standaloneReference.exec(value);
-    if (direct) return tokenValue(paths.get(direct[1])).value;
-    return value
-      .replaceAll(reference, (_, path) => String(tokenValue(paths.get(path)).value))
-      .replaceAll(variable, (_, name) => String(tokenValue(name).value));
-  }
-
+  const { tokenValue, has } = resolveModeTokens(dictionary, mode, scheme);
   const entries = [...included].sort();
   const tokens = {};
   const failures = [];
   for (const name of entries) {
     try {
-      const { type, value: raw } = tokenValue(name);
-      const pair = typeof raw === 'string' ? schemeColor.exec(raw) : null;
-      const value = pair ? pair[scheme === 'dark' ? 2 : 1] : raw;
+      const { type, value } = tokenValue(name);
       const prefix = name.endsWith('-letter-spacing')
         ? name.slice(0, -'-letter-spacing'.length)
         : '';
       const family =
-        prefix &&
-        [`${prefix}-font-size`, `${prefix}-size`].find((candidate) => source.has(candidate));
+        prefix && [`${prefix}-font-size`, `${prefix}-size`].find((candidate) => has(candidate));
       const fontSize = family ? numeric(tokenValue(family).value) : undefined;
       // Preserve an em ratio until the consuming text knows its actual font.
       tokens[name] =
@@ -232,7 +184,7 @@ export function resolveNativeComposition(dictionary, mode, resolveMix, included,
   for (const name of entries.filter((key) => key.startsWith('ki-typography-size-'))) {
     const role = name.slice('ki-typography-size-'.length);
     const line = `ki-typography-line-height-${role}`;
-    if (!source.has(line)) continue;
+    if (!has(line)) continue;
     const fontSize = tokens[name];
     const raw = tokenValue(line).value;
     const group = role.split('-')[0];

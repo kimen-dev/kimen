@@ -110,6 +110,14 @@
   );
 }
 
+/* Authored errors reach the native control before the host has internals. */
+.root:has(> [part="field"] > [aria-invalid="true"]) {
+  --_ki-field-appearance-bg: initial;
+  --_ki-field-appearance-border: initial;
+  --_ki-field-appearance-fg: initial;
+  --_ki-field-appearance-placeholder-fg: initial;
+}
+
 :host([appearance="filled"]:focus-within) {
   --_ki-field-border-block-end: calc(
     var(--ki-input-filled-border-block-end-width) *

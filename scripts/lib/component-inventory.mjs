@@ -578,6 +578,7 @@ export function validatePackageExportContract(packageExports) {
     '.',
     './components',
     './components/*.js',
+    './hydrate',
     './icons/*',
     './ki-*',
     './loader',
@@ -592,6 +593,15 @@ export function validatePackageExportContract(packageExports) {
     throw new Error(`Missing package export: ${missing.join(', ')}`);
   }
   assertExportTarget(packageExports['.'], ROOT_TARGET, 'Root package export');
+  const hydrate = packageExports['./hydrate'];
+  if (
+    Object.keys(hydrate ?? {}).join() !== 'types,node' ||
+    Object.keys(hydrate.node ?? {}).join() !== 'import' ||
+    hydrate.types !== './dist/hydrate/index.d.mts' ||
+    hydrate.node.import !== './dist/hydrate/index.mjs'
+  ) {
+    throw new Error('Hydrate export must be Node ESM only and carry declarations');
+  }
   assertExportTarget(packageExports['./loader'], LOADER_TARGET, 'Loader package export');
   assertExportTarget(packageExports['./register'], REGISTER_TARGET, 'Registration package export');
   assertExportTarget(packageExports['./icons/*'], ICON_TARGET, 'Icon package export');

@@ -1,4 +1,5 @@
 import { Component, h, Listen, Prop } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 export type KiMenuItemType = 'item' | 'checkbox' | 'radio';
 export type KiMenuItemTone = 'neutral' | 'danger';
@@ -57,6 +58,7 @@ export class KiMenuItem {
         role={role}
         part="item"
         tabIndex={-1}
+        disabled={isServer && this.disabled}
         aria-disabled={this.disabled ? 'true' : undefined}
         aria-checked={checkable ? String(this.checked) : undefined}
       >
