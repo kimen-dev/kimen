@@ -1514,6 +1514,12 @@
           ],
           "signature": "export declare function KiListItem(props: KiListItemProps): ReactElement;"
         },
+        "KiListItemAction": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiListItemAction({ children, disabled, }: {\n    readonly children: ReactNode;\n    readonly disabled: boolean;\n}): ReactElement;"
+        },
         "KiListItemProps": {
           "kinds": [
             "type"

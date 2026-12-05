@@ -82,6 +82,8 @@ removing or reordering them.
 
 Both Select and Combobox use `KiOption label` for the displayed selection and matching, and `accessibilityLabel` for the spoken name. The picker preserves custom row content. The submitted option value comes from `value`, then authored text, then `label`. Use `value=""` to submit an empty string. Give custom `KiListItem` trailing actions an `accessibilityLabel` or `label` when their captions are wrapped. Plain inline `Text` can name a trailing action. The row name is the fallback.
 
+When a custom action inside a linked row owns its disabled state, wrap its control in `KiListItemAction` from `@kimen/react-native/ki-list-item` and pass the same `disabled` value to both. The boundary claims disabled touches over the action and leaves its accessibility state available.
+
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)

@@ -46,6 +46,23 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiListItemProps } from './generated/ki-list-item.js';
 
+/** Keeps a composed action's disabled touches within its native bounds. */
+export function KiListItemAction({
+  children,
+  disabled,
+}: {
+  readonly children: ReactNode;
+  readonly disabled: boolean;
+}): ReactElement {
+  return disabled ? (
+    <View accessible={false} pointerEvents="box-only" onStartShouldSetResponder={() => true}>
+      {children}
+    </View>
+  ) : (
+    <>{children}</>
+  );
+}
+
 function hasTextOrContent(content: ReactNode): boolean {
   return authoredChildren(content).some(
     (entry) => typeof entry !== 'string' || entry.trim() !== '',
@@ -120,17 +137,10 @@ function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: str
     }
     if (!linked || !isDisabledAction(child.props)) return action;
 
-    // The disabled control's bounds receive the touch, and the accessibility
-    // element remains the authored control.
     return (
-      <View
-        key={child.key}
-        accessible={false}
-        pointerEvents="box-only"
-        onStartShouldSetResponder={() => true}
-      >
+      <KiListItemAction key={child.key} disabled>
         {action}
-      </View>
+      </KiListItemAction>
     );
   });
 }

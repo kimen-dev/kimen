@@ -13,15 +13,16 @@ import {
 } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
-import { KiListItem } from '@kimen/react-native/ki-list-item';
+import * as listItem from '@kimen/react-native/ki-list-item';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { renderThemed, state, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
+const { KiListItem, KiListItemAction } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
 
-it.each(['button', 'link', 'switch'] as const)(
+it.each(['button', 'link', 'switch', 'composed'] as const)(
   'S12 routes passive touches and isolates enabled and disabled %s actions',
   async (kind) => {
     const remove = jest.fn();
@@ -34,7 +35,20 @@ it.each(['button', 'link', 'switch'] as const)(
         </View>
       );
     }
-    const blocked =
+    function ComposedRemove() {
+      // The fallback exercises the original responder path on the reviewed build.
+      const action = (
+        <Pressable testID="blocked" disabled onPress={disabledPress} role="button">
+          <Text>Disabled Remove</Text>
+        </Pressable>
+      );
+      return Object.hasOwn(listItem, 'KiListItemAction') ? (
+        <KiListItemAction disabled>{action}</KiListItemAction>
+      ) : (
+        action
+      );
+    }
+    const direct =
       kind === 'switch' ? (
         <Switch testID="blocked" disabled onValueChange={disabledPress} />
       ) : (
@@ -42,7 +56,7 @@ it.each(['button', 'link', 'switch'] as const)(
           testID="blocked"
           disabled={kind === 'button'}
           aria-disabled
-          role={kind}
+          role={kind === 'composed' ? 'button' : kind}
           onPress={disabledPress}
         >
           <Text>Disabled Remove</Text>
@@ -58,7 +72,7 @@ it.each(['button', 'link', 'switch'] as const)(
               <Pressable role="button" onPress={remove}>
                 <Text>Remove</Text>
               </Pressable>
-              <View>{blocked}</View>
+              <View>{kind === 'composed' ? <ComposedRemove /> : direct}</View>
             </>
           }
         >
