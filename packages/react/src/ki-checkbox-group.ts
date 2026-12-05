@@ -19,7 +19,7 @@ export type KiCheckboxGroupEvents = {
 
 export const KiCheckboxGroup: StencilReactComponent<KiCheckboxGroupElement, KiCheckboxGroupEvents, Components.KiCheckboxGroup, 'label'> = /*@__PURE__*/ createComponent<KiCheckboxGroupElement, KiCheckboxGroupEvents, Components.KiCheckboxGroup, 'label'>({
     tagName: 'ki-checkbox-group',
-    mutableProps: ["disabled","value"],
+    mutableProps: ["value"],
     propAttributes: {"value":null},
     propDefaults: () => ({
       "disabled": false,

@@ -267,7 +267,9 @@ specs (002–026) and are unchanged by wrapping.
   typed component: manifest-typed props (enum unions preserved), `ki-*`
   custom events as typed callback props, and a ref path to the underlying
   element. On commit a supplied mutable prop is compared with the element's
-  live property after the children are committed. Other props compare with
+  live property after the children are committed. Mutable props represent
+  state the component changes in response to user interaction. Configuration
+  such as disabled, required, read-only, and name compares with
   the previous render. Removing a mutable prop releases control and preserves
   the element's live value and authored attribute. Release cancels a pending
   Select request. Removing an ordinary prop removes its attribute and restores

@@ -21,7 +21,7 @@ export type KiMessageEvents = {
 
 export const KiMessage: StencilReactComponent<KiMessageElement, KiMessageEvents, Components.KiMessage> = /*@__PURE__*/ createComponent<KiMessageElement, KiMessageEvents, Components.KiMessage>({
     tagName: 'ki-message',
-    mutableProps: ["feedback","messageRole"],
+    mutableProps: ["feedback"],
     propDefaults: () => ({
       "branchCount": 1,
       "branchIndex": 1,

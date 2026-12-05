@@ -7,6 +7,7 @@ import { createElement, useLayoutEffect, useRef, version } from 'react';
 import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- shared Select conformance data, not a package runtime import
 import {
   pendingReleaseCase,
@@ -455,6 +456,54 @@ it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, as
   expect(field?.value).toBe('local');
   await expect.poll(() => input()?.value).toBe('local');
   expect(new FormData(fieldForm).get('entry')).toBe('local');
+});
+
+it(`S7 restores keyboard reachability and optional form submission after React ${version} removes RadioGroup flags`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiRadioGroup } = await import('../src/ki-radio-group');
+  const { KiRadio } = await import('../src/ki-radio');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (supplied: boolean) => {
+    flushSync(() =>
+      root?.render(
+        <>
+          <button type="button">Before</button>
+          <KiRadioGroup
+            label="Country"
+            name="country"
+            {...(supplied ? { disabled: true, required: true } : {})}
+          >
+            <KiRadio value="es">Spain</KiRadio>
+            <KiRadio value="fr">France</KiRadio>
+          </KiRadioGroup>
+        </>,
+      ),
+    );
+  };
+  render(true);
+  const group = fieldForm.querySelector('ki-radio-group');
+  const firstRadio = () => fieldForm.querySelector('ki-radio')?.shadowRoot?.querySelector('input');
+  await expect.poll(() => firstRadio()?.disabled).toBe(true);
+  const radio = firstRadio();
+  if (!group || !radio) throw new Error('missing RadioGroup fixture');
+
+  render(false);
+  await expect
+    .poll(() => [group.disabled, group.required, radio.disabled])
+    .toEqual([false, false, false]);
+  expect(group.hasAttribute('disabled')).toBe(false);
+  expect(group.hasAttribute('required')).toBe(false);
+  expect(fieldForm.checkValidity()).toBe(true);
+  expect(new FormData(fieldForm).has('country')).toBe(false);
+  fieldForm.querySelector('button')?.focus();
+  await userEvent.keyboard('{Tab}');
+  expect(radio.getRootNode()).toHaveProperty('activeElement', radio);
+  await userEvent.keyboard(' ');
+  expect(new FormData(fieldForm).get('country')).toBe('es');
 });
 
 it(`S7 removes a React ${version} submitter value and restores an ordinary prop default`, async () => {

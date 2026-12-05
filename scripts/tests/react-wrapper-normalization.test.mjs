@@ -3,6 +3,17 @@ import test from 'node:test';
 
 import { normalizeReactWrapper } from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
 
+test('React wrapper generation rejects unaudited mutable configuration', () => {
+  const input = "createComponent({\n    tagName: 'ki-example',\n    events: {},\n});";
+  assert.throws(
+    () =>
+      normalizeReactWrapper(input, 'ki-example.ts', [
+        { name: 'disabled', attr: 'disabled', mutable: true, default: 'false' },
+      ]),
+    /controlled-prop audit differs for ki-example: disabled/u,
+  );
+});
+
 test('React wrapper event type imports resolve through the generated component declarations', () => {
   const input = [
     "import type { Components } from '@kimen/elements/components';",

@@ -61,7 +61,14 @@ describe('wrapper generation', () => {
       defaults: ['"variant": "secondary"'],
       omittedDefaults: ['value'],
     },
-    { tag: 'ki-dialog', mutable: ['closeOnBackdrop', 'open'], defaults: ['"open": false'] },
+    { tag: 'ki-dialog', mutable: ['open'], defaults: ['"open": false'] },
+    {
+      tag: 'ki-radio-group',
+      mutable: ['value'],
+      defaults: ['"disabled": false', '"required": false'],
+    },
+    { tag: 'ki-file-upload', mutable: ['files'], defaults: ['"multiple": false'] },
+    { tag: 'ki-table', mutable: [], defaults: [] },
   ])(
     'S7 generates exact mutable props and reset defaults for $tag',
     ({ tag, mutable, defaults, omittedDefaults }) => {
@@ -72,6 +79,16 @@ describe('wrapper generation', () => {
       for (const prop of omittedDefaults ?? []) expect(wrapper).not.toContain(`"${prop}":`);
     },
   );
+
+  it('S7 keeps ordinary configuration flags out of every React controlled-prop list', () => {
+    for (const tag of publishedTags()) {
+      const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
+      const declaration = /mutableProps: (\[[^\n]*\])/u.exec(wrapper);
+      expect(declaration?.[1] ?? '', tag).not.toMatch(
+        /"(?:disabled|required|readonly|readOnly|name|closeOnBackdrop|modal|multiple|arrow|animated|icon|stickyHeader|selectable|loading|queued|messageRole)"/u,
+      );
+    }
+  });
 
   it('S8 exports every published component from every wrapper', () => {
     const tags = publishedTags();

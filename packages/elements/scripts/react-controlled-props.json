@@ -1,0 +1,232 @@
+{
+  "ki-alert": {
+    "dismissed": true
+  },
+  "ki-app-shell": {
+    "collapsed": true
+  },
+  "ki-artifact": {
+    "view": true
+  },
+  "ki-button": {
+    "selected": true
+  },
+  "ki-calendar": {
+    "date": true,
+    "view": true
+  },
+  "ki-carousel": {
+    "current": true
+  },
+  "ki-checkbox": {
+    "checked": true,
+    "indeterminate": true
+  },
+  "ki-checkbox-group": {
+    "disabled": false,
+    "value": true
+  },
+  "ki-chip": {
+    "selected": true
+  },
+  "ki-code-input": {
+    "value": true
+  },
+  "ki-color-picker": {
+    "value": true
+  },
+  "ki-combobox": {
+    "value": true
+  },
+  "ki-command-palette": {
+    "open": true,
+    "value": true
+  },
+  "ki-date-picker": {
+    "value": true
+  },
+  "ki-details": {
+    "open": true
+  },
+  "ki-diagram": {
+    "view": true
+  },
+  "ki-dialog": {
+    "closeOnBackdrop": false,
+    "open": true
+  },
+  "ki-diff": {
+    "layout": true
+  },
+  "ki-drawer": {
+    "modal": false,
+    "open": true
+  },
+  "ki-fab-menu": {
+    "open": true
+  },
+  "ki-file-tree": {
+    "selected": true
+  },
+  "ki-file-upload": {
+    "disabled": false,
+    "files": true,
+    "multiple": false,
+    "required": false
+  },
+  "ki-filter-bar": {
+    "value": true
+  },
+  "ki-form": {
+    "value": true
+  },
+  "ki-icon-button": {
+    "selected": true
+  },
+  "ki-input": {
+    "value": true
+  },
+  "ki-lightbox": {
+    "index": true,
+    "open": true
+  },
+  "ki-list": {
+    "value": true
+  },
+  "ki-list-item": {
+    "selected": true
+  },
+  "ki-menu": {
+    "open": true
+  },
+  "ki-menu-item": {
+    "checked": true
+  },
+  "ki-message": {
+    "feedback": true,
+    "messageRole": false
+  },
+  "ki-note": {
+    "icon": false
+  },
+  "ki-notification-center": {
+    "filter": true,
+    "open": true,
+    "value": true
+  },
+  "ki-number-input": {
+    "value": true
+  },
+  "ki-popover": {
+    "arrow": false,
+    "open": true
+  },
+  "ki-prompt-input": {
+    "value": true
+  },
+  "ki-radio": {
+    "disabled": false
+  },
+  "ki-radio-group": {
+    "disabled": false,
+    "required": false,
+    "value": true
+  },
+  "ki-rating": {
+    "value": true
+  },
+  "ki-reasoning": {
+    "open": true
+  },
+  "ki-rich-text-editor": {
+    "value": true
+  },
+  "ki-search": {
+    "open": true,
+    "value": true
+  },
+  "ki-segment": {
+    "disabled": false
+  },
+  "ki-segmented-control": {
+    "value": true
+  },
+  "ki-select": {
+    "value": true
+  },
+  "ki-show-more": {
+    "open": true
+  },
+  "ki-sidebar": {
+    "collapsed": true
+  },
+  "ki-skeleton": {
+    "animated": false
+  },
+  "ki-slider": {
+    "value": true
+  },
+  "ki-sources": {
+    "open": true
+  },
+  "ki-split-panel": {
+    "collapsed": true,
+    "endCollapsed": true,
+    "position": true
+  },
+  "ki-switch": {
+    "checked": true
+  },
+  "ki-table": {
+    "loading": false,
+    "selectable": false,
+    "stickyHeader": false
+  },
+  "ki-tabs": {
+    "value": true
+  },
+  "ki-textarea": {
+    "value": true
+  },
+  "ki-time-input": {
+    "value": true
+  },
+  "ki-time-slot-picker": {
+    "timeZone": true,
+    "value": true
+  },
+  "ki-toast": {
+    "dismissed": true,
+    "queued": false
+  },
+  "ki-tool-call": {
+    "open": true
+  },
+  "ki-tour": {
+    "current": true,
+    "open": true,
+    "value": true
+  },
+  "ki-tree-item": {
+    "expanded": true,
+    "selected": true
+  },
+  "ki-user-menu": {
+    "open": true,
+    "theme": true,
+    "value": true
+  },
+  "ki-voice-input": {
+    "state": true
+  },
+  "ki-wizard": {
+    "current": true
+  },
+  "ki-workflow": {
+    "listView": true,
+    "selected": true
+  },
+  "ki-writing-assistant": {
+    "suggestion": true
+  }
+}

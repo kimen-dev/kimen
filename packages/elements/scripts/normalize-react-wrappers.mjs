@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { COMPONENT_TAG } from './component-metadata.mjs';
+import controlledPropAudit from './react-controlled-props.json' with { type: 'json' };
 import requiredEvents from './react-required-events.json' with { type: 'json' };
+
+// Stencil permits internal writes for configuration, aliases and composition.
+// React controls only state written in response to a user action.
+const configurationProps = new Set(['disabled', 'required', 'readonly', 'readOnly', 'name']);
 
 // Required keys from the pre-controlled-controls wrapper contract remain
 // required for consumers reading those maps. New keys are optional in the
@@ -84,7 +89,18 @@ function propDefault(tag, prop) {
 }
 
 function wrapperPropOptions(tag, props) {
-  const mutable = props.filter(({ mutable }) => mutable).map(({ name }) => name);
+  const candidates = props.filter(({ mutable }) => mutable).map(({ name }) => name);
+  const audit = controlledPropAudit[tag] ?? {};
+  const difference = [
+    ...candidates.filter((name) => !Object.hasOwn(audit, name)),
+    ...Object.keys(audit).filter((name) => !candidates.includes(name)),
+  ];
+  if (difference.length) {
+    throw new Error(`React controlled-prop audit differs for ${tag}: ${difference.join(', ')}`);
+  }
+  const mutable = candidates.filter((name) => audit[name]);
+  const flag = mutable.find((name) => configurationProps.has(name));
+  if (flag) throw new Error(`React cannot control configuration prop ${tag}.${flag}`);
   const attributes = Object.fromEntries(
     props
       .filter(

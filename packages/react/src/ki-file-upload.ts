@@ -21,7 +21,7 @@ export type KiFileUploadEvents = {
 
 export const KiFileUpload: StencilReactComponent<KiFileUploadElement, KiFileUploadEvents, Components.KiFileUpload> = /*@__PURE__*/ createComponent<KiFileUploadElement, KiFileUploadEvents, Components.KiFileUpload>({
     tagName: 'ki-file-upload',
-    mutableProps: ["disabled","files","multiple","required"],
+    mutableProps: ["files"],
     propAttributes: {"files":null},
     propDefaults: () => ({
       "browseLabel": "Browse files",
