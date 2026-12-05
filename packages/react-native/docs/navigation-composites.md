@@ -80,5 +80,5 @@ the primary action keeps its own callback. Add the `ki-menu` and
 ```
 
 Wrap a named icon toggle in `KiTooltip` and add the `ki-tooltip` token group.
-Hardware focus and a touch hold reveal the tooltip. Activating the toggle
-continues to change its checked state.
+A touch hold reveals the tooltip. Android hardware focus also reveals it.
+Activating the toggle continues to change its checked state.

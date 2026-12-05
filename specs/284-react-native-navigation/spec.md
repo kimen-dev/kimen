@@ -95,8 +95,10 @@ Feature: Native navigation and structure primitives
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
-| S10 | Applies | Focusing the toggle shows its tooltip while preserving its accessible name and checked state. |
+| S10 | Adapted | Android focus shows the tooltip and preserves the toggle’s accessible name and checked state. On iOS, use a touch hold. iPhone Fabric emits View focus events only when its internal `enableImperativeFocus` flag is enabled. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
+
+[React Native’s iPhone Fabric focus events](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903) · [Default flag value](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
 
 ### ki-details
 

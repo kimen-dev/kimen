@@ -228,8 +228,8 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Hardware focus or a long press reveals the
-  preview. A tap runs the original action. The tooltip also accepts a
+  and a supplementary `label`. A touch hold reveals the preview. Android
+  hardware focus also reveals it. A tap runs the original action. The tooltip also accepts a
   `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
@@ -249,6 +249,17 @@ The theme provider selects light, dark, density and accessibility settings.
 Reduced motion keeps overlays at their final positions. Modal surfaces
 use the platform's safe area and scroll bodies that can accommodate
 larger text.
+
+### Tooltip device verification
+
+On Android, check that hardware focus on a standalone trigger and on Bold in
+a ButtonGroup shows its tooltip and that moving focus away dismisses it.
+On iPhone, check the same controls with Full Keyboard Access and verify that
+VoiceOver reads the hint and a touch hold still reveals the tooltip. The
+default iPhone Fabric build gates View focus and blur events behind the
+internal `enableImperativeFocus` flag. `focusable` allows the view to receive
+focus and does not enable those events. [Fabric focus implementation](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903)
+· [Feature flag defaults](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
 
 ## Data and time views
 

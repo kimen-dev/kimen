@@ -4,7 +4,7 @@ import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-toolt
 import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { BackHandler, I18nManager, Pressable, Text } from 'react-native';
+import { BackHandler, I18nManager, Platform, Pressable, Text } from 'react-native';
 
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 
@@ -55,7 +55,8 @@ it('S1 S2 S7 S8 preserves tap, exposes the hint and hides the duplicate preview 
   expect(hasPreview()).toBeNull();
 });
 
-it('S4 S6 shows the measured tooltip on focus and removes it on blur', async () => {
+it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   measureFrames([40, 200, 44, 44]);
   await renderOverlay(tooltip());
   const graph = action('Graph');

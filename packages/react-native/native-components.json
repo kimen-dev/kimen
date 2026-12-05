@@ -913,7 +913,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on focus or touch hold.",
+        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on a touch hold or on Android hardware focus.",
         "reason": "Describe the native view and host composition."
       }
     },
@@ -7997,7 +7997,7 @@
     ],
     "guidance": {
       "description": {
-        "text": "Reveal supplementary information beside a trigger on hardware focus or long press.",
+        "text": "Reveal supplementary information beside a trigger on a touch hold or on Android hardware focus.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {

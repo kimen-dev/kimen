@@ -287,9 +287,14 @@ it('records the retained legacy weekday lists and the native parser boundary', (
   expect(decision).toContain('209,952');
 });
 
-it('records the implemented ButtonGroup tooltip focus outcome as applying on native', () => {
-  const matrix = read('specs/284-react-native-navigation/spec.md')
+it('records the iOS Fabric focus limitation for ButtonGroup and standalone Tooltip', () => {
+  const buttonGroup = read('specs/284-react-native-navigation/spec.md')
     .split(/^### /mu)
     .find((section) => section.startsWith('ki-button-group\n'));
-  expect(matrix).toMatch(/^\| S10 \| Applies \|/mu);
+  const tooltip = read('specs/282-react-native-overlay-primitives/spec.md')
+    .split(/^### /mu)
+    .find((section) => section.startsWith('ki-tooltip\n'));
+  expect(buttonGroup).toMatch(/^\| S10 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
+  expect(tooltip).toMatch(/^\| S4 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
+  expect(tooltip).toMatch(/^\| S6 \| Adapted \| .*iOS.*enableImperativeFocus/mu);
 });

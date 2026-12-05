@@ -352,20 +352,22 @@ to measure and clamp to the resulting content area.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
-| S2 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
+| S1 | Adapted | Android hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S2 | Adapted | Releasing the held trigger or moving Android hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
 | S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |
 | S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
-| S6 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
+| S6 | Adapted | Android blur hides the focused tooltip. On iOS, releasing a touch hold hides the preview after its delay. iPhone Fabric gates View blur events behind the internal `enableImperativeFocus` flag. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
-| S7 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S7 | Adapted | Android hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |
 | S10 | Applies | The tooltip honors a forced dark scheme. |
 | S11 | Applies | Logical placements follow the document's writing direction. |
 | S17 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
+
+[React Native’s iPhone Fabric focus events](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903) · [Default flag value](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)

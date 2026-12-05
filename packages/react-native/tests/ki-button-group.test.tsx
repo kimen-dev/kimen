@@ -159,7 +159,8 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
   expect(animation).not.toHaveBeenCalled();
 });
 
-it('S10 shows the tooltip on focus while keeping the toggle named and pressed', async () => {
+it('S10 shows the tooltip on focus while keeping the toggle named and pressed on Android', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);
   measureFrames([50, 180, 44, 44]);
   const change = jest.fn();
