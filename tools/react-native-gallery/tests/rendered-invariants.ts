@@ -141,6 +141,26 @@ function unavailable(node: TestInstance) {
   );
 }
 
+function labelsDisabledControl(node: TestInstance) {
+  if (
+    !textHost(node) ||
+    node.props['accessible'] !== false ||
+    node.props['importantForAccessibility'] !== 'no'
+  )
+    return false;
+  const label = normalized(textRuns(node));
+  return (
+    !!label &&
+    node.parent?.children.some(
+      (sibling) =>
+        typeof sibling !== 'string' &&
+        control(sibling) &&
+        unavailable(sibling) &&
+        name(sibling).startsWith(label),
+    )
+  );
+}
+
 type RGBA = readonly [number, number, number, number];
 function rgba(value: unknown): RGBA | undefined {
   if (typeof value !== 'string' && typeof value !== 'number') return;
@@ -345,7 +365,7 @@ export function inspectRenderedTree(
     const vector = svgShape.test(host.type);
     const vectorText = host.type.startsWith('RNSVGText') && host.props['content'] != null;
     const lineage = ancestry(host);
-    if (lineage.some(unavailable)) continue;
+    if (lineage.some((node) => unavailable(node) || labelsDisabledControl(node))) continue;
     const surface = vector ? svgSurface(lineage) : {};
     const glyph =
       vector &&

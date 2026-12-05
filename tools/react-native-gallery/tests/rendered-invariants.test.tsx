@@ -2,8 +2,8 @@
 import { expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { inspectFocus, inspectTouchTargets } from './rendered-invariants';
+import { Pressable, Text, View } from 'react-native';
+import { inspectFocus, inspectRenderedTree, inspectTouchTargets } from './rendered-invariants';
 
 it.each(['ltr', 'rtl'] as const)('S1 measures the clipped hit region in %s', async (direction) => {
   await render(
@@ -52,5 +52,32 @@ it.each([
     const violations: string[] = [];
     await inspectFocus([screen.getByRole('button')], new Set([ink]), violations);
     expect(violations).toEqual(expected);
+  },
+);
+
+it.each([false, true])(
+  'S1 applies the contrast exemption to a disabled field label: %s',
+  async (disabled) => {
+    await render(
+      <View testID="select">
+        <Text accessible={false} importantForAccessibility="no" style={{ color: '#dddddd' }}>
+          Country
+        </Text>
+        <View
+          accessible
+          accessibilityRole="combobox"
+          accessibilityLabel="Country"
+          accessibilityState={{ disabled }}
+        />
+      </View>,
+    );
+    const violations: string[] = [];
+    inspectRenderedTree(
+      screen.getByTestId('select'),
+      { tag: 'ki-select', props: { disabled }, children: [], slots: {} },
+      '#ffffff',
+      violations,
+    );
+    expect(violations).toEqual(disabled ? [] : [expect.stringContaining('text: Country')]);
   },
 );
