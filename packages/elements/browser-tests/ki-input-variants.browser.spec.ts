@@ -969,16 +969,25 @@ it.skipIf(server.browser !== 'chromium')(
     const control = textbox.element() as HTMLTextAreaElement;
     control.setSelectionRange(1, 1);
     const editorInputs = vi.fn<(event: Event) => void>();
+    const editorDrafts: string[] = [];
     const hostInputs = vi.fn<(event: Event) => void>();
     const ended = vi.fn();
     const committed: string[] = [];
-    control.addEventListener('input', editorInputs);
+    control.addEventListener(
+      'input',
+      (event) => {
+        editorInputs(event);
+        editorDrafts.push(control.value);
+      },
+      { capture: true },
+    );
     control.addEventListener('compositionend', ended);
     host.addEventListener('input', hostInputs);
     host.addEventListener('change', () => committed.push(host.value));
 
     await commands.textareaComposition('k');
     await expect.element(textbox).toHaveValue('Ak');
+    expect(editorInputs).toHaveBeenCalledOnce();
     expect(hostInputs).toHaveBeenCalledOnce();
     const reset = vi.fn();
     // Reset after the native commit starts but before its pending input is applied.
@@ -996,6 +1005,12 @@ it.skipIf(server.browser !== 'chromium')(
 
     await commands.textareaComposition('か', true);
 
+    expect(editorInputs).toHaveBeenCalledTimes(2);
+    expect(editorInputs).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ isTrusted: true, inputType: 'insertCompositionText' }),
+    );
+    expect(editorDrafts[1]).toContain('か');
     expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
     expect(ended).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data: 'か', isTrusted: true }),
