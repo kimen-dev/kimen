@@ -57,24 +57,37 @@ async function stripLazyReadiness(packageRoot) {
 async function main() {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
-  const { normalizeNewJsxAttributes, normalizeOptionalReflectingClassMembers } = await import(
+  const { normalizeNewJsxAttributes } = await import(
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/public-api-namespaces.mjs')).href
   );
   const report = await normalizePackageDeclarations({ packageRoot, workspaceRoot });
   await stripLazyReadiness(packageRoot);
-  // Textarea uses accessors for host writes and supplied messages. Its
-  // published class exposes writable properties to TypeScript consumers.
+  // Preserve the published writable properties behind the Textarea accessors.
   const textarea = resolve(packageRoot, 'dist/types/components/ki-textarea/ki-textarea.d.ts');
   const textareaSource = await readFile(textarea, 'utf8');
-  const textareaType = normalizeOptionalReflectingClassMembers(textareaSource).replaceAll(
-    /^ {4}get value\(\): string;\r?\n {4}set value\(value: string\);$/gmu,
-    '    value: string;',
-  );
+  const textareaType = textareaSource
+    .replaceAll(
+      /^ {4}get value\(\): string;\r?\n {4}set value\(value: string\);$/gmu,
+      '    value: string;',
+    )
+    .replaceAll(
+      /^ {4}get maxlengthErrorText\(\): string \| undefined;\r?\n {4}set maxlengthErrorText\(message: string \| undefined\);$/gmu,
+      '    maxlengthErrorText?: string;',
+    );
   if (textareaSource !== textareaType) await writeFile(textarea, textareaType, 'utf8');
   for (const relativePath of ['src/components.d.ts', 'dist/types/components.d.ts']) {
     const path = resolve(packageRoot, relativePath);
     const source = await readFile(path, 'utf8');
-    const normalized = normalizeNewJsxAttributes(source);
+    // Keep the shipped optional instance and JSX props, and required attribute-map key.
+    const textareaProps = source.replaceAll(
+      /^ {4}interface KiTextarea(Attributes)? \{[\s\S]*?^ {4}\}/gmu,
+      (declaration, attributes) =>
+        declaration.replaceAll(
+          '"maxlengthErrorText": string | undefined;',
+          `"maxlengthErrorText"${attributes ? '' : '?'}: string;`,
+        ),
+    );
+    const normalized = normalizeNewJsxAttributes(textareaProps);
     if (normalized !== source) await writeFile(path, normalized, 'utf8');
   }
   process.stdout.write(

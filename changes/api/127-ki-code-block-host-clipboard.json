@@ -1,54 +1,20 @@
 {
-  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
   "baselineVersions": {
-    "@kimen/elements": "0.9.0"
+    "@kimen/elements": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-code-block/properties/writeClipboard": {
-      "after": "2a57d29062a1e9f7427149af726ee70d180efb21b5d9770b8ae6f2987e937023",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-copy-button/properties/writeClipboard": {
-      "after": "2a57d29062a1e9f7427149af726ee70d180efb21b5d9770b8ae6f2987e937023",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCodeBlock/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCopyButton/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCodeBlock/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCodeBlock/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCopyButton/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCodeBlock/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/writeClipboard": {
-      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    }
+    "/packages/@kimen~1elements/components/ki-code-block/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
+    "/packages/@kimen~1elements/components/ki-copy-button/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "72eb5acfae259b065652e3594648321504d66e1be4f362a0b8e4804aa7e706c9",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "fca583559f6fa271bd9de2346a2b9df6b129925c9117d07ed2ada7b7915e4649",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "86f6ef111ffbb025ad01baf946b3e261c74fae0dcb37d41306cccaa2e79605ea",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "154c9683d88a827007ce1adbb4489219790e363de58be806cb39ce488c866550"
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Let web code blocks and copy buttons delegate writes to the application clipboard.",
   "release": "minor",
-  "schemaVersion": 3
+  "schemaVersion": 2
 }

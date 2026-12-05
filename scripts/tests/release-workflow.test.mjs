@@ -11,7 +11,6 @@ import {
   BROWSER_GATE_EVIDENCE_ID,
   RELEASE_BROWSER_ENGINES,
 } from '../release/compose-gate-evidence.mjs';
-import { recordPublication } from '../release/record-publication.mjs';
 
 const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
@@ -95,47 +94,6 @@ function readNestedYamlScalar(source, parentKey, childKey) {
   }
   return null;
 }
-
-test('@spec:018-project-integrity-hardening S10 only a completed npm publish can record a release', () => {
-  const publisher = readJob(releaseWorkflow, 'publish');
-  const marker = readJob(releaseWorkflow, 'record-publication');
-  assert.doesNotMatch(publisher, /contents: write|record-publication\.mjs/u);
-  assert.deepEqual(readYamlList(marker, 'needs'), ['publish', 'validate-core']);
-  assert.match(marker, /if:.*needs\.publish\.result == 'success'/u);
-  assert.match(marker, /^ {6}contents: write$/mu);
-  assert.doesNotMatch(marker, /id-token: write|npm publish/u);
-  assert.match(marker, /run: node scripts\/release\/record-publication\.mjs/u);
-});
-
-test('@spec:018-project-integrity-hardening S10 a publication retry only accepts the same candidate SHA', async () => {
-  const sourceSha = 'a'.repeat(40);
-  const ref = 'refs/tags/published/v1.3.0';
-  const input = {
-    repository: 'kimen-dev/kimen',
-    tag: 'v1.3.0',
-    sourceSha,
-    token: 'fixture-token',
-  };
-  assert.equal(
-    await recordPublication(input, async (url, options) => {
-      assert.match(url, /\/repos\/kimen-dev\/kimen\/git\/refs$/u);
-      assert.equal(options.method, 'POST');
-      assert.deepEqual(JSON.parse(options.body), { ref, sha: sourceSha });
-      return { status: 201 };
-    }),
-    ref,
-  );
-
-  const existing = (sha) => async (url, options) =>
-    options.method === 'POST'
-      ? { status: 422 }
-      : {
-          ok: url.endsWith('/git/ref/tags/published/v1.3.0'),
-          json: async () => ({ ref, object: { type: 'commit', sha } }),
-        };
-  assert.equal(await recordPublication(input, existing(sourceSha)), ref);
-  await assert.rejects(recordPublication(input, existing('b'.repeat(40))), /HTTP 422/u);
-});
 
 test('@spec:018-project-integrity-hardening S6 prerelease uses exactly Chromium, Firefox and WebKit', () => {
   const browserJob = readJob(releaseWorkflow, 'browser');

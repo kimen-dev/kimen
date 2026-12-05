@@ -69,14 +69,11 @@ anything else fails the gate. Internal DTCG type/default representation
 changes — and changes in how the stylesheets carry the same effective values —
 do not override this published CSS contract.
 
-The production gate reads the newest `published/vX.Y.Z` marker on protected
-main and verifies the snapshot digest across its index and component shards.
-The release workflow records that marker after all candidate packages reach npm.
-Until the first marker exists, the gate uses the newest stable release tag
-from before the marker protocol. The local Git repository must contain that
-release. Explicit historical baselines can use
-`changes/api/baselines/<version>.json`. A missing baseline is allowed only for
-an explicit first-release declaration.
+Previous-release baselines live at
+`changes/api/baselines/<version>.json`, are committed from a protected release
+tag and retain their digest. In a shallow/offline checkout the checked-in
+baseline is authoritative. A missing baseline is allowed only for an explicit
+first-release declaration; it never silently becomes PATCH/N/A.
 
 ## Active change declarations
 
@@ -88,54 +85,32 @@ directory level.
 
 ```json
 {
-  "schemaVersion": 3,
+  "schemaVersion": 2,
   "packages": ["@kimen/elements"],
-  "baselineVersions": { "@kimen/elements": "0.9.0" },
+  "baselineVersions": { "@kimen/elements": "0.0.0" },
   "baselineSha256": "<64-hex>",
-  "declaredAt": "2026-12-05T05:30:00.000Z",
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-button/properties/legacy": {
-      "before": "<64-hex>",
-      "after": "<64-hex>"
-    }
+    "/packages/@kimen~1elements/components/ki-button/properties/legacy": "<64-hex>"
   },
   "release": "major",
   "reason": "Remove the deprecated legacy property after one minor cycle."
 }
 ```
 
-Each JSON Pointer names a member. Its before and after signatures are SHA-256
-digests of canonical arrays containing the bound member value. An empty array
-represents absence. A newly added collection or set member can bind its
-presence separately from its contents. Each declaration's package list
-matches its deltas and its package versions match the verified baseline it
-names. Existing schema v2 files continue to bind exact before-to-after deltas
-through their original fingerprints.
-TypeScript interfaces use a member path below the module symbol, such as
-`/symbols/JSX/interfaces/LocalJSX/KiTextarea/properties/maxlengthMode`.
-Interface headers and the remaining symbol signature have separate paths.
-For schema v2 and v3 declarations that bind a pre-split module symbol, the
-gate verifies both full signatures against the declaration, using its own
-baseline and the candidate. It then uses the same member projection for
-those signatures and the published comparison. A different candidate
-member signature requires its own declaration. When a merge changes an
-unrelated member in the sealed symbol, `api:migrate` verifies the original
-seal from the pre-merge snapshot and carries the matching individual
-transitions into the latest published comparison.
+Each JSON Pointer names an exact delta. Its digest covers the classified
+before and after values, the package, the change kind and the minimum release
+class. A newly published collection has a presence marker and fingerprints
+for its members. This lets another declaration add a sibling without changing
+the first declaration's digest. Each declaration's package list matches its
+deltas and its package versions match the protected baseline.
 
-For each changed member, the latest declaration must bind the exact jump
-from the published signature to the current signature. The record with the
-latest `declaredAt` wins. The declaration CLI writes an ISO timestamp later
-than those already in the ledger. For older records, use the Git addition
-commit date. Records without an addition commit sort first. File names
-resolve ties. Pre-split declarations use this same order. An unresolved
-aggregate supersedes older member bindings within its changed interface.
-The latest record contributes its release
-class if both signatures match and the class meets the member's release
-floor. Earlier entries for that member are ignored. Declarations for other
-members keep their own precedence. A member whose signature already matches
-the published snapshot needs no declaration. Unknown unowned deltas and new
-frozen-root symbols always fail.
+Every public delta requires a matching fingerprint from a declaration whose
+release class meets its minimum. The highest matching class sets the release
+class for the combined candidate. A later declaration can cover an updated
+value at the same path while older fingerprints at that path lose their
+authority. A declaration for a path that no longer differs from the protected
+baseline must be retired. Unknown unowned deltas and new frozen-root symbols
+always fail.
 
 The one-time `pre-067.json` record rehydrates the already accepted deltas
 from a frozen snapshot and its archived cumulative declaration. The accepted

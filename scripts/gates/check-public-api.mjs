@@ -1,24 +1,22 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S10
-import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
-import { basename, dirname, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson, canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { readDirectoryPublicApiSnapshot } from '../lib/public-api-storage.mjs';
-import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 import {
   createAcceptedPublicApiDeclaration,
   createPublicApiSnapshot,
   evaluatePublicApiChange,
-  withoutPublishedBootstrapDeclarations,
 } from '../lib/public-api.mjs';
 
 const OPTIONS = Object.freeze(['--baseline', '--candidate', '--declarations', '--declaration']);
 const USAGE =
-  'usage: check-public-api.mjs --baseline <published|snapshot.json|none> --candidate <snapshot.json|directory> --declarations <directory>';
+  'usage: check-public-api.mjs --baseline <snapshot.json|none> --candidate <snapshot.json|directory> --declarations <directory>';
 const MISSING_OPTIONS = `${USAGE}; explicit --baseline, --candidate, and --declarations are required`;
 const PRE_067_SURFACE_SHA256 = '916315c023aa2c2168bcfd27b6e7f8171796000ed786778c293d598804e9264e';
 const PUBLISHED_TOKEN_DEPRECATIONS_SHA256 =
@@ -113,153 +111,77 @@ export async function readPublishedTokenDeprecations(directory) {
   return published;
 }
 
-function declarationAdditionTimes(directory) {
-  const options = { cwd: directory, encoding: 'utf8' };
-  const location = spawnSync('git', ['rev-parse', '--show-prefix'], options);
-  if (location.status !== 0) return new Map();
-  const prefix = location.stdout.trimEnd();
-  const history = spawnSync(
-    'git',
-    ['log', '--diff-filter=A', '--no-renames', '--format=%x00%ct', '--name-only', '-z', '--', '.'],
-    options,
-  );
-  const times = new Map();
-  let time;
-  for (const token of (history.stdout ?? '').split('\0')) {
-    if (token === '') time = undefined;
-    else if (time === undefined) time = Number(token) * 1_000;
-    else {
-      const path = token.replace(/^\n/u, '');
-      if (path.startsWith(prefix) && !times.has(path.slice(prefix.length))) {
-        times.set(path.slice(prefix.length), time);
-      }
-    }
-  }
-  return times;
-}
-
-export function orderPublicApiDeclarations(entries) {
-  return [...entries].sort(
-    (a, b) => a.time - b.time || (a.name < b.name ? -1 : Number(a.name > b.name)),
-  );
-}
-
-function declaredTime(record, name) {
-  if (!Object.hasOwn(record, 'declaredAt')) return undefined;
-  const time = Date.parse(record.declaredAt);
-  if (
-    typeof record.declaredAt !== 'string' ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u.test(
-      record.declaredAt,
-    ) ||
-    !Number.isFinite(time)
-  ) {
-    throw new TypeError(`API declaration ${name} must use an ISO timestamp for declaredAt`);
-  }
-  return time;
-}
-
-export async function readPublicApiDeclarationLedger(
+export async function readPublicApiDeclarations(
   directory,
-  { baseline, publishedDeclarations = [], readText = readFile } = {},
+  { baseline, except, readText = readFile } = {},
 ) {
   const absolute = resolve(directory);
   const entries = await readdir(absolute, { withFileTypes: true });
   const paths = entries
     .filter((entry) => entry.name.endsWith('.json'))
+    .sort((a, b) => a.name.localeCompare(b.name))
     .map((entry) => {
       if (!entry.isFile()) throw new Error(`API declaration is not a regular file: ${entry.name}`);
       return resolve(absolute, entry.name);
     });
-  const declarations = await Promise.all(
-    paths.map(async (path) => {
-      const record = await readCanonicalJson('declaration', path, { readText });
-      if (path !== resolve(absolute, 'pre-067.json')) return record;
-      if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
-        return record;
+  return Promise.all(
+    paths
+      .filter((path) => path !== except)
+      .map(async (path) => {
+        const record = await readCanonicalJson('declaration', path, { readText });
+        if (path !== resolve(absolute, 'pre-067.json')) return record;
 
-      const { acceptedSnapshot, legacyDeclaration } = record;
-      const archivalName = /^[a-z0-9][a-z0-9-]*\.json$/u;
-      if (
-        Object.keys(record).length !== 2 ||
-        !/^[a-z0-9][a-z0-9-]*\.json\.gz$/u.test(acceptedSnapshot) ||
-        !archivalName.test(legacyDeclaration)
-      ) {
-        throw new Error('Invalid pre-067 accepted public API record');
-      }
-      const [candidate, declaration] = await Promise.all([
-        readCanonicalJson('accepted snapshot', resolve(absolute, 'accepted', acceptedSnapshot), {
-          readText: async (absolutePath) =>
-            gunzipSync(await readFile(absolutePath), {
-              maxOutputLength: 16 * 1024 ** 2,
-            }).toString('utf8'),
-        }),
-        readCanonicalJson('legacy declaration', resolve(absolute, 'archive', legacyDeclaration), {
-          readText,
-        }),
-      ]);
-      if (candidate.surfaceSha256 !== PRE_067_SURFACE_SHA256) {
-        throw new Error('The accepted pre-067 public API surface is immutable');
-      }
-      // Materialize the legacy release's exact delta bindings from its
-      // frozen snapshot; no fingerprint depends on the working candidate.
-      return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
-    }),
+        const { acceptedSnapshot, legacyDeclaration } = record;
+        const archivalName = /^[a-z0-9][a-z0-9-]*\.json$/u;
+        if (
+          Object.keys(record).length !== 2 ||
+          !/^[a-z0-9][a-z0-9-]*\.json\.gz$/u.test(acceptedSnapshot) ||
+          !archivalName.test(legacyDeclaration)
+        ) {
+          throw new Error('Invalid pre-067 accepted public API record');
+        }
+        const [candidate, declaration] = await Promise.all([
+          readCanonicalJson('accepted snapshot', resolve(absolute, 'accepted', acceptedSnapshot), {
+            readText: async (absolutePath) =>
+              gunzipSync(await readFile(absolutePath), {
+                maxOutputLength: 16 * 1024 ** 2,
+              }).toString('utf8'),
+          }),
+          readCanonicalJson('legacy declaration', resolve(absolute, 'archive', legacyDeclaration), {
+            readText,
+          }),
+        ]);
+        if (candidate.surfaceSha256 !== PRE_067_SURFACE_SHA256) {
+          throw new Error('The accepted pre-067 public API surface is immutable');
+        }
+        // Materialize the legacy release's exact delta bindings from its
+        // frozen snapshot; no fingerprint depends on the working candidate.
+        return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
+      }),
   );
-  const active = new Set(
-    withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations),
-  );
-  const addedTimes = declarationAdditionTimes(absolute);
-  return orderPublicApiDeclarations(
-    declarations.flatMap((record, index) => {
-      if (!active.has(record)) return [];
-      const name = basename(paths[index]);
-      return [
-        {
-          name,
-          record,
-          time: declaredTime(record, name) ?? addedTimes.get(name) ?? Number.NEGATIVE_INFINITY,
-        },
-      ];
-    }),
-  );
-}
-
-export async function readPublicApiDeclarations(directory, options) {
-  const ledger = await readPublicApiDeclarationLedger(directory, options);
-  return ledger.map(({ record }) => record);
 }
 
 export async function checkPublicApi({
   arguments_,
   readText = readFile,
   evaluate = evaluatePublicApiChange,
-  readPublication = readPublishedApiRelease,
 }) {
   const options = parsePublicApiArguments(arguments_);
-  const requestedBaseline = options.get('--baseline');
-  const publication = requestedBaseline === 'published' ? readPublication() : undefined;
   const [baseline, candidate] = await Promise.all([
-    publication?.baseline ?? optionalContract('baseline', requestedBaseline, readText),
+    optionalContract('baseline', options.get('--baseline'), readText),
     readPublicApiCandidate(options.get('--candidate'), { readText }),
   ]);
   if (options.has('--declarations')) {
     const directory = options.get('--declarations');
     const [declarations, publishedTokens] = await Promise.all([
-      readPublicApiDeclarations(directory, {
-        baseline,
-        readText,
-        publishedDeclarations: publication?.publishedDeclarations,
-      }),
+      readPublicApiDeclarations(directory, { baseline, readText }),
       readPublishedTokenDeprecations(directory),
     ]);
-    return evaluate({
-      baseline,
-      candidate,
-      declarations,
-      publishedTokens,
-      previousPublications: publication?.previousPublications,
-    });
+    const releasedNamespaces =
+      baseline?.surface.packages['@kimen/elements']?.version === '0.0.0'
+        ? readPublishedElementsNamespaces()
+        : undefined;
+    return evaluate({ baseline, candidate, declarations, publishedTokens, releasedNamespaces });
   }
   const declaration = await optionalContract('declaration', options.get('--declaration'), readText);
   return evaluate({ baseline, candidate, declaration });

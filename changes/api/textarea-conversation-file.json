@@ -1,0 +1,29 @@
+{
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineVersions": {
+    "@kimen/elements": "0.0.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items": "965ffdcc02dd8a62bb4bf67c1c73d1902237ac479536744e60906d1e377cd8e8",
+    "/packages/@kimen~1elements/components/ki-file-card/properties/thumbnailBlob": "ab2ddfb3796bf9afb1a3776c5913666e87e2043e6f2afd616715bce951ea7baf",
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/maxlength": "69626e8053e17efc80ff383481030faeb78be7b6304076c6106dc310b53ce9b8",
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/maxlength-mode": "2d4d03c7cf77da1bcfb985926ab34f104e1096cfcefa50bf89867a04cdbaa2fc",
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/minlength": "9f3d41f6c0eb877cbf9494fdfd59262c08be2faffb11572ed4bbaa58949fa6ad",
+    "/packages/@kimen~1elements/components/ki-textarea/properties/maxlength": "69626e8053e17efc80ff383481030faeb78be7b6304076c6106dc310b53ce9b8",
+    "/packages/@kimen~1elements/components/ki-textarea/properties/maxlengthMode": "2d4d03c7cf77da1bcfb985926ab34f104e1096cfcefa50bf89867a04cdbaa2fc",
+    "/packages/@kimen~1elements/components/ki-textarea/properties/minlength": "9f3d41f6c0eb877cbf9494fdfd59262c08be2faffb11572ed4bbaa58949fa6ad",
+    "/packages/@kimen~1elements/modules/./symbols/KiTextarea": "0bceadfdb621e39fa4bc345b9a20f5ead61033e7f021286aaf1f220a43393b2d",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "775e5befc078c2bc210ddbef540e0724a0c8b4c95bb3f755a42238e2754aa032",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "a871085ad2cc9eb0790331f1cacd7d1a4400bd405a0de5a2fc3e0aedfa7cbeb7",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "7fd0a35986d6d535b540b2db7b27f3619cff4d61f22b807a07b477a54e66df0d",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "a215484e4fa4a4e016439e3ad91772bf6797a8d86fc507966d7169f6025134cf",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem": "37da435bc0eaf1d25dff6397808333c625fac7dbc2a77043e067e9fe5d57b306"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Declare opt-in Textarea limits, Conversation List destinations and metadata, and File Card Blob previews.",
+  "release": "minor",
+  "schemaVersion": 2
+}

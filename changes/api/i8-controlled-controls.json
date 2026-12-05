@@ -1,206 +1,36 @@
 {
-  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
   "baselineVersions": {
-    "@kimen/elements": "0.9.0"
+    "@kimen/elements": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-button/attributes/controlled": {
-      "after": "d7e2b9eaaa229885c53233e5a7603e8aca86dd3fdd7c34cfb05f1e1dd6d77920",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-button/attributes/toggle/description": {
-      "after": "7c39f564b66f72bc08d2f33b7b8f07a8e25b46731780971bea29d5a8573d84e2",
-      "before": "49057d003be779b4239b17516ac3f3c02ff5e77f3dc7c44a0b63a61c7c6518bb"
-    },
-    "/packages/@kimen~1elements/components/ki-button/events/ki-activate": {
-      "after": "c6d4d0b00bf8a9386596a1fa2df97736c531d31457f9d72c91d9f8f8123256ac",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-button/events/ki-change/description": {
-      "after": "0f2fafb72f955fc86f0a56d949766a3d57e969436a56fd9dfc13cb5e01efe6e9",
-      "before": "395037af70cc1a0c97e49179f7744f2a6a21e46640710a79c35561d8460471d8"
-    },
-    "/packages/@kimen~1elements/components/ki-button/properties/controlled": {
-      "after": "d7e2b9eaaa229885c53233e5a7603e8aca86dd3fdd7c34cfb05f1e1dd6d77920",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-button/properties/toggle/description": {
-      "after": "7c39f564b66f72bc08d2f33b7b8f07a8e25b46731780971bea29d5a8573d84e2",
-      "before": "49057d003be779b4239b17516ac3f3c02ff5e77f3dc7c44a0b63a61c7c6518bb"
-    },
-    "/packages/@kimen~1elements/components/ki-checkbox/attributes/controlled": {
-      "after": "f721b72bd03955a6c4f8041e7c72fef3f3ec1ed0f47e8908379cf50f0b062908",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-checkbox/attributes/indeterminate/description": {
-      "after": "fcb58c55052b0f74d6b38b721bd8868b7bee67d29f9b228a56f245e04234b5fe",
-      "before": "756b3f5e0ae2c4041ad21b145d64ef74207102c1aa72127febe4ea981811b665"
-    },
-    "/packages/@kimen~1elements/components/ki-checkbox/events/ki-activate": {
-      "after": "e698bd0a03c47dee97879ed06db70a25a71b34a8c8ac1dfdc1c0062d36f92675",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-checkbox/properties/controlled": {
-      "after": "f721b72bd03955a6c4f8041e7c72fef3f3ec1ed0f47e8908379cf50f0b062908",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-checkbox/properties/indeterminate/description": {
-      "after": "fcb58c55052b0f74d6b38b721bd8868b7bee67d29f9b228a56f245e04234b5fe",
-      "before": "756b3f5e0ae2c4041ad21b145d64ef74207102c1aa72127febe4ea981811b665"
-    },
-    "/packages/@kimen~1elements/components/ki-rating/attributes/controlled": {
-      "after": "d36cfbe8e0de9ba8cbe0e5a06a423ab8761f683101da1544a7a110113f9386ad",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-rating/events/ki-activate": {
-      "after": "85ab7b3cf6edd124094489baf9fb7d2ed20ccd267e1fa3740afa4919f1f69961",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-rating/properties/controlled": {
-      "after": "d36cfbe8e0de9ba8cbe0e5a06a423ab8761f683101da1544a7a110113f9386ad",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/./symbols/KiButton": {
-      "after": "2a740d2a7b4f32ef5660e27c55cde9bb425e7e2febe36a2c2577517f86a5b3ca",
-      "before": "9c4cc3b36463abffbafcd612916e3f61b91bd4c4e89295bd4729cd5192891774"
-    },
-    "/packages/@kimen~1elements/modules/./symbols/KiCheckbox": {
-      "after": "eb69f7a3743c269bb6d2689244e72b0a45638e689804792197d3b5e054eed5aa",
-      "before": "14486788189daf54ccd89b0d1ab7335e5f94ee0fe53378ea4e2ea8a1af3f368f"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiButton/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCheckbox/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiRating/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButton/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButton/properties/onKi-activate": {
-      "after": "2e373a1f22fe6d77343ebd1d9f0ea3e04857ce8d37be6c698adc216397f323d4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCheckbox/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCheckbox/properties/onKi-activate": {
-      "after": "cd5eccee71c566c85a028e2946192ebfd588fdc3a383f53f0f362a85e8a7e5df",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCheckboxAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiRating/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiRating/properties/onKi-activate": {
-      "after": "3692998840265efb31b4241b7fc233161b3b498b0a0e0afe2b43f5c4cf1dd0f5",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiRatingAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent": {
-      "after": "1f20a4a394071385c02beda635776e0feedd6b11ca048905671ddddf1e04fb69",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent": {
-      "after": "eab0acd588af0552be069e11af3e604f228dc8529155e2fcaa1fc0103ac2c747",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent/properties/detail": {
-      "after": "6bdbe6d0e9359f7acff9aa3895751d08ac9309dfe6611a96398a574b92cf6bc2",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent/properties/target": {
-      "after": "15262d9eebc5d01c3a0b1b12cfb3e185364633d9c428938bb500cfe851d6fa59",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiButton/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCheckbox/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiRating/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButton/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButton/properties/onKi-activate": {
-      "after": "2e373a1f22fe6d77343ebd1d9f0ea3e04857ce8d37be6c698adc216397f323d4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCheckbox/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCheckbox/properties/onKi-activate": {
-      "after": "cd5eccee71c566c85a028e2946192ebfd588fdc3a383f53f0f362a85e8a7e5df",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCheckboxAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiRating/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiRating/properties/onKi-activate": {
-      "after": "3692998840265efb31b4241b7fc233161b3b498b0a0e0afe2b43f5c4cf1dd0f5",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiRatingAttributes/properties/controlled": {
-      "after": "adbe570cccf35cfe75b46322b6cd9db392b14d16aee35a95a3b4a169552636f3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent": {
-      "after": "1f20a4a394071385c02beda635776e0feedd6b11ca048905671ddddf1e04fb69",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent": {
-      "after": "eab0acd588af0552be069e11af3e604f228dc8529155e2fcaa1fc0103ac2c747",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent/properties/detail": {
-      "after": "6bdbe6d0e9359f7acff9aa3895751d08ac9309dfe6611a96398a574b92cf6bc2",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent/interfaces/KiCheckboxCustomEvent/properties/target": {
-      "after": "15262d9eebc5d01c3a0b1b12cfb3e185364633d9c428938bb500cfe851d6fa59",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    }
+    "/packages/@kimen~1elements/components/ki-button/attributes/controlled": "8b7e1f9f915833d8ce4bfeb66f9069bb115b474b3e6da4e5e5d22fb272c79f90",
+    "/packages/@kimen~1elements/components/ki-button/attributes/toggle": "6b3090cda79bed1f58c6850ec060e16f7435a02292a8ad669618d5c9a2be86fb",
+    "/packages/@kimen~1elements/components/ki-button/events/ki-activate": "68e6a6a5995026444e7ead1f2e6b36bdf1931ae7cf044d48e4e73d082517a302",
+    "/packages/@kimen~1elements/components/ki-button/events/ki-change": "77b17efc6e4a9e46f8459a10002ed51ac9e7af5d1e97ec108e53d52195fd560e",
+    "/packages/@kimen~1elements/components/ki-button/properties/controlled": "8b7e1f9f915833d8ce4bfeb66f9069bb115b474b3e6da4e5e5d22fb272c79f90",
+    "/packages/@kimen~1elements/components/ki-button/properties/toggle": "6b3090cda79bed1f58c6850ec060e16f7435a02292a8ad669618d5c9a2be86fb",
+    "/packages/@kimen~1elements/components/ki-checkbox/attributes/controlled": "0a866cba6b81299f1ddf70007d27714f7d460e1aa87812fbd67f68e6219c80f2",
+    "/packages/@kimen~1elements/components/ki-checkbox/attributes/indeterminate/description": "c55f6a176a0c990c4da40591defee272f044bff3ec31604153d2730613d6dc8e",
+    "/packages/@kimen~1elements/components/ki-checkbox/events/ki-activate": "2b939be3860d3da083921957274937b23ee285ca20e72518cfe03ee7fbce42cd",
+    "/packages/@kimen~1elements/components/ki-checkbox/properties/controlled": "0a866cba6b81299f1ddf70007d27714f7d460e1aa87812fbd67f68e6219c80f2",
+    "/packages/@kimen~1elements/components/ki-checkbox/properties/indeterminate/description": "c55f6a176a0c990c4da40591defee272f044bff3ec31604153d2730613d6dc8e",
+    "/packages/@kimen~1elements/components/ki-rating/attributes/controlled": "3c1339d5405f3eec1e9c69505d62ca433a4be41bf1d2f9b75262a9a7179647aa",
+    "/packages/@kimen~1elements/components/ki-rating/events/ki-activate": "eb8e4dbc6456a8f7368488e05bdb83752959bcb872809278e986b1c8c907eaf6",
+    "/packages/@kimen~1elements/components/ki-rating/properties/controlled": "3c1339d5405f3eec1e9c69505d62ca433a4be41bf1d2f9b75262a9a7179647aa",
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": "5b170711856acb9e5327e45da7da2860f614ff48a17916ebfddd7c242e189927",
+    "/packages/@kimen~1elements/modules/./symbols/KiCheckbox": "5aa55b5da4186f5fc76576d9c6df66c242424cc640bc2f10bbcd37a8330d45db",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "d85d3c81d9951f3d45a4d5065af7146ee94b771c879cf0a7817a7c0398973e4a",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "28ee535bd552587a3d2744b348151eed9215b4226067cba36de41c81132b972b",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiCheckboxCustomEvent": "7e7af16dc31d4a17c62d05b48dea80be412aae679ed6d71bf4bcc76bc080f51b",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "f3ed52ece4f564de3fc4b7e525473c06edc5b2dbcc5ddb744d8cf762382e502e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "f6f2262ff474b6de36d75485ec5539986db791c5841e4b770ff6540a8eccc4a6",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiCheckboxCustomEvent": "7e7af16dc31d4a17c62d05b48dea80be412aae679ed6d71bf4bcc76bc080f51b"
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add opt-in controlled state and typed activation to rating, checkbox and toggle button.",
   "release": "minor",
-  "schemaVersion": 3
+  "schemaVersion": 2
 }

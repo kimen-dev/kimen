@@ -2,18 +2,15 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { canonicalJson, canonicalJsonSha256 } from './canonical-json.mjs';
 import {
-  hasCompatibleClassAddition,
   hasCompatibleElementsClassAddition,
   hasCompatibleElementsNamespaceAddition,
-  hasCompatibleInterfaceAddition,
-  projectInterfaceMembers,
 } from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
 const SNAPSHOT_SCHEMA_VERSION = 1;
-const FINGERPRINT_DECLARATION_VERSION = 2;
-const DECLARATION_SCHEMA_VERSION = 3;
+const DECLARATION_SCHEMA_VERSION = 2;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
+const ACCEPTED_DECLARATION = Symbol('accepted public API declaration');
 const ELEMENTS_PACKAGE = '@kimen/elements';
 const SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -551,70 +548,44 @@ function compareRootSymbols(before, after, path, packageName, addChange, removal
   }
 }
 
-function elementsModuleRelease(subpath, symbol, before, after) {
-  if (
-    hasCompatibleInterfaceAddition(before, after) ||
-    hasCompatibleElementsNamespaceAddition(symbol, before, after) ||
-    (subpath === '.' &&
-      (hasCompatibleClassAddition(before, after) ||
-        hasCompatibleElementsClassAddition(before, after)))
-  )
-    return 'minor';
-  return 'major';
+function namespaceRelease(symbol, before, after) {
+  if (isDeepStrictEqual(before, after)) return 'patch';
+  return before &&
+    after &&
+    (hasCompatibleElementsNamespaceAddition(symbol, before, after) ||
+      hasCompatibleElementsClassAddition(before, after))
+    ? 'minor'
+    : 'major';
 }
 
-function compareInterfaceMembers(before, after, symbolPath, packageName, addChange) {
-  const { signature: oldSignature = '', ...oldMetadata } = before ?? {};
-  const { signature: newSignature = '', ...newMetadata } = after ?? {};
-  if (
-    (before && after && !isDeepStrictEqual(oldMetadata.kinds, newMetadata.kinds)) ||
-    ![oldSignature, newSignature].some((source) => /\binterface\s/u.test(source))
-  )
-    return false;
-  const previous = projectInterfaceMembers(oldSignature);
-  const next = projectInterfaceMembers(newSignature);
-  if (!previous.interfaces.size && !next.interfaces.size) return false;
-
-  function compare(path, oldValue, newValue, additive = true) {
-    if (isDeepStrictEqual(oldValue, newValue)) return;
-    const kind =
-      oldValue === undefined ? 'added' : newValue === undefined ? 'removed' : 'signature';
-    const release = kind === 'added' && additive ? 'minor' : 'major';
-    addChange(release, path, kind, packageName, { values: [oldValue, newValue] });
-  }
-
-  compare(
-    symbolPath,
-    before && { ...oldMetadata, signature: previous.rest },
-    after && { ...newMetadata, signature: next.rest },
-  );
-  for (const key of new Set([...previous.interfaces.keys(), ...next.interfaces.keys()])) {
-    const old = previous.interfaces.get(key);
-    const current = next.interfaces.get(key);
-    const interfacePath = [...symbolPath, 'interfaces', ...(old ?? current).path];
-    compare(interfacePath, old?.headers, current?.headers);
-    for (const name of new Set([
-      ...(old?.properties.keys() ?? []),
-      ...(current?.properties.keys() ?? []),
-    ])) {
-      const prior = old?.properties.get(name);
-      const property = current?.properties.get(name);
-      compare(
-        [...interfacePath, 'properties', name],
-        prior?.signatures,
-        property?.signatures,
-        !old || property?.optional,
-      );
-    }
-  }
-  return true;
-}
-
-function compareModules(before, after, path, packageName, addChange, removals, historical) {
+function compareModules(
+  before,
+  after,
+  path,
+  packageName,
+  addChange,
+  removals,
+  historical,
+  releasedNamespaces,
+) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
-  for (const subpath of new Set([...Object.keys(beforeModules), ...Object.keys(afterModules)])) {
+  const published = historical && packageName === ELEMENTS_PACKAGE ? releasedNamespaces : undefined;
+  const subpaths = new Set([
+    ...Object.keys(beforeModules),
+    ...Object.keys(afterModules),
+    ...Object.keys(published ?? {}).filter(
+      (subpath) => subpath !== '.' || subpath in beforeModules || subpath in afterModules,
+    ),
+  ]);
+  for (const subpath of subpaths) {
     const modulePath = [...path, subpath];
+    const publishedChanges = new Map(
+      Object.entries(published?.[subpath] ?? {}).map(([symbol, entry]) => [
+        symbol,
+        namespaceRelease(symbol, entry, afterModules[subpath]?.symbols?.[symbol]),
+      ]),
+    );
     if (!Object.hasOwn(afterModules, subpath)) {
       addChange('major', modulePath, 'removed', packageName);
       removals.push({ path: modulePath.join('.'), packageName, entry: beforeModules[subpath] });
@@ -622,6 +593,21 @@ function compareModules(before, after, path, packageName, addChange, removals, h
     }
     if (!Object.hasOwn(beforeModules, subpath)) {
       addChange('minor', modulePath, 'added', packageName);
+      for (const [symbol, release] of publishedChanges) {
+        if (release !== 'major') continue;
+        const symbolPath = [...modulePath, 'symbols', symbol];
+        if (Object.hasOwn(afterModules[subpath].symbols ?? {}, symbol)) {
+          // The historical module addition already bound this symbol's digest.
+          addChange('major', symbolPath, 'signature', packageName, { reuseBinding: true });
+        } else {
+          addChange('major', symbolPath, 'removed', packageName);
+          removals.push({
+            path: symbolPath.join('.'),
+            packageName,
+            entry: published?.[subpath]?.[symbol],
+          });
+        }
+      }
       continue;
     }
     const beforeModule = assertRecord(beforeModules[subpath], `${modulePath.join('.')} baseline`);
@@ -642,29 +628,46 @@ function compareModules(before, after, path, packageName, addChange, removals, h
       `${modulePath}.symbols baseline`,
     );
     const afterSymbols = assertRecord(afterModule.symbols ?? {}, `${modulePath}.symbols candidate`);
-    for (const symbol of new Set([...Object.keys(beforeSymbols), ...Object.keys(afterSymbols)])) {
+    for (const symbol of new Set([
+      ...Object.keys(beforeSymbols),
+      ...Object.keys(afterSymbols),
+      ...publishedChanges.keys(),
+    ])) {
       const symbolPath = [...modulePath, 'symbols', symbol];
-      const previous = beforeSymbols[symbol];
-      const candidate = afterSymbols[symbol];
-      if (!Object.hasOwn(afterSymbols, symbol)) {
-        if (!compareInterfaceMembers(previous, undefined, symbolPath, packageName, addChange))
-          addChange('major', symbolPath, 'removed', packageName);
-        removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
-      } else if (!Object.hasOwn(beforeSymbols, symbol)) {
-        if (!compareInterfaceMembers(undefined, candidate, symbolPath, packageName, addChange))
-          addChange('minor', symbolPath, 'added', packageName);
-      } else if (!isDeepStrictEqual(previous, candidate)) {
-        if (compareInterfaceMembers(previous, candidate, symbolPath, packageName, addChange))
-          continue;
+      const hadSymbol = Object.hasOwn(beforeSymbols, symbol);
+      const hasSymbol = Object.hasOwn(afterSymbols, symbol);
+      const released = publishedChanges.get(symbol);
+      if (!hasSymbol) {
+        addChange('major', symbolPath, 'removed', packageName);
+        if (hadSymbol)
+          removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
+      } else if (!hadSymbol) {
+        addChange(released === 'major' ? 'major' : 'minor', symbolPath, 'added', packageName, {
+          bindingRelease: 'minor',
+        });
+      } else if (
+        (released && released !== 'patch') ||
+        !isDeepStrictEqual(beforeSymbols[symbol], afterSymbols[symbol])
+      ) {
+        const generatedNamespace =
+          packageName === ELEMENTS_PACKAGE &&
+          (subpath === './loader' || subpath === './components') &&
+          (symbol === 'Components' || symbol === 'JSX');
+        const additiveRootClass =
+          packageName === ELEMENTS_PACKAGE &&
+          subpath === '.' &&
+          hasCompatibleElementsClassAddition(beforeSymbols[symbol], afterSymbols[symbol]);
         const release =
-          packageName === ELEMENTS_PACKAGE
-            ? elementsModuleRelease(subpath, symbol, previous, candidate)
-            : 'major';
-        const bindingRelease = historical
-          ? hasCompatibleInterfaceAddition(previous, candidate)
+          released ??
+          (additiveRootClass
             ? 'minor'
-            : 'major'
-          : undefined;
+            : generatedNamespace && !historical
+              ? namespaceRelease(symbol, beforeSymbols[symbol], afterSymbols[symbol])
+              : 'major');
+        // Keep the historical ledger's fingerprint after a candidate ships.
+        const publishedRootClass = subpath === '.' && publishedChanges.has(symbol);
+        const bindingRelease =
+          (generatedNamespace || publishedRootClass) && historical ? 'major' : undefined;
         addChange(release, symbolPath, 'signature', packageName, { bindingRelease });
       }
     }
@@ -842,7 +845,15 @@ function compareAnchorButtonStylesheets(before, after, path, packageName, addCha
   );
 }
 
-function comparePackage(packageName, before, after, addChange, removals, newRootSymbols) {
+function comparePackage(
+  packageName,
+  before,
+  after,
+  addChange,
+  removals,
+  newRootSymbols,
+  releasedNamespaces,
+) {
   const path = ['packages', packageName];
   compareEntryMap(
     before.exports,
@@ -868,6 +879,7 @@ function comparePackage(packageName, before, after, addChange, removals, newRoot
     addChange,
     removals,
     before.version === '0.0.0',
+    releasedNamespaces,
   );
   compareEntryMap(
     before.tokens,
@@ -927,70 +939,30 @@ function addedCollections(path) {
   return null;
 }
 
-function deltaDigest(classification, before, after, container = false) {
-  return canonicalJsonSha256({
-    ...classification,
-    before: before === undefined ? [] : [before],
-    after: after === undefined ? [] : [after],
-    container,
-  });
-}
-
-function memberSignature(value, present) {
-  // Set members have a path but no stored value of their own.
-  const member = value === undefined && present ? true : value;
-  return canonicalJsonSha256(member === undefined ? [] : [member]);
-}
-
 function bindDelta(
   deltas,
   path,
   beforeSurface,
   afterSurface,
   classification,
-  { bindingRelease = classification.release, values } = {},
+  bindingRelease = classification.release,
 ) {
   const save = (segments, before, after, container = false) => {
     const pointer = jsonPointer(segments);
-    if (deltas.has(pointer)) {
-      throw new Error(`Duplicate public API delta at ${pointer}`);
-    }
-    const sha256 = deltaDigest(
-      { ...classification, release: bindingRelease },
-      before,
-      after,
-      container,
-    );
-    deltas.set(pointer, {
+    if (deltas.has(pointer)) throw new Error(`Duplicate public API delta at ${pointer}`);
+    const sha256 = canonicalJsonSha256({
       ...classification,
-      sha256,
-      before: memberSignature(before, classification.kind === 'removed'),
-      after: memberSignature(after, classification.kind === 'added'),
+      release: bindingRelease,
+      before: before === undefined ? [] : [before],
+      after: after === undefined ? [] : [after],
+      container,
     });
+    deltas.set(pointer, { ...classification, sha256 });
   };
-
-  if (values) {
-    save(path, ...values);
-    return;
-  }
 
   // A newly added collection has its own presence marker and per-member
   // bindings. Adding a sibling must leave already declared members valid.
   const bindAddition = (segments, value) => {
-    if (
-      segments.length === 6 &&
-      segments[2] === 'modules' &&
-      segments[4] === 'symbols' &&
-      compareInterfaceMembers(
-        undefined,
-        value,
-        segments,
-        classification.packageName,
-        (_release, memberPath, _kind, _owner, { values: memberValues }) =>
-          save(memberPath, ...memberValues),
-      )
-    )
-      return;
     const collections = addedCollections(segments);
     if (!collections || value === null || typeof value !== 'object' || Array.isArray(value)) {
       save(segments, undefined, value);
@@ -1033,7 +1005,7 @@ function bindDelta(
   }
 }
 
-function classifySnapshots(baseline, candidate, { bind = false } = {}) {
+function classifySnapshots(baseline, candidate, { bind = false, releasedNamespaces } = {}) {
   const changes = [];
   const removals = [];
   const deltas = new Map();
@@ -1043,6 +1015,11 @@ function classifySnapshots(baseline, candidate, { bind = false } = {}) {
     if (RELEASE_RANK[changeRelease] > RELEASE_RANK[release]) release = changeRelease;
     changes.push({ release: changeRelease, path: path.join('.'), kind, packageName });
     if (bind) {
+      const existing = options.reuseBinding ? deltas.get(jsonPointer(path)) : undefined;
+      if (existing) {
+        existing.release = changeRelease;
+        return;
+      }
       bindDelta(
         deltas,
         path,
@@ -1053,7 +1030,7 @@ function classifySnapshots(baseline, candidate, { bind = false } = {}) {
           kind,
           packageName,
         },
-        options,
+        options.bindingRelease,
       );
     }
   };
@@ -1096,6 +1073,7 @@ function classifySnapshots(baseline, candidate, { bind = false } = {}) {
         addChange,
         removals,
         newRootSymbols,
+        releasedNamespaces,
       );
     }
   }
@@ -1202,22 +1180,11 @@ function validateFirstReleaseDeclaration(declaration, candidate) {
   return record;
 }
 
-function declarationPackage(pointer) {
-  const [root, scope, name, ...children] = pointer.split('/');
-  if (root !== '' || !name || /~(?![01])/u.test(pointer)) return undefined;
-  if (scope === 'packages') return name.replaceAll('~1', '/').replaceAll('~0', '~');
-  if (scope === 'browserBaseline' && children.length === 0) return ELEMENTS_PACKAGE;
-  return undefined;
-}
-
-function validateAdditiveDeclaration(declaration, baseline) {
-  const fingerprint = declaration?.schemaVersion === FINGERPRINT_DECLARATION_VERSION;
-  const version = fingerprint ? FINGERPRINT_DECLARATION_VERSION : DECLARATION_SCHEMA_VERSION;
-  const { record, packages } = validateDeclarationCommon(declaration, version);
+function validateAdditiveDeclaration(declaration, baseline, deltas) {
+  const { record, packages } = validateDeclarationCommon(declaration, DECLARATION_SCHEMA_VERSION);
   const fields = new Set([
     'baselineSha256',
     'baselineVersions',
-    'declaredAt',
     'deltas',
     'packages',
     'reason',
@@ -1227,46 +1194,32 @@ function validateAdditiveDeclaration(declaration, baseline) {
   if (Object.keys(record).some((key) => !fields.has(key))) {
     throw new TypeError('API change declaration contains an unknown field');
   }
-  if (
-    typeof record.baselineSha256 !== 'string' ||
-    !SHA256_PATTERN.test(record.baselineSha256) ||
-    (baseline && record.baselineSha256 !== baseline.surfaceSha256)
-  ) {
+  if (record.baselineSha256 !== baseline.surfaceSha256) {
     throw new Error('API change declaration baseline digest is stale');
   }
-  if (baseline) {
-    const baselineVersions = Object.fromEntries(
-      packages.map((name) => [name, baseline.surface.packages[name]?.version ?? null]),
-    );
-    if (!isDeepStrictEqual(record.baselineVersions, baselineVersions)) {
-      throw new Error('API change declaration baseline versions are stale');
-    }
+  const baselineVersions = Object.fromEntries(
+    packages.map((name) => [name, baseline.surface.packages[name]?.version ?? null]),
+  );
+  if (!isDeepStrictEqual(record.baselineVersions, baselineVersions)) {
+    throw new Error('API change declaration baseline versions are stale');
   }
   const entries = Object.entries(assertRecord(record.deltas, 'API change declaration deltas'));
+  const accepted = record[ACCEPTED_DECLARATION] === true;
   const affectedPackages = new Set();
-  for (const [pointer, entry] of entries) {
-    const owner = declarationPackage(pointer);
-    if (!owner) throw new Error(`API change declaration delta is unowned at ${pointer}`);
-    affectedPackages.add(owner);
-    if (fingerprint) {
-      if (typeof entry !== 'string' || !SHA256_PATTERN.test(entry)) {
-        throw new TypeError(`API change declaration delta digest is invalid at ${pointer}`);
-      }
-      continue;
+  const active = entries.filter(([pointer, sha256]) => {
+    if (typeof sha256 !== 'string' || !SHA256_PATTERN.test(sha256)) {
+      throw new TypeError(`API change declaration delta digest is invalid at ${pointer}`);
     }
-    const transition = assertRecord(entry, `API declaration signatures at ${pointer}`);
-    if (
-      Object.keys(transition).length !== 2 ||
-      typeof transition.before !== 'string' ||
-      typeof transition.after !== 'string' ||
-      !SHA256_PATTERN.test(transition.before) ||
-      !SHA256_PATTERN.test(transition.after) ||
-      transition.before === transition.after
-    ) {
-      throw new TypeError(`API change declaration signatures are invalid at ${pointer}`);
+    const delta = deltas.get(pointer);
+    if (accepted && !delta) return false;
+    if (!delta?.packageName) {
+      throw new Error(`API change declaration delta is stale at ${pointer}`);
     }
-  }
+    affectedPackages.add(delta.packageName);
+    return true;
+  });
   if (
+    !accepted &&
     !isDeepStrictEqual(
       packages,
       [...affectedPackages].sort((a, b) => a.localeCompare(b)),
@@ -1274,193 +1227,25 @@ function validateAdditiveDeclaration(declaration, baseline) {
   ) {
     throw new Error('API change declaration packages must exactly match its deltas');
   }
-  return { entries, fingerprint, release: record.release };
+  return { entries: active, release: record.release };
 }
 
 function highestRelease(left, right) {
   return RELEASE_RANK[right] > RELEASE_RANK[left] ? right : left;
 }
 
-/** Preserve the archive for bootstrap declarations that predate verified releases. */
-export function withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations = []) {
-  const history = new Set(
-    publishedDeclarations
-      .filter((record) =>
-        Object.values(record.baselineVersions ?? {}).every(
-          (version) => version === null || version === '0.0.0',
-        ),
-      )
-      .map(canonicalJsonSha256),
-  );
-  return declarations.filter((record) => !history.has(canonicalJsonSha256(record)));
-}
-
-function publishedReferences(baseline, previousPublications) {
-  const snapshots = new Map([[baseline.surfaceSha256, baseline]]);
-  const earlier = previousPublications[Symbol.iterator]();
-  return (digest) => {
-    while (!snapshots.has(digest)) {
-      const { value, done } = earlier.next();
-      if (done) return undefined;
-      const previous = validateSnapshot(value, 'previous published baseline');
-      snapshots.set(previous.surfaceSha256, previous);
-    }
-    return snapshots.get(digest);
-  };
-}
-
-function moduleSymbolPath(pointer) {
-  const match = /^\/packages\/([^/]+)\/modules\/([^/]+)\/symbols\/([^/]+)$/u.exec(pointer);
-  if (!match) return undefined;
-  const [packageName, subpath, symbol] = match
-    .slice(1)
-    .map((part) => part.replaceAll('~1', '/').replaceAll('~0', '~'));
-  return ['packages', packageName, 'modules', subpath, 'symbols', symbol];
-}
-
-function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) {
-  const path = moduleSymbolPath(pointer);
-  if (!path) return undefined;
-  const [, packageName, , subpath, , symbol] = path;
-  const previous = surfaceValue(baseline.surface, path);
-  const next = surfaceValue(candidate.surface, path);
-  if (
-    isDeepStrictEqual(previous, next) ||
-    ![previous, next].some((value) => /\binterface\s/u.test(value?.signature ?? ''))
-  )
-    return undefined;
-
-  // The old record contains hashes. Recover both signed values from the
-  // original baseline and the candidate before projecting either of them.
-  if (fingerprint) {
-    const kind = previous === undefined ? 'added' : next === undefined ? 'removed' : 'signature';
-    const historical = baseline.surface.packages[packageName]?.version === '0.0.0';
-    let release = kind === 'added' ? 'minor' : 'major';
-    if (kind === 'signature') {
-      if (historical && hasCompatibleInterfaceAddition(previous, next)) release = 'minor';
-      else if (!historical && packageName === ELEMENTS_PACKAGE)
-        release = elementsModuleRelease(subpath, symbol, previous, next);
-    }
-    if (deltaDigest({ release, kind, packageName }, previous, next) !== entry) return undefined;
-  } else if (
-    entry.before !== memberSignature(previous, false) ||
-    entry.after !== memberSignature(next, false)
-  )
-    return undefined;
-
-  const bindings = [];
-  const expanded = compareInterfaceMembers(
-    previous,
-    next,
-    path,
-    packageName,
-    (_release, memberPath, _kind, _owner, { values: [before, after] }) => {
-      bindings.push([
-        jsonPointer(memberPath),
-        {
-          before: memberSignature(before, false),
-          after: memberSignature(after, false),
-        },
-        false,
-      ]);
-    },
-  );
-  return expanded ? bindings : undefined;
-}
-
-function declarationBindings(entries, fingerprint, baseline, candidate) {
-  return entries.flatMap(
-    ([pointer, entry]) =>
-      expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) ?? [
-        [pointer, entry, fingerprint],
-      ],
-  );
-}
-
-function verifiedLegacyDeltas(declaration, baseline, candidate, classification) {
-  if (declaration.schemaVersion === SNAPSHOT_SCHEMA_VERSION) {
-    validateBoundDeclaration(declaration, baseline, candidate, classification);
-    if (RELEASE_RANK[declaration.release] < RELEASE_RANK[classification.release]) {
-      throw new Error('Legacy API change declaration release is lower than its actual release');
-    }
-    return classification.deltas;
-  }
-
-  const { entries, fingerprint, release } = validateAdditiveDeclaration(declaration, baseline);
-  const verified = new Map();
-  for (const [pointer, entry, isFingerprint] of declarationBindings(
-    entries,
-    fingerprint,
-    baseline,
-    candidate,
-  )) {
-    const delta = classification.deltas.get(pointer);
-    if (
-      !delta ||
-      (isFingerprint
-        ? entry !== delta.sha256
-        : entry.before !== delta.before || entry.after !== delta.after)
-    ) {
-      throw new Error(`Legacy declaration does not match the sealed candidate at ${pointer}`);
-    }
-    if (RELEASE_RANK[release] < RELEASE_RANK[delta.release]) {
-      throw new Error(`Legacy API change declaration release is too low at ${pointer}`);
-    }
-    verified.set(pointer, delta);
-  }
-  return verified;
-}
-
-function declarationCoverage(
-  declarations,
-  baseline,
-  candidate,
-  deltas,
-  { previousPublications = [], publishedDeclarations },
-) {
+function declarationCoverage(declarations, baseline, deltas) {
   const coverage = new Map();
   const stale = new Set();
-  const latest = new Map();
-  const reference = publishedReferences(baseline, previousPublications);
-  for (const declaration of withoutPublishedBootstrapDeclarations(
-    declarations,
-    publishedDeclarations,
-  )) {
-    const original = reference(declaration.baselineSha256);
-    const { entries, fingerprint, release } = validateAdditiveDeclaration(declaration, original);
-    const bindings = original
-      ? declarationBindings(entries, fingerprint, original, candidate)
-      : entries.map(([pointer, entry]) => [pointer, entry, fingerprint]);
-    for (const [pointer, entry, isFingerprint] of bindings) {
-      const delta = deltas.get(pointer);
-      const matches =
-        delta &&
-        (isFingerprint
-          ? entry === delta.sha256
-          : entry.before === delta.before && entry.after === delta.after);
-      // The records arrive oldest first. Even a stale newer binding supersedes an older one.
-      if (delta) latest.set(pointer, original && matches ? release : undefined);
-      if (matches) continue;
-      const symbol = moduleSymbolPath(pointer);
-      if (!symbol) continue;
-      const prefix = `${pointer}/interfaces/`;
-      if (bindings.some(([member]) => member.startsWith(prefix))) continue;
-      // An unresolved aggregate can cover any of its projected members. It
-      // takes precedence until its sealed snapshot can be migrated.
-      if (
-        original &&
-        !isFingerprint &&
-        entry.before !== memberSignature(surfaceValue(original.surface, symbol), false)
-      )
-        continue;
-      for (const member of deltas.keys()) {
-        if (member.startsWith(prefix)) latest.set(member, undefined);
+  for (const declaration of declarations) {
+    const { entries, release } = validateAdditiveDeclaration(declaration, baseline, deltas);
+    for (const [pointer, sha256] of entries) {
+      if (deltas.get(pointer).sha256 === sha256) {
+        coverage.set(pointer, highestRelease(coverage.get(pointer) ?? 'patch', release));
+      } else {
+        stale.add(pointer);
       }
     }
-  }
-  for (const [pointer, release] of latest) {
-    if (release) coverage.set(pointer, release);
-    else stale.add(pointer);
   }
   return { coverage, stale };
 }
@@ -1514,10 +1299,10 @@ export function createPublicApiSnapshot(surface) {
 }
 
 /** Classify a digest-valid candidate relative to a digest-valid baseline. */
-export function classifyPublicApiChange({ baseline, candidate }) {
+export function classifyPublicApiChange({ baseline, candidate, releasedNamespaces }) {
   const validBaseline = validateSnapshot(baseline, 'baseline');
   const validCandidate = validateSnapshot(candidate, 'candidate');
-  return classifySnapshots(validBaseline, validCandidate);
+  return classifySnapshots(validBaseline, validCandidate, { releasedNamespaces });
 }
 
 /** Draft a declaration for the candidate deltas not already covered by the ledger. */
@@ -1528,47 +1313,41 @@ export function createPublicApiDeclaration({
   release,
   reason,
   legacy,
-  publishedDeclarations,
-  previousPublications,
+  releasedNamespaces,
 }) {
   const validBaseline = validateSnapshot(baseline, 'baseline');
   const validCandidate = validateSnapshot(candidate, 'candidate');
   const classification = classifySnapshots(validBaseline, validCandidate, {
     bind: true,
+    releasedNamespaces,
   });
   const { deltas } = classification;
-  const { coverage } = declarationCoverage(declarations, validBaseline, validCandidate, deltas, {
-    publishedDeclarations,
-    previousPublications,
-  });
-  let uncovered = [...deltas].filter(([path]) => !coverage.has(path));
+  const { coverage } = declarationCoverage(declarations, validBaseline, deltas);
+  const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
+  if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
   if (legacy) {
     const { candidate: oldCandidate, declaration } = legacy;
-    const original = legacy.baseline
-      ? validateSnapshot(legacy.baseline, 'legacy baseline')
-      : publishedReferences(validBaseline, previousPublications ?? [])(declaration.baselineSha256);
-    if (!original) throw new Error('Legacy API change declaration baseline digest is stale');
     const old =
       oldCandidate === candidate
         ? validCandidate
         : validateSnapshot(oldCandidate, 'legacy candidate');
     const previous =
-      old === validCandidate && original.surfaceSha256 === validBaseline.surfaceSha256
+      old === validCandidate
         ? classification
-        : classifySnapshots(original, old, { bind: true });
-    const declared = verifiedLegacyDeltas(declaration, original, old, previous);
-    uncovered = uncovered.filter(([path]) => declared.has(path));
-    const different = uncovered.find(([path, { before, after }]) => {
-      const sealed = declared.get(path);
-      return sealed?.before !== before || sealed?.after !== after;
-    });
+        : classifySnapshots(validBaseline, old, { bind: true, releasedNamespaces });
+    validateBoundDeclaration(declaration, validBaseline, old, previous);
+    if (RELEASE_RANK[declaration.release] < RELEASE_RANK[previous.release]) {
+      throw new Error('Legacy API change declaration release is lower than its actual release');
+    }
+    const different = uncovered.find(
+      ([path, { sha256 }]) => previous.deltas.get(path)?.sha256 !== sha256,
+    );
     if (different) {
       throw new Error(`Legacy declaration does not match the uncovered delta at ${different[0]}`);
     }
     ({ release, reason } = declaration);
   }
-  if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
   const packages = [...new Set(uncovered.map(([, delta]) => delta.packageName))].sort((a, b) =>
     a.localeCompare(b),
@@ -1578,22 +1357,22 @@ export function createPublicApiDeclaration({
     baselineVersions: Object.fromEntries(
       packages.map((name) => [name, validBaseline.surface.packages[name]?.version ?? null]),
     ),
-    deltas: Object.fromEntries(
-      uncovered.map(([path, { before, after }]) => [path, { before, after }]),
-    ),
+    deltas: Object.fromEntries(uncovered.map(([path, delta]) => [path, delta.sha256])),
     packages,
     reason,
     release,
     schemaVersion: DECLARATION_SCHEMA_VERSION,
-    ...(legacy?.declaration.declaredAt && { declaredAt: legacy.declaration.declaredAt }),
   };
-  validateAdditiveDeclaration(result, validBaseline);
+  validateAdditiveDeclaration(result, validBaseline, deltas);
   return result;
 }
 
 /** Rehydrate a grandfathered declaration from the exact previously accepted snapshot. */
 export function createAcceptedPublicApiDeclaration({ baseline, candidate, declaration }) {
-  return createPublicApiDeclaration({ baseline, candidate, legacy: { candidate, declaration } });
+  return {
+    ...createPublicApiDeclaration({ baseline, candidate, legacy: { candidate, declaration } }),
+    [ACCEPTED_DECLARATION]: true,
+  };
 }
 
 /** Decide whether every public API delta has a matching declaration and release class. */
@@ -1603,8 +1382,7 @@ export function evaluatePublicApiChange({
   declaration,
   declarations,
   publishedTokens,
-  publishedDeclarations,
-  previousPublications,
+  releasedNamespaces,
 }) {
   if (declaration !== undefined && declarations !== undefined) {
     throw new TypeError('Pass either a fixture declaration or active declarations');
@@ -1621,6 +1399,7 @@ export function evaluatePublicApiChange({
   const validBaseline = validateSnapshot(baseline, 'baseline');
   const { deltas, ...classification } = classifySnapshots(validBaseline, validCandidate, {
     bind: declarations !== undefined,
+    releasedNamespaces,
   });
   const validDeclaration = declaration
     ? validateBoundDeclaration(declaration, validBaseline, validCandidate, classification)
@@ -1628,16 +1407,7 @@ export function evaluatePublicApiChange({
   const reasons = [];
   let release = classification.release;
   if (declarations !== undefined) {
-    const { coverage, stale } = declarationCoverage(
-      declarations,
-      validBaseline,
-      validCandidate,
-      deltas,
-      {
-        publishedDeclarations,
-        previousPublications,
-      },
-    );
+    const { coverage, stale } = declarationCoverage(declarations, validBaseline, deltas);
     for (const [pointer, delta] of deltas) {
       const declared = coverage.get(pointer);
       if (!declared) {

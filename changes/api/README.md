@@ -6,17 +6,12 @@ The normative schema is
 
 ## Layout
 
-- The production baseline comes from the newest `published/vX.Y.Z` marker on
-  protected main. The release workflow writes the marker after completing npm
-  publication for the entire candidate. Until the first marker exists, the gate
-  uses the newest stable tag from before the marker protocol. The gate verifies
-  the tag's index and component shards together. A local run needs the tag and
-  its Git objects. `baselines/<version>.json` holds frozen snapshots for
-  explicit historical comparisons.
+- `baselines/<version>.json` is the canonical snapshot of a protected release.
+  It is authoritative in shallow and offline checkouts and must never be
+  regenerated from a later worktree.
 - `<feature>.json` declares one public change. It records the protected
-  baseline, affected packages, release class, rationale and per-member
-  before and after signatures. The gate also reads existing fingerprint
-  declarations at this directory level.
+  baseline, affected packages, release class, rationale and exact delta
+  fingerprints. The gate reads every declaration at this directory level.
 - `archive/` contains historical declarations. `pre-067.json` refers to the
   archived cumulative record for `4bc11b8` and its immutable snapshot in
   `accepted/`. The archive uses gzip to keep the frozen record separate from
@@ -58,30 +53,18 @@ snapshots carry no baseline, declaration or release class.
 Regenerate the candidate from the branch's source. On a branch with one public
 change, run `pnpm api:declare <slug> <patch|minor|major> "<reason>"` to capture
 the deltas the active ledger does not cover yet. Review and commit the new
-file. For each member, the gate uses the latest declaration. Its before and
-after signatures must equal the published and current signatures,
-respectively. Its release class must meet that member's release floor.
-Generated TypeScript interfaces use an individual path for each property,
-including interfaces inside `Components` and `LocalJSX`. Publishing one
-property leaves declarations for other properties eligible.
-For older declarations that bind a whole interface or namespace, the gate
-verifies the original baseline and exact candidate signatures against the
-record before splitting them into member declarations. An unresolved aggregate
-supersedes older declarations for its changed members until it is migrated
-or a newer declaration covers those members.
+file. The gate matches each delta's classified before/after values to its
+declaration. The release class is the highest class among matching
+declarations, and each delta must meet its own release floor.
 
 When two branches change the same public member, resolve the source and
-regenerate it. Declare the resulting value if its signature has changed.
-`api:declare` binds directly to the published value and writes an ISO
-`declaredAt` timestamp later than every existing declaration in the ledger.
-Creation and validation use the same order across both declaration formats.
-A record without `declaredAt` takes the date of the Git commit that added its
-file. Files without an addition commit come first. File names break timestamp
-ties. An earlier declaration for the same member cannot cover a stale latest
-record. A member that already matches the published signature needs no
-declaration.
+regenerate it. Declare the resulting value if its fingerprint has changed.
+When reverting an unreleased delta to the protected baseline, retire the
+obsolete entry from the active declaration and archive the file if it has no
+remaining deltas. Archive completed declarations when advancing the protected
+release baseline.
 
-## Migrate a cumulative or pre-split declaration
+## Migrate a cumulative declaration
 
 Merge the updated main, keep the branch's legacy declaration at the top of
 this directory, and run `pnpm regen`. In
@@ -90,20 +73,16 @@ inventory-based tests from main. Migrate the record in place:
 
 ```sh
 pnpm api:migrate changes/api/<feature>.json <pre-merge-branch-tip>
-pnpm api:migrate changes/api/<other-feature>.json <other-pre-merge-branch-tip>
 pnpm check:api
 ```
 
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
-declaration against its original baseline and sealed candidate. That baseline
-can be the frozen bootstrap snapshot or a verified release. For v2 and v3
-records that seal an entire interface, the command verifies the old seal
-before projecting both signatures onto individual members. Migration preserves the record's order. Each invocation
-carries only that record's exact member transitions to the latest published
-comparison. Run the full gate after migrating every pending record.
-If an intervening release or source conflict changed a declared member's
-transition, review it and author a fresh declaration with `pnpm api:declare`.
+declaration against its original sealed candidate and copies its rationale
+and release class. Its output covers only missing deltas that match the
+original declaration. If source conflicts changed a declared delta during
+the merge, review the new behavior, retire the cumulative file to the
+archive and author a fresh declaration with `pnpm api:declare`.
 
 ## Bootstrap baseline 0.0.0
 

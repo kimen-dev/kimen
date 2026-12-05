@@ -12,7 +12,6 @@ const ENDPOINT = /^(?:\*\.)?(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?):[1-9][0-9]{0,4}
 const ALLOWED_SCOPED_WRITES = new Set([
   'codeql.yml:analyze:security-events',
   'release.yml:publish:id-token',
-  'release.yml:record-publication:contents',
   'security.yml:osv-scan:security-events',
 ]);
 

@@ -1,31 +1,38 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  orderPublicApiDeclarations,
   readCanonicalJson,
   readPublicApiCandidate,
-  readPublicApiDeclarationLedger,
+  readPublicApiDeclarations,
   readPublishedTokenDeprecations,
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { createPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
-import {
-  readPublicApiSnapshotAtRef,
-  readPublishedApiRelease,
-} from '../lib/published-elements-namespaces.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(root, 'changes/api');
+const baselinePath = join(directory, 'baselines/0.0.0.json');
+const legacyCandidatePath = 'packages/elements/generated/public-api.json';
 const candidatePath = join(root, 'packages/elements/generated/public-api');
 
 function legacySnapshot(current, declaration, ref) {
   if (current.surfaceSha256 === declaration.candidateSha256) return current;
+  const git = (args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 ** 2 });
   const legacyRef = ref ?? 'ORIG_HEAD';
   try {
-    return readPublicApiSnapshotAtRef(legacyRef, root);
+    const commit = git([
+      'rev-parse',
+      '--verify',
+      '--end-of-options',
+      `${legacyRef}^{commit}`,
+    ]).trim();
+    return JSON.parse(git(['show', `${commit}:${legacyCandidatePath}`]));
   } catch (error) {
     throw new Error(
       `Cannot read the legacy candidate at ${legacyRef}; pass the old branch tip as the final argument`,
@@ -53,51 +60,41 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   if (dirname(path) !== directory || !path.endsWith('.json')) {
     throw new Error('Declare a JSON file directly in changes/api');
   }
-  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease(root);
-  const candidate = await readPublicApiCandidate(candidatePath);
+  const [baseline, candidate] = await Promise.all([
+    readCanonicalJson('baseline', baselinePath),
+    readPublicApiCandidate(candidatePath),
+  ]);
+  const declarations = await readPublicApiDeclarations(directory, {
+    baseline,
+    except: mode === 'migrate' ? path : undefined,
+  });
+  const releasedNamespaces = readPublishedElementsNamespaces();
   const options = {
     baseline,
     candidate,
-    previousPublications,
+    declarations,
     release: releaseOrRef,
     reason,
+    releasedNamespaces,
   };
-  let ledger = [];
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
-    const bootstrapPath = join(directory, 'baselines/0.0.0.json');
-    const bootstrap = await readCanonicalJson('legacy baseline', bootstrapPath);
     options.legacy = {
-      baseline: declaration.baselineSha256 === bootstrap.surfaceSha256 ? bootstrap : undefined,
       declaration,
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };
-  } else {
-    ledger = await readPublicApiDeclarationLedger(directory, {
-      baseline,
-      publishedDeclarations,
-    });
-    options.declarations = ledger.map(({ record }) => record);
   }
   const declaration = createPublicApiDeclaration(options);
-  if (mode === 'create') {
-    const time = Math.max(Date.now(), (ledger.at(-1)?.time ?? 0) + 1);
-    declaration.declaredAt = new Date(time).toISOString();
-    const declarations = orderPublicApiDeclarations([
-      ...ledger,
-      { name: basename(path), record: declaration, time },
-    ]).map(({ record }) => record);
-    const result = evaluatePublicApiChange({
-      baseline,
-      candidate,
-      declarations,
-      previousPublications,
-      publishedTokens: await readPublishedTokenDeprecations(directory),
-    });
-    if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));
-  }
+  const result = evaluatePublicApiChange({
+    baseline,
+    candidate,
+    declarations: [...declarations, declaration],
+    releasedNamespaces,
+    publishedTokens: await readPublishedTokenDeprecations(directory),
+  });
+  if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));
   await writeFile(path, canonicalJson(declaration), { flag: mode === 'create' ? 'wx' : 'w' });
-  process.stdout.write(`Wrote ${path} (${declaration.release})\n`);
+  process.stdout.write(`Wrote ${path} (${result.release})\n`);
 }
 
 declare(process.argv.slice(2)).catch((error) => {

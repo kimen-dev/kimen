@@ -4,11 +4,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { readPublicApiCandidate, readPublicApiDeclarations } from '../gates/check-public-api.mjs';
+import {
+  readCanonicalJson,
+  readPublicApiCandidate,
+  readPublicApiDeclarations,
+  readPublishedTokenDeprecations,
+} from '../gates/check-public-api.mjs';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
 import {
   buildRepositoryPublicApiSnapshot,
   completeCemMethodSignatures,
@@ -532,20 +537,24 @@ function assertInventory(before, after, prefix, declaredPaths) {
 }
 
 test('[S10] repository inventories agree with the protected baseline and active API declarations', async () => {
-  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease();
+  const baseline = await readCanonicalJson(
+    'baseline',
+    fileURLToPath(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url)),
+  );
   const candidate = await readPublicApiCandidate(
     fileURLToPath(new URL('../../packages/elements/generated/public-api', import.meta.url)),
   );
   const directory = fileURLToPath(new URL('../../changes/api', import.meta.url));
-  const declarations = await readPublicApiDeclarations(directory, {
-    baseline,
-    publishedDeclarations,
-  });
+  const [declarations, publishedTokens] = await Promise.all([
+    readPublicApiDeclarations(directory, { baseline }),
+    readPublishedTokenDeprecations(directory),
+  ]);
   const result = evaluatePublicApiChange({
     baseline,
     candidate,
     declarations,
-    previousPublications,
+    publishedTokens,
+    releasedNamespaces: readPublishedElementsNamespaces(),
   });
 
   assert.equal(result.decision, 'passed', result.reasons.join('\n'));

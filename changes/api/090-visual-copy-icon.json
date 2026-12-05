@@ -1,46 +1,20 @@
 {
-  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
   "baselineVersions": {
-    "@kimen/elements": "0.9.0"
+    "@kimen/elements": "0.0.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-copy-button/attributes/icon-name": {
-      "after": "c6036a2a553e09954540e960015c4cf2829e8921d36b70ae954382f40b774884",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-copy-button/properties/iconName": {
-      "after": "c6036a2a553e09954540e960015c4cf2829e8921d36b70ae954382f40b774884",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCopyButton/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCopyButtonAttributes/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCopyButton/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCopyButtonAttributes/properties/iconName": {
-      "after": "c0923baac555af15063361c54b9caa6e50c99a3cbca367c22d0e91febd3c93e4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    }
+    "/packages/@kimen~1elements/components/ki-copy-button/attributes/icon-name": "1ee29c287fd7ec5aea1ef857415067e4c82e62c2cfaa3ec8c3d3cc09aaf4aef6",
+    "/packages/@kimen~1elements/components/ki-copy-button/properties/iconName": "1ee29c287fd7ec5aea1ef857415067e4c82e62c2cfaa3ec8c3d3cc09aaf4aef6",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "6ec97de882c76815e8734ccaeaf7695f52075fb3c4e498ae5691daba034e81c0",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "e6692ee0b519a68eb21219c962cf482ad69c8cd33f84715559a0fb51ea12d037",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "783cb86653b5ed003c66ab719a14122d237f45bf5157ca347c60f6d7ef3a0b35",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "451be525a351a46960d0271fc5226075857f6ba8c8e55ed2fe32cab707dfd01b"
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add an optional resting glyph to ki-copy-button so JSON Pointer and value copy controls can differ.",
   "release": "minor",
-  "schemaVersion": 3
+  "schemaVersion": 2
 }
