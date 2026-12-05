@@ -27,7 +27,6 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
 | `@kimen/tokens/css` | The full sheet, the simple alternative to the core and the tag sheets: every `--ki-*` token of the onmars default theme in one stylesheet |
 | `@kimen/tokens/css/material3` | The Material 3 reference theme: its overrides of the default theme, opt-in via `data-ki-theme` |
-| `@kimen/tokens/css/orbit` | The Orbit desktop theme, opt-in via `data-ki-theme="orbit"` |
 | `@kimen/tokens/css/onmars-fonts.css` | Optional Instrument Sans and Newsreader for onmars v2 |
 | `@kimen/tokens/css/material3-fonts.css` | Optional local metric-adjusted fallback for self-hosted Roboto |
 
@@ -391,18 +390,6 @@ the theme root to `'Roboto', 'Roboto Fallback', system-ui, sans-serif`.
 The CSS has no Roboto download URL. Roboto Mono and Roboto Slab use separate
 font sources if your page needs them.
 
-### Orbit
-
-Load `@kimen/tokens/css/orbit` after the full token sheet or the core and
-component sheets. Set `data-ki-theme="orbit"` on the document or a region.
-The palette uses violet accents and a canvas of `#f7f7f8` in light mode
-and `#131316` in dark mode. Leave the color scheme to the host's system
-preference or pin it with `data-ki-color-scheme="light"` or `"dark"`.
-
-Orbit uses Inter for UI and display, and JetBrains Mono for code. Serve the
-Inter variable font and the JetBrains Mono face from your application under
-those family names. The stylesheet declares the family stacks.
-
 ### Preloading
 
 Preload only a face used in the initial viewport. Use the deployed URL
@@ -419,6 +406,10 @@ for a same-origin URL. When copying the stylesheet as-is, keep its
 for a separately hosted Roboto file.
 
 ## Theme authoring
+
+Follow [Your theme with Kimen](https://kimen.dev/docs/guides/your-theme/) to
+set up and test a theme in your app. See [Your components with Kimen](https://kimen.dev/docs/guides/your-components/)
+to make your own elements use the same public tokens.
 
 Give dimensions a unit, including zero (`0px`), and use keywords such as
 `auto` where the token allows them. Components use tokens in `calc()`, and

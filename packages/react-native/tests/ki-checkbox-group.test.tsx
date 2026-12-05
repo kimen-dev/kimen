@@ -88,3 +88,50 @@ it('S7 exposes the authored range error after a user exceeds the maximum', async
   expect(screen.getByText('Choose at most one region.')).toBeOnTheScreen();
   expect(screen.getByRole('group')).toHaveProp('accessibilityHint', 'Choose at most one region.');
 });
+
+it('S3 S11 accepts a controlled child write after the group has cached its selection', async () => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  const example = (controlled: boolean, checked: boolean) => (
+    <KiCheckboxGroup label="Regions" onKiChange={change}>
+      <KiCheckbox controlled={controlled} checked={checked} value="eu" onKiActivate={activate}>
+        Europe
+      </KiCheckbox>
+    </KiCheckboxGroup>
+  );
+  const view = await renderFields(example(false, false), groups);
+  await fireEvent.press(europe());
+  expect(state(europe()).checked).toBe(true);
+  expect(change).toHaveBeenCalledWith({ value: ['eu'] });
+  activate.mockClear();
+
+  await view.rerender(fields(example(true, true), groups));
+  await fireEvent.press(europe());
+  expect(activate).toHaveBeenCalledWith({ current: true, proposed: false });
+  expect(state(europe()).checked).toBe(true);
+
+  await view.rerender(fields(example(true, false), groups));
+  expect(state(europe()).checked).toBe(false);
+  expect(change).toHaveBeenCalledTimes(1);
+});
+
+it('S11 accepts a controlled child proposal through the explicit group value', async () => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  const example = (value: string[], checked: boolean) => (
+    <KiCheckboxGroup label="Regions" value={value} onKiChange={change}>
+      <KiCheckbox controlled checked={checked} value="eu" onKiActivate={activate}>
+        Europe
+      </KiCheckbox>
+    </KiCheckboxGroup>
+  );
+  const view = await renderFields(example(['eu'], true), groups);
+  await fireEvent.press(europe());
+  expect(activate).toHaveBeenCalledWith({ current: true, proposed: false });
+
+  await view.rerender(fields(example(['eu'], false), groups));
+  expect(state(europe()).checked).toBe(true);
+  await view.rerender(fields(example([], false), groups));
+  expect(state(europe()).checked).toBe(false);
+  expect(change).not.toHaveBeenCalled();
+});

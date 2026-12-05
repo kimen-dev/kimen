@@ -9,6 +9,7 @@ import { defineConfig } from 'vitest/config';
 
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
+import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
@@ -237,6 +238,9 @@ export default defineConfig({
     // re-execute a failed test inside the same run and mask a genuine
     // failure (observed while validating the visual-regression harness).
     include: ['@stencil/core/internal/client'],
+    // The catalog's ESM dependencies can load when a guide's setup runs.
+    // Serve them directly so discovery cannot reload the browser mid-example.
+    exclude: ['@kimen/catalog', 'zod'],
   },
   test: {
     name: `elements-browser-${browser}`,
@@ -262,6 +266,7 @@ export default defineConfig({
       },
       commands: {
         auditDocExample,
+        followDocPagination,
         ssrBadgePilot,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });

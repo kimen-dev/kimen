@@ -58,6 +58,15 @@ function innerButton(host: HTMLElement): HTMLButtonElement {
   return button;
 }
 
+async function boundMenuTrigger(host: HTMLElement, menu: HTMLElement): Promise<HTMLButtonElement> {
+  await expect
+    .poll(() => host.shadowRoot?.querySelector('button')?.ariaControlsElements?.[0])
+    .toBe(menu);
+  const control = innerButton(host);
+  expect(control.ariaControlsElements).toHaveLength(1);
+  return control;
+}
+
 describe('a reference resolves only to a node of the same surface', () => {
   it('S1 a menu anchored to a button of its own spec opens from that button', async () => {
     const view = await hostPage();
@@ -67,49 +76,54 @@ describe('a reference resolves only to a node of the same surface', () => {
     hostButton.type = 'button';
     hostButton.textContent = 'Host actions';
     const surface = view.document.createElement('main');
-    view.document.body.append(hostButton, surface);
+    const otherSurface = view.document.createElement('main');
+    view.document.body.append(hostButton, surface, otherSurface);
 
-    const rendered = renderUiSpec(
-      {
-        root: {
-          component: 'ki-stack',
-          slots: {
-            '': [
-              { component: 'ki-button', id: 'actions', slots: { '': ['Actions'] } },
-              {
-                component: 'ki-menu',
-                props: { anchor: 'actions' },
-                slots: {
-                  '': [
-                    {
-                      component: 'ki-menu-item',
-                      props: { value: 'archive' },
-                      slots: { '': ['Archive'] },
-                    },
-                  ],
-                },
+    // Both specs use the same logical ids in the frame.
+    const spec = {
+      root: {
+        component: 'ki-stack',
+        slots: {
+          '': [
+            { component: 'ki-button', id: 'actions', slots: { '': ['Actions'] } },
+            {
+              component: 'ki-menu',
+              props: { anchor: 'actions' },
+              slots: {
+                '': [
+                  {
+                    component: 'ki-menu-item',
+                    props: { value: 'archive' },
+                    slots: { '': ['Archive'] },
+                  },
+                ],
               },
-            ],
-          },
+            },
+          ],
         },
-        version: 1,
       },
-      { surface },
-    );
-    expect(rendered.ok).toBe(true);
+      version: 1,
+    };
+    expect(renderUiSpec(spec, { surface }).ok).toBe(true);
+    expect(renderUiSpec(spec, { surface: otherSurface }).ok).toBe(true);
     const specButton = one(surface, 'ki-button');
     const menu = one(surface, 'ki-menu');
+    const otherButton = one(otherSurface, 'ki-button');
+    const otherMenu = one(otherSurface, 'ki-menu');
 
-    // The menu binds its trigger once it has loaded.
-    await expect
-      .poll(() => menu.id !== '' && specButton.getAttribute('aria-controls') === menu.id)
-      .toBe(true);
+    // Each menu publishes its temporary relation on its native trigger.
+    const control = await boundMenuTrigger(specButton, menu);
+    const otherControl = await boundMenuTrigger(otherButton, otherMenu);
 
-    specButton.click();
+    hostButton.click();
+    expect(menu.hasAttribute('open')).toBe(false);
+    expect(otherMenu.hasAttribute('open')).toBe(false);
+    control.click();
 
     await expect.poll(() => menu.hasAttribute('open')).toBe(true);
-    const control = specButton.shadowRoot?.querySelector('button');
-    expect(control?.getAttribute('aria-expanded')).toBe('true');
+    expect(control.getAttribute('aria-expanded')).toBe('true');
+    expect(otherMenu.hasAttribute('open')).toBe(false);
+    expect(otherControl.getAttribute('aria-expanded')).toBe('false');
     for (const attribute of ['aria-controls', 'aria-expanded', 'aria-haspopup']) {
       expect(hostButton.hasAttribute(attribute), attribute).toBe(false);
     }
