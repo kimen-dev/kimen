@@ -42,8 +42,8 @@ it.each([
 
 // Representative increases use the same pinned compressor as the package size gate.
 it.each([
-  ['./ki-menu', 11_046],
-  ['./ki-notification-center', 10_809],
+  ['./ki-menu', 11_917],
+  ['./ki-notification-center', 11_704],
 ])('keeps exactly 64 B above the measured %s size', (entry, measured) => {
   expect(budgets[entry]).toBe(measured + 64);
 });

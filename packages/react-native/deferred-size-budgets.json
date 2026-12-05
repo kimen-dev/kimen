@@ -1,9 +1,16 @@
 {
+  "./ki-combobox": {
+    "combobox-picker": 3396
+  },
+  "./ki-confirmation": {
+    "confirmation-actions": 6237
+  },
   "./ki-conversation-list": {
     "conversation-delete-action": 385,
-    "conversation-history-row": 4799,
-    "deferred-sheet-layout": 2323,
-    "shared:conversation-history-row+simple-menu-rows": 187,
+    "conversation-history-body": 8159,
+    "deferred-sheet-layout": 2394,
+    "shared:conversation-history-body+deferred-sheet-layout": 497,
+    "shared:conversation-history-body+simple-menu-rows": 189,
     "simple-menu-rows": 2183
   },
   "./ki-filter-bar": {
@@ -27,13 +34,23 @@
     "shared:markdown-code+markdown-list": 521,
     "shared:markdown-image+markdown-link-flow": 470
   },
+  "./ki-menu": {
+    "composite-sheet-window": 4830
+  },
+  "./ki-notification-center": {
+    "composite-sheet-window": 4935
+  },
   "./ki-toolbar": {
-    "deferred-sheet-layout": 2323,
-    "simple-menu-rows": 1848
+    "deferred-sheet-layout": 2405,
+    "shared:deferred-sheet-layout+simple-menu-rows+toolbar-overflow": 1483,
+    "shared:deferred-sheet-layout+toolbar-overflow": 499,
+    "shared:simple-menu-rows+toolbar-overflow": 189,
+    "simple-menu-rows": 1848,
+    "toolbar-overflow": 4470
   },
   "./ki-user-menu": {
     "account-menu-content": 2959,
-    "deferred-sheet-layout": 2322
+    "deferred-sheet-layout": 2391
   },
   "./ki-wizard": {
     "form-schema-field": 7716,
