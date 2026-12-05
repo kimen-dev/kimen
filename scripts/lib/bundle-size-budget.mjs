@@ -653,11 +653,11 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
 };
 
 // Root catalog provenance and the chart label paint order bring MCP startup to
-// 4,439,553 B raw, 1,051,166 B gzip and 759,237 B Brotli with bundled zlib.
-// The full MCP Apps document is 478,686 B gzip. Allow 64 B above each.
+// 4,439,535 B raw, 1,051,163 B gzip and 758,961 B Brotli with bundled zlib.
+// The full MCP Apps document is 478,684 B gzip. Allow 64 B above each.
 const GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS = {
-  mcpServer: { raw: 67, gzip: 470, brotli: 175 },
-  mcpApps: { gzip: 177 },
+  mcpServer: { raw: 49, gzip: 467, brotli: -101 },
+  mcpApps: { gzip: 175 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {

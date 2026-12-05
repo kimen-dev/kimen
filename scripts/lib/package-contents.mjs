@@ -118,9 +118,9 @@ export const packageContentRules = Object.freeze({
     // With I8 merged, the combined tarball measures 1,372,022 B packed and
     // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // Include the existing 155 B root provenance allowance.
-    // The merged provenance and chart fixes measure 1,372,806 B packed and
-    // 5,568,726 B unpacked. Keep 64 B above both.
-    budget: Object.freeze({ packed: 1_372_870, unpacked: 5_568_790 }),
+    // The merged provenance and chart fixes measure 1,372,793 B packed and
+    // 5,568,708 B unpacked. Keep 64 B above both.
+    budget: Object.freeze({ packed: 1_372_857, unpacked: 5_568_772 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
