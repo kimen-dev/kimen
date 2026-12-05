@@ -1,5 +1,7 @@
 import type { Catalog } from '@kimen/catalog';
 
+import { snapshotSurfaceCatalog } from './consumer-policy.js';
+
 export const MANIFEST_ID = 'kimen-surface-manifest';
 export const ICON_REGISTRY = Symbol.for('kimen.icon-registry.v1');
 
@@ -12,29 +14,47 @@ export interface SurfaceArtifactManifest {
   readonly allowedUrlOrigins?: readonly string[];
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
 export function parseSurfaceManifest(
   text: string,
   adapterVersion: string,
 ): SurfaceArtifactManifest {
-  const manifest = JSON.parse(text) as Partial<SurfaceArtifactManifest> | null;
+  const data: unknown = JSON.parse(text);
   if (
-    manifest?.format !== 1 ||
-    typeof manifest.closedTree !== 'boolean' ||
-    !manifest.catalog ||
-    !Array.isArray(manifest.icons) ||
-    !manifest.icons.every((name) => typeof name === 'string') ||
-    (manifest.allowedUrlOrigins !== undefined &&
-      (!Array.isArray(manifest.allowedUrlOrigins) ||
-        !manifest.allowedUrlOrigins.every((origin) => typeof origin === 'string')))
+    data === null ||
+    typeof data !== 'object' ||
+    !('format' in data) ||
+    data.format !== 1 ||
+    !('closedTree' in data) ||
+    typeof data.closedTree !== 'boolean' ||
+    !('icons' in data) ||
+    !isStringArray(data.icons) ||
+    !('catalog' in data)
   ) {
     throw new TypeError('Invalid MCP Apps artifact manifest');
   }
-  if (manifest.adapterVersion !== adapterVersion) {
+  if (!('adapterVersion' in data) || data.adapterVersion !== adapterVersion) {
     throw new TypeError(
       'MCP Apps artifact version differs from the adapter version. Rebuild the View.',
     );
   }
-  return manifest as SurfaceArtifactManifest;
+  const allowedUrlOrigins = 'allowedUrlOrigins' in data ? data.allowedUrlOrigins : undefined;
+  if (allowedUrlOrigins !== undefined && !isStringArray(allowedUrlOrigins)) {
+    throw new TypeError('Invalid MCP Apps artifact URL origins');
+  }
+  return {
+    adapterVersion,
+    format: 1,
+    catalog: snapshotSurfaceCatalog(data.catalog),
+    closedTree: data.closedTree,
+    icons: Object.freeze(data.icons),
+    ...(allowedUrlOrigins === undefined
+      ? {}
+      : { allowedUrlOrigins: Object.freeze(allowedUrlOrigins) }),
+  };
 }
 
 declare const artifactBrand: unique symbol;

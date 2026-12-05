@@ -90,6 +90,34 @@ describe('prebuilt MCP Apps artifact', () => {
     expect(() => createKimenSurfaceArtifact({ ...options, style: '</style>' })).toThrow(/style/);
   });
 
+  it.each([
+    {
+      key: 'example',
+      prop: 'label',
+      constraint: { description: 'Label', type: 'string' as const },
+    },
+    { key: tag, prop: 'onclick', constraint: { description: 'Label', type: 'string' as const } },
+    {
+      key: tag,
+      prop: 'label',
+      constraint: { description: 'Label', type: 'enum' as const, values: [] },
+    },
+  ])('S6 rejects the malformed consumer entry $key at build time', ({ key, prop, constraint }) => {
+    const badCatalog = {
+      ...options.catalog,
+      components: { [key]: { ...entry, tag: key, props: { [prop]: constraint } } },
+    };
+    expect(() => createKimenSurfaceArtifact({ ...options, catalog: badCatalog })).toThrow(key);
+  });
+
+  it('S6 applies the same registration checks when loading a saved artifact', () => {
+    const html = createKimenSurfaceArtifact(options).document;
+    const malformed = html.replaceAll(tag, 'example');
+    // Change only inert manifest data. CSP still hashes the original stylesheet.
+    const withInvalidTag = malformed.replace('example { display', 'example-status { display');
+    expect(() => readKimenSurfaceArtifact(withInvalidTag)).toThrow(/example/);
+  });
+
   it('S6 accepts canonical built-ins and rejects modified or unknown reserved tags', () => {
     const extended = createCatalog({ components: { [tag]: entry } }, { extend: catalogData });
     if (!extended.ok) throw new Error(JSON.stringify(extended.issues));

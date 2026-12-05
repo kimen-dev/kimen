@@ -453,6 +453,12 @@
           ],
           "signature": "export declare function renderUiSpec(input: unknown, options: RenderOptions): RenderResult;"
         },
+        "restoreCatalog": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function restoreCatalog(input: unknown): CatalogCreationResult;"
+        },
         "restrictCatalog": {
           "kinds": [
             "value"

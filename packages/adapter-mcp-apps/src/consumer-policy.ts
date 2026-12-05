@@ -3,18 +3,8 @@ import {
   type Catalog,
   type CatalogEntry,
   getCatalogEntry,
-  snapshotUiData,
+  restoreCatalog,
 } from '@kimen/catalog';
-
-const CATALOG_MAX_BYTES = 8 * 1024 * 1024;
-
-function freezeData<T>(data: T): T {
-  if (data !== null && typeof data === 'object') {
-    for (const value of Object.values(data)) freezeData(value);
-    Object.freeze(data);
-  }
-  return data;
-}
 
 function canonicalData(value: unknown): string {
   return JSON.stringify(value, (_key: string, field: unknown) =>
@@ -45,32 +35,21 @@ function contract(entry: CatalogEntry): string {
   });
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 export function snapshotSurfaceCatalog(input: unknown): Catalog {
-  const { data, issues } = snapshotUiData(input, CATALOG_MAX_BYTES);
-  if (
-    issues.length > 0 ||
-    !isRecord(data) ||
-    data['catalogSchemaVersion'] !== CATALOG_SCHEMA_VERSION ||
-    !isRecord(data['components'])
-  ) {
-    throw new TypeError('MCP Apps requires a data-only catalog at the supported schema version');
+  const registered = restoreCatalog(input);
+  if (!registered.ok) {
+    const details = registered.issues.map(({ path, message }) => `${path}: ${message}`);
+    throw new TypeError(`Invalid MCP Apps catalog. ${details.join(' ')}`);
   }
-  for (const [tag, entry] of Object.entries(data['components'])) {
-    if (!isRecord(entry) || tag !== entry['tag']) {
-      throw new TypeError(`Invalid MCP Apps catalog entry: ${tag}`);
-    }
+  const { catalog } = registered;
+  if (catalog.catalogSchemaVersion !== CATALOG_SCHEMA_VERSION) {
+    throw new TypeError('MCP Apps requires a catalog at the supported schema version');
+  }
+  for (const [tag, entry] of Object.entries(catalog.components)) {
     const canonical = getCatalogEntry(tag);
-    if (
-      canonical === undefined
-        ? tag.startsWith('ki-')
-        : contract(entry as unknown as CatalogEntry) !== contract(canonical)
-    ) {
+    if (canonical === undefined ? tag.startsWith('ki-') : contract(entry) !== contract(canonical)) {
       throw new TypeError(`MCP Apps catalog cannot replace the built-in contract for ${tag}`);
     }
   }
-  return freezeData(data) as unknown as Catalog;
+  return catalog;
 }

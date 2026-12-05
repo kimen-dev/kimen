@@ -63,15 +63,11 @@ export function readKimenSurfaceArtifact(document: string): KimenSurfaceArtifact
     throw new TypeError('MCP Apps artifact does not match its offline document policy');
   }
   const manifest = parseSurfaceManifest(config, KIMEN_APP_INFO.version);
-  const catalog = snapshotSurfaceCatalog(manifest.catalog);
-  return bindSurfaceArtifact(document, createHash('sha256').update(document).digest('hex'), {
-    ...manifest,
-    catalog,
-    icons: Object.freeze(manifest.icons),
-    ...(manifest.allowedUrlOrigins === undefined
-      ? {}
-      : { allowedUrlOrigins: Object.freeze(manifest.allowedUrlOrigins) }),
-  });
+  return bindSurfaceArtifact(
+    document,
+    createHash('sha256').update(document).digest('hex'),
+    manifest,
+  );
 }
 
 /** Builds one self-contained HTML artifact from a catalog and the consumer's bundled code and CSS. */

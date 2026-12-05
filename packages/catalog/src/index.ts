@@ -75,6 +75,7 @@ export {
   type CatalogCreationResult,
   type CatalogDefinition,
   createCatalog,
+  restoreCatalog,
   type RegistrationIssue,
   type RegistrationIssueCode,
 } from './register.js';
