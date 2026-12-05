@@ -19,8 +19,10 @@ Feature: Timeline presents a chronological activity history
   # S2
   Scenario: Switch an existing feed to oldest first
     Given Activity shows Deploy after Review in chronological time
+    And Review's details are open
     When the page sets the display order to oldest-first
     Then Review appears before Deploy in the list
+    And Review's details remain open
 
   # S3
   Scenario: Display recent and older event times

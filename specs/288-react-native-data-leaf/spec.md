@@ -13,7 +13,7 @@ The calendar frame derives from `ki-card` and the selected cell uses the selecti
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3 | S1 uses relative formatting where available. On Hermes the absolute date is visible throughout and needs no foreground refresh. |
+| Core behavior | S1, S3 | Relative wording switches to the absolute date on foreground refresh, including on Hermes. |
 | Keyboard path | S3 | Platform traversal is verified on device. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Data displays and navigation actions have no submitted values. |
@@ -48,9 +48,9 @@ Feature: Native data and time views
 
 ## Hermes formatting limits
 
-React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The native number view keeps the OS-formatted value when the option is ignored and renders empty when the formatter rejects an option. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
+React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The DOM-free number formatter detects ignored compact notation and fills the reported precision and percent-unit gaps with locale-aware output. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
 
-Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak the formatted absolute date. There is no relative threshold transition and sync does not start a timer in this fallback. Timeline timestamps also display the absolute date when the relative formatter is unavailable. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+Hermes has no `Intl.RelativeTimeFormat`. Relative time and Timeline use the same DOM-free locale fallback when that formatter is missing or fails. The foreground clock still updates visible relative wording. Relative time continues to expose the absolute date as its accessible name. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
 
@@ -86,7 +86,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | The device locale formats the number. Hermes iOS can show a full grouped value for compact notation. Android API 24–27 can ignore compact precision. Fraction digits above 20 render empty when rejected, as does a percent unit rejected on Android API 24–28. See Hermes formatting limits. |
+| S3 | Applies | Compact notation, wide fraction precision and the percent unit have locale-aware fallbacks when the device formatter cannot apply the options. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Not applicable | This scenario covers another view in the web feature. |
@@ -105,9 +105,9 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Not applicable | This scenario covers another view in the web feature. |
-| S4 | Adapted | Engines with relative formatting supply the requested wording. Hermes shows the absolute date for both numeric modes. |
-| S5 | Adapted | Foreground sync switches at the threshold when relative formatting is available. The Hermes fallback remains absolute. |
-| S6 | Adapted | With sync off, the displayed wording stays fixed. On Hermes this wording is the absolute date. |
+| S4 | Applies | Automatic and numeric wording come from the runtime or the shared locale data. |
+| S5 | Applies | Foreground sync switches from relative wording to the absolute date at the threshold, including when the fallback supplies the wording. |
+| S6 | Applies | With sync off, the displayed wording stays fixed on both formatter paths. |
 | S7 | Applies | An impossible timestamp renders no text. |
 | S8 | Adapted | Native text stays out of hardware traversal. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
@@ -147,13 +147,13 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | The native list displays rows in the host’s order. The host sorts its data to show the newest dated entries first with stable ties and undated entries last. This keeps React responsible for the original children, including asynchronous rows. |
-| S2 | Adapted | The generated `order` prop remains accepted. The host supplies the reordered rows to change displayed chronology. |
+| S1 | Applies | Declared rows use the shared default chronology across arrays and transparent fragments. Ties are stable and undated rows follow. |
+| S2 | Applies | `order` switches the displayed chronology while the same row retains its disclosure. |
 | S3 | Not applicable | The event row owns timestamp presentation. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
-| S7 | Adapted | Rows registered before the first timeline commit stay silent, including pending summaries and subsequent rerenders. New instances enter the shared 200 ms web window. The batch reads each surviving row's visible committed text, collapses whitespace and discards empty summaries. Native checks descendants of displayed boxless views and skips hidden Activity content and authored views and paragraphs fully clipped at their pre-transform layout size. Rich summaries render native blocks. Place Suspense around a paragraph so Fabric can distinguish the branches. Direct thenables, thenables in arrays and fragments, and nested boundaries contribute the fallback when it is visible at flush or the resolved summary if it arrived within the window. Put Suspense around the row to announce the resolved content when it mounts. The batch marks delivered instances once. Later edits and reveals stay silent. React owns disclosure and slot state. Give each row and its enclosing groups stable keys. |
+| S7 | Applies | Rows registered before the first timeline commit stay silent, including pending summaries and subsequent rerenders. New instances enter the shared 200 ms web window. The batch reads each surviving row's visible committed text, collapses whitespace and discards empty summaries. Native checks descendants of displayed boxless views and skips hidden Activity content and authored views and paragraphs fully clipped at their pre-transform layout size. Rich summaries render native blocks. Place Suspense around a paragraph so Fabric can distinguish the branches. Direct thenables, thenables in arrays and fragments, and nested boundaries contribute the fallback when it is visible at flush or the resolved summary if it arrived within the window. Put Suspense around the row to announce the resolved content when it mounts. The batch marks delivered instances once. Later edits and reveals stay silent. React owns disclosure and slot state. Declared rows with no explicit key use their timestamp, summary and disclosure label as identity. Explicit React keys distinguish otherwise identical rows and preserve identity when their identifying content changes. |
 | S8 | Not applicable | This scenario covers another view in the web feature. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
 | S10 | Not applicable | This scenario covers another view in the web feature. |
@@ -170,7 +170,7 @@ The existing Elements CLDR country lists are byte-identical to `c91c5521`. They 
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
+| S3 | Adapted | Recent timestamps use the shared relative formatter, including on Hermes. Older timestamps stay absolute, and invalid dates have no label. React Native Text has no machine-readable time element. |
 | S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. An empty conditional details array has no action. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
