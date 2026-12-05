@@ -62,6 +62,15 @@ async function main() {
   );
   const report = await normalizePackageDeclarations({ packageRoot, workspaceRoot });
   await stripLazyReadiness(packageRoot);
+  // Textarea intercepts identical host writes, but its published class
+  // still exposes a writable string property to TypeScript consumers.
+  const textarea = resolve(packageRoot, 'dist/types/components/ki-textarea/ki-textarea.d.ts');
+  const textareaSource = await readFile(textarea, 'utf8');
+  const textareaType = textareaSource.replaceAll(
+    /^ {4}get value\(\): string;\r?\n {4}set value\(value: string\);$/gmu,
+    '    value: string;',
+  );
+  if (textareaSource !== textareaType) await writeFile(textarea, textareaType, 'utf8');
   for (const relativePath of ['src/components.d.ts', 'dist/types/components.d.ts']) {
     const path = resolve(packageRoot, relativePath);
     const source = await readFile(path, 'utf8');

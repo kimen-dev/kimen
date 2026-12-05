@@ -587,6 +587,32 @@ it('S9 S10 counts a pasted CR separately from the retained LF', async () => {
   expect(commits).toBe(1);
 });
 
+it.for([
+  ['user paste', undefined, 1],
+  ['host replacement', 'XYZ', 0],
+  ['host write of the current text', 'ABC', 0],
+] as const)('S20 blur commits against the baseline after %s', async ([, assigned, commits]) => {
+  const fixture = await mount(`
+    <form><ki-textarea name="notes" label="Notes" maxlength="3" maxlength-mode="hard"></ki-textarea>
+      <button type="button">Done</button></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Notes' });
+  const committed: string[] = [];
+  host.addEventListener('change', () => committed.push(host.value));
+  await textbox.click();
+  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'ABCD');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(committed).toEqual([]);
+  if (assigned !== undefined) {
+    host.value = assigned;
+    await expect.element(textbox).toHaveValue(assigned);
+  }
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(committed).toEqual(commits ? ['ABC'] : []);
+});
+
 it('S10 lets the user shorten an assigned over-limit draft in hard mode', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea></form>

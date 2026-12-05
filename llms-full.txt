@@ -14977,7 +14977,7 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` uses native minimum-length validation. The textarea keeps edits
+`minlength` validates nonempty text after newline normalization, including assigned drafts. The textarea keeps edits
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit. Use `maxlength-error-text` to
