@@ -1319,7 +1319,8 @@ describe('ki-select in a real browser', () => {
         'display:flex;inline-size:max-content;position:relative;inset-inline-start:-40px';
       const sibling = document.createElement('div');
       sibling.style.cssText = 'flex:none;inline-size:20px';
-      el.style.cssText = 'flex:none;min-inline-size:0;inline-size:100px;position:relative';
+      el.style.cssText =
+        'flex:none;min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:0px';
       el.before(pane);
       row.append(sibling, el);
       pane.append(row);
@@ -1354,15 +1355,18 @@ describe('ki-select in a real browser', () => {
           { transform: ['translateX(0px)', 'translateX(12px)'] },
           { duration, fill: 'forwards' },
         );
-      } else {
-        if (motion === 'during a transition') {
-          el.style.transition = `inset-inline-start ${String(duration)}ms linear`;
-        }
+      } else if (motion === 'during a transition') {
+        expect(getComputedStyle(el).insetInlineStart).toBe('0px');
+        let started = false;
+        el.addEventListener('transitionstart', (event) => {
+          if (event.target === el) started = true;
+        });
+        el.style.transition = `inset-inline-start ${String(duration)}ms linear`;
         el.style.insetInlineStart = '12px';
-        if (motion === 'during a transition') {
-          await expect.poll(() => el.getAnimations().length).toBe(1);
-          [animation] = el.getAnimations();
-        }
+        await expect.poll(() => started).toBe(true);
+        [animation] = el.getAnimations();
+      } else {
+        el.style.insetInlineStart = '12px';
       }
       if (motion !== 'immediately') {
         if (!animation) throw new Error('missing clipped trigger animation');
