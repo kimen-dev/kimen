@@ -618,7 +618,36 @@ it('S10 lets the user shorten an assigned over-limit draft in hard mode', async 
   expect(host.validity.tooLong).toBe(true);
 });
 
-it.for(tags)('S6 forwards the native minimum length on %s', async (tag) => {
+it('S6 blocks form submission when a fitted paste leaves fewer units than the minimum', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea label="Code" name="code" minlength="3" maxlength="3"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  let submissions = 0;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submissions++;
+  });
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await textbox.click();
+  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'AB😀');
+  await expect.element(textbox).toHaveValue('AB');
+  expect(host.validity.tooShort).toBe(true);
+  expect(form.checkValidity()).toBe(false);
+  form.requestSubmit();
+  expect(submissions).toBe(0);
+
+  host.value = 'A\r\nB';
+  await expect.element(textbox).toHaveValue('A\nB');
+  expect(host.validity.valid).toBe(true);
+  form.requestSubmit();
+  expect(submissions).toBe(1);
+});
+
+it.for(tags)('S6 reports a minimum length error on %s', async (tag) => {
   const fixture = await mount(`
     <form><${tag} label="Code" name="code" minlength="3"></${tag}></form>
   `);

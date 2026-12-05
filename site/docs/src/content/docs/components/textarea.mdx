@@ -43,7 +43,7 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` uses native minimum-length validation. The default `maxlength-mode="soft"`
+`minlength` validates nonempty text after newline normalization, including assigned drafts. The default `maxlength-mode="soft"`
 keeps edits past `maxlength` and blocks submission until the value fits. Set
 `maxlength-mode="hard"` to cap typing and pasting, like `ki-input`. Both
 modes preserve assigned drafts and validate their length in UTF-16 code units.

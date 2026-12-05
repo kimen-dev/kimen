@@ -523,17 +523,24 @@ export class KiTextarea {
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.textarea.setCustomValidity(applicationError);
-    const validity = this.textarea.validity;
-    const tooLong = this.isOverLimit(fieldTextLength(this.textarea.value));
-    const flags = tooLong
-      ? { tooLong, tooShort: validity.tooShort, customError: validity.customError }
-      : validity;
+    const { valueMissing, customError: hasCustomError } = this.textarea.validity;
+    const length = fieldTextLength(normalizeKiTextareaNewlines(this.textarea.value));
+    const minimum = normalizeLengthLimit(this.minlength);
+    const tooLong = this.isOverLimit(length);
+    const tooShort =
+      minimum !== undefined &&
+      length > 0 &&
+      length < minimum &&
+      !this.effectiveDisabled &&
+      !this.readonly;
     const message = tooLong
       ? fieldText(this.maxlengthErrorText) || defaultMaxlengthErrorText
-      : this.textarea.validationMessage;
+      : tooShort
+        ? `Enter at least ${String(minimum)} characters.`
+        : this.textarea.validationMessage;
 
     this.internals.setValidity(
-      flags,
+      { valueMissing, customError: hasCustomError, tooShort, tooLong },
       fieldValidationMessage(applicationError, this.errorText, message),
       this.textarea,
     );
