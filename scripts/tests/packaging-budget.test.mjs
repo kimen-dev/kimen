@@ -466,17 +466,19 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
-  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
-  assert.equal(results.length, 2);
-  for (const { name, size, sizeLimit } of results) {
-    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
-    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
-    const headroom = sizeLimit - size;
-    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
-    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
-  }
-});
+for (const tag of ['ki-calendar', 'ki-select']) {
+  test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
+    const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
+    assert.equal(results.length, 2);
+    for (const { name, size, sizeLimit } of results) {
+      assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+      assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+      const headroom = sizeLimit - size;
+      t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+      assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
+    }
+  });
+}
 
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
