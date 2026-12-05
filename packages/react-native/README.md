@@ -116,11 +116,12 @@ All disclosure actions expose expanded state and keep their summary independentl
 focusable. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
-Disclosure bodies mount while expanded. Collapsing dismisses native windows
-created by their children. Keep state that should survive collapse in the
-parent. Summary activation in `KiToolCall` calls `onKiToolToggle` with
-`{ open }`. Initialization, changes to the `open` prop, and automatic
-expansion on failure are silent.
+Disclosure bodies stay mounted and hidden on collapse, preserving inline
+drafts. For a nested React Native `Modal`, drive its `visible` prop and the
+disclosure's `open` prop from the same host state. Update that state from
+`onKiToolToggle` in `KiToolCall` or `onKiToggle` in `KiReasoning` when the
+summary sends `{ open }`. Initialization, changes to the `open` prop, and
+automatic expansion on failure are silent.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.

@@ -43,12 +43,17 @@ export function useDisclosure(
 
 export function DisclosureBody({
   open,
+  style,
   ...props
-}: Pick<ViewProps, 'children' | 'style' | 'accessibilityRole'> & {
-  open: boolean;
-}): ReactElement | null {
-  // Consumer children can open a separate native window, outside this View's visibility.
-  return open ? <View {...props} /> : null;
+}: Pick<ViewProps, 'children' | 'style' | 'accessibilityRole'> & { open: boolean }): ReactElement {
+  return (
+    <View
+      {...props}
+      accessibilityElementsHidden={!open}
+      importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
+      style={[style, !open && { display: 'none' }]}
+    />
+  );
 }
 
 interface DisclosureActionProps {

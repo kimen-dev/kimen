@@ -2,9 +2,9 @@
 // @spec:129-ki-tool-call
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Fragment, Suspense, use } from 'react';
+import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
+import { Animated, I18nManager, Modal, Platform, Pressable, Text, TextInput } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -21,6 +21,17 @@ jest.mock('react-native/Libraries/Modal/Modal', () =>
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
 };
+
+const errorOverlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+
+async function expectErrorOverlayClosed() {
+  const dismissing = errorOverlay();
+  if (dismissing) {
+    expect(dismissing).toHaveProp('visible', false);
+    await fireEvent(dismissing, 'dismiss');
+  }
+  expect(errorOverlay()).toBeNull();
+}
 
 it('S1 S4 S5 S8 S11 S12 S13 opens named payloads and exposes status, expansion and localized duration', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -115,46 +126,59 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
   }
 
   const view = await renderThemed(call(true), options);
-  const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
-  expect(overlay()).toBeOnTheScreen();
+  expect(errorOverlay()).toBeOnTheScreen();
   await view.rerender(themed(call(false), options));
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: false })).toBeOnTheScreen();
-  expect(overlay()).toBeNull();
+  await expectErrorOverlayClosed();
 });
 
 it.each(['android', 'ios'] as const)(
-  'S3 S4 removes a consumer modal when the tool call collapses on %s',
+  'S3 S4 retains a consumer draft and dismisses its host-owned modal on %s',
   async (platform) => {
     jest.replaceProperty(Platform, 'OS', platform);
     const press = jest.fn();
-    function ConsumerOverlay() {
+    function ConsumerBody({ open }: { open: boolean }) {
+      const [draft, setDraft] = useState('');
       return (
-        <Modal visible testID="error-overlay">
-          <Pressable accessibilityRole="button" onPress={press}>
-            <Text>Inspect error</Text>
-          </Pressable>
-        </Modal>
+        <>
+          <TextInput accessibilityLabel="Draft note" value={draft} onChangeText={setDraft} />
+          <Modal visible={open} testID="error-overlay">
+            <Pressable accessibilityRole="button" onPress={press}>
+              <Text>Inspect error</Text>
+            </Pressable>
+          </Modal>
+        </>
       );
     }
-    const call = (open: boolean) => (
-      <KiToolCall name="deploy" status="failed" open={open} error={<ConsumerOverlay />} />
-    );
-    const view = await renderThemed(call(true), options);
-    const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+    function Host() {
+      const [open, setOpen] = useState(true);
+      return (
+        <KiToolCall
+          name="deploy"
+          status="failed"
+          open={open}
+          onKiToolToggle={({ open: next }) => {
+            setOpen(next);
+          }}
+          error={<ConsumerBody open={open} />}
+        />
+      );
+    }
+    await renderThemed(<Host />, options);
     const summary = screen.getByRole('button', { name: 'deploy Failed' });
-    expect(overlay()).toBeOnTheScreen();
-
-    await view.rerender(themed(call(false), options));
-    expect(overlay()).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Inspect error' })).toBeNull();
-
-    await fireEvent.press(summary);
-    expect(overlay()).toBeOnTheScreen();
+    expect(errorOverlay()).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
-    expect(press).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(screen.getByLabelText('Draft note'), 'Retry after review');
 
     await fireEvent.press(summary);
-    expect(overlay()).toBeNull();
+    await expectErrorOverlayClosed();
+    expect(screen.queryByRole('button', { name: 'Inspect error' })).toBeNull();
+    expect(screen.queryByLabelText('Draft note')).toBeNull();
+
+    await fireEvent.press(summary);
+    expect(errorOverlay()).toBeOnTheScreen();
+    expect(screen.getByLabelText('Draft note')).toHaveProp('value', 'Retry after review');
+    expect(press).toHaveBeenCalledTimes(1);
   },
 );
 

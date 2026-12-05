@@ -67,10 +67,11 @@ Feature: Native AI views use application-owned capabilities
     And the supporting detail appears after the summary
 
   # S7
-  Scenario: Collapsing a disclosure dismisses its nested window
-    Given a native disclosure whose expanded body contains an open details window
+  Scenario: Collapsing a disclosure dismisses its host-owned window and retains a draft
+    Given an expanded native disclosure with a draft and a details window that follows its open state
     When the disclosure collapses
     Then the details window is dismissed and its actions are unreachable
+    And the body retains the draft for reopening
 ```
 
 ## Native applicability
@@ -80,13 +81,13 @@ this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
 verification.
 
-Collapsed disclosure bodies unmount their contents, including separate native
-windows created by consumer components. Keep state that should survive collapse
-above the disclosure.
+Collapsed bodies stay mounted and hidden, preserving their inline state.
+The host drives a nested native window's visibility from the disclosure's open
+state, using the existing toggle callback for summary activation.
 
 | Native S-ID | Applicability | Native outcome |
 | --- | --- | --- |
-| S7 | Applies | Collapsing the body dismisses its nested window and removes its actions. |
+| S7 | Applies | The host dismisses the nested window on collapse, and the mounted body keeps its draft. |
 
 ### ki-copy-button
 
@@ -170,8 +171,8 @@ above the disclosure.
 | --- | --- | --- |
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
-| S3 | Applies | Failed remains visible while the body and its windows are closed. |
-| S4 | Applies | The focusable summary expands and collapses the body and its windows. One-shot payloads survive disclosure changes and retries after initial suspension. |
+| S3 | Applies | Failed remains visible while the body is hidden and the host closes its window. |
+| S4 | Applies | The focusable summary expands and collapses the mounted body. The host can synchronize its window with the same open state. One-shot payloads survive disclosure changes and retries after initial suspension. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

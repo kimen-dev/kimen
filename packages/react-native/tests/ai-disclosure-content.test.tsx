@@ -74,26 +74,26 @@ it('renders mixed checkpoint details as native text', async () => {
   expect(screen.getByText('Files')).toBeOnTheScreen();
 });
 
-function Counter({ count, increment }: { count: number; increment: () => void }) {
+function Counter() {
+  const [count, setCount] = useState(0);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Increment" onPress={increment}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Increment"
+      onPress={() => { setCount((current) => current + 1); }}
+    >
       <Text>{count}</Text>
     </Pressable>
   );
 }
 
-it('S7 removes the body and its native window while preserving state owned by the host', async () => {
+it('S7 hides the reasoning body and its host-owned window while retaining child state', async () => {
   function Host() {
-    const [count, setCount] = useState(0);
+    const [open, setOpen] = useState(true);
     return (
-      <KiReasoning open>
-        <Counter
-          count={count}
-          increment={() => {
-            setCount(count + 1);
-          }}
-        />
-        <Modal visible testID="reasoning-modal">
+      <KiReasoning open={open} onKiToggle={({ open: next }) => { setOpen(next); }}>
+        <Counter />
+        <Modal visible={open} testID="reasoning-modal">
           <Text>More detail</Text>
         </Modal>
       </KiReasoning>
