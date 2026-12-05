@@ -289,23 +289,16 @@ it('can pass the authored open value directly to the disclosure hook', () => {
 it('requires the native component marker and an executable test title for each reused row', async () => {
   const { testEvidence, requireEvidence } = await import('./native-traceability.mjs');
   const spec = '002-ki-button';
-  const webOnly = testEvidence('// @spec:002-ki-button\nit("S1 runs", () => null);');
-  const skip = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit.skip("S1 skipped", () => null);',
-  );
-  const skippedSuite = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\ndescribe.skip("suite", () => it("S1 skipped", () => null));',
-  );
-  const prose = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit("prose mentions S1", () => null);',
-  );
+  const specMarker = '// @spec:002-ki-button\n';
+  const nativeMarker = specMarker + '// @native:ki-button\n';
+  const pass = [{ title: 'S1 runs', status: 'passed' }];
+  const webOnly = testEvidence(specMarker, pass);
+  const skip = testEvidence(nativeMarker, [{ title: 'S1 skipped', status: 'pending' }]);
+  const prose = testEvidence(nativeMarker, [{ title: 'prose mentions S1', status: 'passed' }]);
+  expect(() => requireEvidence([webOnly, skip, prose], 'ki-button', spec, ['S1'])).toThrow('S1');
   expect(() =>
-    requireEvidence([webOnly, skip, skippedSuite, prose], 'ki-button', spec, ['S1']),
-  ).toThrow('S1');
-  const native = testEvidence(
-    '// @spec:002-ki-button\n// @native:ki-button\nit("S1 runs", () => null);',
-  );
-  expect(() => requireEvidence([native], 'ki-button', spec, ['S1'])).not.toThrow();
+    requireEvidence([testEvidence(nativeMarker, pass)], 'ki-button', spec, ['S1']),
+  ).not.toThrow();
 });
 
 it('S1 uses native component guidance and documents supported button members', () => {

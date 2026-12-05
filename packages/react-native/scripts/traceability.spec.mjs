@@ -7,61 +7,24 @@ import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import { expect, it } from 'vitest';
 import nativeLint from './native-lint.mjs';
+import { testEvidence } from './native-traceability.mjs';
 
-it('rejects native evidence when all marked cases are skipped or the file is focused', async () => {
-  const { testEvidence, requireEvidence } = await import('./native-traceability.mjs');
-  const spec = '277-react-native-foundation';
-  const marker = `// @spec:${spec}\n`;
-  const neverRuns = [
-    'xdescribe("suite", () => { it("S7 skipped", () => null); });',
-    'describe.skip("suite", () => { test("S7 skipped", () => null); });',
-    'describe.skip.each([1])("suite", () => { it("S7 skipped", () => null); });',
-    'import { describe } from "@jest/globals"; describe.skip("suite", () => { it("S7 skipped", () => null); });',
-    'xit("S7 skipped", () => null);',
-    'xtest("S7 skipped", () => null);',
-    'it.skip("S7 skipped", () => null);',
-    'test.concurrent.skip("S7 skipped", () => null);',
-    'it.todo("S7 skipped");',
-    'test.todo("S7 skipped");',
-    'describe.only("suite", () => { it("S7 focused", () => null); });',
-    'fdescribe("suite", () => { test("S7 focused", () => null); });',
-    'test("S7 filtered by another test", () => null); test.only("focused", () => null);',
-    'it("S7 filtered by another test", () => null); fit("focused", () => null);',
-    'test("S7 filtered by another suite", () => null); describe.only("focused", () => { it("other", () => null); });',
-  ];
-  for (const source of neverRuns) {
-    expect(
-      () => requireEvidence([testEvidence(marker + source)], null, spec, ['S7']),
-      source,
-    ).toThrow('S7');
-  }
-  expect(() =>
-    requireEvidence(
-      [testEvidence(marker + 'describe("suite", () => { it("S7 runs", () => null); });')],
-      null,
-      spec,
-      ['S7'],
-    ),
-  ).not.toThrow();
-});
+const lint = (source) =>
+  new Linter().verify(source, {
+    plugins: { native: nativeLint },
+    rules: { 'native/direct-jest-registration': 'error' },
+  });
 
-it('credits direct named imports and globals when local parameters shadow Jest names', async () => {
-  const { testEvidence } = await import('./native-traceability.mjs');
+it('credits passed test titles, including table cases and multiple scenario IDs', () => {
   const source = `
-    import { test } from '@jest/globals';
-    function fit(width, limit) { return width <= limit; }
-    function run(test, describe) {
-      test.only('calculate size');
-      describe.skip('local helper');
-    }
-    test('S1 fits', () => fit(3, 5));
-    it('S2 uses the global test API', () => null);
-    {
-      const test = (label, run) => run();
-      test('S9 local helper', () => null);
-    }
+    test('S1 filtered', () => {});
+    test.skip('S2 skipped', () => {});
+    test.todo('S3 todo');
+    describe('S4 suite', () => {
+      test.only.each([1])('S5 S6 table case %i', () => {});
+    });
   `;
-  expect(testEvidence(source).ids).toEqual(new Set(['S1', 'S2']));
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S5', 'S6']));
 });
 
 it.each([
@@ -76,22 +39,38 @@ it.each([
   'if (process.env.ANY_FLAG) it("S7 cannot establish registration", () => {});',
   'const loader = require; loader("@jest/globals");',
   'const { test } = jest.requireActual("@jest/" + "globals");',
-])('rejects opaque registration syntax %s', async (source) => {
-  const { testEvidence } = await import('./native-traceability.mjs');
-  expect(() => testEvidence(source)).toThrow();
+  'const { test } = require("@jest/globals");',
+  'const name = "@jest/globals"; const cases = require(name);',
+  'const { describe } = globalThis;',
+  'const cases = { describe };',
+  'const fn = (...args) => it; fn().skip("off", () => test("S1 skipped", () => {}));',
+  'const [skip] = [describe.skip];',
+  'describe("a dynamically named suite".trim(), registerCases);',
+])('rejects opaque registration syntax %s', (source) => {
+  expect(lint(source)).toContainEqual(
+    expect.objectContaining({ ruleId: 'native/direct-jest-registration', severity: 2 }),
+  );
 });
 
-it('does not credit registrations gated on the optional Yoga binary', async () => {
-  const { testEvidence } = await import('./native-traceability.mjs');
+it('credits globals when parameters shadow Jest names and Yoga cases do not register', () => {
   const source = `
-    const probe = process.env.KIMEN_NOTE_YOGA;
-    if (probe) it('S1 needs the native layout fixture', () => {});
-    it('S2 runs', () => {});
+    function fit(width, limit) { return width <= limit; }
+    function run(test, describe) {
+      test.only('calculate size');
+      describe.skip('local helper');
+    }
+    test('S1 fits', () => expect(fit(3, 5)).toBe(true));
+    const probe = process.env.KIMEN_TRACEABILITY_TEST_MISSING_YOGA;
+    if (probe) it('S2 needs the native layout fixture', () => {});
+    {
+      const test = (label, run) => run();
+      test('S9 local helper', () => null);
+    }
   `;
-  expect(testEvidence(source).ids).toEqual(new Set(['S2']));
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S1']));
 });
 
-function circusEvidence(source) {
+function circusResults(source) {
   const rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-circus-')));
   const path = join(rootDir, 'scenarios.test.js');
   const jest = fileURLToPath(new URL('../node_modules/jest/bin/jest.js', import.meta.url));
@@ -118,9 +97,7 @@ function circusEvidence(source) {
       ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     );
-    return JSON.parse(json)
-      .testResults[0].assertionResults.filter(({ status }) => status === 'passed')
-      .map(({ title }) => title.split(' ')[0]);
+    return JSON.parse(json).testResults[0].assertionResults;
   } finally {
     rmSync(rootDir, { recursive: true, force: true });
   }
@@ -162,15 +139,14 @@ it.each([
     "const key = ['describe'].join(''); const skip = Object.getOwnPropertyDescriptor(globalThis, key).value.skip;",
     "skip('off', () => test('S1 skipped', () => {}));",
   ],
-])('rejects %s when Circus skips the marked case', async (_name, alias, register) => {
-  const { testEvidence } = await import('./native-traceability.mjs');
+])('rejects %s when Circus skips the marked case', (_name, alias, register) => {
   const source = `
     ${alias}
     ${register}
     test('S2 runs', () => {});
   `;
-  expect(circusEvidence(source)).toEqual(['S2']);
-  expect(() => testEvidence(source)).toThrow(/Jest/u);
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(lint(source)[0]?.ruleId).toBe('native/direct-jest-registration');
 });
 
 it.each([
@@ -179,43 +155,22 @@ it.each([
     'a dynamic descriptor key',
     "const key = ['test'].join(''); const focus = Object.getOwnPropertyDescriptor(globalThis, key).value.only;",
   ],
-])(
-  'rejects a focused registrar from %s when Circus filters ordinary evidence',
-  async (_name, alias) => {
-    const { testEvidence } = await import('./native-traceability.mjs');
-    const source = `
+])('rejects a focused registrar from %s when Circus filters ordinary evidence', (_name, alias) => {
+  const source = `
     ${alias}
     test('S1 filtered', () => {});
     focus('S2 focused', () => {});
   `;
-    expect(circusEvidence(source)).toEqual(['S2']);
-    expect(() => testEvidence(source)).toThrow('Jest');
-  },
-);
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(lint(source)[0]?.ruleId).toBe('native/direct-jest-registration');
+});
 
-it('credits tests when Circus never invokes the focused each builder', async () => {
-  const { testEvidence } = await import('./native-traceability.mjs');
+it('credits tests when Circus never invokes the focused each builder', () => {
   const source = `
     test.only.each([1]);
     test('S1 runs', () => {});
   `;
-  expect(circusEvidence(source)).toEqual(['S1']);
-  expect(testEvidence(source).ids).toEqual(new Set(['S1']));
-});
-
-it('rejects opaque registration functions and non-module access to Jest globals', async () => {
-  const { testEvidence } = await import('./native-traceability.mjs');
-  for (const source of [
-    'const { test } = require("@jest/globals");',
-    'const name = "@jest/globals"; const cases = require(name);',
-    'const { describe } = globalThis;',
-    'const cases = { describe };',
-    'const fn = (...args) => it; fn().skip("off", () => test("S1 skipped", () => {}));',
-    'const [skip] = [describe.skip];',
-    'describe("a dynamically named suite".trim(), registerCases);',
-  ]) {
-    expect(() => testEvidence(source), source).toThrow(/Jest|@jest/u);
-  }
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S1']));
 });
 
 it.each([
@@ -230,15 +185,21 @@ it.each([
     `if (false) test('S1 never registers', () => {});
       test('S2 runs', () => {});`,
   ],
-])('rejects a %s instead of crediting a case Circus skips', async (_name, source) => {
-  const { testEvidence } = await import('./native-traceability.mjs');
-  expect(circusEvidence(source)).toEqual(['S2']);
-  expect(() => testEvidence(source)).toThrow(/literal|conditionally/u);
-  const messages = new Linter().verify(source, {
-    plugins: { native: nativeLint },
-    rules: { 'native/direct-jest-registration': 'error' },
-  });
+])('rejects a %s instead of crediting a case Circus skips', (_name, source) => {
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  const messages = lint(source);
   expect(messages).toEqual([
     expect.objectContaining({ ruleId: 'native/direct-jest-registration', severity: 2 }),
   ]);
+});
+
+it('credits only tests Circus registers and runs when a suite returns early', () => {
+  const source = `
+    describe('early exit', () => {
+      if (true) return;
+      test('S1 never registers', () => {});
+    });
+    test('S2 runs', () => {});
+  `;
+  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
 });

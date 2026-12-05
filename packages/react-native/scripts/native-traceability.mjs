@@ -1,21 +1,13 @@
-import { globSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
 import discovery from '../native-test-discovery.json' with { type: 'json' };
 
-import { inspectJestRegistrations } from './jest-registration.mjs';
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
-function skipped({ name, members }) {
-  return (
-    ['xdescribe', 'xit', 'xtest'].includes(name) ||
-    members.includes('skip') ||
-    members.includes('todo')
-  );
-}
-
-export function testEvidence(text, file = 'test.tsx') {
-  const { source, calls } = inspectJestRegistrations(text, file);
+export function testEvidence(text, results) {
   const spec = [];
   const tags = [];
   for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
@@ -25,30 +17,11 @@ export function testEvidence(text, file = 'test.tsx') {
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
   const ids = new Set();
-  const registrations = new Map(calls.map((call) => [call.node, call]));
-  // A focused registration can filter other cases. An unused each builder
-  // never registers a case, and the linter prevents calling it indirectly.
-  const focused = calls.some(
-    ({ name, members }) => ['fdescribe', 'fit'].includes(name) || members.includes('only'),
-  );
-  function visit(node) {
-    const call = registrations.get(node);
-    if (call) {
-      if (call.optional || skipped(call)) return;
-      const [title, run] = node.arguments;
-      if (
-        (call.name === 'it' || call.name === 'test') &&
-        run &&
-        title &&
-        ts.isStringLiteralLike(title)
-      ) {
-        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
-        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
-      }
-    }
-    ts.forEachChild(node, visit);
+  for (const { status, title } of results) {
+    if (status !== 'passed') continue;
+    const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title)?.[0] ?? '';
+    for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
   }
-  if (!focused) visit(source);
   return { spec, tags, ids };
 }
 
@@ -82,10 +55,30 @@ export function nativeTestPaths(root = nativeRoot) {
     .map((entry) => relative(root, join(entry.parentPath, entry.name)));
 }
 
+function runJest(root) {
+  const temp = mkdtempSync(join(tmpdir(), 'kimen-native-traceability-'));
+  const output = join(temp, 'results.json');
+  try {
+    execFileSync('bash', ['tests/test-note-layout.sh', '--json', '--outputFile', output], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    const report = JSON.parse(readFileSync(output, 'utf8'));
+    if (!report.success) throw new Error('Native Jest did not pass');
+    return report.testResults;
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 export function checkNativeTraceability(manifest) {
-  const tests = nativeTestPaths().map((file) =>
-    testEvidence(readFileSync(join(nativeRoot, file), 'utf8'), file),
-  );
+  const root = realpathSync(nativeRoot);
+  const discovered = new Set(nativeTestPaths(root));
+  const tests = runJest(root)
+    .filter(({ name }) => discovered.has(relative(root, name)))
+    .map(({ name, assertionResults }) =>
+      testEvidence(readFileSync(name, 'utf8'), assertionResults),
+    );
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;
     if (!traceability?.length) throw new Error(`${tag} lacks native applicability metadata`);
