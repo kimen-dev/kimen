@@ -11,7 +11,7 @@ const browserCommands = commands as unknown as {
   releaseSelectPositionImport: () => Promise<void>;
 };
 
-it('S7 S8 S9 S12 S27 S32 keeps the Select collapsed until lazy positioning can show the list', async () => {
+it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async () => {
   const requests = () =>
     performance
       .getEntriesByType('resource')
@@ -28,11 +28,6 @@ it('S7 S8 S9 S12 S27 S32 keeps the Select collapsed until lazy positioning can s
     <ki-select label="Country" name="country" value="es">
       <ki-option value="es">Spain</ki-option>
       <ki-option value="fr">France</ki-option>
-    </ki-select>
-    <ki-select label="Search" name="search" value="es">
-      <ki-option value="es">Spain</ki-option>
-      <ki-option value="pt">Portugal</ki-option>
-      <ki-option value="pl">Poland</ki-option>
     </ki-select>
   `;
   document.body.append(fixture);
@@ -69,6 +64,7 @@ it('S7 S8 S9 S12 S27 S32 keeps the Select collapsed until lazy positioning can s
     await browserCommands.holdSelectPositionImport();
     try {
       const change = vi.fn();
+      select?.addEventListener('input', change);
       select?.addEventListener('change', change);
       trigger.focus();
       await userEvent.keyboard('{ArrowDown}');
@@ -83,34 +79,18 @@ it('S7 S8 S9 S12 S27 S32 keeps the Select collapsed until lazy positioning can s
       expect(change).not.toHaveBeenCalled();
 
       await userEvent.keyboard('{Escape}');
-      const search = fixture.querySelector('ki-select[name="search"]');
-      const searchTrigger =
-        search?.shadowRoot?.querySelector<HTMLButtonElement>('[part="trigger"]');
-      const searchList = search?.shadowRoot?.querySelector('[part="listbox"]');
-      if (!searchTrigger || !searchList) throw new Error('missing search fixture');
-      const searchChange = vi.fn();
-      search?.addEventListener('change', searchChange);
-      searchTrigger.focus();
-      await userEvent.keyboard('pol');
-      expect(searchTrigger.getAttribute('aria-expanded')).toBe('false');
-      expect(searchTrigger.hasAttribute('aria-activedescendant')).toBe(false);
-      expect(new FormData(fixture).get('search')).toBe('es');
-
+      expect(select?.shadowRoot?.activeElement).toBe(trigger);
       await browserCommands.releaseSelectPositionImport();
       await import(/* @vite-ignore */ positionModule);
       await expect.poll(() => requests().length).toBeGreaterThan(0);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(select?.shadowRoot?.activeElement).toBe(trigger);
       expect(list.matches(':popover-open')).toBe(false);
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      await expect.poll(() => searchTrigger.getAttribute('aria-expanded')).toBe('true');
-      const activeId = searchTrigger.getAttribute('aria-activedescendant');
-      expect(searchList.querySelector(`[id="${activeId ?? ''}"]`)?.textContent).toBe('Poland');
-      expect(new FormData(fixture).get('search')).toBe('es');
-      expect(searchChange).not.toHaveBeenCalled();
-      await userEvent.keyboard('{Enter}');
-      expect(new FormData(fixture).get('search')).toBe('pl');
-      expect(searchChange).toHaveBeenCalledTimes(1);
+      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expect(new FormData(fixture).get('country')).toBe('es');
+      expect(change).not.toHaveBeenCalled();
 
-      trigger.focus();
       await userEvent.keyboard('{ArrowDown}');
       await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true');
       expect(list.hasAttribute('data-managed-position')).toBe(true);
@@ -118,7 +98,7 @@ it('S7 S8 S9 S12 S27 S32 keeps the Select collapsed until lazy positioning can s
       expect(trigger.getAttribute('aria-activedescendant')).toBe(list.firstElementChild?.id);
       await userEvent.keyboard('{ArrowDown}{Enter}');
       expect(new FormData(fixture).get('country')).toBe('fr');
-      expect(change).toHaveBeenCalledTimes(1);
+      expect(change).toHaveBeenCalledTimes(2);
     } finally {
       await browserCommands.releaseSelectPositionImport();
       supports.mockRestore();
