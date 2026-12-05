@@ -175,8 +175,38 @@ it.each(['android', 'ios'] as const)(
 );
 
 it.each([
-  ['standalone CR before a retained LF', 'A\nB', 1, 1, 'X\r', 5, 'AX\n\nB'],
-  ['CR clipped before a retained LF', 'A\nB', 1, 1, 'X\r', 4, 'AX\nB'],
+  ['soft', 3, 'AX\r\nB', 'AX\nB'],
+  ['hard', 5, 'AX\r\nB', 'AX\nB'],
+  ['soft', 3, 'AX\r\n\nB', 'AX\n\nB'],
+] as const)(
+  'S9 S10 keeps the CR/LF boundary intact in %s mode',
+  async (mode, maxlength, input, value) => {
+    const onInput = jest.fn();
+    await renderFields(
+      <KiTextarea
+        label="Notes"
+        value={'A\nB'}
+        maxlength={maxlength}
+        maxlengthMode={mode}
+        onInput={onInput}
+      />,
+      [tokens],
+    );
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 1, end: 1 } },
+    });
+    await fireEvent.changeText(editor(), input);
+
+    expect(editor()).toHaveProp('value', value);
+    expect(onInput).toHaveBeenCalledTimes(1);
+    expect(onInput).toHaveBeenCalledWith({ value });
+  },
+);
+
+it.each([
+  ['CR adjoining a retained LF', 'A\nB', 1, 1, 'X\r', 5, 'AX\nB'],
+  ['CR adjoining a retained LF at the limit', 'A\nB', 1, 1, 'X\r', 4, 'AX\nB'],
   ['CRLF at the clipping boundary', 'AB', 1, 1, 'X\r\nY', 4, 'AX\nB'],
   ['a replacement preserves the suffix', 'AyzB', 1, 3, 'X\r\nY', 4, 'AX\nB'],
   ['a surrogate pair cannot fit in one unit', 'AB', 1, 1, 'X😀', 4, 'AXB'],

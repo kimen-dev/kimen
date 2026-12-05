@@ -304,7 +304,7 @@ Feature: Native form controls participate in mobile accessibility
 | S7 | Not applicable | Native theme and focus treatment are mapped under the textarea contract. |
 | S5 | Adapted | Soft is the default on web and native. It retains edits. The error uses nonblank errorText, then nonblank maxlengthErrorText, then the shared default. The host owns submission. |
 | S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting. Kimen receives the full edit from TextInput before fitting it. The help hint remains available. |
-| S9 | Adapted | The shared UTF-16 count applies after newline normalization. The editor fits replacement text around the selection. Verify clipboard paste and caret placement on iOS and Android. |
+| S9 | Adapted | Both modes normalize the insertion around the selection before counting UTF-16 units. An inserted CR immediately before a retained LF completes one line ending. Hard mode also fits the insertion to the limit. Verify clipboard paste and caret placement on iOS and Android. |
 | S10 | Adapted | The editor normalizes CRLF and CR to LF before counting the draft or fitting an edit. It displays the host draft and exposes the length error. While the draft exceeds the hard limit, corrective edits can remove text and replacement text fits within the remaining UTF-16 capacity. Kimen applies the hard limit to normalized input. |
 
 ### ki-number-input

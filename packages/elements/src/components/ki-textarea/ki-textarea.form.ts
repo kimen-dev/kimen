@@ -52,13 +52,21 @@ export function fitKiTextareaReplacement(
   start: number,
   end: number,
   insertion: string,
-  maximum: number,
+  maximum: number | undefined,
 ): string | undefined {
-  if (splitsCodePoint(previous, start) || splitsCodePoint(previous, end)) return undefined;
+  if (
+    maximum !== undefined &&
+    (splitsCodePoint(previous, start) || splitsCodePoint(previous, end))
+  ) {
+    return undefined;
+  }
   const prefix = previous.slice(0, start);
   const suffix = previous.slice(end);
-  // Decode the clipboard line breaks before joining them to retained text.
-  const inserted = normalizeKiTextareaNewlines(insertion);
+  // A CR adjoining a retained LF completes that line ending.
+  const rawInsertion =
+    insertion.endsWith('\r') && suffix.startsWith('\n') ? insertion.slice(0, -1) : insertion;
+  const inserted = normalizeKiTextareaNewlines(rawInsertion);
+  if (maximum === undefined) return inserted;
   const candidate = normalizeKiTextareaNewlines(prefix + inserted + suffix);
   if (!inserted || fieldTextLength(candidate) <= maximum) return inserted;
 
@@ -76,7 +84,7 @@ export function fitKiTextareaReplacement(
 export function fitKiTextareaEdit(
   previous: string,
   input: string,
-  maximum: number,
+  maximum: number | undefined,
   selection: DraftSelection | undefined,
 ): string {
   const change = editedRange(previous, input, selection);

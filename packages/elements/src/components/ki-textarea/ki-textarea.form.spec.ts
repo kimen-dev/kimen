@@ -21,8 +21,8 @@ describe('normalizeKiTextareaRows', () => {
 
 // @spec:112-input-variants
 it.for([
-  ['standalone CR before a retained LF', 'X\r', 5, 'X\n'],
-  ['CR clipped ahead of the retained LF', 'X\r', 4, 'X'],
+  ['CR adjoining a retained LF', 'X\r', 5, 'X'],
+  ['CR adjoining a retained LF without a cap', 'X\r', undefined, 'X'],
   ['a single CRLF at the clipping boundary', 'X\r\nY', 5, 'X\n'],
 ] as const)('S9 S10 fits %s', ([, clipboard, maximum, expected]) => {
   expect(fitKiTextareaReplacement('A\nB', 1, 1, clipboard, maximum)).toBe(expected);

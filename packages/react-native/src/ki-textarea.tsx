@@ -38,10 +38,7 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}
       limitEdit={(draft, input) => {
-        const next =
-          limit === undefined
-            ? normalizeKiTextareaNewlines(input)
-            : fitKiTextareaEdit(draft, input, limit, selection.current);
+        const next = fitKiTextareaEdit(draft, input, limit, selection.current);
         if (next !== draft) selection.current = undefined;
         return next;
       }}
