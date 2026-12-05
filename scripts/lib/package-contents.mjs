@@ -132,7 +132,8 @@ export const packageContentRules = Object.freeze({
     // The deferred dialog render measures 5,573,767 B unpacked. Keep 64 B above it.
     // Closing dialog reentry and the Stencil 4.45.6 merge measure 1,374,741 B
     // packed in S7 and 5,574,369 B unpacked. Keep 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_374_805, unpacked: 5_574_433 }),
+    // Bounded dialog entry focus measures 5,574,726 B unpacked. Keep 64 B of headroom.
+    budget: Object.freeze({ packed: 1_374_805, unpacked: 5_574_790 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

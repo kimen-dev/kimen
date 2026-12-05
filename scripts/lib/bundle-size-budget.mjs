@@ -732,6 +732,15 @@ const DIALOG_DISMISSAL_MERGE_SHARED_DELTAS = {
   mcpServer: { raw: 585, gzip: 141, brotli: 139 },
 };
 
+// Accepted dismissal and bounded entry focus, measured with bundled zlib.
+// Keep 64 B above the exceeded measurements for the two surfaces and pages.
+const DIALOG_ENTRY_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 319, brotli: 238 },
+  mcpServer: { raw: 357, brotli: 253 },
+  pages: { tenComponents: 83 },
+  fullSheetPages: { tenComponents: 83 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -802,6 +811,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
     DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
     DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
+    DIALOG_ENTRY_FOCUS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
