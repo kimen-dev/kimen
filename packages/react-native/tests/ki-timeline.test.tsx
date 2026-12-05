@@ -1147,7 +1147,7 @@ it('S7 detaches callback refs with React 19 cleanup semantics', async () => {
   let assigned: ViewInstance | null = null;
   const assignment = ((host: ViewInstance | null) =>
     (assigned = host)) as unknown as RefCallback<ViewInstance>;
-  const release = jest.fn();
+  const release = jest.fn<() => void>();
   const attach = jest.fn<RefCallback<ViewInstance>>(() => release);
   const mounted = await renderData(
     <KiTimeline>

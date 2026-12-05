@@ -67,7 +67,11 @@ const rowSlots = [
 const selectionModes = ['none', 'single', 'multiple'] as const;
 type Caption = (typeof captions)[number];
 type Value = (typeof values)[number];
-type Slot = (typeof rowSlots)[number];
+type Slot =
+  | (typeof rowSlots)[number]
+  | 'secondary-action'
+  | 'add-secondary-action'
+  | 'remove-secondary-action';
 type Dimensions = readonly (readonly string[])[];
 
 function products(axes: Dimensions): string[][] {
@@ -115,7 +119,11 @@ function NullCaption() {
   return null;
 }
 
-function caption(kind: Caption): ReactNode {
+function OpaqueCaption() {
+  return <Text>Acme Corporation</Text>;
+}
+
+function caption(kind: Caption | 'opaque'): ReactNode {
   switch (kind) {
     case 'string':
       return 'Acme';
@@ -129,6 +137,8 @@ function caption(kind: Caption): ReactNode {
       );
     case 'custom':
       return <CustomCaption>Acme</CustomCaption>;
+    case 'opaque':
+      return <OpaqueCaption />;
     case 'null':
       return <NullCaption />;
     case 'hidden':
@@ -191,112 +201,138 @@ function editableCaption() {
 }
 
 const cases: { name: string; observe: () => Promise<object> }[] = [];
+const coverage: { component: string; axes: Dimensions; rows: Dimensions }[] = [];
 function matrix<const Axes extends Dimensions>(
   component: string,
   axes: Axes,
   observe: (...choices: { [Axis in keyof Axes]: Axes[Axis][number] }) => Promise<object>,
 ) {
   const rows = pairwise(axes);
-  it(`covers every pair of ${component} dimensions`, () => {
-    expect(new Set(rows.flatMap(pairs))).toEqual(new Set(products(axes).flatMap(pairs)));
-  });
+  coverage.push({ component, axes, rows });
   for (const row of rows)
     cases.push({ name: `Matrix ${component}/${row.join('/')}`, observe: () => observe(...row) });
+}
+
+async function observeListItem(
+  kind: Caption,
+  kindValue: Value,
+  slot: Slot,
+  link: 'unlinked' | 'linked',
+  selection: (typeof selectionModes)[number],
+) {
+  const navigate = jest.fn();
+  const change = jest.fn();
+  const accessory = jest.fn();
+  const stateful = editableCaption();
+  const changing = isTransition(slot);
+  const content = caption(kind);
+  const settingsForRow = { ...settings, onNavigate: navigate };
+  function row(updated: boolean) {
+    const position = slotAt(slot, updated);
+    const action = (
+      <Pressable testID="matrix-action" role="button" onPress={accessory}>
+        <Text>Accessory</Text>
+      </Pressable>
+    );
+    return (
+      <KiList selection={selection} onKiChange={change}>
+        <KiListItem
+          {...value(kindValue)}
+          {...(link === 'linked' ? { href: '/company' } : {})}
+          start={position === 'start' ? action : undefined}
+          end={
+            position === 'trailing' || (changing && !slot.endsWith('-trailing'))
+              ? action
+              : undefined
+          }
+          secondary={
+            position.startsWith('secondary') ? (
+              <>
+                {position === 'secondary-action' && <Text>District</Text>}
+                <Pressable testID="matrix-secondary" role="button" onPress={accessory}>
+                  <Text>Detail</Text>
+                </Pressable>
+              </>
+            ) : undefined
+          }
+        >
+          {changing ? <stateful.Draft>{content}</stateful.Draft> : content}
+        </KiListItem>
+      </KiList>
+    );
+  }
+  const mounted = await renderThemed(row(false), settingsForRow);
+  const role =
+    selection === 'none'
+      ? link === 'linked'
+        ? 'link'
+        : 'listitem'
+      : selection === 'single'
+        ? 'radio'
+        : 'checkbox';
+  const target = () => screen.queryByRole(role);
+  const original = target();
+  if (changing) await stateful.edit();
+  const edited = stateful.revision();
+  if (changing) expect(edited).toBe('1');
+  const displayedClosed = display();
+  if (changing) await mounted.rerender(themed(row(true), settingsForRow));
+  const updated = target();
+  const statePreservation = changing
+    ? { edited, after: stateful.revision(), sameTarget: original === updated }
+    : null;
+  const readingTargets = reading(undefined, exposedName);
+  const accessibleName = updated ? exposedName(updated) : null;
+  const actions = [
+    ...screen.queryAllByTestId('matrix-action'),
+    ...screen.queryAllByTestId('matrix-secondary'),
+  ];
+  for (const action of actions) await fireEvent.press(action);
+  const accessoryNavigation = navigate.mock.calls.slice();
+  if (updated) await fireEvent.press(updated);
+  return {
+    submittedValue: change.mock.calls,
+    accessibleName,
+    displayedClosed,
+    displayedOpen: display(),
+    readingTargets,
+    press: {
+      accessory: accessory.mock.calls.length,
+      accessoryNavigation,
+      navigation: navigate.mock.calls,
+    },
+    statePreservation,
+    ...(slot.endsWith('secondary-action')
+      ? { secondaryHint: updated?.props.accessibilityHint ?? null }
+      : {}),
+  };
 }
 
 matrix(
   'ListItem',
   [captions, values, rowSlots, ['unlinked', 'linked'], selectionModes],
-  async (kind, kindValue, slot, link, selection) => {
-    const navigate = jest.fn();
-    const change = jest.fn();
-    const accessory = jest.fn();
-    const stateful = editableCaption();
-    const changing = isTransition(slot);
-    const content = caption(kind);
-    const settingsForRow = { ...settings, onNavigate: navigate };
-    function row(updated: boolean) {
-      const position = slotAt(slot, updated);
-      const action = (
-        <Pressable testID="matrix-action" role="button" onPress={accessory}>
-          <Text>Accessory</Text>
-        </Pressable>
-      );
-      return (
-        <KiList selection={selection} onKiChange={change}>
-          <KiListItem
-            {...value(kindValue)}
-            {...(link === 'linked' ? { href: '/company' } : {})}
-            start={position === 'start' ? action : undefined}
-            end={
-              position === 'trailing' || (changing && !slot.endsWith('-trailing'))
-                ? action
-                : undefined
-            }
-            secondary={
-              position === 'secondary' ? (
-                <Pressable testID="matrix-secondary" role="button" onPress={accessory}>
-                  <Text>Detail</Text>
-                </Pressable>
-              ) : undefined
-            }
-          >
-            {changing ? <stateful.Draft>{content}</stateful.Draft> : content}
-          </KiListItem>
-        </KiList>
-      );
-    }
-    const mounted = await renderThemed(row(false), settingsForRow);
-    const role =
-      selection === 'none'
-        ? link === 'linked'
-          ? 'link'
-          : 'listitem'
-        : selection === 'single'
-          ? 'radio'
-          : 'checkbox';
-    const target = () => screen.queryByRole(role);
-    const original = target();
-    if (changing) await stateful.edit();
-    const edited = stateful.revision();
-    if (changing) expect(edited).toBe('1');
-    const displayedClosed = display();
-    if (changing) await mounted.rerender(themed(row(true), settingsForRow));
-    const updated = target();
-    const statePreservation = changing
-      ? { edited, after: stateful.revision(), sameTarget: original === updated }
-      : null;
-    const readingTargets = reading(undefined, exposedName);
-    const accessibleName = updated ? exposedName(updated) : null;
-    const actions = [
-      ...screen.queryAllByTestId('matrix-action'),
-      ...screen.queryAllByTestId('matrix-secondary'),
-    ];
-    for (const action of actions) await fireEvent.press(action);
-    const accessoryNavigation = navigate.mock.calls.slice();
-    if (updated) await fireEvent.press(updated);
-    return {
-      submittedValue: change.mock.calls,
-      accessibleName,
-      displayedClosed,
-      displayedOpen: display(),
-      readingTargets,
-      press: {
-        accessory: accessory.mock.calls.length,
-        accessoryNavigation,
-        navigation: navigate.mock.calls,
-      },
-      statePreservation,
-    };
-  },
+  observeListItem,
+);
+
+matrix(
+  'ListItem secondary action',
+  [
+    ['string', 'custom'],
+    ['present', 'absent'],
+    ['secondary-action', 'add-secondary-action', 'remove-secondary-action'],
+    ['linked'],
+    ['none'],
+  ],
+  observeListItem,
 );
 
 async function observePicker(
   component: 'Select' | 'Combobox',
-  kind: Caption,
+  kind: Caption | 'opaque',
   kindValue: Value,
   slot: Slot,
   multiple = false,
+  accessibilityLabel?: string,
 ) {
   const change = jest.fn();
   const stateful = editableCaption();
@@ -306,6 +342,7 @@ async function observePicker(
     const entries = (
       <KiOption
         {...value(kindValue)}
+        {...(accessibilityLabel ? { accessibilityLabel } : {})}
         start={slotAt(slot, updated) === 'start' ? <Text>Badge</Text> : undefined}
       >
         {changing ? <stateful.Draft>{content}</stateful.Draft> : content}
@@ -333,13 +370,21 @@ async function observePicker(
   if (changing) await mounted.rerender(themed(picker(true), settings));
   const row = () => screen.queryByRole('option');
   const current = row();
+  const settleEmptyCaption = async (target: typeof current) => {
+    if (kind !== 'null' || !target) return;
+    for (const host of target.queryAll((node) => typeof node.props.onTextLayout === 'function')) {
+      await fireEvent(host, 'textLayout', { nativeEvent: { lines: [] } });
+    }
+  };
+  await settleEmptyCaption(current);
   const statePreservation = changing
     ? { edited, after: stateful.revision(), sameTarget: original === current }
     : null;
   const readingTargets = reading(undefined, exposedName);
   const accessibleName = current ? exposedName(current) : null;
   const displayedOpen = current ? display(current) : null;
-  const search = kind === 'null' && kindValue === 'present' ? 'company' : 'Ac';
+  const search =
+    (kind === 'null' || kind === 'opaque') && kindValue === 'present' ? 'company' : 'Ac';
   const editor = () =>
     component === 'Select'
       ? screen.getByDisplayValue('')
@@ -355,6 +400,7 @@ async function observePicker(
   const close = screen.queryByRole('button', { name: 'Close' });
   if (close) await fireEvent.press(close);
   const collapsed = field();
+  await settleEmptyCaption(collapsed ?? null);
   const displayedClosed = collapsed
     ? {
         caption: display(collapsed),
@@ -385,6 +431,62 @@ matrix(
   [captions, values, leadingSlots, ['single', 'multiple']],
   (kind, kindValue, slot, selection) =>
     observePicker('Combobox', kind, kindValue, slot, selection === 'multiple'),
+);
+
+const spokenCaptions = [['custom', 'opaque'], values, ['none', 'start']] as const;
+matrix('Select spoken caption', spokenCaptions, (kind, kindValue, slot) =>
+  observePicker('Select', kind, kindValue, slot, false, 'Acme headquarters'),
+);
+matrix('Combobox spoken caption', spokenCaptions, (kind, kindValue, slot) =>
+  observePicker('Combobox', kind, kindValue, slot, false, 'Acme headquarters'),
+);
+
+matrix(
+  'Combobox removal names',
+  [
+    ['same', 'different'],
+    ['hidden', 'spoken'],
+  ],
+  async (captionsMatch, speech) => {
+    const change = jest.fn();
+    const entries = [
+      { value: 'acme-001', label: 'Acme', name: 'Acme in Europe' },
+      {
+        value: 'acme-002',
+        label: captionsMatch === 'same' ? 'Acme' : 'Globex',
+        name: 'Acme in Asia',
+      },
+    ];
+    await renderThemed(
+      <KiCombobox
+        label="Company"
+        multiple
+        value={entries.map(({ value }) => value)}
+        onChange={change}
+      >
+        {entries.map(({ value, label, name }) => (
+          <KiOption
+            key={value}
+            value={value}
+            {...(speech === 'spoken' ? { accessibilityLabel: name } : {})}
+          >
+            <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {label}
+            </Text>
+          </KiOption>
+        ))}
+      </KiCombobox>,
+      settings,
+    );
+    const controls = screen.getAllByRole('button', { name: /^Remove /u });
+    const accessibleName = controls.map(exposedName);
+    const displayedClosed = display();
+    const readingTargets = reading(undefined, exposedName);
+    const second = controls[1];
+    if (!second) throw new Error('Missing second removal action');
+    await fireEvent.press(second);
+    return { accessibleName, displayedClosed, readingTargets, submittedValue: change.mock.calls };
+  },
 );
 
 matrix(
@@ -491,6 +593,10 @@ matrix('CopyButton', [captions, values], async (kind, kindValue) => {
     submittedValue: copy.mock.calls,
     press: write.mock.calls,
   };
+});
+
+it.each(coverage)('covers every pair of $component dimensions', ({ axes, rows }) => {
+  expect(new Set(rows.flatMap(pairs))).toEqual(new Set(products(axes).flatMap(pairs)));
 });
 
 const results: Record<string, object> = {};
