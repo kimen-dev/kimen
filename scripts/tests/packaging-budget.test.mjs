@@ -621,8 +621,9 @@ test('calendar and form consumer caps reserve 64 bytes above their reviewed Brot
   const measurements = {
     'ki-calendar': [25_376, 34_711],
     'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
-    'ki-form': [43_953, 53_187],
-    'ki-wizard': [44_633, 53_926],
+    // Both compositions include the integrated Textarea validation runtime.
+    'ki-form': [44_667, 53_958],
+    'ki-wizard': [45_398, 54_656],
   };
   const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
   const tags = [...Object.keys(measurements), 'ki-calendar-event'];
