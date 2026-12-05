@@ -1,10 +1,8 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Fragment, Suspense, use, useState } from 'react';
+import { Fragment, Suspense, use } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
 import { hosts, renderThemed, styles, themed } from './support.js';
@@ -15,6 +13,10 @@ import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiToolCallTokens } from '@kimen/react-native/theme/onmars/ki-tool-call';
+
+jest.mock('react-native/Libraries/Modal/Modal', () =>
+  jest.requireActual('react-native/Libraries/Modal/Modal'),
+);
 
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
@@ -120,48 +122,41 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
   expect(overlay()).toBeNull();
 });
 
-it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
-  function Host() {
-    const [open, setOpen] = useState(false);
-    return (
-      <>
-        <KiToolCall name="deploy" status="failed" open={false} error="Unavailable" />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            setOpen(true);
-          }}
-        >
-          <Text>Show error details</Text>
-        </Pressable>
-        <Modal visible={open}>
-          <Text>Overlay error details</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setOpen(false);
-            }}
-          >
-            <Text>Close error details</Text>
+it.each(['android', 'ios'] as const)(
+  'S3 S4 removes a consumer modal when the tool call collapses on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const press = jest.fn();
+    function ConsumerOverlay() {
+      return (
+        <Modal visible testID="error-overlay">
+          <Pressable accessibilityRole="button" onPress={press}>
+            <Text>Inspect error</Text>
           </Pressable>
         </Modal>
-      </>
+      );
+    }
+    const call = (open: boolean) => (
+      <KiToolCall name="deploy" status="failed" open={open} error={<ConsumerOverlay />} />
     );
-  }
+    const view = await renderThemed(call(true), options);
+    const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+    const summary = screen.getByRole('button', { name: 'deploy Failed' });
+    expect(overlay()).toBeOnTheScreen();
 
-  await renderThemed(<Host />, options);
-  await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
-  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
-  expect(screen.queryByText('Overlay error details')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Show error details' }));
-  expect(screen.getByText('Overlay error details')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Close error details' }));
-  expect(screen.queryByText('Overlay error details')).toBeNull();
+    await view.rerender(themed(call(false), options));
+    expect(overlay()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Inspect error' })).toBeNull();
 
-  const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
-  expect(readme).toContain('host-driven transitions');
-  expect(readme).toContain('host-owned trigger');
-});
+    await fireEvent.press(summary);
+    expect(overlay()).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
+    expect(press).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(summary);
+    expect(overlay()).toBeNull();
+  },
+);
 
 it('S4 preserves the output of a one-shot iterator across disclosure activation', async () => {
   function* output() {

@@ -38,3 +38,9 @@ Feature: Native AI views use application-owned capabilities
     When the reader activates Read
     Then the summary reports its expanded state
     And the supporting detail appears after the summary
+
+  # S7
+  Scenario: Collapsing a disclosure dismisses its nested window
+    Given a native disclosure whose expanded body contains an open details window
+    When the disclosure collapses
+    Then the details window is dismissed and its actions are unreachable

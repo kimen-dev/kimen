@@ -16,7 +16,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
 | Assistive-tech outcome | S3, S6 | |
 | Form participation | | These views do not collect form values. |
@@ -65,6 +65,12 @@ Feature: Native AI views use application-owned capabilities
     When the reader activates Read
     Then the summary reports its expanded state
     And the supporting detail appears after the summary
+
+  # S7
+  Scenario: Collapsing a disclosure dismisses its nested window
+    Given a native disclosure whose expanded body contains an open details window
+    When the disclosure collapses
+    Then the details window is dismissed and its actions are unreachable
 ```
 
 ## Native applicability
@@ -74,12 +80,13 @@ this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
 verification.
 
-Collapsed disclosure bodies stay mounted and hidden to preserve child state.
-A host-authored `Modal` inside a disclosure opens a separate native window.
-The host gates its `visible` prop with the committed `open` from `onKiToggle`
-where available, or drives both props from its own state for host-driven
-transitions. Tool call summaries toggle the inline body. A separate
-host-owned trigger controls the overlay.
+Collapsed disclosure bodies unmount their contents, including separate native
+windows created by consumer components. Keep state that should survive collapse
+above the disclosure.
+
+| Native S-ID | Applicability | Native outcome |
+| --- | --- | --- |
+| S7 | Applies | Collapsing the body dismisses its nested window and removes its actions. |
 
 ### ki-copy-button
 
@@ -163,8 +170,8 @@ host-owned trigger controls the overlay.
 | --- | --- | --- |
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
-| S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed, and one-shot payloads survive retries after initial suspension. Distinct authored iterables keep separate payloads even when they return the same cursor. The host supplies a separate trigger for a tool call's overlay. |
+| S3 | Applies | Failed remains visible while the body and its windows are closed. |
+| S4 | Applies | The focusable summary expands and collapses the body and its windows. One-shot payloads survive disclosure changes and retries after initial suspension. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |

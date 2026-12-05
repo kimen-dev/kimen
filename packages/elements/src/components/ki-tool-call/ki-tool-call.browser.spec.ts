@@ -586,3 +586,19 @@ it('S20 discloses Retry when it is the only content of a failed passive call', a
   await expect.poll(() => disclosure().open).toBe(true);
   await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 });
+
+it('S3 S4 removes the authored body action from keyboard traversal on collapse', async () => {
+  const host = await mount(
+    'name="deploy_preview" status="failed" open',
+    '<button slot="error" type="button">Inspect error</button>',
+  );
+  const errorAction = page.getByRole('button', { name: 'Inspect error' });
+  await expect.element(errorAction).toBeVisible();
+
+  part(host, 'summary').focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => disclosure().open).toBe(false);
+  await expect.element(errorAction).not.toBeVisible();
+  await userEvent.tab();
+  expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
+});

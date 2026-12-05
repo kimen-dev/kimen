@@ -1,7 +1,9 @@
+// @native:ki-reasoning
+// @spec:286-react-native-ai-leaves
 import { expect, it } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Modal, Pressable, Text } from 'react-native';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { KiReasoning } from '@kimen/react-native/ki-reasoning';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
@@ -72,37 +74,39 @@ it('renders mixed checkpoint details as native text', async () => {
   expect(screen.getByText('Files')).toBeOnTheScreen();
 });
 
-function Counter() {
-  const [count, setCount] = useState(0);
+function Counter({ count, increment }: { count: number; increment: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Increment"
-      onPress={() => {
-        setCount((current) => current + 1);
-      }}
-    >
+    <Pressable accessibilityRole="button" accessibilityLabel="Increment" onPress={increment}>
       <Text>{count}</Text>
     </Pressable>
   );
 }
 
-it.each([
-  [
-    'Thinking…',
-    <KiReasoning open>
-      <Counter />
-    </KiReasoning>,
-  ],
-  ['read Failed', <KiToolCall name="read" status="failed" error={<Counter />} />],
-])('preserves child state across %s collapse and hides its actions', async (name, component) => {
-  await renderThemed(component, options);
-  const summary = screen.getByRole('button', { name });
+it('S7 removes the body and its native window while preserving state owned by the host', async () => {
+  function Host() {
+    const [count, setCount] = useState(0);
+    return (
+      <KiReasoning open>
+        <Counter
+          count={count}
+          increment={() => {
+            setCount(count + 1);
+          }}
+        />
+        <Modal visible testID="reasoning-modal">
+          <Text>More detail</Text>
+        </Modal>
+      </KiReasoning>
+    );
+  }
+  await renderThemed(<Host />, options);
+  const summary = screen.getByRole('button', { name: 'Thinking…' });
   await fireEvent.press(screen.getByRole('button', { name: 'Increment' }));
   expect(screen.getByText('1')).toBeOnTheScreen();
   await fireEvent.press(summary);
+  expect(screen.queryByTestId('reasoning-modal', { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Increment' })).toBeNull();
-  expect(screen.getByText('1', { includeHiddenElements: true })).not.toBeVisible();
   await fireEvent.press(summary);
   expect(screen.getByText('1')).toBeVisible();
+  expect(screen.getByTestId('reasoning-modal')).toBeOnTheScreen();
 });

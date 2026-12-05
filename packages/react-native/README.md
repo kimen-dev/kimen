@@ -116,15 +116,11 @@ All disclosure actions expose expanded state and keep their summary independentl
 focusable. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
-Collapsed disclosure bodies stay mounted to preserve child state. A React Native
-`Modal` inside a body opens a separate window whose visibility the app owns.
-For host-driven transitions, pass the same host state to the disclosure's
-`open` prop and to `<Modal visible={open}>`. Components that emit
-`onKiToggle` also let the host follow summary activation.
-`KiToolCall` summary activation updates its inline disclosure and calls
-`onKiToolToggle` with `{ open }`. Initialization, changes to the `open` prop,
-and automatic expansion on failure are silent. Use a host-owned trigger and
-visibility state when the overlay has its own action.
+Disclosure bodies mount while expanded. Collapsing dismisses native windows
+created by their children. Keep state that should survive collapse in the
+parent. Summary activation in `KiToolCall` calls `onKiToolToggle` with
+`{ open }`. Initialization, changes to the `open` prop, and automatic
+expansion on failure are silent.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
