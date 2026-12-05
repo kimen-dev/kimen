@@ -24,6 +24,8 @@ function textareaFixture() {
   const handlers = field as unknown as {
     handleInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
+    handleCompositionStart(event: Pick<CompositionEvent, 'isTrusted'>): void;
+    handleCompositionEnd(event: Pick<CompositionEvent, 'isTrusted'>): void;
     connectedCallback(): void;
     disconnectedCallback(): void;
     valueChanged(): void;
@@ -126,21 +128,47 @@ it('S8 S9 mirrors an over-limit browser edit and its native validity', () => {
   expect(control.setSelectionRange).not.toHaveBeenCalled();
 });
 
-it('S13 S20 resets the editor after a composing browser input', () => {
-  const { field, handlers, host, control, internals } = textareaFixture();
-  control.value = 'k';
-  handlers.handleInput(
-    Object.assign(editingEvent('insertCompositionText', 'k'), { isComposing: true }),
-  );
+it.for([false, true])(
+  'S13 S20 keeps the reset draft after late IME input (composition ended: %s)',
+  (ended) => {
+    const { field, handlers, host, control, internals } = textareaFixture();
+    host.getAttribute.mockReturnValue('R');
+    field.value = 'A';
+    handlers.valueChanged();
+    handlers.handleCompositionStart(trustedEvent);
+    control.value = 'Ak';
+    handlers.handleInput(
+      Object.assign(editingEvent('insertCompositionText', 'k'), { isComposing: true }),
+    );
 
-  field.formResetCallback();
-  expect(control.value).toBe('');
-  handlers.handleBlur(trustedEvent);
+    field.formResetCallback();
+    expect(control.value).toBe('R');
+    if (ended) handlers.handleCompositionEnd(trustedEvent);
+    control.value = 'Rか';
+    handlers.handleInput(
+      Object.assign(editingEvent(ended ? 'insertFromComposition' : 'insertCompositionText', 'か'), {
+        isComposing: !ended,
+      }),
+    );
+    if (!ended) handlers.handleCompositionEnd(trustedEvent);
+    handlers.handleBlur(trustedEvent);
 
-  expect(field.value).toBe('');
-  expect(internals.setFormValue).toHaveBeenLastCalledWith('');
-  expect(host.dispatchEvent).not.toHaveBeenCalled();
-});
+    expect(control.value).toBe('R');
+    expect(field.value).toBe('R');
+    expect(internals.setFormValue).toHaveBeenLastCalledWith('R');
+    expect(host.dispatchEvent).not.toHaveBeenCalled();
+
+    control.value = 'RZ';
+    handlers.handleInput(editingEvent('insertText', 'Z'));
+    handlers.handleBlur(trustedEvent);
+
+    expect(field.value).toBe('RZ');
+    expect(internals.setFormValue).toHaveBeenLastCalledWith('RZ');
+    expect(host.dispatchEvent).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'change' }),
+    );
+  },
+);
 
 function applyBrowserPaste(
   { control, handlers }: ReturnType<typeof textareaFixture>,

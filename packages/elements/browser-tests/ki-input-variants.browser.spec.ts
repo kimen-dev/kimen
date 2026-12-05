@@ -927,10 +927,10 @@ it.skipIf(server.browser !== 'chromium')(
 );
 
 it.skipIf(server.browser !== 'chromium')(
-  'S13 S20 resets the commit baseline before a pending native composition commits',
+  'S13 S20 keeps the reset default when an active native composition finishes late',
   async () => {
     const fixture = await mount(`
-      <form><ki-textarea name="draft" label="Draft" value="Ak" maxlength="3"
+      <form><ki-textarea name="draft" label="Draft" value="R" maxlength="3"
         maxlength-mode="hard"></ki-textarea>
         <button type="button">Done</button></form>
     `);
@@ -938,7 +938,7 @@ it.skipIf(server.browser !== 'chromium')(
     const host = fixture.querySelector<TextField>('ki-textarea');
     if (!form || !host) throw new Error('Missing textarea form');
     const textbox = page.getByRole('textbox', { name: 'Draft' });
-    await expect.element(textbox).toHaveValue('Ak');
+    await expect.element(textbox).toHaveValue('R');
     host.value = 'A';
     await expect.element(textbox).toHaveValue('A');
     await textbox.click();
@@ -946,48 +946,51 @@ it.skipIf(server.browser !== 'chromium')(
     control.setSelectionRange(1, 1);
     const editorInputs = vi.fn<(event: Event) => void>();
     const hostInputs = vi.fn<(event: Event) => void>();
-    const started = vi.fn();
     const ended = vi.fn();
     const committed: string[] = [];
     control.addEventListener('input', editorInputs);
-    control.addEventListener('compositionstart', started);
     control.addEventListener('compositionend', ended);
     host.addEventListener('input', hostInputs);
     host.addEventListener('change', () => committed.push(host.value));
 
     await commands.textareaComposition('k');
     await expect.element(textbox).toHaveValue('Ak');
-    expect(started).toHaveBeenCalledOnce();
     expect(hostInputs).toHaveBeenCalledOnce();
-    // The provisional text already equals the default, so reset can run
-    // without replacing the editor contents or ending the native session.
-    form.reset();
-    expect(control.value).toBe('Ak');
-    expect(new FormData(form).get('draft')).toBe('Ak');
-    expect(ended).not.toHaveBeenCalled();
-    expect(hostInputs).toHaveBeenCalledOnce();
-    expect(committed).toEqual([]);
+    const reset = vi.fn();
+    // Reset after the native commit starts but before its pending input is applied.
+    control.addEventListener(
+      'beforeinput',
+      (event) => {
+        if (!event.isComposing || event.data !== 'か') return;
+        expect(control.value).toBe('Ak');
+        expect(ended).not.toHaveBeenCalled();
+        form.reset();
+        reset(event.isTrusted, control.value, new FormData(form).get('draft'));
+      },
+      { once: true },
+    );
 
     await commands.textareaComposition('か', true);
-    await expect.element(textbox).toHaveValue('Aか');
+
+    expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
     expect(ended).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data: 'か', isTrusted: true }),
     );
-    expect(hostInputs).toHaveBeenCalledTimes(2);
+    await expect.element(textbox).toHaveValue('R');
+    expect(new FormData(form).get('draft')).toBe('R');
     expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
-    expect(new FormData(form).get('draft')).toBe('Aか');
     await page.getByRole('button', { name: 'Done' }).click();
-    expect(committed).toEqual(['Aか']);
+    expect(committed).toEqual([]);
 
     await textbox.click();
-    control.setSelectionRange(2, 2);
+    control.setSelectionRange(1, 1);
+    const inputsBeforeTyping = hostInputs.mock.calls.length;
     await userEvent.keyboard('Z');
-    await expect.element(textbox).toHaveValue('AかZ');
-    expect(new FormData(form).get('draft')).toBe('AかZ');
-    expect(hostInputs).toHaveBeenCalledTimes(3);
-    expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
+    await expect.element(textbox).toHaveValue('RZ');
+    expect(new FormData(form).get('draft')).toBe('RZ');
+    expect(hostInputs).toHaveBeenCalledTimes(inputsBeforeTyping + 1);
     await page.getByRole('button', { name: 'Done' }).click();
-    expect(committed).toEqual(['Aか', 'AかZ']);
+    expect(committed).toEqual(['RZ']);
   },
 );
 

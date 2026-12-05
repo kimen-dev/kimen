@@ -588,17 +588,18 @@ const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
   genuiHost: { raw: 135 },
 };
 
-// Web Textarea delegates editing to the browser. Remeasure the documents and
-// startup bundle with normalized validity and live language updates.
+// Web Textarea delegates editing to the browser. The bundles include length
+// validity, live language updates, and rejection of IME input after reset.
+// Full Apps and startup also include names for conversation options.
 // Raw and Brotli matched on Node 26.5.0 and 24.23.0. Gzip uses bundled zlib
 // on 24.23.0. Reserve 64 B above each measurement.
 const TEXTAREA_PLATFORM_EDITING_SHARED_DELTAS = {
-  // Full Apps: 1,999,897 B raw, 479,909 B gzip, 358,866 B Brotli.
-  mcpApps: { raw: 143, gzip: 94, brotli: -304 },
-  // Form Apps: 389,140 B raw, 88,845 B gzip, 74,565 B Brotli.
-  mcpAppsForm: { raw: 2159, gzip: 858, brotli: 743 },
-  // Server startup: 4,442,790 B raw, 1,052,585 B gzip, 760,163 B Brotli.
-  mcpServer: { raw: -178, gzip: 616, brotli: -15 },
+  // Full Apps: 2,000,513 B raw, 480,063 B gzip, 359,112 B Brotli.
+  mcpApps: { raw: 759, gzip: 248, brotli: -58 },
+  // Form Apps: 389,740 B raw, 88,978 B gzip, 74,641 B Brotli.
+  mcpAppsForm: { raw: 2759, gzip: 991, brotli: 819 },
+  // Server startup: 4,443,406 B raw, 1,052,744 B gzip, 760,438 B Brotli.
+  mcpServer: { raw: 438, gzip: 775, brotli: 260 },
 };
 
 // Lot I8. Measured from the complete bundles with bundled zlib. Each

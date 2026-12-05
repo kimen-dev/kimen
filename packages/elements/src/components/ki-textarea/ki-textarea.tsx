@@ -326,6 +326,8 @@ export class KiTextarea {
   private text = '';
   private updatingFromInput = false;
   private commitBaseline = '';
+  private composing = false;
+  private compositionReset = false;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -475,6 +477,7 @@ export class KiTextarea {
   }
 
   formResetCallback(): void {
+    if (this.composing) this.compositionReset = true;
     this.customErrorWithdrawn = true;
     this.value = this.host.getAttribute('value') ?? '';
     this.commitBaseline = this.value;
@@ -498,9 +501,33 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
+  private readonly handleCompositionStart = (event: CompositionEvent): void => {
+    if (!event.isTrusted) return;
+    this.composing = true;
+    this.compositionReset = false;
+  };
+
+  private readonly handleCompositionEnd = (event: CompositionEvent): void => {
+    if (event.isTrusted) this.composing = false;
+  };
+
   private readonly handleInput = (event: InputEvent): void => {
     const control = this.textarea;
     if (!control) return;
+    if (event.isTrusted && this.compositionReset) {
+      // Some engines report the final edit after compositionend. Keep the
+      // reset authoritative until an independent edit or a new session.
+      if (
+        event.isComposing ||
+        event.inputType === 'insertCompositionText' ||
+        event.inputType === 'insertFromComposition'
+      ) {
+        this.syncTextareaValue();
+        this.syncValidity();
+        return;
+      }
+      this.compositionReset = false;
+    }
     const value = normalizeKiTextareaNewlines(control.value);
     const previous = this.value;
     if (value === previous) {
@@ -707,6 +734,8 @@ export class KiTextarea {
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
+            onCompositionstart={this.handleCompositionStart}
+            onCompositionend={this.handleCompositionEnd}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}
           />

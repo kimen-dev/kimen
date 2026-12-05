@@ -169,7 +169,8 @@ observe default rendering.
   gate): mutating the declared `value` attribute after a user edit ALSO
   replaces the displayed text, silently — the attribute and the property
   converge in the same reactive channel; reset restores the attribute's
-  current value.
+  current value. A text composition that was active at reset cannot replace
+  the restored value when it finishes.
 - Enter inside the textarea never submits the enclosing form — the exact
   opposite of the single-line input convention; both components document this
   in the catalog.
