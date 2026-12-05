@@ -175,6 +175,18 @@ export class KiCard {
     this.syncAllRegions();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    // Declarative shadow DOM already has real slots. Seed their state before
+    // the first render can hide an occupied region and blur its native field.
+    const root = this.host.shadowRoot;
+    for (const part of ['media', 'header', 'body', 'footer'] as const) {
+      const slot = root?.querySelector<HTMLSlotElement>(`[part="${part}"] > slot`);
+      if (slot) this.setSlot(part, slot);
+    }
+    this.syncAllRegions();
+  }
+
   componentDidLoad(): void {
     this.syncAllRegions();
   }
