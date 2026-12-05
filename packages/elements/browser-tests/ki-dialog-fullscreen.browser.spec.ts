@@ -220,6 +220,38 @@ it.each([
   },
 );
 
+it.each(['confirm', 'accept close', 'veto close'] as const)(
+  'S19 S25 delivers the entire opening announcement before %s',
+  async (operation) => {
+    const dialog = mount('always', 'Save');
+    const order: string[] = [];
+    dialog.addEventListener('ki-open', () => {
+      order.push('first opening listener');
+      const selector = operation === 'confirm' ? '[data-confirm]' : '[data-close]';
+      dialog.shadowRoot?.querySelector<HTMLElement>(selector)?.click();
+    });
+    dialog.addEventListener('ki-open', () => {
+      order.push('second opening listener');
+    });
+    dialog.addEventListener('ki-confirm', () => {
+      order.push('confirm');
+    });
+    dialog.addEventListener('ki-close', (event) => {
+      order.push('close');
+      if (operation === 'veto close') event.preventDefault();
+    });
+
+    await dialog.show();
+
+    expect(order).toEqual([
+      'first opening listener',
+      'second opening listener',
+      operation === 'confirm' ? 'confirm' : 'close',
+    ]);
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(operation !== 'accept close');
+  },
+);
+
 it('S19 S25 announces the opening before processing Confirm from autofocus', async () => {
   const dialog = mount('always', 'Save');
   const field = dialog.querySelector('input');

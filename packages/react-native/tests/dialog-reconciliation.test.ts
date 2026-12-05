@@ -17,6 +17,15 @@ const states = JSON.parse(
   transition: 'opening' | 'closing' | null;
 }[];
 
-it.each(states)('S25 reconciles actual $actual and desired open $desired', (row) => {
-  expect(nextDialogTransition(row.actual, row.desired)).toBe(row.transition ?? undefined);
-});
+it.each(states)(
+  'S25 reconciles actual $actual and desired open $desired (dispatching: $dispatching)',
+  (row) => {
+    expect(
+      nextDialogTransition(
+        row.actual,
+        row.desired,
+        'dispatching' in row && row.dispatching === true,
+      ),
+    ).toBe(row.transition ?? undefined);
+  },
+);

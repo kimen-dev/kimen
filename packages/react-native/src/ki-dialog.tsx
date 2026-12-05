@@ -37,6 +37,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const lastOpeningId = useRef(0);
   const announcing = useRef(false);
   const pendingConfirm = useRef(false);
+  const pendingClose = useRef<KiDialogCloseReason>(undefined);
   const [settling, setSettling] = useState(false);
   const { close, open, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDialogCloseReason>(
@@ -85,10 +86,13 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   useLayoutEffect(() => {
     if (!settling) return;
     announcing.current = false;
+    const reason = pendingClose.current;
+    pendingClose.current = undefined;
+    if (reason && requested) close(reason);
     if (pendingConfirm.current && requested && isCurrent()) onKiConfirm?.();
     pendingConfirm.current = false;
     setSettling(false);
-  }, [requested, settling, isCurrent, onKiConfirm]);
+  }, [requested, settling, close, isCurrent, onKiConfirm]);
 
   const announce = () => {
     const openingId = ++lastOpeningId.current;
@@ -105,7 +109,9 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
     }
   };
   const closeOpening = (reason: KiDialogCloseReason) => {
-    if (isCurrent() && attempt.openingId !== undefined) close(reason);
+    if (!isCurrent() || attempt.openingId === undefined) return;
+    if (announcing.current) pendingClose.current ??= reason;
+    else close(reason);
   };
   const {
     opacity: progress,

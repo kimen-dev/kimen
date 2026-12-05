@@ -50,8 +50,8 @@ it('S19 does not announce a native dialog until it receives onShow', async () =>
 });
 
 it.each([
-  ['confirm then close', ['open', 'announced', 'close']],
-  ['close then confirm', ['open', 'announced', 'close']],
+  ['confirm then close', ['open', 'announced', 'request', 'close']],
+  ['close then confirm', ['open', 'announced', 'request', 'close']],
   ['host close then confirm', ['open', 'announced', 'close']],
   ['confirm then host close', ['open', 'announced', 'close']],
 ] as const)('S19 S25 settles the opening callback before running %s', async (order, expected) => {
@@ -66,6 +66,7 @@ it.each([
       <KiDialog
         heading="Archive"
         open={open}
+        fullscreen="always"
         confirmLabel="Apply"
         initialFocus={initialFocus}
         onKiOpen={() => {
@@ -77,6 +78,9 @@ it.each([
           events.push('announced');
         }}
         onKiConfirm={() => events.push('confirm')}
+        onKiRequestClose={() => {
+          events.push('request');
+        }}
         onKiClose={() => events.push('close')}
       />
     );
