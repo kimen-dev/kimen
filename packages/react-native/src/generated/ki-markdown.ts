@@ -45,12 +45,16 @@ export interface KiMarkdownProps {
    * Localized state spoken for a checked Markdown task. Defaults to “Checked”.
    *
    * Native conversation completion announcements read the checked task state from this label.
+   *
+   * @defaultValue "Checked"
    */
   taskCheckedLabel?: string;
   /**
    * Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.
    *
    * Native conversation completion announcements read the unchecked task state from this label.
+   *
+   * @defaultValue "Unchecked"
    */
   taskUncheckedLabel?: string;
   /**
@@ -65,6 +69,8 @@ const KiMarkdownDefaults = {
   allowImages: false,
   headingOffset: 2,
   streaming: false,
+  taskCheckedLabel: "Checked",
+  taskUncheckedLabel: "Unchecked",
 } as const satisfies Partial<KiMarkdownProps>;
 
 export function resolveKiMarkdownProps(props: KiMarkdownProps): KiMarkdownProps & Required<Pick<KiMarkdownProps, keyof typeof KiMarkdownDefaults>> {
@@ -73,5 +79,7 @@ export function resolveKiMarkdownProps(props: KiMarkdownProps): KiMarkdownProps 
     allowImages: props.allowImages === undefined ? KiMarkdownDefaults.allowImages : props.allowImages,
     headingOffset: props.headingOffset === undefined ? KiMarkdownDefaults.headingOffset : props.headingOffset,
     streaming: props.streaming === undefined ? KiMarkdownDefaults.streaming : props.streaming,
+    taskCheckedLabel: props.taskCheckedLabel === undefined ? KiMarkdownDefaults.taskCheckedLabel : props.taskCheckedLabel,
+    taskUncheckedLabel: props.taskUncheckedLabel === undefined ? KiMarkdownDefaults.taskUncheckedLabel : props.taskUncheckedLabel,
   };
 }

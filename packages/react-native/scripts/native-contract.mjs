@@ -455,10 +455,12 @@ function generateComponent(tag, definition, stencil, entry) {
     taskCheckedLabel: [
       'string',
       'Localized state spoken for a checked Markdown task. Defaults to “Checked”.',
+      '"Checked"',
     ],
     taskUncheckedLabel: [
       'string',
       'Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.',
+      '"Unchecked"',
     ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});

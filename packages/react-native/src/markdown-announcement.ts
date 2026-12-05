@@ -3,6 +3,7 @@ import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import { markdownSource } from '#kimen-shared/ki-markdown-routing';
 
 import { plainText } from './ai-content.js';
+import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 
 export function nativeMarkdownBlocks({
@@ -14,7 +15,8 @@ export function nativeMarkdownBlocks({
 }
 
 export function markdownAnnouncement(props: KiMarkdownProps): string {
-  const { taskCheckedLabel = 'Checked', taskUncheckedLabel = 'Unchecked' } = props;
+  const resolved = resolveKiMarkdownProps(props);
+  const { taskCheckedLabel, taskUncheckedLabel } = resolved;
   function speak(blocks: MarkdownBlock[]): string {
     return blocks
       .map((block) => {
@@ -37,5 +39,5 @@ export function markdownAnnouncement(props: KiMarkdownProps): string {
       .join(' ');
   }
 
-  return speak(nativeMarkdownBlocks(props)).replace(/\s+/gu, ' ').trim();
+  return speak(nativeMarkdownBlocks(resolved)).replace(/\s+/gu, ' ').trim();
 }
