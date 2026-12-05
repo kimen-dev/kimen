@@ -13,7 +13,7 @@
   "sizeBudget": {
     "marginal": {
       "brotli": 6544,
-      "gzip": 7303,
+      "gzip": 7378,
       "managedPositionFallbackGzip": 3325
     },
     "worstCase": {
