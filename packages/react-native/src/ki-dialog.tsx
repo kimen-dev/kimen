@@ -9,10 +9,9 @@ import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.j
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
-import { useOverlayDismissal } from './overlay-dismissal.js';
+import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { nativePresentations } from './overlay-presentation-queue.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -26,6 +25,42 @@ export type {
 const compactWidth = Number(/^\(width < ([0-9.]+)px\)$/u.exec(COMPACT_VIEWPORT)?.[1]);
 
 export function KiDialog(props: KiDialogProps) {
+  const resolved = resolveKiDialogProps(props);
+  return <DialogPresentation {...resolved} />;
+}
+
+function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
+  const requested = props.open;
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
+  const { width, fontScale } = useWindowDimensions();
+  const [dismissed, setDismissed] = useState<(() => void) | undefined>();
+  const lastOpeningId = useRef(0);
+  const announcing = useRef(false);
+  const pendingConfirm = useRef(false);
+  const [settling, setSettling] = useState(false);
+  const { close, open, attempt, restoration, isCurrent, shown, settled } =
+    useOverlayDismissal<KiDialogCloseReason>(
+      requested,
+      props,
+      (reason, fromProp, closingAttempt) => {
+        const openingId = closingAttempt.openingId;
+        if (
+          openingId !== undefined &&
+          full &&
+          !fromProp &&
+          (reason === 'escape' || reason === 'method') &&
+          onKiRequestClose?.({ reason, openingId }) === false
+        )
+          return false;
+        closing.current = true;
+        setDismissed(() => () => {
+          if (closingAttempt.openingId !== undefined)
+            onKiClose?.({ reason, openingId: closingAttempt.openingId });
+        });
+      },
+      'method',
+      props.restoreFocus,
+    );
   const {
     children,
     closeLabel: closeLabelProp,
@@ -41,73 +76,37 @@ export function KiDialog(props: KiDialogProps) {
     onKiRequestClose,
     openerRef,
     onKiConfirm,
-    open: requested,
-    restoreFocus,
-  } = resolveKiDialogProps(props);
+  } = usePresentedProps(props, open && requested);
   const closeLabel = closeLabelProp.trim() || resolveKiDialogProps({ heading }).closeLabel;
   const confirmLabel = confirmLabelProp?.trim();
   const trimmedDescription = descriptionProp?.trim();
   const description = trimmedDescription === '' ? undefined : trimmedDescription;
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
-  const { width, fontScale } = useWindowDimensions();
   const full = usesFullscreen(fullscreen, width < compactWidth);
-  const [dismissed, setDismissed] = useState<(() => void) | undefined>();
-  const lastOpeningId = useRef(0);
-  const pendingActions = useRef<(() => void)[] | undefined>(undefined);
-  const [settling, setSettling] = useState<(() => void)[]>();
-  const { close, open, attempt, restoration, isCurrent } = useOverlayDismissal<KiDialogCloseReason>(
-    requested,
-    (reason, fromProp, closingAttempt) => {
-      const openingId = closingAttempt.openingId;
-      if (
-        openingId !== undefined &&
-        full &&
-        !fromProp &&
-        (reason === 'escape' || reason === 'method') &&
-        onKiRequestClose?.({ reason, openingId }) === false
-      )
-        return false;
-      closing.current = true;
-      setDismissed(() => () => {
-        if (closingAttempt.openingId !== undefined)
-          onKiClose?.({ reason, openingId: closingAttempt.openingId });
-      });
-    },
-    'method',
-    restoreFocus,
-  );
   const closing = useOverlayClosing(open && attempt.openingId !== undefined);
   useLayoutEffect(() => {
     if (!settling) return;
-    pendingActions.current = undefined;
-    // The host may have changed open in onKiOpen. That close takes priority
-    // over every action collected during the announcement.
-    if (requested) for (const action of settling) action();
-    setSettling(undefined);
-  }, [requested, settling]);
+    announcing.current = false;
+    if (pendingConfirm.current && requested && isCurrent()) onKiConfirm?.();
+    pendingConfirm.current = false;
+    setSettling(false);
+  }, [requested, settling, isCurrent, onKiConfirm]);
 
-  const runAction = (action: () => void) => {
-    if (pendingActions.current) pendingActions.current.push(action);
-    else action();
-  };
   const announce = () => {
     const openingId = ++lastOpeningId.current;
     attempt.openingId = openingId;
+    shown();
     if (isCurrent()) closing.current = false;
     if (!onKiOpen) return;
-    const actions: (() => void)[] = [];
-    pendingActions.current = actions;
+
+    announcing.current = true;
     try {
       onKiOpen({ openingId });
     } finally {
-      if (actions.length) setSettling(actions);
-      else pendingActions.current = undefined;
+      setSettling(true);
     }
   };
   const closeOpening = (reason: KiDialogCloseReason) => {
-    runAction(() => {
-      if (isCurrent() && attempt.openingId !== undefined) close(reason);
-    });
+    if (isCurrent() && attempt.openingId !== undefined) close(reason);
   };
   const {
     opacity: progress,
@@ -121,6 +120,7 @@ export function KiDialog(props: KiDialogProps) {
     true,
   );
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
+  const backgroundColor = tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
   const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
@@ -160,11 +160,9 @@ export function KiDialog(props: KiDialogProps) {
       color={ink}
       maxWidth={maxActionWidth}
       onPress={() => {
-        runAction(() => {
-          nativePresentations.run(() => {
-            if (isCurrent() && attempt.openingId !== undefined) onKiConfirm?.();
-          });
-        });
+        if (!isCurrent() || attempt.openingId === undefined) return;
+        if (announcing.current) pendingConfirm.current = true;
+        else onKiConfirm?.();
       }}
     />
   );
@@ -189,6 +187,7 @@ export function KiDialog(props: KiDialogProps) {
       }
       openerRef={openerRef}
       onDismissed={dismissed}
+      onSettled={settled}
       initialFocus={initialFocus}
       restoration={restoration}
     >
@@ -251,14 +250,18 @@ export function KiDialog(props: KiDialogProps) {
                   width: full
                     ? undefined
                     : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
-                  backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
+                  backgroundColor,
                   borderRadius: full ? undefined : tokens['ki-dialog-radius'],
                   borderColor: border?.color,
                   borderWidth: border?.width,
                   boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
                 }}
               >
-                <DialogScrollBody fullscreen={full} header={header}>
+                <DialogScrollBody
+                  fullscreen={full}
+                  backgroundColor={backgroundColor}
+                  header={header}
+                >
                   {description && (
                     <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
                       {description}

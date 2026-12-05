@@ -247,7 +247,7 @@ it('S19 S25 announces the opening before processing Confirm from autofocus', asy
 });
 
 it.each([
-  ['confirm then close', false, ['open', 'confirm', 'close']],
+  ['confirm then close', false, ['open', 'close']],
   ['close then confirm', false, ['open', 'close']],
   ['confirm then close', true, []],
   ['close then confirm', true, []],

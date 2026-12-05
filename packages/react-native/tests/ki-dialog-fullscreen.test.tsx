@@ -13,6 +13,7 @@ import {
   layout,
   material,
   modal,
+  mockScreenReaderTarget,
   overlayTests,
   styles,
 } from './overlay-support.js';
@@ -169,26 +170,35 @@ it.each([1, 1.9, 2])(
         ))}
       </KiDialog>,
     );
-    await fireEvent(modal(), 'show');
+    const { focus, nativeTag, restore } = mockScreenReaderTarget(heading);
+    try {
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+    } finally {
+      restore();
+    }
     const scroll = () => first(hosts('RCTScrollView'));
+    const focusedHeading = header();
+    const close = action('Close');
+    const save = action('Save');
     const headerFrame = header().parent;
-    const viewport = headerFrame?.parent;
-    if (!headerFrame || !viewport) throw new Error('Missing fullscreen layout');
+    const pinnedHeader = headerFrame?.parent;
+    const viewport = scroll().parent;
+    if (!headerFrame || !pinnedHeader || !viewport) throw new Error('Missing fullscreen layout');
     await fireEvent(headerFrame, 'layout', layout(320, 176));
     await fireEvent(viewport, 'layout', layout(320, 680));
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
     expect(
       scroll().queryAll((node) => node === screen.getByText('Event form field 20')),
     ).toHaveLength(1);
-    expect(
-      scroll().queryAll((node) => node === action('Close') || node === action('Save')),
-    ).toHaveLength(0);
+    expect(styles(pinnedHeader).transform).toBeDefined();
 
     await fireEvent(viewport, 'layout', layout(320, 300));
-    expect(scroll().queryAll((node) => node === header())).toHaveLength(1);
-    expect(
-      scroll().queryAll((node) => node === action('Close') || node === action('Save')),
-    ).toHaveLength(2);
+    expect(header() === focusedHeading).toBe(true);
+    expect(action('Close') === close).toBe(true);
+    expect(action('Save') === save).toBe(true);
+    expect(styles(pinnedHeader).transform).toBeUndefined();
+    expect(focus).toHaveBeenCalledTimes(1);
 
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
     await fireEvent.press(action('Save'));
@@ -197,7 +207,8 @@ it.each([1, 1.9, 2])(
     expect(dismiss).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
 
     await fireEvent(viewport, 'layout', layout(320, 440));
-    expect(scroll().queryAll((node) => node === header())).toHaveLength(0);
+    expect(styles(pinnedHeader).transform).toBeDefined();
+    expect(header() === focusedHeading).toBe(true);
   },
 );
 

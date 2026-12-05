@@ -75,6 +75,11 @@ The source check keeps nested popover and dialog events from changing the
 parent decision. React's `onKiOpen` and `onKiClose` callbacks already check
 the source. Read the ID from `event.detail`.
 
+Use `open` to request visibility. Changes made while the dialog is
+presenting or dismissing take effect after that transition settles. When a
+host changes its mind before settlement, the latest request wins. The
+`ki-open` event identifies the opening the platform presented.
+
 ### Fullscreen
 
 Use `fullscreen="compact"` to fill windows narrower than 600 CSS pixels.

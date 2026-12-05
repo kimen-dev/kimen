@@ -377,11 +377,3 @@ button:focus-visible {
     --_ki-dialog-backdrop-filter: blur(var(--ki-dialog-backdrop-blur));
   }
 }
-
-[data-focus-boundary] {
-  position: absolute;
-  inline-size: var(--ki-spacing-action-hairline);
-  block-size: var(--ki-spacing-action-hairline);
-  overflow: hidden;
-  clip-path: inset(50%);
-}

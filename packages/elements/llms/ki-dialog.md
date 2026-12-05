@@ -73,7 +73,7 @@ confirmation button with the same label and event.
 - `description` (string | undefined): Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
 - `fullscreen` ("always" | "compact" | "never", default 'never'): Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
 - `heading` (string, required): Visible dialog title and accessible-name source. Always provide a heading; an empty value intentionally leaves the native dialog unnamed. When to use: name the interrupting decision, for example "Delete account?". When NOT to use: do not omit it for production dialogs; APG modal dialogs require an accessible name.
-- `open` (boolean, default false): Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+- `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. Imperative openings reflect their settled state to the host attribute. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
 
 ## Slots
 

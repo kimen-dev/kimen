@@ -6,7 +6,7 @@ import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction } from './overlay-content.js';
-import { useOverlayDismissal } from './overlay-dismissal.js';
+import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
@@ -20,23 +20,29 @@ interface ConfirmationModalProps {
 }
 
 /** Confirmation has one fullscreen layout and no Escape or backdrop dismissal. */
-export function ConfirmationModal({
-  heading,
-  closeLabel,
-  requested,
-  onClose,
-  children,
-}: ConfirmationModalProps) {
+export function ConfirmationModal(props: ConfirmationModalProps) {
+  const {
+    heading: requestedHeading,
+    closeLabel: requestedCloseLabel,
+    requested,
+    onClose,
+    children: requestedChildren,
+  } = props;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-confirmation', 'ki-dialog');
   const { width, fontScale } = useWindowDimensions();
-  const { close, open, attempt, isCurrent } = useOverlayDismissal(
+  const { close, open, attempt, isCurrent, shown, settled } = useOverlayDismissal(
     requested,
+    props,
     () => {
       closing.current = true;
       onClose();
     },
     undefined,
     undefined,
+  );
+  const { heading, closeLabel, children } = usePresentedProps(
+    { heading: requestedHeading, closeLabel: requestedCloseLabel, children: requestedChildren },
+    open && requested,
   );
   const closing = useOverlayClosing(open && attempt.openingId !== undefined);
   const { opacity, present, exitOpacity } = useOverlayMotion(
@@ -56,8 +62,10 @@ export function ConfirmationModal({
       presentationId={attempt.id}
       onShow={() => {
         attempt.openingId = attempt.id;
+        shown();
         if (isCurrent()) closing.current = false;
       }}
+      onSettled={settled}
       interactive={open}
       focusReady={open && requested}
       onEscape={() => undefined}
@@ -93,6 +101,7 @@ export function ConfirmationModal({
             }}
           >
             <DialogScrollBody
+              backgroundColor={tokens['ki-confirmation-bg']}
               header={(onLayout) => (
                 <View
                   onLayout={onLayout}

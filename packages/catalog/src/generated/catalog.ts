@@ -3415,7 +3415,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly open: {
           readonly type: "boolean";
-          readonly description: "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.";
+          readonly description: "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. Imperative openings reflect their\nsettled state to the host attribute.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.";
           readonly default: false;
         };
       };

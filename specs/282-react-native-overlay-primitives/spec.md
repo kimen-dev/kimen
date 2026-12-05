@@ -167,7 +167,7 @@ to measure and clamp to the resulting content area.
 | S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
 | S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
 | S19 | Adapted | The host reopens through the open prop after platform Escape. The first native dismissal reports its own opening ID and leaves the next decision available to confirm. |
-| S25 | Adapted | The native onShow callback announces the presentation before running actions in order. If the host closes the dialog in that callback, queued actions are discarded and the closing presentation cannot receive entry focus. The platform owns native modal stacking. |
+| S25 | Adapted | The native onShow callback announces confirmed presentations. The latest host instruction takes effect after the exit and native dismissal settle. Pending actions are discarded on close, and a closing presentation cannot receive entry focus. The platform owns native modal stacking. |
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
 | S6 | Adapted | Request screen-reader focus on modal entry while the panel is fully opaque. Hardware traversal remains platform-owned and is checked on device. |
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
@@ -192,7 +192,7 @@ to measure and clamp to the resulting content area.
 | S1 | Adapted | The layout switches at 600 dp and keeps authored content while moving Confirm. |
 | S2 | Applies | Always-fullscreen fills a wide modal window. |
 | S3 | Applies | The default modal remains centered in a narrow window. |
-| S4 | Adapted | The header stays above the native body ScrollView when it fits within 40% of the measured viewport. At every text scale, a taller header joins the scroll so every action remains reachable. |
+| S4 | Adapted | The header stays fixed when it fits within 40% of the measured viewport. A taller header scrolls with the form. The heading and actions remain mounted and retain focus across the change. |
 | S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. |
 | S6 | Adapted | The platform dismissal callback asks the host before closing. |
 | S7 | Adapted | The fullscreen close action asks the host before closing. |

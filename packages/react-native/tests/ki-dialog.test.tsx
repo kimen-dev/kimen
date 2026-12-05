@@ -42,6 +42,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
     );
     const view = await renderOverlay(dialog(true, 'Decision A', savedA));
     await fireEvent(modal(), 'show');
+    const dismissA = modal().props.onDismiss as () => void;
     const queued = (
       queuedAction === 'Escape'
         ? modal().props.onRequestClose
@@ -49,6 +50,7 @@ it.each(['Confirm', 'Close', 'Escape'] as const)(
     ) as () => void;
     await view.rerender(overlayTheme(dialog(false, 'Decision A', savedA)));
     await view.rerender(overlayTheme(dialog(true, 'Decision B', savedB)));
+    await act(dismissA);
     await fireEvent(modal(), 'show');
     expect(opened.mock.calls).toEqual([[{ openingId: 1 }], [{ openingId: 2 }]]);
     await act(queued);

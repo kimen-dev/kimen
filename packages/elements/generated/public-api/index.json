@@ -137,7 +137,7 @@
                   "type",
                   "value"
                 ],
-                "signature": "export declare class KiDialog {\n    open: boolean;\n    heading: string;\n    description?: string;\n    closeOnBackdrop: boolean;\n    fullscreen: 'never' | 'compact' | 'always';\n    confirmLabel?: string;\n    closeLabel: string;\n    protected handleOpenChange(): void;\n    protected watchFullscreen(): void;\n    connectedCallback(): void;\n    componentDidLoad(): void;\n    disconnectedCallback(): void;\n    show(): Promise<void>;\n    close(): Promise<void>;\n    protected handleCommand(event: DialogCommandEvent): void;\n    render(): any;\n}"
+                "signature": "export declare class KiDialog {\n    get open(): boolean;\n    set open(value: boolean);\n    heading: string;\n    description?: string;\n    closeOnBackdrop: boolean;\n    fullscreen: 'never' | 'compact' | 'always';\n    confirmLabel?: string;\n    closeLabel: string;\n    protected watchFullscreen(): void;\n    connectedCallback(): void;\n    componentDidLoad(): void;\n    disconnectedCallback(): void;\n    show(): Promise<void>;\n    close(): Promise<void>;\n    protected handleCommand(event: DialogCommandEvent): void;\n    protected handleOpenChange(): void;\n    render(): any;\n}"
               },
               "KiDialogCloseDetail": {
                 "kinds": [
@@ -144031,5 +144031,5 @@
       }
     }
   },
-  "surfaceSha256": "67469f246b964c43254b2fdf1051d04754fce6655084fed9603bcf65228068d5"
+  "surfaceSha256": "3143f911d7178b7407346b3972b932a95b7024716b6da78ecdaded6fc6cc5baf"
 }
