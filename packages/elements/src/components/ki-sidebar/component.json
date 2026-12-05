@@ -13,6 +13,9 @@
     "members": ["ki-sidebar", "ki-sidebar-group", "ki-sidebar-item"]
   },
   "sizeBudget": {
+    "worstCase": {
+      "brotli": 12414
+    },
     "mcpApps": {
       "raw": 18106,
       "gzip": 4592,

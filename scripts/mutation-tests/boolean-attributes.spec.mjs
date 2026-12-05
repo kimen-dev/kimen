@@ -42,7 +42,7 @@ describe('boolean-attributes', () => {
     ],
   ])('refuses %s', (_label, source, branch, found) => {
     expect(() => kimenBooleanAttributes(source)).toThrowError(
-      `boolean-attributes: expected one ${branch} in Stencil's client runtime, found ${String(found)}`,
+      `boolean-attributes: expected one ${branch} in Stencil's runtime, found ${String(found)}`,
     );
   });
 

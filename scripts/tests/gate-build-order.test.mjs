@@ -15,6 +15,7 @@ const REPOSITORY_WIDE = [
   /pnpm run typecheck$/u,
   /pnpm run deadcode$/u,
   /pnpm run check:api$/u,
+  /pnpm run packaging$/u,
   /check-generated-sync\.mjs \w+$/u,
   /check-design-provenance\.mjs$/u,
 ];
@@ -41,12 +42,11 @@ test('the CI typecheck includes the MCP Apps browser tests after workspace build
 });
 
 function gateCommands(source, runner) {
-  const prefix = new RegExp(`^${runner} (\\S+) (.+)$`, 'u');
   return source
     .split('\n')
-    .map((line) => prefix.exec(line.trim()))
-    .filter(Boolean)
-    .map(([, name, command]) => ({ name, command }));
+    .map((line) => /^(\w+) (\S+) (.+)$/u.exec(line.trim()))
+    .filter((match) => match?.[1] === runner)
+    .map(([, , name, command]) => ({ name, command }));
 }
 
 for (const [path, runner] of [

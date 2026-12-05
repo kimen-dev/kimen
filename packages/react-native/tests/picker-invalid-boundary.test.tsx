@@ -1,40 +1,18 @@
 import { expect, it } from '@jest/globals';
 import { KiTimeInput } from '@kimen/react-native/ki-time-input';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import { selectNativeTheme as material3 } from '@kimen/react-native/theme/material3';
-import { tokens as materialInput } from '@kimen/react-native/theme/material3/ki-input';
-import { tokens as materialTime } from '@kimen/react-native/theme/material3/ki-time-input';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as onmarsInput } from '@kimen/react-native/theme/onmars/ki-input';
-import { tokens as onmarsTime } from '@kimen/react-native/theme/onmars/ki-time-input';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
 import { hosts, styles } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
-const brands = [
-  { select: onmars, groups: [onmarsInput, onmarsTime] },
-  { select: material3, groups: [materialInput, materialTime] },
-];
-const profiles = brands.flatMap(({ select, groups }) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => {
-      const options = { scheme, increasedContrast };
-      const theme = select(options);
-      return {
-        brand: theme.theme,
-        scheme,
-        increasedContrast,
-        tokens: theme.tokens,
-        select,
-        groups,
-      };
-    }),
-  ),
-);
-
-it.each(profiles)(
-  'paints the invalid field at 3:1 or above on $brand $scheme increased=$increasedContrast',
-  async ({ select, groups, scheme, increasedContrast, tokens }) => {
+it.each(themeProfiles)(
+  'paints the invalid field at 3:1 or above on $name $scheme increased=$increasedContrast',
+  async (profile) => {
+    const { name, scheme, increasedContrast } = profile;
+    const select = themeSelector(name);
+    const groups = themeGroups(name, 'ki-input', 'ki-time-input');
+    const { tokens } = select(profile);
     await render(
       <KimenThemeProvider
         scheme={scheme}

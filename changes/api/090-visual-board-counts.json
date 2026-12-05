@@ -1,7 +1,7 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/elements": "0.0.0"
+    "@kimen/elements": "0.9.0"
   },
   "deltas": {
     "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-count-label": "877778d3cb6ec81995ae3d3b80a34a15f4a60a3179a88d7a8b61c41ae8ec6c24",
@@ -10,10 +10,10 @@
     "/packages/@kimen~1elements/components/ki-board-column/properties/singularCountLabel": "877778d3cb6ec81995ae3d3b80a34a15f4a60a3179a88d7a8b61c41ae8ec6c24",
     "/packages/@kimen~1elements/components/ki-board-column/properties/singularLimitLabel": "e8b9874b126e486f1ed00eabc3f7a653a98589c136584490c04e988b2da4fafc",
     "/packages/@kimen~1elements/components/ki-board-column/properties/singularOverLimitLabel": "a374ee39cdc8d278f46f59132029c4a86924bc257d2c58f8daed8bda1d9b2628",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "0d1055ea507864b156463916dbbe318a7430c8d7911b9924e310e0d08ba90748",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "d9efff815a6dca2e395379de1ca28f3819da861a96251a63d8684ce3ee50a9ae",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "44742e3a54a5ceec12aa1b2fe19ed7bb68a638f4b2fe6dd28822f0e3e0f13bb8",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "36e0cd4f0555c2f76ca2310b56dfae60035e54a392330483596dfadfee9c3eca"
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345"
   },
   "packages": [
     "@kimen/elements"

@@ -65,7 +65,7 @@ list of choices.
 | Keyboard path | S2, S3, S9 | |
 | Assistive-tech outcome | S4, S9 | |
 | Form participation | S5, S6, S12 | |
-| Theming | S7, S8, S10, S14, S15 | |
+| Theming | S7, S8, S10, S14, S15, S16 | |
 
 ## Gherkin Scenarios
 
@@ -189,6 +189,12 @@ Feature: ki-slider selects one value or an interval
     Given a disabled onmars Volume slider beside a disabled switch
     When the page shows both controls
     Then the slider grip has the fill and edge of the switch thumb
+
+  # S16
+  Scenario: The inactive rail has a contrasting boundary
+    Given a Volume slider on the page surface
+    When the page renders a registered theme in either color scheme
+    Then the inactive rail has a boundary with at least 3:1 contrast against the page
 ```
 
 ## Amendment · 2026-11-29

@@ -5,12 +5,6 @@ import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
-import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
-import { tokens as confirmationMd } from '@kimen/react-native/theme/material3/ki-confirmation';
-import { tokens as checkboxBase } from '@kimen/react-native/theme/onmars/ki-checkbox';
-import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-checkbox';
-import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import {
@@ -23,9 +17,9 @@ import {
 } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests(
-  [confirmationBase, confirmationMd],
-  [checkboxBase, checkboxMd],
-  [dialogBase, dialogMd],
+  'ki-confirmation',
+  'ki-checkbox',
+  'ki-dialog',
 );
 
 const request = {

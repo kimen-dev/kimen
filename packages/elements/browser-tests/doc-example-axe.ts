@@ -7,7 +7,12 @@ import {
   reviewAxeFindings,
 } from './axe-known-findings';
 import { settleEntryMotion } from './axe-motion';
-import { exampleSvgTextMeasurements, isKimenSvgText, measureKeycapContrast } from './contracts';
+import {
+  exampleSvgTextMeasurements,
+  isKimenSvgText,
+  measureKeycapContrast,
+  verifiesHtmlTextContrast,
+} from './contracts';
 import type { CapturePaint } from './doc-example-command';
 import { verifiesPaintedLabel } from './painted-label';
 
@@ -154,13 +159,20 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
             isKimenSvgText(element)
               ? element
               : undefined;
+          const htmlOverlap =
+            key === 'color-contrast/bgOverlap' ||
+            key === 'color-contrast/elmPartiallyObscured' ||
+            key === 'color-contrast/elmPartiallyObscuring';
           return {
             key,
             target,
             ...(overlapLabel && { overlapLabel }),
             contrast:
               (overlapLabel ? undefined : measureSvg(id, element)) ??
-              (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined),
+              (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined) ??
+              (htmlOverlap && !overlapLabel && verifiesHtmlTextContrast(element)
+                ? true
+                : undefined),
             diagnostic: `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
           };
         });

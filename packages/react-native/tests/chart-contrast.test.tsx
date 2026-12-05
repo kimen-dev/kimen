@@ -3,24 +3,10 @@
 import { expect, it } from '@jest/globals';
 import { KiChart } from '@kimen/react-native/ki-chart';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialChart } from '@kimen/react-native/theme/material3/ki-chart';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as onmarsChart } from '@kimen/react-native/theme/onmars/ki-chart';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
 import { first, hosts, paint, svgHost } from './support.js';
 
-const profiles = [onmars, material].flatMap((theme) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => ({
-      theme,
-      scheme,
-      increasedContrast,
-      count: theme === onmars ? 'Onmars' : 'Material 3',
-    })),
-  ),
-);
 const base = {
   heading: 'Revenue',
   description: 'Monthly revenue',
@@ -189,40 +175,49 @@ it.each(profiles)(
   },
 );
 
-it('S15 S19 pairs tracker legend codes with their statuses and paints readable cell codes', async () => {
-  await render(
-    <KimenThemeProvider theme={material} scheme="light" groups={[materialChart]}>
-      <KiChart
-        {...base}
-        type="tracker"
-        x={{ field: 'when', type: 'ordinal' }}
-        y={{ field: 'service', type: 'nominal' }}
-        color={{ field: 'status' }}
-        statuses={{
-          down: { label: 'Outage', tone: 'danger' },
-          up: { label: 'Operational', tone: 'success' },
-        }}
-        data={{
-          rows: [
-            { when: 'May', service: 'API', status: 'down' },
-            { when: 'June', service: 'Web', status: 'up' },
-          ],
-        }}
-      />
-    </KimenThemeProvider>,
-  );
-  expect(screen.getByText('Outage')).toBeOnTheScreen();
-  expect(screen.getByText('Operational')).toBeOnTheScreen();
-  expect(screen.getAllByText(/^(1|2)$/)).toHaveLength(2);
-  const surface = materialChart.select({ scheme: 'light' })['ki-chart-bg'];
-  const ink = material({ scheme: 'light' }).tokens['ki-text-danger-high-em'];
-  if (surface === undefined) throw new Error('Expected chart background');
-  const code = first(
-    hosts('RNSVGText').filter(
-      (label) =>
-        label.queryAll((span) => span.type === 'RNSVGTSpan' && span.props.content === '1').length >
-        0,
-    ),
-  );
-  expect(formContrast(css(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
-});
+it.each(themeProfiles)(
+  'S15 S19 paints readable tracker cell codes in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const select = themeSelector(name);
+    const chart = first(themeGroups(name, 'ki-chart'));
+    const preferences = { scheme, increasedContrast };
+    await render(
+      <KimenThemeProvider
+        theme={(settings) => select({ ...settings, ...preferences })}
+        groups={[chart]}
+      >
+        <KiChart
+          {...base}
+          type="tracker"
+          x={{ field: 'when', type: 'ordinal' }}
+          y={{ field: 'service', type: 'nominal' }}
+          color={{ field: 'status' }}
+          statuses={{
+            down: { label: 'Outage', tone: 'danger' },
+            up: { label: 'Operational', tone: 'success' },
+          }}
+          data={{
+            rows: [
+              { when: 'May', service: 'API', status: 'down' },
+              { when: 'June', service: 'Web', status: 'up' },
+            ],
+          }}
+        />
+      </KimenThemeProvider>,
+    );
+    expect(screen.getByText('Outage')).toBeOnTheScreen();
+    expect(screen.getByText('Operational')).toBeOnTheScreen();
+    expect(screen.getAllByText(/^(1|2)$/)).toHaveLength(2);
+    const surface = chart.select(preferences)['ki-chart-bg'];
+    const ink = select(preferences).tokens['ki-text-danger-high-em'];
+    if (surface === undefined) throw new Error('Expected chart background');
+    const code = first(
+      hosts('RNSVGText').filter(
+        (label) =>
+          label.queryAll((span) => span.type === 'RNSVGTSpan' && span.props.content === '1')
+            .length > 0,
+      ),
+    );
+    expect(formContrast(css(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
+  },
+);

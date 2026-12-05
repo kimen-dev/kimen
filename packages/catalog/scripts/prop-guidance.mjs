@@ -37,6 +37,11 @@ const htmlElementNames = `
   .trim()
   .split(/\s+/u);
 
+// These endings describe the named identifier's role in a composition.
+// Keep other hyphens intact so custom tags and unrelated compounds stay whole.
+const compoundEnding = String.raw`-(?:based|backed|wrapped|driven)(?![\w-])`;
+const trailingCompound = new RegExp(`${compoundEnding}$`, 'iu');
+
 // Longer element names count even in prose. Inline tags with article or
 // pronoun spellings require a code span, selector, or element context.
 export const nativeMarkupSource = [

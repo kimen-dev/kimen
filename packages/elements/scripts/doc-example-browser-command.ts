@@ -51,7 +51,7 @@ const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
       path: fileURLToPath(new URL('./doc-example-startup.js', import.meta.url)),
     },
   ],
-  // Image, avatar, carousel, empty state and lightbox examples use illustrative URLs.
+  // Image, avatar, card, carousel, empty state and lightbox examples use illustrative URLs.
   ...[
     '/images/coast-thumb.webp',
     '/images/coast.webp',

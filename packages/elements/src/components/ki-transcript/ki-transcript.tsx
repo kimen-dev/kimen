@@ -1,5 +1,15 @@
 import '../../../icons/search.js';
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import {
   endKeyboardPress,
@@ -112,14 +122,16 @@ export class KiTranscript {
   private seconds = -1;
 
   connectedCallback(): void {
-    this.binding = new MutationObserver(this.bindPlayer);
-    this.binding.observe(this.host.getRootNode(), {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ['id', 'slot'],
-    });
-    this.bindPlayer();
+    if (Build.isBrowser) {
+      this.binding = new MutationObserver(this.bindPlayer);
+      this.binding.observe(this.host.getRootNode(), {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['id', 'slot'],
+      });
+      this.bindPlayer();
+    }
     void this.loadCues();
   }
 
@@ -139,7 +151,7 @@ export class KiTranscript {
   @Watch('segments', { immediate: true })
   @Watch('src', { immediate: true })
   protected async loadCues(): Promise<void> {
-    if (!this.binding) return;
+    if (Build.isBrowser && !this.binding) return;
     this.sourceRequest?.abort();
     this.sourceState = 'idle';
     const inline = transcriptSegments(this.segments);
@@ -150,9 +162,10 @@ export class KiTranscript {
       this.sourceState = 'error';
       return;
     }
+    this.sourceState = 'loading';
+    if (!Build.isBrowser) return;
     const controller = new AbortController();
     this.sourceRequest = controller;
-    this.sourceState = 'loading';
     try {
       const response = await fetch(url, {
         signal: controller.signal,
@@ -248,7 +261,11 @@ export class KiTranscript {
               ? this.noResultsLabel
               : '';
     return (
-      <section part="panel" aria-label={this.heading}>
+      <section
+        part="panel"
+        aria-label={this.heading}
+        aria-busy={this.sourceState === 'loading' ? 'true' : undefined}
+      >
         <div part="toolbar">
           <strong>{this.heading}</strong>
           {this.searchable && (

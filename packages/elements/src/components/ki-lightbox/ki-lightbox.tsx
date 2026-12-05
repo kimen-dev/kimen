@@ -17,6 +17,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { isRtl, isServer } from '../../utils/is-server';
 
 import {
   endKeyboardPress,
@@ -103,6 +104,10 @@ export class KiLightbox {
     | undefined;
 
   connectedCallback(): void {
+    if (isServer) {
+      this.readDeclarations();
+      return;
+    }
     this.observer = new MutationObserver(this.readDeclarations);
     this.observer.observe(this.host, {
       childList: true,
@@ -204,7 +209,7 @@ export class KiLightbox {
   }
 
   private get rtl(): boolean {
-    return getComputedStyle(this.host).direction === 'rtl';
+    return isRtl(this.host);
   }
 
   @Listen('keydown')

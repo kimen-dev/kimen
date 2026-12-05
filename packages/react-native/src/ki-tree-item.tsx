@@ -8,7 +8,7 @@ import { use, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';

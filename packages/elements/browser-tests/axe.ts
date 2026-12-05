@@ -22,8 +22,11 @@ import {
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
   svgTextMeasurement,
+  verifiesHtmlTextContrast,
+  verifiesNativeSwitchMark,
 } from './contracts';
 import { verifiesPaintedLabel } from './painted-label';
+import { verifiesWorkflowPaint } from './workflow-paint';
 
 export { settleEntryMotion } from './axe-motion';
 
@@ -47,6 +50,7 @@ interface IncompleteDetail {
   allowed: boolean;
   trigger?: HTMLButtonElement;
   label?: SVGTextElement;
+  overlap?: HTMLElement;
 }
 
 async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<boolean> {
@@ -200,6 +204,8 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
         if (key === 'color-contrast/bgOverlap') {
+          const root = node.element?.getRootNode();
+          const showMore = root instanceof ShadowRoot && root.host.localName === 'ki-show-more';
           const label =
             node.element instanceof SVGTextContentElement && isKimenSvgText(node.element)
               ? node.element.closest<SVGTextElement>('text')
@@ -210,6 +216,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             allowed: false,
             ...(label && { label }),
             ...(node.element instanceof HTMLButtonElement && { trigger: node.element }),
+            ...(node.element instanceof HTMLElement && !showMore && { overlap: node.element }),
           };
         }
         // Axe asks for manual review whenever an invoker has both popup and
@@ -229,16 +236,25 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           const { ratio, required } = measure(node.element);
           return { key, target: String(node.target), allowed: ratio >= required };
         }
-        if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
-          const ink = sceneCaptionMeasurement(node.element);
-          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+        const overlap =
+          key === 'color-contrast/bgOverlap' || key === 'color-contrast/elmPartiallyObscuring';
+        if (overlap && node.element instanceof HTMLElement) {
+          if (key === 'color-contrast/elmPartiallyObscuring') {
+            const ink = sceneCaptionMeasurement(node.element);
+            if (ink)
+              return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+          }
+          return { key, target: String(node.target), allowed: false, overlap: node.element };
         }
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
-          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
+          ((key === 'color-contrast/imgNode' ||
+            key === 'color-contrast/shortTextContent' ||
+            overlap) &&
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && measureKeycapContrast(node.element) === true) ||
+          (key === 'color-contrast/pseudoContent' && verifiesNativeSwitchMark(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
@@ -377,14 +393,16 @@ export async function expectAccessible(
   expect(results.violations).toEqual([]);
 
   const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
-  for (const { allowed, key, target, trigger, label } of detailsOf(results)) {
+  for (const { allowed, key, target, trigger, label, overlap } of detailsOf(results)) {
     if (
       !allowed &&
       !(label && (await verifiesPaintedLabel(label, commands.captureLabelPaint))) &&
       !(
         trigger &&
         ((await hasVerifiedTooltipOverlap(trigger)) || (await hasVerifiedShowMoreOverlap(trigger)))
-      )
+      ) &&
+      !verifiesHtmlTextContrast(overlap) &&
+      !(key === 'color-contrast/bgOverlap' && overlap && (await verifiesWorkflowPaint(overlap)))
     ) {
       untriaged.push({ key, target });
     }

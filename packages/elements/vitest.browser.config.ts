@@ -1,21 +1,44 @@
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, globSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import type { Page } from 'playwright';
+import { browserLaunchOptions } from './scripts/browser-launch-options.mjs';
 import { defineConfig } from 'vitest/config';
 
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
+import { holdBrowserRoute } from './scripts/held-browser-route.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import { captureLabelPaint } from './scripts/paint-browser-command.ts';
+import {
+  type NativeControlProbe,
+  nativeControlsWithoutJavaScript,
+} from './scripts/native-controls-browser-command.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
+  ssrBooleans,
+  ssrOpenDialog,
+  ssrDisabledCheckboxGroup,
+  ssrScopedSelectValidity,
+  ssrDateInvokers,
+  ssrExpandedTree,
+  ssrVisibleInitialStates,
+  ssrAnchoredOverlays,
+  ssrFieldsets,
+  ssrOpenDrawer,
+  ssrTable,
+  ssrTableVariants,
+  ssrTextarea,
+  ssrTranscript,
+  ssrValidation,
+  ssrCssExperiment,
+  ssrForm,
   ssrFixturePlugin,
   withIsolatedPage,
 } from './scripts/ssr-browser-command.ts';
@@ -39,9 +62,10 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
+type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
+const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
-const ssrPilotEnabled = process.env['KIMEN_SSR_PILOT'] === '1';
-const ssrBadgeSpec = 'browser-tests/ssr-badge.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -53,9 +77,12 @@ const browserSpecPatterns = (suffix: string): string[] =>
 // fields (spec 050), and every component's `*.pointer` spec.
 // A component's own input-device spec is named `<tag>.pointer.browser.spec.ts`
 // and joins this setup by name, so new components never edit this list.
-const inputDeviceSpecs = [
+const crossEngineInputDeviceSpecs = [
   pointerCapabilitySpec,
   'src/components/ki-icon/ki-icon.browser.spec.ts',
+];
+const inputDeviceSpecs = [
+  ...crossEngineInputDeviceSpecs,
   'src/components/ki-segment/ki-segment.browser.spec.ts',
   'browser-tests/touch-field-text.browser.spec.ts',
   'browser-tests/touch-size-field-text.browser.spec.ts',
@@ -86,6 +113,9 @@ if (visualExcludes.length > 0) {
 // through a session when that session detaches, so a detach-per-call would
 // undo the emulation before the test could read it.
 const cdpSessions = new WeakMap<object, Promise<{ send: CdpSend }>>();
+const selectPositionImportPath =
+  /\/(?:ki-select-managed-position|anchored-overlay-tracker)\.js(?:\?|$)/u;
+const heldSelectPositionImports = new WeakMap<Page, HeldBrowserRoute>();
 type CdpSend = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
@@ -93,9 +123,8 @@ const cacheDir = cacheRoot ? join(cacheRoot, `vite/elements-browser-${browser}`)
 // Playwright's default headless Chromium selects a separate headless-shell
 // binary. Selecting the installed `chromium` channel makes the executable that
 // gates-browser verifies via the public executablePath() API the one launched.
-const provider = playwright(
-  browser === 'chromium' ? { launchOptions: { channel: 'chromium' } } : undefined,
-);
+const launchOptions = browserLaunchOptions(browser);
+const provider = playwright(launchOptions && { launchOptions });
 
 // Once Playwright has named an element through `aria-labelledby`, the Gecko
 // build it ships segfaults its content process on the next read of that
@@ -223,6 +252,8 @@ const browserTestsDirectory = fileURLToPath(new URL('./browser-tests', import.me
 const visualBaselinePath = (spec: string, name: string, engine: string, platform: string): string =>
   join(browserTestsDirectory, '__screenshots__', spec, `${name}-${engine}-${platform}.png`);
 
+export const ssrFixtures = ssrFixturePlugin();
+
 export default defineConfig({
   ...(cacheDir ? { cacheDir } : {}),
   plugins: [
@@ -230,7 +261,7 @@ export default defineConfig({
     componentRegistrationPlugin({ includeAnimation: true }),
     siteAssetsPlugin(),
     loaderBrowserPlugin(),
-    ...(ssrPilotEnabled ? [ssrFixturePlugin()] : []),
+    ssrFixtures,
   ],
   optimizeDeps: {
     // dist/components imports @stencil/core/internal/client at runtime.
@@ -266,9 +297,78 @@ export default defineConfig({
         },
       },
       commands: {
+        holdSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          heldSelectPositionImports.set(
+            page,
+            await holdBrowserRoute(page, selectPositionImportPath),
+          );
+        }),
+        selectPositionImportRequested: defineBrowserCommand(
+          ({ page }) => heldSelectPositionImports.get(page)?.requested ?? false,
+        ),
+        waitForSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          const hold = heldSelectPositionImports.get(page);
+          if (!hold) throw new Error('The Select positioning request is not held');
+          return await hold.started;
+        }),
+        releaseSelectPositionImport: defineBrowserCommand(async ({ page }) => {
+          const hold = heldSelectPositionImports.get(page);
+          heldSelectPositionImports.delete(page);
+          await hold?.release();
+        }),
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
+        ssrBooleans,
+        ssrOpenDialog,
+        ssrDisabledCheckboxGroup,
+        ssrScopedSelectValidity,
+        ssrDateInvokers,
+        ssrExpandedTree,
+        ssrVisibleInitialStates,
+        ssrAnchoredOverlays,
+        ssrFieldsets,
+        ssrOpenDrawer,
+        ssrTable,
+        ssrTableVariants,
+        ssrTextarea,
+        ssrTranscript,
+        ssrValidation,
+        ssrCssExperiment,
+        ssrForm,
+        prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
+          await page.bringToFront();
+          if (browser !== 'chromium') return false;
+          await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+            origin: new URL(page.url()).origin,
+          });
+          return true;
+        }),
+        pasteChromiumClipboard: defineBrowserCommand(async ({ page }) => {
+          const session = await page.context().newCDPSession(page);
+          const key = { code: 'KeyV', key: 'v', windowsVirtualKeyCode: 86 };
+          try {
+            await session.send('Input.dispatchKeyEvent', {
+              ...key,
+              type: 'rawKeyDown',
+              commands: ['Paste'],
+            });
+            await session.send('Input.dispatchKeyEvent', { ...key, type: 'keyUp' });
+          } finally {
+            await session.detach();
+          }
+        }),
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+          subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));
+        }),
+        datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
+          return subdivisionChunkHolds.get(page)?.requested ?? false;
+        }),
+        releaseDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+          const hold = subdivisionChunkHolds.get(page);
+          subdivisionChunkHolds.delete(page);
+          await hold?.release();
+        }),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([
@@ -578,7 +678,7 @@ export default defineConfig({
         // itself instead of reading what the engine exposes across shadow
         // roots (spec 042). CDP exists on Chromium alone: elsewhere this
         // returns null so a spec can report the engine it could not measure.
-        accessibilityTree: defineBrowserCommand(async ({ page }) => {
+        accessibilityTree: defineBrowserCommand(async ({ page }, languageNames: string[] = []) => {
           if (browser !== 'chromium') {
             return null;
           }
@@ -610,6 +710,9 @@ export default defineConfig({
                 ignored: boolean;
                 role?: { value?: string };
                 name?: { value?: string };
+                value?: { value?: unknown };
+                language?: { value?: unknown } | string;
+                backendDOMNodeId?: number;
                 description?: { value?: string };
                 properties?: { name: string; value?: { value?: unknown } }[];
               }[];
@@ -623,32 +726,68 @@ export default defineConfig({
                     .filter((child) => child !== undefined)
                     .map(textOf)
                     .join('');
-            return nodes
-              .filter((node) => !node.ignored)
-              .map((node) => {
-                const property = (name: string): unknown =>
-                  node.properties?.find((entry) => entry.name === name)?.value?.value;
-                const live = property('live') ?? null;
-                const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
-                return {
-                  role: node.role?.value ?? '',
-                  name: node.name?.value ?? '',
-                  parentRole: parent?.role?.value ?? '',
-                  parentName: parent?.name?.value ?? '',
-                  description: node.description?.value ?? '',
-                  invalid: property('invalid') ?? 'false',
-                  live,
-                  text: live === null ? '' : textOf(node),
-                  focused: property('focused') === true,
-                  // Unavailable and still reachable: what a pending button
-                  // exposes through aria-disabled (spec 046).
-                  disabled: property('disabled') === true,
-                  focusable: property('focusable') === true,
-                  // A disclosure control's state, read from the engine rather
-                  // than from the attribute the component may or may not set.
-                  expanded: property('expanded') ?? null,
-                };
+            const domLanguage = async (backendNodeId: number) => {
+              const { object } = await session.send('DOM.resolveNode', { backendNodeId });
+              if (!object.objectId) return null;
+              const { result } = await session.send('Runtime.callFunctionOn', {
+                objectId: object.objectId,
+                returnByValue: true,
+                functionDeclaration: `function () {
+                  let element = this instanceof Element ? this : this.parentElement;
+                  while (element) {
+                    const language = element.closest('[lang]');
+                    if (language) return language.getAttribute('lang');
+                    const root = element.getRootNode();
+                    element = root instanceof ShadowRoot ? root.host : null;
+                  }
+                  return null;
+                }`,
               });
+              return result.value as unknown;
+            };
+            return await Promise.all(
+              nodes
+                .filter((node) => !node.ignored)
+                .map(async (node) => {
+                  const property = (name: string): unknown =>
+                    node.properties?.find((entry) => entry.name === name)?.value?.value;
+                  const live = property('live') ?? null;
+                  const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
+                  const name = node.name?.value ?? '';
+                  const language =
+                    typeof node.language === 'string'
+                      ? node.language
+                      : (node.language?.value ?? property('language') ?? null);
+                  return {
+                    role: node.role?.value ?? '',
+                    name,
+                    ...(languageNames.includes(name)
+                      ? {
+                          language,
+                          value: node.value?.value ?? null,
+                          domLanguage:
+                            node.backendDOMNodeId === undefined
+                              ? null
+                              : await domLanguage(node.backendDOMNodeId),
+                        }
+                      : {}),
+                    parentRole: parent?.role?.value ?? '',
+                    parentName: parent?.name?.value ?? '',
+                    description: node.description?.value ?? '',
+                    invalid: property('invalid') ?? 'false',
+                    live,
+                    text: live === null ? '' : textOf(node),
+                    focused: property('focused') === true,
+                    // Unavailable and still reachable: what a pending button
+                    // exposes through aria-disabled (spec 046).
+                    disabled: property('disabled') === true,
+                    focusable: property('focusable') === true,
+                    // A disclosure control's state, read from the engine rather
+                    // than from the attribute the component may or may not set.
+                    expanded: property('expanded') ?? null,
+                  };
+                }),
+            );
           } finally {
             await session.detach();
           }
@@ -684,9 +823,20 @@ export default defineConfig({
           return {
             armed: readFileSync(armedMarker, 'utf8').trim() === 'true',
             baselineExists: existsSync(baseline),
+            required: process.env['KIMEN_REQUIRE_RELEASE_VISUALS'] === '1',
             updateMode: project.serializedConfig.snapshotOptions.updateSnapshot,
           };
         }),
+        recordVisualComparison: defineBrowserCommand(
+          async ({ testPath }, name: string, status: 'passed' | 'failed' | 'not-run') => {
+            const log = process.env['KIMEN_RELEASE_VISUAL_RECEIPTS'];
+            if (!log || !testPath)
+              throw new Error('Release visual receipt needs a log and spec path');
+            const root = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
+            const spec = relative(root, realpathSync(testPath));
+            appendFileSync(log, `${JSON.stringify({ spec, name, status })}\n`);
+          },
+        ),
         installClock: defineBrowserCommand(async ({ page }) => {
           await page.clock.install();
         }),
@@ -709,6 +859,10 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        nativeControlsWithoutJavaScript: defineBrowserCommand(
+          ({ page }, css: string, markup: string, probe: NativeControlProbe) =>
+            nativeControlsWithoutJavaScript(page, css, markup, probe),
+        ),
         nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
           return withIsolatedPage(
             page,
@@ -751,7 +905,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
-            ...(!ssrPilotEnabled ? [ssrBadgeSpec] : []),
+            ...(browser === 'webkit' ? ['browser-tests/forced-colors.browser.spec.ts'] : []),
             overlayArrowSpec,
             ...visualExcludes,
           ],
@@ -782,7 +936,7 @@ export default defineConfig({
           // headless Linux, disabling touch emulation does not reliably
           // restore the page's original hover capability, so it must not
           // share a project/page with ordinary hover behavior contracts.
-          include: inputDeviceSpecs,
+          include: browser === 'chromium' ? inputDeviceSpecs : crossEngineInputDeviceSpecs,
           fileParallelism: false,
         },
         // Rasterize the seam at actual device scales in each release engine.
@@ -791,7 +945,7 @@ export default defineConfig({
           name: `${browser}-overlay-arrow-${deviceScaleFactor}`,
           include: [overlayArrowSpec],
           provider: playwright({
-            ...(browser === 'chromium' ? { launchOptions: { channel: 'chromium' } } : {}),
+            ...(launchOptions && { launchOptions }),
             contextOptions: { deviceScaleFactor, viewport: { width: 640, height: 480 } },
           }),
           provide: { overlayDeviceScale: deviceScaleFactor },

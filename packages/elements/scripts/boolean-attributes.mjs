@@ -6,7 +6,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-import { isStencilClientRuntime } from './stencil-client-runtime.mjs';
+import { isStencilClientRuntime, isStencilHydrateRuntime } from './stencil-client-runtime.mjs';
 
 const componentsRoot = fileURLToPath(new URL('../src/components/', import.meta.url));
 
@@ -119,7 +119,7 @@ function replaceOnce(source, pattern, replacement, label) {
   const found = source.match(pattern)?.length ?? 0;
   if (found !== 1) {
     throw new Error(
-      `boolean-attributes: expected one ${label} in Stencil's client runtime, found ${String(found)}`,
+      `boolean-attributes: expected one ${label} in Stencil's runtime, found ${String(found)}`,
     );
   }
   return source.replace(
@@ -128,7 +128,11 @@ function replaceOnce(source, pattern, replacement, label) {
   );
 }
 
-export function kimenBooleanAttributes(source, loadDefaults = readBooleanDefaults) {
+export function kimenBooleanAttributes(
+  source,
+  loadDefaults = readBooleanDefaults,
+  hydrate = false,
+) {
   const parsed = replaceOnce(source, PARSED_EXCEPTION, 'false', 'form-associated boolean parse');
   const attributes = replaceOnce(
     parsed,
@@ -152,24 +156,27 @@ export function kimenBooleanAttributes(source, loadDefaults = readBooleanDefault
     'if (newValue === false && flags & 4 && kimenBooleanDefault(elm, memberName) !== false) newValue = "false"; let xlink = false;',
     'VDOM attribute reflection',
   );
-  const callbacks = replaceOnce(
-    reflected,
-    FORM_CALLBACK,
-    // Removing `disabled="false"` while an element upgrades changes its
-    // disabled state twice, and WebKit delivers the upgrade's stale
-    // formDisabledCallback(true) after the formDisabledCallback(false) of the
-    // removal. Hand every component the state the element is in instead.
-    (_match, space) =>
-      `Object.defineProperty(prototype, cbName, {${space}value(...args) { if (cbName === "formDisabledCallback") args = [this.matches(":disabled")];`,
-    'form-associated callback proxy',
-  );
+  const callbacks = hydrate
+    ? reflected
+    : replaceOnce(
+        reflected,
+        FORM_CALLBACK,
+        // Removing `disabled="false"` while an element upgrades changes its
+        // disabled state twice, and WebKit delivers the upgrade's stale
+        // formDisabledCallback(true) after the formDisabledCallback(false) of the
+        // removal. Hand every component the state the element is in instead.
+        (_match, space) =>
+          `Object.defineProperty(prototype, cbName, {${space}value(...args) { if (cbName === "formDisabledCallback") args = [this.matches(":disabled")];`,
+        'form-associated callback proxy',
+      );
   return `const kimenBooleanDefaults = ${JSON.stringify(loadDefaults())}; const kimenBooleanDefault = (host, attr) => { const value = kimenBooleanDefaults[attr] ?? kimenBooleanDefaults[host.localName + "/" + attr]; return value === 2 ? void 0 : value === 1; }; ${callbacks}`;
 }
 
 export const booleanAttributes = {
   name: 'kimen-boolean-attributes',
   transform(code, id) {
-    if (!isStencilClientRuntime(id)) return null;
-    return { code: kimenBooleanAttributes(code), map: null };
+    const hydrate = isStencilHydrateRuntime(id);
+    if (!hydrate && !isStencilClientRuntime(id)) return null;
+    return { code: kimenBooleanAttributes(code, undefined, hydrate), map: null };
   },
 };

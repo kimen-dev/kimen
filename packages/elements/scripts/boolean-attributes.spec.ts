@@ -53,7 +53,7 @@ describe('boolean attributes in the Stencil runtime', () => {
   it('refuses a runtime whose branches changed shape, and transforms only the runtime', () => {
     const defaults = vi.fn(() => ({ checked: 1 }));
     expect(() => kimenBooleanAttributes('const a = 1;', defaults)).toThrow(
-      /expected one form-associated boolean parse in Stencil's client runtime, found 0/u,
+      /expected one form-associated boolean parse in Stencil's runtime, found 0/u,
     );
     expect(() =>
       kimenBooleanAttributes(
@@ -78,4 +78,33 @@ describe('boolean attributes in the Stencil runtime', () => {
       booleanAttributes.transform(branches, '/r/src/components/ki-search/ki-search.tsx'),
     ).toBeNull();
   });
+});
+
+it('compacts the pinned hydration walk without changing the order of its arrays', async () => {
+  const { compactStencilHydration } = await import('./stencil-client-runtime.mjs');
+  const source = await runtimeSource();
+  const id = '/node_modules/@stencil/core/internal/client/index.js';
+  const compact = compactStencilHydration.transform(source, id);
+  expect(compact?.code).toContain('for (const childRenderNode of childRenderNodes)');
+  expect(compact?.code).toContain('for (const slotGroup of slottedNodes)');
+  expect(compact?.code).toContain('for (const node of shadowRootNodes)');
+  expect(() => compactStencilHydration.transform('const other = 1;', id)).toThrow(
+    'Stencil changed the hydration walk',
+  );
+});
+
+it('folds platform guards using the compiled Stencil import', async () => {
+  const { foldStencilPlatformGuard } = await import('./stencil-client-runtime.mjs');
+  for (const [platform, expected] of [
+    ['client', true],
+    ['hydrate', false],
+  ] as const) {
+    const source = `import { Build, h } from '@stencil/core/internal/${platform}'; if (Build.isBrowser) setup();`;
+    expect(foldStencilPlatformGuard.transform(source)?.code).toContain(`if (${expected}) setup()`);
+  }
+  expect(
+    foldStencilPlatformGuard.transform(
+      "import { Build } from 'another-module'; if (Build.isBrowser) setup();",
+    ),
+  ).toBeNull();
 });

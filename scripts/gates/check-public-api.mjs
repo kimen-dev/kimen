@@ -7,16 +7,17 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson, canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { readDirectoryPublicApiSnapshot } from '../lib/public-api-storage.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
 import {
   createAcceptedPublicApiDeclaration,
   createPublicApiSnapshot,
   evaluatePublicApiChange,
+  withoutPublishedBootstrapDeclarations,
 } from '../lib/public-api.mjs';
 
 const OPTIONS = Object.freeze(['--baseline', '--candidate', '--declarations', '--declaration']);
 const USAGE =
-  'usage: check-public-api.mjs --baseline <snapshot.json|none> --candidate <snapshot.json|directory> --declarations <directory>';
+  'usage: check-public-api.mjs --baseline <published|snapshot.json|none> --candidate <snapshot.json|directory> --declarations <directory>';
 const MISSING_OPTIONS = `${USAGE}; explicit --baseline, --candidate, and --declarations are required`;
 const PRE_067_SURFACE_SHA256 = '916315c023aa2c2168bcfd27b6e7f8171796000ed786778c293d598804e9264e';
 const PUBLISHED_TOKEN_DEPRECATIONS_SHA256 =
@@ -113,7 +114,7 @@ export async function readPublishedTokenDeprecations(directory) {
 
 export async function readPublicApiDeclarations(
   directory,
-  { baseline, except, readText = readFile } = {},
+  { baseline, except, publishedDeclarations = [], readText = readFile } = {},
 ) {
   const absolute = resolve(directory);
   const entries = await readdir(absolute, { withFileTypes: true });
@@ -124,12 +125,14 @@ export async function readPublicApiDeclarations(
       if (!entry.isFile()) throw new Error(`API declaration is not a regular file: ${entry.name}`);
       return resolve(absolute, entry.name);
     });
-  return Promise.all(
+  const declarations = await Promise.all(
     paths
       .filter((path) => path !== except)
       .map(async (path) => {
         const record = await readCanonicalJson('declaration', path, { readText });
         if (path !== resolve(absolute, 'pre-067.json')) return record;
+        if (withoutPublishedBootstrapDeclarations([record], publishedDeclarations).length === 0)
+          return record;
 
         const { acceptedSnapshot, legacyDeclaration } = record;
         const archivalName = /^[a-z0-9][a-z0-9-]*\.json$/u;
@@ -159,29 +162,39 @@ export async function readPublicApiDeclarations(
         return createAcceptedPublicApiDeclaration({ baseline, candidate, declaration });
       }),
   );
+  return withoutPublishedBootstrapDeclarations(declarations, publishedDeclarations);
 }
 
 export async function checkPublicApi({
   arguments_,
   readText = readFile,
   evaluate = evaluatePublicApiChange,
+  readPublication = readPublishedApiRelease,
 }) {
   const options = parsePublicApiArguments(arguments_);
+  const requestedBaseline = options.get('--baseline');
+  const publication = requestedBaseline === 'published' ? readPublication() : undefined;
   const [baseline, candidate] = await Promise.all([
-    optionalContract('baseline', options.get('--baseline'), readText),
+    publication?.baseline ?? optionalContract('baseline', requestedBaseline, readText),
     readPublicApiCandidate(options.get('--candidate'), { readText }),
   ]);
   if (options.has('--declarations')) {
     const directory = options.get('--declarations');
     const [declarations, publishedTokens] = await Promise.all([
-      readPublicApiDeclarations(directory, { baseline, readText }),
+      readPublicApiDeclarations(directory, {
+        baseline,
+        readText,
+        publishedDeclarations: publication?.publishedDeclarations,
+      }),
       readPublishedTokenDeprecations(directory),
     ]);
-    const releasedNamespaces =
-      baseline?.surface.packages['@kimen/elements']?.version === '0.0.0'
-        ? readPublishedElementsNamespaces()
-        : undefined;
-    return evaluate({ baseline, candidate, declarations, publishedTokens, releasedNamespaces });
+    return evaluate({
+      baseline,
+      candidate,
+      declarations,
+      publishedTokens,
+      previousPublications: publication?.previousPublications,
+    });
   }
   const declaration = await optionalContract('declaration', options.get('--declaration'), readText);
   return evaluate({ baseline, candidate, declaration });

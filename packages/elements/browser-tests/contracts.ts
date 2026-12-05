@@ -35,7 +35,7 @@ function deepElements(root: Element): HTMLElement[] {
 }
 
 /** The element that paints behind `node`: its slot, its parent or its host. */
-function flatParent(node: Element): Element | null {
+export function flatParent(node: Element): Element | null {
   const slot = (node as HTMLElement).assignedSlot;
   if (slot !== null) {
     return slot;
@@ -105,9 +105,9 @@ export function hasVisibleShadow(shadows: string): boolean {
  * The WCAG contrast ratio between two computed paints: `background` is laid
  * over white when it is translucent, and `foreground` over that.
  */
-export function paintContrast(foreground: string, background: string): number {
+export function paintContrast(foreground: string, background: string, opacity = 1): number {
   const ground = over(parseColor(background), WHITE);
-  return contrast(over(parseColor(foreground), ground), ground);
+  return contrast(over(parseColor(foreground), ground, opacity), ground);
 }
 
 /**
@@ -171,7 +171,7 @@ function isPainted(element: Element): boolean {
   });
 }
 
-function opacityOf(element: Element): number {
+export function opacityOf(element: Element): number {
   let opacity = 1;
   let node: Element | null = element;
   while (node !== null) {
@@ -224,6 +224,206 @@ function measure(
     text: text.trim().slice(0, 32),
     where: describe(styled),
   };
+}
+
+/** Confirm that the reported HTML text has a clear line of sight to its paint. */
+export function verifiesHtmlTextContrast(element: Element | undefined): boolean {
+  if (!(element instanceof HTMLElement) || !isPainted(element) || isInactive(element)) {
+    return false;
+  }
+  const doc = element.ownerDocument;
+  const view = doc.defaultView;
+  if (!view) return false;
+  const { scrollX, scrollY } = view;
+  const restore: (() => void)[] = [];
+  try {
+    let bounds = element.getBoundingClientRect();
+    if (bounds.top >= view.innerHeight || bounds.bottom <= 0) {
+      // Contract galleries run below the fold. Measure the reachable text by
+      // scrolling the page without opening any component's clipping boundary.
+      view.scrollTo({
+        left: scrollX,
+        top: scrollY + (bounds.top + bounds.bottom - view.innerHeight) / 2,
+        behavior: 'instant',
+      });
+      bounds = element.getBoundingClientRect();
+    }
+    for (const candidate of deepElements(doc.body)) {
+      if (getComputedStyle(candidate).pointerEvents !== 'none' || !isPainted(candidate)) continue;
+      const box = candidate.getBoundingClientRect();
+      if (
+        box.right <= bounds.left ||
+        box.left >= bounds.right ||
+        box.bottom <= bounds.top ||
+        box.top >= bounds.bottom
+      ) {
+        continue;
+      }
+      // Hit testing normally omits pointer-transparent paint, including an
+      // opaque overlay. Include it without changing layout or paint order.
+      const value = candidate.style.getPropertyValue('pointer-events');
+      const priority = candidate.style.getPropertyPriority('pointer-events');
+      candidate.style.setProperty('pointer-events', 'auto', 'important');
+      restore.push(function restorePointerEvents() {
+        candidate.style.setProperty('pointer-events', value, priority);
+      });
+    }
+
+    if (element instanceof HTMLSelectElement && element.matches('[data-ki-select][multiple]')) {
+      return verifiesNativeListboxInk(element, bounds, view);
+    }
+
+    const range = doc.createRange();
+    const pending: Node[] = [element];
+    let measured = false;
+    for (const node of pending) {
+      if (node instanceof Element) {
+        if (node instanceof SVGElement) continue;
+        const children = node instanceof HTMLSlotElement ? node.assignedNodes() : [];
+        pending.push(...(children.length ? children : (node.shadowRoot ?? node).childNodes));
+        continue;
+      }
+      if (!(node instanceof Text) || !node.data.trim()) continue;
+      const styled = node.assignedSlot ?? node.parentElement;
+      if (!styled || isInactive(styled)) continue;
+      const ancestors = new Set<Element>();
+      const roots = new Set<Document | ShadowRoot>([doc]);
+      const clip = {
+        left: Math.max(0, bounds.left),
+        top: Math.max(0, bounds.top),
+        right: Math.min(view.innerWidth, bounds.right),
+        bottom: Math.min(view.innerHeight, bounds.bottom),
+      };
+      let hidden = false;
+      for (let parent: Element | null = styled; parent; parent = flatParent(parent)) {
+        ancestors.add(parent);
+        const root = parent.getRootNode();
+        if (root instanceof ShadowRoot) roots.add(root);
+        const paint = getComputedStyle(parent);
+        if (paint.clipPath === 'inset(50%)') {
+          hidden = true;
+          break;
+        }
+        if (paint.overflowX === 'visible' && paint.overflowY === 'visible') continue;
+        const area = parent.getBoundingClientRect();
+        if (paint.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, area.left);
+          clip.right = Math.min(clip.right, area.right);
+        }
+        if (paint.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, area.top);
+          clip.bottom = Math.min(clip.bottom, area.bottom);
+        }
+      }
+      if (hidden || !ancestors.has(element)) continue;
+      const style = getComputedStyle(styled);
+      if (style.display !== 'contents' && !isPainted(styled)) continue;
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()];
+      for (const line of lines) {
+        const left = Math.max(clip.left, line.left);
+        const top = Math.max(clip.top, line.top);
+        const right = Math.min(clip.right, line.right);
+        const bottom = Math.min(clip.bottom, line.bottom);
+        if (left >= right || top >= bottom) continue;
+        const y = top + (bottom - top) / 2;
+        for (const fraction of [0.2, 0.5, 0.8]) {
+          const x = left + fraction * (right - left);
+          for (const root of roots) {
+            if (!hasClearTextStack(root.elementsFromPoint(x, y), ancestors)) return false;
+          }
+        }
+        const { ratio, required } = measure(styled, style.color, node.data, 'text');
+        if (ratio < required) return false;
+        measured = true;
+      }
+    }
+    return measured;
+  } finally {
+    for (const restorePointerEvents of restore) restorePointerEvents();
+    if (view.scrollX !== scrollX || view.scrollY !== scrollY)
+      view.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+  }
+}
+
+function hasClearTextStack(stack: Element[], ancestors: ReadonlySet<Element>): boolean {
+  let foundTextLayer = false;
+  for (const layer of stack) {
+    const style = getComputedStyle(layer);
+    if (Number(style.opacity) === 0) continue;
+    const alpha = alphaOf(style.backgroundColor) * Number(style.opacity);
+    if (ancestors.has(layer)) {
+      foundTextLayer = true;
+      if (alpha > OPAQUE) return true;
+    } else if (
+      alpha > 0 ||
+      style.backgroundImage !== 'none' ||
+      style.boxShadow !== 'none' ||
+      style.borderStyle !== 'none' ||
+      style.outlineStyle !== 'none' ||
+      layer.matches('svg, img, video, canvas, iframe, object, input, select, textarea') ||
+      [...layer.childNodes].some((node) => node instanceof Text && node.data.trim()) ||
+      ['::before', '::after'].some((pseudo) => {
+        const content = getComputedStyle(layer, pseudo).content;
+        return content !== 'none' && content !== 'normal';
+      })
+    ) {
+      // Transparent layout boxes can be above the ink in the hit stack.
+      // Sibling paint on either side of the ink needs its own measurement.
+      return false;
+    }
+  }
+  return foundTextLayer;
+}
+
+function verifiesNativeListboxInk(
+  listbox: HTMLSelectElement,
+  bounds: DOMRect,
+  view: Window,
+): boolean {
+  const options = [...listbox.options];
+  const active = options.filter((option) => option.label.trim() && !isInactive(option));
+  if (!active.length) return false;
+  const ancestors = new Set<Element>(options);
+  for (let node: Element | null = listbox; node; node = flatParent(node)) ancestors.add(node);
+  const left = Math.max(bounds.left, 0);
+  const top = Math.max(bounds.top, 0);
+  const right = Math.min(bounds.right, view.innerWidth);
+  const bottom = Math.min(bounds.bottom, view.innerHeight);
+  if (left >= right || top >= bottom) return false;
+  for (const x of [0.2, 0.5, 0.8]) {
+    for (const y of [0.2, 0.5, 0.8]) {
+      const stack = listbox.ownerDocument.elementsFromPoint(
+        left + x * (right - left),
+        top + y * (bottom - top),
+      );
+      if (!hasClearTextStack(stack, ancestors)) return false;
+    }
+  }
+  // The platform paints listbox options. DOM text ranges do not describe
+  // their glyph geometry, so measure each enabled row's computed paint.
+  return active.every((option) => {
+    const style = getComputedStyle(option);
+    const ink = style.getPropertyValue('-webkit-text-fill-color') || style.color;
+    const { ratio, required } = measure(option, ink, option.label, 'text');
+    return ratio >= required;
+  });
+}
+
+export function verifiesNativeSwitchMark(element: Element | undefined): boolean {
+  if (!(element instanceof HTMLLabelElement) || !element.matches('[data-ki-choice="switch"]'))
+    return false;
+  const mark = element.querySelector(
+    ':scope > input[type="checkbox"][role="switch"]:checked:enabled + [data-ki-indicator][aria-hidden="true"]',
+  );
+  if (!mark || !verifiesHtmlTextContrast(element)) return false;
+  const thumb = getComputedStyle(mark, '::before');
+  const glyph = getComputedStyle(mark, '::after');
+  return (
+    glyph.content === '""' &&
+    glyph.maskImage !== 'none' &&
+    paintContrast(glyph.backgroundColor, thumb.backgroundColor) >= 3
+  );
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
@@ -680,6 +880,15 @@ export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
+  if (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-chart' &&
+    element.matches('.chart-halo, .cell-status, .cell-step') &&
+    style.paintOrder.startsWith('stroke') &&
+    Number.parseFloat(style.strokeWidth) > 0
+  ) {
+    ground = style.stroke;
+  }
   if (root instanceof ShadowRoot && root.host.localName === 'ki-diagram') {
     const shape = element.parentElement?.querySelector(':scope > :is(rect, polygon, circle)');
     if (element.matches('.node-label') && shape) ground = getComputedStyle(shape).fill;

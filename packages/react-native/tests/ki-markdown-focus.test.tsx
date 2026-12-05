@@ -4,16 +4,12 @@ import { KiMarkdown } from '@kimen/react-native/ki-markdown';
 import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialMarkdown } from '@kimen/react-native/theme/material3/ki-markdown';
-import { tokens as materialCheckbox } from '@kimen/react-native/theme/material3/ki-checkbox';
-import { tokens as materialLink } from '@kimen/react-native/theme/material3/ki-link';
 import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import { renderThemed, styles } from './support.js';
+import { first, renderThemed, styles } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 it.each(['android', 'ios'] as const)(
   'S7 S10 paints focus on an inline link and activates it once on %s',
@@ -40,31 +36,18 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
-const profiles = [onmars, material].flatMap((selectTheme) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => ({
-      selectTheme,
-      scheme,
-      increasedContrast,
-      reducedMotion: true,
-    })),
-  ),
-);
+const profiles = themeProfiles.map((profile) => ({ ...profile, reducedMotion: true }));
 
 it.each(profiles)(
   'S10 maintains the link focus ring against plain and muted Markdown in %o',
   async (profile) => {
-    const materialProfile = profile.selectTheme === material;
-    const markdownGroup = materialProfile ? materialMarkdown : markdown;
-    const groups = materialProfile
-      ? [materialMarkdown, materialCheckbox, materialLink]
-      : [markdown, checkbox, link];
-    const scheme = profile.selectTheme(profile);
-    const surfaces = markdownGroup.select(profile);
-    const base = scheme.tokens['ki-surface-base'];
+    const groups = themeGroups(profile.name, 'ki-markdown', 'ki-checkbox', 'ki-link');
+    const theme = themeSelector(profile.name)(profile);
+    const surfaces = first(groups).select(profile);
+    const base = theme.tokens['ki-surface-base'];
     await renderThemed(<KiMarkdown srcText={'[Guide](/guide)\n\n> [Terms](/terms)'} />, {
       groups,
-      theme: () => scheme,
+      theme: () => theme,
     });
     const guide = screen.getByRole('link', { name: 'Guide' });
     await fireEvent(guide, 'focus');

@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 
+import { componentTokenSource } from '../../packages/tokens/scripts/component-sheets.mjs';
 import {
   declaresDeprecation,
   deprecationComment,
@@ -735,37 +736,59 @@ export const deriveConsumedPublicCssProperties = ({ inventory, cssByTag }) => {
 
 const normalizePath = (value) => value.split(sep).join('/');
 
-const sourceMetadata = (sourcePath) => {
+const THEME_SOURCE = /^tokens\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.tokens\.json$/u;
+
+export function registeredOverlaySources(configurations) {
+  const overlays = new Set();
+  for (const { theme, config } of configurations) {
+    for (const source of orderedSourcePaths(config)) {
+      if (THEME_SOURCE.test(source) || componentTokenSource(source)?.theme === theme) {
+        overlays.add(source);
+      }
+    }
+  }
+  return overlays;
+}
+
+export const sourceMetadata = (sourcePath, overlays = new Set()) => {
   if (sourcePath === 'tokens/primitive.tokens.json') {
     return { layer: 'primitive', component: null, overlay: false };
   }
   if (sourcePath === 'tokens/themes/onmars.tokens.json') {
     return { layer: 'theme', component: null, overlay: false };
   }
-  if (sourcePath.startsWith('tokens/themes/') || sourcePath.startsWith('tokens/modes/')) {
-    return { layer: 'theme', component: null, overlay: true };
-  }
   if (sourcePath === 'tokens/semantic.tokens.json') {
     return { layer: 'semantic', component: null, overlay: false };
+  }
+  if (
+    sourcePath.startsWith('tokens/themes/') ||
+    sourcePath.startsWith('tokens/modes/') ||
+    (overlays.has(sourcePath) && THEME_SOURCE.test(sourcePath))
+  ) {
+    return { layer: 'theme', component: null, overlay: true };
   }
   if (sourcePath.startsWith('tokens/semantic/')) {
     return { layer: 'semantic', component: null, overlay: true };
   }
 
-  const componentMatch = /^tokens\/component\/([a-z0-9-]+?)(\.material3)?\.tokens\.json$/u.exec(
-    sourcePath,
-  );
-  if (componentMatch !== null) {
+  const component = componentTokenSource(sourcePath);
+  const filename =
+    component && [component.component, component.theme, 'tokens', 'json'].filter(Boolean).join('.');
+  if (
+    component &&
+    sourcePath === `tokens/component/${filename}` &&
+    (component.theme === undefined || overlays.has(sourcePath))
+  ) {
     return {
       layer: 'component',
-      component: `ki-${componentMatch[1]}`,
-      overlay: componentMatch[2] !== undefined,
+      component: component.component,
+      overlay: component.theme !== undefined,
     };
   }
-  throw new Error(`Unsupported token source ${sourcePath}.`);
+  throw new Error(`unsupported-token-source ${sourcePath}`);
 };
 
-const orderedSourcePaths = (config) => {
+export const orderedSourcePaths = (config) => {
   const include = config?.include ?? [];
   const source = config?.source ?? [];
   if (!Array.isArray(include) || !Array.isArray(source)) {
@@ -774,16 +797,18 @@ const orderedSourcePaths = (config) => {
   return [...include, ...source];
 };
 
-const assertComponentBaseOrder = (sourcePaths) => {
+export const assertComponentBaseOrder = (sourcePaths, overlays) => {
   for (const [index, sourcePath] of sourcePaths.entries()) {
-    const metadata = sourceMetadata(sourcePath);
+    const metadata = sourceMetadata(sourcePath, overlays);
     if (!metadata.overlay || metadata.component === null) {
       continue;
     }
-    const expectedBase = sourcePath.replace('.material3.tokens.json', '.tokens.json');
+    const expectedBase = `tokens/component/${metadata.component}.tokens.json`;
     const baseIndex = sourcePaths.indexOf(expectedBase);
     if (baseIndex === -1 || baseIndex > index) {
-      throw new Error(`Component token override precedes its base: ${sourcePath}.`);
+      throw new Error(
+        `override-before-base packages/tokens/style-dictionary.config.mjs ${sourcePath}`,
+      );
     }
   }
 };
@@ -799,15 +824,20 @@ export const loadOrderedTokenCompositions = async ({
   }
 
   const compositions = [];
+  const overlays = registeredOverlaySources(configurations);
   for (const definition of configurations) {
     const sourcePaths = orderedSourcePaths(definition.config);
-    assertComponentBaseOrder(sourcePaths);
+    assertComponentBaseOrder(sourcePaths, overlays);
     const sources = await Promise.all(
-      sourcePaths.map(async (sourcePath) => ({
-        ...sourceMetadata(sourcePath),
-        filePath: normalizePath(relative(workspaceRoot, join(tokenPackageRoot, sourcePath))),
-        contents: await readFile(join(tokenPackageRoot, sourcePath), 'utf8'),
-      })),
+      sourcePaths.map(async (sourcePath) => {
+        const metadata = sourceMetadata(sourcePath, overlays);
+        return {
+          ...metadata,
+          component: metadata.component === null ? null : `ki-${metadata.component}`,
+          filePath: normalizePath(relative(workspaceRoot, join(tokenPackageRoot, sourcePath))),
+          contents: await readFile(join(tokenPackageRoot, sourcePath), 'utf8'),
+        };
+      }),
     );
     compositions.push(
       parseTokenComposition({

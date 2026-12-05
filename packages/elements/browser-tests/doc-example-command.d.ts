@@ -22,6 +22,11 @@ export interface ExampleAudit {
 
 export type DocPaginationMode = 'template' | 'authored' | 'script-free';
 
+export interface ExampleAudit {
+  readonly ready: Promise<number>;
+  finish(): Promise<string[]>;
+}
+
 declare module 'vitest/browser' {
   interface BrowserCommands {
     captureLabelPaint: CapturePaint;

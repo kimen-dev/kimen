@@ -6,8 +6,13 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
 import { expectAccessible, parkPointer } from './axe';
-import { exampleSvgTextMeasurements, sceneSvgTextMeasurements } from './contracts';
+import {
+  exampleSvgTextMeasurements,
+  sceneSvgTextMeasurements,
+  verifiesHtmlTextContrast,
+} from './contracts';
 import { auditExampleAccessibility } from './doc-example-axe';
+import { verifiesWorkflowPaint } from './workflow-paint';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -226,6 +231,88 @@ it.each(['plain button', 'tooltip trigger'])(
     );
   },
 );
+
+it('S3: measures unobscured slotted ink and rejects low contrast or pointer-transparent paint', () => {
+  fixture.innerHTML = '<div><span>Review changes</span></div>';
+  const host = fixture.firstElementChild;
+  if (!host) throw new Error('Missing slotted contrast fixture');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <div style="background:white;color:black;position:relative;display:inline-block">
+      <a href="#review" style="color:inherit"><slot></slot>
+        <span style="position:absolute;clip-path:inset(50%);color:white">Hidden help</span>
+      </a>
+      <div hidden style="position:absolute;inset:0;pointer-events:none;background:black"></div>
+    </div>`;
+  const link = shadow.querySelector('a');
+  const cover = shadow.querySelector<HTMLElement>('[hidden]');
+  if (!link || !cover) throw new Error('Missing link or contrast overlay');
+  expect(verifiesHtmlTextContrast(link)).toBe(true);
+  link.style.color = 'lightgray';
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
+  link.style.color = 'black';
+  cover.hidden = false;
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
+  expect(cover.style.pointerEvents).toBe('none');
+  // A sibling behind the ink can also change the effective background.
+  link.style.position = 'relative';
+  link.style.zIndex = '1';
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
+});
+
+it('S3: measures below-the-fold ink through a transparent layout box', () => {
+  const before = window.scrollY;
+  fixture.innerHTML = `
+    <div style="background:white;color:black;position:relative;margin-block-start:120vh">
+      <p>Workflow guidance</p>
+      <div style="position:absolute;inset:0;pointer-events:none"></div>
+    </div>`;
+  const label = fixture.querySelector('p');
+  const box = fixture.querySelector('div > div');
+  if (!label || !(box instanceof HTMLElement)) throw new Error('Missing workflow paint fixture');
+  expect(label.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
+  expect(verifiesHtmlTextContrast(label)).toBe(true);
+  expect(window.scrollY).toBe(before);
+  box.style.backgroundColor = 'black';
+  expect(verifiesHtmlTextContrast(label)).toBe(false);
+  expect(window.scrollY).toBe(before);
+});
+
+it('S3: measures Workflow ink over a patterned backdrop and rejects a covered word', async () => {
+  fixture.innerHTML = `
+    <ki-workflow style="display:block; position:relative; width:max-content; margin-block-start:120vh;
+      background:repeating-linear-gradient(90deg, white 0 1px, #eee 1px 5px)">
+      <p style="margin:0;color:black"><bdi>Review</bdi></p>
+      <div hidden style="position:absolute;inset:0;pointer-events:none;background:black"></div>
+    </ki-workflow>`;
+  const label = fixture.querySelector('bdi');
+  const cover = fixture.querySelector<HTMLElement>('[hidden]');
+  if (!label || !cover) throw new Error('Missing workflow paint fixture');
+  const before = window.scrollY;
+  expect(await verifiesWorkflowPaint(label)).toBe(true);
+  expect(window.scrollY).toBe(before);
+  label.style.color = 'lightgray';
+  expect(await verifiesWorkflowPaint(label)).toBe(false);
+  label.style.color = 'black';
+  cover.hidden = false;
+  expect(await verifiesWorkflowPaint(label)).toBe(false);
+});
+
+it('S3: reviews the visible ink of a partially obscured documentation line', async () => {
+  fixture.innerHTML = '<div style="background:white;color:black"><code>Example line</code></div>';
+  const line = fixture.querySelector('code');
+  if (!line) throw new Error('Missing documentation contrast fixture');
+  const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+  vi.spyOn(runner, 'run').mockResolvedValue({
+    violations: [],
+    incomplete: [contrastFinding(line, 'elmPartiallyObscured')],
+  });
+  expect(await auditExampleAccessibility(fixture)).toEqual([]);
+  line.style.color = 'lightgray';
+  expect(await auditExampleAccessibility(fixture)).toContain(
+    'Unverified axe finding color-contrast/elmPartiallyObscured on ["code"]',
+  );
+});
 
 it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
   fixture.innerHTML = `<svg width="160" height="60" style="background: white">
