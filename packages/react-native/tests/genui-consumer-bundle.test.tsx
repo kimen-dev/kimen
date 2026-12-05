@@ -31,7 +31,7 @@ it('S9 runs the emitted app with only the registered consumer view', async () =>
   expect(output.text).not.toContain('pickup-native-view');
   expect(inputs).toContain('dist/genui.js');
   expect(inputs).not.toContain('dist/genui/all.js');
-  expect(inputs.filter((file) => file.startsWith("dist/ki-"))).toEqual([]);
+  expect(inputs.filter((file) => file.startsWith('dist/ki-'))).toEqual([]);
 
   const file = join(root, 'dist', 'genui-consumer-test.cjs');
   writeFileSync(file, output.contents, { flag: 'wx' });
