@@ -16,6 +16,13 @@ const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
   'utf8',
 );
+
+test('S7 the release guide describes the stable tag used for API comparison', async () => {
+  const guide = await readFile(new URL('../../docs/releasing.md', import.meta.url), 'utf8');
+  assert.match(guide, /newest stable `vX\.Y\.Z` tag reachable from protected\s+main/u);
+  assert.doesNotMatch(guide, /record-publication|published\/vX\.Y\.Z/u);
+});
+
 // The offline consumer installs the packed @kimen/elements and @kimen/tokens:
 // the primed installer stores must hold every runtime dependency they
 // declare, at its exact version, or the prerelease install breaks. Today
