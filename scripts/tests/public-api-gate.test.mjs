@@ -366,7 +366,7 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
     const elements = surface.packages[elementsPackage];
     const interfaces = names.map(
       (name) =>
-        `interface ${name} { value: string; ${changed.includes(name) ? 'optional?: number;' : ''} }`,
+        `interface ${name} { value: string;${changed.includes(name) ? ' optional?: number;' : ''} }`,
     );
     const symbols = {
       Components: {
@@ -423,6 +423,62 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
   assert.equal(missingFileCard.decision, 'blocked');
   assert.equal(missingFileCard.reasons.length, 6);
   assert.ok(missingFileCard.reasons.every((reason) => reason.includes('KiFileCard')));
+
+  // Pre-split records sealed the complete module export, including the
+  // Button members that have already shipped in the new baseline.
+  const before = original.surface.packages[elementsPackage].modules;
+  const after = candidate.surface.packages[elementsPackage].modules;
+  for (const schemaVersion of [2, 3]) {
+    const deltas = {};
+    for (const [module, { symbols }] of Object.entries(after)) {
+      for (const [symbol, signature] of Object.entries(symbols)) {
+        const previous = before[module].symbols[symbol];
+        const beforeValue = previous ? [previous] : [];
+        const afterValue = [signature];
+        const pointer = `/packages/@kimen~1elements/modules/${module.replaceAll('/', '~1')}/symbols/${symbol}`;
+        deltas[pointer] =
+          schemaVersion === 2
+            ? canonicalJsonSha256({
+                before: beforeValue,
+                after: afterValue,
+                container: false,
+                kind: previous ? 'signature' : 'added',
+                packageName: elementsPackage,
+                release: 'minor',
+              })
+            : { before: canonicalJsonSha256(beforeValue), after: canonicalJsonSha256(afterValue) };
+      }
+    }
+    const presplit = {
+      ...declarations[0],
+      schemaVersion,
+      deltas,
+    };
+    const revised = JSON.parse(JSON.stringify(candidate.surface));
+    for (const { symbols } of Object.values(revised.packages[elementsPackage].modules)) {
+      symbols.Components.signature = symbols.Components.signature.replaceAll(
+        'interface KiFileCard { value: string; optional?: number; }',
+        'interface KiFileCard { value: string; optional?: string; }',
+      );
+    }
+    for (const [published, current, expected] of [
+      [original, candidate, 'passed'],
+      [buttonRelease, candidate, 'passed'],
+      [buttonRelease, createPublicApiSnapshot(revised), 'blocked'],
+    ]) {
+      const evaluated = evaluatePublicApiChange({
+        ...evaluation,
+        baseline: published,
+        candidate: current,
+        declarations: [presplit],
+      });
+      assert.equal(
+        evaluated.decision,
+        expected,
+        `schema ${schemaVersion}: ${evaluated.reasons.join('\n')}`,
+      );
+    }
+  }
 });
 
 test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {

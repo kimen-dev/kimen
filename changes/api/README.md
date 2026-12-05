@@ -64,6 +64,9 @@ the release class for that member, subject to its release floor.
 Generated TypeScript interfaces use an individual path for each property,
 including interfaces inside `Components` and `LocalJSX`. Publishing one
 property leaves declarations for other properties eligible.
+For older declarations that bind a whole interface or namespace, the gate
+verifies the original baseline and exact candidate signatures against the
+record before splitting them into member declarations.
 
 When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its signature has changed.

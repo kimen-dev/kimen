@@ -113,6 +113,11 @@ through their original fingerprints.
 TypeScript interfaces use a member path below the module symbol, such as
 `/symbols/JSX/interfaces/LocalJSX/KiTextarea/properties/maxlengthMode`.
 Interface headers and the remaining symbol signature have separate paths.
+For schema v2 and v3 declarations that bind a pre-split module symbol, the
+gate verifies both full signatures against the declaration, using its own
+baseline and the candidate. It then uses the same member projection for
+those signatures and the published comparison. A different candidate
+signature requires its own declaration.
 
 The gate starts at the latest published signature for each changed member.
 It follows declared transitions to find a declaration that targets the

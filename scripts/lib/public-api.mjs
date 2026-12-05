@@ -1330,9 +1330,63 @@ function reachableTransitions(before, transitions) {
   return transitions.filter((transition) => signatures.has(transition.before));
 }
 
+function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) {
+  const match = /^\/packages\/([^/]+)\/modules\/([^/]+)\/symbols\/([^/]+)$/u.exec(pointer);
+  if (!match) return undefined;
+  const [packageName, subpath, symbol] = match
+    .slice(1)
+    .map((part) => part.replaceAll('~1', '/').replaceAll('~0', '~'));
+  const path = ['packages', packageName, 'modules', subpath, 'symbols', symbol];
+  const previous = surfaceValue(baseline.surface, path);
+  const next = surfaceValue(candidate.surface, path);
+  if (
+    isDeepStrictEqual(previous, next) ||
+    ![previous, next].some((value) => /\binterface\s/u.test(value?.signature ?? ''))
+  )
+    return undefined;
+
+  // The old record contains hashes. Recover both signed values from the
+  // original baseline and the candidate before projecting either of them.
+  if (fingerprint) {
+    const kind = previous === undefined ? 'added' : next === undefined ? 'removed' : 'signature';
+    const historical = baseline.surface.packages[packageName]?.version === '0.0.0';
+    let release = kind === 'added' ? 'minor' : 'major';
+    if (kind === 'signature') {
+      if (historical && hasCompatibleInterfaceAddition(previous, next)) release = 'minor';
+      else if (!historical && packageName === ELEMENTS_PACKAGE)
+        release = elementsModuleRelease(subpath, symbol, previous, next);
+    }
+    if (deltaDigest({ release, kind, packageName }, previous, next) !== entry) return undefined;
+  } else if (
+    entry.before !== memberSignature(previous, false) ||
+    entry.after !== memberSignature(next, false)
+  )
+    return undefined;
+
+  const bindings = [];
+  const expanded = compareInterfaceMembers(
+    previous,
+    next,
+    path,
+    packageName,
+    (_release, memberPath, _kind, _owner, { values: [before, after] }) => {
+      bindings.push([
+        jsonPointer(memberPath),
+        {
+          before: memberSignature(before, false),
+          after: memberSignature(after, false),
+        },
+        false,
+      ]);
+    },
+  );
+  return expanded ? bindings : undefined;
+}
+
 function declarationCoverage(
   declarations,
   baseline,
+  candidate,
   deltas,
   { previousPublications = [], publishedDeclarations },
 ) {
@@ -1350,7 +1404,13 @@ function declarationCoverage(
       declaration,
       published.baseline,
     );
-    for (const [pointer, entry] of entries) {
+    const bindings = entries.flatMap(
+      ([pointer, entry]) =>
+        expandInterfaceDeclaration(pointer, entry, fingerprint, published.baseline, candidate) ?? [
+          [pointer, entry, fingerprint],
+        ],
+    );
+    for (const [pointer, entry, isFingerprint] of bindings) {
       const delta = deltas.get(pointer);
       // A member whose signature already matches publication needs no declaration.
       if (!delta) continue;
@@ -1362,12 +1422,12 @@ function declarationCoverage(
       // including branches of a chain that were never published themselves.
       if (history.length > 0) {
         member.shipped ||= history.some((change) =>
-          fingerprint ? change.sha256 === entry : change.after === entry.after,
+          isFingerprint ? change.sha256 === entry : change.after === entry.after,
         );
         continue;
       }
       member.pending++;
-      const transition = fingerprint ? (delta.sha256 === entry ? delta : undefined) : entry;
+      const transition = isFingerprint ? (delta.sha256 === entry ? delta : undefined) : entry;
       if (transition) member.transitions.push({ ...transition, release });
     }
   }
@@ -1460,10 +1520,16 @@ export function createPublicApiDeclaration({
     bind: true,
   });
   const { deltas } = classification;
-  const { coverage, tips } = declarationCoverage(declarations, validBaseline, deltas, {
-    publishedDeclarations,
-    previousPublications,
-  });
+  const { coverage, tips } = declarationCoverage(
+    declarations,
+    validBaseline,
+    validCandidate,
+    deltas,
+    {
+      publishedDeclarations,
+      previousPublications,
+    },
+  );
   const uncovered = [...deltas].filter(([path]) => !coverage.has(path));
   if (uncovered.length === 0) throw new Error('No undeclared public API deltas');
 
@@ -1554,10 +1620,16 @@ export function evaluatePublicApiChange({
   const reasons = [];
   let release = classification.release;
   if (declarations !== undefined) {
-    const { coverage, stale } = declarationCoverage(declarations, validBaseline, deltas, {
-      publishedDeclarations,
-      previousPublications,
-    });
+    const { coverage, stale } = declarationCoverage(
+      declarations,
+      validBaseline,
+      validCandidate,
+      deltas,
+      {
+        publishedDeclarations,
+        previousPublications,
+      },
+    );
     for (const [pointer, delta] of deltas) {
       const declared = coverage.get(pointer);
       if (!declared) {
