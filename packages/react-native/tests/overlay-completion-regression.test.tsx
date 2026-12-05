@@ -49,6 +49,25 @@ it('S19 does not announce a native dialog until it receives onShow', async () =>
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
+it('S6 S19 resolves entry focus before notifying the host and leaves the host’s focus alone', async () => {
+  const focus: string[] = [];
+  const sample = (heading: string) => (
+    <KiDialog
+      heading={heading}
+      open
+      initialFocus={() => focus.push('heading')}
+      onKiOpen={() => focus.push('editor')}
+    />
+  );
+  const view = await renderOverlay(sample('Archive'));
+  const show = modal().props.onShow as () => void;
+  await act(show);
+  expect(focus).toEqual(['heading', 'editor']);
+  await view.rerender(overlayTheme(sample('Archive now')));
+  await act(show);
+  expect(focus).toEqual(['heading', 'editor']);
+});
+
 it.each([
   ['confirm then close', ['open', 'announced', 'request', 'close']],
   ['close then confirm', ['open', 'announced', 'request', 'close']],
@@ -92,7 +111,7 @@ it.each([
   await fireEvent(modal(), 'show');
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(events).toEqual(expected);
-  expect(initialFocus).not.toHaveBeenCalled();
+  expect(initialFocus).toHaveBeenCalledTimes(1);
 });
 
 it.each([

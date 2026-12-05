@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
 import type { View } from 'react-native';
@@ -40,7 +40,8 @@ interface Presentation {
   id: number;
   openerRef: OverlayOpenerRef | undefined;
   opener: OverlayFocusTarget | null | undefined;
-  phase: 'presenting' | 'shown' | 'entered';
+  phase: 'presenting' | 'shown';
+  enter: () => void;
   onShow: OverlayFocusOptions['onShow'];
 }
 
@@ -72,7 +73,6 @@ export function useOverlayFocus({
   dismiss: (id: number) => void;
 } {
   const target = useRef<OverlayFocusTarget>(null);
-  const [shownId, setShownId] = useState<number>();
   const active = useRef<Presentation | null>(null);
   const latest = useRef<Presentation | null>(null);
   const pending = useRef<Dismissal | undefined>(undefined);
@@ -106,15 +106,11 @@ export function useOverlayFocus({
     [finish],
   );
 
-  const enter = useCallback(
-    (presentation: Presentation) => {
-      if (presentation.phase !== 'shown' || !moveFocus || !ready) return;
-      presentation.phase = 'entered';
-      if (initialFocus) initialFocus();
-      else focusOverlayTarget(target.current);
-    },
-    [moveFocus, ready, initialFocus],
-  );
+  const enter = useCallback(() => {
+    if (!moveFocus || !ready) return;
+    if (initialFocus) initialFocus();
+    else focusOverlayTarget(target.current);
+  }, [moveFocus, ready, initialFocus]);
 
   useLayoutEffect(() => {
     const previous = active.current;
@@ -149,17 +145,17 @@ export function useOverlayFocus({
         openerRef: opener,
         opener: opener?.current,
         phase: 'presenting',
+        enter,
         onShow,
       };
       latest.current = active.current = presentation;
     }
     const presentation = active.current;
+    presentation.enter = enter;
     presentation.onShow = onShow;
-    if (shownId === presentation.id) enter(presentation);
   }, [
     present,
     presentationId,
-    shownId,
     moveFocus,
     openerRef,
     restoreFocus,
@@ -189,11 +185,10 @@ export function useOverlayFocus({
       const presentation = latest.current;
       if (presentation?.id !== id || presentation.phase !== 'presenting') return;
       presentation.phase = 'shown';
+      if (active.current === presentation) presentation.enter();
+      if (latest.current !== presentation) return;
       presentation.onShow?.();
-      // Focus from the committed render after the host has handled the announcement.
-      if (active.current === presentation) {
-        setShownId(id);
-      } else if (Platform.OS !== 'ios' && pending.current?.presentation === presentation) {
+      if (Platform.OS !== 'ios' && pending.current?.presentation === presentation) {
         const dismissal = pending.current;
         pending.current = undefined;
         finishOnFrame(dismissal);

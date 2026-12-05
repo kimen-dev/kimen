@@ -255,7 +255,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       presentationId={attempt.id}
       onShow={announce}
       interactive={open}
-      focusReady={open && requested && !settling}
+      focusReady={open && requested}
       label={heading}
       onEscape={() => {
         closeOpening('escape');
