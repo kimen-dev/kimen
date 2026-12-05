@@ -808,6 +808,15 @@ const SELECT_RELEASE_SEQUENCE_SHARED_DELTAS = {
   mcpServer: { raw: 241, gzip: 84, brotli: 249 },
 };
 
+// Select's lifecycle sequence and highlight geometry retain the existing
+// allowances. Each exceeded cap is the bundled-zlib measurement plus 64 B.
+const SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 890, gzip: 311, brotli: 467 },
+  mcpAppsData: { brotli: 99 },
+  mcpAppsForm: { raw: 890, gzip: 302, brotli: 289 },
+  mcpServer: { raw: 890, gzip: 303, brotli: 477 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -887,6 +896,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_REENTRANT_COMMIT_SHARED_DELTAS,
     SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS,
     SELECT_RELEASE_SEQUENCE_SHARED_DELTAS,
+    SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
