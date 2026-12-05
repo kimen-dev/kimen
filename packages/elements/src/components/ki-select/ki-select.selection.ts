@@ -46,11 +46,12 @@ export function reconcileSelection<
   if (!state) return { state, option: null };
   if ('identity' in state) {
     const option = options.find(({ identity }) => identity === state.identity) ?? null;
-    if (!option) return { state: undefined, option };
-    if (controlledValue === undefined || option.value === controlledValue) {
+    if (option && (controlledValue === undefined || option.value === controlledValue)) {
       return { state, option };
     }
-    return matchRequest<Identity, Option>(options, { pending: controlledValue });
+    return controlledValue === undefined
+      ? { state: undefined, option: null }
+      : matchRequest<Identity, Option>(options, { pending: controlledValue });
   }
   return matchRequest<Identity, Option>(options, state);
 }

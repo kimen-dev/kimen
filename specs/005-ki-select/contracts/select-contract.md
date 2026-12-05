@@ -68,9 +68,10 @@ trimmed text is the live effective value (S25).
 A pending host request resolves when a matching effective value appears through
 insertion, a value edit, or an implicit label edit. The web select keeps a selected
 option by identity and follows its current effective value. A controlled native
-select follows the host value if the selected option's effective value changes.
-Removing the selected option clears the selection and pending request, including
-when a duplicate remains.
+select follows the host value through option changes and waits for a new match
+when that value is unavailable. Removing the selected option on web or on an
+uncontrolled native field clears the selection and request, including when a
+duplicate remains.
 
 An assignment equal to the selected option's effective value preserves its
 identity. This includes duplicate empty values. On each React commit the wrapper

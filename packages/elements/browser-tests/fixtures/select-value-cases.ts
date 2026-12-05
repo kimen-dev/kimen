@@ -137,7 +137,6 @@ export const selectValueCases: readonly SelectCase[] = [
           request: 'fr',
         },
         expected: selected('replacement', 'fr'),
-        nativeExpected: empty,
       },
     ],
   },
@@ -269,14 +268,17 @@ export const selectValueCases: readonly SelectCase[] = [
       {
         operation: { kind: 'remove', id: 'new' },
         expected: selected('fr', 'Frankreich'),
-        nativeExpected: empty,
+        nativeExpected: pending('France'),
       },
       {
         operation: { kind: 'edit', id: 'fr', label: 'France' },
         expected: selected('fr', 'France'),
-        nativeExpected: empty,
       },
-      { operation: { kind: 'remove', id: 'fr' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'fr' },
+        expected: empty,
+        nativeExpected: pending('France'),
+      },
     ],
   },
   {
@@ -342,7 +344,11 @@ export const selectValueCases: readonly SelectCase[] = [
         operation: { kind: 'edit', id: 'other', label: 'France en train' },
         expected: selected('other', 'fr'),
       },
-      { operation: { kind: 'remove', id: 'other' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'other' },
+        expected: empty,
+        nativeExpected: selected('fr', 'fr'),
+      },
     ],
   },
   {
@@ -359,8 +365,42 @@ export const selectValueCases: readonly SelectCase[] = [
         },
         expected: selected('fr', 'fr'),
       },
-      { operation: { kind: 'remove', id: 'fr' }, expected: empty },
-      { operation: { kind: 'language', id: 'other', lang: 'fr', dir: 'ltr' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'fr' },
+        expected: empty,
+        nativeExpected: selected('other', 'fr'),
+      },
+      {
+        operation: { kind: 'language', id: 'other', lang: 'fr', dir: 'ltr' },
+        expected: empty,
+        nativeExpected: selected('other', 'fr'),
+      },
+    ],
+  },
+  {
+    name: 'S5 S25 recovers a controlled native value after a roster refresh',
+    start: [france],
+    initialValue: 'fr',
+    expected: selected('fr', 'fr'),
+    steps: [
+      {
+        operation: { kind: 'replace', options: [] },
+        expected: empty,
+        nativeExpected: pending('fr'),
+      },
+      {
+        operation: { kind: 'insert', option: spain },
+        expected: empty,
+        nativeExpected: pending('fr'),
+      },
+      {
+        operation: {
+          kind: 'insert',
+          option: { id: 'new-fr', value: 'fr', label: 'France refreshed' },
+        },
+        expected: empty,
+        nativeExpected: selected('new-fr', 'fr'),
+      },
     ],
   },
   {

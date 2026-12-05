@@ -502,9 +502,9 @@ Feature: Select
   A write equal to that effective value leaves the selected option in place.
   On each React commit the wrapper writes a supplied `value` only if it differs
   from the live choice.
-  A controlled native selection resolves the host's value again if the option's
-  effective value changes. Removing the selected option clears both selection
-  and pending request (S24, S25, S33).
+  A controlled native selection keeps the host's value pending while the roster
+  has no matching option. Removing a selected web or uncontrolled native option
+  clears both selection and pending request (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user

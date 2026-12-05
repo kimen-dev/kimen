@@ -281,9 +281,9 @@ it('S25 keeps the committed controlled duplicate until that row leaves', async (
     text: 'Europe by train',
   });
   await view.rerender(themed(sample(false), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
   await view.rerender(themed(sample(true), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
 
