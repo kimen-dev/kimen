@@ -25,7 +25,7 @@ import {
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
-import { WebWeekData } from '../ki-date-picker/ki-date-picker.week-data.web';
+import { createWeekStart } from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -138,7 +138,7 @@ export class KiCalendar {
   #lastRange?: KiCalendarRange;
   #focusAfterRender: string | undefined;
   #declarationsObserver?: MutationObserver;
-  #weekData = new WebWeekData(() => {
+  #weekData = createWeekStart(() => {
     if (this.host.isConnected) forceUpdate(this);
   });
   #renderedWeekStart = 1;
@@ -376,7 +376,7 @@ export class KiCalendar {
     const anchor = this.#anchor;
     const today = todayDate();
     const mode = this.#mode;
-    const first = this.#weekData.firstDay(locale, this.firstDayOfWeek);
+    const first = this.#weekData(locale, this.firstDayOfWeek);
     const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
     const focusedDay = focused?.dataset.date;
     if (!focusedDay) this.#focusAfterRender = undefined;

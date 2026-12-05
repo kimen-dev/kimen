@@ -11,7 +11,14 @@ it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a fai
   const styles = document.createElement('style');
   styles.textContent = tokensCss;
   await commands.holdDatePickerSubdivisionChunk(true);
-  Reflect.deleteProperty(Intl, 'Locale');
+  Object.defineProperty(Intl, 'Locale', {
+    ...descriptor,
+    value: class extends Intl.Locale {
+      getWeekInfo() {
+        return { firstDay: 7 };
+      }
+    },
+  });
   try {
     defineCustomElement();
     form.innerHTML = `
@@ -39,12 +46,12 @@ it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a fai
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
-    await expect.element(dialog.getByRole('columnheader').first()).toHaveAccessibleName('Monday');
+    await expect.element(dialog.getByRole('columnheader').first()).toHaveAccessibleName('Sunday');
     await expect.element(dialog.getByRole('button', { name: '12 November 2026' })).toHaveFocus();
     await userEvent.keyboard('{Home}');
-    await expect.element(dialog.getByRole('button', { name: '9 November 2026' })).toHaveFocus();
+    await expect.element(dialog.getByRole('button', { name: '8 November 2026' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-09');
+    await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-08');
     expect(changed).toHaveBeenCalledTimes(1);
     expect(form.checkValidity()).toBe(false);
 
@@ -54,8 +61,8 @@ it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a fai
 
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const firstWeekday = dialog.getByRole('columnheader').first();
-    await expect.element(firstWeekday).toHaveAccessibleName('Monday');
-    expect(new FormData(form).get('departure')).toBe('2026-11-09');
+    await expect.element(firstWeekday).toHaveAccessibleName('Sunday');
+    expect(new FormData(form).get('departure')).toBe('2026-11-08');
     expect(changed).toHaveBeenCalledTimes(1);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();

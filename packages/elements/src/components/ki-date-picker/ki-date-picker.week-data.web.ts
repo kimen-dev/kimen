@@ -35,45 +35,42 @@ export function prepareWeekData(language: string, override?: number): Promise<bo
   return pending;
 }
 
-export function webFirstWeekday(language: string, override?: number): number {
+export function webFirstWeekday(
+  language: string,
+  override?: number,
+  lookup = findSubdivision ?? ignoreSubdivision,
+): number {
   return firstWeekday(
     language,
     override,
     language,
-    findSubdivision ?? ignoreSubdivision,
+    lookup,
     mayHaveSubdivisionOverride.test(language),
   );
 }
 
-export class WebWeekData {
-  // Keep the fallback while the request is pending and for this instance after failure.
-  #fallback = false;
-  #redraw: () => void;
-
-  constructor(redraw: () => void) {
-    this.#redraw = redraw;
-  }
-
-  #resolve: SubdivisionLookup = (value, region, suffix) => {
-    if (this.#fallback) return undefined;
-    if (findSubdivision) return findSubdivision(value, region, suffix);
-    this.#fallback = true;
-    void loadSubdivisionLookup().then((loaded) => {
-      if (loaded) {
-        this.#fallback = false;
-        this.#redraw();
-      }
-    });
-    return undefined;
-  };
-
-  firstDay(language: string, override?: number): number {
-    return firstWeekday(
+export function createWeekStart(redraw: () => void) {
+  let attemptedLocale: string | undefined;
+  return (language: string, override?: number): number => {
+    if (attemptedLocale !== language) attemptedLocale = undefined;
+    const state = { unresolved: false };
+    const first = webFirstWeekday(
       language,
       override,
-      language,
-      this.#resolve,
-      mayHaveSubdivisionOverride.test(language),
+      findSubdivision ??
+        (() => {
+          state.unresolved = true;
+          return undefined;
+        }),
     );
-  }
+    if (!state.unresolved) return first;
+    if (attemptedLocale === undefined) {
+      attemptedLocale = language;
+      void loadSubdivisionLookup().then((loaded) => {
+        if (loaded && attemptedLocale === language) redraw();
+      });
+    }
+    // Leave the convention to Intl (or its Monday default) until the table is ready.
+    return firstWeekday(language, override, '');
+  };
 }

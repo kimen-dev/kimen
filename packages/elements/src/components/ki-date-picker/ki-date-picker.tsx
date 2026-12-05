@@ -31,7 +31,7 @@ import {
   todayDate,
   weekdayDates,
 } from './ki-date-picker.dates';
-import { WebWeekData } from './ki-date-picker.week-data.web';
+import { createWeekStart } from './ki-date-picker.week-data.web';
 import { calendarDraft, completedDateDraft, pickDate } from './ki-date-picker.selection';
 
 /** ISO date or date range committed by the user. */
@@ -77,7 +77,7 @@ export class KiDatePicker {
   #popup: HTMLElement | undefined;
   #focusDayAfterRender: string | undefined;
   #openingCalendar = false;
-  #weekData = new WebWeekData(() => {
+  #weekData = createWeekStart(() => {
     if (this.#open && this.host.isConnected) forceUpdate(this);
   });
   #renderedWeekStart = 1;
@@ -425,7 +425,7 @@ export class KiDatePicker {
   }
 
   #renderCalendar(formats: ReturnType<typeof calendarFormats>) {
-    const first = this.#weekData.firstDay(this.#resolvedLocale, this.firstDayOfWeek);
+    const first = this.#weekData(this.#resolvedLocale, this.firstDayOfWeek);
     if (this.#openingCalendar) {
       this.#openingCalendar = false;
     } else {
