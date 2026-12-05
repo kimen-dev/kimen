@@ -1,9 +1,34 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browserEngines = new Set(['chromium', 'firefox', 'webkit']);
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
+
+function requireLightboxSwipeEvidence(files, engine) {
+  const lightbox = files.filter(
+    ({ name }) => typeof name === 'string' && basename(name) === 'ki-lightbox.browser.spec.ts',
+  );
+  for (const { assertionResults } of lightbox) {
+    const swipes = (pointer) =>
+      assertionResults.filter(
+        (assertion) =>
+          assertion?.title === `S4: a trusted ${pointer} swipe advances the viewer by one image`,
+      );
+    const mouse = swipes('mouse');
+    const touch = swipes('touch');
+    const touchRecorded =
+      touch[0]?.status === 'passed' || (engine !== 'chromium' && touch[0]?.status === 'skipped');
+    if (
+      mouse.length !== 1 ||
+      mouse[0]?.status !== 'passed' ||
+      touch.length !== 1 ||
+      !touchRecorded
+    ) {
+      throw new Error('235 S4 requires a passing mouse swipe and a touch swipe outcome');
+    }
+  }
+}
 
 function explicitPlatformExclusions(report, engine) {
   const files = report?.testResults;
@@ -34,6 +59,7 @@ function explicitPlatformExclusions(report, engine) {
     throw new Error(
       'Vitest report must match its passing count with zero failed, skipped or pending tests beyond declared platform exclusions',
     );
+  requireLightboxSwipeEvidence(files, engine);
   return excluded;
 }
 

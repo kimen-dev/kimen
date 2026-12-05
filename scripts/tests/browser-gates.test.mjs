@@ -263,6 +263,19 @@ test('085 S10 checks real fragment navigation on every release engine', async ()
   assert.match(source, /S10 native fragment navigation reveals a slotted answer/u);
 });
 
+test('235 S4 registers trusted mouse and touch swipe outcomes in the browser suite', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(source, /^it\('S4: a trusted mouse swipe[\s\S]*?browser\.pressAndReleasePointer/imu);
+  assert.match(source, /^it\('S4: a trusted touch swipe[\s\S]*?markBrowserNotApplicable/imu);
+  assert.doesNotMatch(source, /navigator\.userAgent/u);
+});
+
 test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repainting', async () => {
   const webkit = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: 'webkit' });
   assert.equal(

@@ -131,6 +131,53 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
   );
 });
 
+test('235 S4 requires a trusted swipe outcome and records unavailable touch injection', () => {
+  const mouse = {
+    status: 'passed',
+    title: 'S4: a trusted mouse swipe advances the viewer by one image',
+  };
+  const title = 'S4: a trusted touch swipe advances the viewer by one image';
+  const unavailableTouch = (engine) => ({
+    status: 'skipped',
+    title,
+    fullName: title,
+    meta: {
+      browserApplicability: {
+        status: 'not-applicable',
+        engine,
+        scenario: title,
+        reason: 'Touchscreen can tap only, and trusted touch movement uses Chromium CDP',
+      },
+    },
+  });
+  const report = (assertionResults) => ({
+    success: true,
+    numTotalTests: assertionResults.length,
+    numPassedTests: assertionResults.filter(({ status }) => status === 'passed').length,
+    numFailedTests: 0,
+    numPendingTests: assertionResults.filter(({ status }) => status === 'skipped').length,
+    numTodoTests: 0,
+    testResults: [
+      { name: '/checkout/ki-lightbox.browser.spec.ts', status: 'passed', assertionResults },
+    ],
+  });
+  for (const engine of ['firefox', 'webkit']) {
+    assert.equal(
+      countExecutedTests(report([mouse, unavailableTouch(engine)]), 'vitest', engine),
+      1,
+    );
+    assert.throws(() => countExecutedTests(report([mouse]), 'vitest', engine), /235 S4/u);
+  }
+  assert.equal(
+    countExecutedTests(report([mouse, { status: 'passed', title }]), 'vitest', 'chromium'),
+    2,
+  );
+  assert.throws(
+    () => countExecutedTests(report([mouse, unavailableTouch('chromium')]), 'vitest', 'chromium'),
+    /235 S4/u,
+  );
+});
+
 test('S13 independent packed engine evidence is required exactly once', async () => {
   const core = await coreEvidence();
   const complete = everyShard();

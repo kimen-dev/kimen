@@ -1,11 +1,11 @@
-import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:235-ki-lightbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { expectFocused } from '../../../browser-tests/release-focus';
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 
 interface Point {
   x: number;
@@ -108,27 +108,48 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
   await expectAccessible(native);
 });
 
-if (navigator.userAgent.includes('Chrome/')) {
-  it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
-    const viewer = gallery();
-    await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
-    if (!(await browser.emulateHoverCapability('none')))
-      markBrowserNotApplicable(context, 'The engine cannot emulate a coarse primary pointer');
-
-    const stage = stageOf(viewer);
-    let capturedTouch = false;
-    stage.addEventListener('gotpointercapture', (event) => {
-      capturedTouch = event.isTrusted && event.pointerType === 'touch';
-    });
-    try {
-      await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
-      expect(capturedTouch).toBe(true);
-      await displayed(viewer, 'Coast', coast);
-    } finally {
-      await browser.emulateHoverCapability(null);
-    }
+it('S4: a trusted mouse swipe advances the viewer by one image', async () => {
+  const viewer = gallery();
+  await displayed(viewer, 'Dunes', hills);
+  const stage = stageOf(viewer);
+  const { left, top, width, height } = stage.getBoundingClientRect();
+  const y = top + height / 2;
+  let capturedMouse = false;
+  stage.addEventListener('gotpointercapture', (event) => {
+    capturedMouse = event.isTrusted && event.pointerType === 'mouse';
   });
-}
+  await browser.pressAndReleasePointer(
+    { x: left + width * 0.75, y },
+    { x: left + width * 0.25, y },
+  );
+  expect(capturedMouse).toBe(true);
+  await displayed(viewer, 'Coast', coast);
+});
+
+it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
+  if (server.browser !== 'chromium') {
+    // https://playwright.dev/docs/api/class-touchscreen
+    markBrowserNotApplicable(
+      context,
+      'Playwright Touchscreen can only tap. Trusted touch movement uses Chromium CDP',
+    );
+  }
+  const viewer = gallery();
+  await displayed(viewer, 'Dunes', hills);
+  expect(await browser.emulateHoverCapability('none')).toBe(true);
+  const stage = stageOf(viewer);
+  let capturedTouch = false;
+  stage.addEventListener('gotpointercapture', (event) => {
+    capturedTouch = event.isTrusted && event.pointerType === 'touch';
+  });
+  try {
+    await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
+    expect(capturedTouch).toBe(true);
+    await displayed(viewer, 'Coast', coast);
+  } finally {
+    await browser.emulateHoverCapability(null);
+  }
+});
 
 it('S5: Zoom in magnifies the loaded image inside the stage', async () => {
   const viewer = gallery(1);
