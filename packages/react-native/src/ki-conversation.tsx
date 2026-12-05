@@ -7,22 +7,12 @@ import {
 } from '#kimen-shared/ki-conversation-scroll';
 import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
-import {
-  Children,
-  cloneElement,
-  Fragment,
-  isValidElement,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import type { ReactNode } from 'react';
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { passiveAccessibility } from './ai-passive-focus.js';
+import { authoredChildren } from './authored-children.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript } from './conversation-context.js';
 import { conversationMarker, conversationMessage } from './conversation-markers.js';
@@ -39,16 +29,7 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
 
-type TranscriptItem = ReturnType<typeof Children.toArray>[number];
-function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
-    if (node.type === Fragment) {
-      return transcriptItems(node.props.children, scope + JSON.stringify(node.key));
-    }
-    return [scope ? cloneElement(node, { key: scope + JSON.stringify(node.key) }) : node];
-  });
-}
+type TranscriptItem = ReturnType<typeof authoredChildren>[number];
 
 function transcriptMessage(item: TranscriptItem) {
   if (!isValidElement<KiMessageProps>(item)) return undefined;
@@ -109,7 +90,7 @@ export function KiConversation(props: KiConversationProps) {
     dragging: false,
   });
   const [away, setAway] = useState(false);
-  const items = useMemo(() => transcriptItems(children), [children]);
+  const items = useMemo(() => authoredChildren(children), [children]);
   useTranscriptAnnouncements(items, replyAnnouncementLabel);
   let latest = -1;
   items.forEach((item, index) => {

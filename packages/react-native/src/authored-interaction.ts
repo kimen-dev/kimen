@@ -1,9 +1,10 @@
-import { Children, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 
 type AccessibleNameProps = Pick<
@@ -93,7 +94,7 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
 }
 
 export function countAuthoredControls(content: ReactNode): number {
-  return Children.toArray(content).reduce<number>((count, child) => {
+  return authoredChildren(content).reduce<number>((count, child) => {
     if (
       !isValidElement<ActionProps & ViewProps>(child) ||
       isAccessibilitySubtreeHidden(child.props)

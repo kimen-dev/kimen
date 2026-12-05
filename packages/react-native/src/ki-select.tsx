@@ -1,7 +1,8 @@
 import { optionValue } from '#kimen-shared/ki-select-selection';
-import { Children, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 
+import { authoredChildren } from './authored-children.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { resolveKiSelectProps } from './generated/ki-select.js';
@@ -18,7 +19,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const options = resolveKiSelectProps(props);
   // Carry React's reconciliation keys from the roster to the rendered providers.
   const roster: OptionRow[] = [];
-  for (const child of Children.toArray(options.children)) {
+  for (const child of authoredChildren(options.children)) {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption || child.key === null)
       continue;
     const option = resolveKiOptionProps(child.props);

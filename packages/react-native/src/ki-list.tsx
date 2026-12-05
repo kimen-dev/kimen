@@ -5,18 +5,11 @@ import {
   selectionValues,
 } from '#kimen-shared/ki-list-selection';
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
-import {
-  Children,
-  isValidElement,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { authoredChildren } from './authored-children.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiListProps } from './generated/ki-list.js';
 import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
@@ -141,7 +134,7 @@ export function KiList(props: KiListProps): ReactElement {
     // Keep the boundary on the list backdrop, beyond the choice's focus ring.
     marginBlockStart: mode === 'none' ? undefined : minimumSpace + dividerWidth,
   };
-  const elements = Children.toArray(children).filter(
+  const elements = authoredChildren(children).filter(
     (child): child is ReactElement => isValidElement(child) && child.type === KiListItem,
   );
   const selected = new Set(

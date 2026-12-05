@@ -1,6 +1,7 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
+import type { ReactElement } from 'react';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
@@ -680,6 +681,20 @@ it.each([
     { groups: [...theme.groups, iconTokens] },
   );
   expect(screen.getByRole('button', { name }).props.accessibilityLabel).toBe(fallback);
+});
+
+it.each([
+  { shape: 'array', collect: (action: ReactElement) => [action] },
+  { shape: 'fragment', collect: (action: ReactElement) => <>{action}</> },
+  { shape: 'iterable', collect: (action: ReactElement) => new Set([<>{action}</>]) },
+])('S9 names and activates an icon-only action from a trailing $shape', async ({ collect }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiListItem end={collect(<Pressable role="button" onPress={remove} />)}>North</KiListItem>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'North' }));
+  expect(remove).toHaveBeenCalledTimes(1);
 });
 
 it('S9 names and activates a trailing button whose labelled KiIcon has no registered glyph', async () => {

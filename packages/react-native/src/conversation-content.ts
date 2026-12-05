@@ -1,18 +1,18 @@
-import { Children, Fragment, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import { Text } from 'react-native';
 import type { ReactNode } from 'react';
 import type { TextProps } from 'react-native';
 
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 import { conversationMarkdown, conversationMarker } from './conversation-markers.js';
 
 export function messageSourceText(children: ReactNode, inline = false): string {
   const parts: string[] = [];
-  for (const child of Children.toArray(children)) {
+  for (const child of authoredChildren(children)) {
     let source = '';
     if (isValidElement<TextProps>(child)) {
-      if (child.type === Fragment) source = messageSourceText(child.props.children, inline);
-      else if (child.type === Text) {
+      if (child.type === Text) {
         if (!isAccessibilitySubtreeHidden(child.props))
           source = messageSourceText(child.props.children, true);
       } else {

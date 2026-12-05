@@ -1,8 +1,9 @@
-import { Children, cloneElement, createContext, Fragment, isValidElement } from 'react';
+import { cloneElement, createContext, isValidElement } from 'react';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Text } from 'react-native';
 import type { View, ViewProps } from 'react-native';
 import { isDisplayHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { inlineLabel, resolveAccessibleName } from './inline-label.js';
 
@@ -18,14 +19,12 @@ export interface OptionContext {
 }
 export const NativeOption = createContext<OptionContext | null>(null);
 
-function displayedContent(content: ReactNode): ReactNode[] | null | undefined {
-  return Children.map(content, (child) => {
-    if (!isValidElement<ViewProps>(child)) return child;
-    if (child.type === Fragment) return displayedContent(child.props.children);
-    if (child.type !== Text) return child;
-    if (isDisplayHidden(child.props)) return null;
+function displayedContent(content: ReactNode): ReactNode[] {
+  return authoredChildren(content).flatMap((child) => {
+    if (!isValidElement<ViewProps>(child) || child.type !== Text) return [child];
+    if (isDisplayHidden(child.props)) return [];
     const children = displayedContent(child.props.children);
-    return children?.length ? cloneElement(child, undefined, children) : null;
+    return children.length ? [cloneElement(child, undefined, children)] : [];
   });
 }
 
@@ -36,7 +35,7 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   hideCaption: boolean;
 } {
   const content = displayedContent(children);
-  const present = content?.some((node) => typeof node !== 'string' || node.trim() !== '');
+  const present = content.some((node) => typeof node !== 'string' || node.trim() !== '');
   const visible = inlineLabel(content, true).trim();
   const display = label ?? (visible || (present ? '' : (value ?? '')));
   const name = resolveAccessibleName({

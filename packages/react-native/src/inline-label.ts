@@ -1,9 +1,10 @@
-import { Fragment, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 
 type ExcludeLabelNode = (child: ReactElement<ViewProps>) => boolean;
 
@@ -17,28 +18,27 @@ export function inlineLabel(
   exclude?: ExcludeLabelNode,
   wrapped = false,
 ): string {
-  if (children && typeof children === 'object' && Symbol.iterator in children)
-    return Array.from(children, (child) => inlineLabel(child, visible, exclude, wrapped)).join('');
-  if (typeof children === 'string' || typeof children === 'number' || typeof children === 'bigint')
-    return String(children);
-  if (
-    !isValidElement<ViewProps>(children) ||
-    (children.type !== Text &&
-      children.type !== Fragment &&
-      !(wrapped && (children.type === View || children.type === ScrollView)))
-  )
-    return '';
-  const { props } = children;
-  if (
-    (visible ? isDisplayHidden(props) : isAccessibilitySubtreeHidden(props)) ||
-    exclude?.(children)
-  )
-    return '';
-  const name =
-    visible || props.importantForAccessibility === 'no'
-      ? undefined
-      : (props['aria-label'] ?? props.accessibilityLabel);
-  return name ?? inlineLabel(props.children, visible, exclude, wrapped);
+  return authoredChildren(children)
+    .map((child) => {
+      if (typeof child !== 'object') return String(child);
+      if (
+        !isValidElement<ViewProps>(child) ||
+        (child.type !== Text && !(wrapped && (child.type === View || child.type === ScrollView)))
+      )
+        return '';
+      const { props } = child;
+      if (
+        (visible ? isDisplayHidden(props) : isAccessibilitySubtreeHidden(props)) ||
+        exclude?.(child)
+      )
+        return '';
+      const name =
+        visible || props.importantForAccessibility === 'no'
+          ? undefined
+          : (props['aria-label'] ?? props.accessibilityLabel);
+      return name ?? inlineLabel(props.children, visible, exclude, wrapped);
+    })
+    .join('');
 }
 
 interface AccessibleNameSources {

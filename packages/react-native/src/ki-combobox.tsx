@@ -1,10 +1,11 @@
 import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
 import { optionValue } from '#kimen-shared/ki-select-selection';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { authoredChildren } from './authored-children.js';
 import { useAnnouncement } from './activity.js';
 import { ChoiceRow } from './choice-row.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
@@ -57,7 +58,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   const labels = useRef(new Map<string, ChoiceLabel>());
   const custom = useFieldError(options.customError);
   const unique = new Set<string>();
-  const roster = Children.toArray(options.children).flatMap((child): ComboChoice[] => {
+  const roster = authoredChildren(options.children).flatMap((child): ComboChoice[] => {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
     const option = resolveKiOptionProps(child.props);
     const text = optionContent(option);
