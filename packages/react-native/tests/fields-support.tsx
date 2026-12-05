@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { expect } from '@jest/globals';
 import type { ReactElement } from 'react';
+import { View } from 'react-native';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { formContrast } from '../src/form-contrast.js';
 import { first, hosts, paint, styles } from './support.js';
 
 type Groups = NonNullable<KimenThemeProviderProps['groups']>;
@@ -63,21 +65,51 @@ function edges(style: ReturnType<typeof styles>) {
   ];
 }
 
+function focusContrast(
+  focused: ReturnType<typeof styles>,
+  resting: ReturnType<typeof styles>,
+  backdrop: string,
+) {
+  const inkContrast = (ink: unknown) =>
+    typeof ink === 'string' ? formContrast(ink, backdrop, backdrop) : 0;
+  // React Native defaults outlineStyle to solid.
+  const outlineStyle = focused.outlineStyle ?? 'solid';
+  const outlineVisible =
+    typeof outlineStyle === 'string' &&
+    ['solid', 'dotted', 'dashed'].includes(outlineStyle) &&
+    Number(focused.outlineWidth) > 0;
+  const shadows = focused.boxShadow as
+    | { spreadDistance?: number; color?: string; inset?: boolean }[]
+    | undefined;
+  const hasNewShadow = JSON.stringify(shadows) !== JSON.stringify(resting.boxShadow);
+  const shadowRatios =
+    hasNewShadow && Array.isArray(shadows)
+      ? shadows
+          .filter((layer) => !layer.inset && Number(layer.spreadDistance) > 0)
+          .map(({ color }) => inkContrast(color))
+      : [];
+  return Math.max(outlineVisible ? inkContrast(focused.outlineColor) : 0, ...shadowRatios);
+}
+
 export async function expectOnmarsFieldGeometry(
   field: FieldFixture,
   groups: Groups,
   radius: number,
 ) {
   const settings = { scheme: 'light' } as const;
-  const view = await renderFields(field('default'), groups, settings);
+  const backdrop = '#ffffff';
+  const example = (appearance: FieldAppearance) => (
+    <View style={{ backgroundColor: backdrop }}>{field(appearance)}</View>
+  );
+  const view = await renderFields(example('default'), groups, settings);
   const reference = fieldShell();
   expect(corners(reference)).toEqual([radius, radius, radius, radius]);
 
-  await view.rerender(fields(field('outlined'), groups, settings));
+  await view.rerender(fields(example('outlined'), groups, settings));
   expect(corners(fieldShell())).toEqual(corners(reference));
   expect(edges(fieldShell())).toEqual(edges(reference));
 
-  await view.rerender(fields(field('filled'), groups, settings));
+  await view.rerender(fields(example('filled'), groups, settings));
   const resting = fieldShell();
   expect(corners(resting)).toEqual(corners(reference));
   expect(edges(resting)).toEqual(edges(reference));
@@ -90,8 +122,7 @@ export async function expectOnmarsFieldGeometry(
   expect(paint(focused.borderBottomColor ?? focused.borderColor)).toBe(
     paint(resting.borderBottomColor ?? resting.borderColor),
   );
-  expect(focused.outlineWidth).toBeGreaterThan(0);
-  expect(focused.outlineOffset).toBeGreaterThan(0);
+  expect(focusContrast(focused, resting, backdrop)).toBeGreaterThanOrEqual(3);
 }
 
 export async function expectMaterialFieldGeometry(field: FieldFixture, groups: Groups) {

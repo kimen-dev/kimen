@@ -64,6 +64,28 @@ function ringOf(field: HTMLElement) {
   return { outlineColor, outlineOffset, outlineStyle, outlineWidth };
 }
 
+function focusPaintContrast(
+  field: HTMLElement,
+  restShadow: string,
+  canvas: ReturnType<typeof surfaceOf>,
+) {
+  const ring = ringOf(field);
+  const ratio = (ink: string) => contrast(over(parseColor(ink), canvas), canvas);
+  const outline =
+    ['solid', 'dashed', 'dotted', 'double'].includes(ring.outlineStyle) &&
+    parseFloat(ring.outlineWidth) > 0
+      ? ratio(ring.outlineColor)
+      : 0;
+  const shadow = getComputedStyle(field).boxShadow;
+  const layers = shadow === restShadow ? [] : shadow.split(/,(?![^()]*\))/u);
+  const shadows = layers.map((layer) => {
+    const color = /(?:rgba?|color)\([^)]*\)/u.exec(layer)?.[0];
+    const spread = layer.match(/-?[\d.]+px/gu)?.[3];
+    return color && spread && parseFloat(spread) > 0 && !layer.includes('inset') ? ratio(color) : 0;
+  });
+  return Math.max(outline, ...shadows);
+}
+
 function cornersOf(field: HTMLElement) {
   const style = getComputedStyle(field);
   return [
@@ -164,10 +186,13 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
           style.borderBlockEndWidth,
         ]).toEqual(Array(4).fill(getComputedStyle(reference).borderBlockEndWidth));
         const bottom = bottomEdge(style);
+        const restShadow = style.boxShadow;
 
         part(host, control).focus();
-        expect(ringOf(field).outlineStyle).toBe('solid');
-        expect(parseFloat(ringOf(field).outlineWidth)).toBeGreaterThan(0);
+        expect(
+          focusPaintContrast(field, restShadow, surfaceOf(fixture)),
+          `${tag} ${appearance} ${size}`,
+        ).toBeGreaterThanOrEqual(3);
         expect(cornersOf(field)).toEqual(corners);
         expect(bottomEdge(style)).toEqual(bottom);
         part(host, control).blur();
