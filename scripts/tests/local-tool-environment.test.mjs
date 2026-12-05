@@ -41,7 +41,9 @@ test('S6 local preflight launches all engines and reports each unavailable brows
             newPage: async () => ({ goto: async (url) => {
               appendFileSync(${JSON.stringify(launch)}, JSON.stringify({ options, url }));
             } }),
-            close: async () => {},
+            close: async () => {
+              if (process.env.FIXTURE_CLOSE_FAILED) throw new Error('fixture Chromium exited before closing');
+            },
           }) },
           firefox: { ...stub, launch: async () => { throw new Error('fixture Firefox missing library'); } },
           webkit: { ...stub, launch: async () => { throw new Error('fixture WebKit missing library'); } },
@@ -68,6 +70,19 @@ test('S6 local preflight launches all engines and reports each unavailable brows
   assert.equal(options.executablePath, await realpath(chromium));
   assert.equal(options.chromiumSandbox, true);
   assert.match(url, /^data:text\/html/u);
+  const failedClose = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
+    cwd: fixture,
+    env: {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH}`,
+      FIXTURE_CLOSE_FAILED: '1',
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(failedClose.status, 1);
+  assert.match(failedClose.stderr, /chromium: not run.*fixture Chromium exited before closing/u);
+  assert.match(failedClose.stderr, /firefox: not run.*fixture Firefox missing library/u);
+  assert.match(failedClose.stderr, /webkit: not run.*fixture WebKit missing library/u);
 });
 
 test('the repository declares the Node floor required by the docs build', async () => {

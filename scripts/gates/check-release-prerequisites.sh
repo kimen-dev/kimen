@@ -15,6 +15,8 @@ if (requested.some((engine) => !engines.includes(engine))) {
 const playwright = loadElementsPlaywright();
 for (const engine of requested.length ? requested : engines) {
   let browser;
+  let executablePath;
+  const failures = [];
   try {
     const launch = consumerBrowserLaunchOptions(engine);
     if (engine === 'chromium' && platform === 'Linux') {
@@ -26,12 +28,21 @@ for (const engine of requested.length ? requested : engines) {
     browser = await playwright[engine].launch({ ...launch, executablePath: executable, timeout: 8000 });
     const page = await browser.newPage();
     await page.goto('data:text/html,<title>Kimen browser check</title>', { timeout: 8000 });
-    console.log(`${engine}: launched ${realpathSync(executable)}`);
+    executablePath = realpathSync(executable);
   } catch (error) {
-    console.error(`${engine}: not run (${error.message})`);
-    process.exitCode = 1;
+    failures.push(error.message);
   } finally {
-    await browser?.close();
+    try {
+      await browser?.close();
+    } catch (error) {
+      failures.push(error.message);
+    }
+  }
+  if (failures.length) {
+    console.error(`${engine}: not run (${failures.join('; ')})`);
+    process.exitCode = 1;
+  } else {
+    console.log(`${engine}: launched ${executablePath}`);
   }
 }
 JS
