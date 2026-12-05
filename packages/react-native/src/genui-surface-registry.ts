@@ -6,11 +6,11 @@ import type { NativeComponentTag } from './generated/theme-types.js';
 export interface GenUiConsumerMapping {
   /** The entry object from the validated catalog offered to this surface. */
   readonly catalogEntry: CatalogEntry;
-  /** Catalog prop names to native prop names. */
+  /** Catalog prop names and optional guarded ARIA names to native prop names. */
   readonly props: Readonly<Record<string, string>>;
   /** Catalog slot names to React node props. Use an empty key for the default slot. */
   readonly slots: Readonly<Record<string, string>>;
-  /** Declared event names to native callbacks that receive the event detail directly. */
+  /** Catalog events to callbacks receiving detail. Entries without events may map click. */
   readonly events: Readonly<Record<string, string>>;
 }
 
