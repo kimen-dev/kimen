@@ -15,3 +15,4 @@
 - Add `KiListItemAction` to claim disabled touches for composed actions within a linked native row.
 - Keep all trailing taps out of linked-row navigation and retain the state of action captions during disablement.
 - Retain empty-valued picker choices, use wrapped suggestion captions for speech, and let React Native name custom tab captions.
+- Preserve delayed empty-choice echoes and focused list targets across slot changes. Keep blank picker choices and separate Card title paragraphs in the spoken name.

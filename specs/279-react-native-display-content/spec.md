@@ -151,7 +151,7 @@ behind the default-off imperative-focus flag.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Media, header, body and footer keep their reading order. |
+| S1 | Applies | Media, header, body and footer keep their reading order. A generated action name separates title paragraphs and keeps inline spans together. |
 | S2 | Applies | Absent regions leave no gap. |
 | S3 | Applies | Unknown treatments use the default card tokens. |
 | S8 | Adapted | Nested native controls keep their own activation. |

@@ -16,6 +16,32 @@ import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-b
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { renderThemed, styles } from './support.js';
 
+it.each([
+  {
+    title: (
+      <>
+        <Text>Release</Text>
+        <Text>notes</Text>
+      </>
+    ),
+    name: 'Release notes',
+  },
+  {
+    title: (
+      <Text>
+        Release<Text>notes</Text>
+      </Text>
+    ),
+    name: 'Releasenotes',
+  },
+])('S1 names and activates a generated Card link as $name', async ({ title, name }) => {
+  const onNavigate = jest.fn();
+  await renderThemed(<KiCard href="/release" header={title} />, { groups: [tokens], onNavigate });
+  const card = screen.getByRole('link', { name });
+  await fireEvent(card, 'accessibilityTap');
+  expect(onNavigate.mock.calls).toEqual([['/release']]);
+});
+
 it('S1 isolates a tap in the glyph area of a disabled footer icon button', async () => {
   const open = jest.fn();
   const archive = jest.fn();

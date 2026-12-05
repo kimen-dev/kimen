@@ -1085,6 +1085,32 @@ example('Card opens the row or activates its footer', async () => {
   };
 });
 
+for (const [kind, title] of [
+  [
+    'sibling paragraphs',
+    <>
+      <Text>Release</Text>
+      <Text>notes</Text>
+    </>,
+  ],
+  [
+    'inline spans',
+    <Text>
+      Release<Text>notes</Text>
+    </Text>,
+  ],
+] as const) {
+  example(`Card generated link name from ${kind}`, async () => {
+    const route = jest.fn();
+    await mount(<KiCard href="/release" header={title} />, route);
+    const link = screen.getByRole('link');
+    const accessibleName = computeAccessibleName(link);
+    const displayedClosed = display();
+    await fireEvent(link, 'accessibilityTap');
+    return { accessibleName, displayedClosed, press: route.mock.calls };
+  });
+}
+
 example('CodeBlock copies exact source', async () => {
   const writeClipboard = jest.fn<(text: string) => void>();
   await mount(<KiCodeBlock writeClipboard={writeClipboard}>{'  build()\n'}</KiCodeBlock>);

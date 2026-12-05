@@ -1,9 +1,10 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import { readAccessibleContent } from './accessible-name.js';
 import { countAuthoredControls } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
@@ -16,6 +17,10 @@ import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiCardProps } from './generated/ki-card.js';
+
+function cardCaption(content: ReactNode): string {
+  return readAccessibleContent(content, { exclude: ({ type }) => type !== Text });
+}
 
 /** Composes a themed panel with an optional, separately accessible primary action. */
 export function KiCard(props: KiCardProps): ReactElement {
@@ -36,8 +41,8 @@ export function KiCard(props: KiCardProps): ReactElement {
   const [pressed, setPressed] = useState(false);
   const authored = isNativeLink(header) && header.props.href !== undefined;
   const name =
-    resolveAccessibleName({ accessibilityLabel, children: header }) ??
-    resolveAccessibleName({ children });
+    resolveAccessibleName({ accessibilityLabel, text: cardCaption(header) }) ??
+    resolveAccessibleName({ text: cardCaption(children) });
   const action = authored
     ? { role: 'link' as const, href: header.props.href ?? '' }
     : getCardAction(href, interactive, Boolean(name));

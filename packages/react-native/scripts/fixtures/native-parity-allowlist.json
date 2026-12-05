@@ -1507,6 +1507,14 @@
       },
       "scenario": "279/S16",
       "reason": "Adding or removing slot content preserves the existing native link host."
+    },
+    {
+      "example": "Card generated link name from inline spans",
+      "field": "accessibleName",
+      "before": "Release notes",
+      "after": "Releasenotes",
+      "scenario": "009/S1",
+      "reason": "Native inline spans preserve the authored join inside one paragraph."
     }
   ]
 }
