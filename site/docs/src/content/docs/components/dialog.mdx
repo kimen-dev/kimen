@@ -62,11 +62,12 @@ while the next decision is awaiting presentation.
 ```ts
 let activeOpening: number | undefined;
 dialog.addEventListener('ki-open', (event) => {
-  if (event.target === dialog) activeOpening = event.detail.openingId;
+  if (event.target === dialog && event.detail) activeOpening = event.detail.openingId;
 });
 dialog.addEventListener('ki-close', (event) => {
+  if (event.target !== dialog || !event.detail) return;
   const { openingId, phase, reason } = event.detail;
-  if (event.target !== dialog || openingId === undefined || openingId !== activeOpening) return;
+  if (openingId === undefined || openingId !== activeOpening) return;
   if (phase === 'completion') handleDismissal(reason);
   if (phase === 'request') {
     queueMicrotask(() => {
@@ -140,11 +141,12 @@ async function openDecision(heading: string) {
 }
 
 dialog?.addEventListener('ki-open', (event) => {
-  if (event.target === dialog) activeOpening = event.detail.openingId;
+  if (event.target === dialog && event.detail) activeOpening = event.detail.openingId;
 });
 dialog?.addEventListener('ki-close', (event) => {
+  if (event.target !== dialog || !event.detail) return;
   const { openingId, phase } = event.detail;
-  if (event.target !== dialog || openingId === undefined || openingId !== activeOpening) return;
+  if (openingId === undefined || openingId !== activeOpening) return;
   if (phase === 'completion') {
     activeOpening = undefined;
   } else if (phase === 'request') {

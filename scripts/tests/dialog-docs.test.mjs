@@ -152,3 +152,52 @@ test('the fullscreen Save example vetoes only the current open decision', async 
   assert.equal(dialog.notice('ki-close', 2).defaultPrevented, true);
   assert.equal(guardCalls, 2);
 });
+
+const lifecycleSnippet = page.match(
+  /^\x60\x60\x60ts\n(let activeOpening:[\s\S]*?)^\x60\x60\x60/mu,
+)?.[1];
+assert.ok(lifecycleSnippet, 'the opening ID example is documented');
+
+for (const [name, recipe] of [
+  ['opening ID', lifecycleSnippet],
+  ['Save', snippet],
+]) {
+  test(`the ${name} example ignores detail-less events from nested overlays and its own host`, () => {
+    const listeners = new Map();
+    const dialog = {
+      addEventListener(type, handler) {
+        listeners.set(type, handler);
+      },
+    };
+    const calls = [];
+    runInNewContext(ts.transpileModule(recipe, {}).outputText, {
+      dialog,
+      document: { querySelector: () => dialog },
+      handleDismissal: (reason) => calls.push(reason),
+      hasUnsavedChanges() {
+        calls.push('veto check');
+        return true;
+      },
+    });
+    const dispatch = (type, target, detail) =>
+      listeners.get(type)({
+        target,
+        detail,
+        preventDefault: () => calls.push('prevented'),
+      });
+    dispatch('ki-open', dialog, { openingId: 1 });
+    const popover = { localName: 'ki-popover' };
+    for (const target of [popover, dialog]) {
+      dispatch('ki-open', target);
+      dispatch('ki-close', target);
+    }
+    assert.deepEqual(calls, []);
+    if (name === 'Save') {
+      dispatch('ki-close', dialog, { openingId: 1, phase: 'request', reason: 'escape' });
+      assert.deepEqual(calls, ['veto check', 'prevented']);
+    } else {
+      dispatch('ki-close', dialog, { openingId: 1, phase: 'completion', reason: 'method' });
+      assert.deepEqual(calls, ['method']);
+    }
+  });
+}
