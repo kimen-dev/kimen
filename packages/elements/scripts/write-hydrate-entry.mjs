@@ -32,8 +32,19 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
   if (renderer.match(blankTextChild)?.length !== 1) {
     throw new Error('Review Stencil textarea serialization before publishing');
   }
+  // Stencil's serializer treats every template child of a hydrated host
+  // as a declarative shadow root, including authored inert templates.
+  const shadowTemplate =
+    /([\w$]+\[[\w$]+\])\.nodeName\.toLowerCase\(\)==="template"&&([\w$]+)(?=;if\()/gu;
+  if (renderer.match(shadowTemplate)?.length !== 1) {
+    throw new Error('Review Stencil template serialization before publishing');
+  }
   const patchedRenderer = renderer
     .replaceAll(globalRejectionHandler, '')
+    .replaceAll(
+      shadowTemplate,
+      '$1.nodeName.toLowerCase()==="template"&&$1.hasAttribute("shadowrootmode")&&$2',
+    )
     .replaceAll(
       blankTextChild,
       (_match, prefix, tag, blank) => `${prefix}${tag}!=="textarea"&&${blank}`,

@@ -902,6 +902,7 @@ export class KiSelect {
           class="validity-donor"
           tabindex="-1"
           aria-hidden="true"
+          disabled={!Build.isBrowser && this.effectiveDisabled}
           required
         />
       </Host>

@@ -60,6 +60,9 @@ When a server wrapper depends on surrounding HTML, pass its context through
 for the ID of an existing sibling anchor on an initially open menu or
 popover, and `form: { id }` for a surrounding form with that ID. The
 surrounding fieldset, form and anchor are authored as ordinary React markup.
+For a citation rendered apart from its source list, supply the matching
+source’s `id`, `title` and `href` in `ssrContext.source`. Author the source
+in the surrounding list so it can resolve in the browser.
 
 The first delivery covers the spec 309 fixtures. Component-specific script-free
 interactions and fallbacks are tracked in the subsequent pattern contracts.

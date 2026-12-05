@@ -14,6 +14,7 @@ import {
 } from '@stencil/core';
 import { anchorChild } from '../../utils/anchor-child';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
+import { isServer } from '../../utils/is-server';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
@@ -132,6 +133,7 @@ export class KiFabMenu {
   }
 
   componentDidRender(): void {
+    if (isServer) return;
     const expanded = this.open && this.hasActions;
     if (expanded === this.expanded) return;
     this.expanded = expanded;

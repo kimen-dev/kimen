@@ -1003,6 +1003,15 @@ const DIALOG_DISMISSAL_MERGE_SHARED_DELTAS = {
   mcpServer: { raw: 585, gzip: 141, brotli: 139 },
 };
 
+// Spec 309's first-paint invariant fixes leave the released browser entry
+// within its allowance. With bundled zlib, keep 64 B above the measured
+// document and startup overruns.
+const SSR_INVARIANTS_SHARED_DELTAS = {
+  mcpApps: { raw: 356, gzip: 159, brotli: 77 },
+  mcpAppsForm: { brotli: 154 },
+  mcpServer: { raw: 356, gzip: 151 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1102,6 +1111,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
     DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
+    SSR_INVARIANTS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

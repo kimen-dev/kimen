@@ -3,7 +3,18 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 
-import { KiAlert, KiInput, KiMenu, KiPopover } from '../src/next.js';
+import { KiAlert, KiCitation, KiInput, KiMenu, KiPopover } from '../src/next.js';
+
+it('S18: the citation reference and source link survive server host serialization', async () => {
+  const citation = await KiCitation({
+    citationRef: 'evidence',
+    ssrContext: { source: { id: 'evidence', title: 'Evidence', href: '/evidence' } },
+  });
+  const markup = renderToStaticMarkup(citation);
+  expect(markup).toContain('data-ki-citation-ref="evidence"');
+  expect(markup).toContain('href="/evidence"');
+  expect(markup).toContain('Source 1: Evidence');
+});
 
 it('S18: a disabled fieldset suppresses validation outside its first legend', async () => {
   const props = { label: 'Topic', value: 'Original', customError: 'Correct the topic' };

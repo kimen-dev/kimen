@@ -112,8 +112,39 @@ const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
+const initialDialog =
+  '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>';
 
 export const browserFixtures = {
+  'initial-search': {
+    document: fixtureDocument(
+      'initial-search',
+      `
+      <ki-search id="docked-search" mode="docked" open>
+        <ki-search-suggestion value="account">Account settings</ki-search-suggestion>
+        <a slot="results" href="/account">Account results</a>
+      </ki-search>
+      <ki-search id="full-search" mode="fullscreen" open>
+        <ki-search-suggestion value="privacy">Privacy settings</ki-search-suggestion>
+        <a slot="results" href="/privacy">Privacy results</a>
+      </ki-search>`,
+    ),
+    registration: lazyRegistration,
+  },
+  'initial-toaster': {
+    document: fixtureDocument(
+      'initial-toaster',
+      '<ki-toaster max="1"><ki-toast duration="0">Earlier</ki-toast><ki-toast duration="0">Settings saved</ki-toast></ki-toaster>',
+    ),
+    registration: lazyRegistration,
+  },
+  'disabled-checkbox-group': {
+    document: fixtureDocument(
+      'disabled-checkbox-group',
+      '<button id="before-group">Before</button><ki-checkbox-group disabled label="Regions"><ki-checkbox value="eu" checked>Europe</ki-checkbox><ki-checkbox value="us">United States</ki-checkbox></ki-checkbox-group><button id="after-group">After</button>',
+    ),
+    registration: lazyRegistration,
+  },
   fieldsets: {
     document: fixtureDocument(
       'fieldsets',
@@ -172,11 +203,18 @@ export const browserFixtures = {
     registration: lazyRegistration,
   },
   dialog: {
-    document: fixtureDocument(
-      'dialog',
-      '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>',
-    ),
+    document: fixtureDocument('dialog', initialDialog),
     registration: lazyRegistration,
+  },
+  'dialog-scoped': {
+    document: fixtureDocument('dialog-scoped', initialDialog),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
+  'dialog-mixed': {
+    document: fixtureDocument('dialog-mixed', initialDialog),
+    registration: lazyRegistration,
+    shadow: { default: 'declarative-shadow-dom' as const, scoped: ['ki-dialog'] },
   },
   validation: {
     document: fixtureDocument(

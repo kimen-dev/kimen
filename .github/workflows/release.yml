@@ -102,6 +102,9 @@ jobs:
       - name: Validate deterministic core
         run: bash scripts/gates/gates-core.sh
 
+      - name: Verify paired SSR release builds
+        run: node --test --test-name-pattern 'paired release measurements' packages/elements/scripts/ssr-probe.test.mjs
+
       - name: Build exact immutable candidate
         id: candidate
         shell: bash

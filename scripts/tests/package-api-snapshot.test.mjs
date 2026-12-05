@@ -319,11 +319,13 @@ test('S18 the React server subpath requires a minor declaration that pins Node a
   await declare();
   const types = `packages/react/${entrypoint.types}`;
   const api =
-    'type Props = { tone?: "neutral" | "danger" }; export declare function KiAlert(props: Props): Promise<string>;';
+    'interface ServerRenderContext { fieldset?: "disabled" | "first-legend" } type Props = { tone?: "neutral" | "danger"; ssrContext?: ServerRenderContext }; export declare function KiAlert(props: Props): Promise<string>;';
   await put(root, types, api);
   assert.deepEqual((await checked(true)).problems, []);
   assert.deepEqual((await checked()).problems, []);
   await put(root, types, api.replace(' | "danger"', ''));
+  assert.match((await checked()).problems.join('\n'), /changed KiAlert/u);
+  await put(root, types, api.replaceAll(' | "first-legend"', ''));
   assert.match((await checked()).problems.join('\n'), /changed KiAlert/u);
   await put(root, types, 'export {};');
   assert.match((await checked()).problems.join('\n'), /removed KiAlert/u);

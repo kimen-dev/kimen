@@ -58,11 +58,13 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
   controlled state from the live edit and reserve overwrites for an explicit
   subsequent write. Reject unexpected duplicate actions.
 - Render every documented HTML example for catalog tags and published Elements
-  as a document and a fragment in DSD, scoped and mixed shadow modes.
-  Verify authored validation, initial field
-  values and open surfaces in the returned HTML. Defer network requests until
-  browser enhancement. Reject any render diagnostics for a release
-  fixture even if HTML is returned.
+  with boolean states and enumerated values derived from the component metadata.
+  Render two instances together as a document and a fragment in DSD, scoped and
+  mixed shadow modes. Check ID uniqueness and local label, description and
+  control references, authored validation, initial field values, visible open
+  surfaces, effective disabled states and valid attribute and CSS values.
+  Defer network requests, layout and top-layer work until browser enhancement.
+  Reject any render diagnostics even if HTML is returned.
   Treat framework hydration recovery, browser errors and loss of user state as
   failures. Keep observer, layout and browser-only validity work in enhancement
   and test Kimen boolean prop parity independently of native HTML booleans.

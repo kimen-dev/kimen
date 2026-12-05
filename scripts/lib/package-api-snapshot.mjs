@@ -2,7 +2,7 @@
 // kinds and printed signature, read from the package's built declarations.
 // scripts/gates/check-package-api.mjs compares it with the committed snapshot.
 import { readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
 
@@ -185,6 +185,45 @@ export function buildReactServerApi(declaration) {
   const module = file && checker.getSymbolAtLocation(file);
   if (!module) throw new Error(`Cannot read React server declarations at ${declaration}`);
   const flags = ts.TypeFormatFlags.NoTruncation;
+  const packageTypes = dirname(file.fileName);
+  const belongsToPackage = (symbol) =>
+    symbol?.declarations?.some((part) => {
+      const path = relative(packageTypes, part.getSourceFile().fileName);
+      return !isAbsolute(path) && !path.split(sep).includes('..');
+    });
+  const active = new Set();
+  function members(input) {
+    return Object.fromEntries(
+      checker.getPropertiesOfType(input).map((member) => [
+        member.getName(),
+        {
+          optional: Boolean(member.flags & ts.SymbolFlags.Optional),
+          type: describe(checker.getTypeOfSymbolAtLocation(member, file)),
+        },
+      ]),
+    );
+  }
+  function describe(input) {
+    const text = checker.typeToString(input, file, flags);
+    if (active.has(input)) return text;
+    active.add(input);
+    try {
+      if (input.isUnionOrIntersection()) {
+        const constituents = input.types.map(describe);
+        return constituents.every((part) => typeof part === 'string')
+          ? text
+          : { text, constituents };
+      }
+      if (belongsToPackage(input.getSymbol())) return { text, members: members(input) };
+      if (input.objectFlags & ts.ObjectFlags.Reference) {
+        const args = checker.getTypeArguments(input).map(describe);
+        if (args.some((part) => typeof part !== 'string')) return { text, arguments: args };
+      }
+      return text;
+    } finally {
+      active.delete(input);
+    }
+  }
   return Object.fromEntries(
     checker.getExportsOfModule(module).map((exported) => {
       const symbol = resolveAlias(checker, exported);
@@ -199,19 +238,7 @@ export function buildReactServerApi(declaration) {
                 checker.typeToString(keyType, file, flags),
                 checker.typeToString(type, file, flags),
               ]),
-            members: Object.fromEntries(
-              checker.getPropertiesOfType(input).map((member) => [
-                member.getName(),
-                {
-                  optional: Boolean(member.flags & ts.SymbolFlags.Optional),
-                  type: checker.typeToString(
-                    checker.getTypeOfSymbolAtLocation(member, file),
-                    file,
-                    flags,
-                  ),
-                },
-              ]),
-            ),
+            members: members(input),
           };
         });
         return {

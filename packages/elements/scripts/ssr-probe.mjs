@@ -234,7 +234,7 @@ async function prepareBrowserFixtures() {
   const shadowAssets = {};
   for (const [name, fixture] of Object.entries(browserFixtures)) {
     const result = await renderToString(fixture.document, {
-      serializeShadowRoot: modes.dsd,
+      serializeShadowRoot: 'shadow' in fixture ? fixture.shadow : modes.dsd,
       removeUnusedStyles: false,
     });
     const sheets = tokenStylesheets(result.components.map(({ tag }) => tag)).map((specifier) =>
@@ -286,8 +286,21 @@ async function buildProbeVariants(scratch) {
   };
 }
 
-async function runProbe({ prepareBrowser, releaseBuild }) {
+async function measureBuiltRelease(directory) {
+  const serverDirectory = pathToFileURL(join(directory, 'dist/hydrate', '/'));
+  const hydrate = await import(new URL('index.mjs', serverDirectory).href);
+  return {
+    hydrate,
+    report: {
+      server: await measureServerModules(serverDirectory),
+      html: await measureHtml(hydrate, true),
+    },
+  };
+}
+
+async function runProbe({ prepareBrowser, releaseBuild, existingBuild }) {
   if (prepareBrowser) return prepareBrowserFixtures();
+  if (existingBuild) return (await measureBuiltRelease(packageRoot)).report;
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kimen-ssr-probe-')));
   try {
     const builds = releaseBuild
@@ -296,11 +309,10 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
     const { clientOnly, hydrateReady } = builds;
     const serverDirectory = pathToFileURL(join(hydrateReady, 'dist/hydrate', '/'));
     const serverEntry = new URL('index.mjs', serverDirectory);
-    const hydrate = await import(serverEntry.href);
+    const release = releaseBuild ? await measureBuiltRelease(hydrateReady) : undefined;
+    const hydrate = release?.hydrate ?? (await import(serverEntry.href));
     const diagnostics = await probeDiagnostics(hydrate.renderToString);
-    const server = releaseBuild
-      ? await measureServerModules(serverDirectory)
-      : { esm: compressedSizes(await readFile(serverEntry)) };
+    const server = release?.report.server ?? { esm: compressedSizes(await readFile(serverEntry)) };
     const measureRuntime = async (directory) =>
       compressedSizes(await readFile(join(directory, 'dist/components', RUNTIME_CHUNK), 'utf8'));
     const esbuild = sizeGateEsbuild(packageRoot);
@@ -329,7 +341,7 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
           await measureReference(hydrateReady),
         ),
       },
-      html: await measureHtml(hydrate, releaseBuild),
+      html: release?.report.html ?? (await measureHtml(hydrate, false)),
       diagnostics,
     };
   } finally {
@@ -339,12 +351,16 @@ async function runProbe({ prepareBrowser, releaseBuild }) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length > 1 || args.some((arg) => arg !== '--prepare-browser' && arg !== '--release')) {
-    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser | --release]');
+  if (
+    args.length > 1 ||
+    args.some((arg) => !['--prepare-browser', '--release', '--release-built'].includes(arg))
+  ) {
+    throw new Error('Usage: node ssr-probe.mjs [--prepare-browser | --release | --release-built]');
   }
   const report = await runProbe({
     prepareBrowser: args[0] === '--prepare-browser',
     releaseBuild: args[0] === '--release',
+    existingBuild: args[0] === '--release-built',
   });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }

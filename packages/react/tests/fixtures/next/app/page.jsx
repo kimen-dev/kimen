@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { KiAlert, KiInput, KiMenu, KiPopover } from '@kimen/react/next';
+import { KiAlert, KiCitation, KiInput, KiMenu, KiPopover, KiSources } from '@kimen/react/next';
 
 import { Interaction } from './interaction';
 
@@ -46,6 +46,14 @@ export default async function Page() {
       </KiAlert>
       <Interaction />
       <h1 id="details">Details</h1>
+      <KiCitation
+        id="evidence-citation"
+        citationRef="evidence"
+        ssrContext={{ source: { id: 'evidence', title: 'Evidence', href: '#details' } }}
+      />
+      <KiSources open>
+        <ki-source source-id="evidence" title="Evidence" href="#details" />
+      </KiSources>
       <form id="preferences">
         <fieldset disabled>
           <legend>

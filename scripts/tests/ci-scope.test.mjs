@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -14,7 +15,10 @@ import {
   parseArguments,
   requiresFullSuite,
 } from '../gates/classify-ci-scope.mjs';
-import { requiresBrowserVerification } from '../gates/dependency-browser-impact.mjs';
+import {
+  dependencyChangeNeedsBrowser,
+  requiresBrowserVerification,
+} from '../gates/dependency-browser-impact.mjs';
 import { selectWorkflowTestFiles } from '../run-infra-tests.mjs';
 
 const both = (files) => ({
@@ -421,4 +425,70 @@ test('browser infrastructure dependencies retain Chromium verification', () => {
 
 test('unrelated dependency bumps avoid Chromium startup', () => {
   assert.equal(requiresBrowserVerification(['size-limit', 'zod', '@types/node']), false);
+});
+
+test('SSR dependencies select Chromium even when peer ranges stay unchanged', () => {
+  const files = ['packages/react/package.json', 'pnpm-lock.yaml'];
+  for (const name of [
+    'react',
+    'react-dom',
+    'next',
+    '@types/react',
+    '@types/react-dom',
+    '@stencil/core',
+  ]) {
+    const execute = (_, [, path]) =>
+      JSON.stringify({
+        devDependencies: { [name]: path.startsWith('base:') ? '1.0.0' : '1.1.0' },
+        peerDependencies: { [name]: '^1.0.0' },
+      });
+    assert.equal(
+      dependencyChangeNeedsBrowser({
+        base: 'base',
+        head: 'head',
+        files: files.slice(0, 1),
+        execute,
+      }),
+      true,
+      name,
+    );
+  }
+  const execute = () => '{"devDependencies":{"zod":"4"}}';
+  assert.equal(dependencyChangeNeedsBrowser({ base: 'base', head: 'head', files, execute }), true);
+});
+
+test('a grouped React and types update schedules the Elements and Next Chromium suites', () => {
+  const packages = ['react', 'react-dom', '@types/react', '@types/react-dom'];
+  const execute = (_, [, path]) =>
+    JSON.stringify({
+      devDependencies: Object.fromEntries(
+        packages.map((name) => [name, path.startsWith('base:') ? '1.0.0' : '1.1.0']),
+      ),
+      peerDependencies: { react: '^1.0.0', 'react-dom': '^1.0.0' },
+    });
+  const needed = dependencyChangeNeedsBrowser({
+    base: 'base',
+    head: 'head',
+    files: ['packages/react/package.json', 'pnpm-lock.yaml'],
+    execute,
+  });
+  const plan = needed
+    ? execFileSync(
+        'bash',
+        [
+          fileURLToPath(new URL('../gates/gates-browser.sh', import.meta.url)),
+          'chromium',
+          '--plan',
+        ],
+        {
+          encoding: 'utf8',
+          env: { ...process.env, KIMEN_GATE_SCOPE: 'full', KIMEN_BROWSER_SHARD: '1/1' },
+        },
+      )
+        .trim()
+        .slice('suites='.length)
+        .split(',')
+    : [];
+  assert.ok(plan.includes('elements'));
+  assert.ok(plan.includes('next-ssr'));
 });

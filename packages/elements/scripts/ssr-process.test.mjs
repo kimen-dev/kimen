@@ -4,7 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { createFragment } from '@stencil/core/mock-doc';
 import { containsOpeningTag } from './ssr-example-fixtures.mjs';
+import { checkFirstPaint, firstPaintVisible } from './ssr-example-states.mjs';
 
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
@@ -14,6 +16,29 @@ test('SSR fixtures match literal opening tag names with a tag boundary', () => {
   assert.equal(containsOpeningTag('<ki-badge-group><ki-badge/>', 'ki-badge'), true);
   assert.equal(containsOpeningTag('<ki-badge-group></ki-badge>', 'ki-badge'), false);
   assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
+});
+
+test('S14: the first-paint checker catches cross-instance references and unusable state', () => {
+  const fragment = createFragment(`
+    <div data-ssr-example="a">
+      <label for="other">Label</label><p id="reused"></p>
+      <fieldset disabled><legend><input></legend>
+        <ki-input><template shadowrootmode="open"><input aria-describedby="missing" style="--inset: NaNpx"></template></ki-input>
+      </fieldset>
+      <div popover="manual"><a href="/help">Help</a></div>
+    </div>
+    <div data-ssr-example="b"><input id="other"><p id="reused"></p></div>`);
+  assert.deepEqual(
+    checkFirstPaint(fragment).sort(),
+    [
+      'duplicate id reused',
+      'enabled input in disabled component',
+      'input invalid style="--inset: NaNpx;"',
+      'input unresolved aria-describedby="missing"',
+      'label for="other" resolves to another example',
+    ].sort(),
+  );
+  assert.equal(firstPaintVisible(fragment.querySelector('a')), false);
 });
 
 test('S14: published guide and plugin HTML examples enter the SSR sweep', async () => {
@@ -33,14 +58,15 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
   );
 });
 
-test('S14: every documented example renders cleanly in all shadow and delivery modes', (t) => {
+test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
   const script = fileURLToPath(new URL('ssr-example-acceptance.mjs', import.meta.url));
   const counts = execFileSync(process.execPath, ['--unhandled-rejections=strict', script], {
-    timeout: 120_000,
+    timeout: 180_000,
     encoding: 'utf8',
     stdio: 'pipe',
   });
   assert.match(counts, /clean DSD, scoped and mixed document and fragment renders/u);
+  assert.match(counts, /\b[1-9]\d* metadata state variants/u);
   t.diagnostic(counts.trim());
 });
 

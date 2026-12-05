@@ -16,6 +16,7 @@ import {
   h,
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
+import { isServer } from '../../utils/is-server';
 import { scheduleSearchRequest } from './ki-search.request.js';
 import { highlightSegments } from './ki-search.text';
 
@@ -165,6 +166,8 @@ export class KiSearch {
   }
 
   connectedCallback(): void {
+    this.readRows();
+    if (isServer) return;
     this.media = this.host.ownerDocument.defaultView?.matchMedia(COMPACT_VIEWPORT);
     this.handleMedia();
     this.media?.addEventListener('change', this.handleMedia);
@@ -176,7 +179,6 @@ export class KiSearch {
       attributes: true,
       attributeFilter: ['description', 'recent', 'slot', 'value'],
     });
-    this.readRows();
     if (this.barInput) this.syncView();
   }
 
@@ -281,6 +283,7 @@ export class KiSearch {
   };
 
   private syncView(): void {
+    if (isServer) return;
     const modal = this.open && this.fullscreen;
     const returnFocus = this.restoreOnClose || this.wasModal;
     this.restoringFocus = !modal;
@@ -627,6 +630,16 @@ export class KiSearch {
 
   render() {
     const suggestions = this.suggestions;
+    if (isServer)
+      return [
+        this.renderBar(false, suggestions.length),
+        <div part="view" class="dock" data-ssr-view="" hidden={!this.open}>
+          {this.renderView(suggestions)}
+        </div>,
+        <div hidden>
+          <slot />
+        </div>,
+      ];
     return [
       this.renderBar(false, suggestions.length),
       this.fullscreen ? (

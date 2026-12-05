@@ -253,7 +253,12 @@ export class KiDialog {
   }
 
   connectedCallback(): void {
-    if (!Build.isBrowser) return;
+    if (!Build.isBrowser) {
+      this.footerHasContent = Array.from(this.host.children).some(
+        (child) => child.getAttribute('slot') === 'footer',
+      );
+      return;
+    }
     this.disconnectInvokers = connectDialogInvokers(this.host);
     this.watchFullscreen();
     // Back in the document after a move or a removal: disconnectedCallback
@@ -267,7 +272,6 @@ export class KiDialog {
 
   componentDidLoad(): void {
     if (Build.isBrowser) this.arm();
-    else this.syncFooterVisibility();
   }
 
   private componentDidRender(): void {

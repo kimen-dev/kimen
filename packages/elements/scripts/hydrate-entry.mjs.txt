@@ -4,9 +4,16 @@ import { lightTableCss, tagSheets } from './token-sheets.mjs';
 
 export { serializeProperty } from './renderer.mjs';
 
+const idReferences = [
+  'aria-activedescendant', 'aria-controls', 'aria-describedby', 'aria-details',
+  'aria-errormessage', 'aria-labelledby', 'aria-owns', 'for', 'headers', 'list',
+];
+
 function namespaceAnnotations(document) {
   const namespace = randomBytes(12).toString('base64url');
   const hostId = (id) => `${namespace}_${id}`;
+  const scopedHosts = new Set();
+  const scopedChildren = new Map();
   function annotate(parts, owner) {
     // Stencil accepts zero as the owner of any authored slot child. Its
     // ordinal must still begin with the original number for slot ordering.
@@ -18,7 +25,15 @@ function namespaceAnnotations(document) {
     if (node.nodeType === 1) {
       const owner = node.getAttribute('s-id');
       const child = node.getAttribute('c-id');
-      if (owner && /^\d+$/u.test(owner)) node.setAttribute('s-id', hostId(owner));
+      if (owner && /^\d+$/u.test(owner)) {
+        node.setAttribute('s-id', hostId(owner));
+        if (!node.shadowRoot) scopedHosts.add(owner);
+      }
+      const ownerId = child?.split('.')[0];
+      if (ownerId && ownerId !== '0') {
+        if (!scopedChildren.has(ownerId)) scopedChildren.set(ownerId, []);
+        scopedChildren.get(ownerId).push(node);
+      }
       if (child && /^\d+\.\d+/u.test(child)) node.setAttribute('c-id', annotate(child.split('.'), 0));
       if (node.shadowRoot) visit(node.shadowRoot);
       if (node.localName === 'template' && node.content) visit(node.content);
@@ -28,6 +43,25 @@ function namespaceAnnotations(document) {
     for (const child of node.childNodes) visit(child);
   }
   visit(document.body);
+  for (const owner of scopedHosts) {
+    const children = scopedChildren.get(owner) ?? [];
+    const ids = new Map();
+    for (const child of children) {
+      if (!child.id) continue;
+      const id = `${hostId(owner)}_${child.id}`;
+      ids.set(child.id, id);
+      child.id = id;
+    }
+    if (!ids.size) continue;
+    for (const child of children) {
+      for (const attribute of idReferences) {
+        const value = child.getAttribute(attribute);
+        if (value) child.setAttribute(attribute, value.split(/\s+/u).map((id) => ids.get(id) ?? id).join(' '));
+      }
+      const href = child.getAttribute('href');
+      if (href?.startsWith('#') && ids.has(href.slice(1))) child.setAttribute('href', '#' + ids.get(href.slice(1)));
+    }
+  }
 }
 
 export async function renderToString(html, options) {
