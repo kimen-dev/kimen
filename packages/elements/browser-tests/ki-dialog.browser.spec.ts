@@ -1331,6 +1331,50 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it('S6 S7 keeps a heading-only panel focused on Tab and Shift+Tab', async () => {
+    cleanup();
+    const el = await mountDialog({}, document.body, '');
+    await openDialog(el);
+    const panel = internalDialog(el);
+    const prevented: boolean[] = [];
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') prevented.push(event.defaultPrevented);
+    });
+    await tabTo(panel);
+    await tabTo(panel, true);
+    expect(prevented).toEqual([true, true]);
+  });
+
+  it('S7 S21 traverses a sequentially focusable container and its own action', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<div id="group" tabindex="0"><button>Continue</button></div>',
+    );
+    await openDialog(el);
+    const group = requireEl(el, '#group');
+    const button = requireEl(group, 'button');
+
+    group.focus();
+    await tabTo(button);
+    await tabTo(group);
+    await tabTo(button, true);
+    await tabTo(group, true);
+  });
+
+  it('S21 wraps backward when the focused container contains the first stop', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<div id="group" tabindex="-1"><button tabindex="1">First</button></div><button id="last" tabindex="2">Last</button>',
+    );
+    await openDialog(el);
+    requireEl(el, '#group').focus();
+    await tabTo(requireEl(el, '#last'), true);
+  });
+
   it('S21 wraps around the tabindex order in both directions', async () => {
     cleanup();
     const el = await mountDialog(
@@ -1495,6 +1539,32 @@ describe('ki-dialog in a real browser', () => {
     }
     await el.close();
   });
+
+  it.each([false, true])(
+    'S21 S23 wraps out of a positive-priority media edge (backward: %s)',
+    async (backward) => {
+      cleanup();
+      const source = new URL(
+        '../src/components/ki-audio/fixtures/three-tones.wav',
+        import.meta.url,
+      );
+      const el = await mountDialog(
+        {},
+        document.body,
+        `<audio src="${source.href}" controls tabindex="${backward ? '1' : '2'}"></audio>
+         <button tabindex="${backward ? '2' : '1'}">Details</button>`,
+      );
+      const player = el.querySelector('audio');
+      if (!player) throw new Error('Missing native player');
+      const action = requireEl(el, 'button');
+      await openDialog(el);
+      await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+      action.focus();
+      await tabTo(player, backward);
+      await traverseMediaControls(player, backward);
+      expect(activeElementDeep()).toBe(action);
+    },
+  );
 
   it('S23 S24 traverses an interior player beside a separated image-map link', async () => {
     cleanup();

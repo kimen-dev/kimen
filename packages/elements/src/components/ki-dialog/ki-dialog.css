@@ -377,3 +377,13 @@ button:focus-visible {
     --_ki-dialog-backdrop-filter: blur(var(--ki-dialog-backdrop-blur));
   }
 }
+
+/* The native controls stay in their own focus scope. Mounted edge stops let
+   the browser finish navigating that scope before the dialog wraps focus. */
+[data-media-wrap] {
+  position: absolute;
+  inline-size: var(--ki-spacing-action-hairline);
+  block-size: var(--ki-spacing-action-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
