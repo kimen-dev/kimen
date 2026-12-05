@@ -374,6 +374,24 @@ it('S7 S9 distinguishes removal actions when two option captions are hidden from
   expect(change.mock.calls).toEqual([[{ value: ['acme'] }]]);
 });
 
+it('S7 S9 uses distinct values when selected captions would name removal actions alike', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" multiple value={['acme-001', 'acme-002']} onChange={change}>
+      <KiOption value="acme-001">
+        <Text accessibilityElementsHidden>Acme</Text>
+      </KiOption>
+      <KiOption value="acme-002">
+        <Text accessibilityElementsHidden>Acme</Text>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  expect(screen.getByRole('button', { name: 'Remove acme-001' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove acme-002' }));
+  expect(change.mock.calls).toEqual([[{ value: ['acme-001'] }]]);
+});
+
 it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const component = (loading: boolean) => (

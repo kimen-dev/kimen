@@ -124,6 +124,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     return labels.current.get(value) ?? { display: value, name: value };
   }
   const currentLabel = selected[0] === undefined ? undefined : labelFor(selected[0]);
+  const chips = options.multiple
+    ? selected.map((value) => {
+        const { display, name } = labelFor(value);
+        return { display, value, name: name ?? (display || value) };
+      })
+    : [];
 
   useLayoutEffect(() => {
     if (options.disabled && open) {
@@ -255,8 +261,10 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
         >
-          {selected.map((value) => {
-            const { display, name } = labelFor(value);
+          {chips.map(({ display, value, name }) => {
+            const collision = chips.some(
+              (peer) => peer.value !== value && (peer.value === name || peer.name === name),
+            );
             return (
               <ChipControl
                 key={value}
@@ -267,9 +275,8 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                   removable: true,
                   disabled: options.disabled,
                   children: display,
-                  removeAriaLabel: options.removeLabel.replaceAll(
-                    '{label}',
-                    () => name ?? (display || value),
+                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () =>
+                    collision ? value : name,
                   ),
                   onKiRemove: () => {
                     if (!options.disabled) {
