@@ -340,6 +340,7 @@ if [[ " $* " == *" run-consumer-browser-fixtures.mjs "* || " $* " == *" scripts/
   report="\${@: -1}"
 fi
 if [ -n "$report" ]; then
+  if [[ "\${report##*/}" == *:* ]]; then echo "report path must be portable for artifact upload" >&2; exit 29; fi
   if [[ " $* " == *" @kimen/vue:test-browser-wrapper "* ]] && [ "\${FIXTURE_SKIP_VUE:-}" = 1 ]; then
     printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":0,"numFailedTests":0,"numPendingTests":1,"numTodoTests":0}' >"$report"
   else

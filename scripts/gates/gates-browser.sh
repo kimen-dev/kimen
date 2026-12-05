@@ -170,10 +170,11 @@ confirmed_execution() {
 }
 
 run_vitest_gate() {
-  local name="$1" target="$2" report
+  local name="$1" target="$2" report report_key
   shift 2
   if [ "$require_execution" = true ]; then
-    report="$KIMEN_GATE_EVIDENCE_FILE.${name//\//-}.json"
+    report_key="${name//:/-}"
+    report="$KIMEN_GATE_EVIDENCE_FILE.${report_key//\//-}.json"
     run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
       pnpm exec nx run "$target" --skipNxCache -- "$@" \
       --reporter=default --reporter=json "--outputFile.json=$report"
