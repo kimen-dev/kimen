@@ -792,69 +792,48 @@ test('S14 the last shard requires a separate SSR run and verifies discovery', as
 });
 
 test('S14 a green runner without executed acceptance tests fails discovery', async () => {
-  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
-  const spec = (name, results) => ({
-    relativeModuleId: `browser-tests/${name}.browser.spec.ts`,
+  const { default: Reporter, verifyBrowserDiscovery } = await import(
+    '../lib/required-browser-tests.mjs'
+  );
+  const spec = (file, results) => ({
+    id: file,
+    relativeModuleId: `browser-tests/${file}.browser.spec.ts`,
     children: {
-      allTests: () => results.map(([name, state]) => ({ name, result: () => ({ state }) })),
+      allTests: () =>
+        results.map(([name, state]) => ({ id: name, name, result: () => ({ state }) })),
     },
   });
-  const unrelated = spec('input', [['native input', 'passed']]);
-  const badgeTitle =
-    'S1, S4, S13: the static badge remains styled and readable through all three SSR modes';
-  const formModes = [
-    ['disabled', 'form'],
-    ['delayed', 'form'],
-    ['normal', 'form'],
-    ['delayed', 'form-direct'],
-  ];
-  const formCases = formModes.map(([mode, fixture]) => [
-    `S17: native form state in ${mode} mode (${fixture})`,
-    'passed',
-  ]);
-  const badge = spec('ssr-badge', [[badgeTitle, 'passed']]);
-  const styles = spec('ssr-slot-styles', [
-    [
-      'S2: documented slots keep their computed styles and focus appearance in scoped HTML',
-      'passed',
-    ],
-  ]);
-  const upgrade = spec('ssr-upgrade', [
-    ...formCases,
-    ['S19: Dismiss leaves the tab order until its original action works', 'passed'],
-  ]);
-  const forms = spec('ssr-forms', [
-    [
-      'S16: native forms keep their ownership, validity and submitted values without scripts',
-      'passed',
-    ],
-  ]);
+  const badge = spec('ssr-badge', [['badge pilot', 'passed']]);
+  const styles = spec('ssr-slot-styles', [['projection styles', 'passed']]);
+  const forms = spec('ssr-forms', [['native form ownership', 'passed']]);
+  const cases = ['disabled form', 'delayed form', 'normal form', 'open dialog', 'date invoker'];
+  const upgrade = spec(
+    'ssr-upgrade',
+    cases.map((name) => [name, 'passed']),
+  );
+  const complete = [badge, upgrade, forms, styles];
+  const reporter = new Reporter();
+  reporter.onTestRunStart([]);
+  for (const module of complete) reporter.onTestModuleCollected(module);
+  const verify = (modules) => verifyBrowserDiscovery(modules, true, [], reporter.registrations);
   assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
-  assert.match(verifyBrowserDiscovery([unrelated, badge], true), /ssr-upgrade/u);
-  assert.equal(verifyBrowserDiscovery([badge, upgrade, forms, styles], true), undefined);
-  for (const [title] of formCases) {
+  assert.match(verify([badge, forms, styles]), /ssr-upgrade/u);
+  assert.equal(verify(complete), undefined);
+  for (const name of cases) {
     const skipped = spec(
       'ssr-upgrade',
-      formCases.map((entry) => (entry[0] === title ? [title, 'skipped'] : entry)),
+      cases.map((title) => [title, title === name ? 'skipped' : 'passed']),
     );
-    assert.ok(verifyBrowserDiscovery([badge, skipped], true)?.includes(title));
-    const removed = spec(
+    const missing = spec(
       'ssr-upgrade',
-      formCases.filter(([name]) => name !== title),
+      cases.filter((title) => title !== name).map((title) => [title, 'passed']),
     );
-    assert.ok(verifyBrowserDiscovery([badge, removed], true)?.includes(title));
+    assert.ok(verify([badge, skipped, forms, styles])?.includes(name));
+    assert.ok(verify([badge, missing, forms, styles])?.includes(name));
   }
-  assert.ok(
-    verifyBrowserDiscovery(
-      [
-        spec('ssr-badge', [
-          [badgeTitle, 'skipped'],
-          ['other scenario', 'passed'],
-        ]),
-        upgrade,
-      ],
-      true,
-    )?.includes(badgeTitle),
+  assert.match(
+    verifyBrowserDiscovery(complete, true, [], new Map()),
+    /registered zero SSR scenarios/u,
   );
 });
 

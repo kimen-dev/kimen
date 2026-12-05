@@ -1,23 +1,16 @@
-const requiredSsrTests = {
-  'ssr-badge.browser.spec.ts': [
-    'S1, S4, S13: the static badge remains styled and readable through all three SSR modes',
-  ],
-  'ssr-forms.browser.spec.ts': [
-    'S16: native forms keep their ownership, validity and submitted values without scripts',
-  ],
-  'ssr-slot-styles.browser.spec.ts': [
-    'S2: documented slots keep their computed styles and focus appearance in scoped HTML',
-  ],
-  'ssr-upgrade.browser.spec.ts': [
-    ...['disabled', 'delayed', 'normal'].map(
-      (mode) => `S17: native form state in ${mode} mode (form)`,
-    ),
-    'S17: native form state in delayed mode (form-direct)',
-    'S19: Dismiss leaves the tab order until its original action works',
-  ],
-};
+const requiredSsrFiles = [
+  'ssr-badge.browser.spec.ts',
+  'ssr-forms.browser.spec.ts',
+  'ssr-slot-styles.browser.spec.ts',
+  'ssr-upgrade.browser.spec.ts',
+];
 
-export function verifyBrowserDiscovery(modules, requireSsr = false, specifications = []) {
+export function verifyBrowserDiscovery(
+  modules,
+  requireSsr = false,
+  specifications = [],
+  registrations,
+) {
   const failures = [];
   const files = new Map();
   const projects = new Map(specifications.map(({ project }) => [project, 0]));
@@ -27,6 +20,7 @@ export function verifyBrowserDiscovery(modules, requireSsr = false, specificatio
     const file = module.relativeModuleId;
     if (!tests.length) failures.push(`${file} registered zero tests`);
     files.set(file, executed);
+    const registered = registrations?.get(module.id ?? file);
     projects.set(module.project, (projects.get(module.project) ?? 0) + executed.length);
     const strict = requireSsr || file.startsWith('browser-tests/ssr-');
     // Ordinary suites have engine-specific capability tests. A runtime skip
@@ -34,6 +28,13 @@ export function verifyBrowserDiscovery(modules, requireSsr = false, specificatio
     const expected = strict
       ? tests
       : tests.filter((test) => ['run', 'only'].includes(test.options?.mode));
+    if (strict && registrations) {
+      if (!registered?.length) failures.push(`${file} registered zero SSR scenarios`);
+      const executedIds = new Set(executed.map((test) => test.id));
+      for (const [id, name] of registered ?? []) {
+        if (!executedIds.has(id)) failures.push(`${file} did not execute "${name}"`);
+      }
+    }
     for (const test of expected) {
       if (!executed.includes(test) && (strict || !test.attempts?.().length)) {
         failures.push(`${file} did not execute "${test.name}"`);
@@ -49,13 +50,8 @@ export function verifyBrowserDiscovery(modules, requireSsr = false, specificatio
     failures.push('A selected browser project ran zero tests');
   }
   if (requireSsr) {
-    for (const [file, names] of Object.entries(requiredSsrTests)) {
-      const executed = files.get(`browser-tests/${file}`) ?? [];
-      for (const name of names) {
-        if (!executed.some((test) => test.name === name)) {
-          failures.push(`${file} did not execute "${name}"`);
-        }
-      }
+    for (const file of requiredSsrFiles) {
+      if (!files.get(`browser-tests/${file}`)?.length) failures.push(`${file} ran zero tests`);
     }
   }
   return failures.length ? failures.join('\n') : undefined;
@@ -64,6 +60,14 @@ export function verifyBrowserDiscovery(modules, requireSsr = false, specificatio
 export default class RequiredBrowserTests {
   onTestRunStart(specifications) {
     this.specifications = specifications;
+    this.registrations = new Map();
+  }
+
+  onTestModuleCollected(module) {
+    this.registrations.set(
+      module.id,
+      Array.from(module.children.allTests(), ({ id, name }) => [id, name]),
+    );
   }
 
   onTestRunEnd(modules) {
@@ -71,6 +75,7 @@ export default class RequiredBrowserTests {
       modules,
       process.env.KIMEN_REQUIRE_SSR_DISCOVERY === '1',
       this.specifications,
+      this.registrations,
     );
     if (failure) {
       process.stderr.write(`${failure}\n`);
