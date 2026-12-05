@@ -199,7 +199,11 @@ export default tseslint.config(
   {
     // These private type references are emitted inside the native package.
     // Runtime imports still resolve through the reviewed shared source boundary.
-    files: ['packages/react-native/src/genui.tsx', 'packages/react-native/src/genui-plan.ts'],
+    files: [
+      'packages/react-native/src/genui.tsx',
+      'packages/react-native/src/genui-plan.ts',
+      'packages/react-native/src/genui-surface-registry.ts',
+    ],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -244,6 +248,8 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
+            // App fixtures use the built catalog's registration and entry types.
+            '^(?:\\.\\./){2,3}catalog/dist/(?:register|validate)\\.js$',
           ],
         },
       ],
