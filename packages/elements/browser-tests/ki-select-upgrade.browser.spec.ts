@@ -223,6 +223,12 @@ it.each(Object.entries(entrypoints))(
       const forwarded = shadow.querySelector('ki-select');
       if (!forwardedForm || !forwarded) throw new Error('missing forwarded Select');
 
+      expect(readLabel(forwarded)).toBeUndefined();
+      forwardedForm.reset();
+      await expect.poll(() => readLabel(forwarded)).toBe('All');
+      expect(new realm.FormData(forwardedForm).get('forwarded')).toBe('');
+
+      forwarded.value = 'missing';
       await expect.poll(() => readLabel(forwarded)).toBe('Choose');
       forwardedForm.reset();
       await expect.poll(() => readLabel(forwarded)).toBe('All');
