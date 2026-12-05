@@ -118,6 +118,17 @@ describe('prebuilt MCP Apps artifact', () => {
     expect(() => readKimenSurfaceArtifact(withInvalidTag)).toThrow(/example/);
   });
 
+  it('S5 prevents a resource or its metadata from changing after declaration', () => {
+    const artifact = createKimenSurfaceArtifact(options);
+    const { resource, toolMeta } = defineKimenSurface({ artifact, name: 'orders' });
+    expect(Reflect.set(resource, 'text', '<html>Other document</html>')).toBe(false);
+    expect(Reflect.set(resource, 'uri', 'ui://kimen/other')).toBe(false);
+    expect(Reflect.set(resource._meta, 'ui', {})).toBe(false);
+    expect(Reflect.set(resource._meta.ui, 'csp', {})).toBe(false);
+    expect(resource.text).toBe(artifact.document);
+    expect(resource.uri).toBe(toolMeta.ui.resourceUri);
+  });
+
   it('S6 accepts canonical built-ins and rejects modified or unknown reserved tags', () => {
     const extended = createCatalog({ components: { [tag]: entry } }, { extend: catalogData });
     if (!extended.ok) throw new Error(JSON.stringify(extended.issues));

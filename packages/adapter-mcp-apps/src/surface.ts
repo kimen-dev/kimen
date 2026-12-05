@@ -184,12 +184,18 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
             ? {}
             : { allowedUrlOrigins: manifest.allowedUrlOrigins }),
         });
+  const resource = surfaceResource(name, document);
+  if (artifact !== undefined) {
+    Object.freeze(resource._meta.ui);
+    Object.freeze(resource._meta);
+    Object.freeze(resource);
+  }
   return Object.freeze({
     actionTool: declareActionTool(name),
     catalog,
     icons,
     ...(policy === undefined ? {} : { policy }),
-    resource: surfaceResource(name, document),
+    resource,
     toolMeta: declareToolSurface(name),
     validate: (spec: unknown): RenderResult =>
       withDocumentIcons(icons, () =>
