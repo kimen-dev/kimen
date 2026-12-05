@@ -24,7 +24,7 @@ The package exports these stylesheets:
 | `@kimen/tokens/css/core` | The onmars default theme without component tokens: every other `--ki-*` token, both schemes, the `color-scheme` contract they resolve from, densities and preference modes |
 | `@kimen/tokens/css/ki-<tag>` | One sheet per `ki-*` tag: the component tokens that tag needs, including those of the components it renders |
 | `@kimen/tokens/css/base` | The page contract: token-based page colours and body font, with group item layout and standalone avatar space before registration |
-| `@kimen/tokens/css/anchor-button` | Optional button styling for native `<a href data-ki-button>` links. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
+| `@kimen/tokens/css/anchor-button` | Optional styling for `<a href data-ki-button>` links and native `<button data-ki-button>` actions, including submit, reset and disabled controls. Load it alongside `css/core` and `css/ki-button`, or alongside the full token sheet. |
 | `@kimen/tokens/css/native-fields` | Optional styles for text-entry `input[data-ki-input]`, `textarea[data-ki-textarea]`, and `select[data-ki-select]`, including multiple select. |
 | `@kimen/tokens/css/native-chip` | Optional styles for `span[data-ki-chip]`, `a[href][data-ki-chip]`, and a checkbox or radio followed by its `label[data-ki-chip="filter"]` inside `span[data-ki-chip-filter]`. |
 | `@kimen/tokens/css/native-choices` | Optional checkbox, radio, and switch artwork for a native input inside `label[data-ki-choice]` with a decorative `span[data-ki-indicator]`. |
@@ -47,6 +47,11 @@ import '@kimen/tokens/css/material3'; // optional: a second theme
 
 Both extensionless imports and their `.css` aliases (including `css/tokens.css`
 for `css`) are typed and work with TypeScript 6's strict side-effect import checks.
+
+To submit without JavaScript, put `<button type="submit" data-ki-button="primary">Save</button>`
+inside a native form. `data-ki-button` selects the palette, `data-ki-size`
+selects the size, and `data-ki-tone` selects the tone. The browser handles the
+submission and the native `disabled` state.
 
 A theme stylesheet declares only the tokens it changes, so it does nothing on
 its own: the core and the tag sheets (or the full sheet) must be loaded too.

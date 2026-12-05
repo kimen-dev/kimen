@@ -327,7 +327,7 @@ test('[S10] the page contract publishes no token contexts', () => {
   });
 });
 
-test('the anchor button sheet consumes public button tokens on scoped links', () => {
+test('the anchor button sheet consumes public button tokens on scoped links and buttons', () => {
   const subpath = './css/anchor-button';
   const target = './css/anchor-button.css';
   const token = '--ki-button-primary-neutral-rest-bg';
@@ -358,6 +358,12 @@ test('the anchor button sheet consumes public button tokens on scoped links', ()
       target,
     },
   );
+  const nativeButton = `button[data-ki-button="outline"]:disabled { color: var(${token}); }`;
+  const buttonContract = build(`${rule} ${nativeButton}`)[subpath];
+  assert.equal(buttonContract.nativeButton, true);
+  assert.deepEqual(buttonContract.attributeValues['data-ki-button'], ['outline', 'primary']);
+  assert.throws(() => build(`button { color: var(${token}); }`), /unscoped selector/u);
+  assert.throws(() => build(`a[data-ki-button] { color: var(${token}); }`), /unscoped selector/u);
   assert.throws(() => build(rule.replace('] {', '], body {')), /unscoped selector/u);
   assert.throws(() => build(rule.replace(token, '--ki-color')), /unsupported button token/u);
   assert.throws(

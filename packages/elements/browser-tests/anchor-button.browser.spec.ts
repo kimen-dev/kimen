@@ -3,7 +3,7 @@ import anchorButtonCss from '@kimen/tokens/css/anchor-button.css?raw';
 import coreCss from '@kimen/tokens/css/core?raw';
 import buttonTokensCss from '@kimen/tokens/css/ki-button?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, server, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIcon } from '../dist/components/ki-icon.js';
@@ -11,6 +11,7 @@ import '../icons/arrow-right.js';
 import { expectAccessible, parkPointer } from './axe';
 import { buttonSizes, buttonVariants } from './visual/fixtures';
 import { mediaPreferencePollOptions } from './media-preference';
+import { boundaryRatio, contrast, over, pageSurface, parseColor, textRatio } from './modes';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -173,7 +174,12 @@ function textBox(text: Text): DOMRect {
   return range.getBoundingClientRect();
 }
 
-function expectGeometry(pair: Awaited<ReturnType<typeof mount>>) {
+function expectGeometry(
+  pair: Omit<Awaited<ReturnType<typeof mount>>, 'native' | 'control'> & {
+    native: HTMLElement;
+    control: HTMLElement;
+  },
+) {
   const nativeBox = pair.native.getBoundingClientRect();
   const controlBox = pair.control.getBoundingClientRect();
   const nativeText = textBox(pair.nativeLabel);
@@ -205,6 +211,178 @@ async function whilePressed(selector: string, read: () => void | Promise<void>) 
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
 }
+
+async function mountButton(
+  container: HTMLElement,
+  variant: (typeof variants)[number],
+  size?: (typeof buttonSizes)[number],
+  tone?: (typeof tones)[number],
+) {
+  const pair = await mount(container, variant, size, tone);
+  const button = document.createElement('button');
+  button.id = 'native-action';
+  button.type = 'button';
+  Object.assign(button.dataset, pair.native.dataset);
+  const buttonLabel = document.createTextNode(label);
+  button.append(buttonLabel);
+  pair.reference.before(button, document.createElement('br'));
+  pair.reference.removeAttribute('href');
+  const innerButton = () => pair.reference.shadowRoot?.querySelector('button[part="button"]');
+  await expect.poll(innerButton).toBeInstanceOf(HTMLButtonElement);
+  const control = innerButton();
+  if (!(control instanceof HTMLButtonElement)) throw new Error('Expected a ki-button action');
+  return { ...pair, button, buttonLabel, control };
+}
+
+it('S10 activates a named native reset button with Space', async () => {
+  const form = document.createElement('form');
+  form.innerHTML = `
+    <input name="topic" value="Original">
+    <button id="reset-action" type="reset" data-ki-button="secondary">Reset preferences</button>`;
+  region().append(form);
+  const input = form.querySelector('input');
+  const button = form.querySelector('button');
+  if (!input || !button) throw new Error('Expected native reset controls');
+  input.value = 'Early edit';
+  button.focus();
+  expect(getComputedStyle(button).display).toBe('inline-flex');
+  expect(await browserCommands.ariaSnapshot('#reset-action')).toContain(
+    'button "Reset preferences"',
+  );
+  await userEvent.keyboard(' ');
+  expect(input.value).toBe('Original');
+});
+
+it.each(contexts)(
+  'S13 matches the native link and Kimen action in $theme / $scheme / $contrast',
+  { timeout: 15_000 },
+  async ({ theme, scheme, contrast: preference }) => {
+    const container = region(theme, scheme, preference);
+    for (const variant of variants) {
+      for (const size of buttonSizes) {
+        const pair = await mountButton(container, variant, size);
+        expect(paint(pair.button), `${variant}/${size}`).toEqual(paint(pair.native));
+        expect(paint(pair.button), `${variant}/${size}`).toEqual(paint(pair.control));
+        expectGeometry({ ...pair, native: pair.button, nativeLabel: pair.buttonLabel });
+      }
+      for (const tone of tones) {
+        const pair = await mountButton(container, variant, undefined, tone);
+        expect(paint(pair.button), `${variant}/${tone}`).toEqual(paint(pair.control));
+      }
+    }
+  },
+);
+
+it.each(contexts)(
+  'S13 matches interaction paint and clears contrast in $theme / $scheme / $contrast',
+  { timeout: 20_000 },
+  async ({ theme, scheme, contrast: preference }) => {
+    const container = region(theme, scheme, preference);
+    const page = pageSurface(container);
+    try {
+      await reduceMotion(container);
+      for (const variant of variants) {
+        const { native, button, control } = await mountButton(container, variant);
+        const expectContrast = (state: string) => {
+          expect(textRatio(button), `${variant}/${state} text`).toBeGreaterThanOrEqual(4.5);
+          if (variant === 'outline') {
+            expect(boundaryRatio(button, page), `${state} outline border`).toBeGreaterThanOrEqual(
+              3,
+            );
+          }
+        };
+        expectContrast('rest');
+        makeTabbableInMacWebKit(native, button, control);
+        native.focus();
+        await userEvent.tab();
+        expect(button.matches(':focus-visible')).toBe(true);
+        const ring = parseColor(getComputedStyle(button).outlineColor);
+        expect(contrast(over(ring, page), page), `${variant} focus ring`).toBeGreaterThanOrEqual(3);
+        const focus = paint(button);
+        await userEvent.tab();
+        expect(control.matches(':focus-visible')).toBe(true);
+        expect(focus).toEqual(paint(control));
+        control.blur();
+
+        await userEvent.hover(button);
+        expectContrast('hover');
+        const hover = paint(button);
+        await userEvent.hover(control);
+        expect(hover).toEqual(paint(control));
+        await parkPointer();
+
+        let pressed: string[] = [];
+        await whilePressed('#native-action', () => {
+          expect(button.matches(':active')).toBe(true);
+          expect(getComputedStyle(button).transform).toBe('none');
+          expectContrast('press');
+          pressed = paint(button);
+        });
+        await whilePressed('#reference-cta [part="button"]', () => {
+          expect(pressed).toEqual(paint(control));
+        });
+      }
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);
+
+it.each(contexts)(
+  'S12 uses the unavailable palette in $theme / $scheme / $contrast',
+  { timeout: 15_000 },
+  async ({ theme, scheme, contrast: preference }) => {
+    const container = region(theme, scheme, preference);
+    try {
+      await reduceMotion(container);
+      for (const variant of variants) {
+        for (const tone of tones) {
+          const { button, reference, control } = await mountButton(
+            container,
+            variant,
+            undefined,
+            tone,
+          );
+          button.disabled = true;
+          reference.setAttribute('disabled', '');
+          await expect.poll(() => control.disabled).toBe(true);
+          expect(paint(button), `${variant}/${tone}`).toEqual(paint(control));
+        }
+      }
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);
+
+it('S12 a disabled fieldset gives a native submitter the unavailable palette and blocks clicks', async () => {
+  const container = region();
+  await reduceMotion(container);
+  try {
+    const { button } = await mountButton(container, 'primary');
+    const form = document.createElement('form');
+    const fieldset = document.createElement('fieldset');
+    container.append(form);
+    form.append(fieldset);
+    fieldset.append(button);
+    button.type = 'submit';
+    const submit = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    form.addEventListener('submit', submit);
+    button.disabled = true;
+    const unavailable = paint(button);
+    fieldset.disabled = true;
+    button.disabled = false;
+    expect(await browserCommands.ariaSnapshot('#native-action')).toContain('[disabled]');
+    await whilePressed('#native-action', () => {
+      expect(paint(button)).toEqual(unavailable);
+    });
+    expect(submit).not.toHaveBeenCalled();
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
 
 it('S1 paints and follows a native destination with JavaScript disabled', async () => {
   const { appearance, destination } =
@@ -376,8 +554,9 @@ it.each(contexts)(
   },
 );
 
-it('S5 scales to 0.98 when motion is permitted', async () => {
-  const { native, control } = await mount(region(), 'primary');
+it('S5 S13 scales the link and button to 0.98 when motion is permitted', async () => {
+  const container = region();
+  const { native, control } = await mount(container, 'primary');
   try {
     await browserCommands.emulateReducedMotion('no-preference');
     await whilePressed('#native-cta', async () => {
@@ -391,6 +570,12 @@ it('S5 scales to 0.98 when motion is permitted', async () => {
           () => new DOMMatrix(getComputedStyle(control).transform).a,
           mediaPreferencePollOptions,
         )
+        .toBeCloseTo(0.98, 4);
+    });
+    const { button } = await mountButton(container, 'primary');
+    await whilePressed('#native-action', async () => {
+      await expect
+        .poll(() => new DOMMatrix(getComputedStyle(button).transform).a, mediaPreferencePollOptions)
         .toBeCloseTo(0.98, 4);
     });
   } finally {
@@ -439,6 +624,34 @@ it('S5 S6 matches a native link button in forced colors', async () => {
     await whilePressed('#reference-cta [part="button"]', () => {
       expect(pressed).toEqual(paint(control));
     });
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
+
+it('S12 S13 matches the Kimen action and keeps activation visible in forced colors', async () => {
+  const container = region();
+  try {
+    await reduceMotion(container);
+    await browserCommands.emulateForcedColors('active');
+    const { button, reference, control } = await mountButton(container, 'primary');
+    expect(paint(button)).toEqual(paint(control));
+    const forcedColors = matchMedia('(forced-colors: active)').matches;
+    if (server.browser === 'chromium') expect(forcedColors).toBe(true);
+    const restOutline = getComputedStyle(button).outlineStyle;
+    let pressed: string[] = [];
+    await whilePressed('#native-action', () => {
+      if (forcedColors) expect(getComputedStyle(button).outlineStyle).not.toBe(restOutline);
+      pressed = paint(button);
+    });
+    await whilePressed('#reference-cta [part="button"]', () => {
+      expect(pressed).toEqual(paint(control));
+    });
+    button.disabled = true;
+    reference.setAttribute('disabled', '');
+    await expect.poll(() => control.disabled).toBe(true);
+    expect(paint(button)).toEqual(paint(control));
   } finally {
     await browserCommands.emulateForcedColors(null);
     await browserCommands.emulateReducedMotion(null);

@@ -155,7 +155,9 @@ const BASE_BUDGETS = {
     buttonPage: 8_331,
     tenComponentPage: 11_448,
     tagSheet: 2_200,
-    anchorButton: 1_691,
+    // Spec 172: 1,988 B minified Brotli (+313 B for native button selectors
+    // and disabled palettes), with the same 64 B margin as the native sheets.
+    anchorButton: 2_052,
     // Spec 310: each minified Brotli stylesheet measurement plus 64 B.
     nativeFields: 2_463,
     nativeChip: 1_104,

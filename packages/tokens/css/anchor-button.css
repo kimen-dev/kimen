@@ -1,9 +1,11 @@
-/* Button appearance for native navigation. Public values come from the same
+/* Button appearance for native links and actions. Public values come from the same
  * tokens as ki-button. State palettes are kept in parity by the browser tests. */
 
 /* Explicit defaults are also named in selectors for the stylesheet API snapshot. */
 a[href][data-ki-button],
-a[href][data-ki-button][data-ki-size="md"] {
+button[data-ki-button],
+a[href][data-ki-button][data-ki-size="md"],
+button[data-ki-button][data-ki-size="md"] {
   --_ki-anchor-button-height: var(--ki-button-md-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-md-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-md-gap);
@@ -14,7 +16,8 @@ a[href][data-ki-button][data-ki-size="md"] {
   --_ki-anchor-button-min-target: var(--ki-button-md-min-target);
 }
 
-a[href][data-ki-button][data-ki-size="xs"] {
+a[href][data-ki-button][data-ki-size="xs"],
+button[data-ki-button][data-ki-size="xs"] {
   --_ki-anchor-button-height: var(--ki-button-xs-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-xs-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-xs-gap);
@@ -25,7 +28,8 @@ a[href][data-ki-button][data-ki-size="xs"] {
   --_ki-anchor-button-min-target: var(--ki-button-xs-min-target);
 }
 
-a[href][data-ki-button][data-ki-size="sm"] {
+a[href][data-ki-button][data-ki-size="sm"],
+button[data-ki-button][data-ki-size="sm"] {
   --_ki-anchor-button-height: var(--ki-button-sm-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-sm-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-sm-gap);
@@ -36,7 +40,8 @@ a[href][data-ki-button][data-ki-size="sm"] {
   --_ki-anchor-button-min-target: var(--ki-button-sm-min-target);
 }
 
-a[href][data-ki-button][data-ki-size="lg"] {
+a[href][data-ki-button][data-ki-size="lg"],
+button[data-ki-button][data-ki-size="lg"] {
   --_ki-anchor-button-height: var(--ki-button-lg-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-lg-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-lg-gap);
@@ -47,7 +52,8 @@ a[href][data-ki-button][data-ki-size="lg"] {
   --_ki-anchor-button-min-target: var(--ki-button-lg-min-target);
 }
 
-a[href][data-ki-button][data-ki-size="xl"] {
+a[href][data-ki-button][data-ki-size="xl"],
+button[data-ki-button][data-ki-size="xl"] {
   --_ki-anchor-button-height: var(--ki-button-xl-height);
   --_ki-anchor-button-padding-inline: var(--ki-button-xl-padding-inline);
   --_ki-anchor-button-gap: var(--ki-button-xl-gap);
@@ -59,11 +65,16 @@ a[href][data-ki-button][data-ki-size="xl"] {
 }
 
 a[href][data-ki-button],
+button[data-ki-button],
 a[href][data-ki-button="secondary"],
 a[href][data-ki-button="secondary"][data-ki-tone="neutral"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-secondary-neutral-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-secondary-neutral-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-secondary-neutral-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-secondary-neutral-disabled-border);
+  --_ki-anchor-button-disabled-shadow: var(--ki-button-secondary-disabled-shadow);
   --_ki-anchor-button-hover-bg: var(--ki-button-secondary-neutral-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-secondary-neutral-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-secondary-neutral-hover-border);
@@ -79,10 +90,15 @@ a[href][data-ki-button="secondary"][data-ki-tone="neutral"] {
   --_ki-anchor-button-active-overlay: var(--ki-button-secondary-active-overlay);
 }
 
-a[href][data-ki-button="primary"] {
+a[href][data-ki-button="primary"],
+button[data-ki-button="primary"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-primary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-primary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-primary-neutral-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-primary-neutral-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-primary-neutral-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-primary-neutral-disabled-border);
+  --_ki-anchor-button-disabled-shadow: var(--ki-button-primary-disabled-shadow);
   --_ki-anchor-button-hover-bg: var(--ki-button-primary-neutral-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-primary-neutral-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-primary-neutral-hover-border);
@@ -98,10 +114,15 @@ a[href][data-ki-button="primary"] {
   --_ki-anchor-button-active-overlay: var(--ki-button-primary-active-overlay);
 }
 
-a[href][data-ki-button="tertiary"] {
+a[href][data-ki-button="tertiary"],
+button[data-ki-button="tertiary"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-tertiary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-tertiary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-tertiary-neutral-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-tertiary-neutral-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-tertiary-neutral-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-tertiary-neutral-disabled-border);
+  --_ki-anchor-button-disabled-shadow: var(--ki-button-tertiary-disabled-shadow);
   --_ki-anchor-button-hover-bg: var(--ki-button-tertiary-neutral-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-tertiary-neutral-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-tertiary-neutral-hover-border);
@@ -119,17 +140,25 @@ a[href][data-ki-button="tertiary"] {
 
 /* Flat variants clear the bevel and overlay inherited from the secondary palette. */
 a[href][data-ki-button="quaternary"],
+button[data-ki-button="quaternary"],
 a[href][data-ki-button="ghost"],
-a[href][data-ki-button="outline"] {
+button[data-ki-button="ghost"],
+a[href][data-ki-button="outline"],
+button[data-ki-button="outline"] {
   --_ki-anchor-button-bevel: initial;
   --_ki-anchor-button-hover-overlay: initial;
   --_ki-anchor-button-active-overlay: initial;
 }
 
-a[href][data-ki-button="quaternary"] {
+a[href][data-ki-button="quaternary"],
+button[data-ki-button="quaternary"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-quaternary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-quaternary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-quaternary-neutral-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-quaternary-neutral-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-quaternary-neutral-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-quaternary-neutral-disabled-border);
+  --_ki-anchor-button-disabled-shadow: var(--ki-button-quaternary-disabled-shadow);
   --_ki-anchor-button-hover-bg: var(--ki-button-quaternary-neutral-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-quaternary-neutral-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-quaternary-neutral-hover-border);
@@ -142,10 +171,15 @@ a[href][data-ki-button="quaternary"] {
   --_ki-anchor-button-backdrop: none;
 }
 
-a[href][data-ki-button="ghost"] {
+a[href][data-ki-button="ghost"],
+button[data-ki-button="ghost"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-ghost-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-ghost-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-ghost-neutral-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-ghost-neutral-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-ghost-neutral-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-ghost-neutral-disabled-border);
+  --_ki-anchor-button-disabled-shadow: var(--ki-button-ghost-disabled-shadow);
   --_ki-anchor-button-hover-bg: var(--ki-button-ghost-neutral-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-ghost-neutral-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-ghost-neutral-hover-border);
@@ -158,7 +192,8 @@ a[href][data-ki-button="ghost"] {
   --_ki-anchor-button-backdrop: none;
 }
 
-a[href][data-ki-button="outline"] {
+a[href][data-ki-button="outline"],
+button[data-ki-button="outline"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-outline-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-outline-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-outline-rest-border);
@@ -170,10 +205,14 @@ a[href][data-ki-button="outline"] {
   --_ki-anchor-button-backdrop: none;
 }
 
-a[href][data-ki-button="primary"][data-ki-tone="success"] {
+a[href][data-ki-button="primary"][data-ki-tone="success"],
+button[data-ki-button="primary"][data-ki-tone="success"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-primary-success-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-primary-success-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-primary-success-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-primary-success-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-primary-success-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-primary-success-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-primary-success-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-primary-success-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-primary-success-hover-border);
@@ -182,10 +221,14 @@ a[href][data-ki-button="primary"][data-ki-tone="success"] {
   --_ki-anchor-button-active-border: var(--ki-button-primary-success-active-border);
 }
 
-a[href][data-ki-button="primary"][data-ki-tone="danger"] {
+a[href][data-ki-button="primary"][data-ki-tone="danger"],
+button[data-ki-button="primary"][data-ki-tone="danger"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-primary-danger-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-primary-danger-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-primary-danger-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-primary-danger-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-primary-danger-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-primary-danger-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-primary-danger-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-primary-danger-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-primary-danger-hover-border);
@@ -194,10 +237,14 @@ a[href][data-ki-button="primary"][data-ki-tone="danger"] {
   --_ki-anchor-button-active-border: var(--ki-button-primary-danger-active-border);
 }
 
-a[href][data-ki-button="secondary"][data-ki-tone="success"] {
+a[href][data-ki-button="secondary"][data-ki-tone="success"],
+button[data-ki-button="secondary"][data-ki-tone="success"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-success-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-success-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-secondary-success-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-secondary-success-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-secondary-success-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-secondary-success-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-secondary-success-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-secondary-success-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-secondary-success-hover-border);
@@ -208,10 +255,14 @@ a[href][data-ki-button="secondary"][data-ki-tone="success"] {
   --_ki-anchor-button-active-overlay: initial;
 }
 
-a[href][data-ki-button="secondary"][data-ki-tone="danger"] {
+a[href][data-ki-button="secondary"][data-ki-tone="danger"],
+button[data-ki-button="secondary"][data-ki-tone="danger"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-danger-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-danger-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-secondary-danger-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-secondary-danger-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-secondary-danger-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-secondary-danger-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-secondary-danger-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-secondary-danger-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-secondary-danger-hover-border);
@@ -222,10 +273,14 @@ a[href][data-ki-button="secondary"][data-ki-tone="danger"] {
   --_ki-anchor-button-active-overlay: initial;
 }
 
-a[href][data-ki-button="tertiary"][data-ki-tone="success"] {
+a[href][data-ki-button="tertiary"][data-ki-tone="success"],
+button[data-ki-button="tertiary"][data-ki-tone="success"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-tertiary-success-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-tertiary-success-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-tertiary-success-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-tertiary-success-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-tertiary-success-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-tertiary-success-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-tertiary-success-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-tertiary-success-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-tertiary-success-hover-border);
@@ -236,10 +291,14 @@ a[href][data-ki-button="tertiary"][data-ki-tone="success"] {
   --_ki-anchor-button-active-overlay: initial;
 }
 
-a[href][data-ki-button="tertiary"][data-ki-tone="danger"] {
+a[href][data-ki-button="tertiary"][data-ki-tone="danger"],
+button[data-ki-button="tertiary"][data-ki-tone="danger"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-tertiary-danger-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-tertiary-danger-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-tertiary-danger-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-tertiary-danger-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-tertiary-danger-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-tertiary-danger-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-tertiary-danger-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-tertiary-danger-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-tertiary-danger-hover-border);
@@ -250,10 +309,14 @@ a[href][data-ki-button="tertiary"][data-ki-tone="danger"] {
   --_ki-anchor-button-active-overlay: initial;
 }
 
-a[href][data-ki-button="quaternary"][data-ki-tone="success"] {
+a[href][data-ki-button="quaternary"][data-ki-tone="success"],
+button[data-ki-button="quaternary"][data-ki-tone="success"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-quaternary-success-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-quaternary-success-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-quaternary-success-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-quaternary-success-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-quaternary-success-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-quaternary-success-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-quaternary-success-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-quaternary-success-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-quaternary-success-hover-border);
@@ -262,10 +325,14 @@ a[href][data-ki-button="quaternary"][data-ki-tone="success"] {
   --_ki-anchor-button-active-border: var(--ki-button-quaternary-success-active-border);
 }
 
-a[href][data-ki-button="quaternary"][data-ki-tone="danger"] {
+a[href][data-ki-button="quaternary"][data-ki-tone="danger"],
+button[data-ki-button="quaternary"][data-ki-tone="danger"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-quaternary-danger-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-quaternary-danger-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-quaternary-danger-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-quaternary-danger-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-quaternary-danger-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-quaternary-danger-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-quaternary-danger-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-quaternary-danger-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-quaternary-danger-hover-border);
@@ -274,10 +341,14 @@ a[href][data-ki-button="quaternary"][data-ki-tone="danger"] {
   --_ki-anchor-button-active-border: var(--ki-button-quaternary-danger-active-border);
 }
 
-a[href][data-ki-button="ghost"][data-ki-tone="success"] {
+a[href][data-ki-button="ghost"][data-ki-tone="success"],
+button[data-ki-button="ghost"][data-ki-tone="success"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-ghost-success-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-ghost-success-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-ghost-success-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-ghost-success-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-ghost-success-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-ghost-success-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-ghost-success-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-ghost-success-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-ghost-success-hover-border);
@@ -286,10 +357,14 @@ a[href][data-ki-button="ghost"][data-ki-tone="success"] {
   --_ki-anchor-button-active-border: var(--ki-button-ghost-success-active-border);
 }
 
-a[href][data-ki-button="ghost"][data-ki-tone="danger"] {
+a[href][data-ki-button="ghost"][data-ki-tone="danger"],
+button[data-ki-button="ghost"][data-ki-tone="danger"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-ghost-danger-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-ghost-danger-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-ghost-danger-rest-border);
+  --_ki-anchor-button-disabled-bg: var(--ki-button-ghost-danger-disabled-bg);
+  --_ki-anchor-button-disabled-fg: var(--ki-button-ghost-danger-disabled-fg);
+  --_ki-anchor-button-disabled-border: var(--ki-button-ghost-danger-disabled-border);
   --_ki-anchor-button-hover-bg: var(--ki-button-ghost-danger-hover-bg);
   --_ki-anchor-button-hover-fg: var(--ki-button-ghost-danger-hover-fg);
   --_ki-anchor-button-hover-border: var(--ki-button-ghost-danger-hover-border);
@@ -298,7 +373,8 @@ a[href][data-ki-button="ghost"][data-ki-tone="danger"] {
   --_ki-anchor-button-active-border: var(--ki-button-ghost-danger-active-border);
 }
 
-a[href][data-ki-button]:where(:not([hidden])) {
+a[href][data-ki-button]:where(:not([hidden])),
+button[data-ki-button]:where(:not([hidden])) {
   --_ki-anchor-button-bg: var(--_ki-anchor-button-rest-bg);
   --_ki-anchor-button-fg: var(--_ki-anchor-button-rest-fg);
   --_ki-anchor-button-border: var(--_ki-anchor-button-rest-border);
@@ -353,8 +429,21 @@ a[href][data-ki-button]:where(:not([hidden])) {
   user-select: none;
 }
 
-/* Extend small links to the density target without changing the painted box. */
-a[href][data-ki-button]::before {
+/* The browser owns disabled state, including buttons inside a disabled fieldset. */
+button[data-ki-button]:where(:disabled) {
+  --_ki-anchor-button-bg: var(--_ki-anchor-button-disabled-bg);
+  --_ki-anchor-button-fg: var(--_ki-anchor-button-disabled-fg);
+  --_ki-anchor-button-border: var(--_ki-anchor-button-disabled-border);
+  --_ki-anchor-button-shadow: var(--_ki-anchor-button-disabled-shadow);
+  --_ki-anchor-button-bevel: var(--_ki-anchor-button-border);
+  --_ki-anchor-button-layer: initial;
+
+  cursor: default;
+}
+
+/* Extend small controls to the density target without changing the painted box. */
+a[href][data-ki-button]::before,
+button[data-ki-button]::before {
   content: "";
   inset-block: calc((100% - var(--ki-density-target-min)) / 2);
   inset-inline: calc((100% - var(--ki-density-target-min)) / 2);
@@ -363,23 +452,27 @@ a[href][data-ki-button]::before {
 }
 
 /* A wrapped label gets the same padding and flex gap as the button's label slot. */
-a[href][data-ki-button]:where(:has(> span)) {
+a[href][data-ki-button]:where(:has(> span)),
+button[data-ki-button]:where(:has(> span)) {
   gap: calc(var(--_ki-anchor-button-gap) - var(--ki-button-label-padding-inline));
   padding-inline: calc(var(--_ki-anchor-button-padding-inline) - var(--ki-button-border-width));
 }
 
-a[href][data-ki-button] > :where(span) {
+a[href][data-ki-button] > :where(span),
+button[data-ki-button] > :where(span) {
   min-inline-size: 0;
   padding-inline: var(--ki-button-label-padding-inline);
 }
 
-a[href][data-ki-button] > :where(svg, ki-icon) {
+a[href][data-ki-button] > :where(svg, ki-icon),
+button[data-ki-button] > :where(svg, ki-icon) {
   block-size: var(--_ki-anchor-button-icon-size);
   inline-size: var(--_ki-anchor-button-icon-size);
 }
 
 @media (hover: hover) {
-  a[href][data-ki-button]:where(:hover:not(:active)) {
+  a[href][data-ki-button]:where(:hover:not(:active)),
+  button[data-ki-button]:where(:enabled:hover:not(:active)) {
     --_ki-anchor-button-bg: var(--_ki-anchor-button-hover-bg);
     --_ki-anchor-button-fg: var(--_ki-anchor-button-hover-fg);
     --_ki-anchor-button-border: var(--_ki-anchor-button-hover-border);
@@ -391,17 +484,20 @@ a[href][data-ki-button] > :where(svg, ki-icon) {
   }
 }
 
-a[href][data-ki-button]:where(:focus) {
+a[href][data-ki-button]:where(:focus),
+button[data-ki-button]:where(:focus) {
   outline: var(--ki-button-focus-ring-width) solid transparent;
   outline-offset: var(--ki-button-focus-ring-offset);
 }
 
-a[href][data-ki-button]:where(:focus-visible) {
+a[href][data-ki-button]:where(:focus-visible),
+button[data-ki-button]:where(:focus-visible) {
   box-shadow: var(--ki-button-focus-ring-shadow);
   outline-color: var(--ki-button-focus-ring-color);
 }
 
-a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])) {
+a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])),
+button[data-ki-button]:where(:enabled:active:not([data-ki-button="outline"])) {
   --_ki-anchor-button-bg: var(--_ki-anchor-button-active-bg);
   --_ki-anchor-button-fg: var(--_ki-anchor-button-active-fg);
   --_ki-anchor-button-border: var(--_ki-anchor-button-active-border);
@@ -414,19 +510,22 @@ a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a[href][data-ki-button] {
+  a[href][data-ki-button],
+  button[data-ki-button] {
     transition-duration: var(--ki-motion-duration-fast);
     transition-property: background-color, box-shadow, transform;
     transition-timing-function: var(--ki-motion-easing-out);
   }
 
-  a[href][data-ki-button]:where(:active) {
+  a[href][data-ki-button]:where(:active),
+  button[data-ki-button]:where(:enabled:active) {
     transform: scale(0.98);
   }
 }
 
 @media (forced-colors: active) {
-  a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])) {
+  a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])),
+  button[data-ki-button]:where(:enabled:active:not([data-ki-button="outline"])) {
     background-image: none;
     outline: var(--ki-button-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-button-focus-ring-offset);

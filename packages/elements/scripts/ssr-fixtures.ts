@@ -346,6 +346,20 @@ ${lazyRegistration}`,
     document: fixtureDocument('form', nativeForm),
     registration: registerForm + markFormReady,
   },
+  'form-submit': {
+    document: fixtureDocument(
+      'form-submit',
+      `<form action="/__kimen_ssr__/form-submit" method="get">
+  <ki-form heading="Preferences">
+    <label>Topic <input name="topic" value="Original"></label>
+    <label><input type="checkbox" name="updates" value="yes"> Updates</label>
+    <button type="submit" slot="actions" data-ki-button="primary" name="intent" value="save">Save preferences</button>
+  </ki-form>
+</form>`,
+    ),
+    registration: lazyRegistration,
+    extraSheets: ['ki-button', 'anchor-button'],
+  },
   'form-late-overwrite': {
     document: fixtureDocument('form-late-overwrite', nativeForm),
     registration:
