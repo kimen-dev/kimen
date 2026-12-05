@@ -8,10 +8,6 @@ import { Animated, Platform } from 'react-native';
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
-import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as alert } from '@kimen/react-native/theme/onmars/ki-alert';
-import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
 import {
   action,
   mockJavaScriptAnimations,
@@ -20,10 +16,7 @@ import {
   overlayTests,
 } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [alert, alertMaterial],
-  [dialog, dialogMaterial],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-alert', 'ki-dialog');
 
 it('S19 does not announce a native dialog until it receives onShow', async () => {
   const announced = jest.fn();

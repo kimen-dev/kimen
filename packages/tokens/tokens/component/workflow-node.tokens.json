@@ -17,6 +17,10 @@
         "$value": "{ki.radius.component.xl}",
         "$description": "Step corner."
       },
+      "icon-radius": {
+        "$value": "{ki.radius.component.xs}",
+        "$description": "Corner of the step icon surface."
+      },
       "selected-bg": {
         "$value": "{ki.list.item.selected-bg}",
         "$description": "Selected step surface."
@@ -38,7 +42,7 @@
         "$description": "Port ring width."
       },
       "port-size": {
-        "$value": "{ki.button.md.radius}",
+        "$value": "{ki.space.lg}",
         "$description": "Port diameter."
       },
       "size-unit": {

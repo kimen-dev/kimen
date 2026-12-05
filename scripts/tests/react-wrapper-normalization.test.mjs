@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 import {
+  initialPresentationByTag,
   normalizeReactWrapper,
   reactPropResets,
 } from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
@@ -182,3 +183,38 @@ for (const { tag, prop, supplied, live, reset } of [
     });
   }
 }
+
+test('React presentation arguments use reflected CEM attribute names and stay opt-in', () => {
+  const member = (name, attribute, reflects = true) => ({ name, attribute, reflects });
+  const manifest = {
+    modules: [
+      {
+        declarations: [
+          {
+            tagName: 'ki-avatar',
+            members: [member('size', 'avatar-size'), member('initials', 'initials')],
+          },
+          {
+            tagName: 'ki-card',
+            members: [member('variant', 'variant')],
+          },
+          {
+            tagName: 'ki-empty-state',
+            members: [member('size', 'size'), member('surface', 'surface')],
+          },
+        ],
+      },
+    ],
+  };
+  const attributes = initialPresentationByTag(manifest);
+  assert.deepEqual(attributes.get('ki-avatar'), { size: 'avatar-size' });
+  const input = 'createComponent({ tagName: "ki-avatar", defineCustomElement: defineKiAvatar });';
+  const render = (source) =>
+    normalizeReactWrapper(source, 'ki-avatar.ts', [], {}, {}, attributes.get('ki-avatar'));
+  const output = render(input);
+  assert.match(output, /initialAttributes: \{"size":"avatar-size"\}/u);
+  assert.equal(render(output), output);
+
+  manifest.modules[0].declarations[0].members[0].reflects = false;
+  assert.throws(() => initialPresentationByTag(manifest), /ki-avatar.*size.*reflect/u);
+});

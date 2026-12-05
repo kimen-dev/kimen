@@ -1,7 +1,5 @@
 // @native:ki-drawer
 // @spec:103-ki-drawer
-import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer';
-import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import {
@@ -30,7 +28,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseDrawer, drawerMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-drawer');
 
 const heading = 'Edit incident';
 const drawer = (props: Omit<KiDrawerProps, 'heading'> = {}) => (

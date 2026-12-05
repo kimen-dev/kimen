@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
+
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { buildSync } from 'esbuild';
 import { expect, it } from 'vitest';
 import { nativeRoot } from './shared-logic.mjs';
+import { bundleNativeEntry } from './size.mjs';
 
 const require = createRequire(import.meta.url);
 const glyphs = ['ellipsis', 'chevrons-up-down', 'log-out', 'monitor', 'moon', 'sun', 'user'];
@@ -41,3 +44,19 @@ it('keeps toolbar and account glyphs when a production consumer imports both ent
   );
   expect(retained).toEqual(glyphs);
 });
+
+it.each(['./ki-toolbar', './ki-user-menu'])(
+  'keeps the public grouped menu trigger out of %s',
+  (entry) => {
+    const { metafile } = bundleNativeEntry(entry, { metafile: true });
+    const chunks = Object.values(metafile.outputs)
+      .flatMap(({ inputs }) => Object.entries(inputs))
+      .filter(([path, { bytesInOutput }]) => path.startsWith('dist/') && bytesInOutput > 0)
+      .map(([path]) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+    const leaked = chunks.flatMap(
+      (source) =>
+        source.match(/^\/\/ src\/(?:grouped-overlay-trigger|grouped-anchor)\.tsx?$/gmu) ?? [],
+    );
+    expect(leaked).toEqual([]);
+  },
+);

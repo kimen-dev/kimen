@@ -43,6 +43,24 @@ state on reset. Controlled updates change the display silently. The date
 and time editors send `onInput` before their completion callbacks on a
 changed commit. The time editor also supports the standard `onChange`.
 
+## Exact locale subdivisions
+
+On devices without locale week data, `KiDatePicker` and `KiCalendar` use the
+territory prefix of a locale subdivision. To validate full `rg` and `sd`
+subdivision codes and resolve CLDR aliases, call this once before rendering
+either component.
+
+```ts
+import { registerLocaleSubdivisions } from '@kimen/react-native/locale-subdivisions';
+
+registerLocaleSubdivisions();
+```
+
+With registration, an invalid subdivision such as `en-US-u-rg-gbfoo` leaves
+Sunday as the first day of the week. The subdivision table enters the app
+bundle through the opt-in entry. Week data supplied by the device and an
+explicit `firstDayOfWeek` keep their precedence.
+
 Use the light and dark schemes to review an empty editor, a provisional and
 completed range, an invalid edit with its error visible, a selected time,
 and a grid with selected and booked appointments. The increased-contrast

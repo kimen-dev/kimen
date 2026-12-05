@@ -19,12 +19,14 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
-import { ConversationTranscript, isConversationMessage } from './conversation-context.js';
+import { ConversationTranscript } from './conversation-context.js';
+import { conversationMessage, hasConversationMarker } from './conversation-markers.js';
+import { messageSourceText } from './conversation-content.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiConversationProps } from './generated/ki-conversation.js';
@@ -33,37 +35,11 @@ import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
 
 type TranscriptItem = ReturnType<typeof Children.toArray>[number];
-const transcriptContainers: ReadonlySet<ReturnType<typeof cloneElement>['type']> = new Set([
-  Text,
-  View,
-  ScrollView,
-  Pressable,
-]);
-
-function transcriptText(children: ReactNode, inline = false): string {
-  const runs = overlayTextRuns(children).map((run) => {
-    if (typeof run === 'string') return run;
-    if (
-      isValidElement<{ children?: ReactNode }>(run.node) &&
-      transcriptContainers.has(run.node.type)
-    )
-      return transcriptText(run.node.props.children, run.node.type === Text);
-    return '';
-  });
-  return inline
-    ? runs.join('')
-    : runs
-        .map((run) => run.trim())
-        .filter(Boolean)
-        .join(' ');
-}
-
 function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
   return Children.toArray(children).flatMap((node) => {
     if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
@@ -74,39 +50,50 @@ function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
   });
 }
 
-function messageProps(item: TranscriptItem): KiMessageProps | undefined {
-  if (isValidElement<KiMessageProps>(item) && isConversationMessage(item.type)) return item.props;
-  return undefined;
+function transcriptMessage(item: TranscriptItem) {
+  if (!isValidElement<KiMessageProps>(item)) return undefined;
+  return hasConversationMarker(item.type, conversationMessage) ? item.props : undefined;
 }
 
 function itemKey(item: TranscriptItem, index: number): string {
   return isValidElement(item) && item.key !== null ? item.key : String(index);
 }
 
-function useTranscriptAnnouncements(items: readonly TranscriptItem[]) {
+function useTranscriptAnnouncements(
+  items: readonly TranscriptItem[],
+  replyAnnouncementLabel: string,
+) {
   const prior = useRef<ReadonlyMap<string, boolean> | undefined>(undefined);
-
   useEffect(() => {
     const previous = prior.current;
     const committed = new Map<string, boolean>();
     prior.current = committed;
     items.forEach((item, index) => {
-      const props = messageProps(item);
+      const props = transcriptMessage(item);
       if (!props) return;
       const key = itemKey(item, index);
       const streaming = props.streaming === true;
       committed.set(key, streaming);
-      if (previous && !streaming && previous.get(key) !== false) {
-        const name = messageAuthor(props.messageRole ?? 'assistant', props.author);
-        const body = props.announcementText ?? transcriptText(props.children);
-        announceFeedback(body ? `${name}. ${body}` : name, false);
+      if (!previous || streaming || previous.get(key) === false) return;
+      const explicit = props.announcement?.trim();
+      if (explicit) {
+        announceFeedback(explicit, false);
+        return;
       }
+      const role = props.messageRole ?? 'assistant';
+      const name = messageAuthor(role, props.author);
+      const body = props.announcementText ?? messageSourceText(props.children);
+      announceFeedback(
+        body ? `${name}. ${body}` : isAssistantReplyRole(role) ? replyAnnouncementLabel : name,
+        false,
+      );
     });
-  }, [items]);
+  }, [items, replyAnnouncementLabel]);
 }
 
 export function KiConversation(props: KiConversationProps) {
-  const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
+  const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom } =
+    resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const list = useRef<FlatList<TranscriptItem>>(null);
   const heading = useRef<OverlayFocusTarget>(null);
@@ -123,10 +110,10 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => transcriptItems(children), [children]);
-  useTranscriptAnnouncements(items);
+  useTranscriptAnnouncements(items, replyAnnouncementLabel);
   let latest = -1;
   items.forEach((item, index) => {
-    const message = messageProps(item);
+    const message = transcriptMessage(item);
     if (message && isAssistantReplyRole(message.messageRole)) latest = index;
   });
 

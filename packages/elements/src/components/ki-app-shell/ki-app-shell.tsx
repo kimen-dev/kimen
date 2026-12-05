@@ -1,5 +1,6 @@
 import '../../../icons/menu.js';
 import { Component, Element, Event, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 
 const DEFAULT_BREAKPOINT = '760px';
@@ -137,6 +138,7 @@ export class KiAppShell {
   }
 
   private observeWidth(): void {
+    if (isServer) return;
     if (!this.probe || this.observer) return;
     this.observer = new ResizeObserver(this.syncWidth);
     this.observer.observe(this.host);
@@ -154,6 +156,7 @@ export class KiAppShell {
   }
 
   private measureInitialWidth(breakpoint: string): boolean {
+    if (isServer) return false;
     const root = this.host.shadowRoot;
     if (!root) return false;
     // Render runs with the host's stylesheet attached. A temporary probe can

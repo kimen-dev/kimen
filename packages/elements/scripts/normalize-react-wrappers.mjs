@@ -46,12 +46,38 @@ function optionalEventKeys(parsed, replacements) {
   if (optionalMaps.size) visit(parsed);
 }
 
+// A reflected prop can still be application state. Only these presentation
+// props are approved for initial HTML. Read their attribute names from CEM.
+const initialPresentation = {
+  'ki-avatar': ['size'],
+  'ki-card': ['variant'],
+  'ki-empty-state': ['size', 'surface'],
+};
+
+export function initialPresentationByTag(manifest) {
+  const declarations = manifest.modules.flatMap((module) => module.declarations ?? []);
+  return new Map(
+    Object.entries(initialPresentation).map(([tag, keys]) => {
+      const declaration = declarations.find((entry) => entry.tagName === tag);
+      const attributes = keys.map((key) => {
+        const field = declaration?.members?.find((member) => member.name === key);
+        if (field?.reflects !== true || typeof field.attribute !== 'string') {
+          throw new Error(`React initial HTML: ${tag}.${key} must reflect a CEM attribute`);
+        }
+        return [key, field.attribute];
+      });
+      return [tag, Object.fromEntries(attributes)];
+    }),
+  );
+}
+
 export function normalizeReactWrapper(
   source,
   file,
   mutableProps = [],
   propDefaults = {},
   propAttributes = {},
+  initialAttributes = {},
 ) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
@@ -75,6 +101,7 @@ export function normalizeReactWrapper(
   }
   optionalEventKeys(parsed, replacements);
   const options = [];
+  if (Object.keys(initialAttributes).length) options.push(['initialAttributes', initialAttributes]);
   if (mutableProps.length) options.push(['mutableProps', mutableProps]);
   // A single literal keeps generated source maps from mapping every field.
   if (Object.keys(propDefaults).length || Object.keys(propAttributes).length) {
@@ -147,6 +174,10 @@ export function reactPropResets(props, mutable) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
+  const manifest = JSON.parse(
+    readFileSync(new URL('../generated/custom-elements.json', import.meta.url), 'utf8'),
+  );
+  const attributes = initialPresentationByTag(manifest);
   const componentsDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
   const docs = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'));
   const mutableProps = new Map(
@@ -170,6 +201,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       file,
       [...mutable].sort(),
       ...reactPropResets(propsByTag.get(tag) ?? [], mutable),
+      attributes.get(tag),
     );
     if (normalized !== source) writeFileSync(path, normalized);
   }

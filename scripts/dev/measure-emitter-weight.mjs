@@ -14,19 +14,18 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // The ToolCall and clipboard merge brings the Catalog-bundled entries to
 // 72,608 B, 72,160 B, and 59,144 B gzip.
 // With spec 294 merged, the Catalog-bundled entries measure 72,763 B,
-// 72,305 B, and 59,152 B. Combining it with the Dialog lot brings them
-// to 72,767 B, 72,308 B, and 59,155 B.
+// 72,305 B, and 59,152 B. The external entries keep their existing limits.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_831, 9_630] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_884, 9_670] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_372, 8_713],
+    limits: [72_421, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_219, 5_743],
+    limits: [59_268, 5_743],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');

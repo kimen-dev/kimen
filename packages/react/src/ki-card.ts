@@ -19,6 +19,7 @@ export type KiCardEvents = {
 
 export const KiCard: StencilReactComponent<KiCardElement, KiCardEvents, Components.KiCard> = /*@__PURE__*/ createComponent<KiCardElement, KiCardEvents, Components.KiCard>({
     tagName: 'ki-card',
+    initialAttributes: {"variant":"variant"},
     propResetData: "{\"defaults\":{\"interactive\":false,\"variant\":\"default\"},\"attributes\":{}}",
     elementClass: KiCardElement,
     events: {

@@ -12,6 +12,17 @@ Set `current` to the open conversation ID and replace the `items` array when the
 
 <Demo code={`<ki-conversation-list label="Chats" current="release" searchable items='[{"id":"release","title":"Release notes","updated":"2026-11-30T12:00:00Z","pinned":true},{"id":"chart","title":"Chart review","updated":"2026-11-29T12:00:00Z","running":true}]'></ki-conversation-list>`} />
 
+## Row destinations and metadata
+
+Set `href` on an item passed through the typed `items` property to render a
+native link. Its destination can be a relative path, fragment, query or HTTP(S)
+URL. The current row still exposes its current-page state. Rows without a
+supported destination, including rows supplied through HTML or GenUI JSON,
+use the existing `ki-open-conversation` event.
+
+Use `metadata` for one line of plain text, such as a date and author formatted
+by the application. The row title remains its accessible name.
+
 ## API reference
 
 <CemApi tag="ki-conversation-list" />

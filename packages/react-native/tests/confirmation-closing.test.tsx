@@ -4,22 +4,12 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
-import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
-import { tokens as confirmationMd } from '@kimen/react-native/theme/material3/ki-confirmation';
-import { tokens as checkboxBase } from '@kimen/react-native/theme/onmars/ki-checkbox';
-import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-checkbox';
-import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, modal, modalContainer, styles } from './overlay-support.js';
 
 import { Animated, Platform } from 'react-native';
 
-const { renderOverlay } = compositeTests(
-  [confirmationBase, confirmationMd],
-  [checkboxBase, checkboxMd],
-  [dialogBase, dialogMd],
-);
+const { renderOverlay } = compositeTests('ki-confirmation', 'ki-checkbox', 'ki-dialog');
 
 it.each(['android', 'ios'] as const)(
   'S8 plays the exit and rejects a queued decision on %s',

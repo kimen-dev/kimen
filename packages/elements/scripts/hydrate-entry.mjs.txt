@@ -1,0 +1,178 @@
+import { randomBytes } from 'node:crypto';
+import { renderToString as stencilRender } from './renderer.mjs';
+import { idReferences } from './ssr-id-references.mjs';
+import { lightTableCss, tagSheets } from './token-sheets.mjs';
+
+export { serializeProperty } from './renderer.mjs';
+
+const idNodes = ['[id]', '[href^="#"]', ...idReferences.map((name) => `[${name}]`)].join(',');
+
+function namespaceAnnotations(document, authoredIds) {
+  const namespace = randomBytes(12).toString('base64url');
+  const scopedIds = new Map();
+  const scopedNodes = new Set();
+  let index = 0;
+  for (const [host, elements] of document.__kimenScopedElements ?? []) {
+    const prefix = `${namespace}_s${++index}`;
+    const annotation = host.getAttribute('s-id');
+    if (annotation) scopedIds.set(annotation, prefix);
+    for (const element of elements) scopedNodes.add(element);
+    namespaceElementIds(elements, prefix);
+    isolateScopedFormControls(elements);
+    hideUnassignedContent(host, elements);
+  }
+  // Coordination such as Tabs assigns IDs to slotted author elements without
+  // a VNode. Retain the author's own IDs and namespace the ones SSR assigned.
+  namespaceElementIds(
+    document.body.querySelectorAll(idNodes),
+    `${namespace}_light`,
+    (node) => !authoredIds.has(node) && !scopedNodes.has(node),
+  );
+  const hostId = (id) => scopedIds.get(id) ?? `${namespace}_${id}`;
+  function annotate(parts, owner) {
+    // Stencil accepts zero as the owner of any authored slot child. Its
+    // ordinal must still begin with the original number for slot ordering.
+    if (parts[owner] === '0') parts[owner + 1] += `_${namespace}`;
+    else parts[owner] = hostId(parts[owner]);
+    return parts.join('.');
+  }
+  function visit(node) {
+    if (node.nodeType === 1) {
+      const owner = node.getAttribute('s-id');
+      const child = node.getAttribute('c-id');
+      if (owner && /^\d+$/u.test(owner)) node.setAttribute('s-id', hostId(owner));
+      if (child && /^\d+\.\d+/u.test(child)) node.setAttribute('c-id', annotate(child.split('.'), 0));
+      if (node.shadowRoot) visit(node.shadowRoot);
+      if (node.localName === 'template' && node.content) visit(node.content);
+    } else if (node.nodeType === 8 && /^[corst]\.\d+(?:\.|$)/u.test(node.nodeValue)) {
+      node.nodeValue = annotate(node.nodeValue.split('.'), 1);
+    }
+    for (const child of node.childNodes) visit(child);
+  }
+  visit(document.body);
+}
+
+function namespaceElementIds(elements, prefix, shouldNamespace = () => true) {
+  const ids = new Map();
+  const references = [];
+  for (const node of elements) {
+    if (node.nodeType !== 1) continue;
+    if (node.id && shouldNamespace(node)) {
+      const id = `${prefix}_${node.id}`;
+      ids.set(node.id, id);
+      node.id = id;
+    }
+    for (const attribute of idReferences) {
+      const value = node.getAttribute(attribute);
+      if (value) references.push([node, attribute, value]);
+    }
+    const href = node.getAttribute('href');
+    if (href?.startsWith('#')) references.push([node, 'href', href]);
+  }
+  if (!ids.size) return;
+  for (const [node, attribute, value] of references) {
+    if (attribute === 'href') {
+      const id = ids.get(value.slice(1));
+      if (id) node.setAttribute(attribute, '#' + id);
+    } else {
+      node.setAttribute(attribute, value.replaceAll(/\S+/gu, (id) => ids.get(id) ?? id));
+    }
+  }
+}
+
+const nativeFormControls = new Set(['button', 'fieldset', 'input', 'object', 'output', 'select', 'textarea']);
+
+function isolateScopedFormControls(nodes) {
+  const generated = new Set(nodes);
+  for (const node of nodes) {
+    if (node.nodeType !== 1 || !nativeFormControls.has(node.localName) || node.hasAttribute('form')) continue;
+    const form = node.closest('form');
+    // A native shadow root blocks implied association with an outside form.
+    // Preserve that boundary when its controls become ordinary light DOM.
+    if (form && !generated.has(form)) node.setAttribute('form', '');
+  }
+}
+
+function hideUnassignedContent(host, nodes) {
+  const generated = new Set(nodes);
+  for (const child of Array.from(host.childNodes)) {
+    if (generated.has(child) || child['s-sh']) continue;
+    if (child.nodeType === 1) {
+      child.setAttribute('hidden', '');
+      child.setAttribute('data-ki-ssr-unassigned', '');
+    } else if (child.nodeType === 3 && child.textContent.trim()) {
+      // Native shadow projection omits unassigned source text. Preserve it for
+      // enhancement while keeping it out of the first paint in scoped output.
+      const source = host.ownerDocument.createElement('span');
+      source.setAttribute('hidden', '');
+      source.setAttribute('data-ki-ssr-unassigned', 'text');
+      host.insertBefore(source, child);
+      source.appendChild(child);
+    }
+  }
+}
+
+export async function renderToString(html, options) {
+  const visibleTables = [];
+  const authoredIds = new Set();
+  const result = await stencilRender(html, {
+    ...options,
+    async beforeHydrate(document) {
+      await options?.beforeHydrate?.(document);
+      for (const node of document.querySelectorAll('[id]')) authoredIds.add(node);
+      visibleTables.push(...document.querySelectorAll('ki-table > table:not([hidden])'));
+    },
+    async afterHydrate(document) {
+      // The light-DOM table has no virtual children. Stencil hides its authored
+      // table during SSR, so restore the visibility captured before rendering.
+      for (const table of visibleTables) table.removeAttribute('hidden');
+      namespaceAnnotations(document, authoredIds);
+      await options?.afterHydrate?.(document);
+      if (options?.fullDocument !== false) return;
+      const table = document.querySelector('ki-table');
+      if (!table) return;
+      const style = document.createElement('style');
+      style.setAttribute('data-ki-ssr-table', '');
+      style.textContent = lightTableCss;
+      table.prepend(style);
+    },
+  });
+  if (result.diagnostics.length > 0) {
+    throw new AggregateError(
+      result.diagnostics,
+      result.diagnostics.map(({ messageText }) => messageText).join('\n'),
+    );
+  }
+  if (!result.html) throw new Error('SSR render returned no HTML');
+  if (options?.fullDocument !== false && result.components.some(({ tag }) => tag === 'ki-table')) {
+    result.html = result.html.replace(
+      /<\/head>(?=\s*<body\b)/u,
+      `<style data-ki-ssr-table>${lightTableCss}</style></head>`,
+    );
+  }
+  const mode = options?.serializeShadowRoot;
+  const hasScopedStyles =
+    mode === 'scoped' ||
+    (mode && typeof mode === 'object' && (mode.default === 'scoped' || mode.scoped?.length));
+  if (options?.fullDocument === false && hasScopedStyles) {
+    const css = result.styles.filter(({ id }) => id).map(({ content }) => content).join('\n');
+    if (css) {
+      result.html = `<style data-styles>${css.replaceAll(/<\/style/giu, '<\\/style')}</style>${result.html}`;
+    }
+  }
+  return result;
+}
+
+export function tokenStylesheets(tags) {
+  const sheets = new Set();
+  const visited = new Set();
+  function visit(tag) {
+    if (visited.has(tag) || !Object.hasOwn(tagSheets, tag)) return;
+    visited.add(tag);
+    const { sheet, children } = tagSheets[tag];
+    if (sheet) sheets.add(tag);
+    for (const child of children) visit(child);
+  }
+  for (const tag of tags) visit(tag);
+  return ['core', ...[...sheets].sort()].map((sheet) => `@kimen/tokens/css/${sheet}`);
+}

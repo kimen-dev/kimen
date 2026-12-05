@@ -1,0 +1,211 @@
+/* A chip can be display text, a link, or the label of a native filter. */
+span[data-ki-chip],
+a[href][data-ki-chip],
+label[data-ki-chip="filter"] {
+  --_ki-native-chip-height: var(--ki-chip-height);
+  --_ki-native-chip-inset: var(--ki-chip-inset);
+  --_ki-native-chip-font-size: var(--ki-chip-font-size);
+  --_ki-native-chip-line-height: var(--ki-chip-line-height);
+}
+
+span[data-ki-chip][data-ki-size="sm"],
+a[href][data-ki-chip][data-ki-size="sm"],
+label[data-ki-chip="filter"][data-ki-size="sm"] {
+  --_ki-native-chip-height: var(--ki-chip-height-sm);
+  --_ki-native-chip-inset: var(--ki-chip-inset-sm);
+  --_ki-native-chip-font-size: var(--ki-chip-font-size-sm);
+  --_ki-native-chip-line-height: var(--ki-chip-line-height-sm);
+}
+
+a[href][data-ki-chip],
+label[data-ki-chip="filter"] {
+  position: relative;
+  margin-block: max(0px, calc((var(--ki-density-target-min) - var(--_ki-native-chip-height)) / 2));
+  cursor: pointer;
+}
+
+span[data-ki-chip]:where(:not([hidden])),
+a[href][data-ki-chip]:where(:not([hidden])),
+label[data-ki-chip="filter"]:where(:not([hidden])) {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-block-size: var(--_ki-native-chip-height);
+  min-inline-size: var(--_ki-native-chip-height);
+  max-inline-size: 100%;
+  padding-inline: var(--_ki-native-chip-inset);
+  overflow-wrap: anywhere;
+  border: var(--ki-chip-border-width) solid var(--ki-chip-border);
+  border-radius: var(--ki-chip-radius);
+  background-color: var(--ki-chip-bg);
+  background-image: var(--ki-chip-bg-image);
+  backdrop-filter: var(--ki-chip-backdrop-filter);
+  color: var(--ki-chip-fg);
+  font-family: var(--ki-chip-font-family);
+  font-size: var(--_ki-native-chip-font-size);
+  font-weight: var(--ki-chip-font-weight);
+  line-height: var(--_ki-native-chip-line-height);
+  text-decoration: none;
+}
+
+/* Extend the hit area around the pill, as the registered chip does. */
+a[href][data-ki-chip]::after,
+input:is([type="checkbox"], [type="radio"]):enabled + label[data-ki-chip="filter"]::after {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
+  inset-inline: min(0px, calc((100% - var(--ki-density-target-min)) / 2));
+  border-radius: inherit;
+}
+
+/* Display chips use the filled, non-action appearance of an input chip. */
+span[data-ki-chip] {
+  border-width: 0;
+  background-color: var(--ki-chip-input-bg);
+  color: var(--ki-chip-input-fg);
+}
+
+/* The real input remains in the tab order and the accessibility tree. */
+input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
+  position: absolute;
+  inline-size: var(--ki-chip-border-width);
+  block-size: var(--ki-chip-border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Keep the focus target on the chip even when its flex row wraps. */
+span[data-ki-chip-filter]:where(:not([hidden])) {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+span[data-ki-chip-filter]
+  > input:is([type="checkbox"], [type="radio"]):has(+ label[data-ki-chip="filter"]:not([hidden])) {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  clip-path: none;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  a[href][data-ki-chip]:hover,
+  input:is([type="checkbox"], [type="radio"]):where(:enabled:not(:checked))
+    + label[data-ki-chip="filter"]:hover {
+    background-color: var(--ki-chip-hover-bg);
+    color: var(--ki-chip-hover-fg);
+  }
+}
+
+input:is([type="checkbox"], [type="radio"]):checked + label[data-ki-chip="filter"] {
+  background-color: var(--ki-chip-selected-bg);
+  color: var(--ki-chip-selected-fg);
+  border-color: var(--ki-chip-selected-border);
+  border-radius: var(--ki-chip-selected-radius);
+}
+
+/* Retain a shape cue in themes where the selected and resting radii match. */
+input:is([type="checkbox"], [type="radio"]):checked + label[data-ki-chip="filter"]::before {
+  content: "";
+  flex: none;
+  inline-size: calc(var(--ki-chip-icon-size) / 2);
+  block-size: calc(var(--ki-chip-icon-size) / 4);
+  margin-inline-end: var(--ki-chip-gap);
+  border-block-end: var(--ki-chip-border-width) solid currentcolor;
+  border-inline-start: var(--ki-chip-border-width) solid currentcolor;
+  transform: rotate(-45deg);
+}
+
+/* The mark has physical orientation, independent of the reading direction. */
+input:is([type="checkbox"], [type="radio"]):checked
+  + label[data-ki-chip="filter"]:dir(rtl)::before {
+  transform: rotate(45deg);
+}
+
+a[href][data-ki-chip]:active,
+input:is([type="checkbox"], [type="radio"]):where(:enabled):active + label[data-ki-chip="filter"],
+input:is([type="checkbox"], [type="radio"]):where(:enabled) + label[data-ki-chip="filter"]:active {
+  background-color: var(--ki-chip-pressed-bg);
+  color: var(--ki-chip-pressed-fg);
+  border-color: var(--ki-chip-border);
+}
+
+input:is([type="checkbox"], [type="radio"]):where(:enabled):is([aria-invalid="true"], :user-invalid)
+  + label[data-ki-chip="filter"] {
+  border-color: var(--ki-text-danger-high-em);
+  border-style: dashed;
+}
+
+input:is([type="checkbox"], [type="radio"]):disabled + label[data-ki-chip="filter"] {
+  background-color: var(--ki-chip-bg);
+  border-color: var(--ki-chip-disabled-border);
+  color: var(--ki-chip-disabled-ink);
+  cursor: default;
+}
+
+a[href][data-ki-chip]:focus-visible,
+input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="filter"] {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a[href][data-ki-chip],
+  label[data-ki-chip="filter"] {
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-property: background-color, border-color, border-radius, color;
+    transition-timing-function: var(--ki-motion-easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  span[data-ki-chip] {
+    border-width: var(--ki-chip-border-width);
+    border-color: CanvasText;
+  }
+
+  label[data-ki-chip="filter"] {
+    border-color: CanvasText;
+  }
+
+  a[href][data-ki-chip] {
+    border-color: LinkText;
+    color: LinkText;
+  }
+
+  input:is([type="checkbox"], [type="radio"]):where(:enabled):checked
+    + label[data-ki-chip="filter"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  input:is([type="checkbox"], [type="radio"]):disabled + label[data-ki-chip="filter"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  a[href][data-ki-chip]:focus-visible,
+  input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="filter"] {
+    outline-color: Highlight;
+  }
+
+  input:is([type="checkbox"], [type="radio"]):where(:enabled):is(
+      [aria-invalid="true"],
+      :user-invalid
+    )
+    + label[data-ki-chip="filter"] {
+    border-color: CanvasText;
+    border-style: dashed;
+    background-clip: padding-box;
+  }
+}

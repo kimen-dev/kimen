@@ -62,6 +62,7 @@ export function createComponent<
   mutableProps = [],
   propResetData = '{"defaults":{},"attributes":{}}',
   defineCustomElement,
+  initialAttributes = {},
 }: {
   tagName: string;
   elementClass: { prototype: I };
@@ -69,8 +70,10 @@ export function createComponent<
   mutableProps?: readonly string[];
   propResetData?: string;
   defineCustomElement: () => void;
+  initialAttributes?: Readonly<Record<string, string>>;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
+  const presentation = Object.entries(initialAttributes);
   const eventNames: EventNames = events;
   const eventName = (key: string) => (Object.hasOwn(events, key) ? eventNames[key] : undefined);
   let resets: PropResets | undefined;
@@ -81,7 +84,18 @@ export function createComponent<
     const listeners = useRef(new Map<string, Registration>());
     const previousClass = useRef('');
     const { className, class: legacyClass, ...rest } = props as Record<string, unknown>;
-    const nextClass = (className ?? legacyClass ?? '') as string;
+    const desired = classTokens((className ?? legacyClass ?? '') as string);
+    const nextClass = desired.join(' ');
+    // Keep React's initial host values stable across renders. After the
+    // first render the wrapper owns class tokens and Stencil reflects props.
+    const initialHostProps = useRef<Record<string, string | undefined> | null>(null);
+    if (initialHostProps.current === null) {
+      initialHostProps.current = { class: nextClass || undefined };
+      for (const [key, attribute] of presentation) {
+        const value = rest[key];
+        if (typeof value === 'string') initialHostProps.current[attribute] = value;
+      }
+    }
     const reactProps: Record<string, unknown> = {};
     const elementProps: Record<string, unknown> = {};
     for (const key of Object.keys(rest)) {
@@ -142,12 +156,17 @@ export function createComponent<
           }
         } else {
           properties[key] = value;
-          if (value === null && key in HTMLElement.prototype) node.removeAttribute(key);
+          if (value == null) {
+            const attribute = Object.hasOwn(initialAttributes, key)
+              ? initialAttributes[key]
+              : undefined;
+            if (attribute !== undefined || key in HTMLElement.prototype)
+              node.removeAttribute(attribute ?? key);
+          }
         }
       }
       // Stencil also owns classes on the host, including hydration and scope markers.
       if (previousClass.current !== nextClass) {
-        const desired = classTokens(nextClass);
         for (const token of classTokens(previousClass.current)) {
           if (!desired.includes(token)) node.classList.remove(token);
         }
@@ -178,7 +197,12 @@ export function createComponent<
       },
       [ref],
     );
-    return createElement(tagName, { ...reactProps, ref: attach, suppressHydrationWarning: true });
+    return createElement(tagName, {
+      suppressHydrationWarning: true,
+      ...reactProps,
+      ...initialHostProps.current,
+      ref: attach,
+    });
   });
   Component.displayName = tagName;
   return Component as unknown as StencilReactComponent<I, E, C, R>;

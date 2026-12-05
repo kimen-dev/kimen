@@ -1,4 +1,5 @@
 // @spec:078-dialog-trigger
+import { browserCheckApplies } from './suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -150,32 +151,34 @@ describe('dialog invoker commands', () => {
     expect(submissions).toHaveLength(0);
   });
 
-  it('S5 exposes the modal and keyboard focus indicator in forced colors', async (context) => {
-    forcedColors = true;
-    await browserCommands.emulateForcedColors('active');
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    document.body.append(witness);
-    const paletteApplies =
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-    witness.remove();
-    if (!paletteApplies && !navigator.userAgent.includes('Chrome/')) {
-      context.skip('The engine does not apply a forced palette under emulation');
-      return;
-    }
-    expect(paletteApplies).toBe(true);
+  if (browserCheckApplies('forced-colors')) {
+    it('S5 exposes the modal and keyboard focus indicator in forced colors', async (context) => {
+      forcedColors = true;
+      await browserCommands.emulateForcedColors('active');
+      const witness = document.createElement('span');
+      witness.style.backgroundColor = 'rgb(1, 2, 3)';
+      document.body.append(witness);
+      const paletteApplies =
+        matchMedia('(forced-colors: active)').matches &&
+        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+      witness.remove();
+      if (!paletteApplies && !navigator.userAgent.includes('Chrome/')) {
+        context.skip('The engine does not apply a forced palette under emulation');
+        return;
+      }
+      expect(paletteApplies).toBe(true);
 
-    const fixture = await mount(trigger + dialog);
-    buttonPart(fixture).focus();
-    await userEvent.keyboard('{Enter}');
-    await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
-    const cancel = buttonPart(fixture, '[slot="footer"]');
-    await expect.poll(() => cancel.matches(':focus-visible')).toBe(true);
-    const outline = getComputedStyle(cancel);
-    expect(outline.outlineStyle).toBe('solid');
-    expect(outline.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
-  });
+      const fixture = await mount(trigger + dialog);
+      buttonPart(fixture).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
+      const cancel = buttonPart(fixture, '[slot="footer"]');
+      await expect.poll(() => cancel.matches(':focus-visible')).toBe(true);
+      const outline = getComputedStyle(cancel);
+      expect(outline.outlineStyle).toBe('solid');
+      expect(outline.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+    });
+  }
 
   it('S6 respects a canceled request-close and reports command when accepted', async () => {
     const fixture = await mount(

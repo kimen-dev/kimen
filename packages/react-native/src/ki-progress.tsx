@@ -1,6 +1,6 @@
 import { clampValue, normalizeMax, resolveShape } from '#kimen-shared/ki-progress-math';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { ActivityRing } from './activity.js';
@@ -67,7 +67,8 @@ export function KiProgress(props: KiProgressProps) {
 
   return (
     <View
-      accessible
+      accessible={Platform.OS === 'ios'}
+      importantForAccessibility="yes"
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={indeterminate ? undefined : { min: 0, max, now: value }}

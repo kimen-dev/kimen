@@ -62,4 +62,13 @@ test('the baselines workflow regenerates and then rechecks both visual suites', 
       ['animation', '.visual.'],
     ],
   );
+  const build = executableLines.indexOf('run: pnpm exec nx run-many -t build');
+  const prepare = executableLines.indexOf(
+    'run: pnpm --filter @kimen/elements exec node scripts/ssr-probe.mjs --prepare-browser',
+  );
+  const [capture, verify] = passes.filter(([, project]) => project === 'elements');
+  assert.ok(
+    build >= 0 && build < prepare && prepare < capture.index && capture.index < verify.index,
+    'the job must prepare built SSR fixtures before both Elements Vitest runs',
+  );
 });

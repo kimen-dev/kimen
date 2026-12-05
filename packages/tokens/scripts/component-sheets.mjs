@@ -16,12 +16,17 @@
 // composition never leaks into the page's imports.
 
 const COMPONENT_SOURCE =
-  /(?:^|\/)tokens\/component\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.material3)?\.tokens\.json$/u;
+  /(?:^|\/)tokens\/component\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.([a-z0-9]+(?:-[a-z0-9]+)*))?\.tokens\.json$/u;
 const REFERENCE = /var\((--_?ki-[a-z0-9-]+)\)/gu;
+
+export function componentTokenSource(filePath) {
+  const match = COMPONENT_SOURCE.exec(String(filePath).replaceAll('\\', '/'));
+  return match && { component: match[1], theme: match[2] };
+}
 
 /** The component source a token file path belongs to, or null for the core. */
 export function componentSourceOf(filePath) {
-  return COMPONENT_SOURCE.exec(String(filePath).replaceAll('\\', '/'))?.[1] ?? null;
+  return componentTokenSource(filePath)?.component ?? null;
 }
 
 /** A foundation token: carried by the full sheet only (spec 166 D1). */

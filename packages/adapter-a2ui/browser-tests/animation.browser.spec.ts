@@ -21,7 +21,7 @@ afterEach(() => {
 it('S13 registers and plays the 0.9.1 Animation extension through the guard', async () => {
   defineCustomElement();
   const styles = document.createElement('style');
-  styles.textContent = String(tokens);
+  styles.textContent = tokens;
   const surface = document.createElement('main');
   document.body.append(styles, surface);
   const adapter = createA2uiAdapter({ catalog: animationCatalog, surface });
