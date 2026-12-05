@@ -184,10 +184,7 @@ export const TEXT_MESSAGE_CAPABILITIES: Readonly<Record<string, unknown>> = {
  * `CallToolResult` for a `tools/call` the host proxied (apps.mdx:1337-1342,
  * 1400-1410), or the empty result of `ui/message` (apps.mdx:1014-1019).
  */
-export const resultResponse = (
-  id: number | string,
-  result: Readonly<Record<string, unknown>> = {},
-): Fixture => ({
+export const resultResponse = (id: number | string, result: object = {}): Fixture => ({
   id,
   jsonrpc: '2.0',
   result,

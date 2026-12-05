@@ -343,6 +343,7 @@ describe('a subset document renders only its subset', () => {
       } = await generateSurfaceDocument({
         subset: ['ki-pagination'],
       });
+      if (components === undefined) throw new Error('Missing component list for pagination subset');
       const pagination = defineKimenSurface({
         profile: { components, document, icons, name: 'pagination' },
       });
