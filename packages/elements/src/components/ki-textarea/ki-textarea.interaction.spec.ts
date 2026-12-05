@@ -21,8 +21,6 @@ function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
     handleInput(event: InputEvent): void;
-    handlePaste(event: ClipboardEvent): void;
-    handleBeforeInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
     customErrorChanged(): void;
@@ -56,55 +54,25 @@ function textareaFixture() {
   return { field, handlers, host, control, internals };
 }
 
-function pasteEvent(text: string, isTrusted = true): ClipboardEvent {
-  const event = new Event('paste', { cancelable: true });
-  return Object.assign(Object.defineProperty(event, 'isTrusted', { value: isTrusted }), {
-    clipboardData: { getData: () => text },
-  }) as unknown as ClipboardEvent;
+function editingEvent(inputType: string, data: string | null = null, isTrusted = true): InputEvent {
+  return Object.assign(
+    Object.defineProperty(new Event('input'), 'isTrusted', { value: isTrusted }),
+    {
+      inputType,
+      data,
+    },
+  ) as InputEvent;
 }
 
-function editingEvent(type: string, inputType: string, data: string | null = null): InputEvent {
-  const event = new Event(type, { cancelable: type === 'beforeinput' });
-  return Object.assign(Object.defineProperty(event, 'isTrusted', { value: true }), {
-    inputType,
-    data,
-  }) as InputEvent;
-}
-
-function pasteInto(
-  fixture: ReturnType<typeof textareaFixture>,
-  clipboard: string,
-  nativeText: string,
-  nativeCaret = nativeText.length,
+function applyBrowserPaste(
+  { control, handlers }: ReturnType<typeof textareaFixture>,
+  text: string,
+  caret = text.length,
 ) {
-  const { control, handlers } = fixture;
-  handlers.handlePaste(pasteEvent(clipboard));
-  const before = editingEvent('beforeinput', 'insertFromPaste');
-  handlers.handleBeforeInput(before);
-  if (!before.defaultPrevented) {
-    control.value = nativeText;
-    control.selectionStart = control.selectionEnd = nativeCaret;
-    handlers.handleInput(editingEvent('input', 'insertFromPaste'));
-  }
-  return before;
+  control.value = text;
+  control.selectionStart = control.selectionEnd = caret;
+  handlers.handleInput(editingEvent('insertFromPaste'));
 }
-
-it('S8 S9 leaves clipping to a paste that clears beforeinput cancellation', () => {
-  const { field, handlers, control } = textareaFixture();
-  field.maxlength = 3;
-  field.maxlengthMode = 'hard';
-  const clipboard = pasteEvent('ABCD');
-
-  handlers.handlePaste(clipboard);
-
-  expect(clipboard.defaultPrevented).toBe(false);
-  expect(control.value).toBe('');
-  const before = editingEvent('beforeinput', 'insertFromPaste');
-  handlers.handleBeforeInput(before);
-  before.preventDefault();
-  expect(control.value).toBe('');
-  expect(field.value).toBe('');
-});
 
 it.for([
   ['native fit', 'ABC', []],
@@ -115,7 +83,7 @@ it.for([
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
 
-  expect(pasteInto(fixture, 'ABCD', nativeText, nativeText.length).defaultPrevented).toBe(false);
+  applyBrowserPaste(fixture, nativeText);
 
   expect(control.value).toBe('ABC');
   expect(field.value).toBe('ABC');
@@ -136,14 +104,11 @@ it.for([
     handlers.valueChanged();
     control.selectionStart = control.selectionEnd = 1;
 
-    handlers.handlePaste(pasteEvent('BCDE'));
-    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
-
     field.maxlength = maximum;
     field.minlength = maximum + 1;
     control.value = result;
     control.selectionStart = control.selectionEnd = result.length;
-    handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+    handlers.handleInput(editingEvent('insertFromPaste'));
 
     expect(control.value).toBe(result);
     expect(field.value).toBe(result);
@@ -169,19 +134,41 @@ it.for([
     handlers.valueChanged();
     control.selectionEnd = 2;
 
-    handlers.handlePaste(pasteEvent('XYZZ'));
-    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
     // An ancestor moves the selection from AB to CD before the browser edits.
     control.selectionStart = 2;
     control.selectionEnd = 4;
     control.value = native;
     control.selectionStart = control.selectionEnd = caret;
-    handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+    handlers.handleInput(editingEvent('insertFromPaste'));
 
     expect(field.value).toBe(result);
     expect(control.value).toBe(result);
     expect(control.setSelectionRange.mock.calls).toEqual(selectionChanges);
     expect(internals.setFormValue).toHaveBeenLastCalledWith(result);
+  },
+);
+
+it.for(['ABCXY', null])(
+  'S9 S10 preserves the native correction of an over-limit draft with payload %s',
+  (data) => {
+    const { field, handlers, control, internals } = textareaFixture();
+    field.maxlength = 3;
+    field.maxlengthMode = 'hard';
+    field.value = 'ABCD';
+    handlers.valueChanged();
+    control.selectionEnd = 4;
+
+    control.value = 'ABC';
+    control.selectionStart = control.selectionEnd = 3;
+    const input = editingEvent('insertFromPaste', data);
+    const stop = vi.spyOn(input, 'stopPropagation');
+    handlers.handleInput(input);
+
+    expect(control.value).toBe('ABC');
+    expect(field.value).toBe('ABC');
+    expect(control.setSelectionRange).not.toHaveBeenCalled();
+    expect(stop).not.toHaveBeenCalled();
+    expect(internals.setFormValue).toHaveBeenLastCalledWith('ABC');
   },
 );
 
@@ -194,40 +181,37 @@ it.for(['CXY', 'CXYZ', null])(
     field.value = 'ABCD';
     handlers.valueChanged();
     control.selectionEnd = 2;
-    handlers.handlePaste(pasteEvent('CXYZ'));
-    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
 
     control.value = 'ABCXY';
     control.selectionStart = control.selectionEnd = 5;
-    handlers.handleInput(editingEvent('input', 'insertFromPaste', data));
+    handlers.handleInput(editingEvent('insertFromPaste', data));
 
     expect(field.value).toBe('ABCX');
     expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(4, 4);
   },
 );
 
-it('S9 collapses the moved selection when an unchanged paste emits no input', () => {
-  vi.useFakeTimers();
-  try {
-    const { field, handlers, control } = textareaFixture();
-    field.maxlength = 4;
+it.for([
+  ['ABCD', 'AXYBCD', 5, 3, 'AXBCD', 2],
+  ['A\nB', 'AX\r\nY\nB', 5, 5, 'AX\n\nB', 3],
+  ['AxyB', 'A😀💩B', 4, 5, 'A😀B', 3],
+] as const)(
+  'S9 fits only the browser insertion in %j',
+  ([draft, native, max, caret, value, end]) => {
+    const fixture = textareaFixture();
+    const { field, handlers, control } = fixture;
+    field.maxlength = max;
     field.maxlengthMode = 'hard';
-    field.value = 'ABCD';
+    field.value = draft;
     handlers.valueChanged();
-    control.selectionEnd = 2;
-    handlers.handlePaste(pasteEvent('CDZZ'));
-    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
-    control.selectionStart = 2;
-    control.selectionEnd = 4;
 
-    vi.runAllTimers();
+    applyBrowserPaste(fixture, native, caret);
 
-    expect(control.value).toBe('ABCD');
-    expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(4, 4);
-  } finally {
-    vi.useRealTimers();
-  }
-});
+    expect(field.value).toBe(value);
+    expect(control.value).toBe(value);
+    expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(end, end);
+  },
+);
 
 it('S9 S20 does not apply an old paste fit after the host replaces the draft in beforeinput', () => {
   const { field, handlers, control } = textareaFixture();
@@ -237,24 +221,22 @@ it('S9 S20 does not apply an old paste fit after the host replaces the draft in 
   handlers.valueChanged();
   control.selectionStart = control.selectionEnd = 1;
 
-  handlers.handlePaste(pasteEvent('CDE'));
-  handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
-
   field.value = 'B';
   handlers.valueChanged();
   control.value = 'BCD';
-  handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+  handlers.handleInput(editingEvent('insertFromPaste'));
 
   expect(field.value).toBe('BCD');
   expect(control.setSelectionRange).not.toHaveBeenCalled();
 });
 
-it('S9 ignores a paste dispatched by a script', () => {
+it('S9 ignores an input dispatched by a script', () => {
   const { field, handlers, host, control } = textareaFixture();
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
-  handlers.handlePaste(pasteEvent('ABCD', false));
-  expect(control.value).toBe('');
+  control.value = 'ABCD';
+  handlers.handleInput(editingEvent('insertFromPaste', null, false));
+  expect(control.value).toBe('ABCD');
   expect(field.value).toBe('');
   handlers.handleBlur(trustedEvent);
   expect(host.dispatchEvent).not.toHaveBeenCalled();
@@ -272,39 +254,13 @@ it('S2 S6 preserves the custom error when a fitted paste leaves the value unchan
   control.selectionEnd = 3;
   internals.setFormValue.mockClear();
 
-  expect(pasteInto(fixture, 'ABCD', 'ABC').defaultPrevented).toBe(false);
+  applyBrowserPaste(fixture, 'ABC');
 
   expect(control.value).toBe('ABC');
   expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
   expect(internals.setFormValue).not.toHaveBeenCalled();
   expect([control.selectionStart, control.selectionEnd]).toEqual([3, 3]);
 });
-
-it.for([false, true])(
-  'S9 S6 collapses an unchanged paste without input only if allowed (%s canceled)',
-  (cancelled) => {
-    vi.useFakeTimers();
-    try {
-      const { field, handlers, control } = textareaFixture();
-      field.maxlength = 3;
-      field.maxlengthMode = 'hard';
-      field.value = 'ABC';
-      handlers.valueChanged();
-      control.selectionEnd = 3;
-      handlers.handlePaste(pasteEvent('ABCD'));
-      const before = editingEvent('beforeinput', 'insertFromPaste');
-      handlers.handleBeforeInput(before);
-      if (cancelled) before.preventDefault();
-
-      vi.runAllTimers();
-
-      expect(control.value).toBe('ABC');
-      expect(control.setSelectionRange.mock.calls).toEqual(cancelled ? [] : [[3, 3]]);
-    } finally {
-      vi.useRealTimers();
-    }
-  },
-);
 
 it.for([
   ['user paste', undefined, 1],
@@ -315,7 +271,7 @@ it.for([
   const { field, handlers, host, control } = fixture;
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
-  pasteInto(fixture, 'ABCD', 'ABC');
+  applyBrowserPaste(fixture, 'ABC');
   expect(control.value).toBe('ABC');
   if (assigned !== undefined) {
     field.value = assigned;
@@ -335,7 +291,7 @@ it('S13 S20 a same-value form reset leaves the next blur silent', () => {
   field.value = 'B';
   handlers.valueChanged();
   control.value = 'A';
-  handlers.handleInput(editingEvent('input', 'insertText'));
+  handlers.handleInput(editingEvent('insertText'));
 
   field.formResetCallback();
   handlers.handleBlur(trustedEvent);
@@ -350,7 +306,7 @@ it('S6 computes minimum validity after a fitted edit and after a normalized host
   field.minlength = 3;
   field.maxlength = 3;
   control.value = 'AB';
-  handlers.handleInput(editingEvent('input', 'insertText'));
+  handlers.handleInput(editingEvent('insertText'));
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true, tooLong: false }),
     'Enter at least 3 characters.',
@@ -378,7 +334,7 @@ it('S6 preserves the browser minimum message and honors a localized host overrid
   control.value = 'AB';
   control.validity.tooShort = true;
   control.validationMessage = 'Escribe al menos 3 caracteres.';
-  handlers.handleInput(editingEvent('input', 'insertText'));
+  handlers.handleInput(editingEvent('insertText'));
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true }),
     control.validationMessage,
@@ -401,7 +357,7 @@ it('S5 S6 localizes fitted-paste and assigned-draft errors in a Spanish form', (
   field.minlength = 3;
   field.maxlengthMode = 'hard';
 
-  pasteInto(fixture, 'AB😀', 'AB');
+  applyBrowserPaste(fixture, 'AB');
 
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true }),

@@ -26,7 +26,9 @@ Issue #348 is in the branch base at `3f8c864`.
   author's exact wording in both modes. An omitted or blank override uses
   the localized default.
 - A trusted paste uses the limits and replacement selection in force after
-  the form or host handles `beforeinput`. The caret follows the applied text.
+  the form or host handles `beforeinput`. If the browser edit exceeds the
+  maximum, the field compares the normalized values and clips the insertion.
+  The caret follows the applied text.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the
