@@ -494,9 +494,12 @@ Feature: Select
   still determine the first selection while the component loads. This applies to
   the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
   supplies the reset value. Omission leaves the placeholder and no submitted form
-  entry (S34). Editing an option's label, language, or direction preserves the
-  selection and submitted value, including when the field is unselected or
-  when the selected option originally used its label as its value (S24, S25, S33).
+  entry (S34). A pending request resolves when an option arrives or its
+  effective value changes to the requested value. The selected row keeps its
+  identity through metadata edits. The effective value is the submitted value.
+  If it changes, an uncontrolled selection follows the row and a controlled
+  selection resolves the host's value again. Removing the selected option
+  clears both selection and pending request (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user

@@ -37,7 +37,7 @@ an undocumented member is a build failure).
 | `label` | `string` | — | The select's visible label and accessible-name source (S11, FR-002). Rendered as text in `part="label"`, associated to the trigger via native `<label for>` (click focuses the trigger). A11y-required: an unlabeled select is misuse and fails the a11y gate. |
 | `placeholder` | `string` | — | Rendered in `part="value"` while no selection exists (S2, S5, FR-003). Application-provided — no hardcoded user-visible strings. |
 | `name` | `string` | — | Form-data key for the selected option's value (S13). Omitted → no entry. |
-| `value` | `string` | `""` | PROJECTION of the selection: the submitted value of the current choice, or `""` when none is selected (FR-004). The attribute declares the initial selection (first option whose value matches). Assigning the property selects the first matching option, or none, SILENTLY (no `input`/`change`; FR-005). A value matching no option — declared, assigned, or left dangling after `ki-option` children change — falls back to no selection and the placeholder (S5, S25); reading then returns `""`. Not reflected: serialized markup keeps the initial declaration; live state is read from the property. With duplicate option values, user selection is tracked by option identity; value resolution is first-match (spec edge case). |
+| `value` | `string` | `""` | The current choice's effective value, or `""` when unselected (FR-004). The attribute declares the initial and reset value. Assigning the property requests the first matching option silently (no `input`/`change`, FR-005). The placeholder shows while a request waits for a match (S5, S25). Serialized markup keeps the authored attribute, and the property exposes the live selection. Row identity preserves a choice among duplicates. |
 | `disabled` | `boolean` | `false` | The select never opens, is unreachable in the tab order and is exposed as unavailable (S3); excluded from form data; `fieldset[disabled]` honored identically (S16). Disabling while the popup is open closes it without committing (edge). |
 | `required` | `boolean` | `false` | The select is invalid exactly when the value it would submit is `""` — no selection, or a selected option carrying an empty-string value (native placeholder-option parity, FR-009). Blocks form submission via constraint validation with a platform-computed, platform-localized message (research D7); reported invalid (`aria-invalid` on the trigger) only after a blocked submission attempt, never on first render (S14). |
 
@@ -60,10 +60,17 @@ app that wants a pre-selected option sets the SELECT's `value`.
 | `ki-option` | (default) | The option label — TEXT content in v1 (rich markup is not part of the v1 contract): the human-facing label shown in the popup and in the trigger when selected (S1), and the `value` fallback (FR-002). Mandatory for valid usage. |
 
 An option's HTML `lang` and `dir` apply to its popup row and selected label.
-Updates and removals are mirrored silently. Absent attributes inherit from
-the surrounding select (S33). Editing the label or its language or direction
-preserves the selection and submitted value. For an option without an explicit
-value, its current label supplies the value when that option is selected.
+Updates and removals are mirrored silently. Absent attributes inherit from the
+surrounding select (S33). Changing a label with an explicit `value` preserves
+the selection and submission. For options without an explicit value, the
+trimmed text is the live effective value (S25).
+
+A pending host request resolves when a matching effective value appears through
+insertion, a value edit, or an implicit label edit. A selected option keeps its
+identity. Uncontrolled selection follows its effective value, and a controlled
+selection resolves the host value again if the effective value changes. Removing
+the selected option clears the selection and pending request, including when a
+duplicate remains. A bare web user commit takes ownership until another host write.
 
 An explicit `value=""` attribute or an empty property write selects the
 first empty-valued option once it is available, even when the live property
