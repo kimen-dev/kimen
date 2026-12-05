@@ -20,9 +20,29 @@ const isUnder = (root, path) => {
   return part !== '..' && !part.startsWith('../') && !isAbsolute(part);
 };
 
-// A reviewed bare dependency would need an exact specifier and locked resolution,
-// a side-effect and transitive-import audit, and explicit admission to both the
-// typecheck and bundler. Until that is supplied, all bare imports fail closed.
+// The catalog locks this audited ESM schema dependency. Only its mini API
+// and the locale already used by the catalog may enter from shared code.
+const catalogRoot = resolve(workspace, 'packages/catalog');
+const schemaRoot = resolve(catalogRoot, 'node_modules/zod');
+const schemaModules = new Map([
+  ['zod/mini', 'mini/index.js'],
+  ['zod/v4/locales/en.js', 'v4/locales/en.js'],
+]);
+
+export function sharedSchemaEntry(name, importer) {
+  const subpath = schemaModules.get(name);
+  if (!subpath || !isUnder(resolve(catalogRoot, 'src'), importer)) return undefined;
+  const pkg = JSON.parse(readFileSync(resolve(schemaRoot, 'package.json'), 'utf8'));
+  if (pkg.name !== 'zod' || pkg.version !== '4.6.7') {
+    throw new Error('Review the catalog schema dependency before bundling a new version');
+  }
+  return realpathSync(resolve(schemaRoot, subpath));
+}
+
+export function isSharedSchemaSource(path) {
+  return isUnder(realpathSync(schemaRoot), path) && /\.js$/u.test(path);
+}
+
 function assertNoSuppressions(file) {
   const scanner = ts.createScanner(
     ts.ScriptTarget.Latest,
@@ -74,6 +94,7 @@ export function checkSharedLogic({
     allowJs: true,
     checkJs: true,
     strict: true,
+    exactOptionalPropertyTypes: true,
     types: [],
     lib: ['lib.es2022.d.ts'],
     noEmit: true,
@@ -101,6 +122,7 @@ export function checkSharedLogic({
       throw new Error(`Shared source adds ambient dependencies: ${path}`);
     moduleReferences(file, (specifier) => {
       const name = specifier && ts.isStringLiteralLike(specifier) && specifier.text;
+      if (name && sharedSchemaEntry(name, path) !== undefined) return;
       if (!name || !name.startsWith('.')) {
         const description = String(name).startsWith('@stencil/')
           ? 'Stencil'

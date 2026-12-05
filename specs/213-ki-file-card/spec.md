@@ -10,11 +10,13 @@ The enclosure derives from `ki-card`, the file tile from `ki-icon`, progress fro
 
 File sizes and progress percentages use `locale`. Decimal file sizes promote to the next unit when rounding reaches 1000.
 
+The host can pass an image `Blob` through `thumbnailBlob`. The card owns its temporary preview and falls back to the file icon if it cannot display the image. An absent Blob lets the card use its existing `thumbnail` URL. The Blob property is unavailable to declarative callers and the URL policy continues to reject `blob:`.
+
 ## Scenario family coverage
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S4 | |
+| Core behavior | S1, S2, S4, S6, S7 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3, S4 | |
 | Form participation | N/A | This surface does not contribute a value to a form. |
@@ -54,4 +56,16 @@ Feature: ki-file-card recognize and act on an attached file
     Given a file card with an overridden enclosure background
     When the reader views the file
     Then the enclosure uses the assigned background
+
+  # S6
+  Scenario: A host-supplied image appears in the file tile
+    Given an attachment named preview.png with an image Blob supplied by the application
+    When the reader views the attachment
+    Then its file tile displays the image preview
+
+  # S7
+  Scenario: An unreadable image falls back to the file icon
+    Given an attachment whose application-supplied Blob cannot be decoded as an image
+    When the reader views the attachment
+    Then its file tile displays the file-type icon
 ```

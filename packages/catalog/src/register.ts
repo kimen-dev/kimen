@@ -22,7 +22,7 @@ import {
 } from './action-detail.js';
 import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
-import { freezeCatalog } from './provenance.js';
+import { freezeCatalog, inspectCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -697,5 +697,8 @@ export function createCatalog(
     ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
     ...(restricted ? { restricted: true } : {}),
   };
-  return { catalog: freezeCatalog(catalog), issues: [], ok: true };
+  // Extending plain data validates its shape. Only a known base can establish
+  // whether the inherited contract was narrowed before registration.
+  const rootEligible = base === undefined || inspectCatalog(base, () => true) === true;
+  return { catalog: freezeCatalog(catalog, rootEligible), issues: [], ok: true };
 }

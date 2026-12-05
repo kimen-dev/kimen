@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { access, lstat, readFile, readdir, readlink } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const repositoryRoot = new URL('../../', import.meta.url);
+const requireFromRoot = createRequire(new URL('package.json', repositoryRoot));
+const { parse: parseYaml } = createRequire(requireFromRoot.resolve('nx/package.json'))('yaml');
 const readRepositoryFile = (path) => readFile(new URL(path, repositoryRoot), 'utf8');
 const isMissing = async (path) => {
   await assert.rejects(access(new URL(path, repositoryRoot)), /ENOENT/u);
@@ -23,6 +27,47 @@ test('PR quality is one required result without mutation or containment', async 
   assert.deepEqual(requiredChecks, ['quality']);
 });
 
+test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned React 18', async () => {
+  const { jobs } = parseYaml(await readRepositoryFile('.github/workflows/ci.yml'));
+  const browser = jobs.browser.steps;
+  const react18Name = 'React 18 wrapper and hydration coverage';
+  const planIndex = browser.findIndex(({ id }) => id === 'plan');
+  const installIndex = browser.findIndex(({ name }) => name === 'Install Chromium');
+  const stepIndex = browser.findIndex(({ name }) => name === react18Name);
+  const gateIndex = browser.findIndex(({ name }) => name === 'Browser quality');
+
+  assert.ok(stepIndex >= 0, 'React 18 must run in the job that produces its shard plan');
+  assert.equal(
+    jobs.core.steps.some(({ name }) => name === react18Name),
+    false,
+  );
+  assert.ok(
+    planIndex >= 0 && planIndex < installIndex && installIndex < stepIndex && stepIndex < gateIndex,
+  );
+  const step = browser[stepIndex];
+  const plan = browser[planIndex];
+  assert.match(plan.run, /gates-browser\.sh chromium --plan/u);
+  assert.match(plan.run, /"\$GITHUB_OUTPUT"/u);
+  const condition = /^contains\(steps\.plan\.outputs\.suites, '([^']+)'\)$/u.exec(step.if);
+  assert.ok(condition, 'schedule the test from the browser plan in the current job');
+
+  const scheduledShards = [1, 2, 3, 4].filter((shard) => {
+    const output = execFileSync('bash', ['scripts/gates/gates-browser.sh', 'chromium', '--plan'], {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      env: { ...process.env, KIMEN_GATE_SCOPE: 'full', KIMEN_BROWSER_SHARD: `${shard}/4` },
+    });
+    return output.trim().slice('suites='.length).split(',').includes(condition[1]);
+  });
+  assert.deepEqual(scheduledShards, [4]);
+  assert.match(step.run, /pnpm exec nx run @kimen\/react:build/u);
+  assert.match(step.run, /react@18\.3\.1 react-dom@18\.3\.1/u);
+  assert.equal(browser.filter(({ name }) => name?.startsWith('React 18')).length, 1);
+  assert.match(step.run, /export KIMEN_REACT_TEST_PEER_ROOT="\$react_fixture"/u);
+  assert.match(step.run, /^pnpm --filter @kimen\/react run test-browser-wrapper$/mu);
+  assert.match(browser[gateIndex].if, /steps\.react18\.outcome == 'failure'/u);
+});
+
 // The complete suite runs as parallel jobs, and `quality` is the result that
 // the ruleset requires. It has to be green only when every part is, and the
 // parts together have to be exactly `gates-suite.sh`: the core gates, and the
@@ -33,21 +78,24 @@ test('the required result is green only when the core job and every browser shar
     readRepositoryFile('scripts/gates/gates-suite.sh'),
   ]);
   const job = (name) => {
-    const start = workflow.search(new RegExp(`^ {2}${name}:$`, 'mu'));
+    const heading = `\n  ${name}:\n`;
+    const start = workflow.indexOf(heading);
     assert.notEqual(start, -1, `ci.yml must declare jobs.${name}`);
-    const rest = workflow.slice(start + 1);
+    const rest = workflow.slice(start + heading.length);
     const end = rest.search(/^ {2}\S[^\n]*:$/mu);
     return end === -1 ? rest : rest.slice(0, end);
   };
 
-  // The suite is its two gates and nothing else...
   assert.deepEqual(
     [...suite.matchAll(/^run_gate (\S+) (.+)$/gmu)].map((match) => match[2]),
-    ['bash scripts/gates/gates-core.sh', 'bash scripts/gates/gates-browser.sh chromium'],
+    [
+      'bash scripts/gates/gates-core.sh',
+      'bash scripts/gates/gates-tarballs.sh',
+      'bash scripts/gates/gates-browser.sh chromium',
+    ],
   );
-  // ...the core job runs the first...
   assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh$/mu);
-  // ...and the browser shards the second, one share of the files each.
+  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-tarballs\.sh /mu);
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);
@@ -61,16 +109,17 @@ test('the required result is green only when the core job and every browser shar
   );
   assert.match(browser, /^ {6}fail-fast: false$/mu);
 
-  // The required result waits for both, also when one fails, and passes only
+  // The required result waits for every job, also when one fails, and passes only
   // when each succeeded.
   const quality = job('quality');
-  assert.match(quality, /^ {4}needs: \[core, browser\]$/mu);
+  assert.match(quality, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
   assert.match(quality, /^ {4}if: always\(\)$/mu);
   assert.match(quality, /CORE_RESULT: \$\{\{ needs\.core\.result \}\}/u);
   assert.match(quality, /BROWSER_RESULT: \$\{\{ needs\.browser\.result \}\}/u);
+  assert.match(quality, /PACKED_CONSUMER_RESULT: \$\{\{ needs\.packed-consumer\.result \}\}/u);
   assert.match(
     quality,
-    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \]/u,
+    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \] && \[ "\$PACKED_CONSUMER_RESULT" = 'success' \]/u,
   );
 });
 
@@ -210,7 +259,6 @@ test('browser shards prepare a browser only for planned suites', async () => {
     'Resolve the pinned Playwright version',
     'Restore the Chromium build of this Playwright',
     'Install Chromium',
-    'Browser quality',
   ]) {
     const block = browser.slice(browser.indexOf(`- name: ${step}`));
     assert.match(
@@ -219,6 +267,10 @@ test('browser shards prepare a browser only for planned suites', async () => {
       step,
     );
   }
+  assert.match(
+    browser,
+    /- name: Browser quality\n {8}if: \$\{\{ !cancelled\(\) && steps\.plan\.outputs\.suites != '' && \(success\(\) \|\| steps\.react18\.outcome == 'failure'\) \}\}/u,
+  );
   // Neither part may be skipped as a whole: `quality` reads a skipped part as
   // a failure, so a part with nothing to do has to run and succeed.
   for (const name of ['core', 'browser']) {

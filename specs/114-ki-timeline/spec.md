@@ -111,6 +111,13 @@ Feature: Timeline presents a chronological activity history
     Given a timeline event with closed details
     When the reader double-clicks the disclosure summary text
     Then the event details are closed and no text is selected
+
+  # Family: assistive-tech outcome
+  # S15
+  Scenario: A timeline inside a dialog announces newly added activity
+    Given an open dialog with a timeline showing initial activity
+    When a new event arrives with a formatted summary
+    Then the new summary is announced once as a polite update
 ```
 
 ## Scenario family coverage
@@ -119,7 +126,7 @@ Feature: Timeline presents a chronological activity history
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S13, S14 | |
 | Keyboard path | S5 | |
-| Assistive-tech outcome | S6, S7 | |
+| Assistive-tech outcome | S6, S7, S15 | |
 | Form participation | N/A | Timeline reports activity and its disclosure holds no form value. |
 | Theming | S8, S9, S10, S11, S12 | |
 

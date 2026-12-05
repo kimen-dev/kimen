@@ -6,12 +6,13 @@ import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native
 import { useNativeFocus } from './native-focus.js';
 import type { GestureResponderEvent, TextStyle } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
 import type { KiLinkProps } from './generated/ki-link.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { navigateNative } from './navigation.js';
+import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiLinkProps } from './generated/ki-link.js';
@@ -42,13 +43,15 @@ export function KiLink(props: KiLinkProps): ReactElement {
 
   function activate(): void {
     if (href === undefined) return;
-    const announceHandoff =
-      inline && hint && Platform.OS === 'ios'
-        ? () => {
-            AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
-          }
-        : undefined;
-    navigateNative(href, route, announceHandoff);
+    if (allowsNavigation(onClick)) {
+      const announceHandoff =
+        inline && hint && Platform.OS === 'ios'
+          ? () => {
+              AccessibilityInfo.announceForAccessibilityWithOptions(hint, { queue: true });
+            }
+          : undefined;
+      navigateNative(href, route, announceHandoff);
+    }
     onClick?.();
   }
 
@@ -177,3 +180,5 @@ export function KiLink(props: KiLinkProps): ReactElement {
 }
 
 markInteractive(KiLink);
+
+canonicalGenUiViews.set(KiLink, 'ki-link');

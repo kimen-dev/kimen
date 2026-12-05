@@ -1,4 +1,5 @@
 // @spec:123-ki-carousel
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -759,26 +760,28 @@ it.each([
   },
 );
 
-it('S14 retains forced-color control boundaries and glyphs', async (test) => {
-  await browser.emulateForcedColors('active');
-  try {
-    if (!matchMedia('(forced-colors: active)').matches) test.skip('forced colors unavailable');
-    const host = await mount();
+if (browserCheckApplies('forced-colors')) {
+  it('S14 retains forced-color control boundaries and glyphs', async (test) => {
+    await browser.emulateForcedColors('active');
+    try {
+      if (!matchMedia('(forced-colors: active)').matches) test.skip('forced colors unavailable');
+      const host = await mount();
 
-    const button = part(host, 'next');
-    const computed = getComputedStyle(button);
-    expect(computed.borderInlineStartStyle).toBe('solid');
-    expect(computed.borderInlineStartColor).toBe(computed.color);
-    await expect
-      .poll(() => {
-        const glyph = button.querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
-        return glyph?.getBoundingClientRect().width ?? 0;
-      })
-      .toBeGreaterThan(0);
-  } finally {
-    await browser.emulateForcedColors(null);
-  }
-});
+      const button = part(host, 'next');
+      const computed = getComputedStyle(button);
+      expect(computed.borderInlineStartStyle).toBe('solid');
+      expect(computed.borderInlineStartColor).toBe(computed.color);
+      await expect
+        .poll(() => {
+          const glyph = button.querySelector('ki-icon')?.shadowRoot?.querySelector('svg');
+          return glyph?.getBoundingClientRect().width ?? 0;
+        })
+        .toBeGreaterThan(0);
+    } finally {
+      await browser.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S15 selects and sizes immediately with reduced motion and leaves rotation paused', async () => {
   await browser.emulateReducedMotion('reduce');

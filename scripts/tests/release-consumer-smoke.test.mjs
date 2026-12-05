@@ -13,12 +13,33 @@ import {
   probeGenerativeModules,
   probeWrapperConsumer,
   runGenerativeProbe,
+  smokeCandidate,
   smokeGenerativeConsumer,
   verifyInstalledPackages,
   WRAPPER_CONSUMERS,
 } from '../release/consumer-smoke.mjs';
 
 const version = '1.2.3';
+
+test('a candidate smoke reports GenUI and all wrapper failures in one run', async (t) => {
+  const root = await temporaryDirectory(t, 'kimen-multiple-consumer-failures-');
+  const archivePath = join(root, 'candidate.tar');
+  const fixture = spawnSync('tar', ['-cf', archivePath, '-C', root, '.'], { encoding: 'utf8' });
+  assert.equal(fixture.status, 0, fixture.stderr);
+  await assert.rejects(
+    smokeCandidate({
+      archivePath,
+      verify: async () => ({ manifest: { version, packages: [] } }),
+    }),
+    (error) => {
+      assert.match(error.message, /GenUI: failed.*no tarball for @kimen\/elements/u);
+      assert.match(error.message, /@kimen\/react: failed.*no tarball for @kimen\/react/u);
+      assert.match(error.message, /@kimen\/vue: failed.*no tarball for @kimen\/vue/u);
+      assert.match(error.message, /@kimen\/angular: failed.*no tarball for @kimen\/angular/u);
+      return true;
+    },
+  );
+});
 
 async function temporaryDirectory(t, prefix) {
   const directory = await realpath(await mkdtemp(join(tmpdir(), prefix)));
@@ -74,6 +95,45 @@ test('S7 a tarball that still carries a workspace range is refused before anythi
     smokeGenerativeConsumer({ tarballs, version }),
     /@kimen\/emitter dependencies\.@kimen\/catalog still carries the workspace range workspace:\*/u,
   );
+});
+
+test('offline smoke seeds stock npm from the candidate and the installed pnpm dependency graph', async (t) => {
+  const npmCache = await temporaryDirectory(t, 'kimen-consumer-smoke-cache-');
+  const tarballs = new Map();
+  for (const name of GENERATIVE_CONSUMER) {
+    const extra =
+      name === '@kimen/tokens' ? { dependencies: { '@csstools/css-tokenizer': '4.0.3' } } : {};
+    tarballs.set(name, await packTarball(t, generativeManifest(name, extra)));
+  }
+  const toolDirectory = await temporaryDirectory(t, 'kimen-npm-pack-fault-');
+  const npm = spawnSync('/bin/sh', ['-c', 'command -v npm'], { encoding: 'utf8' });
+  assert.equal(npm.status, 0, npm.stderr);
+  await symlink(npm.stdout.trim(), join(toolDirectory, 'real-npm'));
+  await writeFile(
+    join(toolDirectory, 'npm'),
+    `#!/bin/sh\nif [ "$1" = pack ]; then printf '%s\\n' 'npm error Exit handler never called!' >&2; exit 1; fi\nexec "\${0%/*}/real-npm" "$@"\n`,
+    { mode: 0o700 },
+  );
+  const originalPath = process.env.PATH;
+  t.after(() => {
+    process.env.PATH = originalPath;
+  });
+  process.env.PATH = `${toolDirectory}:${originalPath}`;
+  // These tarballs deliberately have no smoke entry points. Reaching the
+  // missing-module error proves the real npm installation ran first.
+  await assert.rejects(
+    smokeGenerativeConsumer({ tarballs, version, cache: { npmCache } }),
+    /Cannot find package|Cannot find module/u,
+  );
+  const cached = spawnSync('npm', ['cache', 'ls', '--offline', '--cache', npmCache], {
+    cwd: npmCache,
+    encoding: 'utf8',
+  });
+  assert.equal(cached.status, 0, cached.stderr);
+  for (const tarball of tarballs.values()) {
+    assert.ok(cached.stdout.includes(`file:${tarball}`), cached.stdout);
+  }
+  assert.match(cached.stdout, /csstools-css-tokenizer-4\.0\.3\.tgz/u);
 });
 
 test('S7 a tarball is refused unless it is the named package at the candidate version with candidate Kimen dependencies', async (t) => {

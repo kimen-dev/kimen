@@ -5,6 +5,7 @@ import { isValidElement, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Image, Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { avatarSize } from './avatar-layout.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -130,3 +131,5 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
     </View>
   );
 }
+
+canonicalGenUiViews.set(KiAvatar, 'ki-avatar');

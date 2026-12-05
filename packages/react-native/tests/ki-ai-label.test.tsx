@@ -1,14 +1,9 @@
 // @native:ki-ai-label
 // @spec:089-ki-ai-label
 import { KiInput } from '@kimen/react-native/ki-input';
-import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { KiAiLabel } from '@kimen/react-native/ki-ai-label';
 import { tokens as aiLabel } from '@kimen/react-native/theme/onmars/ki-ai-label';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { tokens as materialInput } from '@kimen/react-native/theme/material3/ki-input';
-import { tokens as materialAiLabel } from '@kimen/react-native/theme/material3/ki-ai-label';
-import { tokens as materialPopover } from '@kimen/react-native/theme/material3/ki-popover';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
@@ -24,11 +19,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [aiLabel, materialAiLabel],
-  [popover, materialPopover],
-  [input, materialInput],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-ai-label', 'ki-popover', 'ki-input');
 const trigger = () => action('AI-generated: about this content');
 const surface = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
 
@@ -136,9 +127,6 @@ it('S7 exposes the host provenance and help as a hint without changing the field
       helpText="Use a short summary."
       end={<KiAiLabel />}
     />,
-    {
-      groups: [aiLabel, input],
-    },
   );
   const field = screen.getByLabelText('Subject');
   await fireEvent(field, 'focus');

@@ -23,6 +23,7 @@ import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
+import { committedFeedbackText } from './feedback-announcement.js';
 import { useForegroundClock } from './foreground-clock.js';
 import { resolveKiTimelineItemProps } from './generated/ki-timeline-item.js';
 import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
@@ -53,30 +54,6 @@ function hasSlot(value: ReactNode): boolean {
 }
 
 const clippingViews = new WeakSet();
-
-function visibleText(summary: HostInstance): string {
-  function read(node: HostInstance['childNodes'][number]): string {
-    if (node.nodeType === 3) return node.textContent;
-    // Virtual text is laid out as part of its enclosing visible paragraph.
-    if (node.nodeName !== 'RN:Text') {
-      const host = node as typeof node &
-        Pick<HostInstance, 'getBoundingClientRect' | 'measureLayout' | 'offsetParent'>;
-      const { width, height } = host.getBoundingClientRect();
-      // A displayed boxless host still has an offset parent in Fabric.
-      if (!width && !height && !host.offsetParent) return '';
-      if (clippingViews.has(host)) {
-        const layout = { clipped: false };
-        // Fabric synchronously measures the committed layout without transforms.
-        host.measureLayout(summary, (_x, _y, layoutWidth, layoutHeight) => {
-          layout.clipped = layoutWidth === 0 || layoutHeight === 0;
-        });
-        if (layout.clipped) return '';
-      }
-    }
-    return Array.from(node.childNodes, read).join('');
-  }
-  return read(summary);
-}
 
 function useClippingHost(
   ref: Ref<HostInstance> | undefined,
@@ -179,7 +156,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const row: TimelineItemInstance = useRef({
     y: undefined,
     announced: false,
-    summary: () => (summary.current ? visibleText(summary.current) : ''),
+    summary: () => (summary.current ? committedFeedbackText(summary.current, clippingViews) : ''),
   });
   useLayoutEffect(() => register?.(row), [register]);
 

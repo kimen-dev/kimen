@@ -16,7 +16,7 @@ control, set both `bubbles: true` and `composed: true` to simulate that path.
 | `KiNumberInput` | Native typing, plus a composed host event for a step or a value adjusted on commit | The host dispatches composed `change` for a step or a changed committed value. |
 | `KiRichTextEditor` | Native events for browser edits the editor accepts, plus composed host events for edits the editor applies | The host dispatches composed `change` when focus leaves after an edit changed the value. |
 | `KiPromptInput` | Native draft edits and file picker selections, plus composed host events for editor actions such as inserting a mention, undoing an edit or clearing after submit | No host `change`. A send emits `ki-submit`. |
-| `KiCombobox` | `ki-input` for query edits. The inner native `input` stops at the editor. | The host dispatches composed `change` when the selection changes. |
+| `KiCombobox` | Use `onKiInput` for the `ki-input` query event. The inner native `input` stops at the editor. | The host dispatches composed `change` when the selection changes. |
 | `KiTimeInput` | Draft input stays inside the control. | The host dispatches composed `change` and `ki-change` for a changed committed time. |
 | `KiSearch` | Native typing and debounced `ki-input` | No host `change`. Use `ki-search` and `ki-clear` for search actions. |
 | `KiCodeInput` | Native typing and a composed `input` on normalized paste. `ki-input` reports the code. | No host `change`. `ki-complete` reports a complete code. |

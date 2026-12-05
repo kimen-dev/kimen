@@ -3,14 +3,12 @@ import {
   listItemOptionValue,
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
-import { createContext, isValidElement } from 'react';
+import { createContext } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { ViewProps } from 'react-native';
 
+import { readAccessibleContent } from './accessible-name.js';
 import { hasAuthoredName, isAuthoredControl } from './authored-interaction.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { overlayTextRuns } from './overlay-text.js';
 
 export interface ListRow {
   readonly id: string;
@@ -32,25 +30,19 @@ export interface ListRowContextValue {
 
 export const ListRowContext = createContext<ListRowContextValue | null>(null);
 
-function rowText(content: ReactNode, separator = ' '): string {
-  return overlayTextRuns(content)
-    .map((entry) => {
-      if (typeof entry === 'string') return entry;
-      const { node } = entry;
-      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
-      const props = node.props;
+function rowText(content: ReactNode): string {
+  return readAccessibleContent(content, {
+    textOnly: true,
+    exclude: (node) => {
+      const { props } = node;
+      if (isAuthoredControl(node)) return true;
+      if (props.importantForAccessibility === 'no') return false;
       const role = props.role ?? props.accessibilityRole;
-      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-      if (
-        StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node) ||
-        hasAuthoredName(props) ||
-        semanticRole
-      )
-        return '';
-      return rowText(props.children, node.type === Text ? '' : ' ');
-    })
-    .join(separator);
+      return (
+        hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
+      );
+    },
+  }).text;
 }
 
 export function listRowIdentity(props: KiListItemProps): Pick<ListRow, 'label' | 'value'> & {

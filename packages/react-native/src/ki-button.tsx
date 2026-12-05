@@ -1,12 +1,13 @@
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
-import { navigateNative } from './navigation.js';
+import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -20,10 +21,13 @@ export function KiButton(props: KiButtonProps): ReactElement {
     end,
     href,
     onClick,
+    onKiActivate,
     onKiChange,
     accessibilityHint,
+    controlled,
     current,
     disabled,
+    expanded,
     loading,
     loadingLabel,
     selected,
@@ -36,7 +40,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const { route } = useThemeContext();
   const destination = href?.trim();
   const interactiveToggle = !destination && toggle;
-  const selection = useSelection(selected, interactiveToggle, onKiChange);
+  const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
@@ -53,17 +57,18 @@ export function KiButton(props: KiButtonProps): ReactElement {
       state={
         destination
           ? { selected: current }
-          : interactiveToggle
-            ? { checked: selection.selected }
-            : {}
+          : {
+              ...(interactiveToggle ? { checked: selection.selected } : {}),
+              ...(expanded === undefined ? {} : { expanded: expanded === 'true' }),
+            }
       }
       disabled={disabled}
       loading={loading}
       selected={selection.selected}
       toggle={interactiveToggle}
       onActivate={() => {
-        if (destination) navigateNative(destination, route);
-        else selection.activate();
+        if (!destination) selection.activate();
+        else if (allowsNavigation(onClick)) navigateNative(destination, route);
         onClick?.();
       }}
     >
@@ -100,3 +105,5 @@ export function KiButton(props: KiButtonProps): ReactElement {
 }
 
 markInteractive(KiButton);
+
+canonicalGenUiViews.set(KiButton, 'ki-button');

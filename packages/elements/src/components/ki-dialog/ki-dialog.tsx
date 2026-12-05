@@ -1,5 +1,16 @@
 import '../../../icons/x.js';
-import { Component, Element, Event, h, Listen, Method, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  h,
+  Listen,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import {
   connectDialogInvokers,
   type DialogCommandEvent,
@@ -181,6 +192,12 @@ export class KiDialog {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) {
+      this.footerHasContent = Array.from(this.host.children).some(
+        (child) => child.getAttribute('slot') === 'footer',
+      );
+      return;
+    }
     this.disconnectInvokers = connectDialogInvokers(this.host);
     this.watchFullscreen();
     // Back in the document after a move or a removal: disconnectedCallback
@@ -193,7 +210,7 @@ export class KiDialog {
   }
 
   componentDidLoad(): void {
-    this.arm();
+    if (Build.isBrowser) this.arm();
   }
 
   disconnectedCallback(): void {
@@ -681,6 +698,24 @@ export class KiDialog {
         {this.heading}
       </h2>
     ) : null;
+
+    if (!Build.isBrowser && this.open) {
+      return (
+        <section
+          part="dialog"
+          data-ssr-fallback=""
+          aria-labelledby={heading ? 'heading' : undefined}
+        >
+          {title}
+          <div part="body">
+            <slot />
+          </div>
+          <div part="footer" ref={this.setFooterRef} hidden={!this.footerHasContent}>
+            <slot name="footer" />
+          </div>
+        </section>
+      );
+    }
 
     return (
       // Native modal <dialog> receives pointer/click events retargeted from

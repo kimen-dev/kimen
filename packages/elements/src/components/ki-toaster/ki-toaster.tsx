@@ -1,4 +1,5 @@
 import { Component, Element, h, Method, Prop, Watch } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { firstControlOf, interactionWithin, rememberFocusOrigin } from './ki-toaster.focus.js';
 import { type KiToasterPlacement, normalizeMax, queuedFlags } from './ki-toaster.queue.js';
@@ -146,6 +147,7 @@ export class KiToaster {
     // Toasts already inside learn their place before they first render, so a
     // queued toast never starts its time.
     this.arrange();
+    if (isServer) return;
     this.observer?.disconnect();
     this.observer = new MutationObserver(() => {
       this.arrange();
@@ -170,7 +172,7 @@ export class KiToaster {
   }
 
   componentDidLoad(): void {
-    this.arrange();
+    if (!isServer) this.arrange();
   }
 
   private toasts(): ToastChild[] {
@@ -187,7 +189,7 @@ export class KiToaster {
   private arrange(): void {
     const toasts = this.toasts();
     const left = toasts.map((toast) => KiToaster.hasLeft(toast));
-    const focused = toasts.findIndex((toast) => toast.matches(':focus-within'));
+    const focused = isServer ? -1 : toasts.findIndex((toast) => toast.matches(':focus-within'));
     const queued = queuedFlags(left, normalizeMax(this.max), focused);
     toasts.forEach((toast, index) => {
       const next = queued[index] === true;
@@ -196,7 +198,7 @@ export class KiToaster {
       }
     });
     this.showing = left.some((hasLeft, index) => !hasLeft && queued[index] !== true);
-    this.syncPopover();
+    if (!isServer) this.syncPopover();
   }
 
   // The stack is a manual popover: shown, it is painted in the top layer, so
@@ -260,7 +262,7 @@ export class KiToaster {
   };
 
   private readonly handleSlotChange = (): void => {
-    this.arrange();
+    if (!isServer) this.arrange();
   };
 
   render() {
@@ -268,10 +270,12 @@ export class KiToaster {
       <div
         ref={(element) => {
           this.stackEl = element;
-          this.syncPopover();
+          if (!isServer) this.syncPopover();
         }}
         part="stack"
-        popover="manual"
+        popover={isServer ? null : 'manual'}
+        hidden={isServer && !this.showing}
+        data-ssr-stack={isServer && this.showing ? '' : undefined}
         role="group"
         aria-label={this.label}
       >

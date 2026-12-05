@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -77,17 +78,75 @@ export async function checkAnimationPackaging({
   return { componentEntrypoints };
 }
 
+export function checkNativePackaging({ workspaceRoot, execute = run }) {
+  const root = resolve(workspaceRoot);
+  const directory = 'packages/react-native';
+  const { exports } = JSON.parse(readFileSync(resolve(root, directory, 'package.json'), 'utf8'));
+  const themeEntrypoints = Object.keys(exports).filter(
+    (entry) => entry === './theme' || entry.startsWith('./theme/'),
+  );
+  execute('node', ['scripts/gates/check-native-package-size.mjs'], root);
+  execute('pnpm', ['exec', 'publint', directory], root);
+  execute(
+    'pnpm',
+    [
+      'exec',
+      'attw',
+      '--pack',
+      directory,
+      '--profile',
+      'esm-only',
+      '--entrypoints',
+      ...themeEntrypoints,
+    ],
+    root,
+  );
+  return { themeEntrypoints };
+}
+
 export async function checkPackaging({
   workspaceRoot,
-  execute = run,
+  execute: executeCommand = run,
   checkInventory = checkComponentInventory,
   discoverInventory = discoverComponentInventory,
   discoverAnimationEntrypoints = animationEntrypoints,
 }) {
   const root = resolve(workspaceRoot);
-  await checkInventory({ workspaceRoot: root });
-  const inventory = await discoverInventory({ workspaceRoot: root });
-  const plan = createAttwPlan(inventory);
+  const failures = [];
+  function execute(command, args, cwd) {
+    try {
+      executeCommand(command, args, cwd);
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  try {
+    await checkInventory({ workspaceRoot: root });
+  } catch (error) {
+    failures.push(error);
+  }
+  let plan;
+  try {
+    plan = createAttwPlan(await discoverInventory({ workspaceRoot: root }));
+  } catch (error) {
+    failures.push(error);
+  }
+
+  execute(
+    'node',
+    [
+      '--test',
+      'packages/elements/scripts/ssr-packed.test.mjs',
+      'scripts/tests/react-packed.test.mjs',
+    ],
+    root,
+  );
+
+  try {
+    checkNativePackaging({ workspaceRoot: root, execute });
+  } catch (error) {
+    failures.push(error);
+  }
 
   // Every publishable workspace package (the release workflow claims full
   // coverage — review finding: emitter and the two adapters were unlinted).
@@ -103,35 +162,11 @@ export async function checkPackaging({
   ]) {
     execute('pnpm', ['exec', 'publint', packageDirectory], root);
   }
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.rootEntrypoints,
-    ],
-    root,
-  );
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.loaderEntrypoints,
-    ],
-    root,
-  );
-  await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
+  try {
+    await checkAnimationPackaging({ workspaceRoot: root, execute, discoverAnimationEntrypoints });
+  } catch (error) {
+    failures.push(error);
+  }
   execute('pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], root);
   // Single-entrypoint ESM packages: type-resolution correctness for the
   // emitter kit and both protocol adapters (review finding).
@@ -160,6 +195,7 @@ export async function checkPackaging({
         '--entrypoints',
         '.',
         './ki-button',
+        ...(packageDirectory === 'packages/react' ? ['./next'] : []),
       ],
       root,
     );
@@ -170,24 +206,31 @@ export async function checkPackaging({
     ['exec', 'attw', '--pack', 'packages/angular/dist', '--profile', 'esm-only'],
     root,
   );
-  execute(
-    'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      'packages/elements',
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...plan.componentEntrypoints,
-      // Every glyph uses this generated ESM/declaration shape. Cover a
-      // canonical spelling and an alias without probing 2,193 entrypoints.
-      './icons/circle-check',
-      './icons/alert-triangle',
-    ],
-    root,
-  );
+  if (plan) {
+    execute(
+      'pnpm',
+      [
+        'exec',
+        'attw',
+        '--pack',
+        'packages/elements',
+        '--profile',
+        'esm-only',
+        '--entrypoints',
+        ...plan.rootEntrypoints,
+        ...plan.loaderEntrypoints,
+        ...plan.componentEntrypoints,
+        // Every glyph uses this generated ESM/declaration shape. Cover a
+        // canonical spelling and an alias without probing 2,193 entrypoints.
+        './icons/circle-check',
+        './icons/alert-triangle',
+      ],
+      root,
+    );
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
   return plan;
 }
 
@@ -196,7 +239,15 @@ export async function runPackagingCli({
   stdout = process.stdout,
   dependencies = {},
   animationOnly = false,
+  nativeOnly = false,
 } = {}) {
+  if (nativeOnly) {
+    const plan = checkNativePackaging({ workspaceRoot, ...dependencies });
+    stdout.write(
+      `GATE packaging: PASS (${plan.themeEntrypoints.length} native theme entrypoints)\n`,
+    );
+    return plan;
+  }
   const check = animationOnly ? checkAnimationPackaging : checkPackaging;
   const plan = await check({ workspaceRoot, ...dependencies });
   stdout.write(
@@ -206,7 +257,10 @@ export async function runPackagingCli({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  runPackagingCli({ animationOnly: process.argv[2] === '--animation' }).catch((error) => {
+  runPackagingCli({
+    animationOnly: process.argv[2] === '--animation',
+    nativeOnly: process.argv[2] === '--native',
+  }).catch((error) => {
     process.stderr.write(`GATE packaging: FAIL — ${error.message}\n`);
     process.exitCode = 1;
   });

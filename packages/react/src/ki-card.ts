@@ -23,5 +23,6 @@ export const KiCard: StencilReactComponent<KiCardElement, KiCardEvents, Componen
     events: {
       onKiActivate: 'ki-activate'
     } as KiCardEvents,
+    initialAttributes: {"variant":"variant"},
     defineCustomElement: defineKiCard,
 });

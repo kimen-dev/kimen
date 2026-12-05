@@ -15,6 +15,9 @@ export const KiButton: StencilVueComponent<JSX.KiButton> = /*@__PURE__*/ defineC
   'tone',
   'size',
   'toggle',
+  'controlled',
+  'expanded',
+  'controls',
   'selected',
   'type',
   'name',
@@ -28,8 +31,10 @@ export const KiButton: StencilVueComponent<JSX.KiButton> = /*@__PURE__*/ defineC
   'disabled',
   'loading',
   'loadingLabel',
+  'ki-activate',
   'ki-change'
 ], [
+  'ki-activate',
   'ki-change'
 ]);
 

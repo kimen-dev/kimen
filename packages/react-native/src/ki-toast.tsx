@@ -8,6 +8,7 @@ import { Animated, Text, View } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 import Svg, { Path } from 'react-native-svg';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { Control } from './control.js';
 import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
@@ -215,3 +216,5 @@ export function KiToast(props: KiToastProps) {
     </Animated.View>
   );
 }
+
+canonicalGenUiViews.set(KiToast, 'ki-toast');

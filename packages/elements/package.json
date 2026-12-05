@@ -12,6 +12,7 @@
   },
   "files": [
     "dist/index.js",
+    "dist/hydrate",
     "dist/components",
     "dist/types",
     "icons",
@@ -27,11 +28,11 @@
   ],
   "scripts": {
     "generate:formatting": "node scripts/generate-compact-number-data.mjs && node scripts/generate-relative-time-data.mjs",
-    "build": "node scripts/generate-icons.mjs && stencil build && node scripts/write-loader.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs",
+    "build": "node scripts/generate-icons.mjs && stencil build && node scripts/write-hydrate-entry.mjs && node scripts/write-loader.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/write-react-next.mjs",
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
-    "test-browser": "vitest run --config vitest.browser.config.ts",
-    "test:coverage": "vitest run --coverage --config vitest.browser.config.ts",
-    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs",
+    "test-browser": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --config vitest.browser.config.ts",
+    "test:coverage": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --coverage --config vitest.browser.config.ts",
+    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs && node --test scripts/ssr-built.test.mjs scripts/ssr-process.test.mjs scripts/ssr-layout.test.mjs scripts/ssr-open-state.test.mjs scripts/ssr-table.test.mjs scripts/ssr-dialog.test.mjs scripts/ssr-toast.test.mjs scripts/ssr-validation.test.mjs scripts/ssr-route-budget.test.mjs scripts/ssr-scoped-fragment.test.mjs scripts/ssr-equivalence.test.mjs scripts/ssr-managed-slots.test.mjs && node --test --test-name-pattern 'existing release build|paired client enforcement' scripts/ssr-probe.test.mjs && node scripts/ssr-size.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -92,7 +93,12 @@
           "{workspaceRoot}/site/assets/**/*",
           "{workspaceRoot}/site/playground/**/*",
           "{workspaceRoot}/site/privacy/**/*",
+          "{workspaceRoot}/site/docs/src/content/docs/guides/your-*.mdx",
+          "{workspaceRoot}/site/docs/src/content/docs/guides/react.mdx",
+          "{workspaceRoot}/packages/react/tests/examples/**/*",
           "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",
+          "{workspaceRoot}/packages/catalog/src/**/*",
+          "{workspaceRoot}/packages/emitter/src/**/*",
           "{workspaceRoot}/packages/animation/generated/docs.json",
           "{workspaceRoot}/packages/animation/generated/custom-elements.json",
           "{workspaceRoot}/packages/animation/src/components/**/*",
@@ -102,7 +108,8 @@
           "build",
           {
             "projects": [
-              "@kimen/animation"
+              "@kimen/animation",
+              "@kimen/emitter"
             ],
             "target": "build"
           }
@@ -112,7 +119,13 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          "{workspaceRoot}/docs/**/*.{md,mdx}",
+          "{workspaceRoot}/plugins/kimen/**/*.{md,mdx}",
+          "{workspaceRoot}/site/docs/src/content/docs/**/*.{md,mdx}",
+          "{workspaceRoot}/packages/catalog/src/generated/catalog-structure.ts",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/baselines.json",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/release-baseline.json"
         ]
       },
       "storybook": {
@@ -133,22 +146,22 @@
     "@kimen/tokens": "workspace:*",
     "@size-limit/preset-small-lib": "14.3.0",
     "@stencil/angular-output-target": "1.6.0",
-    "@stencil/core": "4.45.5",
+    "@stencil/core": "4.45.6",
     "@stencil/react-output-target": "1.8.1",
     "@stencil/storybook-plugin": "0.7.1",
     "@stencil/vitest": "1.16.2",
     "@stencil/vue-output-target": "0.15.0",
-    "@storybook/addon-a11y": "10.6.8",
-    "@storybook/addon-docs": "10.6.8",
-    "@vitest/browser-playwright": "5.1.1",
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-docs": "10.6.9",
+    "@vitest/browser-playwright": "5.1.2",
     "axe-core": "4.14.1",
     "jsqr": "1.4.0",
     "mdast-util-from-markdown": "2.1.0",
     "playwright": "1.65.1",
     "remark-gfm": "4.0.1",
     "size-limit": "14.3.0",
-    "storybook": "10.6.8",
-    "vitest": "5.1.1"
+    "storybook": "10.6.9",
+    "vitest": "5.1.2"
   },
   "module": "dist/index.js",
   "types": "dist/types/index.d.ts",
@@ -161,6 +174,12 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./hydrate": {
+      "types": "./dist/hydrate/index.d.mts",
+      "node": {
+        "import": "./dist/hydrate/index.mjs"
+      }
     },
     "./loader": {
       "types": "./loader/index.d.ts",

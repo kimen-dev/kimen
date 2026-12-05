@@ -19,6 +19,8 @@ import {
   renderUiSpec,
 } from '../src/index.js';
 
+import { tabsSpec, toggleAction, toggleSpec } from './fixtures/guarded-specs.js';
+
 let surface: HTMLElement;
 
 beforeEach(() => {
@@ -39,30 +41,6 @@ const rendered = (selector: string, index = 0): Rendered => {
   }
   return element;
 };
-
-const toggleSpec = (component: string): unknown => ({
-  version: 1,
-  actions: ['pick'],
-  root: { component, action: 'pick', props: { name: 'ok' }, slots: { '': ['OK'] } },
-});
-
-const tabsSpec = (): unknown => ({
-  version: 1,
-  actions: ['pick'],
-  root: {
-    component: 'ki-tabs',
-    action: 'pick',
-    props: { label: 'T' },
-    slots: {
-      '': [
-        { component: 'ki-tab', props: { value: 'a' }, slots: { '': ['A'] } },
-        { component: 'ki-tab', props: { value: 'b' }, slots: { '': ['B'] } },
-        { component: 'ki-tab-panel', props: { value: 'a' }, slots: { '': ['panel a'] } },
-        { component: 'ki-tab-panel', props: { value: 'b' }, slots: { '': ['panel b'] } },
-      ],
-    },
-  },
-});
 
 const click = (target: Element): MouseEvent => {
   const event = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
@@ -93,11 +71,7 @@ describe('renderUiSpec — bound actions fire on the declared activation event',
       control['checked'] = true;
       change(control);
       expect(onAction).toHaveBeenCalledTimes(1);
-      expect(onAction.mock.calls[0]?.[0]).toEqual({
-        action: 'pick',
-        data: { checked: true, name: 'ok' },
-        path: 'root',
-      });
+      expect(onAction.mock.calls[0]?.[0]).toEqual(toggleAction);
     },
   );
 
@@ -499,4 +473,20 @@ describe('dialog confirmation', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onAction.mock.calls[0]?.[0]?.action).toBe('dismiss');
   });
+});
+
+it.each([
+  ['ki-button', 'ki-change'],
+  ['ki-checkbox', 'change'],
+  ['ki-rating', 'ki-change'],
+])('keeps %s catalog actions on their established commit event', (tag, commit) => {
+  const entry = builtIn.components[tag];
+  expect(Object.keys(entry?.events ?? {})).toEqual([commit]);
+  expect(entry?.props['controlled']).toBeUndefined();
+});
+
+it('keeps disclosure panel references app-owned', () => {
+  const button = builtIn.components['ki-button'];
+  expect(button?.props['aria-controls']).toBeUndefined();
+  expect(button?.props['aria-expanded']).toBeUndefined();
 });

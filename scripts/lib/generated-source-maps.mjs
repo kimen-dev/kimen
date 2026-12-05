@@ -12,11 +12,11 @@
 // its source changes; the pass runs after every build, so it is idempotent.
 //
 // Usage, from a package directory: node ../../scripts/lib/generated-source-maps.mjs
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { packageContentRules } from './package-contents.mjs';
+import { generatedModulesWithoutMaps, packageContentRules } from './package-contents.mjs';
 
 /**
  * `source` without the lines that link the map `mapName`, or null when it
@@ -36,14 +36,18 @@ export async function unmapGeneratedModules(packageRoot) {
   const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   const rules = packageContentRules[manifest.name];
   if (rules === undefined) throw new Error(`${manifest.name} has no package content rules`);
-  for (const module of rules.unmappedModules) {
+  const paths = rules.unmappedGeneratedWrappers
+    ? (await readdir(join(packageRoot, 'dist'))).sort().map((file) => `dist/${file}`)
+    : [];
+  const modules = generatedModulesWithoutMaps(rules, paths);
+  for (const module of modules) {
     const path = join(packageRoot, module);
     // A missing module means the build did not run: fail rather than pass silently.
     const unlinked = withoutSourceMapLink(await readFile(path, 'utf8'), `${basename(module)}.map`);
     if (unlinked !== null) await writeFile(path, unlinked);
     await rm(`${path}.map`, { force: true });
   }
-  return rules.unmappedModules;
+  return modules;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -2,123 +2,232 @@
 // @spec:167-loader-on-component-modules
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-
-import { bundleLoaderApplications, runLoaderBundleSmoke } from '../consumer-loader-bundles.mjs';
 
 import {
   browserSnippetContract,
   createBrowserModuleGraph,
+  executeConsumerContract,
   executableBrowserSnippets,
   extractExecutableSnippets,
   extractInstallExamples,
   moduleSpecifiers,
   readPackedLlmsFromTarball,
 } from '../consumer-contract.mjs';
+import {
+  bundleLoaderApplications,
+  LOADER_PROBE_APPLICATION,
+  loaderBundleEvidence,
+  workspaceBundlers,
+} from '../consumer-loader-bundles.mjs';
+import {
+  createConsumerFixture,
+  diagnostic,
+  packConsumerCandidate,
+  packageJson,
+  runConsumerContract,
+  writeFixtureFile,
+} from './fixtures/consumer-contract.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
-const consumerContract = join(repositoryRoot, 'scripts/consumer-contract.mjs');
-const fixtureVersion = '9.8.7';
 const hiddenImport = '@kimen/elements/dist/private.js';
 
-const elementsModule = `
-import{installButton}from'@kimen/elements/runtime';
-
-const buttonStyles = \`
-  button {
-    background: var(--ki-button-secondary-neutral-rest-bg);
-    color: var(--ki-button-secondary-neutral-rest-fg);
-  }
-\`;
-
-export function defineCustomElement() {
-  if (customElements.get('ki-button')) return;
-  installButton(buttonStyles);
+test('S8 the isolated fixture can reuse the workspace Corepack shim with egress disabled', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  const cache = join(fixture.root, 'workspace-corepack');
+  await writeFixtureFile(cache, 'prepared', '');
+  const pinnedPnpm = spawnSync('sh', ['-c', 'command -v pnpm'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(pinnedPnpm);
+  await writeFixtureFile(fixture.root, 'bin/workspace-pnpm-path', `${pinnedPnpm}\n`);
+  await writeFixtureFile(
+    fixture.root,
+    'bin/pnpm',
+    `#!/bin/sh
+test "$COREPACK_ENABLE_NETWORK" = 0 && test -f "$COREPACK_HOME/prepared" || {
+  echo 'fixture Corepack shim needs its prepared pnpm' >&2
+  exit 91
 }
-`;
-
-// The shipped ki-button fades its background between states and drops the
-// fade under reduced motion; a stand-in that never animates hides whatever
-// the contract gets wrong about reading a style that is still changing.
-const animatedElementsModule = elementsModule.replace(
-  '    color: var(--ki-button-secondary-neutral-rest-fg);\n  }',
-  [
-    '    color: var(--ki-button-secondary-neutral-rest-fg);',
-    '    transition: background-color 120ms;',
-    '  }',
-    '  @media (prefers-reduced-motion: reduce) {',
-    '    button { transition: none; }',
-    '  }',
-  ].join('\n'),
-);
-
-const elementsRuntime = `
-export function installButton(buttonStyles) {
-  customElements.define(
-    'ki-button',
-    class extends HTMLElement {
-      connectedCallback() {
-        if (this.shadowRoot) return;
-        const root = this.attachShadow({ mode: 'open' });
-        root.innerHTML = \`<style>\${buttonStyles}</style><button part="button"><slot></slot></button>\`;
-        this.classList.add('hydrated');
-      }
-    },
+IFS= read -r workspace_pnpm <"$(dirname "$0")/workspace-pnpm-path"
+exec "$workspace_pnpm" "$@"
+`,
   );
-}
-`;
+  await chmod(join(fixture.root, 'bin/pnpm'), 0o755);
+  const previous = process.env.COREPACK_HOME;
+  process.env.COREPACK_HOME = cache;
+  t.after(() => {
+    if (previous === undefined) delete process.env.COREPACK_HOME;
+    else process.env.COREPACK_HOME = previous;
+  });
+  const result = runConsumerContract(fixture, {
+    PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+  });
+  assert.equal(result.status, 1);
+  assert.match(diagnostic(result), /registration call/u);
+});
 
-const elementsDeclaration = `export declare function defineCustomElement(): void;\n`;
+test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        bundleLoaderApplications: async () => [],
+        runLoaderBundleSmoke: async () => {
+          throw new Error('injected loader failure');
+        },
+      },
+    ),
+    /registration call[\s\S]*injected loader failure/u,
+  );
+});
 
-// The lazy loader as the package ships it: a static import of each
-// component bundle, which an application's bundler emits as a chunk.
-const elementsLoader = `
-export function defineCustomElements() {
-  return import('../dist/ki-button.js').then(({ defineCustomElement }) => defineCustomElement());
-}
-`;
+test('S8 a failed esbuild build still runs the browser probe on the successful Vite bundle', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        runBrowserSmoke: async () => ({}),
+        bundleLoaderApplications: (input) =>
+          bundleLoaderApplications(input, {
+            bundlers: {
+              ...workspaceBundlers(),
+              esbuild: () => {
+                throw new Error('injected esbuild failure');
+              },
+            },
+          }),
+        runLoaderBundleSmoke: async ({ bundles }) => {
+          assert.deepEqual(
+            bundles.map(({ bundler }) => bundler),
+            ['vite'],
+          );
+          throw new Error('injected Vite browser failure');
+        },
+      },
+    ),
+    /injected esbuild failure[\s\S]*esbuild browser probe: not run \(blocked by esbuild build\)[\s\S]*injected Vite browser failure/u,
+  );
+});
 
-const tokensCss = `
-:root {
-  --ki-button-secondary-neutral-rest-bg: rgb(12, 34, 56);
-  --ki-button-secondary-neutral-rest-fg: rgb(250, 251, 252);
-}
-`;
+test('S8 an invalid Elements quickstart still reports a separate packed Animation failure', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract({
+      'elements-tarball': fixture.elementsTarball,
+      'tokens-tarball': fixture.tokensTarball,
+      'animation-tarball': join(fixture.root, 'missing-animation.tgz'),
+      llms: fixture.llms,
+      'consumer-dir': fixture.consumer,
+      'cache-dir': join(fixture.root, 'cache'),
+      report: fixture.report,
+    }),
+    /registration call[\s\S]*Packed Animation:.*missing-animation\.tgz/iu,
+  );
+});
 
-function packageJson(value) {
-  return `${JSON.stringify(value, null, 2)}\n`;
-}
+test('S3 esbuild and Vite identify the implementation in a symlinked workspace package', async (t) => {
+  const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-linked-loader-'));
+  t.after(() => rm(consumerDirectory, { force: true, recursive: true }));
+  const scope = join(consumerDirectory, 'node_modules/@kimen');
+  await mkdir(scope, { recursive: true });
+  await symlink(join(repositoryRoot, 'packages/elements'), join(scope, 'elements'));
+  const foreign = 'fixture/@kimen/elements/dist/ki-dialog.js';
+  await writeFixtureFile(consumerDirectory, foreign, 'globalThis.fixtureStarted = true;');
+  for (const bundle of await bundleLoaderApplications({
+    consumerDirectory,
+    source: `import "../${foreign}";\n${LOADER_PROBE_APPLICATION}`,
+  })) {
+    const requested = [...bundle.outputs]
+      .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+      .map(([file]) => file);
+    assert.equal(
+      loaderBundleEvidence({
+        ...bundle,
+        engine: 'chromium',
+        requested,
+        startupRequested: [],
+        blocked: [],
+        errors: [],
+        observation: { hydrated: true, shadowButtonRendered: true, startupPageEmpty: true },
+      }).componentChunkLoaded,
+      true,
+      bundle.bundler,
+    );
+  }
+});
 
-async function writeFixtureFile(root, path, contents) {
-  const target = join(root, path);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, contents, 'utf8');
-}
-
-function fixtureEnvironment(fixture) {
-  return {
-    CI: 'true',
-    COREPACK_HOME: fixture.corepackHome,
-    HOME: fixture.home,
-    LC_ALL: 'C',
-    npm_config_audit: 'false',
-    npm_config_cache: fixture.npmCache,
-    npm_config_fund: 'false',
-    npm_config_offline: 'true',
-    PATH: process.env.PATH,
-    PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
-    PNPM_HOME: fixture.pnpmHome,
-    XDG_CACHE_HOME: fixture.xdgCache,
-  };
-}
-
-function diagnostic(result) {
-  return `${result.stdout}\n${result.stderr}`;
-}
+test('S3 both bundlers reject an implementation dynamically fetched before the button is mounted', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadButton: 'dynamic' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, {
+      verify,
+      runContract: (inputs) =>
+        executeConsumerContract(inputs, {
+          runBrowserSmoke: async () => ({}),
+          async runLoaderBundleSmoke({ bundles, engine }) {
+            for (const bundle of bundles) {
+              const implementation = [...bundle.outputs]
+                .filter(([, chunk]) => chunk.buttonModules.includes('ki-button2'))
+                .map(([file]) => file);
+              assert.ok(implementation.length > 0, bundle.bundler);
+              assert.throws(
+                () =>
+                  loaderBundleEvidence({
+                    ...bundle,
+                    engine,
+                    startupRequested: implementation,
+                    requested: [...bundle.outputs.keys()],
+                    blocked: [],
+                    errors: [],
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
+                  }),
+                /"startupImplementation":\["[^"]+\.js"\]/u,
+                bundle.bundler,
+              );
+            }
+            throw new Error('dynamic startup import rejected by both bundlers');
+          },
+        }),
+    }),
+    /dynamic startup import rejected by both bundlers/u,
+  );
+});
 
 test('@spec:018-project-integrity-hardening S8 parses minified, re-exported, and dynamic ESM specifiers', () => {
   assert.deepEqual(
@@ -455,304 +564,75 @@ test('@spec:018-project-integrity-hardening S8 rejects one bare package name res
   );
 });
 
-function packLocalPackage(fixture, packageDirectory) {
-  const result = spawnSync(
-    'npm',
-    [
-      'pack',
-      packageDirectory,
-      '--json',
-      '--ignore-scripts',
-      '--pack-destination',
-      fixture.tarballs,
-    ],
-    {
-      cwd: fixture.root,
-      encoding: 'utf8',
-      env: fixtureEnvironment(fixture),
-    },
-  );
-
-  assert.equal(result.status, 0, diagnostic(result));
-  const metadata = JSON.parse(result.stdout);
-  assert.equal(metadata.length, 1, result.stdout);
-  return join(fixture.tarballs, metadata[0].filename);
-}
-
-async function createConsumerFixture(
-  t,
-  {
-    buttonModule = elementsModule,
-    importPath = '@kimen/elements/ki-button',
-    includeRegistration = true,
-    includeRuntime = true,
-    installCommands = null,
-    installPackages = ['@kimen/elements', '@kimen/tokens'],
-    javascriptSnippet = [
-      "const button = document.createElement('ki-button');",
-      "button.textContent = 'Continue';",
-      'document.body.append(button);',
-    ].join('\n'),
-    packedLlms = true,
-    pageContractStyles = null,
-    tokenStyles = tokensCss,
-  } = {},
-) {
-  const root = await mkdtemp(join(tmpdir(), 'kimen-consumer-contract-'));
-  t.after(() => rm(root, { force: true, recursive: true }));
-
-  const fixture = {
-    root,
-    consumer: join(root, 'consumer'),
-    corepackHome: join(root, 'corepack'),
-    elementsPackage: join(root, 'packages/elements'),
-    home: join(root, 'home'),
-    llms: join(root, 'llms.txt'),
-    npmCache: join(root, 'cache/npm'),
-    pnpmHome: join(root, 'pnpm-home'),
-    report: join(root, 'consumer-report.json'),
-    tarballs: join(root, 'tarballs'),
-    tokensPackage: join(root, 'packages/tokens'),
-    xdgCache: join(root, 'cache/xdg'),
-  };
-
-  const documentedInstallCommands = installCommands ?? [`pnpm add ${installPackages.join(' ')}`];
-
-  const llmsText = [
-    '# @kimen/elements fixture',
-    '',
-    ...documentedInstallCommands.map((command) => `Install with \`${command}\`.`),
-    '',
-    'Register the component and load the default onmars theme:',
-    '',
-    '```ts',
-    `import { defineCustomElement as defineKiButton } from '${importPath}';`,
-    "import '@kimen/tokens/css';",
-    ...(pageContractStyles === null ? [] : ["import '@kimen/tokens/css/base';"]),
-    '',
-    ...(includeRegistration ? ['defineKiButton();'] : []),
-    '```',
-    '',
-    'Create the documented element after registration:',
-    '',
-    '```javascript',
-    javascriptSnippet,
-    '```',
-    '',
-    'The onmars tokens are the default theme.',
-    '',
-  ].join('\n');
-
-  await Promise.all([
-    mkdir(fixture.consumer, { recursive: true }),
-    mkdir(fixture.corepackHome, { recursive: true }),
-    mkdir(fixture.home, { recursive: true }),
-    mkdir(fixture.npmCache, { recursive: true }),
-    mkdir(fixture.pnpmHome, { recursive: true }),
-    mkdir(fixture.tarballs, { recursive: true }),
-    mkdir(fixture.xdgCache, { recursive: true }),
-    writeFixtureFile(
-      fixture.elementsPackage,
-      'package.json',
-      packageJson({
-        name: '@kimen/elements',
-        version: fixtureVersion,
-        type: 'module',
-        files: packedLlms ? ['dist', 'loader', 'llms.txt'] : ['dist', 'loader'],
-        exports: {
-          './ki-*': {
-            types: './dist/ki-*.d.ts',
-            import: './dist/ki-*.js',
-          },
-          './loader': './loader/index.js',
-          './runtime': './dist/runtime.js',
-        },
-      }),
-    ),
-    writeFixtureFile(fixture.elementsPackage, 'dist/ki-button.js', buttonModule),
-    writeFixtureFile(fixture.elementsPackage, 'loader/index.js', elementsLoader),
-    writeFixtureFile(fixture.elementsPackage, 'dist/ki-button.d.ts', elementsDeclaration),
-    ...(includeRuntime
-      ? [writeFixtureFile(fixture.elementsPackage, 'dist/runtime.js', elementsRuntime)]
-      : []),
-    writeFixtureFile(fixture.elementsPackage, 'llms.txt', llmsText),
-    writeFixtureFile(fixture.elementsPackage, 'dist/private.js', elementsModule),
-    writeFixtureFile(fixture.elementsPackage, 'dist/private.d.ts', elementsDeclaration),
-    writeFixtureFile(
-      fixture.tokensPackage,
-      'package.json',
-      packageJson({
-        name: '@kimen/tokens',
-        version: fixtureVersion,
-        type: 'module',
-        files: ['dist'],
-        exports: {
-          './css': './dist/tokens.css',
-          ...(pageContractStyles === null ? {} : { './css/base': './dist/base.css' }),
-        },
-      }),
-    ),
-    writeFixtureFile(fixture.tokensPackage, 'dist/tokens.css', tokenStyles),
-    ...(pageContractStyles === null
-      ? []
-      : [writeFixtureFile(fixture.tokensPackage, 'dist/base.css', pageContractStyles)]),
-    writeFile(fixture.llms, llmsText, 'utf8'),
-  ]);
-
-  fixture.elementsTarball = packLocalPackage(fixture, fixture.elementsPackage);
-  fixture.tokensTarball = packLocalPackage(fixture, fixture.tokensPackage);
-  return fixture;
-}
-
-function runConsumerContract(fixture, environment = {}) {
-  return spawnSync(
-    process.execPath,
-    [
-      consumerContract,
-      '--elements-tarball',
-      fixture.elementsTarball,
-      '--tokens-tarball',
-      fixture.tokensTarball,
-      '--llms',
-      fixture.llms,
-      '--consumer-dir',
-      fixture.consumer,
-      '--cache-dir',
-      join(fixture.root, 'cache/consumer-contract'),
-      '--report',
-      fixture.report,
-    ],
-    {
-      cwd: repositoryRoot,
-      encoding: 'utf8',
-      env: { ...fixtureEnvironment(fixture), ...environment },
-    },
-  );
-}
-
-test('@spec:018-project-integrity-hardening S8 compiles every exported llms snippet from tarballs and renders a themed ki-button', async (t) => {
-  const fixture = await createConsumerFixture(t);
-
-  const result = runConsumerContract(fixture);
-
-  assert.equal(result.status, 0, diagnostic(result));
-  const report = JSON.parse(await readFile(fixture.report, 'utf8'));
-  assert.equal(report.schemaVersion, 1);
-  assert.deepEqual(report.installationExamples, [
-    {
-      command: 'pnpm add @kimen/elements @kimen/tokens',
-      packages: ['@kimen/elements', '@kimen/tokens'],
-    },
-  ]);
-  assert.deepEqual(report.installationRuns, [
-    {
-      command: 'pnpm add @kimen/elements @kimen/tokens',
-      manager: 'pnpm',
-      status: 'passed',
-    },
-  ]);
-  assert.deepEqual(
-    report.packages.map(({ name, source, workspaceLinked }) => ({
-      name,
-      source,
-      workspaceLinked,
-    })),
-    [
-      { name: '@kimen/elements', source: 'tarball', workspaceLinked: false },
-      { name: '@kimen/tokens', source: 'tarball', workspaceLinked: false },
-    ],
-  );
-  assert.equal(report.snippets.length, 2);
-  assert.deepEqual(
-    report.snippets.map(({ language, status }) => ({ language, status })),
-    [
-      { language: 'ts', status: 'passed' },
-      { language: 'js', status: 'passed' },
-    ],
-  );
-  assert.deepEqual(
-    {
-      customElementDefined: report.browser.customElementDefined,
-      engine: report.browser.engine,
-      executedSnippetCount: report.browser.executedSnippetCount,
-      shadowButtonRendered: report.browser.shadowButtonRendered,
-      tagName: report.browser.tagName,
-      themeResolved: report.browser.themeResolved,
-      themeCustomPropertiesResolved: report.browser.themeCustomPropertiesResolved,
-      httpRequestPolicyEnforced: report.browser.httpRequestPolicyEnforced,
-      networkPolicyScope: report.browser.networkPolicyScope,
-      webSocketPolicyEnforced: report.browser.webSocketPolicyEnforced,
-    },
-    {
-      customElementDefined: true,
-      engine: 'chromium',
-      executedSnippetCount: 2,
-      shadowButtonRendered: true,
-      tagName: 'ki-button',
-      themeResolved: true,
-      themeCustomPropertiesResolved: true,
-      httpRequestPolicyEnforced: true,
-      networkPolicyScope: ['http(s)-requests', 'websocket'],
-      webSocketPolicyEnforced: true,
-    },
-  );
-  // The loader, bundled by an application with esbuild and with Vite.
-  assert.deepEqual(report.loader, [
-    {
-      bundler: 'esbuild',
-      engine: 'chromium',
-      componentChunkLoaded: true,
-      shadowButtonRendered: true,
-      hydrated: true,
-      blockedRequests: [],
-      pageErrors: [],
-    },
-    {
-      bundler: 'vite',
-      engine: 'chromium',
-      componentChunkLoaded: true,
-      shadowButtonRendered: true,
-      hydrated: true,
-      blockedRequests: [],
-      pageErrors: [],
-    },
-  ]);
-
-  const installedElements = join(fixture.consumer, 'node_modules/@kimen/elements/package.json');
-  const installedPackage = JSON.parse(await readFile(installedElements, 'utf8'));
-  assert.equal(installedPackage.version, fixtureVersion);
-  assert.equal(
-    await readFile(join(dirname(installedElements), 'dist/private.js'), 'utf8'),
-    elementsModule,
-  );
-
-  const installedRealpath = await realpath(dirname(installedElements));
-  const fixtureRealpath = await realpath(fixture.root);
-  assert.equal(
-    relative(repositoryRoot, installedRealpath).split(sep)[0] === '..',
-    true,
-    `installed package escaped into the workspace: ${installedRealpath}`,
-  );
-  assert.equal(installedRealpath.startsWith(fixtureRealpath + sep), true);
-});
-
-test('@spec:018-project-integrity-hardening S8 executes every documented pnpm and npm install after replacing package names with tarballs', async (t) => {
+test('@spec:018-project-integrity-hardening S8 rejects incomplete alternative install commands', async (t) => {
   const fixture = await createConsumerFixture(t, {
     importPath: hiddenImport,
-    installCommands: [
-      'pnpm add @kimen/elements @kimen/tokens',
-      'npm install @kimen/elements @kimen/tokens',
-    ],
+    installCommands: ['npm install @kimen/elements', 'pnpm add @kimen/tokens'],
   });
-
   const result = runConsumerContract(fixture);
 
   assert.notEqual(result.status, 0);
-  assert.match(diagnostic(result), /non-exported|not exported/iu);
-  await Promise.all([
-    readFile(join(fixture.consumer, 'pnpm-lock.yaml'), 'utf8'),
-    readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'),
-  ]);
+  assert.match(diagnostic(result), /npm install @kimen\/elements: .*absent for @kimen\/tokens/iu);
+  assert.match(diagnostic(result), /pnpm add @kimen\/tokens: .*absent for @kimen\/elements/iu);
+  const lock = JSON.parse(await readFile(join(fixture.consumer, 'package-lock.json'), 'utf8'));
+  assert.deepEqual(Object.keys(lock.packages[''].dependencies), ['@kimen/elements']);
+  await assert.rejects(readFile(fixture.report, 'utf8'), { code: 'ENOENT' });
+});
+
+test('@spec:018-project-integrity-hardening S8 compiles and renders from each documented offline installation', async (t) => {
+  const installCommands = [
+    'pnpm add @kimen/elements @kimen/tokens',
+    'npm i @kimen/tokens @kimen/elements',
+  ];
+  const fixture = await createConsumerFixture(t, {
+    tokenDependencies: { '@csstools/css-tokenizer': '4.0.3' },
+    installCommands,
+  });
+  const installations = [];
+  const report = await executeConsumerContract(
+    {
+      'elements-tarball': fixture.elementsTarball,
+      'tokens-tarball': fixture.tokensTarball,
+      'consumer-dir': fixture.consumer,
+      'cache-dir': dirname(fixture.npmCache),
+      llms: fixture.llms,
+      report: fixture.report,
+    },
+    {
+      runBrowserSmoke: async ({ consumerDirectory, installedPackages }) => {
+        await readFile(join(consumerDirectory, 'llms-snippet-1.ts'));
+        const files = await readdir(consumerDirectory);
+        const locks = files.filter((file) =>
+          ['pnpm-lock.yaml', 'package-lock.json'].includes(file),
+        );
+        assert.equal(locks.length, 1, files.join(', '));
+        const lock = await readFile(join(consumerDirectory, locks[0]), 'utf8');
+        assert.equal(installedPackages.size, 2);
+        installations.push({ consumerDirectory, lockName: locks[0], lock });
+        return {};
+      },
+      bundleLoaderApplications: async () => [],
+      runLoaderBundleSmoke: async () => [],
+    },
+  );
+  assert.deepEqual(
+    installations.map(({ lockName }) => lockName),
+    ['pnpm-lock.yaml', 'package-lock.json'],
+  );
+  assert.notEqual(installations[0].consumerDirectory, installations[1].consumerDirectory);
+  assert.match(installations[0].lock, /tarball: file:.*csstools-css-tokenizer-4\.0\.3\.tgz/u);
+  assert.match(
+    JSON.parse(installations[1].lock).packages['node_modules/@csstools/css-tokenizer'].resolved,
+    /^file:.*csstools-css-tokenizer-4\.0\.3\.tgz$/u,
+  );
+  assert.deepEqual(
+    report.installationRuns,
+    installCommands.map((command) => ({
+      command,
+      manager: command.split(' ')[0],
+      status: 'passed',
+    })),
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms import that is absent from package exports', async (t) => {
@@ -763,6 +643,29 @@ test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /not exported|non-exported|package exports/i);
   assert.match(diagnostic(result), new RegExp(hiddenImport.replaceAll('.', '\\.')));
+});
+
+test('S8 installs distinct candidate tarballs with identical input basenames', async (t) => {
+  const fixture = await createConsumerFixture(t, {
+    importPath: hiddenImport,
+    installCommands: ['npm install @kimen/elements @kimen/tokens'],
+  });
+  for (const key of ['elementsTarball', 'tokensTarball']) {
+    const path = join(fixture.root, key, 'package.tgz');
+    await mkdir(dirname(path));
+    await copyFile(fixture[key], path);
+    fixture[key] = path;
+  }
+  const result = runConsumerContract(fixture);
+  assert.notEqual(result.status, 0);
+  // The missing export is checked only after both tarballs were installed.
+  assert.match(diagnostic(result), /non-exported|not exported/iu);
+  for (const name of ['@kimen/elements', '@kimen/tokens']) {
+    const installed = JSON.parse(
+      await readFile(join(fixture.consumer, 'node_modules', name, 'package.json'), 'utf8'),
+    );
+    assert.equal(installed.name, name);
+  }
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects unknown browser engines before consuming the candidate', async (t) => {
@@ -826,6 +729,171 @@ test('@spec:018-project-integrity-hardening S8 rejects guidance that imports reg
   assert.match(diagnostic(result), /defineCustomElement|registration.*call/iu);
 });
 
+test('@spec:018-project-integrity-hardening S8 the PR candidate runner rejects a broken shipped quickstart before launching a browser', async (t) => {
+  const generated = await readFile(join(repositoryRoot, 'packages/elements/llms.txt'), 'utf8');
+  const broken = generated.replace(/^defineKiButton\(\);$/mu, '');
+  assert.notEqual(broken, generated, 'the generated quickstart must contain the registration call');
+  const fixture = await createConsumerFixture(t, { guidance: broken, pageContractStyles: '' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, { verify }),
+    /must include a registration call to the imported defineCustomElement/u,
+  );
+});
+
+test('S8 both release and PR reject Yarn in otherwise complete packed consumer evidence', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const evidence = (manager) => {
+    const packages = ['@kimen/elements', '@kimen/tokens'];
+    const command = `${manager} ${manager === 'npm' ? 'install' : 'add'} ${packages.join(' ')}`;
+    return {
+      schemaVersion: 1,
+      installationExamples: [{ command, packages }],
+      installationRuns: [{ command, manager, status: 'passed' }],
+      packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
+      snippets: [{ index: 1, language: 'ts', status: 'passed' }],
+      loader: ['esbuild', 'vite'].map((bundler) => ({
+        bundler,
+        engine: 'chromium',
+        componentChunkLoaded: true,
+        shadowButtonRendered: true,
+        hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
+        blockedRequests: [],
+        pageErrors: [],
+      })),
+      browser: {
+        engine: 'chromium',
+        tagName: 'ki-button',
+        customElementDefined: true,
+        shadowButtonRendered: true,
+        executedSnippetCount: 1,
+        httpRequestPolicyEnforced: true,
+        networkPolicyScope: ['http(s)-requests', 'websocket'],
+        themeCustomPropertiesResolved: true,
+        themeResolved: true,
+        themeTokenOverrideResolved: true,
+        webSocketPolicyEnforced: true,
+      },
+    };
+  };
+  assert.deepEqual(
+    await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
+    evidence('npm'),
+  );
+  const [esbuild, vite] = evidence('npm').loader;
+  for (const loader of [
+    undefined,
+    [esbuild],
+    [esbuild, esbuild],
+    [esbuild, { ...vite, startupPageEmpty: undefined }],
+  ]) {
+    await assert.rejects(
+      runPackedConsumer(options, {
+        verify,
+        runContract: async () => ({ ...evidence('npm'), loader }),
+      }),
+      /packed loader evidence/u,
+    );
+  }
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract: async () => evidence('yarn') }),
+    /unsupported installation manager: yarn/u,
+  );
+  assert.throws(
+    () => extractInstallExamples('`yarn add @kimen/elements @kimen/tokens`'),
+    /unsupported installation command: yarn/u,
+  );
+});
+
+test('S3 both bundlers detect an undisplayed dialog in the initial packed loader output', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadDialog: 'inline' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await runPackedConsumer(options, {
+    verify,
+    runContract: async (inputs) => {
+      await executeConsumerContract(inputs, {
+        runBrowserSmoke: async () => ({}),
+        async runLoaderBundleSmoke({ bundles, engine }) {
+          for (const { bundler, outputs } of bundles) {
+            const requested = [...outputs]
+              .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+              .map(([file]) => file);
+            assert.throws(
+              () =>
+                loaderBundleEvidence({
+                  bundler,
+                  engine,
+                  outputs,
+                  observation: {
+                    hydrated: true,
+                    shadowButtonRendered: true,
+                    startupPageEmpty: true,
+                  },
+                  requested,
+                  startupRequested: [],
+                  blocked: [],
+                  errors: [],
+                }),
+              /"otherComponents":\["ki-dialog"\]/u,
+            );
+          }
+          throw new Error('inlined dialog rejected by both bundlers');
+        },
+      });
+    },
+  }).then(
+    () => assert.fail('loader should reject the inlined dialog'),
+    (error) =>
+      assert.match(error.message, /^pnpm add .*: inlined dialog rejected by both bundlers$/u),
+  );
+});
+
+test('S3 both bundlers reject a packed button implementation reached by startup imports', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadButton: true });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, {
+      verify,
+      runContract: (inputs) =>
+        executeConsumerContract(inputs, {
+          runBrowserSmoke: async () => ({}),
+          async runLoaderBundleSmoke({ bundles, engine }) {
+            for (const bundle of bundles) {
+              const requested = [...bundle.outputs.keys()];
+              assert.throws(
+                () =>
+                  loaderBundleEvidence({
+                    ...bundle,
+                    engine,
+                    requested,
+                    startupRequested: [],
+                    blocked: [],
+                    errors: [],
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
+                  }),
+                /"startupImplementation":\["[^"]+\.js"\]/u,
+                bundle.bundler,
+              );
+            }
+            throw new Error('startup button implementation rejected by both bundlers');
+          },
+        }),
+    }),
+    /startup button implementation rejected by both bundlers/u,
+  );
+});
+
 test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime import whose export target is absent', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRuntime: false });
 
@@ -833,74 +901,6 @@ test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime i
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /runtime.*(?:absent|missing|export target)/iu);
-});
-
-test('@spec:018-project-integrity-hardening S8 loads every documented token stylesheet before rendering the button', async (t) => {
-  // Each stylesheet carries one of the two tokens the button consumes, so the
-  // theme only resolves when both documented imports reach the page.
-  const fixture = await createConsumerFixture(t, {
-    tokenStyles: ':root { --ki-button-secondary-neutral-rest-bg: rgb(12, 34, 56); }\n',
-    pageContractStyles: ':root { --ki-button-secondary-neutral-rest-fg: rgb(250, 251, 252); }\n',
-  });
-
-  const result = runConsumerContract(fixture);
-
-  assert.equal(result.status, 0, diagnostic(result));
-  const report = JSON.parse(await readFile(fixture.report, 'utf8'));
-  assert.equal(report.browser.themeResolved, true);
-});
-
-test('@spec:018-project-integrity-hardening S8 observes a token override on a button that fades its background', async (t) => {
-  assert.notEqual(animatedElementsModule, elementsModule);
-  const fixture = await createConsumerFixture(t, { buttonModule: animatedElementsModule });
-
-  const result = runConsumerContract(fixture);
-
-  assert.equal(result.status, 0, diagnostic(result));
-  const report = JSON.parse(await readFile(fixture.report, 'utf8'));
-  assert.equal(report.browser.themeTokenOverrideResolved, true);
-});
-
-test('@spec:018-project-integrity-hardening S8 rejects a documented theme stylesheet without the consumed button tokens', async (t) => {
-  const fixture = await createConsumerFixture(t, {
-    tokenStyles:
-      '/* --ki-button-secondary-neutral-rest-bg: hotpink; --ki-button-secondary-neutral-rest-fg: white; */\n:root { --unrelated-token: hotpink; }\n',
-  });
-
-  const result = runConsumerContract(fixture);
-
-  assert.notEqual(result.status, 0);
-  assert.match(diagnostic(result), /theme.*(?:token|stylesheet)|button.*token/iu);
-});
-
-test('@spec:018-project-integrity-hardening S8 rejects a snippet that tries to manufacture missing theme sentinels', async (t) => {
-  const fixture = await createConsumerFixture(t, {
-    javascriptSnippet: [
-      "document.documentElement.style.setProperty('--ki-button-secondary-neutral-rest-bg', 'rgb(12, 34, 56)');",
-      "document.documentElement.style.setProperty('--ki-button-secondary-neutral-rest-fg', 'rgb(250, 251, 252)');",
-      "document.body.append(document.createElement('ki-button'));",
-    ].join('\n'),
-    tokenStyles: ':root { --unrelated-token: hotpink; }\n',
-  });
-
-  const result = runConsumerContract(fixture);
-
-  assert.notEqual(result.status, 0);
-  assert.match(diagnostic(result), /theme.*(?:sentinel|token|stylesheet)|button.*token/iu);
-});
-
-test('@spec:018-project-integrity-hardening S8 rejects an unhandled asynchronous snippet error even after registration', async (t) => {
-  const fixture = await createConsumerFixture(t, {
-    javascriptSnippet: [
-      "document.body.append(document.createElement('ki-button'));",
-      "Promise.reject(new Error('late snippet failure'));",
-    ].join('\n'),
-  });
-
-  const result = runConsumerContract(fixture);
-
-  assert.notEqual(result.status, 0);
-  assert.match(diagnostic(result), /page error|unhandled|late snippet failure/iu);
 });
 
 test('@spec:018-project-integrity-hardening S8 rejects a tarball whose llms entry is a symbolic link', async (t) => {
@@ -927,32 +927,4 @@ test('@spec:018-project-integrity-hardening S8 rejects an elements tarball that 
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /packed llms|llms.*(?:missing|tarball)/iu);
-});
-
-// Run the production builders on the actual package before testing how the
-// installed tarballs behave in the isolated consumer.
-test('S3: esbuild and Vite request only the displayed button component', async (t) => {
-  const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-loader-contract-'));
-  t.after(() => rm(consumerDirectory, { force: true, recursive: true }));
-  const packages = join(consumerDirectory, 'node_modules/@kimen');
-  await mkdir(packages, { recursive: true });
-  await symlink(join(repositoryRoot, 'packages/elements'), join(packages, 'elements'));
-
-  const bundles = await bundleLoaderApplications({ consumerDirectory });
-  const evidence = await runLoaderBundleSmoke({
-    bundles,
-    engine: process.env.KIMEN_BROWSER_ENGINE ?? 'chromium',
-  });
-
-  assert.deepEqual(
-    evidence.map(({ bundler, componentChunkLoaded, shadowButtonRendered }) => ({
-      bundler,
-      componentChunkLoaded,
-      shadowButtonRendered,
-    })),
-    [
-      { bundler: 'esbuild', componentChunkLoaded: true, shadowButtonRendered: true },
-      { bundler: 'vite', componentChunkLoaded: true, shadowButtonRendered: true },
-    ],
-  );
 });

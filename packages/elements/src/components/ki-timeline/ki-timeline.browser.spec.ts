@@ -338,3 +338,37 @@ it('S11 mirrors the marker and connector to the right of the event in RTL', asyn
   expect(dot.left).toBeGreaterThan(content.right);
   expect(Number.parseFloat(connector.right)).toBeLessThan(row.getBoundingClientRect().width / 2);
 });
+
+it('S15 announces formatted activity once inside a modal dialog', async () => {
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', 'Release activity');
+  dialog.innerHTML = `<ki-timeline label="Activity">${event('Initial review', review)}</ki-timeline>`;
+  fixture.append(dialog);
+  dialog.showModal();
+  await expect.element(list()).toBeVisible();
+  const timeline = dialog.querySelector('ki-timeline');
+  if (!timeline) throw new Error('Expected the timeline inside the open dialog');
+  const live = part(timeline, 'announcements');
+  expect(live.getAttribute('aria-live')).toBe('polite');
+  expect(announcementText(live)).toBe('');
+  const updates: string[] = [];
+  const observer = new MutationObserver(() => updates.push(announcementText(live)));
+  try {
+    await browser.installClock();
+  } catch {
+    // S7 may already have installed the page's clock.
+  }
+  await browser.pauseClock();
+  try {
+    observer.observe(live, { childList: true, characterData: true, subtree: true });
+    timeline.insertAdjacentHTML('beforeend', event('<strong>Release shipped</strong>', deploy));
+    await advanceClockAndRender(250);
+    expect(updates).toEqual(['Release shipped']);
+    await advanceClockAndRender(250);
+    expect(updates).toEqual(['Release shipped']);
+  } finally {
+    observer.disconnect();
+    dialog.close();
+    await browser.resumeClock();
+  }
+});

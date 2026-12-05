@@ -3,11 +3,13 @@ import { menuKeepsOpen, menuSelection } from '#kimen-shared/ki-menu-selection';
 import { use, useId } from 'react';
 import { Text, View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
+import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
 import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -46,9 +48,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
     );
     onClick?.();
   }
-  const toneInk = tone === 'danger' ? tokens['ki-menu-item-danger-fg'] : tokens['ki-menu-item-fg'];
-  const toneFill = tone === 'danger' ? tokens['ki-menu-item-danger-bg'] : tokens['ki-menu-item-bg'];
-
+  const presentation = menuItemPresentation(tokens, tone);
   return (
     <CompositeAction
       label={feedbackText(children)}
@@ -57,19 +57,14 @@ export function KiMenuItem(props: KiMenuItemProps) {
       accessibilityState={checkable ? { checked: selected } : undefined}
       onActivate={activate}
       disabled={disabled}
+      {...presentation}
       paint={{
-        fill: selected ? tokens['ki-surface-primary-low-em'] : toneFill,
+        fill: selected ? tokens['ki-surface-primary-low-em'] : presentation.paint.fill,
         ink: disabled
           ? tokens['ki-menu-item-disabled-fg']
           : selected
             ? tokens['ki-text-primary-on-primary-light']
-            : toneInk,
-      }}
-      radius={tokens['ki-menu-item-radius']}
-      style={{
-        justifyContent: 'flex-start',
-        minHeight: tokens['ki-menu-touch-target'],
-        paddingHorizontal: tokens['ki-menu-item-padding'],
+            : presentation.paint.ink,
       }}
     >
       {(ink) => (
@@ -84,16 +79,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <OverlayContent
-              style={{
-                color: ink,
-                fontFamily: tokens['ki-menu-font-family'],
-                fontSize: tokens['ki-menu-font-size'],
-                lineHeight: tokens['ki-menu-line-height'],
-              }}
-            >
-              {children}
-            </OverlayContent>
+            <OverlayContent style={menuItemTextStyle(tokens, ink)}>{children}</OverlayContent>
           </View>
           {!!shortcut && (
             <Text
@@ -120,3 +106,5 @@ export function KiMenuItem(props: KiMenuItemProps) {
     </CompositeAction>
   );
 }
+
+canonicalGenUiViews.set(KiMenuItem, 'ki-menu-item');

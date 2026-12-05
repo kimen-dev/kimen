@@ -14,10 +14,10 @@ The public surface and ButtonGroup handoff are in the [button contract](contract
 
 | Family                | Scenarios         | N/A justification |
 | --------------------- | ----------------- | ----------------- |
-| Core behavior         | S1, S2, S3, S4    |                   |
+| Core behavior         | S1, S2, S3, S4, S13 |                   |
 | Keyboard path         | S5                |                   |
-| Assistive-tech outcome | S6, S7            |                   |
-| Form participation    | S8                |                   |
+| Assistive-tech outcome | S6, S7, S13 |                   |
+| Form participation    | S8, S13 |                   |
 | Theming               | S9, S10, S11, S12 |                   |
 
 ## Interpretations
@@ -135,4 +135,11 @@ Feature: Persistent button selection
     When the person taps within its minimum touch target
     Then the button changes selection
     And selection preserves the minimum target and the painted control size
+
+  # S13
+  Scenario: A controlled text toggle stays app-owned inside a form
+    Given a controlled ki-button that the application selected after accepting a retry
+    When the form is reset
+    Then the button stays pressed and contributes no form data
+    And no activation or change is emitted
 ```

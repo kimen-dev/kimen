@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { performance } from 'node:perf_hooks';
 
 const exec = promisify(execFile);
 
@@ -23,24 +24,11 @@ export async function buildReleaseVariants(workspaceRoot, scratch) {
       ),
     );
     const elements = join(root, 'packages/elements');
-    if (hydrate) {
-      // The scratch-only server renderer stays outside the consumer package's dist.
-      const config = join(elements, 'stencil.config.ts');
-      const source = await readFile(config, 'utf8');
-      const anchor = '  outputTargets: [\n';
-      const [before, after, ...remaining] = source.split(anchor);
-      if (after === undefined || remaining.length > 0) {
-        throw new Error('Expected exactly one Elements outputTargets declaration');
-      }
-      await writeFile(
-        config,
-        `${before}${anchor}    { type: 'dist-hydrate-script', dir: 'hydrate-measurement', minify: true, generatePackageJson: false },\n${after}`,
-      );
-    }
     const tokens = join(root, 'packages/tokens');
     const { scripts } = JSON.parse(await readFile(join(elements, 'package.json'), 'utf8'));
     const env = {
       ...process.env,
+      KIMEN_SSR_CLIENT_ONLY: hydrate ? '0' : '1',
       PATH: [
         join(elements, 'node_modules/.bin'),
         join(root, 'node_modules/.bin'),
@@ -51,23 +39,38 @@ export async function buildReleaseVariants(workspaceRoot, scratch) {
       // Supply the token CSS consumed by the Elements post-build surface generator.
       await exec('node', ['build.mjs'], { cwd: tokens, env });
       // Run the exact release lifecycle without invoking pnpm on linked dependencies.
-      await exec('/bin/sh', ['-c', scripts.build], {
+      const start = performance.now();
+      const command = hydrate ? scripts.build : 'node scripts/generate-icons.mjs && stencil build';
+      const { stdout } = await exec('/bin/sh', ['-c', command], {
         cwd: elements,
         env,
         maxBuffer: 8 * 1024 * 1024,
       });
+      const seconds = /build finished.*?in ([0-9.]+) s/u.exec(stdout)?.[1];
+      if (!seconds) throw new Error('Stencil did not report its build time');
+      return {
+        elements,
+        milliseconds: Number(seconds) * 1000,
+        lifecycleMs: Math.round(performance.now() - start),
+      };
     } catch (error) {
       throw new Error(
         `Scratch release build failed (hydrate=${hydrate})\n${error.stdout}\n${error.stderr}`,
         { cause: error },
       );
     }
-    return elements;
   }
 
+  const client = await build('client', false);
+  const server = await build('server', true);
   return {
     sourceCommit,
-    clientOnly: await build('client', false),
-    hydrateReady: await build('server', true),
+    clientOnly: client.elements,
+    hydrateReady: server.elements,
+    buildMilliseconds: {
+      clientOnly: client.milliseconds,
+      hydrateReady: server.milliseconds,
+      releaseLifecycle: server.lifecycleMs,
+    },
   };
 }

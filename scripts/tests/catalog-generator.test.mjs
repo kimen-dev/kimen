@@ -89,6 +89,33 @@ test('S2 rejects unbound identifiers across spelling and sentence forms', () => 
 });
 
 // @spec:301-catalog-host-options
+test('S2 requires a prop binding for possessives, compounds and inflected instructions', () => {
+  for (const sentence of [
+    "Href's value controls the destination.",
+    'Href’s value controls the destination.',
+    'The host passed href for navigation.',
+    'Set (href) for navigation.',
+    'Use an href-based destination.',
+    'An HTTPS-only transcript-href-based destination.',
+  ]) {
+    const name = sentence.includes('transcript-href') ? 'transcript-href' : 'href';
+    const manifest = manifestWith([{ name, type: { text: 'string' } }]);
+    manifest.modules[0].declarations[0].whenToUse = sentence;
+    assert.throws(
+      () => deriveCatalog(manifest, catalogOptions),
+      new RegExp(`ki-probe.*whenToUse.*bind "${name}"`, 'u'),
+      sentence,
+    );
+    assert.doesNotThrow(() =>
+      deriveCatalog(manifest, {
+        ...catalogOptions,
+        propGuidance: { 'ki-probe': { whenToUse: [[sentence, [name]]] } },
+      }),
+    );
+  }
+});
+
+// @spec:301-catalog-host-options
 test('S9 generation requires a closed-tree mark for HTML authoring prose', () => {
   for (const sentence of [
     'Use a plain IMG for a logo.',
@@ -96,6 +123,9 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
     'Insert a strong child.',
     'Include a `span`.',
     'Place one direct a[href] in the slot.',
+    'Use img-based logos when composing branding.',
+    'Use strong-wrapped copy for emphasis.',
+    'Use the FIGCAPTION’s content.',
   ]) {
     const manifest = manifestWith([]);
     manifest.modules[0].declarations[0].whenToUse = sentence;
@@ -110,6 +140,14 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
       }),
     );
   }
+});
+
+// @spec:301-catalog-host-options
+test('S9 generation distinguishes Kimen tags and ordinary compounds from HTML authoring', () => {
+  const manifest = manifestWith([]);
+  manifest.modules[0].declarations[0].whenToUse =
+    'Use ki-button with a grid-based layout inside ki-app-shell.';
+  assert.doesNotThrow(() => deriveCatalog(manifest, catalogOptions));
 });
 
 test('S2 a deprecated enum value is separate from the values offered to agents', () => {

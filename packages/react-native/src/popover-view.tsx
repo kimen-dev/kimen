@@ -25,6 +25,7 @@ import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { OverlayTrigger } from './overlay-trigger.js';
+import { prepareOverlayDisclosure } from './overlay-disclosure.js';
 import { useComponentTheme } from './theme-context.js';
 
 /** Present the resolved Popover with an optional composite state callback. */
@@ -138,15 +139,16 @@ export function usePopoverView(
     lineHeight: rich ? tokens['ki-tooltip-rich-line-height'] : undefined,
   };
 
+  const toggle = () => {
+    setVisible((value) => !value);
+  };
   const triggerElement = (
     <OverlayTrigger
       anchorRef={anchorRef}
       triggerRef={opener}
       onLayout={measureAnchor}
-      expanded={open}
-      onActivate={() => {
-        setVisible((value) => !value);
-      }}
+      prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, setVisible)}
+      onActivate={toggle}
     >
       {trigger}
     </OverlayTrigger>

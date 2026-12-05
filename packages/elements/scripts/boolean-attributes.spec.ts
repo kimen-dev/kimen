@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 import { booleanAttributes, kimenBooleanAttributes } from './boolean-attributes.mjs';
 
+/** Parsing Stencil's whole client runtime is CPU-bound; a loaded CI runner needs more than 5 s. */
+const CPU_BOUND_TIMEOUT_MS = 30_000;
+
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(join(packageRoot, 'package.json'));
 const runtimeSource = (): Promise<string> =>
@@ -44,24 +47,57 @@ describe('boolean attributes in the Stencil runtime', () => {
     expect(rewritten.split('\n')).toHaveLength(source.split('\n').length);
   });
 
-  it('refuses a runtime whose branches changed shape, and transforms only the runtime', async () => {
-    const source = await runtimeSource();
-    expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
-      /expected one form-associated boolean parse in Stencil's client runtime, found 0/u,
-    );
-    expect(() =>
-      kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),
-    ).toThrow(/expected one form-associated boolean attribute .*found 0/u);
-    expect(() =>
-      kimenBooleanAttributes(source.replace('Object.defineProperty(prototype, cbName, {', 'x')),
-    ).toThrow(/expected one form-associated callback proxy .*found 0/u);
-    const runtime = '/r/node_modules/@stencil/core/internal/client/index.js';
-    expect(booleanAttributes.transform(source, `${runtime}?app-data=conditional`)).toEqual({
-      code: kimenBooleanAttributes(source),
-      map: null,
-    });
-    expect(
-      booleanAttributes.transform(source, '/r/src/components/ki-search/ki-search.tsx'),
-    ).toBeNull();
-  });
+  it(
+    'refuses a runtime whose branches changed shape, and transforms only the runtime',
+    async () => {
+      const source = await runtimeSource();
+      expect(() => kimenBooleanAttributes('const a = 1;')).toThrow(
+        /expected one form-associated boolean parse in Stencil's runtime, found 0/u,
+      );
+      expect(() =>
+        kimenBooleanAttributes(source.replace('newValue === "false" && !isFormAssociated', 'x')),
+      ).toThrow(/expected one form-associated boolean attribute .*found 0/u);
+      expect(() =>
+        kimenBooleanAttributes(source.replace('Object.defineProperty(prototype, cbName, {', 'x')),
+      ).toThrow(/expected one form-associated callback proxy .*found 0/u);
+      const runtime = '/r/node_modules/@stencil/core/internal/client/index.js';
+      expect(booleanAttributes.transform(source, `${runtime}?app-data=conditional`)).toEqual({
+        code: kimenBooleanAttributes(source),
+        map: null,
+      });
+      expect(
+        booleanAttributes.transform(source, '/r/src/components/ki-search/ki-search.tsx'),
+      ).toBeNull();
+    },
+    CPU_BOUND_TIMEOUT_MS,
+  );
+});
+
+it('compacts the pinned hydration walk without changing the order of its arrays', async () => {
+  const { compactStencilHydration } = await import('./stencil-client-runtime.mjs');
+  const source = await runtimeSource();
+  const id = '/node_modules/@stencil/core/internal/client/index.js';
+  const compact = compactStencilHydration.transform(source, id);
+  expect(compact?.code).toContain('for (const childRenderNode of childRenderNodes)');
+  expect(compact?.code).toContain('for (const slotGroup of slottedNodes)');
+  expect(compact?.code).toContain('for (const node of shadowRootNodes)');
+  expect(() => compactStencilHydration.transform('const other = 1;', id)).toThrow(
+    'Stencil changed the hydration walk',
+  );
+});
+
+it('folds platform guards using the compiled Stencil import', async () => {
+  const { foldStencilPlatformGuard } = await import('./stencil-client-runtime.mjs');
+  for (const [platform, expected] of [
+    ['client', true],
+    ['hydrate', false],
+  ] as const) {
+    const source = `import { Build, h } from '@stencil/core/internal/${platform}'; if (Build.isBrowser) setup();`;
+    expect(foldStencilPlatformGuard.transform(source)?.code).toContain(`if (${expected}) setup()`);
+  }
+  expect(
+    foldStencilPlatformGuard.transform(
+      "import { Build } from 'another-module'; if (Build.isBrowser) setup();",
+    ),
+  ).toBeNull();
 });
