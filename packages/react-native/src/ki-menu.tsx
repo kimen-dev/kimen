@@ -1,7 +1,7 @@
 import { isValidElement } from 'react';
 import type { ReactNode } from 'react';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import { readAccessibilityProp, nativeName } from './accessibility-props.js';
 import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuProps } from './generated/ki-menu.js';
@@ -27,7 +27,7 @@ export function KiMenu(props: KiMenuProps) {
       : undefined;
   const anchorName =
     control &&
-    resolveAccessibilityProps(control, control.label ?? feedbackText(control.children)).name;
+    readAccessibilityProp(control, nativeName, control.label ?? feedbackText(control.children));
 
   return useMenuView(resolved, GroupedOverlayTrigger, anchorName);
 }

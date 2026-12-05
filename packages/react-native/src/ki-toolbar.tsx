@@ -7,7 +7,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import { readAccessibilityProp, nativeName } from './accessibility-props.js';
 import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formInk } from './form-contrast.js';
@@ -52,7 +52,7 @@ function isToolbarAction(node: ReactNode): node is ReactElement<ActionProps> {
 }
 
 function staticName(props: ActionProps | undefined): string | undefined {
-  const explicit = props && resolveAccessibilityProps(props).name?.trim();
+  const explicit = props && readAccessibilityProp(props, nativeName)?.trim();
   if (explicit) return explicit;
   const label = props?.label?.trim();
   if (label) return label;

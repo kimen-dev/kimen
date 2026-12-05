@@ -27,42 +27,49 @@ export type NativeAccessibilityProps = Pick<
   | 'role'
 > & { disabled?: boolean | null | undefined };
 
-interface ResolvedAccessibilityProps {
-  name: string | undefined;
-  labelledBy: ViewProps['accessibilityLabelledBy'];
-  role: string | undefined;
-  hidden: boolean | undefined;
-  modal: boolean | undefined;
-  live: ViewProps['accessibilityLiveRegion'];
-  state: NonNullable<ViewProps['accessibilityState']>;
-  value: NonNullable<ViewProps['accessibilityValue']>;
-}
+type State = NonNullable<NativeAccessibilityProps['accessibilityState']>;
+type Value = NonNullable<NativeAccessibilityProps['accessibilityValue']>;
+type Alias =
+  | keyof NativeAccessibilityProps
+  | readonly ['accessibilityState', keyof State]
+  | readonly ['accessibilityValue', keyof Value];
 
-/** Read an authored host the way React Native's View and Pressable resolve aliases. */
-export function resolveAccessibilityProps(
+type AliasValue<Key extends Alias> = Key extends keyof NativeAccessibilityProps
+  ? NativeAccessibilityProps[Key]
+  : Key extends readonly ['accessibilityState', infer Field extends keyof State]
+    ? State[Field]
+    : Key extends readonly ['accessibilityValue', infer Field extends keyof Value]
+      ? Value[Field]
+      : never;
+
+// Keep each alias list independently removable from production entries.
+export const nativeName = ['aria-label', 'accessibilityLabel'] as const;
+export const nativeLabelledBy = ['aria-labelledby', 'accessibilityLabelledBy'] as const;
+export const nativeRole = ['role', 'accessibilityRole'] as const;
+export const nativeHidden = ['aria-hidden', 'accessibilityElementsHidden'] as const;
+export const nativeBusy = ['aria-busy', ['accessibilityState', 'busy']] as const;
+export const nativeDisabled = [
+  'disabled',
+  'aria-disabled',
+  ['accessibilityState', 'disabled'],
+] as const;
+export const nativeSelected = ['aria-selected', ['accessibilityState', 'selected']] as const;
+
+/** Read the first defined value in React Native's precedence order. */
+export function readAccessibilityProp<const Key extends Alias, Fallback = undefined>(
   props: NativeAccessibilityProps,
-  plainName?: string,
-): ResolvedAccessibilityProps {
-  return {
-    name: props['aria-label'] ?? props.accessibilityLabel ?? plainName,
-    labelledBy: props['aria-labelledby'] ?? props.accessibilityLabelledBy,
-    role: props.role ?? props.accessibilityRole,
-    hidden: props['aria-hidden'] ?? props.accessibilityElementsHidden,
-    modal: props['aria-modal'] ?? props.accessibilityViewIsModal,
-    live:
-      props['aria-live'] === 'off' ? 'none' : (props['aria-live'] ?? props.accessibilityLiveRegion),
-    state: {
-      busy: props['aria-busy'] ?? props.accessibilityState?.busy,
-      checked: props['aria-checked'] ?? props.accessibilityState?.checked,
-      disabled: props.disabled ?? props['aria-disabled'] ?? props.accessibilityState?.disabled,
-      expanded: props['aria-expanded'] ?? props.accessibilityState?.expanded,
-      selected: props['aria-selected'] ?? props.accessibilityState?.selected,
-    },
-    value: {
-      max: props['aria-valuemax'] ?? props.accessibilityValue?.max,
-      min: props['aria-valuemin'] ?? props.accessibilityValue?.min,
-      now: props['aria-valuenow'] ?? props.accessibilityValue?.now,
-      text: props['aria-valuetext'] ?? props.accessibilityValue?.text,
-    },
-  };
+  aliases: readonly Key[],
+  fallback?: Fallback,
+): NonNullable<AliasValue<Key>> | Fallback | undefined {
+  const paths: readonly Alias[] = aliases;
+  for (const alias of paths) {
+    const value =
+      typeof alias === 'string'
+        ? props[alias]
+        : alias[0] === 'accessibilityState'
+          ? props.accessibilityState?.[alias[1]]
+          : props.accessibilityValue?.[alias[1]];
+    if (value != null) return value as NonNullable<AliasValue<Key>>;
+  }
+  return fallback;
 }

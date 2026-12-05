@@ -25,7 +25,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import { readAccessibilityProp, nativeHidden, nativeRole } from './accessibility-props.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
@@ -59,7 +59,7 @@ function rowText(content: ReactNode, separator = ' '): string {
       const { node } = entry;
       if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
       const props = node.props;
-      const { role } = resolveAccessibilityProps(props);
+      const role = readAccessibilityProp(props, nativeRole);
       const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
       if (
         StyleSheet.flatten(props.style)?.display === 'none' ||
@@ -81,7 +81,7 @@ function hasExposedContent(content: ReactNode): boolean {
     const props = node.props;
     if (
       StyleSheet.flatten(props.style)?.display === 'none' ||
-      resolveAccessibilityProps(props).hidden ||
+      readAccessibilityProp(props, nativeHidden) ||
       props.importantForAccessibility === 'no-hide-descendants' ||
       props.importantForAccessibility === 'no'
     )

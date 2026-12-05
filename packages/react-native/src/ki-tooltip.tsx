@@ -28,7 +28,12 @@ import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
 import { isOverlayControl } from './overlay-control.js';
 import type { TriggerProps } from './overlay-trigger.js';
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import {
+  readAccessibilityProp,
+  nativeBusy,
+  nativeLabelledBy,
+  nativeName,
+} from './accessibility-props.js';
 import { plainText } from './plain-text.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -128,12 +133,16 @@ export function KiTooltip(props: KiTooltipProps) {
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
     const original = trigger.props;
     const disabled =
-      isOverlayPressDisabled(original) || (pilot && resolveAccessibilityProps(original).state.busy);
-    const triggerName = authored
-      ? resolveAccessibilityProps(authored, authored.label ?? triggerText)
-      : undefined;
-    const { name, labelledBy } = resolveAccessibilityProps(original, triggerName?.name);
-    const repeatsName = !(labelledBy ?? triggerName?.labelledBy) && name?.trim() === hint;
+      isOverlayPressDisabled(original) || (pilot && readAccessibilityProp(original, nativeBusy));
+    const name = readAccessibilityProp(
+      original,
+      nativeName,
+      authored && readAccessibilityProp(authored, nativeName, authored.label ?? triggerText),
+    );
+    const labelledBy =
+      readAccessibilityProp(original, nativeLabelledBy) ??
+      (authored && readAccessibilityProp(authored, nativeLabelledBy));
+    const repeatsName = !labelledBy && name?.trim() === hint;
     return cloneElement(trigger, {
       onBlur: (event) => {
         original.onBlur?.(event);

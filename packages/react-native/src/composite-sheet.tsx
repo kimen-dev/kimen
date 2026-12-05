@@ -4,7 +4,7 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import { readAccessibilityProp, nativeName } from './accessibility-props.js';
 import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
@@ -140,7 +140,7 @@ export function CompositeSheet({
     if (next) setOpen(true);
     else close();
   };
-  const name = label ?? (external ? resolveAccessibilityProps(trigger.props).name : undefined);
+  const name = label ?? (external ? readAccessibilityProp(trigger.props, nativeName) : undefined);
 
   return (
     <>

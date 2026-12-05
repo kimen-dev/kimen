@@ -160,3 +160,14 @@ it('keeps expanded-trigger accessibility actions out of the production Tooltip b
   );
   expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
 });
+
+it.each(['./ki-card', './ki-description'])(
+  'keeps unused accessibility range aliases out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).toContain('accessibilityRole');
+    expect(text).not.toContain('aria-valuenow');
+    expect(text).not.toContain('aria-expanded');
+  },
+);

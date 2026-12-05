@@ -3,7 +3,12 @@ import type { ReactElement } from 'react';
 import { Platform } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import {
+  readAccessibilityProp,
+  nativeBusy,
+  nativeName,
+  nativeSelected,
+} from './accessibility-props.js';
 import { clearableDisclosureAction } from './clearable-disclosure.js';
 import { activateOverlayDisclosure, isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
@@ -17,12 +22,11 @@ export function prepareOverlayDisclosure(
   closeLabel: string,
 ): ReactElement<TriggerProps> {
   const original = element.props;
-  const accessibility = resolveAccessibilityProps(original);
-  const loading = pilot && accessibility.state.busy === true;
+  const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
   const unavailable = loading || isOverlayPressDisabled(original);
   const android = Platform.OS === 'android';
   const triggerLabel =
-    accessibility.name ??
+    readAccessibilityProp(original, nativeName) ??
     (typeof original.children === 'function' ? undefined : textContent(original.children));
   const label = expanded ? closeLabel || triggerLabel : triggerLabel;
   const action =
@@ -31,7 +35,8 @@ export function prepareOverlayDisclosure(
   return cloneElement(element, {
     'aria-expanded': undefined,
     accessibilityState: {
-      ...accessibility.state,
+      ...original.accessibilityState,
+      selected: readAccessibilityProp(original, nativeSelected),
       expanded: android || unavailable ? undefined : expanded,
     },
     ...(android && {
@@ -39,7 +44,13 @@ export function prepareOverlayDisclosure(
       onAccessibilityAction(event: AccessibilityActionEvent) {
         const { actionName } = event.nativeEvent;
         if (actionName === action?.name) {
-          activateOverlayDisclosure(original, () => { requestOpen(!expanded); }, event);
+          activateOverlayDisclosure(
+            original,
+            () => {
+              requestOpen(!expanded);
+            },
+            event,
+          );
         } else if (!isDisclosure(actionName)) {
           original.onAccessibilityAction?.(event);
         }

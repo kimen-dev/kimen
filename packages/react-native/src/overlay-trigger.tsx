@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import type { PressableProps, ViewProps } from 'react-native';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import { readAccessibilityProp, nativeBusy } from './accessibility-props.js';
 import { overlayActivation } from './overlay-activation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
@@ -61,7 +61,7 @@ export function OverlayTrigger({
   function enhance(trigger: ReactElement<TriggerProps>, pilot = false) {
     const element = prepare?.(trigger, pilot) ?? trigger;
     const original = element.props;
-    const loading = pilot && resolveAccessibilityProps(original).state.busy === true;
+    const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
     return cloneElement(element, {
       ...(triggerRef ? { ref: bindTrigger } : {}),
       ...(onActivate && !loading ? overlayActivation(original, onActivate) : {}),

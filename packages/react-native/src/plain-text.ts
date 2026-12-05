@@ -3,7 +3,12 @@ import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 import type { TextProps } from 'react-native';
 
-import { resolveAccessibilityProps } from './accessibility-props.js';
+import {
+  readAccessibilityProp,
+  nativeHidden,
+  nativeLabelledBy,
+  nativeName,
+} from './accessibility-props.js';
 
 /** Text that is available without rendering a custom component. */
 export function plainText(children: ReactNode): string | undefined {
@@ -15,8 +20,13 @@ export function plainText(children: ReactNode): string | undefined {
       isValidElement<TextProps>(child) &&
       (child.type === Fragment || child.type === Text)
     ) {
-      const { name, labelledBy, hidden } = resolveAccessibilityProps(child.props);
-      if (name !== undefined || labelledBy !== undefined || hidden) return undefined;
+      const props = child.props;
+      if (
+        readAccessibilityProp(props, nativeName) !== undefined ||
+        readAccessibilityProp(props, nativeLabelledBy) !== undefined ||
+        readAccessibilityProp(props, nativeHidden)
+      )
+        return undefined;
       const nested = plainText(child.props.children);
       if (nested === undefined) return undefined;
       values.push(nested);
