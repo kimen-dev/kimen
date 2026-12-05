@@ -4,7 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { KiChart } from '@kimen/react-native/ki-chart';
 import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as chart } from '@kimen/react-native/theme/onmars/ki-chart';
-import { I18nManager } from 'react-native';
+import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { first, hosts, svgHost } from './support.js';
 
@@ -35,19 +35,25 @@ const radar: KiChartProps = {
   },
 };
 
-function bounds(name: string) {
+function bounds(name: string, verifyHalo = false) {
   interface LabelProps {
     x: readonly string[];
+    y: readonly string[];
+    matrix?: readonly number[];
     font: { fontSize: number; textAnchor: string };
   }
-  const label = first(
-    hosts('RNSVGText').filter(
-      (text) =>
-        text.queryAll((span) => span.type === 'RNSVGTSpan' && span.props.content === name).length >
-        0,
-    ),
+  const layers = hosts('RNSVGText').filter(
+    (text) =>
+      text.queryAll((span) => span.type === 'RNSVGTSpan' && span.props.content === name).length > 0,
   );
-  const props = label.props as LabelProps;
+  const { props } = first(layers.filter((text) => text.props.testID === 'ki-chart-label-ink')) as {
+    props: LabelProps;
+  };
+  if (verifyHalo) {
+    const halo = first(layers.filter((text) => text.props.testID === 'ki-chart-label-halo'));
+    expect(halo.props).toMatchObject({ x: props.x, y: props.y, font: props.font });
+    expect(halo.props.matrix).toEqual(props.matrix);
+  }
   const x = Number(props.x[0]);
   const { textAnchor, fontSize } = props.font;
   const advance = name.length * fontSize * 0.6;
@@ -58,17 +64,25 @@ function bounds(name: string) {
   };
 }
 
-it('S9 S27 mirrors inward Sankey endpoint label bounds', async () => {
+function setFontScale(fontScale: number) {
+  const original = Dimensions.get.bind(Dimensions);
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockImplementation((window) => ({ ...original(window), fontScale }));
+}
+
+it.each([1, 2])('S9 S27 mirrors both Sankey label layers at %sx font scale', async (fontScale) => {
+  setFontScale(fontScale);
   const direction = jest.replaceProperty(I18nManager, 'isRTL', false);
   const view = await renderData(<KiChart {...sankey} />, [chart]);
-  const intake = bounds('Intake 100');
-  const resolved = bounds('Resolved 100');
+  const intake = bounds('Intake 100', true);
+  const resolved = bounds('Resolved 100', true);
   const width = Number(svgHost().props.bbWidth);
 
   direction.replaceValue(true);
   await view.rerender(dataView(<KiChart {...sankey} />, [chart]));
-  const rtlIntake = bounds('Intake 100');
-  const rtlResolved = bounds('Resolved 100');
+  const rtlIntake = bounds('Intake 100', true);
+  const rtlResolved = bounds('Resolved 100', true);
   expect(rtlIntake.right).toBeLessThanOrEqual(width);
   expect(rtlResolved.left).toBeGreaterThanOrEqual(0);
   expect(rtlIntake.left).toBeCloseTo(width - intake.right);
@@ -86,18 +100,19 @@ it.each([
   expect(paint.slice(firstLabel).every(({ type }) => type === 'RNSVGText')).toBe(true);
 });
 
-it('S9 mirrors the radar axis label bounds with its spoke', async () => {
+it.each([1, 2])('S9 mirrors both radar label layers at %sx font scale', async (fontScale) => {
+  setFontScale(fontScale);
   const direction = jest.replaceProperty(I18nManager, 'isRTL', false);
   const view = await renderData(<KiChart {...radar} />, [chart]);
-  const coverage = bounds('Coverage');
-  const speed = bounds('Speed');
+  const coverage = bounds('Coverage', true);
+  const speed = bounds('Speed', true);
   const width = Number(svgHost().props.bbWidth);
   direction.replaceValue(true);
   await view.rerender(dataView(<KiChart {...radar} />, [chart]));
-  expect(bounds('Coverage').left).toBeCloseTo(width - coverage.right);
-  expect(bounds('Coverage').right).toBeCloseTo(width - coverage.left);
-  expect(bounds('Speed').left).toBeCloseTo(width - speed.right);
-  expect(bounds('Speed').right).toBeCloseTo(width - speed.left);
+  expect(bounds('Coverage', true).left).toBeCloseTo(width - coverage.right);
+  expect(bounds('Coverage', true).right).toBeCloseTo(width - coverage.left);
+  expect(bounds('Speed', true).left).toBeCloseTo(width - speed.right);
+  expect(bounds('Speed', true).right).toBeCloseTo(width - speed.left);
 });
 
 it('S9 keeps the tracker’s explicitly left-to-right anchors physical in RTL', async () => {

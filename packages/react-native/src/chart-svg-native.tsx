@@ -105,6 +105,7 @@ export function paintChartSvg(
         }),
     ...(label
       ? {
+          testID: 'ki-chart-label-ink',
           // Text uses physical dp. Cancel the viewport scale for this node
           // after expressing its origin and font size in the same units.
           ...(fontScale === 1
@@ -178,6 +179,7 @@ export function paintChartSvg(
     const halo = {
       ...props,
       key: 'halo',
+      testID: 'ki-chart-label-halo',
       fill: surface,
       stroke: surface,
       strokeWidth: weight,
