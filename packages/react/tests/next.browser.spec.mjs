@@ -8,6 +8,26 @@ import { chromium, firefox, webkit } from 'playwright';
 const browserHarness = new URL('../../../scripts/lib/elements-playwright.mjs', import.meta.url);
 const { browserLaunchOptions } = await import(browserHarness.href);
 
+async function checkGlobalAttributes(page, revised = false) {
+  const host = page.locator('#global-attributes');
+  const expected = {
+    hidden: revised ? null : '',
+    inert: revised ? null : '',
+    lang: 'en',
+    dir: 'rtl',
+    title: revised ? 'Updated details' : 'Original details',
+    tabindex: '-1',
+    'aria-label': 'Status note',
+    'data-reference': 'notes',
+    draggable: 'false',
+    spellcheck: 'false',
+  };
+  for (const [attribute, value] of Object.entries(expected)) {
+    assert.equal(await host.getAttribute(attribute), value, attribute);
+  }
+  assert.deepEqual(await host.evaluate((node) => [node.hidden, node.inert]), [!revised, !revised]);
+}
+
 async function checkFormDefaults(page) {
   const form = page.locator('#native-form');
   assert.equal(await page.getByText('Drag label').evaluate((node) => node.draggable), true);
@@ -84,6 +104,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
     const firstPaint = await browser.newPage({ javaScriptEnabled: false });
     await firstPaint.goto(url);
     await checkFirstPaintContext(firstPaint);
+    await checkGlobalAttributes(firstPaint);
     await firstPaint.close();
     const page = await browser.newPage();
     const errors = [];
@@ -125,6 +146,7 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
       });
       await page.getByRole('button', { name: 'React interactions 0' }).click();
       await page.getByRole('button', { name: 'React interactions 1' }).waitFor();
+      await checkGlobalAttributes(page);
       const citation = page.locator('#evidence-citation');
       await page.waitForFunction(
         () => !document.querySelector('#evidence-citation').hasAttribute('s-id'),
@@ -153,6 +175,9 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
       const originalTopic = await topic.elementHandle();
       await topic.evaluate((input) => input.setSelectionRange(1, 4));
       const revision = await page.locator('#status').getAttribute('data-revision');
+      await page.evaluate(() => {
+        document.cookie = 'updated-attributes=1; path=/';
+      });
       await page.getByRole('button', { name: 'Refresh server segment' }).dispatchEvent('click');
       await page.waitForFunction(
         (previous) => document.querySelector('#status').getAttribute('data-revision') !== previous,
@@ -170,6 +195,14 @@ test('S18: the App Router hydrates React and upgrades the original Stencil host 
         ),
         { same: true, focused: true, value: 'Unsaved', selection: [1, 4] },
       );
+      await checkGlobalAttributes(page, true);
+      await page.getByRole('link', { name: 'Open attribute fixture' }).click();
+      await page.getByRole('heading', { name: 'Global attributes' }).waitFor();
+      assert.ok(
+        await page.evaluate(() => Boolean(window.__ssrOriginal)),
+        'Next navigated on the client',
+      );
+      await checkGlobalAttributes(page);
       assert.deepEqual(errors, []);
     } finally {
       unblock();

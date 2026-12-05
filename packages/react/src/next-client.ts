@@ -12,7 +12,7 @@ import {
 
 interface HydratedHostProps {
   tagName: string;
-  attributes: Record<string, string>;
+  attributes: Record<string, string | boolean>;
   style?: CSSProperties | undefined;
   html: string;
 }

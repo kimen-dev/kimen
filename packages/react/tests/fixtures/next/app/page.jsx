@@ -1,6 +1,9 @@
+import { cookies } from 'next/headers';
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { KiAlert, KiCitation, KiInput, KiMenu, KiPopover, KiSources } from '@kimen/react/next';
 
+import { GlobalAttributes } from './global-attributes';
 import { Interaction } from './interaction';
 
 export default async function Page() {
@@ -45,6 +48,8 @@ export default async function Page() {
         </a>
       </KiAlert>
       <Interaction />
+      <GlobalAttributes revised={(await cookies()).has('updated-attributes')} />
+      <Link href="/attributes">Open attribute fixture</Link>
       <h1 id="details">Details</h1>
       <KiCitation
         id="evidence-citation"
