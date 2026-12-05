@@ -72,6 +72,28 @@ function displayedTime(): string {
   return timeText(input().value);
 }
 
+it('S6 Enter submits the canonical time with shadowed form methods', async () => {
+  await mount(
+    'name="start" value="09:30"',
+    (markup) => `<form>
+    ${markup}
+    <button type="submit" name="action" value="save">Save</button>
+    <input type="hidden" name="querySelector">
+    <input type="hidden" name="requestSubmit">
+  </form>`,
+  );
+  const owner = form();
+  const submissions: (FormDataEntryValue | null)[][] = [];
+  owner.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(owner, event.submitter);
+    submissions.push([data.get('start'), data.get('action')]);
+  });
+  input().focus();
+  await userEvent.keyboard('{Enter}');
+  expect(submissions).toEqual([['09:30', 'save']]);
+});
+
 async function openWithArrow(): Promise<void> {
   input().focus();
   await userEvent.keyboard('{ArrowDown}');

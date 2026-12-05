@@ -879,38 +879,48 @@ describe('ki-input in a real browser', () => {
   );
 
   it.each([
-    { disabled: true, source: 'text' },
-    { disabled: false, source: 'text' },
-    { disabled: true, source: 'number' },
-    { disabled: false, source: 'number' },
+    { disabled: true, source: 'text', shadow: '' },
+    { disabled: false, source: 'text', shadow: '' },
+    { disabled: true, source: 'number', shadow: '' },
+    { disabled: false, source: 'number', shadow: '' },
+    { disabled: false, source: 'number', shadow: 'append' },
+    { disabled: false, source: 'number', shadow: 'requestSubmit' },
+    { disabled: false, source: 'number', shadow: 'submit' },
   ])(
-    'S8 Enter from $source respects a sole Kimen submit action (disabled: $disabled)',
-    async ({ disabled, source }) => {
+    'S8 Enter from $source respects a sole Kimen submit action (disabled: $disabled, shadow: $shadow)',
+    async ({ disabled, source, shadow }) => {
       cleanup();
       const form = document.createElement('form');
       form.innerHTML = `<ki-button type="submit" name="action" value="save" ${disabled ? 'disabled' : ''}>Save</ki-button>`;
       document.body.append(form);
       if (source === 'number') {
-        form.insertAdjacentHTML('beforeend', '<ki-number-input label="Amount"></ki-number-input>');
-        await page.getByRole('spinbutton', { name: 'Amount' }).click();
+        form.insertAdjacentHTML(
+          'beforeend',
+          '<ki-number-input name="amount" label="Amount" max="40"></ki-number-input>',
+        );
+        await page.getByRole('spinbutton', { name: 'Amount' }).fill('42');
       } else {
         requireInput(await mount({ label: 'Email', name: 'email' }, form)).focus();
+      }
+      if (shadow) {
+        form.insertAdjacentHTML('beforeend', `<input type="hidden" name="${shadow}">`);
       }
       const button = form.querySelector('ki-button');
       if (!button) throw new Error('Missing Kimen submit action');
       await expect.poll(() => button.shadowRoot?.querySelector('button')?.disabled).toBe(disabled);
       const clicks: MouseEvent[] = [];
-      const submissions: (FormDataEntryValue | null)[] = [];
+      const submissions: (FormDataEntryValue | null)[][] = [];
       button.addEventListener('click', (event) => clicks.push(event));
       form.addEventListener('submit', (event) => {
         event.preventDefault();
-        submissions.push(new FormData(form, event.submitter).get('action'));
+        const values = new FormData(form, event.submitter);
+        submissions.push([values.get('action'), values.get('amount')]);
       });
 
       await userEvent.keyboard('{Enter}');
 
       expect(clicks).toHaveLength(disabled ? 0 : 1);
-      expect(submissions).toEqual(disabled ? [] : ['save']);
+      expect(submissions).toEqual(disabled ? [] : [['save', source === 'number' ? '40' : null]]);
     },
   );
 

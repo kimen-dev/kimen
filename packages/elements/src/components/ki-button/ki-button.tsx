@@ -7,6 +7,7 @@ import {
   h,
   Prop,
   State,
+  type VNode,
   Watch,
 } from '@stencil/core';
 import { normalizeKiButtonType } from './ki-button.form';
@@ -258,7 +259,7 @@ export class KiButton {
   @Prop({ attribute: 'loading-label', reflect: true }) loadingLabel = 'Loading';
 
   @State() private formDisabled = false;
-  private button: HTMLElement | undefined;
+  #button: HTMLElement | undefined;
   #ariaTarget: HTMLElement | undefined;
   #controlsTree: Document | ShadowRoot | undefined;
   #controlsObserver: MutationObserver | undefined;
@@ -296,9 +297,9 @@ export class KiButton {
   // new control only, so a re-render keeps ARIA another owner set on it
   // (a dialog opener's aria-haspopup).
   componentDidRender(): void {
-    if (this.button !== this.#ariaTarget) {
+    if (this.#button !== this.#ariaTarget) {
       if (this.#ariaTarget) buttonDisclosureRefresh.delete(this.#ariaTarget);
-      this.#ariaTarget = this.button;
+      this.#ariaTarget = this.#button;
       this.#forwardedExpanded = false;
       this.#forwardedControls = false;
       this.forwardButtonAria();
@@ -310,7 +311,7 @@ export class KiButton {
   @Watch('aria-description')
   @Watch('aria-haspopup')
   protected forwardButtonAria(): void {
-    syncButtonAria(this.host, this.button, this.host.ariaLabel);
+    syncButtonAria(this.host, this.#button, this.host.ariaLabel);
   }
 
   @Watch('controls')
@@ -325,13 +326,13 @@ export class KiButton {
       this.forwardButtonAria();
       this.syncDisclosure();
     });
-    const tree = this.host.getRootNode();
-    this.#controlsTree = tree instanceof Document || tree instanceof ShadowRoot ? tree : undefined;
-    if (this.controls && this.#controlsTree && supportsAriaControls(button)) {
+    const tree = this.host.getRootNode() as Document | ShadowRoot;
+    this.#controlsTree = tree;
+    if (this.controls && supportsAriaControls(button)) {
       this.#controlsObserver ??= new MutationObserver(() => {
         this.syncDisclosure();
       });
-      this.#controlsObserver.observe(this.#controlsTree, {
+      this.#controlsObserver.observe(tree, {
         childList: true,
         subtree: true,
         attributeFilter: ['id'],
@@ -369,7 +370,7 @@ export class KiButton {
   // aria-disabled one (loading) does, for the pointer and for Enter/Space:
   // cancel both, so no activation reaches the application and the form is
   // never touched (046 D3).
-  private readonly handleClick = (event: MouseEvent): void => {
+  #handleClick = (event: MouseEvent): void => {
     if (this.#effectiveDisabled || this.loading) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -389,7 +390,7 @@ export class KiButton {
       this.selected = proposed;
       this.change.emit({ selected: this.selected });
     } else {
-      this.activateFormAction();
+      this.#activateFormAction();
     }
   };
 
@@ -397,13 +398,14 @@ export class KiButton {
     this.formDisabled = disabled;
   }
 
-  private activateFormAction(): void {
+  #activateFormAction(): void {
     const form = this.internals.form;
     if (!form) {
       return;
     }
 
     const type = normalizeKiButtonType(this.type);
+    const prototype = HTMLFormElement.prototype;
     // A configured invoker takes precedence over a form submit or reset.
     const command = this.command;
     const invokes =
@@ -414,7 +416,7 @@ export class KiButton {
     }
 
     if (type === 'reset') {
-      form.reset();
+      prototype.reset.call(form);
       return;
     }
 
@@ -429,9 +431,9 @@ export class KiButton {
       submitter.name = this.name;
       submitter.value = this.value ?? '';
     }
-    form.append(submitter);
+    Node.prototype.appendChild.call(form, submitter);
     try {
-      form.requestSubmit(submitter);
+      prototype.requestSubmit.call(form, submitter);
     } finally {
       submitter.remove();
     }
@@ -439,9 +441,6 @@ export class KiButton {
 
   #renderButton(disabled: boolean, loading: boolean) {
     const href = this.href?.trim();
-    const ref = (el?: HTMLElement) => {
-      this.button = el;
-    };
     const content = [
       <slot name="start" />,
       <span part="label">
@@ -466,47 +465,41 @@ export class KiButton {
     ];
     // Disabled, like the native button, the link leaves the Tab order: no
     // href, no tabindex, and role link keeps it a link to assistive technology.
-    const link: Record<string, string | number | undefined> = {
-      ...(disabled ? { role: 'link' } : { href, tabIndex: 0 }),
-      target: this.target,
-      rel: this.rel ?? (this.target === '_blank' ? 'noreferrer noopener' : undefined),
-      download: this.download,
-    };
-    return href ? (
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The spread carries href, or role link while disabled; Enter clicks a link natively.
-      <a
-        key="button"
-        ref={ref}
-        part="button"
-        {...link}
-        aria-current={this.current ? 'page' : undefined}
-        aria-disabled={disabled || loading ? 'true' : undefined}
-        onClick={this.handleClick}
-        // A middle click navigates through auxclick: loading cancels it too.
-        onAuxClick={this.handleClick}
-      >
-        {content}
-      </a>
-    ) : (
-      <button
-        key="button"
-        ref={ref}
-        part="button"
-        type="button"
-        {...(this.commandfor === undefined ? {} : { commandfor: this.commandfor })}
-        {...(this.command === undefined ? {} : { command: this.command })}
-        tabIndex={disabled ? -1 : 0}
-        disabled={disabled}
-        aria-disabled={loading ? 'true' : undefined}
-        aria-current={this.current ? 'page' : undefined}
-        aria-pressed={this.toggle ? (this.selected ? 'true' : 'false') : undefined}
-        onClick={this.handleClick}
-        onKeyDown={startKeyboardPress}
-        onKeyUp={releaseKeyboardPress}
-        onBlur={endKeyboardPress}
-      >
-        {content}
-      </button>
+    const attributes = href
+      ? {
+          ...(disabled ? { role: 'link' } : { href, tabIndex: 0 }),
+          target: this.target,
+          rel: this.rel ?? (this.target === '_blank' ? 'noreferrer noopener' : undefined),
+          download: this.download,
+          'aria-disabled': disabled || loading ? 'true' : undefined,
+          // A middle click navigates through auxclick: loading cancels it too.
+          onAuxClick: this.#handleClick,
+        }
+      : {
+          type: 'button',
+          commandfor: this.commandfor,
+          command: this.command,
+          tabIndex: disabled ? -1 : 0,
+          disabled,
+          'aria-disabled': loading ? 'true' : undefined,
+          'aria-pressed': this.toggle ? String(this.selected) : undefined,
+          onKeyDown: startKeyboardPress,
+          onKeyUp: releaseKeyboardPress,
+          onBlur: endKeyboardPress,
+        };
+    return h(
+      href ? 'a' : 'button',
+      {
+        key: 'button',
+        ref: (el?: HTMLElement) => {
+          this.#button = el;
+        },
+        part: 'button',
+        'aria-current': this.current ? 'page' : undefined,
+        onClick: this.#handleClick,
+        ...attributes,
+      },
+      content as (VNode | null)[],
     );
   }
 

@@ -302,6 +302,10 @@ it('S7: submits a single named value and keeps completion separate from submissi
   submit.textContent = 'Verify';
   submit.type = 'submit';
   form.append(submit);
+  form.insertAdjacentHTML(
+    'beforeend',
+    '<input type="hidden" name="elements"><input type="hidden" name="requestSubmit">',
+  );
   const submittedCodes: FormDataEntryValue[][] = [];
   form.addEventListener('submit', (event) => {
     event.preventDefault();

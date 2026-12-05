@@ -24,7 +24,8 @@ export default {
   prepare: async (wrapper) => {
     await customElements.whenDefined('ki-rich-text-editor');
     await nextFrame();
-    wrapper.querySelector('form')?.checkValidity();
+    const form = wrapper.querySelector('form');
+    if (form) HTMLFormElement.prototype.checkValidity.call(form);
     const demo = wrapper.querySelector('ki-rich-text-editor[data-link-demo]');
     const link = demo?.shadowRoot?.querySelector<HTMLButtonElement>('button[aria-label="Link"]');
     link?.click();

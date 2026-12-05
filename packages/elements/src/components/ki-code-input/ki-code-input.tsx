@@ -17,6 +17,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
+import { formControls } from '../ki-form/ki-form.owner';
 import { normalizeCode, normalizeCodeInputLength } from './ki-code-input.value';
 
 export type KiCodeInputType = 'numeric' | 'alphanumeric';
@@ -411,12 +412,13 @@ export class KiCodeInput {
     // outer form using its submitter, so its value and overrides are preserved.
     event.preventDefault();
     this.acceptInput();
-    const submitter = Array.from(form.elements).find(
+    const submitter = Array.from(formControls(form)).find(
       (element): element is HTMLButtonElement | HTMLInputElement =>
         (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
         element.type === 'submit',
     );
-    if (!submitter?.matches(':disabled')) form.requestSubmit(submitter);
+    if (!submitter?.matches(':disabled'))
+      HTMLFormElement.prototype.requestSubmit.call(form, submitter);
   };
 
   render() {

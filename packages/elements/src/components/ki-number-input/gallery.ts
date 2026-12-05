@@ -27,7 +27,8 @@ export default {
     ),
   ].join(''),
   async prepare(wrapper) {
-    wrapper.querySelector('form')?.checkValidity();
+    const form = wrapper.querySelector('form');
+    if (form) HTMLFormElement.prototype.checkValidity.call(form);
     await settleFrames(2);
   },
 } satisfies VisualGallery;
