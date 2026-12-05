@@ -128,7 +128,7 @@ function replaceOnce(source, pattern, replacement, label) {
   );
 }
 
-export function kimenBooleanAttributes(source, booleanDefaults = readBooleanDefaults()) {
+export function kimenBooleanAttributes(source, loadDefaults = readBooleanDefaults) {
   const parsed = replaceOnce(source, PARSED_EXCEPTION, 'false', 'form-associated boolean parse');
   const attributes = replaceOnce(
     parsed,
@@ -163,7 +163,7 @@ export function kimenBooleanAttributes(source, booleanDefaults = readBooleanDefa
       `Object.defineProperty(prototype, cbName, {${space}value(...args) { if (cbName === "formDisabledCallback") args = [this.matches(":disabled")];`,
     'form-associated callback proxy',
   );
-  return `const kimenBooleanDefaults = ${JSON.stringify(booleanDefaults)}; const kimenBooleanDefault = (host, attr) => { const value = kimenBooleanDefaults[attr] ?? kimenBooleanDefaults[host.localName + "/" + attr]; return value === 2 ? void 0 : value === 1; }; ${callbacks}`;
+  return `const kimenBooleanDefaults = ${JSON.stringify(loadDefaults())}; const kimenBooleanDefault = (host, attr) => { const value = kimenBooleanDefaults[attr] ?? kimenBooleanDefaults[host.localName + "/" + attr]; return value === 2 ? void 0 : value === 1; }; ${callbacks}`;
 }
 
 export const booleanAttributes = {
