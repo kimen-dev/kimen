@@ -6,7 +6,7 @@ import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Pressable, View } from 'react-native';
+import { DeviceInfo, Dimensions, I18nManager, Platform, Pressable, View } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
@@ -136,4 +136,28 @@ it('S25 dismisses an active message through accessibility escape without consumi
   );
   await fireEvent(firstItem, 'accessibilityEscape');
   expect(names()).toEqual(['Two']);
+});
+
+it('S37 S38 offsets its fixed outlet using the Android fallback on every edge', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+    ...DeviceInfo.getConstants(),
+    isEdgeToEdge: true,
+  });
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 900, height: 600, scale: 1, fontScale: 1 });
+  await renderOverlay(<KiToaster placement="top-end">{notice('One')}</KiToaster>);
+  const outlet = first(
+    hosts('View').filter(
+      (node) => styles(node).position === 'absolute' && node.props.pointerEvents === 'box-none',
+    ),
+  );
+  expect(styles(outlet)).toMatchObject({
+    paddingTop: expect.any(Number),
+    paddingStart: 48,
+    paddingEnd: 48,
+    paddingBottom: 48,
+  });
+  expect(Number(styles(outlet).paddingTop)).toBeGreaterThanOrEqual(24);
 });

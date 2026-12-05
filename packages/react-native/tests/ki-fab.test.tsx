@@ -2,13 +2,13 @@
 // @spec:104-ki-fab
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { LayoutAnimation, Linking, Text } from 'react-native';
+import { DeviceInfo, Dimensions, LayoutAnimation, Linking, Platform, Text } from 'react-native';
 
 import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, material, styles } from './overlay-support.js';
+import { action, first, hosts, layout, material, styles } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests([fabBase, fabMd]);
 
@@ -62,7 +62,9 @@ it('S6 S10 S11 S12 S16 S18 S21 S23 keeps a logical fixed edge and token-backed c
     direction: 'rtl',
     increasedContrast: true,
   });
-  const absolute = hosts('View').find((view) => styles(view).position === 'absolute');
+  const absolute = hosts('View').find(
+    (view) => styles(view).position === 'absolute' && Number(styles(view).bottom) > 20,
+  );
   expect(absolute && styles(absolute)).toMatchObject({ direction: 'rtl', end: expect.any(Number) });
   expect(absolute && styles(absolute).bottom).toBeGreaterThan(20);
   expect(styles(action('Compose')).backgroundColor).toBeDefined();
@@ -97,6 +99,7 @@ it.each(['ltr', 'rtl'] as const)(
   async (direction) => {
     await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, {
       direction,
+      tokens: { 'ki-layout-spacing-zero': 5 },
       safeAreaInsets: { top: 0, bottom: 34, start: 5, end: 44 },
     });
     const positioned = styles(
@@ -106,5 +109,52 @@ it.each(['ltr', 'rtl'] as const)(
     expect(positioned).toMatchObject({ direction, position: 'absolute', end: offset });
     expect(Number(positioned.end) + Number(positioned.paddingEnd ?? 0)).toBe(offset + 44);
     expect(Number(positioned.bottom) + Number(positioned.paddingBottom ?? 0)).toBe(offset + 20);
+  },
+);
+
+it('S6 S12 reserves Android edge-to-edge system clearance without a host snapshot', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+    ...DeviceInfo.getConstants(),
+    isEdgeToEdge: true,
+  });
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 600, height: 320, scale: 1, fontScale: 1 });
+  await renderOverlay(<KiFab label="Compose" position="fixed" />);
+  const position = styles(
+    first(hosts('View').filter((view) => styles(view).position === 'absolute')),
+  );
+  expect(position).toMatchObject({ paddingStart: 48, paddingEnd: 48, paddingBottom: 48 });
+  const offset = Number(fabBase.select({})['ki-fab-offset']);
+  expect(Number(position.bottom) + Number(position.paddingBottom)).toBe(offset + 48);
+});
+
+it.each(['ltr', 'rtl'] as const)(
+  'S6 S12 keeps the system iOS inline area with a bottom override in %s',
+  async (direction) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, { direction });
+    const area = first(hosts('SafeAreaView'));
+    const window = first([area.parent].filter((node) => node !== null));
+    const safe = first(area.children.filter((node) => typeof node !== 'string'));
+    const fab = action('Compose');
+    const positioned = first([fab.parent].filter((node) => node !== null));
+    const offset = Number(fabBase.select({})['ki-fab-offset']);
+    await fireEvent(window, 'layout', layout(600, 320));
+    // The child's layout reports the bounds after the UIKit safe-area padding.
+    await fireEvent(safe, 'layout', {
+      nativeEvent: { layout: { x: 48, y: 10, width: 516, height: 276 } },
+    });
+    expect(positioned.parent).toBe(safe);
+    expect(styles(positioned)).toMatchObject({ end: offset, bottom: offset + 20 - 34 });
+    expect(styles(window).direction).toBe(direction);
+
+    await fireEvent(window, 'layout', layout(320, 600));
+    await fireEvent(safe, 'layout', {
+      nativeEvent: { layout: { x: 5, y: 24, width: 306, height: 528 } },
+    });
+    expect(action('Compose')).toBe(fab);
+    expect(styles(positioned).bottom).toBe(offset + 20 - 48);
   },
 );

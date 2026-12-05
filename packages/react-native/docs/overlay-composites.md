@@ -59,9 +59,10 @@ a new presentation.
 ## Floating action and action menu
 
 `KiFab` uses the `ki-fab` group. A fixed FAB sits at the logical inline end
-above the bottom safe area. Supply `bottomInset` on an edge-to-edge screen
-whose parent does not already consume the inset. Reserve clearance in the
-scrolling content. For a collapsing extended FAB, pass a bounded vertical
+above the bottom safe area. It uses the provider’s safe-area snapshot, the
+system safe area on iOS, or the shared estimate for an Android edge-to-edge
+window. Supply `bottomInset` to replace the bottom safe-area edge while keeping
+the inline edges. Reserve clearance in the scrolling content. For a collapsing extended FAB, pass a bounded vertical
 offset from the host's scroll callback.
 
 ```tsx
