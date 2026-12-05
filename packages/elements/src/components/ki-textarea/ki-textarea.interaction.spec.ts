@@ -88,6 +88,7 @@ it.for([
     control.selectionEnd = firstEnd;
     const before = editingEvent('insertFromPaste', null, true, 'beforeinput');
     handlers.handleBeforeInput(before);
+    view.dispatchEvent(editingEvent('insertText', null, false, 'beforeinput'));
     control.selectionStart = start;
     control.selectionEnd = end;
     view.dispatchEvent(before);

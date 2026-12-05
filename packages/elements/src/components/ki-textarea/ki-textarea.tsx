@@ -496,9 +496,11 @@ export class KiTextarea {
     // browser still exposes the selection it is about to replace.
     const view = control.ownerDocument.defaultView;
     const captureSelection = (bubbled: Event): void => {
-      if (bubbled === event) edit.selection = editorSelection(control);
+      if (bubbled !== event) return;
+      view?.removeEventListener('beforeinput', captureSelection);
+      edit.selection = editorSelection(control);
     };
-    view?.addEventListener('beforeinput', captureSelection, { once: true });
+    view?.addEventListener('beforeinput', captureSelection);
     setTimeout(() => {
       view?.removeEventListener('beforeinput', captureSelection);
       if (this.beforeEdit === edit) this.beforeEdit = undefined;
