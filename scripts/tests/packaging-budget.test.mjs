@@ -747,7 +747,7 @@ test('size budget derivation fails closed on orphaned or partial groups', () => 
   );
 });
 
-test('S15: Elements size checks the built SSR output without rebuilding the probe or packing', async () => {
+test('@spec:309-web-ssr-progressive-enhancement S15: Elements size checks built SSR without rebuilding the probe or packing', async () => {
   const elements = JSON.parse(
     await readFile(join(workspaceRoot, 'packages/elements/package.json')),
   );
