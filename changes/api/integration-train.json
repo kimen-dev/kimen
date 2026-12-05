@@ -4,15 +4,27 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345"
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "09663d93becc71dfab9695de07ec59a5f870395bfda43ae29888d4d3da6d4f1a",
+      "before": "6e14cdd280eea297ce7c0997c35710cd0ddb5644531cc2d66667286820e80911"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "a1b6a866a74f9bb0a25fc8587eb7e22e60c2ed831291f1139c3494db7ca03091",
+      "before": "5437c5719429af186825b82ce3a3cd35cc53240572e4bc5f611ae0f94901e2aa"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "09663d93becc71dfab9695de07ec59a5f870395bfda43ae29888d4d3da6d4f1a",
+      "before": "6e14cdd280eea297ce7c0997c35710cd0ddb5644531cc2d66667286820e80911"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "a1b6a866a74f9bb0a25fc8587eb7e22e60c2ed831291f1139c3494db7ca03091",
+      "before": "5437c5719429af186825b82ce3a3cd35cc53240572e4bc5f611ae0f94901e2aa"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
-  "reason": "Bind the combined optional Elements props, JSX attributes and event detail signatures from the integration train.",
+  "reason": "Bind the combined Elements wrapper namespaces for the retained train lots.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

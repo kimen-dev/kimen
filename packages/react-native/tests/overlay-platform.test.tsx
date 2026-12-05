@@ -43,7 +43,6 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
-  await fireEvent(modal(), 'show');
   const nativeClose = modal().props.onRequestClose as () => void;
   await act(() => {
     nativeClose();
@@ -51,7 +50,7 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   });
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(close).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
@@ -62,7 +61,6 @@ it('S2 routes VoiceOver accessibility escape through the modal container and res
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
-  await act(modal().props.onShow as () => void);
   const afterDismiss = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(close).not.toHaveBeenCalled();
@@ -80,7 +78,6 @@ it('S3 calls the veto synchronously while a drawer is still presented', async ()
     return false;
   });
   await renderOverlay(<KiDrawer heading="Edit details" open onKiClose={close} />);
-  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Close'));
   expect(close).toHaveBeenCalledTimes(1);
   expect(close).toHaveBeenCalledWith({ reason: 'button' });
@@ -161,7 +158,7 @@ it('S7 reduced motion uses the final layout without running a transition', async
   await renderOverlay(<KiDialog heading="Confirm" open />);
   expect(timing).not.toHaveBeenCalled();
   expect(
-    hosts('View').some((node) => node.props.role === 'dialog' && (styles(node).opacity ?? 1) === 1),
+    hosts('View').some((node) => node.props.role === 'dialog' && styles(node).opacity === 1),
   ).toBe(true);
 });
 

@@ -558,17 +558,6 @@ const NATIVE_AI_COMPOSITES_SHARED_DELTAS = {
   mcpServer: { raw: 283 },
 };
 
-// Dialog lifecycle and description change the surface markup and shared client.
-// Bundled zlib measured Apps 1,990,760 raw / 476,967 gzip, MCP startup
-// 4,433,843 raw / 1,049,150 gzip / 757,735 Brotli, and ten-component pages
-// 49,606 split / 61,464 full Brotli. Keep 64 B above the changed measurements.
-const DIALOG_LIFECYCLE_SHARED_DELTAS = {
-  mcpApps: { raw: 675, gzip: 209 },
-  mcpServer: { raw: 980, gzip: 214, brotli: 156 },
-  pages: { tenComponents: 193 },
-  fullSheetPages: { tenComponents: 193 },
-};
-
 // Select's managed positioning is bundled into the full and form surfaces.
 // Bundled zlib measurements plus 64 B give the ceilings below. The same
 // positioner reaches the standalone Select and its Wizard, Filter Bar, Form
@@ -709,28 +698,6 @@ const INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 151 },
 };
 
-// The combined Dialog and ToolCall lots measure 356,999 B Brotli for Apps,
-// 758,216 B Brotli for MCP startup, and 271,454 B raw for the GenUI host.
-// Keep the existing deltas and 64 B above each measured overrun.
-const DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS = {
-  mcpApps: { brotli: 183 },
-  mcpServer: { brotli: 240 },
-  genuiHost: { raw: 94 },
-};
-
-// Dialog focus scopes and lifecycle repairs bring MCP Apps to 1,993,909 B
-// raw / 478,005 B gzip, and MCP startup to 4,437,145 B
-// raw / 1,050,170 B gzip / 758,534 B Brotli, with bundled zlib. The split and
-// full ten-component pages measure 50,116 B and 61,974 B Brotli. Keep 64 B
-// above each changed measurement.
-const DIALOG_REVIEW_SHARED_DELTAS = {
-  // The detached-close guard measures 357,418 B Brotli. Allow 64 B above it.
-  mcpApps: { raw: 1618, gzip: 609, brotli: 419 },
-  mcpServer: { raw: 1617, gzip: 637, brotli: 318 },
-  pages: { tenComponents: 510 },
-  fullSheetPages: { tenComponents: 510 },
-};
-
 // The textarea limit, conversation links and file previews affect both MCP
 // bundles. With bundled zlib, Apps measures 1,993,486 raw, 477,720 gzip
 // and 357,036 Brotli bytes. Server startup measures 4,436,628 raw,
@@ -801,17 +768,6 @@ const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
   mcpServer: { brotli: 169 },
   // The «data» subset document measures 58,584 B Brotli after the merge.
   mcpAppsData: { brotli: 113 },
-};
-
-// With the second Dialog review fixes, bundled zlib measures MCP Apps at
-// 1,994,783 raw / 478,416 gzip / 357,856 Brotli, MCP startup at 4,437,675
-// raw / 1,050,619 gzip / 759,102 Brotli, and ten-component pages at 50,445
-// split / 62,303 full Brotli bytes. Allow 64 B above those measurements.
-const DIALOG_SECOND_REVIEW_SHARED_DELTAS = {
-  mcpApps: { raw: 874, gzip: 411, brotli: 289 },
-  mcpServer: { raw: 530, gzip: 372, brotli: 403 },
-  pages: { tenComponents: 329 },
-  fullSheetPages: { tenComponents: 329 },
 };
 
 // Select lot merged with the native GenUI renderer (#774), using bundled zlib.
@@ -903,15 +859,6 @@ const TRAIN_SHARED_DELTAS = {
   mcpServer: { raw: 1562 },
 };
 
-// The Dialog presentation review and I8 merge increase the combined bundles.
-// These deltas put each exceeded cap 64 B above the bundled-zlib measurement.
-const DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS = {
-  mcpApps: { raw: 594, gzip: 224, brotli: 277 },
-  mcpServer: { raw: 595, gzip: 793, brotli: 276 },
-  pages: { tenComponents: 267 },
-  fullSheetPages: { tenComponents: 268 },
-};
-
 // Merging controlled inputs into the Select lot raises a few combined sizes.
 // Bundled-zlib measurements set exceeded caps to measured bytes plus 64.
 const SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS = {
@@ -931,30 +878,11 @@ const SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 91 },
 };
 
-// Confirmed Dialog presentations and interior media traversal increase the
-// combined bundles. Each exceeded cap gets 64 B above the bundled-zlib size.
-const DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS = {
-  mcpApps: { raw: 1452, gzip: 330, brotli: 204 },
-  mcpServer: { raw: 1452, gzip: 319 },
-  pages: { tenComponents: 297 },
-  fullSheetPages: { tenComponents: 297 },
-};
-
 // With live popup styles, bundled zlib measures 359,227 B Brotli for MCP Apps
 // and 760,521 B for MCP startup. Keep 64 B above both measurements.
 const OVERLAY_STYLE_TRACKING_SHARED_DELTAS = {
   mcpApps: { brotli: 128 },
   mcpServer: { brotli: 156 },
-};
-
-// The modal presentation queue measures 480,377 B gzip for MCP Apps,
-// 1,053,039 B gzip and 760,581 B Brotli for MCP startup, and 51,707 B /
-// 63,565 B Brotli for the ten-component pages. Keep 64 B above each.
-const DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS = {
-  mcpApps: { gzip: 85 },
-  mcpServer: { gzip: 103, brotli: 211 },
-  pages: { tenComponents: 107 },
-  fullSheetPages: { tenComponents: 107 },
 };
 
 // Spec 309's form and overlay styles bring MCP startup to 4,449,824 B raw
@@ -963,13 +891,6 @@ const SSR_FORM_AND_OVERLAY_SHARED_DELTAS = {
   // The full MCP Apps resource measures 2,007,191 / 482,536 / 361,280 B.
   mcpApps: { raw: 845, gzip: 127, brotli: 126 },
   mcpServer: { raw: 508, brotli: 199 },
-};
-
-// Waiting for the dialog render measures 2,001,680 B for MCP Apps and
-// 4,444,611 B for MCP startup. Keep 64 B above the raw measurements.
-const DIALOG_DEFERRED_RENDER_SHARED_DELTAS = {
-  mcpApps: { raw: 121 },
-  mcpServer: { raw: 121 },
 };
 
 // Select with Stencil 4.45.6 measures 760,616 B for MCP startup Brotli
@@ -994,13 +915,6 @@ const SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS = {
   mcpApps: { brotli: 90 },
   mcpAppsForm: { raw: 140 },
   mcpServer: { brotli: 397 },
-};
-
-// Dialog dismissal sequencing and positive media stops with Stencil 4.45.6.
-// Keep 64 B above the bundled-zlib measurements for each exceeded cap.
-const DIALOG_DISMISSAL_MERGE_SHARED_DELTAS = {
-  mcpApps: { raw: 585, gzip: 254 },
-  mcpServer: { raw: 585, gzip: 141, brotli: 139 },
 };
 
 // Spec 309's first-paint invariant fixes leave the released browser entry
@@ -1067,7 +981,6 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FORMS_DIALOG_SELECT_SHARED_DELTAS,
     NATIVE_NAVIGATION_C_SHARED_DELTAS,
     NATIVE_AI_COMPOSITES_SHARED_DELTAS,
-    DIALOG_LIFECYCLE_SHARED_DELTAS,
     SELECT_COMPATIBILITY_SHARED_DELTAS,
     SELECT_REVIEW_SHARED_DELTAS,
     SSR_CLIENT_SHARED_DELTAS,
@@ -1094,9 +1007,6 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
-    DIALOG_TOOL_CALL_MERGE_SHARED_DELTAS,
-    DIALOG_REVIEW_SHARED_DELTAS,
-    DIALOG_SECOND_REVIEW_SHARED_DELTAS,
     SELECT_GENUI_MERGE_SHARED_DELTAS,
     SELECT_REPLAY_AND_CLIPPING_SHARED_DELTAS,
     SELECT_LAZY_POSITION_SHARED_DELTAS,
@@ -1105,18 +1015,13 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_CLIPPED_MOTION_SHARED_DELTAS,
     SELECT_SCRIPTED_MOTION_SHARED_DELTAS,
     TRAIN_SHARED_DELTAS,
-    DIALOG_PRESENTATION_REVIEW_SHARED_DELTAS,
     SELECT_CONTROL_STATE_MERGE_SHARED_DELTAS,
     SSR_DOCUMENTED_EXAMPLES_SHARED_DELTAS,
-    DIALOG_CONFIRMED_PRESENTATION_SHARED_DELTAS,
     OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
-    DIALOG_PRESENTATION_QUEUE_SHARED_DELTAS,
     SSR_FORM_AND_OVERLAY_SHARED_DELTAS,
-    DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
-    DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
     SSR_INVARIANTS_SHARED_DELTAS,
     SELECT_RECONCILIATION_SHARED_DELTAS,
   ]) {

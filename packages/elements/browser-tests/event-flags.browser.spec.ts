@@ -41,7 +41,6 @@ interface EventCase {
   readonly tag: string;
   readonly type: string;
   readonly flags: Flags;
-  readonly detail?: unknown;
   /** Prepare a mounted emitter before subscribing to its interaction events. */
   readonly prepare?: () => Promise<void>;
   /** Mount the component in the fixture and perform the interaction that emits the event. */
@@ -952,19 +951,8 @@ const emitters: readonly EventCase[] = [
   },
   {
     tag: 'ki-dialog',
-    type: 'ki-open',
-    flags: notice,
-    detail: { openingId: 1 },
-    trigger: async () => {
-      await mount('<ki-dialog heading="Review changes"></ki-dialog>');
-      await modal('ki-dialog').show();
-    },
-  },
-  {
-    tag: 'ki-dialog',
     type: 'ki-close',
     flags: cancelableNotice,
-    detail: { openingId: 1, phase: 'completion', reason: 'method' },
     trigger: async () => {
       await mount(
         '<ki-dialog fullscreen="always" heading="Delete account?"><p>This cannot be undone.</p></ki-dialog>',
@@ -1739,14 +1727,13 @@ it('pins every event emitter docs-json records, with the flags it records', () =
   );
 });
 
-for (const { tag, type, flags, detail, prepare, trigger } of emitters) {
+for (const { tag, type, flags, prepare, trigger } of emitters) {
   it(`${tag} dispatches ${type} as a CustomEvent with its documented flags`, async () => {
     await prepare?.();
     const { event, reachedAncestor } = await firstDispatch(tag, type, trigger);
 
     expect(event).toBeInstanceOf(CustomEvent);
     expect(flagsOf(event)).toEqual(flags);
-    if (detail !== undefined) expect((event as CustomEvent<unknown>).detail).toEqual(detail);
     expect(reachedAncestor).toBe(flags.bubbles);
   });
 }

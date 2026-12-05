@@ -39,7 +39,7 @@ import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 import { KiDiagramView } from "./components/ki-diagram/ki-diagram";
-import { KiDialogCloseDetail, KiDialogOpenDetail } from "./components/ki-dialog/ki-dialog";
+import { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
 import { KiDiffLayout } from "./components/ki-diff/ki-diff";
 import { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 import { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -157,7 +157,7 @@ export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 export { KiDiagramView } from "./components/ki-diagram/ki-diagram";
-export { KiDialogCloseDetail, KiDialogOpenDetail } from "./components/ki-dialog/ki-dialog";
+export { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
 export { KiDiffLayout } from "./components/ki-diff/ki-diff";
 export { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 export { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -3143,10 +3143,6 @@ export namespace Components {
          */
         "confirmLabel"?: string;
         /**
-          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
-         */
-        "description"?: string;
-        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -3156,7 +3152,7 @@ export namespace Components {
          */
         "heading": string;
         /**
-          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. A user dismissal clears it when the dialog finishes closing. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
           * @default false
          */
         "open": boolean;
@@ -10576,7 +10572,6 @@ declare global {
         new (): HTMLKiDiagramElement;
     };
     interface HTMLKiDialogElementEventMap {
-        "ki-open": KiDialogOpenDetail;
         "ki-close": KiDialogCloseDetail;
         "ki-confirm": void;
     }
@@ -16006,10 +16001,6 @@ declare namespace LocalJSX {
          */
         "confirmLabel"?: string;
         /**
-          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
-         */
-        "description"?: string;
-        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -16019,7 +16010,7 @@ declare namespace LocalJSX {
          */
         "heading": string;
         /**
-          * Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. Use `detail.phase` to distinguish a fullscreen dismissal request from a completion. Compare its opening ID with the one from `ki-open` before updating the active decision.
+          * Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and focus restoration. A veto has no effect there, and the event can fire without a gesture.
          */
         "onKi-close"?: (event: KiDialogCustomEvent<KiDialogCloseDetail>) => void;
         /**
@@ -16027,11 +16018,7 @@ declare namespace LocalJSX {
          */
         "onKi-confirm"?: (event: KiDialogCustomEvent<void>) => void;
         /**
-          * Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
-         */
-        "onKi-open"?: (event: KiDialogCustomEvent<KiDialogOpenDetail>) => void;
-        /**
-          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. A user dismissal clears it when the dialog finishes closing. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
           * @default false
          */
         "open"?: boolean;
@@ -23063,7 +23050,6 @@ declare namespace LocalJSX {
     interface KiDialogAttributes {
         "open": boolean;
         "heading": string;
-        "description"?: string;
         "closeOnBackdrop": boolean;
         "fullscreen": 'never' | 'compact' | 'always';
         "confirmLabel": string;

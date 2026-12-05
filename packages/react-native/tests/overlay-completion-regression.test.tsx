@@ -2,333 +2,13 @@
 // @spec:012-ki-dialog
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { useState } from 'react';
-import { Animated, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
-import type { KiDialogCloseDetail } from '@kimen/react-native/ki-dialog';
-import {
-  action,
-  mockJavaScriptAnimations,
-  modal,
-  modalContainer,
-  overlayTests,
-} from './overlay-support.js';
+import { action, modal, modalContainer, overlayTests } from './overlay-support.js';
 
 const { renderOverlay, overlayTheme } = overlayTests('ki-alert', 'ki-dialog');
-
-it('S19 does not announce a native dialog until it receives onShow', async () => {
-  const announced = jest.fn();
-  const confirm = jest.fn();
-  await renderOverlay(
-    <KiDialog
-      heading="Archive"
-      open
-      confirmLabel="Apply"
-      onKiOpen={announced}
-      onKiConfirm={confirm}
-    />,
-  );
-  expect(announced).not.toHaveBeenCalled();
-  await fireEvent.press(action('Apply'));
-  expect(confirm).not.toHaveBeenCalled();
-
-  const show = modal().props.onShow as () => void;
-  await act(show);
-  await act(show);
-  expect(announced.mock.calls).toEqual([[{ openingId: 1 }]]);
-  await fireEvent.press(action('Apply'));
-  expect(confirm).toHaveBeenCalledTimes(1);
-});
-
-it.each([
-  ['confirm then close', ['open', 'announced', 'close']],
-  ['close then confirm', ['open', 'announced', 'close']],
-  ['host close then confirm', ['open', 'announced', 'close']],
-  ['confirm then host close', ['open', 'announced', 'close']],
-] as const)('S19 S25 settles the opening callback before running %s', async (order, expected) => {
-  jest.useFakeTimers();
-  jest.replaceProperty(Platform, 'OS', 'android');
-  const events: string[] = [];
-  const initialFocus = jest.fn();
-
-  function Host() {
-    const [open, setOpen] = useState(true);
-    return (
-      <KiDialog
-        heading="Archive"
-        open={open}
-        confirmLabel="Apply"
-        initialFocus={initialFocus}
-        onKiOpen={() => {
-          events.push('open');
-          if (order.startsWith('confirm')) confirm();
-          if (order.includes('host')) setOpen(false);
-          else close();
-          if (order.endsWith('confirm')) confirm();
-          events.push('announced');
-        }}
-        onKiConfirm={() => events.push('confirm')}
-        onKiClose={() => events.push('close')}
-      />
-    );
-  }
-
-  await renderOverlay(<Host />);
-  const confirm = action('Apply').props.onAccessibilityTap as () => void;
-  const close = action('Close').props.onAccessibilityTap as () => void;
-  await fireEvent(modal(), 'show');
-  await act(() => jest.runOnlyPendingTimersAsync());
-  expect(events).toEqual(expected);
-  expect(initialFocus).not.toHaveBeenCalled();
-});
-
-it.each([
-  ['ios', false, 'before exit settles'],
-  ['ios', false, 'after exit'],
-  ['ios', true, 'before exit settles'],
-  ['ios', true, 'after one animation frame'],
-  ['ios', true, 'after exit'],
-  ['android', false, 'after exit'],
-  ['android', true, 'before exit settles'],
-  ['android', true, 'after exit'],
-] as const)(
-  'S8 S25 pairs a late %s opening with one close (motion: %s, shown %s)',
-  async (platform, motion, showWhen) => {
-    const showDuringExit = showWhen !== 'after exit';
-    const timing = mockJavaScriptAnimations();
-    jest.replaceProperty(Platform, 'OS', platform);
-    const restore = jest.fn();
-    const opened = jest.fn();
-    const closed = jest.fn();
-    const initialFocus = jest.fn();
-    const sample = (open: boolean) => (
-      <KiDialog
-        heading="Archive"
-        open={open}
-        onKiOpen={opened}
-        onKiClose={closed}
-        initialFocus={initialFocus}
-        restoreFocus={restore}
-      />
-    );
-    const settings = { motion };
-    const view = await renderOverlay(sample(true), settings);
-    const show = modal().props.onShow as () => void;
-    const dismiss = modal().props.onDismiss as () => void;
-    await view.rerender(overlayTheme(sample(false), settings));
-    if (motion) expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
-    const exitDuration = timing.mock.lastCall?.[1].duration ?? 0;
-    if (showWhen === 'after one animation frame') {
-      await act(() => jest.advanceTimersByTimeAsync(17));
-    }
-    if (showDuringExit) await act(show);
-    await act(() => jest.advanceTimersByTimeAsync(exitDuration + 17));
-    expect(
-      screen.container.queryAll(({ type, props }) => type === 'Modal' && props.visible === true),
-    ).toHaveLength(0);
-    if (!showDuringExit) {
-      expect(opened).not.toHaveBeenCalled();
-      expect(closed).not.toHaveBeenCalled();
-      await act(show);
-    }
-    await act(show);
-    if (platform === 'ios') {
-      await act(dismiss);
-      await act(dismiss);
-    } else {
-      await act(() => jest.advanceTimersByTimeAsync(17));
-    }
-    expect(restore).toHaveBeenCalledTimes(1);
-    expect(initialFocus).not.toHaveBeenCalled();
-    expect(opened.mock.calls).toEqual([[{ openingId: 1 }]]);
-    expect(closed.mock.calls).toEqual([[{ reason: 'method', openingId: 1 }]]);
-  },
-);
-
-it('S19 cannot announce a dismissed attempt when its old onShow arrives', async () => {
-  jest.replaceProperty(Platform, 'OS', 'ios');
-  const lifecycle = jest.fn();
-  const restoreFocus = jest.fn();
-  const sample = (open: boolean) => (
-    <KiDialog
-      heading="Archive"
-      open={open}
-      onKiOpen={lifecycle}
-      onKiClose={lifecycle}
-      restoreFocus={restoreFocus}
-    />
-  );
-  const view = await renderOverlay(sample(true));
-  const showA = modal().props.onShow as () => void;
-  const dismissA = modal().props.onDismiss as () => void;
-  await view.rerender(overlayTheme(sample(false)));
-  await act(dismissA);
-  await act(showA);
-  expect(lifecycle).not.toHaveBeenCalled();
-  expect(restoreFocus).not.toHaveBeenCalled();
-
-  await view.rerender(overlayTheme(sample(true)));
-  await fireEvent(modal(), 'show');
-  expect(lifecycle.mock.calls).toEqual([[{ openingId: 1 }]]);
-});
-
-it.each(['none', 'show', 'dismiss', 'both'] as const)(
-  'S15 S19 completes an unshown opening without taking the next iOS dismissal (late callbacks: %s)',
-  async (lateCallbacks) => {
-    jest.useFakeTimers();
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    const opened: number[] = [];
-    const closed: KiDialogCloseDetail[] = [];
-    const restore = jest.fn();
-    const initialFocus = jest.fn();
-    const onKiOpen = ({ openingId }: { openingId: number }) => opened.push(openingId);
-    const sample = (open: boolean) => (
-      <KiDialog
-        heading="Archive report"
-        open={open}
-        restoreFocus={restore}
-        initialFocus={initialFocus}
-        onKiOpen={onKiOpen}
-        onKiClose={(detail) => closed.push(detail)}
-      />
-    );
-    const view = await renderOverlay(sample(true));
-    const showA = modal().props.onShow as () => void;
-    const dismissA = modal().props.onDismiss as () => void;
-    // A is hidden before JS hears whether iOS presented it.
-    await view.rerender(overlayTheme(sample(false)));
-    await view.rerender(overlayTheme(sample(true)));
-    if (lateCallbacks === 'show') await act(showA);
-    expect(initialFocus).not.toHaveBeenCalled();
-    await act(modal().props.onShow as () => void);
-    expect(initialFocus).toHaveBeenCalledTimes(1);
-    await act(() => jest.advanceTimersByTimeAsync(17));
-    expect(opened).toEqual([1]);
-    expect(closed).toEqual([]);
-    expect(restore).not.toHaveBeenCalled();
-
-    const nativeFinish = modal().props.onDismiss as () => void;
-    await fireEvent(modalContainer(), 'accessibilityEscape');
-    if (lateCallbacks === 'both') await act(showA);
-    if (lateCallbacks === 'dismiss' || lateCallbacks === 'both') await act(dismissA);
-    expect(closed).toEqual([]);
-    expect(restore).not.toHaveBeenCalled();
-    await act(nativeFinish);
-    expect(closed).toEqual([{ reason: 'escape', openingId: 1 }]);
-    expect(restore).toHaveBeenCalledTimes(1);
-  },
-);
-
-it('S19 does not announce a closing dialog again when the host changes its callback', async () => {
-  const first = jest.fn();
-  const next = jest.fn();
-  const view = await renderOverlay(<KiDialog heading="Archive report" open onKiOpen={first} />);
-  await fireEvent(modal(), 'show');
-  expect(first).toHaveBeenCalledWith({ openingId: 1 });
-  const dismiss = modal().props.onDismiss as () => void;
-
-  await view.rerender(
-    overlayTheme(<KiDialog heading="Archive report" open={false} onKiOpen={next} />),
-  );
-  expect(next).not.toHaveBeenCalled();
-
-  await view.rerender(overlayTheme(<KiDialog heading="Archive report" open onKiOpen={next} />));
-  await act(dismiss);
-  await fireEvent(modal(), 'show');
-  expect(next).toHaveBeenCalledTimes(1);
-  expect(next).toHaveBeenCalledWith({ openingId: 2 });
-});
-
-it.each([
-  ['ios', true],
-  ['ios', false],
-  ['android', true],
-] as const)(
-  'S19 S25 reports A and saves B once after the %s exit (host cleared open: %s)',
-  async (platform, clearOpen) => {
-    jest.useFakeTimers();
-    jest.replaceProperty(Platform, 'OS', platform);
-    const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-    jest.spyOn(Animated, 'timing').mockReturnValue({
-      start,
-      stop: jest.fn(),
-      reset: jest.fn(),
-    });
-    const opened: number[] = [];
-    const closed: KiDialogCloseDetail[] = [];
-    const saves: string[] = [];
-    const restore = jest.fn();
-    const focus = jest.fn();
-    let current: string | undefined;
-    const sample = (open: boolean, decision: string) => (
-      <KiDialog
-        heading={`Decision ${decision}`}
-        open={open}
-        confirmLabel="Confirm"
-        restoreFocus={restore}
-        initialFocus={() => focus(decision)}
-        onKiOpen={({ openingId }) => {
-          opened.push(openingId);
-          current = decision;
-        }}
-        onKiClose={(detail) => {
-          closed.push(detail);
-          if (detail.openingId === opened.at(-1)) current = undefined;
-        }}
-        onKiConfirm={() => {
-          if (current) saves.push(current);
-        }}
-      />
-    );
-    const motion = { motion: true };
-    const view = await renderOverlay(sample(true, 'A'), motion);
-    await act(modal().props.onShow as () => void);
-    const dismissA = modal().props.onDismiss as () => void;
-    await fireEvent(modalContainer(), 'accessibilityEscape');
-    expect(modal().props.visible).toBe(true);
-    expect(modalContainer().props.accessibilityElementsHidden).toBe(true);
-    expect(closed).toEqual([]);
-    const finishA = start.mock.lastCall?.[0];
-    if (clearOpen) await view.rerender(overlayTheme(sample(false, 'A'), motion));
-    await view.rerender(overlayTheme(sample(true, 'B'), motion));
-    expect(screen.getByText('Decision A', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.queryByText('Decision B', { includeHiddenElements: true })).toBeNull();
-    expect(modal().props.visible).toBe(true);
-    expect(opened).toEqual([1]);
-    await act(() => {
-      finishA?.({ finished: true });
-    });
-    expect(screen.queryByText('Decision A', { includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByText('Decision B', { includeHiddenElements: true })).toBeNull();
-    if (platform === 'ios') await act(dismissA);
-    else await act(() => jest.advanceTimersByTimeAsync(17));
-    expect(closed).toEqual([{ reason: 'escape', openingId: 1 }]);
-    await act(modal().props.onShow as () => void);
-    expect(opened).toHaveLength(2);
-    expect(opened[0]).not.toBe(opened[1]);
-    expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
-    expect(restore).not.toHaveBeenCalled();
-    expect(focus.mock.calls).toEqual([['A'], ['B']]);
-    expect(screen.getByText('Decision B')).toBeOnTheScreen();
-    await fireEvent.press(action('Confirm'));
-    expect(saves).toEqual(['B']);
-    const finishB = modal().props.onDismiss as () => void;
-    await view.rerender(overlayTheme(sample(false, 'B'), motion));
-    expect(modal().props.visible).toBe(true);
-    await act(() => {
-      start.mock.lastCall?.[0]?.({ finished: true });
-    });
-    if (platform === 'ios') await act(finishB);
-    else await act(() => jest.advanceTimersByTimeAsync(17));
-    expect(closed).toEqual([
-      { reason: 'escape', openingId: opened[0] },
-      { reason: 'method', openingId: opened[1] },
-    ]);
-    expect(restore).toHaveBeenCalledTimes(1);
-  },
-);
 
 it.each([false, true])(
   'S8 keeps each rapid iOS dialog completion when the next is already closing: %s',
@@ -344,15 +24,16 @@ it.each([false, true])(
       />
     );
     const view = await renderOverlay(sample(true));
-    await act(modal().props.onShow as () => void);
     const firstDismiss = modal().props.onDismiss as () => void;
     await fireEvent(modalContainer(), 'accessibilityEscape');
     await view.rerender(overlayTheme(sample(false)));
     await view.rerender(overlayTheme(sample(true)));
-    expect(screen.queryByText('Archive')).toBeNull();
-    await act(firstDismiss);
-    expect(calls).toEqual(['escape']);
-    await act(modal().props.onShow as () => void);
+    if (!delayFirst) {
+      await act(() => {
+        firstDismiss();
+      });
+      expect(calls).toEqual(['escape']);
+    }
     expect(screen.getByText('Archive')).toBeOnTheScreen();
     const secondDismiss = modal().props.onDismiss as () => void;
     await fireEvent.press(action('Close'));
@@ -369,29 +50,6 @@ it.each([false, true])(
   },
 );
 
-it('S8 restores focus with the callback accepted before the exit animation', async () => {
-  jest.replaceProperty(Platform, 'OS', 'ios');
-  const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
-  jest.spyOn(Animated, 'timing').mockReturnValue({ start, stop: jest.fn(), reset: jest.fn() });
-  const restoreA = jest.fn();
-  const restoreB = jest.fn();
-  const sample = (open: boolean, restoreFocus: () => void) => (
-    <KiDialog heading="Archive" open={open} restoreFocus={restoreFocus} />
-  );
-  const motion = { motion: true };
-  const view = await renderOverlay(sample(true, restoreA), motion);
-  await act(modal().props.onShow as () => void);
-  const dismissA = modal().props.onDismiss as () => void;
-  await fireEvent.press(action('Close'));
-  await view.rerender(overlayTheme(sample(false, restoreB), motion));
-  expect(restoreA).not.toHaveBeenCalled();
-  expect(restoreB).not.toHaveBeenCalled();
-  await act(() => start.mock.lastCall?.[0]?.({ finished: true }));
-  await act(dismissA);
-  expect(restoreA).toHaveBeenCalledTimes(1);
-  expect(restoreB).not.toHaveBeenCalled();
-});
-
 it('finding 5 completes dialog close after the modal hides and host focus has been restored', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const calls: string[] = [];
@@ -407,7 +65,6 @@ it('finding 5 completes dialog close after the modal hides and host focus has be
       }}
     />,
   );
-  await act(modal().props.onShow as () => void);
   const nativeFinish = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(calls).toEqual([]);
@@ -430,13 +87,9 @@ it('finding 5 a fullscreen dialog veto leaves the surface present for both suppo
       onKiClose={completed}
     />,
   );
-  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Close'));
   await fireEvent(modalContainer(), 'accessibilityEscape');
-  expect(request.mock.calls).toEqual([
-    [{ reason: 'method', openingId: 1 }],
-    [{ reason: 'escape', openingId: 1 }],
-  ]);
+  expect(request.mock.calls).toEqual([[{ reason: 'method' }], [{ reason: 'escape' }]]);
   expect(completed).not.toHaveBeenCalled();
   expect(screen.getByText('Archive')).toBeOnTheScreen();
 });

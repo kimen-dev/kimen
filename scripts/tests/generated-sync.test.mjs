@@ -96,11 +96,6 @@ test('S10 an untracked public-api candidate cannot satisfy surfaces sync', async
   );
 });
 
-test('S3 keeps the Vue dialog event adapter handwritten', async () => {
-  const { generatedGroups } = await import(subjectUrl.href);
-  assert.ok(generatedGroups.wrappers.handWritten.includes('packages/vue/src/dialog-container.ts'));
-});
-
 test('S3 the merge driver selects incoming generated files and does not select handwritten files', async (t) => {
   const { generatedGroups, generatedOutputs } = await import(subjectUrl.href);
   const handwritten = generatedGroups.wrappers.handWritten;

@@ -55,10 +55,10 @@
       "tenComponents": 243
     },
     "marginal": {
-      "brotli": 12498
+      "brotli": 10607
     },
     "worstCase": {
-      "brotli": 18838
+      "brotli": 17033
     },
     "tokenTagSheet": {
       "brotli": 1333

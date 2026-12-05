@@ -2645,11 +2645,6 @@
         "matrix": "282-react-native-overlay-primitives",
         "heading": "ki-dialog",
         "spec": "012-ki-dialog"
-      },
-      {
-        "matrix": "282-react-native-overlay-primitives",
-        "heading": "ki-dialog fullscreen",
-        "spec": "126-fullscreen-dialog"
       }
     ],
     "guidance": {
@@ -2677,7 +2672,7 @@
         "reason": "React controls visibility without DOM attributes."
       },
       "event:ki-close": {
-        "text": "Reports the dismissal reason and opening ID after the native modal closes and any applicable focus restoration runs.",
+        "text": "Reports the dismissal reason after the native modal closes and focus restoration runs.",
         "reason": "The completion callback follows dismissal. The fullscreen request callback carries the veto."
       }
     },

@@ -126,8 +126,8 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
       }
     }
   }
-  // The train adds ToolCall passive, Dialog description and Textarea maxlengthMode.
-  expect(propsChecked).toBe(1491);
+  // The train adds ToolCall passive and Textarea maxlengthMode.
+  expect(propsChecked).toBe(1490);
   expect(removals).toBeGreaterThan(propsChecked);
   expect(checked).toBe(removals * 16);
   expect(survivors).toBeGreaterThan(0);

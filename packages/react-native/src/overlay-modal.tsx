@@ -5,11 +5,11 @@ import { Modal, Platform, Pressable, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
-import { useSingleOverlayFocus } from './overlay-single-focus.js';
+import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useThemeContext } from './theme-context.js';
 
-export interface OverlayModalProps {
+interface OverlayModalProps {
   present: boolean;
   interactive?: boolean;
   onEscape: () => void;
@@ -30,49 +30,31 @@ export interface OverlayModalProps {
   ) => ReactNode;
 }
 
-/** Present once on a native window. Reopened overlays with distinct decisions use KeyedOverlayModal. */
+/** Present on an OS modal window, with the scrim and safe content as siblings. */
 export function OverlayModal({
   present,
-  moveFocus = true,
-  focusReady = true,
-  ...props
-}: OverlayModalProps) {
-  const focus = useSingleOverlayFocus({ ...props, present, moveFocus, ready: focusReady });
-  return (
-    <OverlayModalWindow
-      {...props}
-      visible={present}
-      entry={focus.target}
-      onShow={focus.onShow}
-      onDismiss={focus.onDismiss}
-    />
-  );
-}
-
-interface ModalWindowProps extends Partial<OverlayModalProps> {
-  visible: boolean;
-  entry: OverlayOpenerRef;
-  onDismiss: () => void;
-}
-
-export function OverlayModalWindow({
-  visible,
-  entry,
-  onShow,
-  onDismiss,
+  interactive = true,
   onEscape,
   onScrim,
-  interactive = true,
   scrim = true,
+  moveFocus = true,
+  focusReady = true,
   label,
   children,
-}: ModalWindowProps) {
+  ...focusOptions
+}: OverlayModalProps) {
   const {
     value: { direction, tokens },
     safeAreaInsets,
   } = useThemeContext();
   // Pair host insets with a full-window modal so fitted Android windows are never inset twice.
   const translucent = Platform.OS === 'android' && safeAreaInsets !== undefined;
+  const focus = useOverlayFocus({
+    present,
+    moveFocus,
+    ready: focusReady,
+    ...focusOptions,
+  });
   const root = useRef<OverlayFocusTarget>(null);
   const panel = useRef<OverlayFocusTarget>(null);
   const zero = tokens['ki-layout-spacing-zero'];
@@ -100,48 +82,46 @@ export function OverlayModalWindow({
 
   return (
     <Modal
-      visible={visible}
+      visible={present}
       transparent
       statusBarTranslucent={translucent}
       navigationBarTranslucent={translucent}
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}
-      onShow={onShow}
-      onDismiss={onDismiss}
+      onShow={focus.onShow}
+      onDismiss={focus.onDismiss}
       onRequestClose={onEscape}
     >
-      {children && (
-        <View
-          ref={root}
-          collapsable={false}
-          accessibilityViewIsModal
-          accessibilityLabel={label}
-          pointerEvents={interactive ? undefined : 'none'}
-          accessibilityElementsHidden={!interactive}
-          importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
-          onAccessibilityEscape={onEscape}
-          style={{
-            flex: 1,
-            direction,
-            backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
-          }}
-        >
-          {onScrim && (
-            <Pressable
-              testID="kimen-overlay-scrim"
-              accessible={false}
-              focusable={false}
-              importantForAccessibility="no-hide-descendants"
-              onPress={dismissFromScrim}
-              style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
-            />
-          )}
-          <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
-            {children(entry, panel)}
-          </OverlaySafeArea>
-        </View>
-      )}
+      <View
+        ref={root}
+        collapsable={false}
+        accessibilityViewIsModal
+        accessibilityLabel={label}
+        pointerEvents={interactive ? undefined : 'none'}
+        accessibilityElementsHidden={!interactive}
+        importantForAccessibility={interactive ? 'yes' : 'no-hide-descendants'}
+        onAccessibilityEscape={onEscape}
+        style={{
+          flex: 1,
+          direction,
+          backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+        }}
+      >
+        {onScrim && (
+          <Pressable
+            testID="kimen-overlay-scrim"
+            accessible={false}
+            focusable={false}
+            importantForAccessibility="no-hide-descendants"
+            onPress={dismissFromScrim}
+            style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+          />
+        )}
+        <OverlaySafeArea pointerEvents="box-none" style={{ flex: 1 }}>
+          {children(focus.target, panel)}
+        </OverlaySafeArea>
+      </View>
     </Modal>
   );
 }

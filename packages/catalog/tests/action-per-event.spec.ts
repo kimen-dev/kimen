@@ -323,13 +323,6 @@ describe('a binding per event reports each event as its own action', () => {
 describe('a binding names only what the catalog and the spec declare', () => {
   it.each([
     [
-      'the host lifecycle event on a dialog',
-      { action: { 'ki-open': 'pick' }, component: 'ki-dialog', props: { heading: 'Review' } },
-      'undeclared-event',
-      'root.action.ki-open',
-      'ki-open',
-    ],
-    [
       'an event the confirmation card does not declare',
       confirmation('delete_files', { action: { 'ki-cancel': 'pick' } }),
       'undeclared-event',

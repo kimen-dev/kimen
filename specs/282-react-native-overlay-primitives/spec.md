@@ -166,45 +166,17 @@ to measure and clamp to the resulting content area.
 | S4 | Applies | Opt-in backdrop dismissal closes the dialog. |
 | S5 | Adapted | Normalize unsupported fullscreen values to the default presentation. |
 | S15 | Adapted | The host closes through the open prop. Footer actions remain authored React content. |
-| S19 | Adapted | The host reopens through the open prop after platform Escape. The first native dismissal reports its own opening ID and leaves the next decision available to confirm. |
-| S25 | Adapted | The native onShow callback announces confirmed presentations. A change in the open prop updates desired visibility. Rerenders with an unchanged prop preserve the latest dismissal. The latest host instruction takes effect after the exit and native dismissal settle. Pending actions are discarded on close, and a closing presentation cannot receive entry focus. The platform owns native modal stacking. |
 | S17 | Not applicable | Native uses JavaScript booleans. There is no markup attribute reflection. |
-| S6 | Adapted | Request screen-reader focus on modal entry while the panel is fully opaque. Hardware traversal remains platform-owned and is checked on device. |
+| S6 | Adapted | Request screen-reader focus on modal entry. Hardware traversal remains platform-owned and is checked on device. |
 | S7 | Adapted | The native modal owns traversal. Verify forward and backward hardware traversal on device. |
-| S21 | Not applicable | HTML tabindex does not apply to native views. The OS owns traversal as in S7. |
-| S22 | Not applicable | Native views have no shadow roots or HTML slots. |
-| S23 | Not applicable | HTML audio and video controls are browser-owned. Native media components are excluded by spec 277. |
-| S24 | Not applicable | HTML image-map links have no native view equivalent. |
 | S8 | Adapted | Android Back and Escape, or iOS VoiceOver escape and the close action, dismiss the modal. Restore screen-reader focus to the explicit opener and check hardware return on device. iOS hardware Escape falls outside the pure-JavaScript baseline. |
 | S9 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
-| S20 | Adapted | Render the description as visible text and expose it as an accessibility hint on the dialog and its initial header target. Preserve the heading as the name. |
 | S10 | Adapted | Use a native Modal, move focus into its container and isolate the accessible modal subtree. |
 | S11 | Applies | A second theme restyles the dialog through tokens alone. |
 | S12 | Applies | The dialog honors a forced dark scheme. |
 | S13 | Applies | Dialog actions follow the document's writing direction. |
 | S14 | Adapted | Use token-driven transitions and skip motion when the device requests it. |
 | S18 | Applies | The compact onmars footer leaves room for the keyboard focus indicator. |
-
-### ki-dialog fullscreen
-
-| Web S-ID | Native applicability | Outcome or reason |
-| --- | --- | --- |
-| S1 | Adapted | The layout switches at 600 dp and keeps authored content while moving Confirm. |
-| S2 | Applies | Always-fullscreen fills a wide modal window. |
-| S3 | Applies | The default modal remains centered in a narrow window. |
-| S4 | Adapted | The header stays fixed when it fits within 40% of the measured viewport. A taller header scrolls with the form. The heading and actions remain mounted and retain focus across the change. |
-| S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. |
-| S6 | Adapted | The platform dismissal callback asks the host before closing. |
-| S7 | Adapted | The fullscreen close action asks the host before closing. |
-| S8 | Adapted | Completion restores screen-reader focus to the opener or through restoreFocus. |
-| S9 | Not applicable | Sequential hardware navigation is owned by the native modal and the platform. There are no DOM footer insertion or Shift+Tab hooks. |
-| S10 | Adapted | Confirm calls the host once and leaves the modal open. Native views have no form submission default. |
-| S11 | Applies | Reduced motion presents the final layout immediately. |
-| S12 | Not applicable | CSS forced colors and its focus indicator rules are web platform features. |
-| S13 | Applies | Native layout direction places Close at inline start and Confirm at inline end. |
-| S14 | Applies | Both header actions meet the native touch size minimum. |
-| S15 | Adapted | The fullscreen and centered panels and their actions use native theme tokens at both widths. |
-| S16 | Not applicable | Native views have no HTML image maps or shadow-root focus scopes. |
 
 ### ki-drawer
 
@@ -220,7 +192,7 @@ to measure and clamp to the resulting content area.
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
-| S11 | Adapted | Keep the reduced-motion surface at its final position and the panel opaque during motion. |
+| S11 | Adapted | Keep the reduced-motion surface at its final position. |
 | S12 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S14 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |

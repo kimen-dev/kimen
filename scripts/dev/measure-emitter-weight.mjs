@@ -14,8 +14,7 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // The ToolCall and clipboard merge brings the Catalog-bundled entries to
 // 72,608 B, 72,160 B, and 59,144 B gzip.
 // With spec 294 merged, the Catalog-bundled entries measure 72,763 B,
-// 72,305 B, and 59,152 B. Combining it with the Dialog lot brings them
-// to 72,767 B, 72,308 B, and 59,155 B.
+// 72,305 B, and 59,152 B. The external entries keep their existing limits.
 const entries = [
   { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_888, 9_670] },
   {

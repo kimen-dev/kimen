@@ -31709,7 +31709,7 @@
         }
       ],
       "usage": {
-        "examples": "A modal confirmation. `heading` names the dialog and actions go in the `footer`\nslot. Each invoker uses the dialog's ID within the same document or shadow root.\n\n```html\n<ki-button commandfor=\"confirm-dialog\" command=\"show-modal\" tone=\"danger\">Delete draft</ki-button>\n<ki-dialog heading=\"Delete draft?\" id=\"confirm-dialog\">\n  <p>This permanently removes the draft.</p>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"request-close\" autofocus>Cancel</ki-button>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"close\" tone=\"danger\" variant=\"primary\">Delete</ki-button>\n</ki-dialog>\n```\n\n`close` dismisses the dialog. `request-close` first gives the dialog a chance\nto cancel the request. After an accepted close command, the opening button\nregains focus and `ki-close` reports `detail.reason: 'command'`. `show()` and\n`close()` remain available for programmatic control.\n\n\n## Edit a longer form\n\n```html\n<ki-button commandfor=\"event-details\" command=\"show-modal\">Add event</ki-button>\n<ki-dialog id=\"event-details\" heading=\"New event\" fullscreen=\"compact\"\n  confirm-label=\"Save\" close-label=\"Discard and close\">\n  <ki-input label=\"Title\"></ki-input>\n  <ki-input label=\"Date\"></ki-input>\n</ki-dialog>\n```\n\nBelow 600 CSS pixels the modal fills the window and keeps its heading and\nactions visible above the scrollable body. At wider widths `Save` moves to\nthe centered dialog's footer. Handle `ki-confirm` to save the form and call\n`close()` after success. In fullscreen, call `preventDefault()` on\n`ki-close` to veto Escape or the header close button while editing. Check\n`detail.phase === 'request'` and match `detail.openingId` to the opening from\n`ki-open` before vetoing the request.\n\nWhen importing the dialog directly, register `ki-button` to use the themed\nconfirmation button. A single-element import still provides a native\nconfirmation button with the same label and event.\n"
+        "examples": "A modal confirmation. `heading` names the dialog and actions go in the `footer`\nslot. Each invoker uses the dialog's ID within the same document or shadow root.\n\n```html\n<ki-button commandfor=\"confirm-dialog\" command=\"show-modal\" tone=\"danger\">Delete draft</ki-button>\n<ki-dialog heading=\"Delete draft?\" id=\"confirm-dialog\">\n  <p>This permanently removes the draft.</p>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"request-close\" autofocus>Cancel</ki-button>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"close\" tone=\"danger\" variant=\"primary\">Delete</ki-button>\n</ki-dialog>\n```\n\n`close` dismisses the dialog. `request-close` first gives the dialog a chance\nto cancel the request. After an accepted close command, the opening button\nregains focus and `ki-close` reports `detail.reason: 'command'`. `show()` and\n`close()` remain available for programmatic control.\n\n\n## Edit a longer form\n\n```html\n<ki-button commandfor=\"event-details\" command=\"show-modal\">Add event</ki-button>\n<ki-dialog id=\"event-details\" heading=\"New event\" fullscreen=\"compact\"\n  confirm-label=\"Save\" close-label=\"Discard and close\">\n  <ki-input label=\"Title\"></ki-input>\n  <ki-input label=\"Date\"></ki-input>\n</ki-dialog>\n```\n\nBelow 600 CSS pixels the modal fills the window and keeps its heading and\nactions visible above the scrollable body. At wider widths `Save` moves to\nthe centered dialog's footer. Handle `ki-confirm` to save the form and call\n`close()` after success. In fullscreen, call `preventDefault()` on\n`ki-close` to veto Escape or the header close button while editing.\n\nWhen importing the dialog directly, register `ki-button` to use the themed\nconfirmation button. A single-element import still provides a native\nconfirmation button with the same label and event.\n"
       },
       "props": [
         {
@@ -31797,32 +31797,6 @@
           "setter": false
         },
         {
-          "name": "description",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "description",
-          "reflectToAttr": true,
-          "docs": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
-          "docsTags": [],
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
           "name": "fullscreen",
           "type": "\"always\" | \"compact\" | \"never\"",
           "complexType": {
@@ -31894,7 +31868,7 @@
           "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nA user dismissal clears it when the dialog finishes closing.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.",
+          "docs": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.",
           "docsTags": [
             {
               "name": "default",
@@ -31909,8 +31883,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": true,
-          "setter": true
+          "getter": false,
+          "setter": false
         }
       ],
       "methods": [
@@ -31977,7 +31951,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.",
+          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
           "docsTags": []
         },
         {
@@ -31992,26 +31966,6 @@
           "cancelable": false,
           "composed": true,
           "docs": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.",
-          "docsTags": []
-        },
-        {
-          "event": "ki-open",
-          "detail": "KiDialogOpenDetail",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiDialogOpenDetail",
-            "resolved": "KiDialogOpenDetail",
-            "references": {
-              "KiDialogOpenDetail": {
-                "location": "local",
-                "path": "src/components/ki-dialog/ki-dialog.tsx",
-                "id": "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail"
-              }
-            }
-          },
-          "cancelable": false,
-          "composed": true,
-          "docs": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision.",
           "docsTags": []
         }
       ],
@@ -96500,13 +96454,8 @@
       "path": "src/components/ki-diagram/ki-diagram.tsx"
     },
     "src/components/ki-dialog/ki-dialog.tsx::KiDialogCloseDetail": {
-      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n  /** ID supplied by the dialog for this opening. Optional for authored legacy events. */\n  openingId?: number;\n  /** A fullscreen dismissal request or a finished dismissal. Present on web dialog events. */\n  phase?: 'request' | 'completion';\n}",
+      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n}",
       "docstring": "Event payload for `ki-close`.",
-      "path": "src/components/ki-dialog/ki-dialog.tsx"
-    },
-    "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail": {
-      "declaration": "export interface KiDialogOpenDetail {\n  /** Identifies this opening of the dialog instance. Compare with the ID on `ki-close`. */\n  openingId: number;\n}",
-      "docstring": "Event payload for `ki-open`.",
       "path": "src/components/ki-dialog/ki-dialog.tsx"
     },
     "src/components/ki-diff/ki-diff.tsx::KiDiffLayout": {

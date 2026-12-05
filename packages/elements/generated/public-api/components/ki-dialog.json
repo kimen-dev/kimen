@@ -25,14 +25,6 @@
         "required": false,
         "type": "string | undefined"
       },
-      "description": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
-        "replacement": null,
-        "required": false,
-        "type": "string | undefined"
-      },
       "fullscreen": {
         "default": "'never'",
         "deprecatedSince": null,
@@ -52,7 +44,7 @@
       "open": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nA user dismissal clears it when the dialog finishes closing.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.",
+        "description": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -569,7 +561,7 @@
       "ki-close": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.",
+        "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
         "replacement": null,
         "required": false,
         "type": "CustomEvent<KiDialogCloseDetail>"
@@ -581,14 +573,6 @@
         "replacement": null,
         "required": false,
         "type": "CustomEvent<void>"
-      },
-      "ki-open": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision.",
-        "replacement": null,
-        "required": false,
-        "type": "CustomEvent<KiDialogOpenDetail>"
       }
     },
     "methods": {
@@ -680,14 +664,6 @@
         "required": false,
         "type": "string | undefined"
       },
-      "description": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
-        "replacement": null,
-        "required": false,
-        "type": "string | undefined"
-      },
       "fullscreen": {
         "default": "'never'",
         "deprecatedSince": null,
@@ -707,7 +683,7 @@
       "open": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nA user dismissal clears it when the dialog finishes closing.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.",
+        "description": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -751,19 +727,13 @@
         "kinds": [
           "type"
         ],
-        "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
+        "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n}"
       },
       "KiDialogCloseReason": {
         "kinds": [
           "type"
         ],
         "signature": "export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';"
-      },
-      "KiDialogOpenDetail": {
-        "kinds": [
-          "type"
-        ],
-        "signature": "interface KiDialogOpenDetail {\n    openingId: number;\n}"
       },
       "defineCustomElement": {
         "kinds": [

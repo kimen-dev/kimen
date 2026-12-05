@@ -220,10 +220,9 @@ as plain markup and upgrade in the browser once the registration code runs.
   host. Listen with DOM event listeners or use the framework bindings
   documented above.
 - **`ki-*` CustomEvents** — component notifications with a typed `detail`:
-  `ki-change` on `ki-tabs` reports `detail.value`. On `ki-dialog`, match
-  `ki-close` to `ki-open` by `detail.openingId`. The close detail includes
-  a `reason` and a `phase` that identifies a dismissal request or completion.
-  `ki-dismiss` on `ki-alert` carries a null detail.
+  `ki-change` on `ki-tabs` (`detail.value`), `ki-close` on `ki-dialog`
+  (`detail.reason`: `'method' | 'escape' | 'backdrop'`), and `ki-dismiss` on
+  `ki-alert` (`detail` is `null`).
 
 Both kinds are ordinary DOM events, so `addEventListener` always works —
 that is the whole framework contract:

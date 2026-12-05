@@ -31,9 +31,7 @@ Below 600 CSS pixels the modal fills the window and keeps its heading and
 actions visible above the scrollable body. At wider widths `Save` moves to
 the centered dialog's footer. Handle `ki-confirm` to save the form and call
 `close()` after success. In fullscreen, call `preventDefault()` on
-`ki-close` to veto Escape or the header close button while editing. Check
-`detail.phase === 'request'` and match `detail.openingId` to the opening from
-`ki-open` before vetoing the request.
+`ki-close` to veto Escape or the header close button while editing.
 
 When importing the dialog directly, register `ki-button` to use the themed
 confirmation button. A single-element import still provides a native

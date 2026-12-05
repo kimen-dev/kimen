@@ -3380,7 +3380,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-dialog": {
       readonly description: "A modal dialog for an interrupting decision or a focused task.";
       readonly events: {
-        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.";
+        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.";
         readonly "ki-confirm": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.";
       };
       readonly props: {
@@ -3398,10 +3398,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.";
         };
-        readonly description: {
-          readonly type: "string";
-          readonly description: "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.";
-        };
         readonly fullscreen: {
           readonly type: "enum";
           readonly values: readonly ["always", "compact", "never"];
@@ -3415,7 +3411,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly open: {
           readonly type: "boolean";
-          readonly description: "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nA user dismissal clears it when the dialog finishes closing.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.";
+          readonly description: "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.";
           readonly default: false;
         };
       };

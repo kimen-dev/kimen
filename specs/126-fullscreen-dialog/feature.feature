@@ -70,13 +70,6 @@ Feature: Complete a longer task in a fullscreen dialog
       And focus wraps inside the modal in either direction
       And a footer action added just before opening is reachable on the first Shift+Tab from Close
 
-    # S16
-    Scenario: The header stays in the focus cycle with authored controls
-      Given the fullscreen dialog has authored controls in open shadow roots or an image map
-      When the user tabs through its controls in either direction
-      Then focus follows each scope's sequential tabindex order
-      And focus wraps between the header and the last available control
-
   Rule: The application controls what confirming does
 
     # S10

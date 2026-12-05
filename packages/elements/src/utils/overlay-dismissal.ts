@@ -37,13 +37,6 @@ export function topOverlayModal(doc: Document): Element | undefined {
     ?.surface;
 }
 
-export function overlayModalForPath(path: EventTarget[], doc: Document): Element | undefined {
-  return (
-    path.find((node): node is Element => node instanceof Element && node.matches(':modal')) ??
-    topOverlayModal(doc)
-  );
-}
-
 export function overlayTrigger(surface: Element): Element | undefined {
   return layers.find(({ surface: popup }) => popup === surface)?.trigger;
 }
@@ -60,7 +53,9 @@ function dismiss(event: Event): void {
     return;
 
   const path = event.composedPath();
-  const modal = overlayModalForPath(path, doc);
+  const modal =
+    path.find((node): node is Element => node instanceof Element && node.matches(':modal')) ??
+    topOverlayModal(doc);
   for (const { surface, trigger, roots, outsidePointer, escape, onDismiss } of layers) {
     if (
       surface.ownerDocument !== doc ||

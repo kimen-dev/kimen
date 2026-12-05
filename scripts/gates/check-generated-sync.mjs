@@ -154,7 +154,6 @@ const wrapperShells = Object.freeze([
   'packages/react/src/runtime.ts',
   'packages/react/src/next-client.ts',
   'packages/react/src/next-server.ts',
-  'packages/vue/src/dialog-container.ts',
 ]);
 
 const wrappers = Object.freeze([

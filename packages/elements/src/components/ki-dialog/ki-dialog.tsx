@@ -17,12 +17,7 @@ import {
   hasDialogAncestor,
   isDialogCommand,
 } from '../../utils/dialog-invoker';
-import {
-  isWithinOverlay,
-  overlayModalForPath,
-  registerOverlayModal,
-  topOverlayModal,
-} from '../../utils/overlay-dismissal';
+import { isWithinOverlay, registerOverlayModal } from '../../utils/overlay-dismissal';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -32,13 +27,10 @@ import {
   resolveFocusableTargets,
 } from './ki-dialog.focus';
 import { COMPACT_VIEWPORT, usesFullscreen } from './ki-dialog.fullscreen';
-import { nextDialogTransition } from './ki-dialog.presentation';
-import type { DialogPhase } from './ki-dialog.presentation';
 
 // Optional composition: direct consumers can register the Kimen button
 // separately. A native action covers single-element imports.
 const CONFIRM_BUTTON_TAG = ['ki', 'button'].join('-');
-const renderOwners = new WeakMap<Document, KiDialog>();
 
 /** Close reason reported by `ki-close`. */
 export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';
@@ -47,33 +39,6 @@ export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';
 export interface KiDialogCloseDetail {
   /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */
   reason: KiDialogCloseReason;
-  /** ID supplied by the dialog for this opening. Optional for authored legacy events. */
-  openingId?: number;
-  /** A fullscreen dismissal request or a finished dismissal. Present on web dialog events. */
-  phase?: 'request' | 'completion';
-}
-
-/** Event payload for `ki-open`. */
-export interface KiDialogOpenDetail {
-  /** Identifies this opening of the dialog instance. Compare with the ID on `ki-close`. */
-  openingId: number;
-}
-
-interface Opening {
-  id: number;
-  invoker: HTMLElement | undefined;
-}
-
-interface PresentationAttempt {
-  invoker: Opening['invoker'];
-  opening?: Opening;
-}
-
-interface Dismissal {
-  opening: Opening;
-  reason: KiDialogCloseReason;
-  reported: boolean;
-  revision: number;
 }
 
 interface EventEmitter<T> {
@@ -110,24 +75,16 @@ export class KiDialog {
   @Element() private readonly host!: HTMLElement;
 
   /**
-   * Requested modal state. Set it or call `show()` to open; clear it or
-   * call `close()` to close. An in-progress presentation settles before the
-   * dialog applies the latest request. The host attribute mirrors the request.
-   * A user dismissal clears it when the dialog finishes closing.
+   * Reflected live modal state. Add it or call `show()` to open; remove it or
+   * call `close()` to close. When open, the native dialog enters the top layer
+   * and the page behind is inert.
    * When to use: bind application state to the dialog's modal lifecycle.
-   * When NOT to use: do not manipulate the presentation directly.
+   * When NOT to use: do not set the internal native `<dialog open>` attribute;
+   * the host attribute is the only public source of truth.
    *
    * @default false
    */
-  @Prop({ reflect: true, mutable: true })
-  get open(): boolean {
-    return this.desiredOpen;
-  }
-  set open(value: boolean) {
-    if (this.reflectingOpen) return;
-
-    this.requestOpen(value);
-  }
+  @Prop({ reflect: true, mutable: true }) open = false;
 
   /**
    * Visible dialog title and accessible-name source. Always provide a heading;
@@ -137,12 +94,6 @@ export class KiDialog {
    * modal dialogs require an accessible name.
    */
   @Prop({ reflect: true }) heading!: string;
-
-  /**
-   * Short visible text that gives assistive technology additional context.
-   * Use a brief sentence that complements the heading. Blank values clear it.
-   */
-  @Prop({ reflect: true }) description?: string;
 
   /**
    * Opts into backdrop light-dismiss. Omit this attribute for critical
@@ -180,20 +131,11 @@ export class KiDialog {
   @Prop({ reflect: true, attribute: 'close-label' }) closeLabel = 'Close';
 
   /**
-   * Announces the opening ID when the dialog becomes modal. Keep the ID of
-   * the active decision to correlate a later `ki-close` with that decision.
-   */
-  @Event({ eventName: 'ki-open', bubbles: true, composed: true, cancelable: false })
-  private readonly kiOpen!: EventEmitter<KiDialogOpenDetail>;
-
-  /**
    * Call `preventDefault()` to veto fullscreen Escape or the header close
    * button, which report `escape` and `method` respectively. On every other
    * path (centered Escape, backdrop, invoker commands, `close()` or clearing
-   * `open`) the event reports after close and any applicable focus restoration.
-   * Use `detail.phase` to distinguish a fullscreen dismissal request from a
-   * completion. Compare its opening ID with the one from `ki-open` before
-   * updating the active decision.
+   * `open`) the event reports after close and focus restoration. A veto has
+   * no effect there, and the event can fire without a gesture.
    */
   @Event({ eventName: 'ki-close', bubbles: true, composed: true, cancelable: true })
   private readonly kiClose!: EventEmitter<KiDialogCloseDetail>;
@@ -209,32 +151,22 @@ export class KiDialog {
   @State() private compactViewport = false;
 
   private compactMedia: MediaQueryList | undefined;
-  private lastOpeningId = 0;
-  private opening: Opening | undefined;
-  private presentationAttempt: PresentationAttempt | undefined;
-  private actual: DialogPhase = 'closed';
-  private desiredOpen = false;
-  private revision = 0;
-  private reflectingOpen = false;
-  private dispatchingLifecycle = false;
-  private invoker: HTMLElement | undefined;
-  private closeReason: KiDialogCloseReason = 'method';
-  private requestingFullscreenClose = false;
-  private dismissal: Dismissal | undefined;
-  private exiting: Dismissal | undefined;
-  private scheduled = false;
-  private waitingFor: KiDialog | undefined;
-  private settlement: { promise: Promise<void>; resolve: () => void } | undefined;
-  private requestingCommandClose = false;
+  private closeRequestInProgress = false;
+  private closeEventAlreadyEmitted = false;
   private dialog: HTMLDialogElement | undefined;
   private releaseModal: (() => void) | undefined;
   private body: HTMLDivElement | undefined;
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
-  private backdropOpening: Opening | undefined;
-  private renderingInputs = '';
-  private renderedInputs = '';
+  private backdropArmed = false;
+  private pendingReason: KiDialogCloseReason = 'method';
+  private commandInvoker: HTMLElement | undefined;
   private disconnectInvokers: (() => void) | undefined;
+
+  @Watch('open')
+  protected handleOpenChange(): void {
+    this.syncDialogToHost();
+  }
 
   @Watch('fullscreen')
   protected watchFullscreen(): void {
@@ -281,27 +213,15 @@ export class KiDialog {
     if (Build.isBrowser) this.arm();
   }
 
-  private componentDidRender(): void {
-    this.renderedInputs = this.renderingInputs;
-    this.scheduleReconciliation();
-  }
-
   disconnectedCallback(): void {
     this.releaseModal?.();
     this.releaseModal = undefined;
     this.stopWatchingCompactViewport();
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
-    this.backdropOpening = undefined;
+    this.backdropArmed = false;
     this.bodyObserver?.disconnect();
     document.removeEventListener('keydown', this.handleKeyDown, { capture: true });
-    this.presentationAttempt = undefined;
-    this.opening = undefined;
-    this.dismissal = undefined;
-    this.exiting = undefined;
-    this.actual = 'closed';
-    this.dialog?.removeAttribute('open');
-    this.releaseSettlement();
   }
 
   /**
@@ -312,7 +232,7 @@ export class KiDialog {
   private arm(): void {
     document.addEventListener('keydown', this.handleKeyDown, { capture: true });
     this.syncFooterVisibility();
-    this.scheduleReconciliation();
+    this.syncDialogToHost();
   }
 
   /**
@@ -324,8 +244,13 @@ export class KiDialog {
    */
   @Method()
   show(): Promise<void> {
-    this.requestOpen(true);
-    return this.whenSettled();
+    if (this.open) {
+      return Promise.resolve();
+    }
+
+    this.open = true;
+    this.host.setAttribute('open', '');
+    return Promise.resolve();
   }
 
   /**
@@ -338,8 +263,8 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
-    this.requestOpen(false);
-    return this.whenSettled();
+    this.closeWithReason('method');
+    return Promise.resolve();
   }
 
   @Listen('command')
@@ -350,41 +275,38 @@ export class KiDialog {
     }
 
     if (command === 'close') {
-      this.requestOpen(false, 'command');
+      this.closeWithReason('command');
       return;
     }
 
     if (command === 'request-close') {
-      this.withOpening(() => {
-        this.requestCommandClose();
-      });
+      this.requestCommandClose();
       return;
     }
 
     if (
+      this.open ||
+      // The native close event is queued. Let it finish the prior command
+      // before accepting a fresh open so it cannot consume the new opener.
+      this.pendingReason === 'command' ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {
       return;
     }
-    this.requestOpen(true, 'method', source instanceof HTMLElement ? source : undefined);
+    this.commandInvoker = source instanceof HTMLElement ? source : undefined;
+    void this.show();
   }
 
-  private requestOpen(
-    open: boolean,
-    reason: KiDialogCloseReason = 'method',
-    invoker?: HTMLElement,
-  ): void {
-    this.desiredOpen = open;
-    this.revision++;
-    this.invoker = invoker;
-    this.closeReason = reason;
-    this.reflectOpen();
-    this.handleOpenChange();
-  }
+  private closeWithReason(reason: KiDialogCloseReason): void {
+    const nativeOpen = this.dialog?.open === true;
+    if (!nativeOpen && (!this.open || this.pendingReason === 'command')) {
+      return;
+    }
 
-  protected handleOpenChange(): void {
-    this.scheduleReconciliation();
+    this.pendingReason = nativeOpen ? reason : 'method';
+    this.open = false;
+    this.host.removeAttribute('open');
   }
 
   private requestCommandClose(): void {
@@ -393,18 +315,16 @@ export class KiDialog {
       return;
     }
 
-    this.requestingCommandClose = true;
-    try {
-      if (typeof dialog.requestClose === 'function') {
-        dialog.requestClose();
-        if (!dialog.hasAttribute('open') && !this.dismissal) {
-          this.beginDismissal('command', { nativeAlreadyClosing: true });
-        }
-      } else if (dialog.dispatchEvent(new globalThis.Event('cancel', { cancelable: true }))) {
-        this.beginDismissal('command');
-      }
-    } finally {
-      this.requestingCommandClose = false;
+    this.pendingReason = 'command';
+    if (typeof dialog.requestClose === 'function') {
+      dialog.requestClose();
+    } else if (dialog.dispatchEvent(new globalThis.Event('cancel', { cancelable: true }))) {
+      dialog.close();
+    }
+
+    // The native close event is queued only if the request was accepted.
+    if (dialog.hasAttribute('open')) {
+      this.pendingReason = 'method';
     }
   }
 
@@ -421,18 +341,19 @@ export class KiDialog {
   };
 
   private readonly handleCancel = (event: Event): void => {
-    if (event.target !== this.dialog || this.requestingCommandClose || event.defaultPrevented) {
+    if (this.pendingReason === 'command') {
       return;
     }
 
-    event.preventDefault();
-    if (this.dialog.hasAttribute('data-fullscreen')) {
-      this.requestFullscreenClose('escape');
-    } else {
-      this.withOpening(() => {
-        this.beginDismissal('escape');
-      });
+    if (this.dialog?.hasAttribute('data-fullscreen')) {
+      if (!event.defaultPrevented) {
+        event.preventDefault();
+        this.requestFullscreenClose('escape');
+      }
+      return;
     }
+
+    this.pendingReason = 'escape';
   };
 
   private readonly handleFullscreenClose = (event: MouseEvent): void => {
@@ -442,166 +363,89 @@ export class KiDialog {
 
   private readonly handleConfirm = (event: MouseEvent): void => {
     event.stopPropagation();
-    this.withOpening(() => this.kiConfirm.emit());
+    this.kiConfirm.emit();
   };
-
-  private emitLifecycle<T>(event: EventEmitter<T>, detail: T): CustomEvent<T> {
-    this.dispatchingLifecycle = true;
-    try {
-      return event.emit(detail);
-    } finally {
-      this.dispatchingLifecycle = false;
-    }
-  }
-
-  private withOpening(action: (opening: Opening) => void): void {
-    const attempt = this.presentationAttempt;
-    const opening = this.opening;
-    const run = () => {
-      const confirmed = opening ?? attempt?.opening;
-      if (
-        confirmed &&
-        this.opening === confirmed &&
-        this.actual === 'open' &&
-        this.desiredOpen &&
-        this.dialog?.open
-      ) {
-        action(confirmed);
-      }
-    };
-    if (attempt || this.dispatchingLifecycle) queueMicrotask(run);
-    else run();
-  }
 
   private requestFullscreenClose(reason: KiDialogCloseReason): void {
-    if (this.requestingFullscreenClose) return;
-    this.withOpening((opening) => {
-      this.requestingFullscreenClose = true;
-      const revision = this.revision;
-      try {
-        const accepted = !this.emitLifecycle(this.kiClose, {
-          reason,
-          openingId: opening.id,
-          phase: 'request',
-        }).defaultPrevented;
-        if (this.opening !== opening) return;
-        if (accepted) this.beginDismissal(reason, { reported: true, revision });
-        else this.open = true;
-      } finally {
-        this.requestingFullscreenClose = false;
-      }
-    });
-  }
-
-  private beginDismissal(
-    reason: KiDialogCloseReason,
-    { nativeAlreadyClosing = false, reported = false, revision = this.revision } = {},
-  ): void {
-    const dialog = this.dialog;
-    const opening = this.opening;
-    if (!dialog || !opening) return;
-
-    const dismissal = { opening, reason, reported, revision };
-    this.dismissal = dismissal;
-    this.actual = 'closing';
-    this.opening = undefined;
-    this.backdropOpening = undefined;
-    this.releaseModal?.();
-    this.releaseModal = undefined;
-    if (!nativeAlreadyClosing) {
-      if (dialog.open) dialog.close();
-      else this.finishDismissal(dismissal);
-    }
-  }
-
-  private readonly handleBeforeToggle = (event: Pick<ToggleEvent, 'target' | 'newState'>): void => {
-    if (event.target !== this.dialog || event.newState !== 'closed' || this.dismissal) return;
-
-    // Autofocus can close the native panel before showModal() returns.
-    this.confirmPresentation();
-    if (!this.opening) return;
-    this.beginDismissal(this.requestingCommandClose ? 'command' : 'method', {
-      nativeAlreadyClosing: true,
-    });
-  };
-
-  private readonly handleNativeClose = (event: Event): void => {
-    if (event.target !== this.dialog || this.dialog.open) return;
-    if (!this.dismissal && this.opening) {
-      this.beginDismissal('method', { nativeAlreadyClosing: true });
-    }
-    const dismissal = this.dismissal;
-    if (!dismissal || this.exiting === dismissal) return;
-
-    const transitions = this.dialog
-      .getAnimations()
-      .filter(
-        (motion) =>
-          motion instanceof CSSTransition &&
-          ['display', 'opacity', 'overlay'].includes(motion.transitionProperty),
-      );
-    if (!transitions.length) {
-      this.finishDismissal(dismissal);
+    if (!this.dialog?.open || this.closeRequestInProgress) {
       return;
     }
-    this.exiting = dismissal;
-    void Promise.allSettled(transitions.map((motion) => motion.finished)).then(() => {
-      if (this.dismissal === dismissal) this.finishDismissal(dismissal);
-    });
-  };
 
-  private finishDismissal({ opening, reason, reported, revision }: Dismissal): void {
-    this.dismissal = undefined;
-    this.exiting = undefined;
-    this.actual = 'closed';
-    // A newer instruction may already be asking for a successor.
-    if (revision === this.revision) this.open = false;
-    if (!this.desiredOpen && this.host.isConnected) {
-      if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
-      else this.moveHostFallbackFocusToBody();
+    this.closeRequestInProgress = true;
+    try {
+      if (!this.kiClose.emit({ reason }).defaultPrevented) {
+        this.closeEventAlreadyEmitted = true;
+        this.closeWithReason(reason);
+      }
+    } finally {
+      this.closeRequestInProgress = false;
     }
-    if (!reported)
-      this.emitLifecycle(this.kiClose, { reason, openingId: opening.id, phase: 'completion' });
-    this.scheduleReconciliation();
   }
+
+  private readonly handleNativeClose = (): void => {
+    const reason = this.pendingReason;
+    const invoker = this.commandInvoker;
+    const reported = this.closeEventAlreadyEmitted;
+    this.closeEventAlreadyEmitted = false;
+    this.commandInvoker = undefined;
+    this.pendingReason = 'method';
+    this.backdropArmed = false;
+    // The browser queues the close event. When `open` came back before it
+    // arrived, the dialog is modal again: the close it reports did happen,
+    // but the reopened state and the focus inside it are left alone.
+    const reopened = this.dialog?.open === true;
+
+    if (!reopened) {
+      this.releaseModal?.();
+      this.releaseModal = undefined;
+      if (this.open) {
+        this.open = false;
+      }
+      this.host.removeAttribute('open');
+    }
+
+    setTimeout(() => {
+      if (this.dialog?.open) {
+        // Reopened since the close: focus belongs to the dialog again.
+      } else if (invoker?.isConnected && !this.open) {
+        focusThroughShadow(invoker);
+      } else {
+        this.moveHostFallbackFocusToBody();
+      }
+      if (!reported) {
+        this.kiClose.emit({ reason });
+      }
+    }, 0);
+  };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
     const dialog = this.dialog;
     if (!this.closeOnBackdrop || !dialog || event.target !== dialog) {
-      this.backdropOpening = undefined;
+      this.backdropArmed = false;
       return;
     }
 
-    this.backdropOpening = isOutsideRect(
+    this.backdropArmed = isOutsideRect(
       event.clientX,
       event.clientY,
       dialog.getBoundingClientRect(),
-    )
-      ? this.opening
-      : undefined;
+    );
   };
 
   private readonly handleClick = (event: MouseEvent): void => {
     const dialog = this.dialog;
-    if (
-      !this.closeOnBackdrop ||
-      !this.opening ||
-      this.backdropOpening !== this.opening ||
-      !dialog ||
-      event.target !== dialog
-    ) {
-      this.backdropOpening = undefined;
+    if (!this.closeOnBackdrop || !this.backdropArmed || !dialog || event.target !== dialog) {
+      this.backdropArmed = false;
       return;
     }
 
-    this.backdropOpening = undefined;
+    this.backdropArmed = false;
     if (!isOutsideRect(event.clientX, event.clientY, dialog.getBoundingClientRect())) {
       return;
     }
 
-    this.withOpening(() => {
-      this.beginDismissal('backdrop');
-    });
+    this.pendingReason = 'backdrop';
+    dialog.close();
   };
 
   private readonly handleBodySlotChange = (): void => {
@@ -632,57 +476,53 @@ export class KiDialog {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    const dialog = this.dialog;
-    if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
-      return;
-    }
-    const top = overlayModalForPath(event.composedPath(), dialog.ownerDocument);
-    if (top && dialog !== top) return;
-
-    // Measure before the browser resolves the next stop for this keystroke.
-    this.syncBodyTabStop();
-    const targets = resolveFocusableTargets(dialog);
-    if (!targets.length) {
-      event.preventDefault();
-      dialog.focus();
+    if (event.key !== 'Tab' || !this.dialog?.open) {
       return;
     }
 
-    const active = activeElementThroughShadow(dialog.ownerDocument);
-    const edgeIndex = event.shiftKey ? 0 : targets.length - 1;
-    const edge = targets[edgeIndex];
-    const opposite = targets.at(event.shiftKey ? -1 : 0);
-    if (!active || !edge || !opposite) return;
-    const activeIndex = targets.findIndex((target) => target === active);
-    if (activeIndex >= 0 ? activeIndex !== edgeIndex : !isWithinOverlay(edge, active)) return;
-
-    if (isNativePlayer(edge) && active === edge) {
-      // The browser retargets every private media control to the player. Keep
-      // its default navigation and catch only the step out of the media scope.
-      const boundary = dialog.querySelector<HTMLElement>(
-        `[data-media-wrap="${event.shiftKey ? 'start' : 'end'}"]`,
-      );
-      if (!boundary) return;
-      boundary.tabIndex = event.shiftKey ? 1 : 0;
-      requestAnimationFrame(() => {
-        boundary.tabIndex = -1;
-      });
-      return;
-    }
-
-    event.preventDefault();
-    opposite.focus();
-  };
-
-  private readonly handleMediaWrap = (event: FocusEvent): void => {
-    const boundary = event.currentTarget as HTMLElement;
-    boundary.tabIndex = -1;
-    const dialog = this.dialog;
-    if (!dialog?.open) return;
-    const opposite = resolveFocusableTargets(dialog).at(
-      boundary.dataset.mediaWrap === 'start' ? -1 : 0,
+    const close = resolveDialogFocusTarget(
+      this.dialog.querySelector('button[data-close]'),
+      this.dialog,
     );
-    (opposite ?? dialog).focus();
+    const confirm = resolveDialogFocusTarget(
+      this.dialog.querySelector('[data-confirm]:defined'),
+      this.dialog,
+    );
+    const targets = resolveFocusableTargets(this.host, this.dialog, Boolean(close ?? confirm));
+    // Measure before the browser resolves the next stop for this keystroke.
+    if (this.body && this.syncBodyTabStop()) {
+      const body = resolveDialogFocusTarget(this.body, this.dialog);
+      if (body) targets.unshift(body);
+    }
+    if (close) {
+      targets.unshift(close, ...(confirm ? [confirm] : []));
+    } else if (confirm) {
+      targets.push(confirm);
+    }
+    if (targets.length === 0) {
+      event.preventDefault();
+      this.dialog.focus();
+      return;
+    }
+
+    const active = activeElementThroughShadow(this.host.ownerDocument);
+    const first = targets[0];
+    const last = targets[targets.length - 1];
+    if (!first || !last) {
+      return;
+    }
+
+    // Focus on a native player may be on any of its own controls: wrapping
+    // from it would skip them, so leaving it is the browser's modal trap's
+    // call. The player is still a destination of the wraps below.
+    const boundary = event.shiftKey ? first : last;
+    if (active !== boundary || isNativePlayer(boundary)) return;
+
+    const target = event.shiftKey ? last : first;
+    target.focus();
+    if (target === active || activeElementThroughShadow(this.host.ownerDocument) !== active) {
+      event.preventDefault();
+    }
   };
 
   private readonly syncFooterVisibility = (): void => {
@@ -714,151 +554,97 @@ export class KiDialog {
     this.syncBodyTabStop();
   }
 
-  private scheduleReconciliation(): void {
-    if (this.scheduled) return;
-    this.scheduled = true;
-    queueMicrotask(() => {
-      this.scheduled = false;
-      this.reconcile();
-    });
-  }
-
-  private whenSettled(): Promise<void> {
-    if (!this.settlement) {
-      let resolve!: () => void;
-      const promise = new Promise<void>((complete) => {
-        resolve = complete;
-      });
-      this.settlement = { promise, resolve };
+  private syncDialogToHost(): void {
+    if (!this.dialog || !this.host.isConnected) {
+      return;
     }
-    return this.settlement.promise;
-  }
 
-  private releaseSettlement(): void {
-    const document = this.host.ownerDocument;
-    if (renderOwners.get(document) === this) renderOwners.delete(document);
-    const settlement = this.settlement;
-    this.settlement = undefined;
-    settlement?.resolve();
-  }
+    if (this.open && !this.dialog.matches(':modal')) {
+      // Removal takes a modal dialog out of the top layer and leaves its
+      // native `open` attribute behind: back in the document it would sit in
+      // the page flow, open and not modal, with the page behind it live.
+      // `showModal()` throws on such a dialog, and `close()` would report a
+      // close that never happened, so the stale attribute is dropped first.
+      this.dialog.removeAttribute('open');
+      this.syncFooterVisibility();
+      this.dialog.showModal();
+      this.releaseModal?.();
+      this.releaseModal = registerOverlayModal(this.dialog);
+      this.observeBody();
+      this.assistFocusEntry();
+      return;
+    }
 
-  private reflectOpen(): void {
-    this.reflectingOpen = true;
-    try {
-      this.host.toggleAttribute('open', this.desiredOpen);
-    } finally {
-      this.reflectingOpen = false;
+    if (!this.open && this.dialog.open) {
+      this.dialog.close();
     }
   }
 
-  private reconcile(): void {
+  private assistFocusEntry(): void {
     const dialog = this.dialog;
-    const transition = nextDialogTransition(
-      this.actual,
-      this.desiredOpen,
-      this.dispatchingLifecycle,
-    );
-    if (this.dispatchingLifecycle || this.actual === 'opening' || this.actual === 'closing') return;
-    if (transition === 'closing') {
-      this.beginDismissal(this.closeReason);
+    if (!dialog) {
       return;
     }
+    const nativeEntry = activeElementThroughShadow(dialog.ownerDocument);
 
-    if (!dialog || !this.host.isConnected || !transition) {
-      this.releaseSettlement();
+    // Native showModal() focuses the dialog surface when it cannot find a
+    // focusable in its flat-tree traversal — which happens for slotted actions
+    // whose control lives one shadow deeper (e.g. ki-button). That native
+    // focus settles asynchronously, so the corrective focus is deferred to
+    // win over it (FR-005 / S6: entry focus reaches the action).
+    //
+    // Retry across a bounded run of frames because slotted custom controls
+    // can still be rendering their focus targets when the dialog opens.
+    const apply = (allowInternalFallback = false): boolean => {
+      if (!dialog.open) {
+        return true;
+      }
+      // An application or keyboard gesture may already have focused a child
+      // while the default entry target was still rendering.
+      const active = activeElementThroughShadow(dialog.ownerDocument);
+      if (
+        active &&
+        active !== nativeEntry &&
+        active !== dialog &&
+        isWithinOverlay(active, dialog)
+      ) {
+        return true;
+      }
+      const fullscreen = dialog.hasAttribute('data-fullscreen');
+      const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
+      const target = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
+      const fallback = resolveDialogFocusTarget(
+        confirm ?? dialog.querySelector('button[data-close]'),
+        dialog,
+      );
+      if (!target && fallback) {
+        // Slotted custom fields may still be upgrading. Give them the entry window.
+        if (allowInternalFallback) fallback.focus();
+        return allowInternalFallback;
+      }
+      if (!target) {
+        // Nested shadow controls can hold focus without appearing among the
+        // dialog's light-DOM focus targets.
+        if (dialog.matches(':focus-within')) return active !== dialog;
+        dialog.focus();
+        return false;
+      }
+      if (active === target) return true;
+      target.focus();
+      return activeElementThroughShadow(dialog.ownerDocument) === target;
+    };
+
+    if (apply()) {
       return;
     }
-
-    const document = this.host.ownerDocument;
-    const rendering = renderOwners.get(document);
-    if (rendering && rendering !== this) {
-      if (this.waitingFor !== rendering) {
-        this.waitingFor = rendering;
-        void rendering.whenSettled().then(() => {
-          this.waitingFor = undefined;
-          this.scheduleReconciliation();
-        });
+    let remainingFrames = 10;
+    const retry = (): void => {
+      remainingFrames -= 1;
+      if (!apply(remainingFrames === 0) && remainingFrames > 0) {
+        requestAnimationFrame(retry);
       }
-      return;
-    }
-    if (this.renderedInputs !== this.modalInputs()) {
-      // Retain the document's current render barrier, not its open requests.
-      renderOwners.set(document, this);
-      return;
-    }
-
-    this.present(dialog);
-    this.scheduleReconciliation();
-  }
-
-  private present(dialog: HTMLDialogElement): void {
-    this.actual = 'opening';
-    dialog.removeAttribute('open');
-    this.syncFooterVisibility();
-    const attempt: PresentationAttempt = { invoker: this.invoker };
-    this.presentationAttempt = attempt;
-    try {
-      dialog.showModal();
-      if (this.presentationAttempt !== attempt) {
-        // The native call can still be on the stack when disconnection cancels it.
-        dialog.removeAttribute('open');
-        return;
-      }
-
-      this.confirmPresentation();
-      if (dialog.open && dialog.matches(':modal')) {
-        this.actual = 'open';
-        this.releaseModal = registerOverlayModal(dialog);
-        this.observeBody();
-        if (this.desiredOpen) this.assistFocusEntry(dialog);
-      } else if (!this.dismissal) {
-        this.actual = 'closed';
-        this.opening = undefined;
-        this.open = false;
-      }
-
-      if (this.presentationAttempt === attempt && attempt.opening) {
-        this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
-      }
-    } finally {
-      if (this.presentationAttempt === attempt) this.presentationAttempt = undefined;
-      if (this.actual === 'opening') {
-        this.actual = 'closed';
-        this.open = false;
-      }
-    }
-  }
-
-  private confirmPresentation(): void {
-    const attempt = this.presentationAttempt;
-    if (attempt && !attempt.opening && this.dialog?.open && this.dialog.matches(':modal')) {
-      this.opening = attempt.opening = { id: ++this.lastOpeningId, invoker: attempt.invoker };
-    }
-  }
-
-  private modalInputs(): string {
-    return JSON.stringify([
-      this.heading,
-      this.description,
-      this.fullscreen,
-      this.compactViewport,
-      this.closeLabel,
-      this.confirmLabel,
-    ]);
-  }
-
-  private assistFocusEntry(dialog: HTMLDialogElement): void {
-    if (topOverlayModal(dialog.ownerDocument) !== dialog) return;
-    const fullscreen = dialog.hasAttribute('data-fullscreen');
-    const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-    const target =
-      resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm)) ??
-      resolveDialogFocusTarget(confirm ?? dialog.querySelector('button[data-close]'), dialog);
-    if (target) {
-      if (activeElementThroughShadow(dialog.ownerDocument) !== target) target.focus();
-    } else if (!dialog.matches(':focus-within')) {
-      dialog.focus();
-    }
+    };
+    requestAnimationFrame(retry);
   }
 
   private moveHostFallbackFocusToBody(): void {
@@ -876,11 +662,9 @@ export class KiDialog {
   }
 
   render() {
-    this.renderingInputs = this.modalInputs();
     // Required by contract (catalog, typed wrappers), yet hand-written HTML can
     // still omit it: the dialog then renders unnamed instead of throwing.
     const heading = (this.heading as string | undefined)?.trim();
-    const description = this.description?.trim();
     const fullscreen = usesFullscreen(this.fullscreen, this.compactViewport);
     const confirm = this.confirmLabel?.trim();
     const closeLabel = ((this.closeLabel as string | undefined) ?? '').trim();
@@ -936,20 +720,18 @@ export class KiDialog {
     return (
       // Native modal <dialog> receives pointer/click events retargeted from
       // ::backdrop; keyboard behavior is the platform close request.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The native dialog handles Escape. Tab is handled at document capture.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <dialog
         part="dialog"
         data-fullscreen={fullscreen ? '' : undefined}
         ref={this.setDialogRef}
         aria-labelledby={heading ? 'heading' : undefined}
-        aria-describedby={description ? 'description' : undefined}
-        onBeforeToggle={this.handleBeforeToggle}
         onCancel={this.handleCancel}
         onClose={this.handleNativeClose}
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
+        onKeyDown={this.handleKeyDown}
       >
-        <span data-media-wrap="start" tabindex="-1" onFocus={this.handleMediaWrap} />
         {fullscreen ? (
           <div part="header" key="fullscreen-header">
             <button
@@ -968,7 +750,6 @@ export class KiDialog {
           title
         )}
         <div part="body" key="body" ref={this.setBodyRef}>
-          {description && <p id="description">{description}</p>}
           <slot onSlotchange={this.handleBodySlotChange} />
         </div>
         <div
@@ -980,7 +761,6 @@ export class KiDialog {
           <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
-        <span data-media-wrap="end" tabindex="-1" onFocus={this.handleMediaWrap} />
       </dialog>
     );
   }

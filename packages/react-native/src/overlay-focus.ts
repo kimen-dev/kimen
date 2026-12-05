@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { AccessibilityInfo, Platform, findNodeHandle } from 'react-native';
 import type { View } from 'react-native';
@@ -14,34 +14,25 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
   AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
-export interface OverlayFocusRestoration {
-  openingId: number;
-  restoreFocus: (() => void) | undefined;
-  shouldRestore?: () => boolean;
-}
-
-export interface OverlayFocusOptions {
+interface OverlayFocusOptions {
   present: boolean;
   moveFocus: boolean;
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
-  restoration?: OverlayFocusRestoration | undefined;
   onShow?: (() => void) | undefined;
   /** State update for the latest presentation. */
   onClosed?: (() => void) | undefined;
   /** Completion notification for each presentation that has finished dismissing. */
   onDismissed?: (() => void) | undefined;
-  onSettled?: (() => void) | undefined;
 }
 
 interface Presentation {
-  id: number;
   openerRef: OverlayOpenerRef | undefined;
   opener: OverlayFocusTarget | null | undefined;
-  phase: 'presenting' | 'shown' | 'entered';
-  onShow: OverlayFocusOptions['onShow'];
+  shown?: boolean;
+  entered?: boolean;
 }
 
 interface Dismissal {
@@ -49,162 +40,96 @@ interface Dismissal {
   restoreFocus: OverlayFocusOptions['restoreFocus'];
   onClosed: OverlayFocusOptions['onClosed'];
   onDismissed: OverlayFocusOptions['onDismissed'];
-  onSettled: OverlayFocusOptions['onSettled'];
-  shouldRestore: OverlayFocusRestoration['shouldRestore'];
 }
 
 export function useOverlayFocus({
   present,
-  presentationId,
   moveFocus,
   ready = true,
   openerRef,
   initialFocus,
   restoreFocus,
-  restoration,
   onShow,
   onClosed,
   onDismissed,
-  onSettled,
-}: OverlayFocusOptions & { presentationId: number }): {
+}: OverlayFocusOptions): {
   target: OverlayOpenerRef;
-  show: (id: number) => void;
-  dismiss: (id: number) => void;
+  onShow: () => void;
+  onDismiss: () => void;
 } {
   const target = useRef<OverlayFocusTarget>(null);
-  const [shownId, setShownId] = useState<number>();
   const active = useRef<Presentation | null>(null);
   const latest = useRef<Presentation | null>(null);
-  const pending = useRef<Dismissal | undefined>(undefined);
+  const pending = useRef<Dismissal[]>([]);
   const frames = useRef(new Set<number>());
 
-  const finish = useCallback((dismissal: Dismissal) => {
-    const { presentation, restoreFocus, onClosed, onDismissed, onSettled, shouldRestore } =
-      dismissal;
-    try {
-      if (latest.current === presentation && (shouldRestore?.() ?? true)) {
-        if (presentation.openerRef?.current === presentation.opener)
-          focusOverlayTarget(presentation.opener);
-        if (latest.current === presentation) restoreFocus?.();
-        if (latest.current === presentation) onClosed?.();
-      }
-      onDismissed?.();
-    } finally {
-      onSettled?.();
+  const finish = useCallback(({ presentation, restoreFocus, onClosed, onDismissed }: Dismissal) => {
+    if (latest.current === presentation) {
+      if (presentation.openerRef?.current === presentation.opener)
+        focusOverlayTarget(presentation.opener);
+      restoreFocus?.();
+      if (latest.current === presentation) onClosed?.();
     }
+    // Completion belongs to this dismissal even when there is a newer presentation.
+    onDismissed?.();
   }, []);
 
-  const finishOnFrame = useCallback(
-    (dismissal: Dismissal) => {
-      const scheduled = frames.current;
-      const frame = requestAnimationFrame(() => {
-        scheduled.delete(frame);
-        finish(dismissal);
-      });
-      scheduled.add(frame);
-    },
-    [finish],
-  );
-
-  const enter = useCallback(
-    (presentation: Presentation) => {
-      if (presentation.phase !== 'shown' || !moveFocus || !ready) return;
-      presentation.phase = 'entered';
-      if (initialFocus) initialFocus();
-      else focusOverlayTarget(target.current);
-    },
-    [moveFocus, ready, initialFocus],
-  );
-
   useLayoutEffect(() => {
-    const previous = active.current;
-    if (previous && (!present || previous.id !== presentationId)) {
-      const dismissal = {
-        presentation: previous,
-        restoreFocus:
-          restoration?.openingId === previous.id ? restoration.restoreFocus : restoreFocus,
-        onClosed,
-        onDismissed,
-        onSettled,
-        shouldRestore: restoration?.shouldRestore,
-      };
-      active.current = null;
-      if (Platform.OS === 'ios' || previous.phase === 'presenting') {
-        pending.current = dismissal;
-        // An unconfirmed presentation may never get a native dismissal.
-        // Keep its late evidence until a successor owns the window.
-        if (previous.phase === 'presenting') onSettled?.();
-      } else {
-        finishOnFrame(dismissal);
+    if (present) {
+      if (!active.current) {
+        const opener = moveFocus ? openerRef : undefined;
+        latest.current = active.current = { openerRef: opener, opener: opener?.current };
       }
+      return;
     }
-    if (!present) return;
-    if (!active.current) {
-      // Keep at most one canceled attempt awaiting late evidence. When a
-      // successor takes ownership, only confirmed presentations still owe a close.
-      if (latest.current?.phase === 'presenting') pending.current = undefined;
-      const opener = moveFocus ? openerRef : undefined;
-      const presentation: Presentation = {
-        id: presentationId,
-        openerRef: opener,
-        opener: opener?.current,
-        phase: 'presenting',
-        onShow,
-      };
-      latest.current = active.current = presentation;
+    if (!active.current) return;
+    const dismissal = { presentation: active.current, restoreFocus, onClosed, onDismissed };
+    active.current = null;
+    if (Platform.OS === 'ios') {
+      // The native Modal reports dismissals in order even if it is visible again.
+      pending.current.push(dismissal);
+      return;
     }
-    const presentation = active.current;
-    presentation.onShow = onShow;
-    if (shownId === presentation.id) enter(presentation);
-  }, [
-    present,
-    presentationId,
-    shownId,
-    moveFocus,
-    openerRef,
-    restoreFocus,
-    restoration,
-    onShow,
-    onClosed,
-    onDismissed,
-    onSettled,
-    enter,
-    finishOnFrame,
-  ]);
+    const scheduled = frames.current;
+    const frame = requestAnimationFrame(() => {
+      scheduled.delete(frame);
+      finish(dismissal);
+    });
+    scheduled.add(frame);
+  }, [present, moveFocus, openerRef, restoreFocus, onClosed, onDismissed, finish]);
 
   useLayoutEffect(() => {
+    const queued = pending.current;
     const scheduled = frames.current;
     return () => {
       for (const frame of scheduled) cancelAnimationFrame(frame);
       scheduled.clear();
-      pending.current = undefined;
+      queued.length = 0;
       active.current = null;
       latest.current = null;
     };
   }, []);
 
+  const enter = useCallback(() => {
+    const presentation = active.current;
+    if (!presentation?.shown || presentation.entered || !moveFocus || !ready) return;
+    presentation.entered = true;
+    if (initialFocus) initialFocus();
+    else focusOverlayTarget(target.current);
+  }, [moveFocus, ready, initialFocus]);
+
+  useLayoutEffect(enter, [enter]);
+
   return {
     target,
-    show: (id) => {
-      const presentation = latest.current;
-      if (presentation?.id !== id || presentation.phase !== 'presenting') return;
-      presentation.phase = 'shown';
-      presentation.onShow?.();
-      // Focus from the committed render after the host has handled the announcement.
-      if (active.current === presentation) {
-        setShownId(id);
-      } else if (Platform.OS !== 'ios' && pending.current?.presentation === presentation) {
-        const dismissal = pending.current;
-        pending.current = undefined;
-        finishOnFrame(dismissal);
-      }
+    onShow: () => {
+      onShow?.();
+      if (active.current) active.current.shown = true;
+      enter();
     },
-    dismiss: (id) => {
-      const dismissal = pending.current;
-      if (dismissal?.presentation.id !== id) return;
-      pending.current = undefined;
-      if (dismissal.presentation.phase !== 'presenting') finish(dismissal);
-      else if (latest.current === dismissal.presentation) latest.current = null;
+    onDismiss: () => {
+      const dismissal = pending.current.shift();
+      if (dismissal) finish(dismissal);
     },
   };
 }

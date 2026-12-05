@@ -99,9 +99,6 @@ describe('catalog derivation', () => {
       if (declaration.tagName === 'ki-prompt-input') {
         expect(publicEvents).toContain('ki-suggest');
         expect(Object.keys(entry.events).sort()).toEqual(['ki-stop', 'ki-submit']);
-      } else if (declaration.tagName === 'ki-dialog') {
-        expect(publicEvents).toContain('ki-open');
-        expect(Object.keys(entry.events).sort()).toEqual(['ki-close', 'ki-confirm']);
       } else {
         expect(Object.keys(entry.events).sort()).toEqual(
           catalogAction === undefined ? publicEvents : [catalogAction],

@@ -366,12 +366,10 @@ export function deriveCatalog(
         });
       }
       const action = catalogActions.get(tag);
-      // Suggestion requests and dialog opening IDs are host callbacks. The
-      // guarded catalog does not bind actions to either lifecycle event.
+      // Suggestion requests carry a callback for the application. The guarded
+      // composer binds only its two user actions, Send and Stop.
       const publicEvents = (declaration.events ?? []).filter(
-        ({ name }) =>
-          !(tag === 'ki-prompt-input' && name === 'ki-suggest') &&
-          !(tag === 'ki-dialog' && name === 'ki-open'),
+        ({ name }) => tag !== 'ki-prompt-input' || name !== 'ki-suggest',
       );
       const events =
         action === undefined ? publicEvents : publicEvents.filter(({ name }) => name === action);
