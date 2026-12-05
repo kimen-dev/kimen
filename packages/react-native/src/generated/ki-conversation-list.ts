@@ -7,6 +7,10 @@ export interface KiConversationHistoryItem {
     updated: string | number;
     pinned?: boolean;
     running?: boolean;
+    /** Optional destination. The component uses it only on typed host items. */
+    href?: string;
+    /** Plain text, such as a date and author already formatted by the host. */
+    metadata?: string;
 }
 
 /**
