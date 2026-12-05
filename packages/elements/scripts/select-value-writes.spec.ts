@@ -1,3 +1,4 @@
+// @spec:005-ki-select
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
@@ -7,6 +8,17 @@ import { recognizeSelectEmptyWrites, selectValueWrites } from './select-value-wr
 const require = createRequire(import.meta.url);
 
 describe('same-empty Select value writes in Stencil', () => {
+  it('S34 publishes the existing selection rule in the generated value guidance', async () => {
+    const docs = JSON.parse(
+      await readFile(new URL('../generated/docs.json', import.meta.url), 'utf8'),
+    ) as { components: { tag: string; props: { name: string; docs: string }[] }[] };
+    const description = docs.components
+      .find(({ tag }) => tag === 'ki-select')
+      ?.props.find(({ name }) => name === 'value')?.docs;
+    expect(description).toContain('An equal write preserves the selected option.');
+    expect(description).toContain('Otherwise the first matching option is selected silently.');
+  });
+
   it('passes value writes to the Select hook before the unchanged Stencil comparison', async () => {
     const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
     const rewritten = recognizeSelectEmptyWrites(source);

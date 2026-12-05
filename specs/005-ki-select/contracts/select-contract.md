@@ -77,11 +77,11 @@ An assignment equal to the selected option's effective value preserves its
 identity. This includes duplicate empty values. On each React commit the wrapper
 compares a supplied `value` with the live choice and writes only when they differ.
 
-An explicit `value=""` attribute or an empty property write selects the
-first empty-valued option once it is available, even when the live property
-already reads `""`. The attribute establishes
-the reset value. With no reset declaration, reset selects the first option
-whose value is empty if that option is present at the time of reset (S15, S24).
+An explicit `value=""` attribute or empty property write keeps an existing
+empty-valued selection. With no matching selection, it selects the first
+empty-valued option once available, including when the unselected field already
+reads `""`. The attribute establishes the reset value. With no reset declaration,
+reset selects the first empty-valued option if one is present (S15, S24, S34).
 
 No named slots in v1. The dropdown indicator is component-rendered (a
 part), not a slot (spec assumption; `start`/`end` trigger slots are
