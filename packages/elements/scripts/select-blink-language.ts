@@ -18,9 +18,8 @@ export function ownedBlinkLanguage(
       ownerRole === 'combobox' ? role?.startsWith('comboBox') : role === ownerRole;
     const owner = matchesRole && line.includes(` name='${field}'`);
     const owned = owner || parent?.owned === true;
-    if (owner && (ownerRole === 'listBoxOption' || line.includes(` value='${text}'`))) {
-      valueLanguage = language;
-    }
+    if (owner && ownerRole === 'listBoxOption') return language;
+    if (owner && line.includes(` value='${text}'`)) valueLanguage = language;
     if (owned && /^\+*(?:id#=-?\d+ )?staticText /u.test(line) && line.includes(` name='${text}'`)) {
       return language;
     }

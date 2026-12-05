@@ -53,6 +53,7 @@ it('S33 reads computed language from the named option, including inherited langu
     "+rootWebArea language='es'",
     '++listBox',
     "+++listBoxOption name='All countries'",
+    "++++staticText name='All countries' language='en'",
     "+++listBoxOption name='Other' language='en'",
   ];
   expect(ownedBlinkLanguage(tree, 'All countries', 'All countries', 'listBoxOption')).toBe('es');
