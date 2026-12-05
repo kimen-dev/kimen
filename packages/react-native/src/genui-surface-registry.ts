@@ -25,7 +25,7 @@ export interface GenUiRegistration {
 /** Native catalog views explicitly offered by a host surface. */
 export type GenUiRegistry = Readonly<Partial<Record<string, GenUiRegistration>>>;
 
-/** Snapshot stream configuration without changing a catalog entry's identity. */
+/** Copy the own enumerable mappings used by both surface types. */
 export function snapshotRegistry(registry: GenUiRegistry): GenUiRegistry {
   return Object.fromEntries(
     Object.entries(registry).map(([tag, registration]) => {

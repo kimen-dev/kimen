@@ -99,7 +99,15 @@ export interface KiGenUiViewProps extends ActionChannels {
 }
 
 /** Validate a replacement before rendering. React preserves matching native view identities. */
-export function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null {
+export function KiGenUiView({
+  spec,
+  options: supplied,
+  ...channels
+}: KiGenUiViewProps): ReactElement | null {
+  const options = useMemo(
+    () => ({ ...supplied, registry: snapshotRegistry(supplied.registry) }),
+    [supplied],
+  );
   const groups = use(Theme)?.groups;
   const result = useMemo(() => {
     const prepared = prepareUiSpec(spec, options, new Set(options.icons));
