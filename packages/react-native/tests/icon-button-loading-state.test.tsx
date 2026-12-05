@@ -7,7 +7,7 @@ import { screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { renderThemed, state, themed } from './support.js';
 
-it('S20 S12 clears Android expanded state without repeating an active loading announcement', async () => {
+it('S20 S12 clears expanded state on the same Android host without repeating its loading announcement', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const spoken = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibility')
@@ -26,7 +26,7 @@ it('S20 S12 clears Android expanded state without repeating an active loading an
   expect(spoken.mock.calls).toEqual([[loadingLabel]]);
 
   await view.rerender(themed(<KiIconButton label={label} loadingLabel={loadingLabel} loading />));
-  expect(button()).not.toBe(original);
+  expect(button() === original).toBe(true);
   expect(state(button())).toEqual({ disabled: false, busy: true });
   expect(spoken.mock.calls).toEqual([[loadingLabel]]);
 

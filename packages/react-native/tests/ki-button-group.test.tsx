@@ -22,7 +22,7 @@ import { tokens } from '@kimen/react-native/theme/onmars/ki-button-group';
 import { tokens as tokensMaterial } from '@kimen/react-native/theme/material3/ki-button-group';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { layout, measureFrames, overlayTests } from './overlay-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { controlPaint, first, hosts, state, styles } from './support.js';
 
 const groups = [tokens];
 
@@ -221,7 +221,7 @@ it('S4 opens and collapses the split menu through TalkBack without invoking Save
 });
 
 it.each(['disabled', 'loading'] as const)(
-  'S4 removes TalkBack disclosure actions when the split trigger becomes %s',
+  'S4 keeps the same split trigger and blocks disclosure when it becomes %s',
   async (unavailable) => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const { renderOverlay, overlayTheme } = overlayTests(
@@ -246,13 +246,28 @@ it.each(['disabled', 'loading'] as const)(
       </KiButtonGroup>
     );
     const view = await renderOverlay(group(true));
+    const findTrigger = () =>
+      first(hosts('View').filter(({ props }) => props.accessibilityLabel === 'More save options'));
+    const original = findTrigger();
+    // Read the ref target bound by the overlay. The public IconButton does not expose a ref prop.
+    const hostRef: unknown = original.unstable_fiber?.stateNode;
+    expect(hostRef).toBeDefined();
+    await fireEvent(original, 'focus');
+    const outline = controlPaint(original).outlineColor;
+    expect(outline).toBeDefined();
     await view.rerender(overlayTheme(group(false)));
-    const trigger = first(
-      hosts('View').filter(({ props }) => props.accessibilityLabel === 'More save options'),
-    );
-    expect(trigger.props.accessibilityActions).toBeUndefined();
+    const trigger = findTrigger();
+    expect(trigger.unstable_fiber?.stateNode === hostRef).toBe(true);
+    if (unavailable === 'loading') {
+      expect(trigger.props.focusable).toBe(true);
+      expect(controlPaint(trigger).outlineColor).toBe(outline);
+    }
+    expect(trigger.props.accessibilityActions).toEqual([]);
     expect(state(trigger).expanded).toBeUndefined();
     await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
     expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
+    await view.rerender(overlayTheme(group(true)));
+    expect(findTrigger().unstable_fiber?.stateNode === hostRef).toBe(true);
+    expect(controlPaint(findTrigger()).outlineColor).toBe(outline);
   },
 );

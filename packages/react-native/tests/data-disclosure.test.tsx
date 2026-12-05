@@ -48,7 +48,7 @@ it('S5 opens and closes timeline details through explicit Android actions', asyn
   await exerciseDisclosure('Details', 'Release details', 'text');
 });
 
-it('withholds expanded state and actions from unavailable Android controls', async () => {
+it('withholds expanded state and actions on the same Android control', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const control = (disabled = false) => (
     <KiIconButton label="Details" expanded disabled={disabled} />
@@ -59,8 +59,7 @@ it('withholds expanded state and actions from unavailable Android controls', asy
 
   await view.rerender(dataView(control(true)));
   const button = screen.getByRole('button', { name: 'Details' });
-  // React Native 0.88 keeps the native expanded tag when the prop disappears.
-  expect(button).not.toBe(enabled);
+  expect(button === enabled).toBe(true);
   expect(state(button)).toEqual({ disabled: true, busy: false });
   expect(button.props.accessibilityActions).toBeUndefined();
 });

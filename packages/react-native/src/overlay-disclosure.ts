@@ -16,34 +16,29 @@ export function prepareOverlayDisclosure(
   const original = element.props;
   const loading = pilot && original.accessibilityState?.busy === true;
   const unavailable = loading || isOverlayPressDisabled(original);
-  const clearExpanded = unavailable && Platform.OS === 'android';
+  const android = Platform.OS === 'android';
   const disclosure = disclosureActions(expanded, unavailable, (requested) => {
     if (requested !== expanded) requestOpen(requested);
   });
-  const extraActions =
-    disclosure &&
-    original.accessibilityActions?.filter(
-      (action) => action.name !== 'expand' && action.name !== 'collapse',
-    );
+  const extraActions = original.accessibilityActions?.filter(
+    (action) => action.name !== 'expand' && action.name !== 'collapse',
+  );
   return cloneElement(element, {
-    // Android keeps the synthesized disclosure action on its host after the state is removed.
-    ...(clearExpanded && { key: `${element.key ?? ''}:unavailable` }),
     accessibilityState: {
       ...original.accessibilityState,
-      expanded: clearExpanded ? undefined : expanded,
+      expanded: android && unavailable ? undefined : expanded,
     },
-    ...disclosure,
-    ...(disclosure &&
-      extraActions?.length && {
-        accessibilityActions: [...extraActions, ...(disclosure.accessibilityActions ?? [])],
-        onAccessibilityAction(event: AccessibilityActionEvent) {
-          const { actionName } = event.nativeEvent;
-          if (actionName === 'expand' || actionName === 'collapse') {
-            disclosure.onAccessibilityAction?.(event);
-          } else {
-            original.onAccessibilityAction?.(event);
-          }
-        },
-      }),
+    ...(android && {
+      // RN ignores a null action list. Clear the registered actions on the same host.
+      accessibilityActions: [...(extraActions ?? []), ...(disclosure?.accessibilityActions ?? [])],
+      onAccessibilityAction(event: AccessibilityActionEvent) {
+        const { actionName } = event.nativeEvent;
+        if (actionName === 'expand' || actionName === 'collapse') {
+          disclosure?.onAccessibilityAction?.(event);
+        } else {
+          original.onAccessibilityAction?.(event);
+        }
+      },
+    }),
   });
 }

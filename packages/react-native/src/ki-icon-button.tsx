@@ -40,8 +40,6 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
-      // Android retains its expanded tag until the host is replaced.
-      key={android && reportedExpanded !== undefined ? 1 : undefined}
       variant={controlVariant(variant, 'ki-icon-button', theme.theme)}
       tone={controlTone(tone)}
       size={controlSize(size)}
