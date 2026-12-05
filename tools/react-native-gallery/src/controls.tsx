@@ -6,6 +6,21 @@ import { copy } from './copy';
 import type { Appearance, ThemeEntry } from './model';
 import { densities, schemes } from './model';
 
+export function useGalleryFocus() {
+  const { tokens } = useKimenTheme();
+  const [focused, setFocused] = useState(false);
+  return {
+    focus: () => setFocused(true),
+    blur: () => setFocused(false),
+    outline: focused
+      ? {
+          outlineColor: tokens['ki-focus-ring-color'],
+          outlineWidth: tokens['ki-layout-border-width'],
+        }
+      : {},
+  };
+}
+
 export function GalleryText({
   children,
   heading = false,
@@ -46,7 +61,7 @@ export function Action({
   readonly ref?: Ref<ComponentRef<typeof Pressable>>;
 }) {
   const { tokens, typography } = useKimenTheme();
-  const [focused, setFocused] = useState(false);
+  const { focus, blur, outline } = useGalleryFocus();
   const active = checked || selected;
   const checkable = role === 'checkbox' || selected !== undefined;
   const mark = active ? (role === 'radio' ? '◉' : '✓') : '○';
@@ -67,8 +82,8 @@ export function Action({
       disabled={disabled}
       focusable={!disabled}
       onAccessibilityTap={disabled ? undefined : onPress}
-      onBlur={() => setFocused(false)}
-      onFocus={() => setFocused(true)}
+      onBlur={blur}
+      onFocus={focus}
       onPress={onPress}
       style={({ pressed }) => ({
         justifyContent: 'center',
@@ -81,12 +96,7 @@ export function Action({
         borderRadius: tokens['ki-button-lg-radius'],
         backgroundColor:
           active || pressed ? tokens['ki-surface-primary-low-em'] : tokens['ki-surface-base'],
-        ...(focused
-          ? {
-              outlineColor: tokens['ki-focus-ring-color'],
-              outlineWidth: tokens['ki-layout-border-width'],
-            }
-          : {}),
+        ...outline,
       })}
     >
       {({ pressed }) => (

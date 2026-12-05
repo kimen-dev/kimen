@@ -12,7 +12,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
-import { Action, GalleryText } from './controls';
+import { Action, GalleryText, useGalleryFocus } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 
@@ -92,12 +92,15 @@ function paint(node: Fixture, key: number): ReactNode {
 
 function FixtureTrigger({
   label,
+  onFocus,
+  onBlur,
   ...pressable
 }: PressableProps & {
   readonly label: string;
   readonly ref?: Ref<ComponentRef<typeof Pressable>>;
 }) {
   const { tokens } = useKimenTheme();
+  const { focus, blur, outline } = useGalleryFocus();
   const target = tokens['ki-layout-touch-target'];
   return (
     <Pressable
@@ -105,7 +108,15 @@ function FixtureTrigger({
       accessibilityRole="button"
       accessibilityLabel={label}
       focusable
-      style={{ minWidth: target, minHeight: target, justifyContent: 'center' }}
+      onFocus={(event) => {
+        focus();
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        blur();
+        onBlur?.(event);
+      }}
+      style={{ minWidth: target, minHeight: target, justifyContent: 'center', ...outline }}
     >
       <GalleryText>{label}</GalleryText>
     </Pressable>

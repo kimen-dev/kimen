@@ -384,6 +384,21 @@ it('S1 a projected popover anchor preserves its press action', async () => {
   ).toBeOnTheScreen();
 });
 
+it('S1 shows and clears token-backed focus on the projected Filters trigger', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  const filters = () => screen.getByRole('button', { name: 'Filters' });
+  const { tokens } = themes[0].select({ scheme: 'light' });
+  expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
+  await fireEvent(filters(), 'focus');
+  expect(filters()).toHaveStyle({
+    outlineWidth: tokens['ki-layout-border-width'],
+    outlineColor: tokens['ki-focus-ring-color'],
+  });
+  await fireEvent(filters(), 'blur');
+  expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
+});
+
 it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
   await render(<Gallery />);
   await openComponent('ki-menu');
