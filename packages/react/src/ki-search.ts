@@ -22,6 +22,7 @@ export type KiSearchEvents = {
 
 export const KiSearch: StencilReactComponent<KiSearchElement, KiSearchEvents, Components.KiSearch> = /*@__PURE__*/ createComponent<KiSearchElement, KiSearchEvents, Components.KiSearch>({
     tagName: 'ki-search',
+    mutableProps: ["open","value"],
     elementClass: KiSearchElement,
     events: {
       onKiInput: 'ki-input',

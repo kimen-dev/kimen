@@ -16,6 +16,7 @@ export type KiDiagramEvents = NonNullable<unknown>;
 
 export const KiDiagram: StencilReactComponent<KiDiagramElement, KiDiagramEvents, Components.KiDiagram> = /*@__PURE__*/ createComponent<KiDiagramElement, KiDiagramEvents, Components.KiDiagram>({
     tagName: 'ki-diagram',
+    mutableProps: ["view"],
     elementClass: KiDiagramElement,
     events: {} as KiDiagramEvents,
     defineCustomElement: defineKiDiagram,

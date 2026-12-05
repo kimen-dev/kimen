@@ -19,6 +19,7 @@ export type KiDatePickerEvents = {
 
 export const KiDatePicker: StencilReactComponent<KiDatePickerElement, KiDatePickerEvents, Components.KiDatePicker, 'label'> = /*@__PURE__*/ createComponent<KiDatePickerElement, KiDatePickerEvents, Components.KiDatePicker, 'label'>({
     tagName: 'ki-date-picker',
+    mutableProps: ["value"],
     elementClass: KiDatePickerElement,
     events: {
       onKiChange: 'ki-change'

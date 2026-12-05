@@ -19,6 +19,7 @@ export type KiUserMenuEvents = {
 
 export const KiUserMenu: StencilReactComponent<KiUserMenuElement, KiUserMenuEvents, Components.KiUserMenu> = /*@__PURE__*/ createComponent<KiUserMenuElement, KiUserMenuEvents, Components.KiUserMenu>({
     tagName: 'ki-user-menu',
+    mutableProps: ["open","theme","value"],
     elementClass: KiUserMenuElement,
     events: {
       onKiSelect: 'ki-select'

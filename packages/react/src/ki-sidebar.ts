@@ -19,6 +19,7 @@ export type KiSidebarEvents = {
 
 export const KiSidebar: StencilReactComponent<KiSidebarElement, KiSidebarEvents, Components.KiSidebar> = /*@__PURE__*/ createComponent<KiSidebarElement, KiSidebarEvents, Components.KiSidebar>({
     tagName: 'ki-sidebar',
+    mutableProps: ["collapsed"],
     elementClass: KiSidebarElement,
     events: {
       onKiSidebarChange: 'ki-sidebar-change'

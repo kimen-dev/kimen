@@ -19,6 +19,7 @@ export type KiCarouselEvents = {
 
 export const KiCarousel: StencilReactComponent<KiCarouselElement, KiCarouselEvents, Components.KiCarousel, 'label'> = /*@__PURE__*/ createComponent<KiCarouselElement, KiCarouselEvents, Components.KiCarousel, 'label'>({
     tagName: 'ki-carousel',
+    mutableProps: ["current"],
     elementClass: KiCarouselElement,
     events: {
       onKiSlideChange: 'ki-slide-change'

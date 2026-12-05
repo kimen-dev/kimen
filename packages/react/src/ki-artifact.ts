@@ -22,6 +22,7 @@ export type KiArtifactEvents = {
 
 export const KiArtifact: StencilReactComponent<KiArtifactElement, KiArtifactEvents, Components.KiArtifact> = /*@__PURE__*/ createComponent<KiArtifactElement, KiArtifactEvents, Components.KiArtifact>({
     tagName: 'ki-artifact',
+    mutableProps: ["view"],
     elementClass: KiArtifactElement,
     events: {
       onKiVersionChange: 'ki-version-change',

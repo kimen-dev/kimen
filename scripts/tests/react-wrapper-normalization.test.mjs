@@ -62,81 +62,44 @@ const runtime = ts.transpileModule(readFileSync(runtimePath, 'utf8'), {
 }).outputText;
 const wrapperRequire = createRequire(runtimePath);
 
-for (const { scenario, tag, prop, previous, next, live, formValue, write } of [
-  {
-    scenario: 'rejects a user edit to a controlled input',
-    tag: 'ki-input',
-    prop: 'value',
-    previous: 'approved',
-    next: 'approved',
-    live: 'rejected',
-    formValue: 'value',
-    write: true,
-  },
-  {
-    scenario: 'keeps the selected duplicate when the value already matches',
-    tag: 'ki-select',
-    prop: 'value',
-    previous: 'shared',
-    next: 'shared',
-    live: 'shared',
-    formValue: 'value',
-    write: false,
-  },
-  {
-    scenario: 'keeps an unchanged open prop dismissed',
-    tag: 'ki-dialog',
-    prop: 'open',
-    previous: true,
-    next: true,
-    live: false,
-    write: false,
-  },
-  {
-    scenario: 'writes an open prop change',
-    tag: 'ki-dialog',
-    prop: 'open',
-    previous: false,
-    next: true,
-    live: false,
-    write: true,
-  },
-  {
-    scenario: 'restores another property marked as a form value',
-    tag: 'ki-example',
-    prop: 'selection',
-    previous: 'one',
-    next: 'one',
-    live: 'two',
-    formValue: 'selection',
-    write: true,
-  },
+const { components } = JSON.parse(
+  readFileSync(new URL('../../packages/elements/generated/docs.json', import.meta.url), 'utf8'),
+);
+
+for (const { tag, prop, supplied, live } of [
+  { tag: 'ki-split-panel', prop: 'position', supplied: 40, live: 65 },
+  { tag: 'ki-input', prop: 'value', supplied: 'approved', live: 'rejected' },
+  { tag: 'ki-dialog', prop: 'open', supplied: true, live: false },
+  { tag: 'ki-select', prop: 'value', supplied: 'shared', live: 'shared' },
 ]) {
-  test(`React wrapper generation ${scenario}`, () => {
-    const source = `const wrapper = createComponent({
+  const mutableProps = components
+    .find(({ tag: name }) => name === tag)
+    .props.filter(({ mutable }) => mutable)
+    .map(({ name }) => name)
+    .sort();
+  const source = `const wrapper = createComponent({
     tagName: '${tag}',
 });`;
-    const generated = normalizeReactWrapper(source, `${tag}.ts`, formValue);
-    const config = runInNewContext(
-      `${generated}
-wrapper;`,
-      {
-        createComponent: (options) => options,
-      },
-    );
-    const exports = {};
-    runInNewContext(runtime, { exports, require: wrapperRequire });
-    assert.equal(
-      exports.shouldCommitProperty(
-        { [prop]: previous },
-        { [prop]: next },
-        { [prop]: live },
-        prop,
-        config.formValueProp,
-      ),
-      write,
-    );
-    assert.equal(config.formValueProp, formValue);
-    assert.equal(normalizeReactWrapper(generated, `${tag}.ts`, formValue), generated);
+  const generated = normalizeReactWrapper(source, `${tag}.ts`, mutableProps);
+  const config = runInNewContext(`${generated}\nwrapper;`, {
+    createComponent: (options) => options,
   });
+  const exports = {};
+  runInNewContext(runtime, { exports, require: wrapperRequire });
+  const previous = { [prop]: supplied };
+  const host = { [prop]: live };
+  for (const [mode, next, expected] of [
+    ['controlled', previous, !Object.is(supplied, live)],
+    ['omitted', {}, false],
+    ['undefined', { [prop]: undefined }, false],
+  ]) {
+    test(`React wrapper generation handles ${mode} ${tag} ${prop}`, () => {
+      assert.equal(
+        exports.shouldCommitProperty(previous, next, host, prop, config.mutableProps),
+        expected,
+      );
+      assert.deepEqual(Array.from(config.mutableProps), mutableProps);
+      assert.equal(normalizeReactWrapper(generated, `${tag}.ts`, mutableProps), generated);
+    });
+  }
 }

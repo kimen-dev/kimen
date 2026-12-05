@@ -16,7 +16,7 @@ export type KiRichTextEditorEvents = NonNullable<unknown>;
 
 export const KiRichTextEditor: StencilReactComponent<KiRichTextEditorElement, KiRichTextEditorEvents, Components.KiRichTextEditor, 'label'> = /*@__PURE__*/ createComponent<KiRichTextEditorElement, KiRichTextEditorEvents, Components.KiRichTextEditor, 'label'>({
     tagName: 'ki-rich-text-editor',
-    formValueProp: 'value',
+    mutableProps: ["value"],
     elementClass: KiRichTextEditorElement,
     events: {} as KiRichTextEditorEvents,
     defineCustomElement: defineKiRichTextEditor,

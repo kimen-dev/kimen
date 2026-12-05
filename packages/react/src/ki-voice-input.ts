@@ -20,6 +20,7 @@ export type KiVoiceInputEvents = {
 
 export const KiVoiceInput: StencilReactComponent<KiVoiceInputElement, KiVoiceInputEvents, Components.KiVoiceInput> = /*@__PURE__*/ createComponent<KiVoiceInputElement, KiVoiceInputEvents, Components.KiVoiceInput>({
     tagName: 'ki-voice-input',
+    mutableProps: ["state"],
     elementClass: KiVoiceInputElement,
     events: {
       onKiRecordRequest: 'ki-record-request',

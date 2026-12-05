@@ -46,7 +46,7 @@ function optionalEventKeys(parsed, replacements) {
   if (optionalMaps.size) visit(parsed);
 }
 
-export function normalizeReactWrapper(source, file, formValueProp) {
+export function normalizeReactWrapper(source, file, mutableProps = []) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -68,7 +68,7 @@ export function normalizeReactWrapper(source, file, formValueProp) {
     }
   }
   optionalEventKeys(parsed, replacements);
-  if (formValueProp) {
+  if (mutableProps.length) {
     const visit = (node) => {
       if (
         ts.isObjectLiteralExpression(node) &&
@@ -77,12 +77,13 @@ export function normalizeReactWrapper(source, file, formValueProp) {
         node.parent.expression.text === 'createComponent'
       ) {
         const tag = node.properties.find((member) => member.name?.getText(parsed) === 'tagName');
-        if (
-          tag &&
-          !node.properties.some((member) => member.name?.getText(parsed) === 'formValueProp')
-        ) {
-          replacements.push([tag.end, tag.end, `,\n    formValueProp: '${formValueProp}'`]);
-        }
+        const metadata = node.properties.find((member) => {
+          const key = member.name?.getText(parsed);
+          return key === 'mutableProps' || key === 'formValueProp';
+        });
+        const option = `mutableProps: ${JSON.stringify(mutableProps)}`;
+        if (metadata) replacements.push([metadata.getStart(parsed), metadata.end, option]);
+        else if (tag) replacements.push([tag.end, tag.end, `,\n    ${option}`]);
       }
       ts.forEachChild(node, visit);
     };
@@ -103,16 +104,25 @@ export function normalizeReactWrapper(source, file, formValueProp) {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
   const componentsDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
-  const formValues = new Map(
-    readComponentFormBindings(componentsDirectory).flatMap(({ prop, tags }) =>
-      tags.map((tag) => [tag, prop]),
-    ),
+  const docs = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'));
+  const mutableProps = new Map(
+    docs.components.map(({ tag, props }) => [
+      tag,
+      new Set(props.filter(({ mutable }) => mutable).map(({ name }) => name)),
+    ]),
   );
+  for (const { prop, tags } of readComponentFormBindings(componentsDirectory)) {
+    for (const tag of tags) mutableProps.get(tag)?.add(prop);
+  }
   for (const file of readdirSync(wrappersDirectory).sort()) {
     if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
-    const normalized = normalizeReactWrapper(source, file, formValues.get(file.slice(0, -3)));
+    const normalized = normalizeReactWrapper(
+      source,
+      file,
+      [...(mutableProps.get(file.slice(0, -3)) ?? [])].sort(),
+    );
     if (normalized !== source) writeFileSync(path, normalized);
   }
 }

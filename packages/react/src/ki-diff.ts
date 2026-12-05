@@ -20,6 +20,7 @@ export type KiDiffEvents = {
 
 export const KiDiff: StencilReactComponent<KiDiffElement, KiDiffEvents, Components.KiDiff> = /*@__PURE__*/ createComponent<KiDiffElement, KiDiffEvents, Components.KiDiff>({
     tagName: 'ki-diff',
+    mutableProps: ["layout"],
     elementClass: KiDiffElement,
     events: {
       onKiAccept: 'ki-accept',

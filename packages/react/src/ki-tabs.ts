@@ -19,6 +19,7 @@ export type KiTabsEvents = {
 
 export const KiTabs: StencilReactComponent<KiTabsElement, KiTabsEvents, Components.KiTabs> = /*@__PURE__*/ createComponent<KiTabsElement, KiTabsEvents, Components.KiTabs>({
     tagName: 'ki-tabs',
+    mutableProps: ["value"],
     elementClass: KiTabsElement,
     events: {
       onKiChange: 'ki-change'

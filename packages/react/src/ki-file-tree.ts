@@ -19,6 +19,7 @@ export type KiFileTreeEvents = {
 
 export const KiFileTree: StencilReactComponent<KiFileTreeElement, KiFileTreeEvents, Components.KiFileTree> = /*@__PURE__*/ createComponent<KiFileTreeElement, KiFileTreeEvents, Components.KiFileTree>({
     tagName: 'ki-file-tree',
+    mutableProps: ["selected"],
     elementClass: KiFileTreeElement,
     events: {
       onKiSelect: 'ki-select'

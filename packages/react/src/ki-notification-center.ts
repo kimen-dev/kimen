@@ -19,6 +19,7 @@ export type KiNotificationCenterEvents = {
 
 export const KiNotificationCenter: StencilReactComponent<KiNotificationCenterElement, KiNotificationCenterEvents, Components.KiNotificationCenter> = /*@__PURE__*/ createComponent<KiNotificationCenterElement, KiNotificationCenterEvents, Components.KiNotificationCenter>({
     tagName: 'ki-notification-center',
+    mutableProps: ["filter","open","value"],
     elementClass: KiNotificationCenterElement,
     events: {
       onKiSelect: 'ki-select'

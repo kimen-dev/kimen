@@ -19,6 +19,7 @@ export type KiIconButtonEvents = {
 
 export const KiIconButton: StencilReactComponent<KiIconButtonElement, KiIconButtonEvents, Components.KiIconButton, 'label'> = /*@__PURE__*/ createComponent<KiIconButtonElement, KiIconButtonEvents, Components.KiIconButton, 'label'>({
     tagName: 'ki-icon-button',
+    mutableProps: ["selected"],
     elementClass: KiIconButtonElement,
     events: {
       onKiChange: 'ki-change'

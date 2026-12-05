@@ -178,38 +178,40 @@ it.each([
   },
 );
 
-it('S25 keeps an accepted fullscreen dismissal after a same-open React commit', async () => {
-  const ref = createRef<ComponentRef<typeof KiDialog>>();
-  const opened = vi.fn();
-  const closed = vi.fn(() => {
+it.each([true, false])(
+  'S25 reconciles the parent’s open prop after an accepted fullscreen dismissal (parent keeps open: %s)',
+  async (keepOpen) => {
+    const ref = createRef<ComponentRef<typeof KiDialog>>();
+    const opened = vi.fn();
+    const closed = vi.fn();
+    const render = (heading: string, stayOpen: boolean) => {
+      root.render(
+        <KiDialog
+          ref={ref}
+          heading={heading}
+          fullscreen="always"
+          open={stayOpen}
+          onKiOpen={opened}
+          onKiClose={closed}
+        />,
+      );
+    };
+
     flushSync(() => {
-      render('Updated heading');
+      render('Review decision', true);
     });
-  });
-  const render = (heading: string) => {
-    root.render(
-      <KiDialog
-        ref={ref}
-        heading={heading}
-        fullscreen="always"
-        open
-        onKiOpen={opened}
-        onKiClose={closed}
-      />,
-    );
-  };
+    await expect.poll(() => opened.mock.calls.length).toBe(1);
+    const panel = ref.current?.shadowRoot?.querySelector('dialog');
+    if (!panel) throw new Error('Missing native dialog');
+    panel.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await expect.poll(() => ref.current?.open).toBe(false);
 
-  flushSync(() => {
-    render('Review decision');
-  });
-  await expect.poll(() => opened.mock.calls.length).toBe(1);
-  const panel = ref.current?.shadowRoot?.querySelector('dialog');
-  if (!panel) throw new Error('Missing native dialog');
-  panel.dispatchEvent(new Event('cancel', { cancelable: true }));
-
-  await expect.poll(() => ref.current?.open).toBe(false);
-  expect(ref.current?.heading).toBe('Updated heading');
-  expect(panel.matches(':modal')).toBe(false);
-  expect(closed).toHaveBeenCalledTimes(1);
-  expect(opened).toHaveBeenCalledTimes(1);
-});
+    flushSync(() => {
+      render('Updated heading', keepOpen);
+    });
+    await expect.poll(() => panel.matches(':modal')).toBe(keepOpen);
+    await expect.poll(() => opened.mock.calls.length).toBe(keepOpen ? 2 : 1);
+    expect(ref.current?.heading).toBe('Updated heading');
+    expect(closed).toHaveBeenCalledTimes(1);
+  },
+);

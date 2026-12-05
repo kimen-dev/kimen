@@ -20,6 +20,7 @@ export type KiTableEvents = {
 
 export const KiTable: StencilReactComponent<KiTableElement, KiTableEvents, Components.KiTable> = /*@__PURE__*/ createComponent<KiTableElement, KiTableEvents, Components.KiTable>({
     tagName: 'ki-table',
+    mutableProps: ["loading","selectable","stickyHeader"],
     elementClass: KiTableElement,
     events: {
       onKiSort: 'ki-sort',

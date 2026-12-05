@@ -21,6 +21,7 @@ export type KiChipEvents = {
 
 export const KiChip: StencilReactComponent<KiChipElement, KiChipEvents, Components.KiChip> = /*@__PURE__*/ createComponent<KiChipElement, KiChipEvents, Components.KiChip>({
     tagName: 'ki-chip',
+    mutableProps: ["selected"],
     elementClass: KiChipElement,
     events: {
       onKiChange: 'ki-change',

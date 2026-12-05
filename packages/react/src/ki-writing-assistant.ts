@@ -23,6 +23,7 @@ export type KiWritingAssistantEvents = {
 
 export const KiWritingAssistant: StencilReactComponent<KiWritingAssistantElement, KiWritingAssistantEvents, Components.KiWritingAssistant> = /*@__PURE__*/ createComponent<KiWritingAssistantElement, KiWritingAssistantEvents, Components.KiWritingAssistant>({
     tagName: 'ki-writing-assistant',
+    mutableProps: ["suggestion"],
     elementClass: KiWritingAssistantElement,
     events: {
       onKiWritingAction: 'ki-writing-action',

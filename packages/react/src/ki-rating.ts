@@ -20,6 +20,7 @@ export type KiRatingEvents = {
 
 export const KiRating: StencilReactComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'> = /*@__PURE__*/ createComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'>({
     tagName: 'ki-rating',
+    mutableProps: ["value"],
     elementClass: KiRatingElement,
     events: {
       onKiActivate: 'ki-activate',

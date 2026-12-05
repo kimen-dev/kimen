@@ -19,6 +19,7 @@ export type KiDrawerEvents = {
 
 export const KiDrawer: StencilReactComponent<KiDrawerElement, KiDrawerEvents, Components.KiDrawer, 'heading'> = /*@__PURE__*/ createComponent<KiDrawerElement, KiDrawerEvents, Components.KiDrawer, 'heading'>({
     tagName: 'ki-drawer',
+    mutableProps: ["modal","open"],
     elementClass: KiDrawerElement,
     events: {
       onKiClose: 'ki-close'

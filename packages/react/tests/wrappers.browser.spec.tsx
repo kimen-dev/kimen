@@ -1,4 +1,5 @@
 // @spec:034-framework-wrappers
+// @spec:193-ki-split-panel
 // React wrapper behavior in a real browser: typed rendering (S1), ki-*
 // custom events as callback props (S2), controlled form usage over the
 // native composed input event (S7), and per-component lazy
@@ -8,6 +9,7 @@ import { type ComponentRef, createRef, StrictMode, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 // S11 requires direct imports that leave ki-dialog unregistered.
 import { KiAlert } from '../src/ki-alert';
 import { KiButton } from '../src/ki-button';
@@ -16,6 +18,7 @@ import { KiOption } from '../src/ki-option';
 import { KiRadio } from '../src/ki-radio';
 import { KiRadioGroup } from '../src/ki-radio-group';
 import { KiSelect } from '../src/ki-select';
+import { KiSplitPanel } from '../src/ki-split-panel';
 import { KiSuggestions } from '../src/ki-suggestions';
 import { KiTab } from '../src/ki-tab';
 import { KiTabPanel } from '../src/ki-tab-panel';
@@ -257,6 +260,22 @@ describe('react wrapper', () => {
     expect(seen).toEqual(['edited']);
     expect(input.value).toBe('edited');
     expect(surface.querySelector('output')?.textContent).toBe('edited');
+  });
+
+  it('S2 restores the position when the parent rejects a separator resize', async () => {
+    const split = createRef<ComponentRef<typeof KiSplitPanel>>();
+    mountOnce(<KiSplitPanel ref={split} position={40} handleLabel="Resize sections" />);
+    const separator = () =>
+      split.current?.shadowRoot?.querySelector<HTMLElement>('[role="separator"]');
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('40');
+    separator()?.focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('50');
+
+    flushSync(() =>
+      root?.render(<KiSplitPanel ref={split} position={40} handleLabel="Review sections" />),
+    );
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('40');
   });
 
   it('S7 restores a controlled input after the parent rejects an edit', async () => {

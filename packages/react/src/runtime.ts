@@ -32,17 +32,17 @@ const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEff
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 
-/** Form values follow the live control; other properties follow React's prop edges. */
+/** A supplied mutable prop controls the live value. Ordinary props follow React's prop edges. */
 export function shouldCommitProperty(
   previous: Record<string, unknown>,
   next: Record<string, unknown>,
   host: Record<string, unknown>,
   key: string,
-  formValueProp?: string,
+  mutableProps: readonly string[],
 ): boolean {
   const value = next[key];
-  if (value != null && (key === 'value' || key === 'checked' || key === formValueProp)) {
-    return !Object.is(host[key], value);
+  if (mutableProps.includes(key)) {
+    return value !== undefined && !Object.is(host[key], value);
   }
   return (
     !Object.is(previous[key], value) || Object.hasOwn(previous, key) !== Object.hasOwn(next, key)
@@ -58,13 +58,13 @@ export function createComponent<
   tagName,
   elementClass,
   events,
-  formValueProp,
+  mutableProps = [],
   defineCustomElement,
 }: {
   tagName: string;
   elementClass: { prototype: I };
   events: E;
-  formValueProp?: string;
+  mutableProps?: readonly string[];
   defineCustomElement: () => void;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
@@ -94,7 +94,7 @@ export function createComponent<
       const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
       const deferDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
       const propChanged = (key: string) =>
-        shouldCommitProperty(old, elementProps, properties, key, formValueProp);
+        shouldCommitProperty(old, elementProps, properties, key, mutableProps);
       // Property setters can dispatch synchronously during this commit.
       for (const key of keys) {
         const event = eventName(key);

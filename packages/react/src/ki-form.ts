@@ -20,6 +20,7 @@ export type KiFormEvents = {
 
 export const KiForm: StencilReactComponent<KiFormElement, KiFormEvents, Components.KiForm> = /*@__PURE__*/ createComponent<KiFormElement, KiFormEvents, Components.KiForm>({
     tagName: 'ki-form',
+    mutableProps: ["value"],
     elementClass: KiFormElement,
     events: {
       onKiSubmit: 'ki-submit',

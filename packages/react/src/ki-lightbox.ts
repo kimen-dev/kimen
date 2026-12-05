@@ -19,6 +19,7 @@ export type KiLightboxEvents = {
 
 export const KiLightbox: StencilReactComponent<KiLightboxElement, KiLightboxEvents, Components.KiLightbox> = /*@__PURE__*/ createComponent<KiLightboxElement, KiLightboxEvents, Components.KiLightbox>({
     tagName: 'ki-lightbox',
+    mutableProps: ["index","open"],
     elementClass: KiLightboxElement,
     events: {
       onKiImageChange: 'ki-image-change'

@@ -19,6 +19,7 @@ export type KiAppShellEvents = {
 
 export const KiAppShell: StencilReactComponent<KiAppShellElement, KiAppShellEvents, Components.KiAppShell> = /*@__PURE__*/ createComponent<KiAppShellElement, KiAppShellEvents, Components.KiAppShell>({
     tagName: 'ki-app-shell',
+    mutableProps: ["collapsed"],
     elementClass: KiAppShellElement,
     events: {
       onKiAppShellChange: 'ki-app-shell-change'

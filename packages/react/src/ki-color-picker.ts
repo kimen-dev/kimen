@@ -19,6 +19,7 @@ export type KiColorPickerEvents = {
 
 export const KiColorPicker: StencilReactComponent<KiColorPickerElement, KiColorPickerEvents, Components.KiColorPicker> = /*@__PURE__*/ createComponent<KiColorPickerElement, KiColorPickerEvents, Components.KiColorPicker>({
     tagName: 'ki-color-picker',
+    mutableProps: ["value"],
     elementClass: KiColorPickerElement,
     events: {
       onKiChange: 'ki-change'

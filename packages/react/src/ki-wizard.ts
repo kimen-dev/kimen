@@ -20,6 +20,7 @@ export type KiWizardEvents = {
 
 export const KiWizard: StencilReactComponent<KiWizardElement, KiWizardEvents, Components.KiWizard> = /*@__PURE__*/ createComponent<KiWizardElement, KiWizardEvents, Components.KiWizard>({
     tagName: 'ki-wizard',
+    mutableProps: ["current"],
     elementClass: KiWizardElement,
     events: {
       onKiStepChange: 'ki-step-change',

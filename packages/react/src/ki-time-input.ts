@@ -19,7 +19,7 @@ export type KiTimeInputEvents = {
 
 export const KiTimeInput: StencilReactComponent<KiTimeInputElement, KiTimeInputEvents, Components.KiTimeInput, 'label'> = /*@__PURE__*/ createComponent<KiTimeInputElement, KiTimeInputEvents, Components.KiTimeInput, 'label'>({
     tagName: 'ki-time-input',
-    formValueProp: 'value',
+    mutableProps: ["value"],
     elementClass: KiTimeInputElement,
     events: {
       onKiChange: 'ki-change'

@@ -20,6 +20,7 @@ export type KiWorkflowEvents = {
 
 export const KiWorkflow: StencilReactComponent<KiWorkflowElement, KiWorkflowEvents, Components.KiWorkflow> = /*@__PURE__*/ createComponent<KiWorkflowElement, KiWorkflowEvents, Components.KiWorkflow>({
     tagName: 'ki-workflow',
+    mutableProps: ["listView","selected"],
     elementClass: KiWorkflowElement,
     events: {
       onKiNodeActivate: 'ki-node-activate',
