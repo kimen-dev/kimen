@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:220-ki-time-slot-picker
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -204,23 +205,22 @@ it('uses the disabled button surface for booked times', async () => {
   );
 });
 
-if (matchMedia('(hover: hover)').matches) {
-  it('keeps the selected slot surface under its hover overlay', async () => {
-    mount(start);
-    const selected = slot('10:00');
-    await expect.element(selected).toHaveAttribute('aria-pressed', 'true');
-    try {
-      await parkPointer();
-      await browserCommands.emulateReducedMotion('reduce');
-      const { backgroundColor } = getComputedStyle(selected.element());
-      await userEvent.hover(selected.element());
-      await expect
-        .poll(() => getComputedStyle(selected.element()).backgroundImage)
-        .not.toBe('none');
-      expect(getComputedStyle(selected.element()).backgroundColor).toBe(backgroundColor);
-    } finally {
-      await parkPointer();
-      await browserCommands.emulateReducedMotion(null);
-    }
-  });
-}
+it('keeps the selected slot surface under its hover overlay', async (test) => {
+  if (!matchMedia('(hover: hover)').matches) {
+    markBrowserNotApplicable(test, 'The primary pointer does not support hover');
+  }
+  mount(start);
+  const selected = slot('10:00');
+  await expect.element(selected).toHaveAttribute('aria-pressed', 'true');
+  try {
+    await parkPointer();
+    await browserCommands.emulateReducedMotion('reduce');
+    const { backgroundColor } = getComputedStyle(selected.element());
+    await userEvent.hover(selected.element());
+    await expect.poll(() => getComputedStyle(selected.element()).backgroundImage).not.toBe('none');
+    expect(getComputedStyle(selected.element()).backgroundColor).toBe(backgroundColor);
+  } finally {
+    await parkPointer();
+    await browserCommands.emulateReducedMotion(null);
+  }
+});

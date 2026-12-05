@@ -824,3 +824,18 @@ test('Message keeps the no-hover assertion registered when hover is available', 
   );
   assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: none\)'\)\.matches\)/mu);
 });
+
+test('Time Slot Picker registers its hover overlay assertion on every pointer', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-time-slot-picker/ki-time-slot-picker.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('keeps the selected slot surface under its hover overlay'[\s\S]*?markBrowserNotApplicable/mu,
+  );
+  assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: hover\)'\)\.matches\)/mu);
+});
