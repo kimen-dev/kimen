@@ -606,10 +606,12 @@ select[data-ki-select]:where(:disabled) {
 }
 
 @media (forced-colors: active) {
+  /* The selected option may still have the UA's important background color.
+     Use the system palette for the same paint layer as the normal focus state. */
   select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
     forced-color-adjust: none;
     background-color: SelectedItem;
-    background-image: none;
+    background-image: linear-gradient(SelectedItem, SelectedItem);
     color: SelectedItemText;
     -webkit-text-fill-color: SelectedItemText;
   }

@@ -991,7 +991,7 @@ it('S9 uses the system selection colours for native listbox options', async (con
     const region = mount();
     const system = document.createElement('span');
     system.style.forcedColorAdjust = 'none';
-    system.style.backgroundColor = 'SelectedItem';
+    system.style.backgroundImage = 'linear-gradient(SelectedItem, SelectedItem)';
     system.style.color = 'SelectedItemText';
     region.append(system);
     const expected = getComputedStyle(system);
@@ -1000,8 +1000,7 @@ it('S9 uses the system selection colours for native listbox options', async (con
     for (const focused of [false, true]) {
       if (focused) listbox.focus({ focusVisible: true });
       const paint = getComputedStyle(row);
-      expect(paint.backgroundColor).toBe(expected.backgroundColor);
-      expect(paint.backgroundImage).toBe('none');
+      expect(paint.backgroundImage).toBe(expected.backgroundImage);
       expect(paint.getPropertyValue('-webkit-text-fill-color')).toBe(expected.color);
     }
   } finally {
