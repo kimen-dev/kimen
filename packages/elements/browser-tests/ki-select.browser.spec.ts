@@ -181,28 +181,36 @@ async function expectChromiumLanguages(...runs: [role: RegExp, text: string, lan
 }
 
 describe('shared Select value model', () => {
-  it('S1 S25 ignores a click on a row whose option was replaced in the same task', async () => {
-    const { el, form } = await mountForm(
-      'value="fr"',
-      '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
-    );
-    const input = vi.fn();
-    const change = vi.fn();
-    el.addEventListener('input', input);
-    el.addEventListener('change', change);
-    trigger(el).click();
-    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
-    const stale = rowAt(el, 1);
+  it.each([false, true])(
+    'S1 S25 ignores a displaced row click with a same-turn write (%s)',
+    async (write) => {
+      const { el, form } = await mountForm(
+        'value="fr"',
+        '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+      );
+      const input = vi.fn();
+      const change = vi.fn();
+      el.addEventListener('input', input);
+      el.addEventListener('change', change);
+      trigger(el).click();
+      await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+      const stale = rowAt(el, 1);
 
-    el.innerHTML = '<ki-option value="es">España</ki-option>';
-    stale.click();
+      el.innerHTML = `
+      <ki-option value="fr">France métropolitaine</ki-option>
+      <ki-option value="es">España</ki-option>`;
+      if (write) el.value = 'fr';
+      stale.click();
 
-    await expect.poll(() => rows(el).map((row) => row.textContent.trim())).toEqual(['España']);
-    expect(valueText(el)).toBe('Choose a country');
-    expect(new FormData(form).has('country')).toBe(false);
-    expect(input).not.toHaveBeenCalled();
-    expect(change).not.toHaveBeenCalled();
-  });
+      await expect
+        .poll(() => rows(el).map((row) => row.textContent.trim()))
+        .toEqual(['France métropolitaine', 'España']);
+      expect(valueText(el)).toBe(write ? 'France métropolitaine' : 'Choose a country');
+      expect(new FormData(form).get('country')).toBe(write ? 'fr' : null);
+      expect(input).not.toHaveBeenCalled();
+      expect(change).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(selectValueCases)('$name', async ({ start, initialValue, expected, steps }) => {
     function optionElement(choice: Choice): HTMLKiOptionElement {

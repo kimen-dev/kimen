@@ -485,7 +485,7 @@ export class KiSelect {
       return;
     }
     if (intent === 'activate') {
-      this.commit(this.highlightedIndex);
+      this.commit(this.roster[this.highlightedIndex]?.identity);
       return;
     }
 
@@ -580,10 +580,9 @@ export class KiSelect {
     this.projecting = false;
   }
 
-  private commit(index: number): void {
-    if (!this.open || !this.listboxElement?.matches(':popover-open')) return;
+  private commit(target: HTMLElement | undefined): void {
+    if (!target || !this.open || !this.listboxElement?.matches(':popover-open')) return;
     // The rendered row can outlive its light-DOM option until slotchange.
-    const target = this.roster[index]?.identity;
     this.reconcileRoster();
     const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
     // Select-only combobox: DOM focus belongs on the trigger. A pointer press
@@ -766,7 +765,7 @@ export class KiSelect {
         data-highlighted={highlighted ? 'true' : null}
         tabindex="-1"
         onClick={() => {
-          this.commit(index);
+          this.commit(option.identity);
         }}
       >
         <span {...(dir === undefined ? {} : { dir })}>{option.label}</span>
