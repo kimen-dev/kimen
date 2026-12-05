@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import {
@@ -26,6 +26,7 @@ export function plainText(
         (container === 'view' && child.type === View))
     ) {
       const props = child.props;
+      if (StyleSheet.flatten(props.style)?.display === 'none') continue;
       if (
         readAccessibilityProp(props, nativeName) !== undefined ||
         readAccessibilityProp(props, nativeLabelledBy) !== undefined ||

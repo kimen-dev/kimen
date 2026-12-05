@@ -4,7 +4,7 @@ import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-toolt
 import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { BackHandler, I18nManager, Platform, Pressable, Text } from 'react-native';
+import { BackHandler, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -97,6 +97,20 @@ it('S7 keeps distinct text when a native trigger has separate Text children', as
   expect(control.props.accessibilityHint).toBe('Changesettings');
   await view.rerender(overlayTheme(render('Change, settings')));
   expect(control.props.accessibilityHint).toBeUndefined();
+});
+
+it('S7 retains a hint when a nested trigger contains text hidden by layout', async () => {
+  await renderOverlay(
+    <KiTooltip label="Hidden, Settings">
+      <Pressable accessibilityRole="button">
+        <View style={{ display: 'none' }}>
+          <Text>Hidden</Text>
+        </View>
+        <Text>Settings</Text>
+      </Pressable>
+    </KiTooltip>,
+  );
+  expect(screen.getByRole('button').props.accessibilityHint).toBe('Hidden, Settings');
 });
 
 it('S7 retains a hint equal to visible text when an authored name takes precedence', async () => {
