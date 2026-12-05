@@ -69,7 +69,8 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     if (unique.has(value)) return [];
     unique.add(value);
     const text = optionContent(option);
-    const fallback = text.display || text.hideCaption ? undefined : value;
+    const fallback =
+      text.display || text.hideCaption || option.accessibilityLabel ? undefined : value;
     const caption =
       fallback ?? (isPlainCaption(text.children) ? plainSlotText(text.children) : undefined);
     return [

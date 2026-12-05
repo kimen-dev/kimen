@@ -314,6 +314,28 @@ it('S7 S9 keeps replacement characters literal in a chip removal name', async ()
   expect(change.mock.calls).toEqual([[{ value: [] }]]);
 });
 
+it('S2 S8 preserves a custom result with an explicit spoken label', async () => {
+  const change = jest.fn();
+  function CompanyCaption() {
+    return <Text>Acme Corporation</Text>;
+  }
+  await renderThemed(
+    <KiCombobox label="Company" onChange={change}>
+      <KiOption value="company-001" accessibilityLabel="Acme headquarters">
+        <CompanyCaption />
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.changeText(editor(), 'company');
+  const row = screen.getByRole('option', { name: 'Acme headquarters' });
+  expect(within(row).getByText('Acme Corporation')).toBeOnTheScreen();
+  await fireEvent.press(row);
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+  expect(screen.getByDisplayValue('company-001')).toBeOnTheScreen();
+});
+
 it('S2 S8 displays and names the value when an undeclared caption renders nothing', async () => {
   const change = jest.fn();
   function ConditionalCaption() {
