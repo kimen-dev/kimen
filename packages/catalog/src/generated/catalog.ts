@@ -951,7 +951,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-button": {
       readonly description: "A token-styled action button with native button semantics.";
       readonly events: {
-        readonly "ki-change": "Emitted after toggle activation with the new selected state.";
+        readonly "ki-change": "Emitted after a toggle commits its new selected state in default mode.";
       };
       readonly props: {
         readonly command: {
@@ -1017,7 +1017,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly toggle: {
           readonly type: "boolean";
-          readonly description: "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and each activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.";
+          readonly description: "Enables persistent press state for an action such as Bold. The native\nbutton exposes `aria-pressed` and in default mode activation switches `selected`.\nUse the same label in both states. A toggle does not submit or reset a form.";
           readonly default: false;
         };
         readonly tone: {
@@ -1236,7 +1236,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly variant: {
           readonly type: "enum";
           readonly values: readonly ["default", "elevated", "filled", "outlined"];
-          readonly description: "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment.";
+          readonly description: "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment. On web, the host attribute reflects this property.";
           readonly default: "default";
         };
       };
@@ -1660,7 +1660,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly indeterminate: {
           readonly type: "boolean";
-          readonly description: "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. Any user toggle clears it and removes\nthe reflected attribute.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.";
+          readonly description: "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.";
           readonly default: false;
         };
         readonly "label-hint": {
@@ -8187,7 +8187,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly maxlength: {
           readonly type: "number";
-          readonly description: "Soft maximum in UTF-16 code units. Longer user edits and assigned values\nare preserved and fail form validation with `validity.tooLong`.\nWhen to use: let people revise an over-limit draft without losing text.";
+          readonly description: "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.";
           readonly minimum: 0;
           readonly maximum: 2147483647;
         };
@@ -8195,6 +8195,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.";
           readonly default: "Shorten the text to fit the character limit.";
+        };
+        readonly "maxlength-mode": {
+          readonly type: "enum";
+          readonly values: readonly ["hard", "soft"];
+          readonly description: "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.";
+          readonly default: "soft";
         };
         readonly minlength: {
           readonly type: "number";

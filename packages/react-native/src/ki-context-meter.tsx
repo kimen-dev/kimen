@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiContextMeterProps } from './generated/ki-context-meter.js';
 import type { KiContextMeterProps } from './generated/ki-context-meter.js';
 import { KiButton } from './ki-button.js';

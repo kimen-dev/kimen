@@ -1,0 +1,244 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0",
+    "@kimen/tokens": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-workflow-node/cssProperties/--ki-workflow-node-icon-radius": {
+      "after": "9cb48c2fafd742cca4535a2dce77d0fc5ecf09d344dcfdfdf41f66a349fdf0e5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-workflow/cssProperties/--ki-workflow-list-step-radius": {
+      "after": "bf74e8ce26b42136305dac4f53c24631b7c835eabc55b898f1b3cb1c52222495",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-workflow-node-icon-radius": {
+      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-workflow-node/--ki-workflow-node-icon-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-workflow/--ki-workflow-list-step-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-workflow/--ki-workflow-node-icon-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-workflow-list-step-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-workflow-node-icon-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-workflow-node-radius": {
+      "after": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-workflow-list-step-radius": {
+      "after": "a224cd3de255b7808d1e7d77bd5915e918218fbb127bc6c340016ff741e9c071",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-workflow-node-icon-radius": {
+      "after": "4312412b0b1480c317f97f3eed177239d2b6555bfbfb5c349341d6bafb374959",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Use the card shape for Material 3 Workflow nodes and add separate icon and list step corner tokens. Retain the previous radius hooks as compatibility fallbacks.",
+  "release": "major",
+  "schemaVersion": 3
+}

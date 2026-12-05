@@ -12,6 +12,21 @@ Give the card its original file name and size in bytes. Use `state="uploading"` 
 
 <Demo code={`<ki-file-card name="q3-runs.csv" type="CSV" size="1468006" action="remove"></ki-file-card>`} />
 
+## Local previews
+
+Pass an image `Blob` to the host-only `thumbnailBlob` property. React hosts can
+pass it directly to the wrapper. The web card creates and releases the temporary
+URL. If the image cannot be displayed, the tile shows the file-type icon. Clear
+`thumbnailBlob` to resume using `thumbnail`.
+
+```tsx
+<KiFileCard name={file.name} size={file.size} thumbnailBlob={file} />
+```
+
+A Content Security Policy that restricts images must allow `blob:` in
+`img-src` to display the preview. The `thumbnail` URL and GenUI keep their
+HTTP(S) and relative URL policy.
+
 ## API reference
 
 <CemApi tag="ki-file-card" />

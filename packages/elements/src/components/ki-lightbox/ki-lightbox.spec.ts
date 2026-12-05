@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { KiLightbox } from './ki-lightbox';
 
 vi.mock('@stencil/core', () => ({
+  Build: { isBrowser: true },
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Event: () => vi.fn(),

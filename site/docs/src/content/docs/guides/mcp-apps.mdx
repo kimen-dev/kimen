@@ -67,6 +67,11 @@ Follow the executable example in [Your components with Kimen](/docs/guides/your-
 
 ## Inside the surface
 
+Use the bridge in a document you build with your own stylesheet. Its
+preflight and rendering use Kimen’s built-in catalog. For a registered
+consumer catalog in a regular web surface, see
+[Your components with Kimen](/docs/guides/your-components/).
+
 `createSurfaceBridge` speaks the MCP Apps `2026-01-26` lifecycle: it opens
 with the `ui/initialize` request, confirms with `ui/notifications/initialized`,
 renders `ui/notifications/tool-result` (the spec in

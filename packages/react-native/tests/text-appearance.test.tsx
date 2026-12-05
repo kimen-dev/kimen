@@ -2,35 +2,29 @@ import { expect, it } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiInput } from '@kimen/react-native/ki-input';
 import { KiTextarea } from '@kimen/react-native/ki-textarea';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialInput } from '@kimen/react-native/theme/material3/ki-input';
-import { tokens as materialTextarea } from '@kimen/react-native/theme/material3/ki-textarea';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as onmarsInput } from '@kimen/react-native/theme/onmars/ki-input';
-import { tokens as onmarsTextarea } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { fields, renderFields } from './fields-support.js';
 import { first, hosts, styles } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 const editors = [
-  ['input', KiInput, onmarsInput, materialInput],
-  ['textarea', KiTextarea, onmarsTextarea, materialTextarea],
+  ['ki-input', KiInput],
+  ['ki-textarea', KiTextarea],
 ] as const;
 const shell = () =>
   styles(first(hosts('View').filter((node) => styles(node).borderRadius !== undefined)));
 
 it.each(editors)(
   'draws all appearance edges, corners and focus/error rings on %s in each theme and scheme',
-  async (_, Field, onmarsGroup, materialGroup) => {
-    const view = await renderFields(<Field label="Code" />, [onmarsGroup]);
-    for (const [theme, group, appearanceGroup] of [
-      [onmars, onmarsGroup, onmarsInput],
-      [material, materialGroup, materialInput],
-    ] as const) {
+  async (tag, Field) => {
+    for (const name of nativeThemeNames) {
+      const theme = themeSelector(name);
+      const group = first(themeGroups(name, tag));
+      const appearanceGroup = first(themeGroups(name, 'ki-input'));
+      const view = await renderFields(<Field label="Code" />, [group], { theme });
       for (const scheme of ['light', 'dark'] as const) {
         const expected = appearanceGroup.select({ scheme });
         const component = group.select({ scheme });
         const options = { theme, scheme };
-        const tag = group.component as 'ki-input' | 'ki-textarea';
         for (const appearance of ['default', 'outlined', 'filled'] as const) {
           const fixture = (error?: string) =>
             fields(
@@ -78,7 +72,10 @@ it.each(editors)(
           const field = screen.getByLabelText('Code');
           await fireEvent(field, 'focus');
           expect(shell().boxShadow).toEqual(component[`${tag}-focus-ring-shadow`]);
-          if (appearance === 'filled' && theme === material) {
+          if (
+            appearance === 'filled' &&
+            expected['ki-input-filled-focus-indicator-strength'] === 1
+          ) {
             expect(shell().borderBottomWidth).toBe(expected['ki-input-filled-focus-width']);
             expect(shell().borderBottomColor).toBe(component[`${tag}-focus-ring-color`]);
           }
@@ -87,6 +84,7 @@ it.each(editors)(
           await fireEvent(screen.getByLabelText('Code'), 'blur');
         }
       }
+      await view.unmount();
     }
   },
 );

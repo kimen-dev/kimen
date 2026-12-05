@@ -169,8 +169,9 @@ export class KiAlert {
   componentWillLoad(): void {
     // Children parsed before the element upgraded are already assigned; the
     // slotchange listeners below catch the ones that arrive later.
-    this.hasIcon = this.host.querySelector(':scope > [slot="icon"]') !== null;
-    this.hasActions = this.host.querySelector(':scope > [slot="actions"]') !== null;
+    const children = [...this.host.children];
+    this.hasIcon = children.some((child) => child.getAttribute('slot') === 'icon');
+    this.hasActions = children.some((child) => child.getAttribute('slot') === 'actions');
   }
 
   private readonly syncSlotState = (): void => {

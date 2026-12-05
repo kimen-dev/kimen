@@ -8,16 +8,6 @@ import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiToast } from '@kimen/react-native/ki-toast';
-import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as alert } from '@kimen/react-native/theme/onmars/ki-alert';
-import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as drawer } from '@kimen/react-native/theme/onmars/ki-drawer';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
 import {
   first as firstHost,
   hosts,
@@ -28,11 +18,11 @@ import {
 } from './overlay-support.js';
 
 const { renderOverlay } = overlayTests(
-  [alert, alertMaterial],
-  [dialog, dialogMaterial],
-  [drawer, drawerMaterial],
-  [popover, popoverMaterial],
-  [toast, toastMaterial],
+  'ki-alert',
+  'ki-dialog',
+  'ki-drawer',
+  'ki-popover',
+  'ki-toast',
 );
 const slot = (name: string) => (
   <>

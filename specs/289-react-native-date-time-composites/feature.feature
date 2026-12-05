@@ -19,3 +19,10 @@ Feature: Native date and time composites
     Given a grid offering an available appointment on 1 December 2026
     When the person activates the appointment using assistive technology
     Then the app receives one choice with the appointment's original ISO start
+
+  # S4
+  Scenario: Exact subdivision validation preserves the locale's week start
+    Given the app enables exact subdivision validation on a device without locale week data
+    And the Departure field uses an English locale with an invalid subdivision override
+    When the person opens the calendar
+    Then the first weekday heading has the accessible name "Sunday"

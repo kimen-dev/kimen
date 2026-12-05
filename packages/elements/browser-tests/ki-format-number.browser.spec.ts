@@ -1,4 +1,5 @@
 // @spec:093-ki-format
+import { browserCheckApplies } from './suite-applicability';
 import { expect, it } from 'vitest';
 import { expectAccessible } from './axe';
 import {
@@ -76,40 +77,42 @@ it('S11 inherits typography and color in RTL text and uses tabular figures', asy
   expect(getComputedStyle(number).fontVariantNumeric).toBe('tabular-nums');
 });
 
-it('S11 remains visible in forced colors with the surrounding ink', async (test) => {
-  await formatBrowserCommands.emulateForcedColors('active');
-  try {
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    document.body.append(witness);
-    const applied = () =>
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-    const deadline = Date.now() + 2_000;
-    while (!applied() && Date.now() < deadline) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    if (navigator.userAgent.includes('Chrome/')) {
-      expect(applied(), 'Chromium applies the emulated palette').toBe(true);
-    }
-    if (!applied()) {
-      test.skip('this engine does not repaint under forced-colors emulation');
-    }
-    witness.remove();
-    const main = mountFormat(`
+if (browserCheckApplies('forced-colors')) {
+  it('S11 remains visible in forced colors with the surrounding ink', async (test) => {
+    await formatBrowserCommands.emulateForcedColors('active');
+    try {
+      const witness = document.createElement('span');
+      witness.style.backgroundColor = 'rgb(1, 2, 3)';
+      document.body.append(witness);
+      const applied = () =>
+        matchMedia('(forced-colors: active)').matches &&
+        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+      const deadline = Date.now() + 2_000;
+      while (!applied() && Date.now() < deadline) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      if (navigator.userAgent.includes('Chrome/')) {
+        expect(applied(), 'Chromium applies the emulated palette').toBe(true);
+      }
+      if (!applied()) {
+        test.skip('this engine does not repaint under forced-colors emulation');
+      }
+      witness.remove();
+      const main = mountFormat(`
       <ki-format-date date="2026-11-19"></ki-format-date>
       <ki-format-number value="49" currency="EUR"></ki-format-number>
       <ki-relative-time date="2026-11-19T08:41:00Z" threshold="0"></ki-relative-time>
     `);
-    for (const tag of ['ki-format-date', 'ki-format-number', 'ki-relative-time']) {
-      await expect
-        .poll(() => formatOutput(main, tag)?.getBoundingClientRect().width ?? 0)
-        .toBeGreaterThan(0);
-      const output = formatOutput(main, tag);
-      if (!output) throw new Error(`Missing output for ${tag}`);
-      expect(getComputedStyle(output).color).toBe(getComputedStyle(main).color);
+      for (const tag of ['ki-format-date', 'ki-format-number', 'ki-relative-time']) {
+        await expect
+          .poll(() => formatOutput(main, tag)?.getBoundingClientRect().width ?? 0)
+          .toBeGreaterThan(0);
+        const output = formatOutput(main, tag);
+        if (!output) throw new Error(`Missing output for ${tag}`);
+        expect(getComputedStyle(output).color).toBe(getComputedStyle(main).color);
+      }
+    } finally {
+      await formatBrowserCommands.emulateForcedColors(null);
     }
-  } finally {
-    await formatBrowserCommands.emulateForcedColors(null);
-  }
-});
+  });
+}

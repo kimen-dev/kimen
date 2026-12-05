@@ -12,11 +12,10 @@ import {
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { createPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(root, 'changes/api');
-const baselinePath = join(directory, 'baselines/0.0.0.json');
 const legacyCandidatePath = 'packages/elements/generated/public-api.json';
 const candidatePath = join(root, 'packages/elements/generated/public-api');
 
@@ -60,26 +59,28 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   if (dirname(path) !== directory || !path.endsWith('.json')) {
     throw new Error('Declare a JSON file directly in changes/api');
   }
-  const [baseline, candidate] = await Promise.all([
-    readCanonicalJson('baseline', baselinePath),
-    readPublicApiCandidate(candidatePath),
-  ]);
+  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease(root);
+  const candidate = await readPublicApiCandidate(candidatePath);
   const declarations = await readPublicApiDeclarations(directory, {
     baseline,
+    publishedDeclarations,
     except: mode === 'migrate' ? path : undefined,
   });
-  const releasedNamespaces = readPublishedElementsNamespaces();
   const options = {
     baseline,
     candidate,
     declarations,
+    previousPublications,
     release: releaseOrRef,
     reason,
-    releasedNamespaces,
   };
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
     options.legacy = {
+      baseline:
+        declaration.baselineVersion === '0.0.0'
+          ? await readCanonicalJson('legacy baseline', join(directory, 'baselines/0.0.0.json'))
+          : undefined,
       declaration,
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };
@@ -89,7 +90,7 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
     baseline,
     candidate,
     declarations: [...declarations, declaration],
-    releasedNamespaces,
+    previousPublications,
     publishedTokens: await readPublishedTokenDeprecations(directory),
   });
   if (result.decision === 'blocked') throw new Error(result.reasons.join('\n'));

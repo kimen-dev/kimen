@@ -32,6 +32,13 @@ import {
   mergedReleaseVersion,
 } from '../release/release-github.mjs';
 
+test('the release guide lists all published packages in candidate order', async () => {
+  const guide = await readFile(new URL('../../docs/releasing.md', import.meta.url), 'utf8');
+  const scope = guide.split('## Publication scope\n')[1].split('\n## ')[0];
+  const packages = [...scope.matchAll(/^\d+\. `(@kimen\/[\w-]+)`$/gmu)].map(([, name]) => name);
+  assert.deepEqual(packages, [...releasePackages.keys()]);
+});
+
 const changelog = `# Changelog
 
 All notable changes are recorded here.

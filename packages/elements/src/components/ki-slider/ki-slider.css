@@ -92,6 +92,10 @@
   backdrop-filter: var(--ki-slider-track-backdrop-filter);
 }
 
+.field:where(:not(.disabled)) [part="track"] {
+  outline: var(--ki-control-border-width) solid var(--ki-outline-control);
+}
+
 .vertical [part="track"] {
   block-size: var(--ki-slider-vertical-length);
   inline-size: var(--ki-slider-track-height);
@@ -245,6 +249,10 @@
     background-color: CanvasText;
   }
 
+  .field:where(:not(.disabled)) [part="track"] {
+    outline: none;
+  }
+
   [part="fill"] {
     background-color: Highlight;
   }
@@ -259,6 +267,7 @@
     outline-color: Highlight;
   }
 
+  .disabled [part="track"],
   .disabled [part="fill"] {
     background-color: GrayText;
   }

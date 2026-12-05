@@ -10,7 +10,7 @@ import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceRowProps {
-  readonly label: string;
+  readonly label?: string | undefined;
   readonly description?: string | undefined;
   readonly leading?: ReactNode;
   readonly children?: ReactNode;

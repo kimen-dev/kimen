@@ -7,8 +7,8 @@
 import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
 import { afterEach, expect, it } from 'vitest';
 
-import { createKimenSurfaceResource } from '../src/index.js';
-import { sdkToolResult } from './sdk-result.js';
+import { createKimenSurfaceResource, surfaceToolResult } from '../src/index.js';
+import { sdkToolResult } from './sdk-tool-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 const FRAME_TITLE = 'Kimen surface';
@@ -83,7 +83,7 @@ it('S18 a generated field carries its help and error text', async () => {
   await initialized;
   await bridge.sendToolInput({ arguments: {} });
 
-  await bridge.sendToolResult(sdkToolResult(emailSpec, 'Sign up'));
+  await bridge.sendToolResult(sdkToolResult(surfaceToolResult(emailSpec, 'Sign up')));
 
   // Accepted: the guarded renderer rendered the field with both props.
   await expect

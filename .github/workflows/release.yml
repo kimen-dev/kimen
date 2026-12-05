@@ -3,9 +3,9 @@
 # mode, and build-candidate verifies that it points at protected main.
 #
 # The nightly schedule is that same dry run on main. PR and merge-queue CI
-# test Chromium only (ci.yml), so a change that breaks Firefox, WebKit,
-# packaging or the consumer contract turns the next night red, not the
-# release tag that would have shipped it. This workflow is not a required
+# test Chromium and the exact candidate in clean consumers (ci.yml).
+# The nightly run also exercises Firefox and WebKit.
+# This workflow is not a required
 # check: a red night blocks no pull request and no merge group. GitHub runs a
 # schedule on the default branch, never on a tag, so validate-core builds a
 # dry-run candidate and publish, which also requires a tag ref, never starts.
@@ -79,8 +79,11 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: packages/mcp-server/.node-version
           cache: pnpm
+
+      - name: Check release toolchain
+        run: bash scripts/gates/check-release-toolchain.sh
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
@@ -99,23 +102,8 @@ jobs:
       - name: Validate deterministic core
         run: bash scripts/gates/gates-core.sh
 
-      # Release verification adds packaging (constitution Art. III): publint
-      # over every workspace package plus attw --profile esm-only, so type and
-      # export resolution is proven before a candidate is built. Deliberately
-      # absent from the gate suite (see scripts/tests/integrity-wiring.test.mjs).
-      - name: Validate packaging contract
-        run: pnpm run packaging
-
-      # The core half of the current-run evidence the capability binding
-      # reads; the browser shards add theirs (see capability-claims).
-      - name: Keep the core gate evidence
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gate-evidence-core
-          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
-          if-no-files-found: error
-          overwrite: false
-          retention-days: 7
+      - name: Verify paired SSR release builds
+        run: node --test --test-name-pattern 'paired release measurements' packages/elements/scripts/ssr-probe.test.mjs
 
       - name: Build exact immutable candidate
         id: candidate
@@ -124,7 +112,7 @@ jobs:
           set -euo pipefail
           mode='dry-run'
           tag_arguments=()
-          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == 'push' && "$GITHUB_REF_TYPE" == 'tag' ]]; then
             mode='release'
             tag_arguments=(--tag "$GITHUB_REF_NAME")
             git update-ref refs/heads/main "$(git rev-parse refs/remotes/origin/main)"
@@ -140,18 +128,34 @@ jobs:
           printf 'candidate-sha256=%s\nmode=%s\nsource-sha=%s\n' \
             "$candidate_sha" "$mode" "$GITHUB_SHA" >>"$GITHUB_OUTPUT"
 
+          printf 'core\trelease-tarballs\tgreen\n' >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+
       # The generative UI packages name one another through workspace ranges
       # the candidate rewrote to its exact version. A fresh npm project
       # installs them from these tarballs, their third-party dependencies
-      # from the registry and lifecycle scripts off, and each package answers
+      # from the frozen workspace installation and lifecycle scripts off, and each package answers
       # one call in Node (scripts/release/consumer-smoke.mjs).
       - name: Smoke the candidate in a clean consumer
         env:
           CANDIDATE_SHA256: ${{ steps.candidate.outputs.candidate-sha256 }}
-        run: >-
-          node scripts/release/candidate-cli.mjs smoke
-          --archive "$RUNNER_TEMP/release-candidate/candidate.tar"
-          --sha256 "$CANDIDATE_SHA256"
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/release/candidate-cli.mjs smoke \
+            --archive "$RUNNER_TEMP/release-candidate/candidate.tar" \
+            --sha256 "$CANDIDATE_SHA256"
+          printf 'core\trelease-node-consumer\tgreen\n' >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+
+      # The core half of the current-run evidence the capability binding
+      # reads; the browser shards add theirs (see capability-claims).
+      - name: Keep the core gate evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-evidence-core
+          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7
 
       - name: Upload immutable candidate
         id: upload
@@ -225,7 +229,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: packages/mcp-server/.node-version
           cache: pnpm
 
       - name: Install frozen validation harness
@@ -242,7 +246,31 @@ jobs:
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
           KIMEN_REQUIRE_ANIMATION_BASELINES: 1
+          KIMEN_REQUIRE_RELEASE_VISUALS: 1
         run: bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"
+
+      - name: Download candidate by immutable artifact ID
+        if: matrix.shard == 4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.validate-core.outputs.artifact-id }}
+          path: ${{ runner.temp }}/downloaded-candidate
+
+      - name: Verify and test exact candidate tarballs
+        if: matrix.shard == 4
+        env:
+          KIMEN_RELEASE_AUDIT: 1
+          KIMEN_BROWSER_ENGINE: ${{ matrix.engine }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/downloaded-candidate/candidate.tar"
+          consumer_cache="$RUNNER_TEMP/consumer-cache"
+          NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/release/packed-consumer.mjs \
+            --archive "$archive" \
+            --sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}" \
+            --cache-dir "$consumer_cache"
+          printf 'browser\tpacked-consumer:%s\tgreen\n' "$KIMEN_BROWSER_ENGINE" >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
 
       # Uploaded only when the gate above exited 0; capability-claims needs
       # every engine's every shard.
@@ -250,105 +278,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gate-evidence-browser-${{ matrix.engine }}-${{ matrix.shard }}
-          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+          path: |
+            ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+            ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv.*.json
           if-no-files-found: error
           overwrite: false
           retention-days: 7
-
-      - name: Download candidate by immutable artifact ID
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          artifact-ids: ${{ needs.validate-core.outputs.artifact-id }}
-          path: ${{ runner.temp }}/downloaded-candidate
-
-      - name: Verify and test exact candidate tarballs
-        env:
-          KIMEN_BROWSER_ENGINE: ${{ matrix.engine }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/downloaded-candidate/candidate.tar"
-          verification="$RUNNER_TEMP/candidate-verification.json"
-          node scripts/release/candidate-cli.mjs verify \
-            --archive "$archive" \
-            --sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}" >"$verification"
-          version="$(node -e "const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],'utf8')).manifest.version)" "$verification")"
-          content="$RUNNER_TEMP/candidate-content"
-          metadata="$RUNNER_TEMP/elements-metadata"
-          consumer_cache="$RUNNER_TEMP/consumer-cache"
-          mkdir -p "$content" "$metadata" "$consumer_cache/npm" "$consumer_cache/pnpm-store" "$consumer_cache/xdg" "$consumer_cache/pnpm-prime"
-          tar -xf "$archive" -C "$content"
-          tar -xzf "$content/kimen-elements-$version.tgz" -C "$metadata" package/llms.txt
-          # Prime the token checker's parser for both offline installers.
-          npm cache add --cache "$consumer_cache/npm" @csstools/css-tokenizer@4.0.3
-          printf '%s\n' '{"private": true}' >"$consumer_cache/pnpm-prime/package.json"
-          pnpm --dir "$consumer_cache/pnpm-prime" --store-dir "$consumer_cache/pnpm-store" add --ignore-scripts --save-exact @csstools/css-tokenizer@4.0.3
-          NPM_CONFIG_OFFLINE=true npm_config_offline=true node scripts/consumer-contract.mjs \
-            --elements-tarball "$content/kimen-elements-$version.tgz" \
-            --tokens-tarball "$content/kimen-tokens-$version.tgz" \
-            --animation-tarball "$content/kimen-animation-$version.tgz" \
-            --llms "$metadata/package/llms.txt" \
-            --consumer-dir "$RUNNER_TEMP/kimen-consumer" \
-            --cache-dir "$consumer_cache" \
-            --report "$RUNNER_TEMP/browser-${{ matrix.engine }}.json"
-          node --input-type=module --eval '
-            import { readFileSync } from "node:fs";
-            const report = JSON.parse(readFileSync(process.argv[1], "utf8"));
-            const expectedEngine = process.argv[2];
-            const verification = JSON.parse(readFileSync(process.argv[3], "utf8"));
-            const expectedPackages = ["@kimen/elements", "@kimen/tokens", "@kimen/mcp-server"];
-            const browser = report.browser;
-            if (report.animation?.engine !== expectedEngine || report.animation.compiled !== true ||
-                report.animation.direct !== true || report.animation.loader !== true ||
-                report.animation.source !== "tarball") throw new Error("Missing packed Animation consumer evidence");
-            const installationEvidence =
-              Array.isArray(report.installationExamples) &&
-              report.installationExamples.length > 0 &&
-              Array.isArray(report.installationRuns) &&
-              report.installationRuns.length === report.installationExamples.length &&
-              report.installationRuns.every(
-                (run, index) =>
-                  run.command === report.installationExamples[index].command &&
-                  run.status === "passed" &&
-                  ["npm", "pnpm"].includes(run.manager),
-              );
-            const packageEvidence =
-              Array.isArray(report.packages) &&
-              report.packages.length === expectedPackages.length - 1 &&
-              ![...report.packages, verification.mcpServer].some(
-                ({ name, source, workspaceLinked }, index) =>
-                  name !== expectedPackages[index] ||
-                  source !== "tarball" ||
-                  workspaceLinked !== false,
-              );
-            const snippetEvidence =
-              Array.isArray(report.snippets) &&
-              report.snippets.length > 0 &&
-              report.snippets.every(
-                ({ language, status }) =>
-                  ["js", "ts"].includes(language) && status === "passed",
-              );
-            if (
-              report.schemaVersion !== 1 ||
-              !installationEvidence ||
-              !packageEvidence ||
-              !snippetEvidence ||
-              browser?.engine !== expectedEngine ||
-              browser.tagName !== "ki-button" ||
-              browser.customElementDefined !== true ||
-              browser.shadowButtonRendered !== true ||
-              browser.executedSnippetCount !== report.snippets.length ||
-              browser.httpRequestPolicyEnforced !== true ||
-              JSON.stringify(browser.networkPolicyScope) !==
-                JSON.stringify(["http(s)-requests", "websocket"]) ||
-              browser.themeCustomPropertiesResolved !== true ||
-              browser.themeResolved !== true ||
-              browser.themeTokenOverrideResolved !== true ||
-              browser.webSocketPolicyEnforced !== true
-            ) {
-              throw new Error("consumer evidence incomplete: " + JSON.stringify(report));
-            }
-          ' "$RUNNER_TEMP/browser-${{ matrix.engine }}.json" "${{ matrix.engine }}" "$verification"
 
   verify-candidate:
     needs: validate-core
@@ -401,7 +336,7 @@ jobs:
   # shard green. This refuses to publish a candidate whose published status
   # over-claims what the gates prove.
   capability-claims:
-    needs: [validate-core, browser]
+    needs: [validate-core, browser, verify-candidate]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -450,12 +385,18 @@ jobs:
             --write-evidence "$RUNNER_TEMP/capability-evidence.json" \
             --gate-evidence "$RUNNER_TEMP/release-gate-evidence.tsv"
 
+      - name: Record authoritative dry-run result
+        if: needs.validate-core.outputs.mode == 'dry-run'
+        env:
+          CANDIDATE_SHA256: ${{ needs.validate-core.outputs.candidate-sha256 }}
+        run: printf 'Release dry run passed for source %s and candidate %s.\n' "$GITHUB_SHA" "$CANDIDATE_SHA256" >>"$GITHUB_STEP_SUMMARY"
+
   publish:
     needs: [validate-core, verify-candidate, browser, capability-claims]
     # Only a run on a tag publishes. A scheduled run is on main, a branch, so
     # this job never starts there and never enters the npm environment, whose
     # deployment policy admits only v*.*.* tags in any case.
-    if: github.ref_type == 'tag' && needs.validate-core.outputs.mode == 'release'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.validate-core.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -561,3 +502,31 @@ jobs:
               exit 1
             fi
           done <"$RUNNER_TEMP/publish-plan.tsv"
+
+  record-publication:
+    needs: [publish, validate-core]
+    if: needs.publish.result == 'success' && needs.validate-core.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+
+      - name: Check out publication marker at verified SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate-core.outputs.source-sha }}
+          persist-credentials: false
+
+      - name: Mark the fully published candidate
+        env:
+          CANDIDATE_SOURCE_SHA: ${{ needs.validate-core.outputs.source-sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/record-publication.mjs

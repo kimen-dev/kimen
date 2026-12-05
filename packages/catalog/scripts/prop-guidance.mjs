@@ -37,13 +37,19 @@ const htmlElementNames = `
   .trim()
   .split(/\s+/u);
 
+// These endings describe the named identifier's role in a composition.
+// Keep other hyphens intact so custom tags and unrelated compounds stay whole.
+const compoundEnding = String.raw`-(?:based|backed|wrapped|driven)(?![\w-])`;
+const trailingCompound = new RegExp(`${compoundEnding}$`, 'iu');
+
 // Longer element names count even in prose. Inline tags with article or
 // pronoun spellings require a code span, selector, or element context.
 export const nativeMarkupSource = [
   String.raw`<\/?[a-z][a-z0-9]*(?=[\s/>])`,
-  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?![\w-])`,
+  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?=${compoundEnding}|[^\w-]|$)`,
   '`(?:a|b|i|p|q|s|u)\\b',
-  String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels|b|p|q|s|u)\b`,
+  String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels)\b`,
+  String.raw`(?<![\w'’-])[bpqsu]\b`,
   String.raw`\b(?:a|i)(?=\s+(?:element|tag)\b|\[)`,
 ].join('|');
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
@@ -85,7 +91,7 @@ export function guidanceTerms(name) {
 }
 
 const BARE_INSTRUCTION =
-  /\b(?:set|use|pass|supply|provide|add|bind|give|fill)\s+(?:(?:the|your|a|an|this|optional|required|existing|new)\s+)*([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
+  /\b(?:set(?:s|ting)?|us(?:e[sd]?|ing)|pass(?:es|ed|ing)?|suppl(?:y|ies|ied|ying)|provid(?:e[sd]?|ing)|add(?:s|ed|ing)?|bind(?:s|ing)?|bound|giv(?:es?|ing|en)|gave|fill(?:s|ed|ing)?)\s+(?:(?:the|your|a|an|this|optional|required|existing|new)\s+)*\(?\s*([a-z][a-z0-9]*(?:-[a-z0-9]+)*)/giu;
 
 const PROP_PREDICATE =
   /^\s+(?:props?|attributes?|controls?|determines?|specifies?|sets?|governs?|configures?|drives?|allows?|contains?)\b/iu;
@@ -102,13 +108,17 @@ function mentionedProps(text, props) {
     return props.has(exact) ? exact : vocabulary.get(normalizedIdentifier(token));
   };
   const names = new Set();
-  for (const { 0: token, index } of text.matchAll(/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/giu)) {
-    const name = match(token);
+  for (const { 0: token, index } of text.matchAll(
+    /\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:['’]s\b)?/giu,
+  )) {
+    const identifier = token.replace(/['’]s$/iu, '');
+    const name = match(identifier) ?? match(identifier.replace(trailingCompound, ''));
     if (name === undefined) continue;
     const before = text[index - 1];
     const end = index + token.length;
     if (
       token.includes('-') ||
+      identifier !== token ||
       /[a-z][A-Z]/u.test(token) ||
       before === '`' ||
       before === '"' ||

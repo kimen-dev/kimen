@@ -45,6 +45,10 @@
   line-height: var(--ki-typography-line-height-para);
 }
 
+[part="panel"]:not([popover]) {
+  position: static;
+}
+
 [part="panel"]:popover-open {
   display: grid;
   grid-template-rows: minmax(0, 1fr);

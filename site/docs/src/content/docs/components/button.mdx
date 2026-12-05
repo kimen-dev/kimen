@@ -58,10 +58,17 @@ follow the variant and selection state.
 
 <Demo code={`<ki-button variant="outline" toggle selected>Pin</ki-button>`} />
 
-User activation emits a bubbling `ki-change` event with `{ selected }`.
-Programmatic updates to `selected` are silent. Keep the visible label the
-same in both states so assistive technology announces the state under the
-same name.
+An enabled toggle emits a bubbling `ki-activate` with `{ current, proposed }`.
+By default the toggle applies the selection and then emits `ki-change`
+with `{ selected }`. Programmatic updates to `selected` are silent.
+Keep the visible label the same in both states so assistive technology
+announces the pressed state under the same name.
+
+Set `controlled` when the app needs to wait for a save. Handle `ki-activate`
+and write `selected` after the save succeeds. The existing pressed state
+persists during the request and after a rejection. In React, use `controlled`,
+`selected` and `onKiActivate`; read the proposal from `event.detail.proposed`.
+In React Native the callback receives the detail directly.
 
 Enabled outline actions use `--ki-button-outline-hover-bg`,
 `--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.
@@ -181,6 +188,37 @@ submission and reset.
   <ki-button name="intent" value="save">Save draft</ki-button>
 </form>`}
 />
+
+### Show and hide an inline panel
+
+Use a momentary button with `type="button"`. Set `aria-expanded` to
+`"true"` when the panel is visible and `"false"` when it is hidden. Remove
+the attribute when the button stops acting as a disclosure. Pointer,
+Enter and Space all activate the button's ordinary click handler.
+
+```html
+<ki-button id="details-toggle" type="button" aria-expanded="false" aria-controls="details">
+  Order details
+</ki-button>
+<section id="details" aria-label="Order details" hidden>Ships tomorrow.</section>
+```
+
+```js
+const button = document.getElementById('details-toggle');
+const panel = document.getElementById('details');
+button.addEventListener('click', () => {
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+});
+```
+
+Use IDs in the button host's document or shadow tree. On browsers with
+`ariaControlsElements`, the inner button links to the current elements
+with those IDs. If the control-to-panel relation is required on a browser
+without element reflection, use a native button in the same tree as the
+panel. React applications may use the standard ARIA attributes or the
+`expanded` and `controls` props. React Native exposes `expanded="true"` or
+`expanded="false"` as native accessibility state.
 
 ### Open a dialog
 

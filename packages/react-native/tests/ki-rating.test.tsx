@@ -5,11 +5,9 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
 import { KiRating } from '@kimen/react-native/ki-rating';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialRating } from '@kimen/react-native/theme/material3/ki-rating';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-rating';
 import { hosts, paint, renderThemed, styles, themed } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 it('S4 S5 S6 S9 S16 announces one adjustable score and performs bounded steps', async () => {
   const change = jest.fn();
@@ -80,19 +78,20 @@ it('S18 S19 diagnoses an unavailable glyph and stale star labels in development'
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('option-singular-label'));
 });
 
-it.each([
-  { theme: selectNativeTheme, group: tokens, scheme: 'light', tone: undefined },
-  { theme: selectNativeTheme, group: tokens, scheme: 'dark', tone: 'primary' },
-  { theme: material, group: materialRating, scheme: 'light', tone: 'primary' },
-  { theme: material, group: materialRating, scheme: 'dark', tone: 'neutral' },
-] as const)(
-  'S14 S15 S21 S22 S23 S24 uses the generated $scheme $tone palette',
-  async ({ theme, group, scheme, tone }) => {
+it.each(
+  nativeThemeNames.flatMap((name) =>
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      ([undefined, 'primary', 'neutral'] as const).map((tone) => ({ name, scheme, tone })),
+    ),
+  ),
+)(
+  'S14 S15 S21 S22 S23 S24 uses the generated $name $scheme $tone palette',
+  async ({ name, scheme, tone }) => {
     await renderThemed(
       <KiRating label="Quality" {...(tone === undefined ? {} : { tone })} value={1} max={2} />,
       {
-        theme,
-        groups: [group],
+        theme: themeSelector(name),
+        groups: themeGroups(name, 'ki-rating'),
         scheme,
       },
     );
@@ -114,4 +113,89 @@ it('S9 lets a completion callback read the committed uncontrolled rating', async
   });
   expect(completion).toHaveBeenCalledTimes(1);
   expect(completion).toHaveReturnedWith(expect.objectContaining({ now: 0.5 }));
+});
+
+it('S25 S26 keeps rejected scores app-owned and reports repeated star presses', async () => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  const example = (value: number) => (
+    <KiRating
+      controlled
+      label="Quality"
+      value={value}
+      onKiActivate={activate}
+      onKiChange={change}
+    />
+  );
+  const theme = { groups: [tokens] };
+  const view = await renderThemed(example(1), theme);
+  const current = () => screen.getByRole('adjustable').props.accessibilityValue;
+  const target = () => hosts('View').filter((host) => styles(host).minHeight === 44)[1];
+  const pressTwo = async () => {
+    const second = target();
+    if (!second) throw new Error('Missing second rating choice');
+    await fireEvent.press(second, { nativeEvent: { locationX: 22 } });
+  };
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 1 });
+  await view.rerender(themed(example(1), theme));
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 1 });
+
+  await view.rerender(themed(example(2), theme));
+  expect(current()).toMatchObject({ now: 2 });
+  await pressTwo();
+  expect(current()).toMatchObject({ now: 2 });
+  expect(activate.mock.calls).toEqual([
+    [{ current: 1, proposed: 2 }],
+    [{ current: 1, proposed: 2 }],
+    [{ current: 2, proposed: 2 }],
+  ]);
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S28 localizes the unanswered hint, adjustable score and read-only name', async () => {
+  const example = (value: number, readonly = false) => (
+    <KiRating
+      label="Valoración"
+      value={value}
+      readonly={readonly}
+      required
+      scoreLabel="Nota {value} de {max}"
+      ratedLabel="Nota {value} de {max}"
+      requiredMessage="Elige una nota."
+    />
+  );
+  const theme = { groups: [tokens] };
+  const view = await renderThemed(example(0), theme);
+  const rating = () => screen.getByRole('adjustable', { name: 'Valoración' });
+  expect(rating().props.accessibilityHint).toBe('Elige una nota.');
+  expect(rating().props.accessibilityValue).toMatchObject({ text: 'Nota 0 de 5' });
+  await view.rerender(themed(example(1), theme));
+  expect(rating().props.accessibilityValue).toMatchObject({ text: 'Nota 1 de 5' });
+  await view.rerender(themed(example(3, true), theme));
+  expect(screen.getByRole('image', { name: 'Nota 3 de 5' })).toBeVisible();
+});
+
+it.each([
+  { value: 5, actionName: 'increment' },
+  { value: 0, actionName: 'decrement' },
+])('S5 S26 ignores $actionName at the adjustable limit $value', async ({ value, actionName }) => {
+  const activate = jest.fn();
+  const change = jest.fn();
+  await renderThemed(
+    <KiRating
+      controlled
+      label="Quality"
+      value={value}
+      onKiActivate={activate}
+      onKiChange={change}
+    />,
+    { groups: [tokens] },
+  );
+  const rating = screen.getByRole('adjustable', { name: 'Quality' });
+  await fireEvent(rating, 'accessibilityAction', { nativeEvent: { actionName } });
+  expect(rating.props.accessibilityValue).toMatchObject({ now: value });
+  expect(activate).not.toHaveBeenCalled();
+  expect(change).not.toHaveBeenCalled();
 });

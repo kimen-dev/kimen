@@ -128,3 +128,11 @@ Feature: A conversation displays and follows a chat transcript
     Given a theme assigning an offset and a shadow to the jump control
     When Jump to latest becomes available
     Then the control uses the configured distance from the bottom of the log and the configured shadow
+
+  # Family: core behavior
+  # S20
+  Scenario: A reply presents Markdown with approved links
+    Given a reply with a Markdown heading and approved and disallowed link destinations
+    When the reply is displayed
+    Then the heading is readable as a heading and the approved link can be followed
+    And the disallowed link remains readable without a navigation action
