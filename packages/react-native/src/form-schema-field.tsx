@@ -38,12 +38,13 @@ export function FormSchemaField({
   const label = field.title ?? name;
   const choices = schemaChoices(field);
   const numeric = field.type === 'number' || field.type === 'integer';
-  const { error, submit, onLayout } = useRegisteredField(name, { name, target });
+  const { error, submitOnEditing, onLayout } = useRegisteredField(name, { name, target });
   const ink = tokens['ki-text-high-em'];
 
   if (choices) {
     return (
       <SelectControl
+        schemaOwned
         options={resolveKiSelectProps({
           label,
           name,
@@ -123,7 +124,13 @@ export function FormSchemaField({
           onBlur={() => {
             setFocused(false);
           }}
-          onSubmitEditing={submitOnEnter ? submit : undefined}
+          onSubmitEditing={
+            submitOnEnter && submitOnEditing
+              ? () => {
+                  void submitOnEditing();
+                }
+              : undefined
+          }
           multiline={field.type === 'string' && !field.format && (field.maxLength ?? 0) > 120}
           style={{
             ...typography['body-1'],

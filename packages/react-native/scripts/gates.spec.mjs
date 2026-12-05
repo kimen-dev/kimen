@@ -119,12 +119,10 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_647],
-  ['./ki-number-input', 10_684, 4_407],
-  // Directional focus and group names measure 8,111 B raw plus 64 B.
-  ['./ki-radio-group', 8_175, 3_314],
-  ['./ki-switch', 6_068, 2_549],
-  // Use measured raw bytes plus 64 B after adding the shared role reader.
+  ['./ki-checkbox', 7_694, 3_247],
+  ['./ki-number-input', 11_534, 4_889],
+  ['./ki-radio-group', 8_434, 3_440],
+  ['./ki-switch', 7_506, 3_120],
   ['./ki-description', 4_527, 2_021],
   ['./ki-description-list', 5_783, 2_462],
   ['./ki-image', 7_062, 3_130],

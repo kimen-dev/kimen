@@ -32,11 +32,15 @@ import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 
 ## Submitting authored fields
 
+Give a built-in field a `name` to include it in `KiForm` data. A Checkbox or Switch submits its authored value (default `"on"`) when checked. A checkbox group, list or multiple Combobox contributes repeated entries in selection or reading order as defined by the control. Required fields and custom errors block submission. For a required List with no selection, form validation and its error-summary action target the first enabled option. Readonly text remains in the payload. Wrap a group in `KiFormFieldset disabled` to disable its fields and actions while preserving their values.
+
+Set an uncontrolled field's `defaultValue` or `defaultChecked` to seed it and restore it on reset. Reset restores the current app-supplied values of controlled fields, including a locally edited Search or List. Submission uses the value shown during editing. Use `type="submit"` or `type="reset"` for authored `KiButton` and `KiIconButton` actions. The default editor action uses the first submit button in current tree order. A disabled first button blocks this action. With no authored submit button, the editor submits directly through the controller. An explicit `KiButton` submitter can contribute its own `name` and `value`.
+
 Register an authored field in a child of `KiForm` with `useKiFormField`. The app owns field values, validators, reset callbacks, and any file picker. Pass the picker descriptor's `name`, MIME `type`, byte `size`, and `uri`. Repeated field names become arrays in `onKiSubmit`. Use `layoutTarget` when the measured view differs from the field’s focus target.
 
-Await `formRef.current?.getFormData()` for ordered entries and `formRef.current?.validate()` for validity. Both methods compute their results immediately from the registered fields and their latest measured positions. Submission validates and calls `onKiSubmit` in the same call. Fields with measurements follow visual reading order, from top to bottom and logical start to end. Fields without measurements keep their registration slot, and registration order breaks ties.
+Await `formRef.current?.getFormData()` for ordered entries and `formRef.current?.validate()` for validity. With `fieldGrid`, the form uses authored field order across and within rows. In a free-form layout, KiForm measures the committed native fields before reading, validating or submitting them. Fields with measurements follow visual reading order, from top to bottom and logical start to end. Fields without measurements keep their registration slot, and registration order breaks ties.
 
-Pass the `onLayout` returned by `useKiFormField` to the measured view. A field or container layout schedules a refresh for the next animation frame. The first operation after a move without a layout event may use the previous order and schedule a refresh, even several frames later. Reads use the updated order once the native measurements arrive. A custom action can call `useKiForm()?.submit()`.
+Pass the `onLayout` returned by `useKiFormField` to the measured view so a layout change during measurement can invalidate the pending read. Submission delivers `onKiSubmit` after validating the fields. A custom action can call `useKiForm()?.submit()`.
 
 ```tsx
 import { KiForm, useKiFormField } from '@kimen/react-native/ki-form';

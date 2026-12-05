@@ -4,7 +4,8 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import { createContext } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
+import type { View } from 'react-native';
 
 import { readAccessibleContent } from './accessible-name.js';
 import { hasAuthoredName, isAuthoredControl } from './authored-interaction.js';
@@ -18,6 +19,7 @@ export interface ListRow {
   readonly value: string | undefined;
   readonly disabled: boolean;
   readonly authoredSelected: boolean;
+  readonly focusTarget: RefObject<ComponentRef<typeof View> | null>;
 }
 
 export interface ListRowContextValue {

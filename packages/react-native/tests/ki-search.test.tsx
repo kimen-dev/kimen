@@ -1,6 +1,7 @@
 // @native:ki-search
 // @spec:099-ki-search
 
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { startTransition, useState } from 'react';
@@ -481,4 +482,33 @@ it('S9 S10 handles Android Back in the docked search without leaving the screen'
   await pressBack();
   expect(search).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
   expect(clear).toHaveBeenCalledTimes(1);
+});
+
+it('S15 S16 submits the current query and resets to the starting query', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" />, groups);
+  await fireEvent.changeText(screen.getByRole('searchbox', { name: 'Find' }), 'Rome');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Rome' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([['q', '']]);
+});
+
+it('S15 submits the displayed query after an edit with no host echo', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input.props.value).toBe('Paris');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Paris' } });
+});
+
+it('S16 restores the host query on reset after a local edit', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input).toHaveProp('value', 'Paris');
+  await form.reset();
+  expect(input).toHaveProp('value', 'Rome');
+  await form.submit();
+  expect(form.submitted.mock.calls).toEqual([[{ values: { q: 'Rome' } }]]);
 });

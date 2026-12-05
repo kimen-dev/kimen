@@ -2,13 +2,15 @@
 // @spec:102-ki-slider
 // @spec:281-react-native-form-composites
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import { KiSlider } from '@kimen/react-native/ki-slider';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-slider';
-import { hosts, renderThemed, styles, themed } from './support.js';
+import { hosts, renderThemed, styles, themed, state } from './support.js';
 
 const groups = [tokens];
 const event = (pageX: number, pageY = 0) => ({
@@ -16,7 +18,9 @@ const event = (pageX: number, pageY = 0) => ({
 });
 
 async function layout() {
-  const scale = hosts('View').find((view) => typeof view.props.onLayout === 'function');
+  const scale = hosts('View').find(
+    (view) => typeof view.props.onLayout === 'function' && styles(view).alignItems === 'center',
+  );
   if (!scale) throw new Error('Missing layout surface');
   await fireEvent(scale, 'layout', {
     nativeEvent: { layout: { width: 100, height: 100, x: 0, y: 0 } },
@@ -158,4 +162,46 @@ it('[102 S1] [102 S4] commits once after a controlled host echoes every preview'
   await fireEvent(thumb, 'responderRelease', event(65));
   await fireEvent(thumb, 'responderRelease', event(65));
   expect(change.mock.calls).toEqual([[{ value: 65 }]]);
+});
+
+it('S5 S6 submits scalar and range shapes and restores the uncontrolled start', async () => {
+  const form = await renderAuthoredForm(
+    <>
+      <KiSlider name="amount" label="Amount" min={0} max={10} />
+      <KiSlider name="range" label="Range" range value="2,7" min={0} max={10} />
+    </>,
+    groups,
+  );
+  const amount = screen.getByRole('adjustable', { name: 'Amount' });
+  await fireEvent(amount, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { amount: 1, range: '2,7' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([
+    ['amount', 0],
+    ['range', '2,7'],
+  ]);
+});
+
+it('S12 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiSlider name="choice" label="Choice" value={3} />
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByRole('adjustable', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S5 submits the displayed slider position while a drag is active', async () => {
+  const form = await renderAuthoredForm(<KiSlider name="amount" value={20} />, groups);
+  await layout();
+  const thumb = screen.getByRole('adjustable');
+  await fireEvent(thumb, 'responderGrant', event(20));
+  await fireEvent(thumb, 'responderMove', event(65));
+  expect(thumb.props.accessibilityValue).toMatchObject({ now: 65 });
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { amount: 65 } });
 });

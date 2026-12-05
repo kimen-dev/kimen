@@ -1,4 +1,5 @@
 import { labelMatcher, normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
 import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
@@ -49,8 +50,10 @@ interface ChoiceLabel {
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-combobox');
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef<Selection>(options.defaultValue ?? '');
   const [picked, setPicked] = useState<Selection | undefined>(
-    options.provided.value ? options.value : undefined,
+    options.provided.value ? options.value : initial.current,
   );
   const [emptyChoiceFrom, setEmptyChoiceFrom] = useState<string | null>();
   const [query, setQuery] = useState<string>();
@@ -109,7 +112,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.loading,
   );
   const matchCaption = labelMatcher(query ?? '', options.filter);
-  const presented = open && !options.disabled;
+  const presented = open && !disabled;
   const presentation = usePickerPresentation(presented);
   const count =
     choices.length === 1
@@ -117,7 +120,25 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
       : options.resultCountLabel.replaceAll('{count}', String(choices.length));
   const status = options.loading ? options.loadingLabel : count;
   useAnnouncement(presented ? status : undefined);
-  const error = options.disabled ? undefined : custom.error;
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target: opener,
+    value: options.multiple ? selected : selected[0],
+    invalid:
+      custom.error ??
+      (options.required && selected.length === 0 ? (options.errorText ?? true) : false),
+    reset: () => {
+      dismiss();
+      setQuery(undefined);
+      pendingNotification.current = null;
+      custom.withdraw();
+      setEmptyChoiceFrom(undefined);
+      setPicked(options.provided.value ? undefined : initial.current);
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
   function labelFor(value: string): ChoiceLabel {
     const choice = roster.find((item) => item.value === value);
     if (choice) return { display: choice.label, name: choice.name };
@@ -132,12 +153,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     : [];
 
   useLayoutEffect(() => {
-    if (options.disabled && open) {
+    if (disabled && open) {
       setOpen(false);
       setQuery(undefined);
       setFocused(false);
     }
-  }, [open, options.disabled]);
+  }, [open, disabled]);
 
   useLayoutEffect(() => {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
@@ -168,6 +189,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   function commit(values: string[]) {
     if (sameSelection(selected, values)) return;
     custom.withdraw();
+    field.clearError();
     const value = options.multiple ? values : (values[0] ?? '');
     const emptyChoice = !options.multiple && values[0] === '';
     pendingNotification.current = { value };
@@ -177,14 +199,14 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   }
 
   function choose(choice: ComboChoice) {
-    if (!presentation.active() || options.disabled || options.loading || choice.disabled) return;
+    if (!presentation.active() || disabled || options.loading || choice.disabled) return;
     commit(chooseComboboxValue(selected, choice.value, options.multiple));
     if (options.multiple) setQuery(undefined);
     else dismiss();
   }
 
   function edit(value: string) {
-    if (options.disabled) return;
+    if (disabled) return;
     setOpen(true);
     setQuery(value);
     options.onKiInput?.({ value });
@@ -194,15 +216,16 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     return (
       <TextInput
         ref={modal ? editor : opener}
+        onLayout={modal ? undefined : field.onLayout}
         accessibilityRole="combobox"
         accessibilityLabel={options.label}
         accessibilityHint={fieldHint(error ?? options.helpText, modal ? status : undefined)}
         accessibilityState={{
-          disabled: options.disabled,
+          disabled: disabled,
           expanded: presented,
           busy: options.loading,
         }}
-        editable={!options.disabled}
+        editable={!disabled}
         autoFocus={modal}
         accessibilityValue={
           !modal && !options.multiple && currentLabel?.name
@@ -214,7 +237,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         onFocus={() => {
           if (modal && !presentation.active()) return;
           setFocused(true);
-          if (!options.disabled && !modal) setOpen(true);
+          if (!disabled && !modal) setOpen(true);
         }}
         onBlur={() => {
           if (modal && !presentation.active()) return;
@@ -222,6 +245,18 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         }}
         onChangeText={(text) => {
           if (!modal || presentation.active()) edit(text);
+        }}
+        onKeyPress={({ nativeEvent: { key } }) => {
+          if (
+            key === 'Backspace' &&
+            options.multiple &&
+            !disabled &&
+            !query &&
+            selected.length > 0 &&
+            (modal ? presentation.active() : !presented)
+          ) {
+            commit(selected.slice(0, -1));
+          }
         }}
         submitBehavior={modal ? 'submit' : undefined}
         style={{
@@ -273,13 +308,13 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                   value,
                   type: 'input',
                   removable: true,
-                  disabled: options.disabled,
+                  disabled: disabled,
                   children: display,
                   removeAriaLabel: options.removeLabel.replaceAll('{label}', () =>
                     collision ? value : name,
                   ),
                   onKiRemove: () => {
-                    if (!options.disabled) {
+                    if (!disabled) {
                       commit(selected.filter((item) => item !== value));
                       focusOverlayTarget(opener.current);
                     }

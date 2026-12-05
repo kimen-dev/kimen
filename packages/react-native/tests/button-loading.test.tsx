@@ -1,6 +1,13 @@
 // @native:ki-button
 // @native:ki-icon-button
 // @spec:046-button-loading
+import { tokens as iconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as actionButton } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as actionSpinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { KiForm } from '@kimen/react-native/ki-form';
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, I18nManager, Platform } from 'react-native';
@@ -361,5 +368,47 @@ it.each(buttonThemes)(
       ).toBeGreaterThanOrEqual(3);
     }
     await view.unmount();
+  },
+);
+
+it.each(['button', 'icon button'] as const)(
+  'S9 S10 blocks the loading %s form actions and restores them on recovery',
+  async (kind) => {
+    const submitted = jest.fn();
+    const submit = { type: 'submit' } as const;
+    const reset = { type: 'reset' } as const;
+    const action = (label: string, type: typeof submit | typeof reset, loading: boolean) =>
+      kind === 'button' ? (
+        <KiButton {...type} loading={loading}>
+          {label}
+        </KiButton>
+      ) : (
+        <KiIconButton {...type} label={label} loading={loading} />
+      );
+    const form = (loading: boolean) => (
+      <KiForm
+        onKiSubmit={submitted}
+        actions={
+          <>
+            {action('Send', submit, loading)}
+            {action('Restore', reset, loading)}
+          </>
+        }
+      >
+        <KiInput {...{ name: 'note', defaultValue: 'Initial' }} label="Note" />
+      </KiForm>
+    );
+    const groups = [formTokens, inputTokens, actionButton, actionSpinner, iconButtonTokens];
+    const view = await renderThemed(form(true), { groups });
+    await fireEvent.changeText(screen.getByLabelText('Note'), 'Edited');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await fireEvent(screen.getByRole('button', { name: 'Restore' }), 'accessibilityTap');
+    expect(submitted).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Note').props.value).toBe('Edited');
+    await view.rerender(themed(form(false), { groups }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    expect(submitted).toHaveBeenCalledWith({ values: { note: 'Edited' } });
+    await fireEvent(screen.getByRole('button', { name: 'Restore' }), 'accessibilityTap');
+    expect(screen.getByLabelText('Note').props.value).toBe('Initial');
   },
 );

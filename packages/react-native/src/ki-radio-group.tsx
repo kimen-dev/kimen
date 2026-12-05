@@ -1,3 +1,6 @@
+import { useAuthoredField, useFormDisabled, useKiForm } from './form-controller.js';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import { Children, isValidElement } from 'react';
 import type { ReactElement } from 'react';
@@ -18,6 +21,13 @@ export type { KiRadioGroupProps } from './generated/ki-radio-group.js';
 export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
   const options = resolveKiRadioGroupProps(props);
   const { tokens, direction, boldText, typography } = useComponentTheme('ki-radio-group');
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue ?? '');
+  const target = useRef<ComponentRef<typeof View>>(null);
+  const [picked, setPicked] = useState(initial.current);
+  const form = useKiForm();
+  const hostOwned = options.provided.value || (!form && options.defaultValue === undefined);
+  const value = hostOwned ? options.value : picked;
   const custom = useFieldError(options.customError);
   const { targets, record } = useDirectionalFocus();
   const roster = Children.toArray(options.children).flatMap((child) =>
@@ -26,14 +36,27 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
       : [],
   );
   const selected =
-    options.value === ''
+    value === ''
       ? null
       : rovingFocusIndex(roster, -1, 'first', {
-          isFocusable: ({ option }) => option.value === options.value,
+          isFocusable: ({ option }) => option.value === value,
         });
-  const error = options.disabled ? undefined : custom.error;
+  const option = selected === null ? undefined : roster[selected]?.option;
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target,
+    value: option?.disabled ? undefined : option?.value,
+    invalid: custom.error ?? (options.required && !option ? (options.errorText ?? true) : false),
+    reset: () => {
+      if (!hostOwned) setPicked(initial.current);
+      custom.withdraw();
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
   const labelHint = fieldHint(options.labelHint);
-  const enabled = ({ option }: (typeof roster)[number]) => !options.disabled && !option.disabled;
+  const enabled = ({ option }: (typeof roster)[number]) => !disabled && !option.disabled;
   function adjacent(i: number, intent: 'previous' | 'next') {
     const next = rovingFocusIndex(roster, i, intent, { isFocusable: enabled, wrap: true });
     const key = next === null ? null : roster[next]?.child.key;
@@ -41,8 +64,9 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
   }
 
   return (
-    <View style={{ direction, gap: tokens['ki-radio-group-gap'] }}>
+    <View onLayout={field.onLayout} style={{ direction, gap: tokens['ki-radio-group-gap'] }}>
       <FieldGroupLabel
+        target={target}
         role="radiogroup"
         label={options.label}
         accessibilityLabel={fieldName(
@@ -51,7 +75,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
           options.questionLabel,
         )}
         hidden={options.labelHidden}
-        disabled={options.disabled}
+        disabled={disabled}
         labelDetailGap={tokens['ki-radio-group-label-hint-gap']}
         labelDetail={
           labelHint ? (
@@ -75,7 +99,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : tokens['ki-radio-group-label-font-weight'],
-          color: options.disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+          color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
         }}
       />
       {roster.map(({ child, option }, index) => (
@@ -84,7 +108,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
           value={{
             size: options.size,
             checked: index === selected,
-            disabled: options.disabled,
+            disabled,
             targetKey: String(child.key),
             recordTarget: record,
             navigation: directions(
@@ -94,8 +118,10 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
               true,
             ),
             select() {
-              if (index === selected || options.disabled || option.disabled) return;
+              if (index === selected || disabled || option.disabled) return;
               custom.withdraw();
+              field.clearError();
+              if (!hostOwned) setPicked(option.value);
               options.onChange?.({ value: option.value });
             },
           }}

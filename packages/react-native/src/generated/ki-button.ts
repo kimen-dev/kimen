@@ -49,6 +49,11 @@ export interface KiButtonProps {
    */
   loadingLabel?: string;
   /**
+   * Form-data key contributed when this button submits its form.
+   * When NOT to use: omit when no submitter value should be sent.
+   */
+  name?: string | undefined;
+  /**
    * Current press state in toggle mode. Set this to initialize or synchronize
    * the state programmatically without emitting a change.
    *
@@ -76,6 +81,25 @@ export interface KiButtonProps {
    * @defaultValue 'neutral'
    */
   tone?: "danger" | "neutral" | "success";
+  /**
+   * Native form action type: `submit` submits the owning form (running
+   * constraint validation and contributing `name`/`value` to the form data),
+   * `reset` restores field defaults, and `button` leaves the form alone.
+   * Toggle mode and configured dialog commands take precedence over form actions.
+   * Cancel a submission from the form's `submit` event (`preventDefault()`);
+   * unlike a native button, `preventDefault()` on the `click` event does not
+   * cancel it. During submission `event.submitter` is a transient native
+   * button carrying this element's `name`/`value`, not the `ki-button` host.
+   * When NOT to use: use `button` when the action must never submit a form.
+   *
+   * @defaultValue 'submit'
+   */
+  type?: "button" | "reset" | "submit";
+  /**
+   * Form-data value paired with `name` when this button submits its form.
+   * When NOT to use: omit when the default empty submitter value is intended.
+   */
+  value?: string | undefined;
   /**
    * Visual hierarchy for the action. Use filled `primary` for the single main
    * action, outlined `secondary` for supporting actions, `quaternary` for

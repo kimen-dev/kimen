@@ -1,3 +1,7 @@
+import { useAuthoredField, useFormDisabled, useKiForm } from './form-controller.js';
+import { plainSlotText } from './overlay-text.js';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import '#kimen-glyph/check';
 import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
@@ -23,9 +27,26 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       ? options.size
       : undefined;
   const scale = size ? (`ki-switch-${size}` as const) : 'ki-switch';
-  const checked = options.checked;
-  const disabled = options.disabled;
-  const error = disabled ? undefined : custom.error;
+  const formTarget = useRef<ComponentRef<typeof View>>(null);
+  const initial = useRef(options.defaultChecked ?? false);
+  const [picked, setPicked] = useState(initial.current);
+  const form = useKiForm();
+  const hostOwned = options.provided.checked || (!form && options.defaultChecked === undefined);
+  const checked = hostOwned ? options.checked : picked;
+  const disabled = useFormDisabled(options.disabled);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.accessibilityLabel ?? plainSlotText(options.children),
+    value: checked ? (options.value ?? 'on') : undefined,
+    disabled,
+    target: formTarget,
+    invalid: custom.error,
+    reset: () => {
+      if (!hostOwned) setPicked(initial.current);
+      custom.withdraw();
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
   const row = options.end !== undefined && options.end !== null && options.end !== false;
   const glyphColor =
     tokens[
@@ -50,6 +71,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       >
         <View style={{ flexShrink: 1 }}>
           <FieldChoice
+            target={formTarget}
+            onLayout={field.onLayout}
             role="switch"
             label={options.accessibilityLabel}
             hint={fieldHint(error ?? options.helpText)}
@@ -69,6 +92,9 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
             }}
             onActivate={() => {
               custom.withdraw();
+              field.clearError();
+              if (!hostOwned) setPicked(!checked);
+              options.onInput?.({ checked: !checked });
               options.onChange?.({ checked: !checked });
             }}
             indicator={(pressed, focused) => {

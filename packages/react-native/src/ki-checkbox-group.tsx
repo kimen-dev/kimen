@@ -1,5 +1,7 @@
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
+import type { ComponentRef } from 'react';
 import { checkboxGroupConstraint } from '#kimen-shared/checkbox-group-constraints';
-import { Children, isValidElement, useState } from 'react';
+import { Children, isValidElement, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -26,31 +28,56 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
       ? [{ child, option: resolveKiCheckboxProps(child.props) }]
       : [],
   );
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue);
+  const target = useRef<ComponentRef<typeof View>>(null);
   const [local, setLocal] = useState<ReadonlyMap<React.Key | null, boolean>>(() => new Map());
   const [touched, setTouched] = useState(false);
   const custom = useFieldError(options.customError);
   const selected = roster.map(({ child, option }) => {
     if (options.provided.value) return options.value.includes(option.value ?? 'on');
-    return option.controlled ? option.checked : (local.get(child.key) ?? option.checked);
+    return option.controlled
+      ? option.checked
+      : (local.get(child.key) ??
+          initial.current?.includes(option.value ?? 'on') ??
+          option.defaultChecked ??
+          option.checked);
   });
-  const count = selected.filter(Boolean).length;
+  const values = roster.flatMap(({ option }, index) =>
+    selected[index] && !option.disabled ? [option.value ?? 'on'] : [],
+  );
+  const count = values.length;
   const invalid = checkboxGroupConstraint(count, options.min, options.max);
-  const error = options.disabled
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    target,
+    disabled,
+    value: values,
+    invalid: custom.error ?? (invalid ? (options.errorText ?? true) : false),
+    reset: () => {
+      setLocal(new Map());
+      custom.withdraw();
+      setTouched(false);
+    },
+  });
+  const error = disabled
     ? undefined
-    : (custom.error ?? (touched && invalid ? options.errorText : undefined));
+    : (custom.error ?? field.error ?? (touched && invalid ? options.errorText : undefined));
 
   return (
-    <View style={{ direction, gap: tokens['ki-checkbox-group-gap'] }}>
+    <View onLayout={field.onLayout} style={{ direction, gap: tokens['ki-checkbox-group-gap'] }}>
       <FieldGroupLabel
+        target={target}
         role="group"
         label={options.label}
         accessibilityLabel={fieldName(options.label, undefined, options.questionLabel)}
         hidden={options.labelHidden}
-        disabled={options.disabled}
+        disabled={disabled}
         hint={fieldHint(error ?? options.helpText)}
         style={{
           ...typography['body-1'],
-          color: tokens[options.disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : typography['body-1'].fontWeight,
@@ -69,10 +96,11 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
             key={child.key}
             value={{
               checked: selected[index] ?? false,
-              disabled: options.disabled,
+              disabled: disabled,
               onChange(next) {
-                if (options.disabled || option.disabled) return;
+                if (disabled || option.disabled) return;
                 custom.withdraw();
+                field.clearError();
                 setTouched(true);
                 if (!options.provided.value) {
                   setLocal((previous) => new Map(previous).set(child.key, next));

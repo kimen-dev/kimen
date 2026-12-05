@@ -26,7 +26,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { FieldMessage } from './field-ui.js';
 import { announceFeedback, useFeedbackAnnouncement } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
-import { useKiFormField } from './form-controller.js';
+import { useFormDisabled, useKiFormField } from './form-controller.js';
 import { resolveKiPromptInputProps } from './generated/ki-prompt-input.js';
 import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/ki-prompt-input.js';
 import { NavigationName } from './navigation-accessibility.js';
@@ -85,7 +85,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     closeLabel,
     commandLabel,
     defaultValue,
-    disabled,
+    disabled: ownDisabled,
     fileCountMessage,
     fileSizeMessage,
     fileTypeMessage,
@@ -115,6 +115,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     value,
     writingMessage,
   } = options;
+  const disabled = useFormDisabled(ownDisabled);
   const { direction, fontScale, tokens, typography } = useComponentTheme('ki-prompt-input');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const enclosure = useRef<ComponentRef<typeof View>>(null);

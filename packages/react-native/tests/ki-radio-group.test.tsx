@@ -2,6 +2,8 @@
 // @native:ki-radio-group
 // @spec:007-ki-radio-group
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -196,4 +198,48 @@ it('S5 S9 leaves an unanswered Android group unchanged during forward and backwa
   await fireEvent.press(option('Europe'));
   expect(option('Europe')).toBeChecked();
   expect(change).toHaveBeenCalledTimes(1);
+});
+
+it('S12 S13 S14 S23 S24 validates an authored group, skips its disabled choice and resets', async () => {
+  const named = { name: 'route', defaultValue: 'north' };
+  const form = await renderAuthoredForm(
+    <>
+      <KiRadioGroup {...named} label="Route">
+        <KiRadio value="north">North</KiRadio>
+        <KiRadio value="south">South</KiRadio>
+      </KiRadioGroup>
+      <KiRadioGroup {...{ name: 'pending' }} label="Pending" required errorText="Choose a route">
+        <KiRadio value="open">Open</KiRadio>
+      </KiRadioGroup>
+      <KiRadioGroup {...{ name: 'closed' }} label="Closed" required value="blocked">
+        <KiRadio value="blocked" disabled>
+          Blocked
+        </KiRadio>
+      </KiRadioGroup>
+    </>,
+    groups,
+  );
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Pending: Choose a route' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'South' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Open' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { route: 'south', pending: 'open' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([['route', 'north']]);
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiRadioGroup {...{ name: 'choice' }} label="Options" value="north" required>
+        <KiRadio value="north">Choice</KiRadio>
+      </KiRadioGroup>
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByRole('radio', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

@@ -1,5 +1,6 @@
-import { use, useEffect, useState } from 'react';
-import type { ReactElement, ReactNode, Ref } from 'react';
+import { composeRefs } from './compose-refs.js';
+import { use, useMemo, useEffect, useState } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
 import type {
   PointerEvent,
@@ -72,6 +73,7 @@ interface ControlProps {
   readonly tone: Tone;
   readonly size: Size;
   readonly role: AccessibilityRole;
+  readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
   readonly disclosure?: DisclosureHandlers | undefined;
@@ -98,6 +100,7 @@ export function Control({
   tone,
   size,
   role,
+  target,
   hint,
   label,
   disclosure,
@@ -228,9 +231,10 @@ export function Control({
     if (key === 'Enter' || key === ' ') setKeyPressed(down && !blocked);
   }
 
+  const bindTarget = useMemo(() => composeRefs(target, controlRef), [controlRef, target]);
   const control = (
     <Pressable
-      ref={controlRef}
+      ref={bindTarget}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

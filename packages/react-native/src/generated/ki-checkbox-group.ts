@@ -10,7 +10,7 @@ export interface KiCheckboxGroupChangeDetail {
  *
  * When to use: Collect independent choices under a shared label and validation message.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiCheckboxGroupProps {
   /**
@@ -80,6 +80,10 @@ export interface KiCheckboxGroupProps {
    */
   min?: number | undefined;
   /**
+   * Form-data key repeated for each selected option.
+   */
+  name?: string | undefined;
+  /**
    * Lays choices out vertically or in a wrapping horizontal row.
    *
    * @defaultValue 'vertical'
@@ -106,6 +110,12 @@ export interface KiCheckboxGroupProps {
    * Cross-platform text association includes the optional visible group label.
    */
   questionLabel?: string;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string[];
 }
 
 const KiCheckboxGroupDefaults = {

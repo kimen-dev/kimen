@@ -1,5 +1,7 @@
 // @native:ki-prompt-input
 // @spec:116-ki-prompt-input
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
@@ -535,4 +537,16 @@ it('S30 Android Back dismisses only the prompt results and keeps the editor draf
   });
   expect(screen.queryByRole('option', { name: 'Notes' })).toBeNull();
   expect(field()).toHaveDisplayValue('@no');
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiPromptInput name="choice" label="Choice" defaultValue="Ready" />
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByLabelText('Choice')).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

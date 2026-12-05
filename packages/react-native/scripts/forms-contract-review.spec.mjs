@@ -38,7 +38,7 @@ it('documents length enforcement for user edits and host drafts in native textar
   expect(help).toMatch(/both modes validate host-supplied drafts/iu);
 });
 
-it('documents cached form order after an idle move in the guide and the S1 matrix row', () => {
+it('documents committed form order in the guide and the S1 matrix row', () => {
   const guide = readFileSync(new URL('../docs/forms-composites.md', import.meta.url), 'utf8');
   const spec = readFileSync(
     new URL('../../../specs/281-react-native-form-composites/spec.md', import.meta.url),
@@ -49,9 +49,8 @@ it('documents cached form order after an idle move in the guide and the S1 matri
 
   for (const source of [guide, order]) {
     const text = source.replaceAll(/\s+/gu, ' ').toLowerCase();
-    expect.soft(text).toContain('first operation after a move without a layout event');
-    expect.soft(text).toContain('previous order and schedule a refresh, even several frames later');
-    expect.soft(text).toContain('field or container layout schedules a refresh');
+    expect.soft(text).toMatch(/measures? (the )?committed/u);
+    expect.soft(text).toContain('logical start to end');
   }
 });
 

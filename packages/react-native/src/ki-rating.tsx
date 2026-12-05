@@ -1,3 +1,5 @@
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
+import type { ComponentRef } from 'react';
 import '#kimen-glyph/heart';
 import '#kimen-glyph/star';
 import { getIcon } from '#kimen-shared/icon-registry';
@@ -20,7 +22,10 @@ export type { KiRatingProps } from './generated/ki-rating.js';
 export function KiRating(props: KiRatingProps): ReactElement {
   const options = resolveKiRatingProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-rating');
-  const [picked, setPicked] = useState(options.value);
+  const disabled = useFormDisabled(options.disabled);
+  const targetRef = useRef<ComponentRef<typeof View>>(null);
+  const initial = useRef(options.defaultValue ?? options.value);
+  const [picked, setPicked] = useState(initial.current);
   const [focused, setFocused] = useState(false);
   const max = ratingMax(options.max);
   const step = ratingStep(options.precision);
@@ -44,10 +49,10 @@ export function KiRating(props: KiRatingProps): ReactElement {
   const geometry = getIcon(icon) ?? getIcon('star');
   const target = Math.max(tokens['ki-control-size-touch'], tokens['ki-rating-target-size']);
   const size = tokens['ki-rating-size'];
-  const off = tokens[options.disabled ? 'ki-rating-disabled-fg' : 'ki-rating-off-fg'];
+  const off = tokens[disabled ? 'ki-rating-disabled-fg' : 'ki-rating-off-fg'];
   const on =
     tokens[
-      options.disabled
+      disabled
         ? 'ki-rating-disabled-fg'
         : options.tone === 'primary'
           ? 'ki-rating-primary-on-fg'
@@ -56,6 +61,18 @@ export function KiRating(props: KiRatingProps): ReactElement {
   const score = ratingLabel(options.scoreLabel, value, max);
 
   const pending = useRef<{ value: number }>(null);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    target: targetRef,
+    disabled,
+    value: value > 0 ? value : undefined,
+    invalid: options.required && !options.readonly && value === 0 ? options.requiredMessage : false,
+    reset: () => {
+      pending.current = null;
+      if (!options.controlled && !options.provided.value) setPicked(initial.current);
+    },
+  });
   useLayoutEffect(() => {
     const detail = pending.current;
     pending.current = null;
@@ -63,12 +80,13 @@ export function KiRating(props: KiRatingProps): ReactElement {
   });
 
   function commit(candidate: number) {
-    if (options.disabled || options.readonly) return;
+    if (disabled || options.readonly) return;
     const proposed = ratingValue(candidate, max, step);
     options.onKiActivate?.({ current: value, proposed });
     if (options.controlled) return;
     const next = changedRating(value, proposed, false);
     if (next === undefined) return;
+    field.clearError();
     const detail = { value: next };
     if (options.provided.value) options.onKiChange?.(detail);
     else {
@@ -126,21 +144,19 @@ export function KiRating(props: KiRatingProps): ReactElement {
   const accessibility = options.readonly
     ? accessibleGraphic(ratingLabel(options.ratedLabel, value, max))
     : {
-        accessible: Platform.OS !== 'android' || !options.disabled,
-        screenReaderFocusable: options.disabled && Platform.OS === 'android',
+        accessible: Platform.OS !== 'android' || !disabled,
+        screenReaderFocusable: disabled && Platform.OS === 'android',
         importantForAccessibility: 'yes' as const,
-        focusable: !options.disabled,
+        focusable: !disabled,
         accessibilityRole: 'adjustable' as const,
         accessibilityLabel: options.label,
         accessibilityHint: options.required && value === 0 ? options.requiredMessage : undefined,
-        accessibilityState: { disabled: options.disabled },
+        accessibilityState: { disabled: disabled },
         accessibilityValue: adjustableValue(
           { min: 0, max, now: value, text: score },
           { min: 0, max, step },
         ),
-        accessibilityActions: options.disabled
-          ? []
-          : [{ name: 'increment' }, { name: 'decrement' }],
+        accessibilityActions: disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }],
       };
 
   return (
@@ -155,6 +171,8 @@ export function KiRating(props: KiRatingProps): ReactElement {
         </Text>
       )}
       <View
+        ref={targetRef}
+        onLayout={field.onLayout}
         {...accessibility}
         onFocus={() => {
           setFocused(true);
@@ -185,7 +203,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
               accessible={false}
               focusable={false}
               importantForAccessibility="no-hide-descendants"
-              disabled={options.disabled}
+              disabled={disabled}
               onPress={({ nativeEvent }) => {
                 const earlier =
                   direction === 'rtl'

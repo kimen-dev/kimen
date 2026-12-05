@@ -11,7 +11,7 @@ it('documents platform traversal and the native checkbox and switch callback tim
   );
   expect({ recipe, s1 }).toEqual({
     recipe: expect.stringContaining('JavaScript arrow-key handling is out of scope for native'),
-    s1: [0, 1].map(() => expect.stringMatching(/^\| S1 \| Adapted \|.*onChange.*input/u)),
+    s1: [0, 1].map(() => expect.stringMatching(/^\| S1 \| Applies \|.*onInput.*then onChange/u)),
   });
   expect(recipe).not.toContain('enables key events by default');
 });

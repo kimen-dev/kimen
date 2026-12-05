@@ -108,9 +108,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
           owner
             ? {
                 target: form,
-                submit: () => {
-                  owner.submit(identity);
-                },
+                submit: () => owner.submit(identity),
               }
             : null
         }

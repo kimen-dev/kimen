@@ -1187,6 +1187,30 @@ describe('ki-input in a real browser', () => {
     expect(el.matches(':invalid')).toBe(true);
   });
 
+  it.each([
+    ['example.test/path', false],
+    ['https://example.test:99999', false],
+    ['https://example.test/path', true],
+    ['mailto:team@example.test', true],
+  ])('S28 submits a URL only when it is absolute and valid (%s)', async (value, valid) => {
+    cleanup();
+    const form = document.createElement('form');
+    form.append(submitButton());
+    document.body.append(form);
+    const field = await mount({ label: 'Site', name: 'site', type: 'url', value }, form);
+    const submissions: FormDataEntryValue[] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push(...new FormData(form).getAll('site'));
+    });
+
+    form.requestSubmit();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(field.matches(':invalid')).toBe(!valid);
+    expect(submissions).toEqual(valid ? [value] : []);
+  });
+
   it('S16 material3 restyles the field through component tokens alone', async () => {
     cleanup();
     ensureTokens();

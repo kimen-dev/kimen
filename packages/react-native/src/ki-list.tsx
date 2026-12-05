@@ -1,3 +1,5 @@
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
+import type { ComponentRef } from 'react';
 import {
   listSelectionValue,
   normalizeListSelection,
@@ -38,6 +40,7 @@ interface ListInput {
 }
 interface Choice extends ListRow {
   readonly selected: boolean;
+  readonly initialSelected: boolean;
 }
 interface PendingWrite {
   readonly values: ReadonlySet<string>;
@@ -105,7 +108,6 @@ function normalizeChoices(state: ListState, mode: Mode): ListState {
 }
 
 function applyHostWrite(state: ListState, input: ListInput): ListState {
-  if (state.input?.provided === input.provided && state.input.value === input.value) return state;
   return {
     ...state,
     input,
@@ -183,9 +185,12 @@ function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode
 
 /** Composes native rows and applies selection only when an option activates. */
 export function KiList(props: KiListProps): ReactElement {
-  const { children, label, onKiChange, provided, selection, value } = resolveKiListProps(props);
+  const { children, label, name, onKiChange, provided, required, selection, value } =
+    resolveKiListProps(props);
   const { tokens, direction } = useComponentTheme('ki-list');
   const mode = normalizeListSelection(selection);
+  const disabled = useFormDisabled();
+  const layoutTarget = useRef<ComponentRef<typeof View>>(null);
   const [state, setState] = useState<ListState>(() => ({ rows: new Map(), notices: [] }));
   const previous = useRef<ReadonlySet<string> | undefined>(undefined);
   const density = tokens['ki-density-space-scale'];
@@ -220,6 +225,39 @@ export function KiList(props: KiListProps): ReactElement {
       : [...state.rows.values()].filter((row) => row.selected).map((row) => row.id),
   );
 
+  const rows = inReadingOrder(state.rows);
+  const values = rows.flatMap((row) =>
+    !row.disabled && row.selected && row.value !== undefined ? [row.value] : [],
+  );
+  const field = useAuthoredField({
+    name,
+    label,
+    target: rows.find((row) => !row.disabled)?.focusTarget,
+    layoutTarget,
+    disabled: disabled || mode === 'none',
+    value: listSelectionValue(mode, values) ?? undefined,
+    invalid: required && values.length === 0,
+    reset: () => {
+      setState((current) => {
+        const reset = { ...current, notices: [] };
+        const restored = provided.value
+          ? applyHostWrite(reset, { provided: true, value })
+          : {
+              ...reset,
+              pending: undefined,
+              preferred: undefined,
+              rows: new Map(
+                inReadingOrder(current.rows).map((row) => [
+                  row.id,
+                  { ...row, selected: row.initialSelected },
+                ]),
+              ),
+            };
+        return normalizeChoices(restored, mode);
+      });
+    },
+  });
+
   const register = useCallback((row: ListRow) => {
     setState((current) => {
       const old = current.rows.get(row.id);
@@ -236,7 +274,11 @@ export function KiList(props: KiListProps): ReactElement {
         row.value !== undefined && (!old || edited ? row.authoredSelected : old.selected);
       return {
         ...current,
-        rows: new Map(current.rows).set(row.id, { ...row, selected }),
+        rows: new Map(current.rows).set(row.id, {
+          ...row,
+          selected,
+          initialSelected: old?.initialSelected ?? row.authoredSelected,
+        }),
         preferred: edited && selected ? row.id : current.preferred,
       };
     });
@@ -255,7 +297,10 @@ export function KiList(props: KiListProps): ReactElement {
     // Child layout effects register the committed row instances before this
     // update consumes the host write, including a same-size replacement.
     setState((current) => {
-      const written = applyHostWrite(current, { provided: provided.value, value });
+      const written =
+        current.input?.provided === provided.value && current.input.value === value
+          ? current
+          : applyHostWrite(current, { provided: provided.value, value });
       return written.rows.size === elements.length ? normalizeChoices(written, mode) : written;
     });
   }, [elements.length, mode, provided.value, state.rows, value]);
@@ -277,7 +322,8 @@ export function KiList(props: KiListProps): ReactElement {
   }, [onKiChange, state.notices]);
 
   function activate(id: string): void {
-    if (mode === 'none') return;
+    if (mode === 'none' || disabled) return;
+    field.clearError();
     setState((current) => {
       const target = current.rows.get(id);
       if (!target || target.disabled) return current;
@@ -303,6 +349,9 @@ export function KiList(props: KiListProps): ReactElement {
 
   return (
     <View
+      ref={layoutTarget}
+      onLayout={field.onLayout}
+      accessibilityHint={field.error}
       accessible={false}
       focusable={false}
       accessibilityRole="list"

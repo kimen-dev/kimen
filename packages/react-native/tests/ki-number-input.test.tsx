@@ -1,6 +1,11 @@
 // @native:ki-number-input
 // @spec:091-ki-number-input
 
+import { KiForm } from '@kimen/react-native/ki-form';
+import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { renderThemed, themed } from './support.js';
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -157,4 +162,99 @@ it('S3 step actions do not create a pending edit when the host declines the valu
   expect(edit.mock.calls).toEqual([[{ value: 4 }]]);
   expect(change.mock.calls).toEqual([[{ value: 4 }]]);
   expect(editor()).toHaveProp('value', '3');
+});
+
+it('S7 S8 blocks an empty required number and resets its uncontrolled value', async () => {
+  const named = { name: 'quantity', defaultValue: 3 };
+  const form = await renderAuthoredForm(
+    <KiNumberInput {...named} label="Quantity" required errorText="Enter a quantity" />,
+    [tokens],
+  );
+  const input = screen.getByLabelText('Quantity', { exact: false });
+  expect(await form.entries()).toEqual([['quantity', 3]]);
+  await fireEvent.changeText(input, '');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Quantity: Enter a quantity' })).toBeTruthy();
+  await form.reset();
+  expect(await form.entries()).toEqual([['quantity', 3]]);
+});
+
+it('S9 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiNumberInput {...{ name: 'choice' }} label="Choice" value={3} required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S7 respects an explicitly empty controlled number when the host declines a step', async () => {
+  const change = jest.fn();
+  const form = await renderAuthoredForm(
+    <KiNumberInput
+      name="seats"
+      label="Seats"
+      value={undefined}
+      required
+      steppers
+      onChange={change}
+    />,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Increase Seats' }));
+  expect(change).toHaveBeenCalledWith({ value: 1 });
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(await form.entries()).toEqual([]);
+});
+
+it('S7 blocks out-of-range drafts until the visible editor value is corrected', async () => {
+  const form = await renderAuthoredForm(
+    <KiNumberInput
+      name="quantity"
+      label="Quantity"
+      min={1}
+      max={10}
+      errorText="Enter 1 through 10"
+    />,
+    [tokens],
+  );
+  const input = screen.getByLabelText('Quantity');
+  for (const invalid of ['0', '100']) {
+    await fireEvent.changeText(input, invalid);
+    expect(input.props.value).toBe(invalid);
+    await form.submit();
+    expect(form.submitted).not.toHaveBeenCalled();
+    expect(await form.entries()).toEqual([]);
+  }
+  await fireEvent(input, 'blur');
+  expect(input.props.value).toBe('10');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { quantity: 10 } });
+});
+
+it('S7 validates the displayed controlled number when a bound changes', async () => {
+  const submit = jest.fn();
+  const groups = [tokens, formTokens];
+  const form = (max: number) => (
+    <KiForm onKiSubmit={submit}>
+      <KiNumberInput
+        name="quantity"
+        label="Quantity"
+        value={100}
+        max={max}
+        errorText="Outside the range"
+      />
+    </KiForm>
+  );
+  const view = await renderThemed(form(150), { groups });
+  await view.rerender(themed(form(10), { groups }));
+  expect(screen.getByLabelText('Quantity').props.value).toBe('100');
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(submit).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Quantity: Outside the range' })).toBeTruthy();
 });

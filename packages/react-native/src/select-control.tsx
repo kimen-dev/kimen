@@ -4,6 +4,7 @@ import {
   committableOption,
   reconcileSelection,
   selectRequest,
+  selectValueMissing,
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import { composeRefs } from './compose-refs.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import type { resolveKiSelectProps } from './generated/ki-select.js';
 import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -38,11 +40,15 @@ export interface OptionRow {
 export function SelectControl({
   options,
   roster,
+  schemaOwned = false,
 }: {
   options: ReturnType<typeof resolveKiSelectProps>;
   roster: readonly OptionRow[];
+  schemaOwned?: boolean;
 }): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue);
   const opener = useRef<ComponentRef<typeof View>>(null);
   const externalOpener = options.openerRef;
   const bindOpener = useMemo(() => composeRefs(opener, externalOpener), [externalOpener]);
@@ -51,7 +57,7 @@ export function SelectControl({
   const controlledValue = options.provided.value ? options.value : undefined;
   const [model, setModel] = useState(() => ({
     controlledValue,
-    state: selectRequest<OptionRow['identity']>(controlledValue),
+    state: selectRequest<OptionRow['identity']>(controlledValue ?? initial.current),
   }));
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -75,10 +81,32 @@ export function SelectControl({
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
   const highlight = match < 0 ? first : match;
-  const presented = open && !options.disabled;
+  const presented = open && !disabled;
   const presentation = usePickerPresentation(presented);
   const text = selected ? selected.label || selected.content : options.placeholder;
-  const error = options.disabled ? undefined : custom.error;
+  const field = useAuthoredField(
+    {
+      name: options.name,
+      label: options.label,
+      target: opener,
+      disabled,
+      value: selected?.value,
+      invalid:
+        custom.error ??
+        (selectValueMissing(options.required, selected?.value ?? null)
+          ? (options.errorText ?? true)
+          : false),
+      reset: () => {
+        dismiss();
+        pending.current = null;
+        if (controlledValue === undefined)
+          setModel({ controlledValue, state: selectRequest(initial.current) });
+        custom.withdraw();
+      },
+    },
+    !schemaOwned,
+  );
+  const error = disabled ? undefined : (custom.error ?? field.error);
   const name = fieldName(
     options.label,
     options.requiredInstruction ?? fieldHint(options.labelHint),
@@ -91,12 +119,12 @@ export function SelectControl({
   );
 
   useLayoutEffect(() => {
-    if (options.disabled && open) {
+    if (disabled && open) {
       setOpen(false);
       setTyped('');
       setActiveRow(undefined);
     }
-  }, [open, options.disabled]);
+  }, [open, disabled]);
 
   useLayoutEffect(() => {
     if (!pending.current) return;
@@ -115,10 +143,11 @@ export function SelectControl({
 
   function commit(index: number) {
     const choice = committableOption(roster, index);
-    if (!presentation.active() || !choice || options.disabled) return;
+    if (!presentation.active() || !choice || disabled) return;
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
+    field.clearError();
     setModel({ controlledValue, state: { identity: choice.identity } });
     const detail = { value: choice.value };
     pending.current = detail;
@@ -126,7 +155,7 @@ export function SelectControl({
   }
 
   function activate() {
-    if (!options.disabled) setOpen(true);
+    if (!disabled) setOpen(true);
   }
 
   const captionProps = {
@@ -168,7 +197,7 @@ export function SelectControl({
             : tokens['ki-select-label-font-weight'],
           color:
             tokens[
-              options.disabled
+              disabled
                 ? 'ki-select-disabled-label-fg'
                 : focused
                   ? 'ki-select-focus-label-fg'
@@ -183,14 +212,15 @@ export function SelectControl({
       </Text>
       <Pressable
         ref={bindOpener}
-        accessible={Platform.OS !== 'android' || !options.disabled}
-        screenReaderFocusable={options.disabled && Platform.OS === 'android'}
+        onLayout={field.onLayout}
+        accessible={Platform.OS !== 'android' || !disabled}
+        screenReaderFocusable={disabled && Platform.OS === 'android'}
         importantForAccessibility="yes"
-        focusable={!options.disabled}
+        focusable={!disabled}
         accessibilityRole="combobox"
         accessibilityLabel={name}
         accessibilityHint={fieldHint(error ?? options.helpText)}
-        accessibilityState={{ disabled: options.disabled, expanded: presented }}
+        accessibilityState={{ disabled: disabled, expanded: presented }}
         accessibilityValue={{
           text: selected ? selected.accessibleLabel : options.placeholder,
         }}
@@ -200,11 +230,11 @@ export function SelectControl({
         onBlur={() => {
           setFocused(false);
         }}
-        disabled={options.disabled}
+        disabled={disabled}
         onPress={activate}
         onAccessibilityTap={activate}
         style={({ pressed }) => {
-          const state = options.disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
+          const state = disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
           return {
             minHeight: target,
             minWidth: tokens['ki-select-min-inline-size'],
@@ -217,7 +247,7 @@ export function SelectControl({
             paddingStart: tokens[`${size}-padding-inline`],
             paddingEnd: tokens[`${size}-padding-inline`],
             backgroundColor:
-              pressed && !options.disabled
+              pressed && !disabled
                 ? formPressed(
                     tokens,
                     tokens[`ki-select-${state}-bg`],
@@ -229,12 +259,9 @@ export function SelectControl({
               ? tokens['ki-text-danger-high-em']
               : tokens[`ki-select-${state}-border`],
             borderWidth: tokens['ki-select-border-width'],
-            outlineColor:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-color'] : undefined,
-            outlineWidth:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-width'] : undefined,
-            outlineOffset:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-offset'] : undefined,
+            outlineColor: focused && !disabled ? tokens['ki-select-focus-ring-color'] : undefined,
+            outlineWidth: focused && !disabled ? tokens['ki-select-focus-ring-width'] : undefined,
+            outlineOffset: focused && !disabled ? tokens['ki-select-focus-ring-offset'] : undefined,
           };
         }}
       >
@@ -242,7 +269,7 @@ export function SelectControl({
         <DecorativeGlyph
           name="chevron-down"
           size={tokens['ki-select-indicator-glyph-size']}
-          ink={tokens[options.disabled ? 'ki-select-disabled-fg' : 'ki-select-rest-fg']}
+          ink={tokens[disabled ? 'ki-select-disabled-fg' : 'ki-select-rest-fg']}
           strokeWidth={tokens['ki-control-border-width']}
         />
       </Pressable>

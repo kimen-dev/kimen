@@ -71,3 +71,9 @@ Feature: Native form composites expose mobile actions
     When the user chooses "No company" and the app later echoes the submitted value
     Then the field displays "No company"
     And the choice is marked selected when the picker reopens, even if its options were reloaded
+
+  # S11
+  Scenario: A disabled native fieldset takes precedence over a nested fieldset
+    Given a disabled native fieldset contains an enabled fieldset with a named editor
+    When the outer fieldset becomes enabled
+    Then the editor becomes available and contributes its preserved value

@@ -170,7 +170,7 @@ Feature: Native conversation and composition
 | S12 | Adapted | The field, attachments, remove and stop controls have names. Writing appears as status and is announced politely. |
 | S13 | Adapted | KiForm receives the plain text draft under its declared name. |
 | S14 | Adapted | KiForm resets uncontrolled text and clears pending attachments. A controlled value stays host-owned. |
-| S15 | Adapted | The disabled prop disables editing and sending and excludes the field from KiForm. Native has no HTML fieldset. |
+| S15 | Applies | Disabling its KiFormFieldset prevents editing and sending and excludes the draft from submission. |
 | S16 | Adapted | The generated surface token paints the composer. |
 | S17 | Applies | Attach and send align to logical start and end. |
 | S18 | Adapted | The native attachment and send actions meet the touch-target token. |

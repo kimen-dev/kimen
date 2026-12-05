@@ -206,7 +206,7 @@ export interface KiPromptInputProps {
    */
   pickAttachments?: (options: { accept: string; maxFiles?: number | undefined; maxSize?: number | undefined }) => readonly { uri: string; name: string; type?: string; size?: number }[] | Promise<readonly { uri: string; name: string; type?: string; size?: number }[]>;
   /**
-   * Initial and reset text for an uncontrolled native composer.
+   * Initial and reset value for an uncontrolled native field.
    *
    * Seeds an uncontrolled draft and supplies its KiForm reset value.
    */

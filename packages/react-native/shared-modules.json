@@ -1,4 +1,5 @@
 {
+  "absolute-url": "packages/elements/src/utils/absolute-url.ts",
   "anchored-overlay-position": "packages/elements/src/utils/anchored-overlay-position.ts",
   "array-data": "packages/elements/src/utils/array-data.ts",
   "button-group-presentation": "packages/elements/src/components/ki-button-group/ki-button-group.presentation.ts",

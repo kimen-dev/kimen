@@ -1,4 +1,6 @@
-import type { ReactElement, ReactNode, Ref } from 'react';
+import { composeRefs } from './compose-refs.js';
+import { useMemo } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 import type { TextStyle } from 'react-native';
@@ -8,6 +10,8 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceProps {
+  readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
+  readonly onLayout?: (() => void) | undefined;
   readonly role: 'checkbox' | 'radio' | 'switch';
   readonly label?: string | undefined;
   readonly hint?: string | undefined;
@@ -26,6 +30,8 @@ interface ChoiceProps {
 }
 
 export function FieldChoice({
+  target,
+  onLayout,
   role,
   label,
   hint,
@@ -44,7 +50,8 @@ export function FieldChoice({
 }: ChoiceProps): ReactElement {
   const { tokens, direction } = useComponentTheme();
   const { focused, focusEvents } = useNativeFocus(!disabled);
-  const target = Math.max(tokens['ki-control-size-touch'], minTarget);
+  const bindTarget = useMemo(() => composeRefs(target, controlRef), [controlRef, target]);
+  const touchSize = Math.max(tokens['ki-control-size-touch'], minTarget);
   const labelText =
     children != null && children !== '' && children !== false ? (
       <Text style={labelStyle}>{children}</Text>
@@ -56,8 +63,9 @@ export function FieldChoice({
 
   return (
     <Pressable
-      ref={controlRef}
+      ref={bindTarget}
       {...navigation}
+      onLayout={onLayout}
       accessible
       accessibilityRole={role}
       accessibilityLabel={label}
@@ -71,8 +79,8 @@ export function FieldChoice({
       style={{
         direction,
         alignSelf: 'flex-start',
-        minWidth: target,
-        minHeight: target,
+        minWidth: touchSize,
+        minHeight: touchSize,
         flexShrink: 1,
         flexDirection: 'row',
         alignItems: 'center',

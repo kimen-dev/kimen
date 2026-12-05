@@ -1,5 +1,10 @@
 // @native:ki-button
 // @spec:002-ki-button
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
+import { tokens as actionButton } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as actionSpinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Linking, Platform, Text } from 'react-native';
@@ -527,4 +532,29 @@ it('recomputes quaternary hover paint on the same host after variant changes', a
   await view.rerender(themed(render('quaternary')));
   expect(button()).toBe(anchor);
   expect(painted().backgroundColor).toBe(hover);
+});
+
+it('S7 submits the named button value through KiForm', async () => {
+  const form = await renderAuthoredForm(
+    <KiButton type="submit" name="intent" value="send">
+      Send
+    </KiButton>,
+    [actionButton, actionSpinner],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  expect(form.submitted).toHaveBeenCalledWith({ values: { intent: 'send' } });
+});
+
+it('S12 resets an edited field through an authored reset button', async () => {
+  const form = await renderAuthoredForm(
+    <>
+      <KiInput name="note" defaultValue="Initial" label="Note" />
+      <KiButton type="reset">Restore</KiButton>
+    </>,
+    [actionButton, actionSpinner, inputTokens],
+  );
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Edited');
+  await fireEvent.press(screen.getByRole('button', { name: 'Restore' }));
+  expect(await form.entries()).toEqual([['note', 'Initial']]);
+  expect(form.submitted).not.toHaveBeenCalled();
 });

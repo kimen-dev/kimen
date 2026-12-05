@@ -1,3 +1,4 @@
+import { useFormAction, useFormDisabled } from './form-controller.js';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -24,7 +25,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     accessibilityHint,
     onClick,
     onKiChange,
-    disabled,
+    disabled: ownDisabled,
     loading,
     loadingLabel,
     selected,
@@ -32,19 +33,28 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     variant,
     size,
     tone,
+    type,
   } = resolveKiIconButtonProps(props);
+  const disabled = useFormDisabled(ownDisabled);
   const theme = useComponentTheme('ki-icon-button');
   const selection = useSelection(selected, toggle, onKiChange);
   const checked = toggle ? selection.selected : pressed;
+  const formAction = useFormAction(
+    checked === undefined ? type : undefined,
+    disabled || loading,
+    onClick,
+  );
   function activate() {
     selection.activate();
-    onClick?.();
+    if (formAction) void formAction.activate();
+    else onClick?.();
   }
 
   const disclosure = useStandaloneDisclosure(expanded, disabled, loading, label, activate);
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
+      target={formAction?.target}
       variant={controlVariant(variant, 'ki-icon-button', theme.theme)}
       tone={controlTone(tone)}
       size={controlSize(size)}

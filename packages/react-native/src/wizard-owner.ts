@@ -17,7 +17,7 @@ interface WizardPosition {
   readonly order: number;
   readonly selection?: string | undefined;
   readonly register: (step: WizardRegistration) => () => void;
-  readonly submit: (identity: string) => void;
+  readonly submit: (identity: string) => Promise<void>;
 }
 
 export const WizardPosition = createContext<WizardPosition | null>(null);

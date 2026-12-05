@@ -7,7 +7,7 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  *
  * When to use: Edit localized quantities or activate bounded steppers.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiNumberInputProps {
   /**
@@ -87,6 +87,10 @@ export interface KiNumberInputProps {
    */
   minimumMessage?: string;
   /**
+   * Form-data key for the plain numeric value.
+   */
+  name?: string | undefined;
+  /**
    * Checks an empty edit on blur. Provide errorText for the validation message and helpText for any localized entry instructions.
    *
    * @defaultValue false
@@ -121,6 +125,12 @@ export interface KiNumberInputProps {
    * On each user edit.
    */
   onInput?: (detail: { value: number | undefined }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: number;
   /**
    * Explicit locale for formatting and editing.
    *

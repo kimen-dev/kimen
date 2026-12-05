@@ -3,11 +3,11 @@ import { expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
-// Merged focus entries that exceeded their caps use the measured gzip sizes plus 64 B.
+// Reviewed caps for the combined native entries.
 it.each([
-  ['./ki-form', 13_320],
-  ['./ki-wizard', 16_639],
-  ['./ki-wizard-step', 13_911],
+  ['./ki-form', 13_472],
+  ['./ki-wizard', 16_932],
+  ['./ki-wizard-step', 14_030],
   ['./ki-calendar', 11_795],
   ['./ki-date-picker', 14_816],
 ])('enforces the %s consumer cap', (entry, cap) => {
