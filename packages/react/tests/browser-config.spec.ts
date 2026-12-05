@@ -19,7 +19,7 @@ it.each(['18', '19'])('keeps React %s and a fresh guide optimizer cache', async 
     peerRoot = realpathSync(fixture);
     for (const [name, entries] of [
       ['react', ['index', 'jsx-runtime', 'jsx-dev-runtime']],
-      ['react-dom', ['index', 'client']],
+      ['react-dom', ['index', 'client', 'server', 'server.browser']],
     ] as const) {
       const directory = join(peerRoot, 'node_modules', name);
       mkdirSync(directory, { recursive: true });
@@ -51,6 +51,10 @@ it.each(['18', '19'])('keeps React %s and a fresh guide optimizer cache', async 
         {
           find: /^react-dom\/client$/u,
           replacement: join(peerRoot, 'node_modules/react-dom/client.js'),
+        },
+        {
+          find: /^react-dom\/server$/u,
+          replacement: join(peerRoot, 'node_modules/react-dom/server.browser.js'),
         },
       ]
     : undefined;

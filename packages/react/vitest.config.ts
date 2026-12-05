@@ -25,6 +25,8 @@ const peerImports = [
   ['react/jsx-dev-runtime', /^react\/jsx-dev-runtime$/u],
   ['react-dom', /^react-dom$/u],
   ['react-dom/client', /^react-dom\/client$/u],
+  // Node's resolver selects server.node for the bare server subpath.
+  ['react-dom/server.browser', /^react-dom\/server$/u],
 ] as const;
 const peerViteConfig =
   peer && peerRoot
@@ -58,7 +60,13 @@ export default defineConfig({
   ...peerViteConfig,
   define,
   optimizeDeps: {
-    include: ['@stencil/core/internal/client', 'react', 'react-dom', 'react-dom/client'],
+    include: [
+      '@stencil/core/internal/client',
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-dom/server',
+    ],
   },
   test: {
     projects: [
