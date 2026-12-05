@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import type { CompositeSheetProps } from './composite-sheet.js';
@@ -27,6 +27,7 @@ export interface DeferredSheetProps extends CompositeSheetProps {
 
 interface TriggerProps extends OverlayPressProps {
   accessibilityLabel?: string;
+  children?: ReactNode;
   ref?: Ref<OverlayFocusTarget>;
 }
 
@@ -70,7 +71,9 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
         <View
           ref={anchor}
           collapsable={false}
-          onLayout={() => { setLayout((previous) => previous + 1); }}
+          onLayout={() => {
+            setLayout((previous) => previous + 1);
+          }}
           style={{ alignSelf: 'flex-start' }}
         >
           {cloneElement(control, {
@@ -78,6 +81,15 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
             ...overlayActivation(control.props, () => {
               if (open) close();
               else setOpen(true);
+            }),
+            ...(busy && {
+              children: (
+                <ActivityIndicator
+                  accessible={false}
+                  color={ink}
+                  testID="kimen-menu-anchor-loading"
+                />
+              ),
             }),
             accessibilityState: {
               ...control.props.accessibilityState,
@@ -98,7 +110,9 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
         scrim={options.scrim ?? true}
         onScrim={options.lightDismiss === false ? undefined : close}
         onEscape={close}
-        onShow={() => { setShown(true); }}
+        onShow={() => {
+          setShown(true);
+        }}
         onClosed={options.onClosed}
       >
         {(entry, panelRef) =>

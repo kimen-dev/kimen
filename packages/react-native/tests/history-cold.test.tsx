@@ -6,7 +6,7 @@ import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as history } from '@kimen/react-native/theme/onmars/ki-conversation-list';
 import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-menu-item';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { holdLazyImports } from './hold-lazy-imports.js';
 import type * as Cold from './hold-lazy-imports.js';
 import { renderNavigation } from './navigation-support.js';
@@ -46,11 +46,17 @@ it('S6 dismisses both cold history surfaces before their content resolves', asyn
   const opener = () => action('Options for Release notes');
   await fireEvent.press(opener());
   expect(state(opener())).toMatchObject({ expanded: false, busy: true });
+  expect(
+    within(opener()).getByTestId('kimen-menu-anchor-loading', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
   expect(action('Cancel')).toBeOnTheScreen();
   expect(screen.getByText('Rename')).toBeOnTheScreen();
   await fireEvent(modal(), 'requestClose');
   await act(releaseMenu);
   expect(state(opener())).toMatchObject({ expanded: false, busy: false });
+  expect(
+    within(opener()).queryByTestId('kimen-menu-anchor-loading', { includeHiddenElements: true }),
+  ).toBeNull();
   expect(screen.queryByRole('menuitem')).toBeNull();
 
   await fireEvent.press(opener());

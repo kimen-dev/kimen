@@ -3,7 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { holdLazyImports } from './hold-lazy-imports.js';
 import type * as Cold from './hold-lazy-imports.js';
 import { toolbarWidths, toolbars } from './navigation-workflows-support.js';
@@ -27,12 +27,18 @@ it('S4 keeps the cold overflow busy and dismisses it through Android Back', asyn
   const opener = () => action('More actions');
   await fireEvent.press(opener());
   expect(state(opener())).toMatchObject({ expanded: false, busy: true });
+  expect(
+    within(opener()).getByTestId('kimen-menu-anchor-loading', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
   expect(action('Close')).toBeOnTheScreen();
   expect(screen.getByText('Paste')).toBeOnTheScreen();
   expect(screen.queryByRole('menuitem', { name: 'Paste' })).toBeNull();
   await fireEvent(modal(), 'requestClose');
   await act(release);
   expect(state(opener())).toMatchObject({ expanded: false, busy: false });
+  expect(
+    within(opener()).queryByTestId('kimen-menu-anchor-loading', { includeHiddenElements: true }),
+  ).toBeNull();
   expect(screen.queryByRole('menuitem')).toBeNull();
   await fireEvent.press(opener());
   expect(state(opener())).toMatchObject({ expanded: true, busy: false });
