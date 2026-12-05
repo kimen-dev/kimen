@@ -1,13 +1,16 @@
 import type { ReactNode, Ref } from 'react';
 import { View } from 'react-native';
-import type { AccessibilityState } from 'react-native';
+import type { PressableProps } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 
-interface MenuAnchorProps {
+interface MenuAnchorProps
+  extends Pick<
+    PressableProps,
+    'accessibilityState' | 'accessibilityActions' | 'onAccessibilityAction'
+  > {
   accessibilityLabel: string;
-  accessibilityState?: AccessibilityState;
   ref?: Ref<OverlayFocusTarget>;
   fill: string;
   ink: string;
@@ -22,6 +25,8 @@ interface MenuAnchorProps {
 export function MenuAnchor({
   accessibilityLabel,
   accessibilityState,
+  accessibilityActions,
+  onAccessibilityAction,
   ref,
   fill,
   ink,
@@ -35,6 +40,8 @@ export function MenuAnchor({
     <CompositeAction
       label={accessibilityLabel}
       accessibilityState={accessibilityState}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       controlRef={ref}
       paint={{ fill, ink }}
       onFocus={onFocus}

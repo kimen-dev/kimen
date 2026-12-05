@@ -111,6 +111,23 @@ it('S4 restores the avatar on platform dismissal', async () => {
   }
 });
 
+it('S4 exposes Android account disclosure before opening and after dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(<KiUserMenu name="Avery Lane" />);
+  const trigger = action('Account: Avery Lane, AL');
+  const expand = { name: 'kimen-expand', label: 'Expand Account: Avery Lane, AL' };
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+  await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: expand.name } });
+  expect(row('Sign out')).toBeOnTheScreen();
+  expect(trigger.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Account: Avery Lane, AL' },
+  ]);
+  await fireEvent(modal(), 'requestClose');
+  expect(screen.queryByRole('menuitem', { name: 'Sign out' })).toBeNull();
+  expect(action('Account: Avery Lane, AL')).toBe(trigger);
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+});
+
 it('S5 takes its background from the account panel token', async () => {
   await renderOverlay(<KiUserMenu name="Mars Gotta" open />, {
     theme: material,
