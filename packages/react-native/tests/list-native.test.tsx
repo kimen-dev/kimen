@@ -1,7 +1,7 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
@@ -19,7 +19,7 @@ import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { renderThemed, state, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
-const { KiListItem } = listItem;
+const { KiListItem, KiListItemAction } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
 
 it.each(['button', 'link', 'switch', 'composed'] as const)(
@@ -85,6 +85,61 @@ it.each(['button', 'link', 'switch', 'composed'] as const)(
     expect(onNavigate).toHaveBeenCalledTimes(1);
     await user.press(screen.getByTestId('passive-badge'));
     expect(onNavigate.mock.calls).toEqual([['/north']]);
+  },
+);
+
+it.each(['direct', 'composed'] as const)(
+  'S12 S15 retains the state of a %s action caption when disabling and re-enabling',
+  async (kind) => {
+    const activate = jest.fn();
+    const navigate = jest.fn();
+    function Caption() {
+      const [draft, setDraft] = useState(0);
+      return (
+        <Text
+          onPress={() => {
+            setDraft((current) => current + 1);
+          }}
+        >
+          Draft {draft}
+        </Text>
+      );
+    }
+    const row = (disabled: boolean) => {
+      const action = (
+        <Pressable role="button" disabled={disabled} onPress={activate} testID="draft-action">
+          <Caption />
+        </Pressable>
+      );
+      return (
+        <KiListItem
+          href="/north"
+          end={
+            kind === 'composed' ? (
+              <KiListItemAction disabled={disabled}>{action}</KiListItemAction>
+            ) : (
+              action
+            )
+          }
+        >
+          North
+        </KiListItem>
+      );
+    };
+    const settings = { ...theme, onNavigate: navigate };
+    const mounted = await renderThemed(row(false), settings);
+    await fireEvent.press(screen.getByText('Draft 0'));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await mounted.rerender(themed(row(true), settings));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    expect(activate).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    await mounted.rerender(themed(row(false), settings));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    expect(activate).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
   },
 );
 

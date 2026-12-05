@@ -54,12 +54,15 @@ export function KiListItemAction({
   readonly children: ReactNode;
   readonly disabled: boolean;
 }): ReactElement {
-  return disabled ? (
-    <View accessible={false} pointerEvents="box-only" onStartShouldSetResponder={() => true}>
+  return (
+    <View
+      accessible={false}
+      collapsable={false}
+      pointerEvents={disabled ? 'box-only' : 'box-none'}
+      onStartShouldSetResponder={disabled ? () => true : undefined}
+    >
       {children}
     </View>
-  ) : (
-    <>{children}</>
   );
 }
 
@@ -135,10 +138,10 @@ function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: str
         if (name) action = cloneElement(child, { accessibilityLabel: name });
       }
     }
-    if (!linked || !isDisabledAction(child.props)) return action;
+    if (!linked) return action;
 
     return (
-      <KiListItemAction key={child.key} disabled>
+      <KiListItemAction key={child.key} disabled={isDisabledAction(child.props)}>
         {action}
       </KiListItemAction>
     );

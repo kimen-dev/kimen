@@ -94,13 +94,20 @@ Feature: Native display composites
     Given a linked North row with a caption in a passive native view and a separate Remove action
     When assistive technology traverses the row
     Then North is exposed once as a link and Remove is a separate action
+
+  # S15
+  Scenario: Disabling a linked-row action preserves its caption state
+    Given a trailing Draft action with an edited caption
+    When the app disables and re-enables the action
+    Then the edited caption remains throughout
+    And tapping the disabled action neither activates it nor opens the row
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S4, S5, S8, S11, S12 | |
+| Core behavior | S4, S5, S8, S11, S12, S15 | |
 | Keyboard path | S6 | |
 | Assistive-tech outcome | S1, S2, S3, S6, S9, S10, S13, S14 | |
 | Form participation | | The host owns forms and selected application values. |
