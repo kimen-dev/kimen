@@ -6,6 +6,11 @@ type EventNames = Record<string, string>;
 interface Registration extends EventListenerObject {
   callback: EventListener;
 }
+
+interface PropResets {
+  defaults: Readonly<Record<string, unknown>>;
+  attributes: Readonly<Record<string, string>>;
+}
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/consistent-type-definitions -- preserve the generated default event type
 type NoEvents = {};
 type StencilProps<I extends HTMLElement, E extends EventNames, C, R extends keyof C> = Omit<
@@ -17,9 +22,7 @@ type StencilProps<I extends HTMLElement, E extends EventNames, C, R extends keyo
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the wrapper's existing event signature
     [K in keyof E]: E[K] extends EventName<infer T> ? (event: T) => void : (event: any) => void;
   }> &
-  Required<Pick<C, R>> &
-  Partial<Omit<C, R>> &
-  RefAttributes<I>;
+  Required<Pick<C, R>> & { [K in Exclude<keyof C, R>]?: C[K] | undefined } & RefAttributes<I>;
 
 export type StencilReactComponent<
   I extends HTMLElement,
@@ -33,7 +36,7 @@ const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 
 /** A supplied mutable prop controls the live value. Ordinary props follow React's prop edges. */
-export function shouldCommitProperty(
+function shouldCommitProperty(
   previous: Record<string, unknown>,
   next: Record<string, unknown>,
   host: Record<string, unknown>,
@@ -44,9 +47,7 @@ export function shouldCommitProperty(
   if (mutableProps.includes(key)) {
     return value !== undefined && !Object.is(host[key], value);
   }
-  return (
-    !Object.is(previous[key], value) || Object.hasOwn(previous, key) !== Object.hasOwn(next, key)
-  );
+  return !Object.is(previous[key], value);
 }
 
 export function createComponent<
@@ -59,17 +60,20 @@ export function createComponent<
   elementClass,
   events,
   mutableProps = [],
+  propResetData = '{"defaults":{},"attributes":{}}',
   defineCustomElement,
 }: {
   tagName: string;
   elementClass: { prototype: I };
   events: E;
   mutableProps?: readonly string[];
+  propResetData?: string;
   defineCustomElement: () => void;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
   const eventNames: EventNames = events;
   const eventName = (key: string) => (Object.hasOwn(events, key) ? eventNames[key] : undefined);
+  let resets: PropResets | undefined;
 
   const Component = forwardRef<I, StencilProps<I, E, C, R>>((props, ref) => {
     const host = useRef<I | null>(null);
@@ -87,6 +91,8 @@ export function createComponent<
     }
 
     useCommitEffect(() => {
+      // Child commits have already updated the live controls. Reconcile against
+      // those values without scheduling writes beyond this layout effect.
       const node = host.current;
       if (!node) return;
       const properties = node as unknown as Record<string, unknown>;
@@ -123,8 +129,21 @@ export function createComponent<
       for (const key of keys) {
         if (eventName(key) || !propChanged(key)) continue;
         const value = elementProps[key];
-        properties[key] = value;
-        if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
+        if (value === undefined) {
+          resets ??= JSON.parse(propResetData) as PropResets;
+          if (Object.hasOwn(resets.defaults, key)) {
+            const fallback = resets.defaults[key];
+            properties[key] = Array.isArray(fallback) ? Array.from<unknown>(fallback) : fallback;
+          } else {
+            node.removeAttribute(resets.attributes[key] ?? key);
+            // Stencil clears an attribute-backed prop with null. A prop whose
+            // attribute has yet to reflect, or has no attribute, needs that same reset.
+            if (!(key in HTMLElement.prototype) && properties[key] != null) properties[key] = null;
+          }
+        } else {
+          properties[key] = value;
+          if (value === null && key in HTMLElement.prototype) node.removeAttribute(key);
+        }
       }
       // Stencil also owns classes on the host, including hydration and scope markers.
       if (previousClass.current !== nextClass) {

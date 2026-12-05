@@ -21,6 +21,7 @@ export type KiVoiceInputEvents = {
 export const KiVoiceInput: StencilReactComponent<KiVoiceInputElement, KiVoiceInputEvents, Components.KiVoiceInput> = /*@__PURE__*/ createComponent<KiVoiceInputElement, KiVoiceInputEvents, Components.KiVoiceInput>({
     tagName: 'ki-voice-input',
     mutableProps: ["state"],
+    propResetData: "{\"defaults\":{\"addedLabel\":\"Added to prompt\",\"capture\":\"local\",\"deniedLabel\":\"Microphone access was denied\",\"elapsed\":0,\"level\":0,\"levelLabel\":\"Microphone level\",\"listeningLabel\":\"Listening\",\"maxDuration\":0,\"permissionLabel\":\"Requesting microphone access\",\"startLabel\":\"Start dictation\",\"stopLabel\":\"Stop dictation\",\"transcribingLabel\":\"Transcribing\",\"unavailableLabel\":\"Microphone capture is unavailable\"},\"attributes\":{\"target\":\"for\"}}",
     elementClass: KiVoiceInputElement,
     events: {
       onKiRecordRequest: 'ki-record-request',

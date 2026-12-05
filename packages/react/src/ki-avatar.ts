@@ -16,6 +16,7 @@ export type KiAvatarEvents = NonNullable<unknown>;
 
 export const KiAvatar: StencilReactComponent<KiAvatarElement, KiAvatarEvents, Components.KiAvatar> = /*@__PURE__*/ createComponent<KiAvatarElement, KiAvatarEvents, Components.KiAvatar>({
     tagName: 'ki-avatar',
+    propResetData: "{\"defaults\":{\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiAvatarElement,
     events: {} as KiAvatarEvents,
     defineCustomElement: defineKiAvatar,

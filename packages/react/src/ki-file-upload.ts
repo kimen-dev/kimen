@@ -22,6 +22,7 @@ export type KiFileUploadEvents = {
 export const KiFileUpload: StencilReactComponent<KiFileUploadElement, KiFileUploadEvents, Components.KiFileUpload> = /*@__PURE__*/ createComponent<KiFileUploadElement, KiFileUploadEvents, Components.KiFileUpload>({
     tagName: 'ki-file-upload',
     mutableProps: ["disabled","files","multiple","required"],
+    propResetData: "{\"defaults\":{\"browseLabel\":\"Browse files\",\"cancelLabel\":\"Cancel upload of {file}\",\"countError\":\"Too many files.\",\"doneLabel\":\"Uploaded\",\"dropLabel\":\"Drop files here or\",\"failedLabel\":\"Upload failed.\",\"label\":\"Upload files\",\"listLabel\":\"Files\",\"queuedLabel\":\"Queued\",\"removeLabel\":\"Remove {file}\",\"requiredLabel\":\"Required\",\"requiredMessage\":\"Select a file.\",\"sizeError\":\"This file is too large.\",\"typeError\":\"This file type is not allowed.\",\"uploadingLabel\":\"Uploading {file}\"},\"attributes\":{\"errorText\":\"error-text\",\"helpText\":\"help-text\",\"maxFiles\":\"max-files\",\"maxSize\":\"max-size\"}}",
     elementClass: KiFileUploadElement,
     events: {
       onKiFilesAdd: 'ki-files-add',

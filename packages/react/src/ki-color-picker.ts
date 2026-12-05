@@ -20,6 +20,7 @@ export type KiColorPickerEvents = {
 export const KiColorPicker: StencilReactComponent<KiColorPickerElement, KiColorPickerEvents, Components.KiColorPicker> = /*@__PURE__*/ createComponent<KiColorPickerElement, KiColorPickerEvents, Components.KiColorPicker>({
     tagName: 'ki-color-picker',
     mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"areaLabel\":\"Saturation and brightness\",\"areaValueLabel\":\"Saturation {saturation}%, brightness {brightness}%\",\"brightnessLabel\":\"Brightness\",\"chooseLabel\":\"Choose a colour\",\"disabled\":false,\"format\":\"hex\",\"hueLabel\":\"Hue\",\"inline\":false,\"inputLabel\":\"Hex or OKLCH\",\"invalidLabel\":\"Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).\",\"label\":\"Colour\",\"required\":false,\"requiredLabel\":\"Choose a colour.\",\"saturationLabel\":\"Saturation\",\"swatches\":\"\",\"swatchesLabel\":\"Swatches\"},\"attributes\":{}}",
     elementClass: KiColorPickerElement,
     events: {
       onKiChange: 'ki-change'

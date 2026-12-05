@@ -22,6 +22,7 @@ export type KiPromptInputEvents = {
 export const KiPromptInput: StencilReactComponent<KiPromptInputElement, KiPromptInputEvents, Components.KiPromptInput, 'label'> = /*@__PURE__*/ createComponent<KiPromptInputElement, KiPromptInputEvents, Components.KiPromptInput, 'label'>({
     tagName: 'ki-prompt-input',
     mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"accept\":\"\",\"attachLabel\":\"Attach files\",\"attachmentsLabel\":\"Attachments\",\"commandLabel\":\"Command\",\"disabled\":false,\"fileCountMessage\":\"{name} exceeds the maximum number of attachments.\",\"fileSizeMessage\":\"{name} exceeds the file size limit.\",\"fileTypeMessage\":\"{name} has an unsupported file type.\",\"mentionAddedLabel\":\"Inserted {label}\",\"mentionKeysLabel\":\"↑ ↓ to navigate · Enter to insert · Esc to close\",\"mentionLabel\":\"Mention\",\"mentionRemovedLabel\":\"Removed {label}\",\"mentionResultsLabel\":\"{list} suggestions available\",\"removeLabel\":\"Remove\",\"sendLabel\":\"Send\",\"status\":\"idle\",\"stopLabel\":\"Stop generating\",\"submitOn\":\"enter\",\"writingMessage\":\"Writing…\"},\"attributes\":{\"maxFiles\":\"max-files\",\"maxSize\":\"max-size\",\"triggersJson\":\"triggers\"}}",
     elementClass: KiPromptInputElement,
     events: {
       onKiSuggest: 'ki-suggest',

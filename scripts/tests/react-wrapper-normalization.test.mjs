@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
-import { normalizeReactWrapper } from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
+import {
+  normalizeReactWrapper,
+  reactPropResets,
+} from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
 
 test('React wrapper event type imports resolve through the generated component declarations', () => {
   const input = [
@@ -60,46 +62,123 @@ const runtimePath = new URL('../../packages/react/src/runtime.ts', import.meta.u
 const runtime = ts.transpileModule(readFileSync(runtimePath, 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText;
-const wrapperRequire = createRequire(runtimePath);
 
 const { components } = JSON.parse(
   readFileSync(new URL('../../packages/elements/generated/docs.json', import.meta.url), 'utf8'),
 );
 
-for (const { tag, prop, supplied, live } of [
+function mountWrapper(config, prop, initial) {
+  const effects = [];
+  const refs = [];
+  let refIndex = 0;
+  let live = initial;
+  const writes = [];
+  const attributesRemoved = [];
+  const prototype = {};
+  Object.defineProperty(prototype, prop, {
+    get: () => live,
+    set: (value) => {
+      live = value;
+      writes.push(value);
+    },
+  });
+  const host = Object.assign(Object.create(prototype), {
+    removeAttribute: (attribute) => attributesRemoved.push(attribute),
+  });
+  const schedule = (effect) => effects.push(effect);
+  const React = {
+    createElement: (_tag, { ref }) => ref(host),
+    forwardRef: (render) => render,
+    useCallback: (callback) => callback,
+    useEffect: () => undefined,
+    useLayoutEffect: schedule,
+    useRef: (initialValue) => {
+      const index = refIndex++;
+      return (refs[index] ??= { current: initialValue });
+    },
+  };
+  const exports = {};
+  runInNewContext(runtime, {
+    exports,
+    require: () => React,
+    HTMLElement: { prototype: {} },
+    window: {},
+  });
+  const render = exports.createComponent({
+    ...config,
+    elementClass: { prototype },
+    events: {},
+    defineCustomElement: () => undefined,
+  });
+  const commit = (props) => {
+    refIndex = 0;
+    render(props);
+    while (effects.length) effects.shift()();
+  };
+  return {
+    commit,
+    host,
+    writes,
+    attributesRemoved,
+    edit: (value) => {
+      live = value;
+    },
+  };
+}
+
+for (const { tag, prop, supplied, live, reset } of [
   { tag: 'ki-split-panel', prop: 'position', supplied: 40, live: 65 },
   { tag: 'ki-input', prop: 'value', supplied: 'approved', live: 'rejected' },
   { tag: 'ki-dialog', prop: 'open', supplied: true, live: false },
   { tag: 'ki-select', prop: 'value', supplied: 'shared', live: 'shared' },
+  { tag: 'ki-dialog', prop: 'closeOnBackdrop', supplied: true, live: true, reset: false },
+  { tag: 'ki-dialog', prop: 'fullscreen', supplied: 'always', live: 'always', reset: 'never' },
+  { tag: 'ki-dialog', prop: 'confirmLabel', supplied: 'Save', live: 'Save', reset: null },
 ]) {
-  const mutableProps = components
-    .find(({ tag: name }) => name === tag)
-    .props.filter(({ mutable }) => mutable)
+  const props = components.find(({ tag: name }) => name === tag).props;
+  const mutableProps = props
+    .filter(({ mutable }) => mutable)
     .map(({ name }) => name)
     .sort();
+  const [defaults, attributes] = reactPropResets(props, new Set(mutableProps));
   const source = `const wrapper = createComponent({
     tagName: '${tag}',
 });`;
-  const generated = normalizeReactWrapper(source, `${tag}.ts`, mutableProps);
+  const generated = normalizeReactWrapper(source, `${tag}.ts`, mutableProps, defaults, attributes);
   const config = runInNewContext(`${generated}\nwrapper;`, {
     createComponent: (options) => options,
   });
-  const exports = {};
-  runInNewContext(runtime, { exports, require: wrapperRequire });
   const previous = { [prop]: supplied };
-  const host = { [prop]: live };
-  for (const [mode, next, expected] of [
-    ['controlled', previous, !Object.is(supplied, live)],
-    ['omitted', {}, false],
-    ['undefined', { [prop]: undefined }, false],
+  for (const [mode, next, expectedWrites] of [
+    ['unchanged', previous, Object.is(supplied, live) ? [] : [supplied]],
+    ['omitted', {}, reset === undefined ? [] : [reset]],
+    ['undefined', { [prop]: undefined }, reset === undefined ? [] : [reset]],
   ]) {
     test(`React wrapper generation handles ${mode} ${tag} ${prop}`, () => {
+      const wrapper = mountWrapper(config, prop);
+      wrapper.commit(previous);
+      wrapper.edit(live);
+      wrapper.writes.length = 0;
+      wrapper.commit(next);
+      assert.deepEqual(wrapper.writes, expectedWrites);
+      assert.equal(wrapper.host[prop], expectedWrites.length ? expectedWrites[0] : live);
+      assert.deepEqual(Array.from(config.mutableProps ?? []), mutableProps);
       assert.equal(
-        exports.shouldCommitProperty(previous, next, host, prop, config.mutableProps),
-        expected,
+        normalizeReactWrapper(generated, `${tag}.ts`, mutableProps, defaults, attributes),
+        generated,
       );
-      assert.deepEqual(Array.from(config.mutableProps), mutableProps);
-      assert.equal(normalizeReactWrapper(generated, `${tag}.ts`, mutableProps), generated);
+      if (mode !== 'unchanged') {
+        assert.deepEqual(
+          wrapper.attributesRemoved.filter((attribute) => attribute !== 'defer-hydration'),
+          reset === null ? ['confirm-label'] : [],
+        );
+        wrapper.edit(supplied);
+        wrapper.writes.length = 0;
+        wrapper.commit(next);
+        assert.equal(wrapper.host[prop], supplied);
+        assert.deepEqual(wrapper.writes, []);
+        assert.ok(!wrapper.attributesRemoved.includes(prop));
+      }
     });
   }
 }

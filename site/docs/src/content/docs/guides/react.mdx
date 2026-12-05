@@ -28,8 +28,11 @@ A mutable prop controls the component when you supply it. On each React
 commit, the generated wrapper compares the prop with the live element
 value. A changed input, switch, split position, or overlay state persists
 when the parent accepts it. An unchanged prop restores the parent's value
-if the component changed it. Other props are applied on prop changes.
-Omit a mutable prop or pass `undefined` to let the component manage it.
+if the component changed it. Other props are applied on prop changes and
+return to their element defaults when omitted or set to `undefined`.
+Omit a mutable prop or pass `undefined` to let the component manage its
+current value. The wrapper reconciles it after its children commit and
+stops writing it when released.
 
 A dialog with `open={true}` opens again on the next React commit after
 dismissal if the parent still supplies `true`. Update your state in

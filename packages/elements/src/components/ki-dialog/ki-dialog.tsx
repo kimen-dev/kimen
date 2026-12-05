@@ -147,7 +147,7 @@ export class KiDialog {
    *
    * @default false
    */
-  @Prop({ reflect: true, mutable: true, attribute: 'close-on-backdrop' }) closeOnBackdrop = false;
+  @Prop({ reflect: true, attribute: 'close-on-backdrop' }) closeOnBackdrop = false;
 
   /**
    * Layout for the native modal. Use `compact` to fill windows narrower than

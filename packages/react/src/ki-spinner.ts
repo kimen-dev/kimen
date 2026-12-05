@@ -16,6 +16,7 @@ export type KiSpinnerEvents = NonNullable<unknown>;
 
 export const KiSpinner: StencilReactComponent<KiSpinnerElement, KiSpinnerEvents, Components.KiSpinner, 'label'> = /*@__PURE__*/ createComponent<KiSpinnerElement, KiSpinnerEvents, Components.KiSpinner, 'label'>({
     tagName: 'ki-spinner',
+    propResetData: "{\"defaults\":{\"showLabel\":false,\"size\":\"md\",\"variant\":\"ring\"},\"attributes\":{}}",
     elementClass: KiSpinnerElement,
     events: {} as KiSpinnerEvents,
     defineCustomElement: defineKiSpinner,

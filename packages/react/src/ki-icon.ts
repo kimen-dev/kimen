@@ -16,6 +16,7 @@ export type KiIconEvents = NonNullable<unknown>;
 
 export const KiIcon: StencilReactComponent<KiIconElement, KiIconEvents, Components.KiIcon, 'name'> = /*@__PURE__*/ createComponent<KiIconElement, KiIconEvents, Components.KiIcon, 'name'>({
     tagName: 'ki-icon',
+    propResetData: "{\"defaults\":{\"size\":\"inherit\"},\"attributes\":{}}",
     elementClass: KiIconElement,
     events: {} as KiIconEvents,
     defineCustomElement: defineKiIcon,

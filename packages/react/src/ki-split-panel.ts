@@ -20,6 +20,7 @@ export type KiSplitPanelEvents = {
 export const KiSplitPanel: StencilReactComponent<KiSplitPanelElement, KiSplitPanelEvents, Components.KiSplitPanel> = /*@__PURE__*/ createComponent<KiSplitPanelElement, KiSplitPanelEvents, Components.KiSplitPanel>({
     tagName: 'ki-split-panel',
     mutableProps: ["collapsed","endCollapsed","position"],
+    propResetData: "{\"defaults\":{\"collapseEndLabel\":\"Collapse end pane\",\"collapseStartLabel\":\"Collapse start pane\",\"handleLabel\":\"Resize panels\",\"max\":80,\"maximumLabel\":\"Maximum\",\"menuLabel\":\"Resize options\",\"min\":20,\"minimumLabel\":\"Minimum\",\"orientation\":\"horizontal\",\"position25Label\":\"25%\",\"position50Label\":\"50%\",\"position75Label\":\"75%\",\"restoreEndLabel\":\"Restore end pane\",\"restoreStartLabel\":\"Restore start pane\"},\"attributes\":{}}",
     elementClass: KiSplitPanelElement,
     events: {
       onKiResize: 'ki-resize'

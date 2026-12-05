@@ -16,6 +16,7 @@ export type KiToolbarEvents = NonNullable<unknown>;
 
 export const KiToolbar: StencilReactComponent<KiToolbarElement, KiToolbarEvents, Components.KiToolbar, 'label'> = /*@__PURE__*/ createComponent<KiToolbarElement, KiToolbarEvents, Components.KiToolbar, 'label'>({
     tagName: 'ki-toolbar',
+    propResetData: "{\"defaults\":{\"hideOnScroll\":false,\"orientation\":\"horizontal\",\"tone\":\"standard\",\"variant\":\"floating\"},\"attributes\":{}}",
     elementClass: KiToolbarElement,
     events: {} as KiToolbarEvents,
     defineCustomElement: defineKiToolbar,

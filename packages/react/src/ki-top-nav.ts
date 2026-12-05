@@ -16,6 +16,7 @@ export type KiTopNavEvents = NonNullable<unknown>;
 
 export const KiTopNav: StencilReactComponent<KiTopNavElement, KiTopNavEvents, Components.KiTopNav> = /*@__PURE__*/ createComponent<KiTopNavElement, KiTopNavEvents, Components.KiTopNav>({
     tagName: 'ki-top-nav',
+    propResetData: "{\"defaults\":{\"collapseAt\":\"48rem\",\"headingLevel\":1,\"label\":\"Main\",\"navigationLabel\":\"Open navigation\",\"overflowLabel\":\"More actions\",\"screenTitle\":\"\",\"scrollBehavior\":\"elevate\",\"size\":\"md\",\"sticky\":false,\"subtitle\":\"\",\"titleAlign\":\"start\",\"variant\":\"header\"},\"attributes\":{}}",
     elementClass: KiTopNavElement,
     events: {} as KiTopNavEvents,
     defineCustomElement: defineKiTopNav,

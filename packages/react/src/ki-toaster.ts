@@ -16,6 +16,7 @@ export type KiToasterEvents = NonNullable<unknown>;
 
 export const KiToaster: StencilReactComponent<KiToasterElement, KiToasterEvents, Components.KiToaster> = /*@__PURE__*/ createComponent<KiToasterElement, KiToasterEvents, Components.KiToaster>({
     tagName: 'ki-toaster',
+    propResetData: "{\"defaults\":{\"label\":\"Notifications\",\"max\":3,\"placement\":\"bottom-end\"},\"attributes\":{}}",
     elementClass: KiToasterElement,
     events: {} as KiToasterEvents,
     defineCustomElement: defineKiToaster,

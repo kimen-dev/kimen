@@ -20,6 +20,7 @@ export type KiLightboxEvents = {
 export const KiLightbox: StencilReactComponent<KiLightboxElement, KiLightboxEvents, Components.KiLightbox> = /*@__PURE__*/ createComponent<KiLightboxElement, KiLightboxEvents, Components.KiLightbox>({
     tagName: 'ki-lightbox',
     mutableProps: ["index","open"],
+    propResetData: "{\"defaults\":{\"closeLabel\":\"Close viewer\",\"counterLabel\":\"{index} of {count}\",\"downloadLabel\":\"Download image\",\"label\":\"Image viewer\",\"nextLabel\":\"Next image\",\"previousLabel\":\"Previous image\",\"thumbnailsLabel\":\"Gallery images\",\"zoomInLabel\":\"Zoom in\",\"zoomOutLabel\":\"Zoom out\"},\"attributes\":{}}",
     elementClass: KiLightboxElement,
     events: {
       onKiImageChange: 'ki-image-change'

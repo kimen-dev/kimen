@@ -16,6 +16,7 @@ export type KiMeterEvents = NonNullable<unknown>;
 
 export const KiMeter: StencilReactComponent<KiMeterElement, KiMeterEvents, Components.KiMeter, 'label'> = /*@__PURE__*/ createComponent<KiMeterElement, KiMeterEvents, Components.KiMeter, 'label'>({
     tagName: 'ki-meter',
+    propResetData: "{\"defaults\":{\"bands\":\"\",\"max\":100,\"min\":0,\"targetLabel\":\"Target\",\"tone\":\"primary\",\"unit\":\"\",\"value\":0,\"variant\":\"bar\"},\"attributes\":{}}",
     elementClass: KiMeterElement,
     events: {} as KiMeterEvents,
     defineCustomElement: defineKiMeter,

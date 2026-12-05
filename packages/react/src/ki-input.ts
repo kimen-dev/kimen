@@ -17,6 +17,7 @@ export type KiInputEvents = NonNullable<unknown>;
 export const KiInput: StencilReactComponent<KiInputElement, KiInputEvents, Components.KiInput, 'label'> = /*@__PURE__*/ createComponent<KiInputElement, KiInputEvents, Components.KiInput, 'label'>({
     tagName: 'ki-input',
     mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"aiSuggestionText\":\"Suggested by AI\",\"appearance\":\"default\",\"disabled\":false,\"labelHidden\":false,\"readonly\":false,\"required\":false,\"showCount\":false,\"size\":\"md\",\"type\":\"text\"},\"attributes\":{\"customError\":\"custom-error\",\"errorText\":\"error-text\",\"helpText\":\"help-text\",\"labelHint\":\"label-hint\"}}",
     elementClass: KiInputElement,
     events: {} as KiInputEvents,
     defineCustomElement: defineKiInput,

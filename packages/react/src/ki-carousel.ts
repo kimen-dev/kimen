@@ -20,6 +20,7 @@ export type KiCarouselEvents = {
 export const KiCarousel: StencilReactComponent<KiCarouselElement, KiCarouselEvents, Components.KiCarousel, 'label'> = /*@__PURE__*/ createComponent<KiCarouselElement, KiCarouselEvents, Components.KiCarousel, 'label'>({
     tagName: 'ki-carousel',
     mutableProps: ["current"],
+    propResetData: "{\"defaults\":{\"carouselRoleDescription\":\"carousel\",\"layout\":\"single\",\"loop\":false,\"navigation\":true,\"nextLabel\":\"Next slide\",\"pagination\":true,\"pauseLabel\":\"Pause\",\"playLabel\":\"Play\",\"positionLabel\":\"Slide position\",\"previousLabel\":\"Previous slide\",\"slideLabel\":\"{index} of {count}\",\"slideRoleDescription\":\"slide\",\"slidesPerMove\":1,\"slidesPerView\":1},\"attributes\":{}}",
     elementClass: KiCarouselElement,
     events: {
       onKiSlideChange: 'ki-slide-change'

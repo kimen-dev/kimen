@@ -16,6 +16,7 @@ export type KiSearchSuggestionEvents = NonNullable<unknown>;
 
 export const KiSearchSuggestion: StencilReactComponent<KiSearchSuggestionElement, KiSearchSuggestionEvents, Components.KiSearchSuggestion> = /*@__PURE__*/ createComponent<KiSearchSuggestionElement, KiSearchSuggestionEvents, Components.KiSearchSuggestion>({
     tagName: 'ki-search-suggestion',
+    propResetData: "{\"defaults\":{\"recent\":false},\"attributes\":{}}",
     elementClass: KiSearchSuggestionElement,
     events: {} as KiSearchSuggestionEvents,
     defineCustomElement: defineKiSearchSuggestion,

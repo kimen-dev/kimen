@@ -16,6 +16,7 @@ export type KiAvatarGroupEvents = NonNullable<unknown>;
 
 export const KiAvatarGroup: StencilReactComponent<KiAvatarGroupElement, KiAvatarGroupEvents, Components.KiAvatarGroup> = /*@__PURE__*/ createComponent<KiAvatarGroupElement, KiAvatarGroupEvents, Components.KiAvatarGroup>({
     tagName: 'ki-avatar-group',
+    propResetData: "{\"defaults\":{\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiAvatarGroupElement,
     events: {} as KiAvatarGroupEvents,
     defineCustomElement: defineKiAvatarGroup,

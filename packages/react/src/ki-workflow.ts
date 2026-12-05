@@ -21,6 +21,7 @@ export type KiWorkflowEvents = {
 export const KiWorkflow: StencilReactComponent<KiWorkflowElement, KiWorkflowEvents, Components.KiWorkflow> = /*@__PURE__*/ createComponent<KiWorkflowElement, KiWorkflowEvents, Components.KiWorkflow>({
     tagName: 'ki-workflow',
     mutableProps: ["listView","selected"],
+    propResetData: "{\"defaults\":{\"actionsLabel\":\"Workflow actions\",\"activeLabel\":\"Active\",\"addLabel\":\"Add step\",\"canvasLabel\":\"Show canvas\",\"connectLabel\":\"Connect to\",\"connectionsLabel\":\"Connections\",\"deleteConnectionLabel\":\"Delete connection\",\"deleteStepLabel\":\"Delete step\",\"disconnectLabel\":\"Remove connection to\",\"doneLabel\":\"Done\",\"edges\":[],\"editControlsLabel\":\"Edit workflow\",\"editable\":false,\"emptyLabel\":\"No steps\",\"failedLabel\":\"Failed\",\"fitLabel\":\"Fit to view\",\"label\":\"Workflow\",\"listLabel\":\"Show list\",\"moveDownLabel\":\"Move down\",\"moveLabel\":\"Move step\",\"moveLeftLabel\":\"Move left\",\"moveRightLabel\":\"Move right\",\"moveUpLabel\":\"Move up\",\"newStepLabel\":\"New step {number}\",\"newStepType\":\"Action\",\"runningLabel\":\"Running\",\"updatedLabel\":\"Workflow updated: {action}\",\"viewControlsLabel\":\"Workflow view\",\"waitingLabel\":\"Waiting\",\"zoomInLabel\":\"Zoom in\",\"zoomLabel\":\"Zoom {percent}%\",\"zoomOutLabel\":\"Zoom out\"},\"attributes\":{}}",
     elementClass: KiWorkflowElement,
     events: {
       onKiNodeActivate: 'ki-node-activate',

@@ -16,6 +16,7 @@ export type KiPageHeaderEvents = NonNullable<unknown>;
 
 export const KiPageHeader: StencilReactComponent<KiPageHeaderElement, KiPageHeaderEvents, Components.KiPageHeader> = /*@__PURE__*/ createComponent<KiPageHeaderElement, KiPageHeaderEvents, Components.KiPageHeader>({
     tagName: 'ki-page-header',
+    propResetData: "{\"defaults\":{\"heading\":\"\",\"headingLevel\":\"1\"},\"attributes\":{}}",
     elementClass: KiPageHeaderElement,
     events: {} as KiPageHeaderEvents,
     defineCustomElement: defineKiPageHeader,

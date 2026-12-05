@@ -22,6 +22,7 @@ export type KiFabMenuEvents = {
 export const KiFabMenu: StencilReactComponent<KiFabMenuElement, KiFabMenuEvents, Components.KiFabMenu, 'label'> = /*@__PURE__*/ createComponent<KiFabMenuElement, KiFabMenuEvents, Components.KiFabMenu, 'label'>({
     tagName: 'ki-fab-menu',
     mutableProps: ["open"],
+    propResetData: "{\"defaults\":{\"closeLabel\":\"Close menu\",\"iconName\":\"plus\",\"position\":\"static\",\"scrim\":true,\"variant\":\"secondary\"},\"attributes\":{}}",
     elementClass: KiFabMenuElement,
     events: {
       onKiOpen: 'ki-open',

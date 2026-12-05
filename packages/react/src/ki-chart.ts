@@ -19,6 +19,7 @@ export type KiChartEvents = {
 
 export const KiChart: StencilReactComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'> = /*@__PURE__*/ createComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'>({
     tagName: 'ki-chart',
+    propResetData: "{\"defaults\":{\"chartRoleLabel\":\"chart\",\"conversionLabel\":\"Continue\",\"countLabel\":\"Count\",\"denseLabel\":\"This chart has too many cells to plot. Open View data to read the values.\",\"dropOffLabel\":\"Drop-off\",\"emptyLabel\":\"No data to display\",\"headingLevel\":3,\"hideDataLabel\":\"Hide data\",\"keyboardLabel\":\"Use the arrow keys to inspect values. Press Enter to select a value.\",\"legendLabel\":\"Legend\",\"missingValueLabel\":\"—\",\"noDataLabel\":\"No data\",\"orientation\":\"vertical\",\"otherLabel\":\"Other\",\"rangeLabel\":\"Range\",\"referenceLabel\":\"Reference value\",\"shareLabel\":\"Share\",\"sourceLabel\":\"Source\",\"stacked\":false,\"targetLabel\":\"Target\",\"totalLabel\":\"Total\",\"valueLabel\":\"Value\",\"viewDataLabel\":\"View data\"},\"attributes\":{\"binWidth\":\"bin-width\",\"centerLabel\":\"center-label\",\"highLabel\":\"high-label\",\"lowLabel\":\"low-label\"}}",
     elementClass: KiChartElement,
     events: {
       onKiSelect: 'ki-select'

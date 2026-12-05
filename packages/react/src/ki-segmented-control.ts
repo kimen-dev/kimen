@@ -20,6 +20,7 @@ export type KiSegmentedControlEvents = {
 export const KiSegmentedControl: StencilReactComponent<KiSegmentedControlElement, KiSegmentedControlEvents, Components.KiSegmentedControl, 'label'> = /*@__PURE__*/ createComponent<KiSegmentedControlElement, KiSegmentedControlEvents, Components.KiSegmentedControl, 'label'>({
     tagName: 'ki-segmented-control',
     mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"fullWidth\":false,\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiSegmentedControlElement,
     events: {
       onKiChange: 'ki-change'

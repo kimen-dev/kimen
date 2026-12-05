@@ -46,7 +46,13 @@ function optionalEventKeys(parsed, replacements) {
   if (optionalMaps.size) visit(parsed);
 }
 
-export function normalizeReactWrapper(source, file, mutableProps = []) {
+export function normalizeReactWrapper(
+  source,
+  file,
+  mutableProps = [],
+  propDefaults = {},
+  propAttributes = {},
+) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -68,7 +74,16 @@ export function normalizeReactWrapper(source, file, mutableProps = []) {
     }
   }
   optionalEventKeys(parsed, replacements);
-  if (mutableProps.length) {
+  const options = [];
+  if (mutableProps.length) options.push(['mutableProps', mutableProps]);
+  // A single literal keeps generated source maps from mapping every field.
+  if (Object.keys(propDefaults).length || Object.keys(propAttributes).length) {
+    options.push([
+      'propResetData',
+      JSON.stringify({ defaults: propDefaults, attributes: propAttributes }),
+    ]);
+  }
+  if (options.length) {
     const visit = (node) => {
       if (
         ts.isObjectLiteralExpression(node) &&
@@ -77,13 +92,15 @@ export function normalizeReactWrapper(source, file, mutableProps = []) {
         node.parent.expression.text === 'createComponent'
       ) {
         const tag = node.properties.find((member) => member.name?.getText(parsed) === 'tagName');
-        const metadata = node.properties.find((member) => {
-          const key = member.name?.getText(parsed);
-          return key === 'mutableProps' || key === 'formValueProp';
-        });
-        const option = `mutableProps: ${JSON.stringify(mutableProps)}`;
-        if (metadata) replacements.push([metadata.getStart(parsed), metadata.end, option]);
-        else if (tag) replacements.push([tag.end, tag.end, `,\n    ${option}`]);
+        const missing = [];
+        for (const [key, value] of options) {
+          const metadata = node.properties.find((member) => member.name?.getText(parsed) === key);
+          const option = `${key}: ${JSON.stringify(value)}`;
+          if (metadata) replacements.push([metadata.getStart(parsed), metadata.end, option]);
+          else missing.push(option);
+        }
+        if (tag && missing.length)
+          replacements.push([tag.end, tag.end, `,\n    ${missing.join(',\n    ')}`]);
       }
       ts.forEachChild(node, visit);
     };
@@ -101,6 +118,33 @@ export function normalizeReactWrapper(source, file, mutableProps = []) {
     );
 }
 
+function literalDefault(text) {
+  if (text === undefined || text === 'undefined') return undefined;
+  const [statement] = ts.createSourceFile('default.ts', text, ts.ScriptTarget.Latest).statements;
+  if (statement && ts.isExpressionStatement(statement)) {
+    const expression = statement.expression;
+    if (ts.isStringLiteralLike(expression)) return expression.text;
+    if (ts.isNumericLiteral(expression)) return Number(expression.text);
+    if (expression.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (expression.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (expression.kind === ts.SyntaxKind.NullKeyword) return null;
+    if (ts.isArrayLiteralExpression(expression) && expression.elements.length === 0) return [];
+  }
+  return undefined;
+}
+
+export function reactPropResets(props, mutable) {
+  const defaults = {};
+  const attributes = {};
+  for (const { name, attr, default: text } of props) {
+    if (mutable.has(name)) continue;
+    const value = literalDefault(text);
+    if (value !== undefined) defaults[name] = value;
+    else if (attr && attr !== name) attributes[name] = attr;
+  }
+  return [defaults, attributes];
+}
+
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wrappersDirectory = fileURLToPath(new URL('../../react/src/', import.meta.url));
   const componentsDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
@@ -114,14 +158,18 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   for (const { prop, tags } of readComponentFormBindings(componentsDirectory)) {
     for (const tag of tags) mutableProps.get(tag)?.add(prop);
   }
+  const propsByTag = new Map(docs.components.map(({ tag, props }) => [tag, props]));
   for (const file of readdirSync(wrappersDirectory).sort()) {
     if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
+    const tag = file.slice(0, -3);
+    const mutable = mutableProps.get(tag) ?? new Set();
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
     const normalized = normalizeReactWrapper(
       source,
       file,
-      [...(mutableProps.get(file.slice(0, -3)) ?? [])].sort(),
+      [...mutable].sort(),
+      ...reactPropResets(propsByTag.get(tag) ?? [], mutable),
     );
     if (normalized !== source) writeFileSync(path, normalized);
   }

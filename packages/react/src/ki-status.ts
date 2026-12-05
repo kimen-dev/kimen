@@ -16,6 +16,7 @@ export type KiStatusEvents = NonNullable<unknown>;
 
 export const KiStatus: StencilReactComponent<KiStatusElement, KiStatusEvents, Components.KiStatus> = /*@__PURE__*/ createComponent<KiStatusElement, KiStatusEvents, Components.KiStatus>({
     tagName: 'ki-status',
+    propResetData: "{\"defaults\":{\"ring\":false,\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiStatusElement,
     events: {} as KiStatusEvents,
     defineCustomElement: defineKiStatus,

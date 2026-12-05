@@ -17,6 +17,7 @@ export type KiListItemEvents = NonNullable<unknown>;
 export const KiListItem: StencilReactComponent<KiListItemElement, KiListItemEvents, Components.KiListItem> = /*@__PURE__*/ createComponent<KiListItemElement, KiListItemEvents, Components.KiListItem>({
     tagName: 'ki-list-item',
     mutableProps: ["selected"],
+    propResetData: "{\"defaults\":{\"disabled\":false,\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiListItemElement,
     events: {} as KiListItemEvents,
     defineCustomElement: defineKiListItem,

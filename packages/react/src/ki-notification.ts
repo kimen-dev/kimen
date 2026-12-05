@@ -16,6 +16,7 @@ export type KiNotificationEvents = NonNullable<unknown>;
 
 export const KiNotification: StencilReactComponent<KiNotificationElement, KiNotificationEvents, Components.KiNotification> = /*@__PURE__*/ createComponent<KiNotificationElement, KiNotificationEvents, Components.KiNotification>({
     tagName: 'ki-notification',
+    propResetData: "{\"defaults\":{\"actionLabel\":\"\",\"actor\":\"\",\"group\":\"\",\"heading\":\"\",\"iconName\":\"\",\"mention\":false,\"read\":false,\"time\":\"\",\"value\":\"\"},\"attributes\":{}}",
     elementClass: KiNotificationElement,
     events: {} as KiNotificationEvents,
     defineCustomElement: defineKiNotification,

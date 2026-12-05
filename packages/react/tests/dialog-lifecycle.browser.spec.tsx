@@ -21,6 +21,44 @@ afterEach(() => {
   fixture.remove();
 });
 
+it.each(['omitted', 'undefined'] as const)(
+  'S15 S17 releases React control of open and restores configuration defaults (%s)',
+  async (release) => {
+    const ref = createRef<ComponentRef<typeof KiDialog>>();
+    const released =
+      release === 'undefined'
+        ? { open: undefined, closeOnBackdrop: undefined, fullscreen: undefined }
+        : {};
+    flushSync(() => {
+      root.render(
+        <KiDialog ref={ref} heading="Review changes" open closeOnBackdrop fullscreen="always" />,
+      );
+    });
+    const dialog = ref.current;
+    if (!dialog) throw new Error('Missing dialog');
+    await expect
+      .poll(() => dialog.shadowRoot?.querySelector('dialog')?.matches(':modal'))
+      .toBe(true);
+
+    flushSync(() => {
+      root.render(<KiDialog ref={ref} heading="Review changes" open={false} />);
+      root.render(<KiDialog ref={ref} heading="Review changes" {...released} />);
+    });
+    expect(dialog.open).toBe(true);
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(dialog.closeOnBackdrop).toBe(false);
+    expect(dialog.fullscreen).toBe('never');
+
+    await dialog.close();
+    flushSync(() => {
+      root.render(<KiDialog ref={ref} heading="Read the update" {...released} />);
+    });
+    expect(dialog.open).toBe(false);
+    await dialog.show();
+    expect(dialog.shadowRoot?.querySelector('dialog')?.matches(':modal')).toBe(true);
+  },
+);
+
 it('S19 a nested popover and dialog keep their events with their own wrappers', async () => {
   const outer = createRef<ComponentRef<typeof KiDialog>>();
   const inner = createRef<ComponentRef<typeof KiDialog>>();

@@ -16,6 +16,7 @@ export type KiStatEvents = NonNullable<unknown>;
 
 export const KiStat: StencilReactComponent<KiStatElement, KiStatEvents, Components.KiStat, 'label' | 'value'> = /*@__PURE__*/ createComponent<KiStatElement, KiStatEvents, Components.KiStat, 'label' | 'value'>({
     tagName: 'ki-stat',
+    propResetData: "{\"defaults\":{\"direction\":\"higher-is-better\",\"downLabel\":\"down\",\"upLabel\":\"up\"},\"attributes\":{\"deltaLabel\":\"delta-label\"}}",
     elementClass: KiStatElement,
     events: {} as KiStatEvents,
     defineCustomElement: defineKiStat,

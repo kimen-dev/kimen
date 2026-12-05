@@ -20,6 +20,7 @@ export type KiPaginationEvents = {
 
 export const KiPagination: StencilReactComponent<KiPaginationElement, KiPaginationEvents, Components.KiPagination> = /*@__PURE__*/ createComponent<KiPaginationElement, KiPaginationEvents, Components.KiPagination>({
     tagName: 'ki-pagination',
+    propResetData: "{\"defaults\":{\"boundaries\":1,\"compactLabel\":\"Page {page} of {pages}\",\"label\":\"Pagination\",\"loadMoreLabel\":\"Load more\",\"nextLabel\":\"Next page\",\"page\":1,\"pageLabel\":\"Page {page}\",\"previousLabel\":\"Previous page\",\"siblings\":1,\"statusLabel\":\"Showing {shown} of {total} results\",\"variant\":\"pages\"},\"attributes\":{\"hrefTemplate\":\"href-template\"}}",
     elementClass: KiPaginationElement,
     events: {
       onKiPageChange: 'ki-page-change',

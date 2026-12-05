@@ -16,6 +16,7 @@ export type KiCommandEvents = NonNullable<unknown>;
 
 export const KiCommand: StencilReactComponent<KiCommandElement, KiCommandEvents, Components.KiCommand> = /*@__PURE__*/ createComponent<KiCommandElement, KiCommandEvents, Components.KiCommand>({
     tagName: 'ki-command',
+    propResetData: "{\"defaults\":{\"group\":\"\",\"iconName\":\"\",\"shortcut\":\"\",\"value\":\"\"},\"attributes\":{}}",
     elementClass: KiCommandElement,
     events: {} as KiCommandEvents,
     defineCustomElement: defineKiCommand,
