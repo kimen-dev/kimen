@@ -109,8 +109,6 @@ function expectWithinNote({ note, body, glyph, text }: ReturnType<typeof measure
 }
 
 const probe = process.env.KIMEN_NOTE_YOGA;
-const unavailable =
-  process.env.KIMEN_NOTE_YOGA_UNAVAILABLE ?? 'run the native package test target to build Yoga';
 const overflowTest = 'S7 rejects a rendered body with a minimum width larger than the note';
 const narrowTextTest = 'S7 rejects an overflowing body even when its text fits';
 
@@ -143,11 +141,7 @@ it('S7 serializes shared host ancestors once when the note has a rendered parent
   ]);
 });
 
-if (!probe) {
-  it.skip(`S7 measures note reflow at 200 percent (${unavailable})`, () => undefined);
-  it.skip(`${overflowTest} (${unavailable})`, () => undefined);
-  it.skip(`${narrowTextTest} (${unavailable})`, () => undefined);
-} else {
+if (probe) {
   it('S7 measures note reflow at 200 percent while keeping the decorative icon silent', async () => {
     const dimensions = jest.spyOn(Dimensions, 'get').mockReturnValue(viewport);
     const note = <KiNote tone="warning">{content}</KiNote>;

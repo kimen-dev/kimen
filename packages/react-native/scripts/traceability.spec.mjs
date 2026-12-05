@@ -27,6 +27,43 @@ it('credits passed test titles, including table cases and multiple scenario IDs'
   expect(executedIds(source)).toEqual(new Set(['S5', 'S6']));
 });
 
+it('rejects inverted Jest passes and never credits skipped or pending cases', () => {
+  const spec = '002-ki-button';
+  const source = `// @spec:${spec}
+    it.failing('S1 is expected to fail', () => expect(true).toBe(false));
+    test.failing.each([1])('S2 inverts a table case %i', () => { throw new Error('inverted'); });
+    test.skip('S3 is skipped', () => {});
+    test.todo('S4 is pending');
+    test('S5 verifies an ordinary negative expectation', () => expect(false).not.toBe(true));
+  `;
+  const results = circusResults(source);
+  expect(results.filter(({ failing }) => failing)).toEqual([
+    expect.objectContaining({ title: 'S1 is expected to fail', status: 'passed' }),
+    expect.objectContaining({ title: 'S2 inverts a table case 1', status: 'passed' }),
+  ]);
+  const evidence = testEvidence(source, results);
+  expect(evidence.idsBySpec.get(spec)).toEqual(new Set(['S5']));
+  expect(() => requireEvidence([evidence], null, spec, ['S1', 'S2', 'S3', 'S4'])).toThrow(
+    'S1, S2, S3, S4',
+  );
+});
+
+it.each([
+  "it.failing('S1 inverted', () => {});",
+  "test.failing.each([1])('S1 inverted %i', () => {});",
+  "test.concurrent.failing('S1 inverted', async () => {});",
+  "it.skip('S1 skipped', () => {});",
+  "test.todo('S1 todo');",
+  "describe.skip('omitted', () => it('S1 omitted', () => {}));",
+  "xdescribe('omitted', () => it('S1 omitted', () => {}));",
+  "xtest('S1 omitted', () => {});",
+  "xit('S1 omitted', () => {});",
+])('rejects non-evidence registrations at lint time %s', (source) => {
+  expect(lint(source)).toEqual([
+    expect.objectContaining({ ruleId: 'native/direct-jest-registration', severity: 2 }),
+  ]);
+});
+
 it('credits a passed scenario only to its declared qualifier in a multi-spec file', () => {
   const slider = '102-ki-slider';
   const forms = '281-react-native-form-composites';

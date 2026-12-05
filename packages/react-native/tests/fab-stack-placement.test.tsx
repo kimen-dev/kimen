@@ -82,8 +82,6 @@ if (probe) {
       );
     },
   );
-} else {
-  it.skip('measures layout with the native Yoga probe', () => undefined);
 }
 
 it.each(['ltr', 'rtl'] as const)(

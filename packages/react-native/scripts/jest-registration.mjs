@@ -3,6 +3,8 @@ import ts from 'typescript';
 const suites = new Set(['describe', 'xdescribe', 'fdescribe']);
 const cases = new Set(['test', 'it', 'xtest', 'xit', 'fit']);
 const modifiers = new Set(['only', 'skip', 'todo', 'each', 'concurrent', 'failing']);
+const omittedRegistrars = new Set(['xdescribe', 'xtest', 'xit']);
+const excludedModes = new Set(['skip', 'todo', 'failing']);
 const realms = new Set(['global', 'globalThis']);
 const jestLoaders = new Set(['requireActual', 'requireMock']);
 const jestModule = '@jest/globals';
@@ -16,7 +18,7 @@ function isReference(node) {
   return ts.isShorthandPropertyAssignment(parent) || ts.isInExpressionContext(node);
 }
 
-function checkDirectJestRegistration(text, fileName) {
+export function checkDirectJestRegistration(text, fileName) {
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
   const options = { noLib: true, noResolve: true, types: [] };
   const host = ts.createCompilerHost(options);
@@ -222,6 +224,14 @@ function checkDirectJestRegistration(text, fileName) {
           fail(
             node,
             'Call Jest registration APIs directly. Aliases and computed members are forbidden.',
+          );
+        if (
+          omittedRegistrars.has(call.name) ||
+          call.members.some((name) => excludedModes.has(name))
+        )
+          fail(
+            node,
+            'Native Jest evidence requires ordinary test registrations. Skipped, pending and expected-failure modes are forbidden.',
           );
         if (
           call.members.includes('each') &&

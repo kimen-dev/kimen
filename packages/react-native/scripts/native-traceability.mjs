@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { nativeSpecForPath } from '../../../scripts/lib/native-spec-path.mjs';
 import discovery from '../native-test-discovery.json' with { type: 'json' };
 
+import { checkDirectJestRegistration } from './jest-registration.mjs';
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
 export function testEvidence(text, results) {
@@ -19,8 +20,8 @@ export function testEvidence(text, results) {
   }
   const idsBySpec = new Map([...specs].map((spec) => [spec, new Set()]));
   const soleSpec = specs.size === 1 ? [...specs][0] : undefined;
-  for (const { status, title } of results) {
-    if (status !== 'passed') continue;
+  for (const { failing, status, title } of results) {
+    if (status !== 'passed' || failing === true) continue;
     const prefix = /^(?:(?:\[\d{3} S\d+\]|S\d+)(?:\s+|$))+/u.exec(title)?.[0] ?? '';
     for (const [, number, qualified, bare] of prefix.matchAll(/\[(\d{3}) (S\d+)\]|(S\d+)/gu)) {
       if (bare) {
@@ -82,14 +83,19 @@ function runJest(root) {
 
 export function checkNativeTraceability(manifest) {
   const root = realpathSync(nativeRoot);
+  const sources = nativeTestPaths(root).map((path) => {
+    const file = join(root, path);
+    const text = readFileSync(file, 'utf8');
+    checkDirectJestRegistration(text, file);
+    return { path, text };
+  });
   const reports = new Map(runJest(root).map((suite) => [relative(root, suite.name), suite]));
-  const paths = nativeTestPaths(root);
-  const missing = paths.filter((path) => !reports.has(path));
+  const missing = sources.filter(({ path }) => !reports.has(path)).map(({ path }) => path);
   if (missing.length) {
     throw new Error(`Native Jest did not report expected suites: ${missing.join(', ')}`);
   }
-  const tests = paths.map((path) =>
-    testEvidence(readFileSync(join(root, path), 'utf8'), reports.get(path).assertionResults),
+  const tests = sources.map(({ path, text }) =>
+    testEvidence(text, reports.get(path).assertionResults),
   );
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;

@@ -41,4 +41,11 @@ it('requires a passed case for every native overlay scenario', async () => {
   expect(() => checkNativeTraceability({})).not.toThrow();
   writeFileSync(join(nativeRoot, 'tests', 'unreported.test.ts'), 'test("runs", () => {});');
   expect(() => checkNativeTraceability({})).toThrow('unreported.test.ts');
+  writeFileSync(
+    suites.at(-1).name,
+    'it.failing("S10 inverted", () => { throw new Error("expected"); });',
+  );
+  expect(() => checkNativeTraceability({})).toThrow(
+    'Native Jest evidence requires ordinary test registrations',
+  );
 });
