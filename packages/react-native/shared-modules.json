@@ -22,6 +22,7 @@
   "ki-carousel-position": "packages/elements/src/components/ki-carousel/ki-carousel.position.ts",
   "ki-checkpoint-behavior": "packages/elements/src/components/ki-checkpoint/ki-checkpoint.behavior.ts",
   "ki-chip-activation": "packages/elements/src/components/ki-chip/ki-chip.activation.ts",
+  "ki-chip-group-drag": "packages/elements/src/components/ki-chip-group/ki-chip-group.drag.ts",
   "ki-chip-group-keyboard": "packages/elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts",
   "ki-citation-disclosure": "packages/elements/src/components/ki-citation/ki-citation.disclosure.ts",
   "ki-code-block-behavior": "packages/elements/src/components/ki-code-block/ki-code-block.behavior.ts",

@@ -1,6 +1,5 @@
 import '#kimen-glyph/check';
 import '#kimen-glyph/x';
-import '#kimen-glyph/grip-vertical';
 import { chipActivation, chipType } from '#kimen-shared/ki-chip-activation';
 import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -25,18 +24,14 @@ export function ChipControl({
   const group = use(ChipGroupItemContext);
   const [picked, setPicked] = useState(options.selected);
   const [removed, setRemoved] = useState(false);
-  const [focused, setFocused] = useState<'pill' | 'remove' | 'move'>();
+  const [focused, setFocused] = useState<'pill' | 'remove'>();
   const kind = chipType(options.type ?? group?.type);
   const input = kind === 'input';
   const selected = kind === 'filter' && (options.provided.selected ? options.selected : picked);
   const removable = input && options.removable;
   const target = tokens['ki-control-size-touch'];
   const disabled = options.disabled;
-  const actions = [
-    ...(group?.moveEarlierLabel ? [{ name: 'previous', label: group.moveEarlierLabel }] : []),
-    ...(group?.moveLaterLabel ? [{ name: 'next', label: group.moveLaterLabel }] : []),
-  ];
-
+  const Grip = group?.Grip;
   const pending = useRef<{ selected: boolean }>(null);
   useLayoutEffect(() => {
     const detail = pending.current;
@@ -134,32 +129,13 @@ export function ChipControl({
   };
   return (
     <View style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
-      {actions.length > 0 && !disabled && (
-        <Pressable
-          ref={input && !removable ? group?.actionRef : undefined}
-          accessibilityRole="button"
-          accessibilityLabel={`${options.reorderLabel} ${label}`}
-          accessibilityHint={options.reorderHelp}
-          accessibilityActions={actions}
-          onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-            if (actionName === 'next' || actionName === 'previous') group?.move(actionName, label);
-          }}
-          onFocus={() => {
-            setFocused('move');
-          }}
-          onBlur={() => {
-            setFocused(undefined);
-          }}
-          style={{
-            minWidth: target,
-            minHeight: target,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {glyph('grip-vertical', tokens['ki-chip-fg'])}
-          {focusRing('move', tokens['ki-chip-radius'])}
-        </Pressable>
+      {Grip && (
+        <Grip
+          label={label}
+          reorderLabel={options.reorderLabel}
+          reorderHelp={options.reorderHelp}
+          actionRef={input && !removable ? group.actionRef : undefined}
+        />
       )}
       {input ? (
         <View style={{ ...paint, backgroundColor: tokens['ki-chip-input-bg'] }}>

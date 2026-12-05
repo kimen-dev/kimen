@@ -1671,18 +1671,19 @@
     "preserveOmitted": {
       "reorderHelp": {
         "source": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
-        "reason": "Platform action names replace the default web keyboard instructions."
+        "nativeDefault": "Drag this grip, or activate this grip and then another to move the chip.",
+        "reason": "Native touch and accessibility actions replace the web keyboard instructions."
       }
     },
     "guidance": {
       "whenToUse": {
-        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.",
+        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes a native grip for touch and accessibility actions.",
         "reason": "Native reorder actions replace web tooltips."
       }
     },
     "memberGuidance": {
       "prop:reorderHelp": {
-        "text": "Optional localized hint for the native reorder actions.",
+        "text": "Localized hint for the native drag and pick-and-place grip.",
         "reason": "The web default describes shortcuts specific to the browser."
       }
     }
@@ -1724,8 +1725,8 @@
     },
     "memberGuidance": {
       "prop:reorderable": {
-        "text": "Expose accessibility actions that move a chip earlier or later in reading order.",
-        "reason": "Native reorder actions replace HTML drag and drop."
+        "text": "Allow dragging a grip, tapping one grip to pick and another to place, and moving via accessibility actions.",
+        "reason": "Native PanResponder and the grip share the reorder commit with accessibility actions."
       }
     }
   },

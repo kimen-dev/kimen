@@ -70,6 +70,9 @@
       "#kimen-shared/ki-chip-activation": [
         "../../../elements/src/components/ki-chip/ki-chip.activation.ts"
       ],
+      "#kimen-shared/ki-chip-group-drag": [
+        "../../../elements/src/components/ki-chip-group/ki-chip-group.drag.ts"
+      ],
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
       ],

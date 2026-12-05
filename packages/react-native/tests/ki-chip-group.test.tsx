@@ -1,16 +1,130 @@
 // @native:ki-chip-group
 // @spec:075-ki-chip
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, TextInput, View } from 'react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, PanResponder, TextInput, View } from 'react-native';
+import type { GestureResponderEvent } from 'react-native';
 import type { ComponentRef } from 'react';
 import { useRef } from 'react';
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { KiChipGroup } from '@kimen/react-native/ki-chip-group';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as group } from '@kimen/react-native/theme/onmars/ki-chip-group';
-import { renderThemed } from './support.js';
+import { hosts, renderThemed, state, styles } from './support.js';
+import { measureFrames } from './overlay-support.js';
+
+const regions = ['Priority', 'Due date', 'Owner'];
+const grip = (name: string) => screen.getByRole('button', { name: `Move ${name}` });
+const order = () => screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
+
+function chips(onKiReorder: (detail: unknown) => void) {
+  return (
+    <KiChipGroup reorderable onKiReorder={onKiReorder} type="input">
+      {regions.map((name) => (
+        <KiChip key={name} value={name}>
+          {name}
+        </KiChip>
+      ))}
+    </KiChipGroup>
+  );
+}
+
+it('S9 S12 S17 taps a grip to pick and another to place, then uses the same accessibility commit', async () => {
+  const reorder = jest.fn();
+  await renderThemed(chips(reorder), { groups: [chip, group] });
+  await fireEvent.press(grip('Owner'));
+  expect(state(grip('Owner')).selected).toBe(true);
+  expect(reorder).not.toHaveBeenCalled();
+  await fireEvent.press(grip('Priority'));
+  expect(order()).toEqual(['Move Owner', 'Move Priority', 'Move Due date']);
+  expect(reorder.mock.calls).toEqual([[{ value: 'Owner', fromIndex: 2, toIndex: 0 }]]);
+  await fireEvent(grip('Owner'), 'accessibilityAction', { nativeEvent: { actionName: 'next' } });
+  expect(screen.getAllByRole('button')[1]).toBe(grip('Owner'));
+  expect(reorder.mock.calls.at(-1)).toEqual([{ value: 'Owner', fromIndex: 0, toIndex: 1 }]);
+});
+
+async function expectMeasuredDrop(source: string, x: number, toIndex: number) {
+  // RN owns the native touch history. Deliver coordinates to the registered responder handlers.
+  const create = PanResponder.create.bind(PanResponder);
+  jest.spyOn(PanResponder, 'create').mockImplementation((config) => {
+    const responder = create(config);
+    const gesture = ({ nativeEvent }: GestureResponderEvent) => ({
+      stateID: 1,
+      moveX: nativeEvent.pageX,
+      moveY: nativeEvent.pageY,
+      x0: 0,
+      y0: 0,
+      dx: 60,
+      dy: 0,
+      vx: 0,
+      vy: 0,
+      numberActiveTouches: 1,
+    });
+    return {
+      ...responder,
+      panHandlers: {
+        ...responder.panHandlers,
+        onResponderGrant: (event) => {
+          config.onPanResponderGrant?.(event, gesture(event));
+          return true;
+        },
+        onResponderMove: (event) => config.onPanResponderMove?.(event, gesture(event)),
+        onResponderRelease: (event) => config.onPanResponderRelease?.(event, gesture(event)),
+      },
+    };
+  });
+  measureFrames([120, 25, 300, 45]);
+  const reorder = jest.fn();
+  await renderThemed(chips(reorder), { groups: [chip, group], scheme: 'light' });
+  const measuredChips = hosts('View').filter((node) => typeof node.props.onLayout === 'function');
+  for (const [index, node] of measuredChips.entries()) {
+    await fireEvent.layout(node, { x: index * 90, y: 0, width: 75, height: 44 });
+  }
+  const handle = grip(source);
+  const event = { nativeEvent: { pageX: x, pageY: 41 } };
+  const handlers = handle.parent?.props as
+    | Partial<
+        Record<
+          'onResponderGrant' | 'onResponderMove' | 'onResponderRelease',
+          (event: unknown) => void
+        >
+      >
+    | undefined;
+  expect(handlers?.onResponderMove).toEqual(expect.any(Function));
+  await act(() => {
+    handlers?.onResponderGrant?.(event);
+    handlers?.onResponderMove?.(event);
+  });
+  const color = group.select({})['ki-chip-group-insertion-color'];
+  const markers = () =>
+    hosts('View').filter(
+      (node) => styles(node).borderStartColor === color || styles(node).borderEndColor === color,
+    );
+  expect(markers()).toHaveLength(1);
+  expect(reorder).not.toHaveBeenCalled();
+  await act(() => {
+    handlers?.onResponderRelease?.(event);
+  });
+  expect(markers()).toHaveLength(0);
+  expect(order()[toIndex]).toBe(`Move ${source}`);
+  expect(reorder.mock.calls).toEqual([
+    [{ value: source, fromIndex: regions.indexOf(source), toIndex }],
+  ]);
+}
+
+it('S7 drags a measured chip onto another chip', async () => {
+  await expectMeasuredDrop('Owner', 135, 0);
+});
+
+it('S14 S16 inserts at a gap and clears the marker on release', async () => {
+  await expectMeasuredDrop('Owner', 201, 1);
+});
+
+it('S15 appends a measured chip in the trailing space', async () => {
+  await expectMeasuredDrop('Priority', 400, 2);
+});
 
 it('S6 S8 S17 exposes a named group and moves a chip once through its native action', async () => {
   const reorder = jest.fn();
@@ -27,6 +141,9 @@ it('S6 S8 S17 exposes a named group and moves a chip once through its native act
   );
   expect(screen.getByRole('group', { name: 'Regions' })).toBeTruthy();
   const move = screen.getByRole('button', { name: 'Move Europe' });
+  expect(move.props.accessibilityHint).toBe(
+    'Drag this grip, or activate this grip and then another to move the chip.',
+  );
   expect(move.props.accessibilityActions).toEqual([{ name: 'next', label: 'Move later' }]);
   await fireEvent(move, 'accessibilityAction', { nativeEvent: { actionName: 'next' } });
   expect(reorder).toHaveBeenCalledTimes(1);

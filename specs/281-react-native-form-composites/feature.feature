@@ -52,3 +52,9 @@ Feature: Native form composites expose mobile actions
     Given a removable chip with custom visual content and a supplied spoken name
     When assistive technology reads the removal action
     Then the action name includes the supplied spoken name
+
+  # S9
+  Scenario: Move a chip without holding a drag
+    Given a person picked up the Owner chip with its grip
+    When the person taps the Priority grip
+    Then Owner precedes Priority and the group reports the move once

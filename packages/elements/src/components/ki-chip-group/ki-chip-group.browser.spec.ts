@@ -101,8 +101,8 @@ async function chipHandle(value: string) {
 // The group stays narrower than the 414 px test viewport. A wider one makes
 // Playwright scroll between the press and the drag, and Chromium then starts
 // the drag from whichever chip has scrolled under the pressed point.
-async function sortGroup() {
-  fixture.innerHTML = `<ki-chip-group label="Sort by" type="input" reorderable style="inline-size: 24rem">
+async function sortGroup(direction: 'ltr' | 'rtl' = 'ltr') {
+  fixture.innerHTML = `<ki-chip-group dir="${direction}" label="Sort by" type="input" reorderable style="inline-size: 24rem">
     <ki-chip value="priority">Priority</ki-chip><ki-chip value="due">Due date</ki-chip><ki-chip value="owner">Owner</ki-chip>
   </ki-chip-group>`;
   const group = fixture.querySelector('ki-chip-group');
@@ -114,11 +114,16 @@ async function sortGroup() {
   if (!group || !layout || !priority || !due || !owner) throw new Error('Missing sort group');
   const { left, top, right } = layout.getBoundingClientRect();
   const first = priority.getBoundingClientRect();
+  const second = due.getBoundingClientRect();
+  const last = owner.getBoundingClientRect();
   const gap = {
-    x: (first.right + due.getBoundingClientRect().left) / 2 - left,
+    x: (direction === 'rtl' ? first.left + second.right : first.right + second.left) / 2 - left,
     y: first.top + first.height / 2 - top,
   };
-  const end = { x: (owner.getBoundingClientRect().right + right) / 2 - left, y: gap.y };
+  const end = {
+    x: (direction === 'rtl' ? last.left + left : last.right + right) / 2 - left,
+    y: gap.y,
+  };
   return { group, layout, priority, due, owner, gap, end };
 }
 
@@ -242,12 +247,15 @@ it('S13 honors cancellation of a remove event', async () => {
   expect(hasShadowFocus(button)).toBe(true);
 });
 
-it('S14 drags a pill into a gap between chips', async () => {
-  const { group, layout, owner, gap } = await sortGroup();
-  const { pill, sourcePosition } = pillByLabel(owner);
-  await pill.dropTo(page.elementLocator(layout), { sourcePosition, targetPosition: gap });
-  expect(order(group)).toEqual(['priority', 'owner', 'due']);
-});
+it.each(['ltr', 'rtl'] as const)(
+  'S14 drags a pill into a gap between chips in %s',
+  async (direction) => {
+    const { group, layout, owner, gap } = await sortGroup(direction);
+    const { pill, sourcePosition } = pillByLabel(owner);
+    await pill.dropTo(page.elementLocator(layout), { sourcePosition, targetPosition: gap });
+    expect(order(group)).toEqual(['priority', 'owner', 'due']);
+  },
+);
 
 it('S15 drops a pill in the trailing space and reports its final index', async () => {
   const { group, layout, priority, end } = await sortGroup();

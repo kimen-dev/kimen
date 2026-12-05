@@ -5,7 +5,7 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
 /**
  * A compact filter toggle, removable picked value, or contextual action.
  *
- * When to use: Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.
+ * When to use: Apply filters, represent picked values or offer a contextual action. A reorderable group exposes a native grip for touch and accessibility actions.
  *
  * When NOT to use: static status (ki-badge), primary actions (ki-button), suggested
  * prompts, or mutually exclusive choices (ki-radio-group).
@@ -34,9 +34,9 @@ export interface KiChipProps {
    */
   removeLabel?: string;
   /**
-   * Optional localized hint for the native reorder actions.
+   * Localized hint for the native drag and pick-and-place grip.
    *
-   * @defaultValue 'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'
+   * @defaultValue "Drag this grip, or activate this grip and then another to move the chip."
    */
   reorderHelp?: string;
   /**
@@ -110,6 +110,7 @@ const KiChipDefaults = {
   disabled: false,
   removable: false,
   removeLabel: "Remove",
+  reorderHelp: "Drag this grip, or activate this grip and then another to move the chip.",
   reorderLabel: "Move",
   selected: false,
   size: "md",

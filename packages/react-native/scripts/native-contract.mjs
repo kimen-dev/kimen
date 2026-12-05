@@ -264,7 +264,9 @@ function generateComponent(tag, definition, stencil, entry) {
     if (kind === 'prop') {
       const prop = props.get(field);
       const sourceType = prop?.complexType;
-      const defaultValue = dependentDefaults.get(field) ?? initial;
+      const replacement = preserveOmitted[field]?.nativeDefault;
+      const nativeDefault = replacement === undefined ? undefined : JSON.stringify(replacement);
+      const defaultValue = dependentDefaults.get(field) ?? nativeDefault ?? initial;
       const catalogOptional =
         prop?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
         (prop.optional === true || (prop.required === false && defaultValue !== undefined));
@@ -278,7 +280,9 @@ function generateComponent(tag, definition, stencil, entry) {
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (
+      if (nativeDefault !== undefined)
+        defaults.set(field, literalDefault(nativeDefault, `${tag}.${field}`));
+      else if (
         initial !== undefined &&
         !dependentDefaults.has(field) &&
         !Object.hasOwn(preserveOmitted, field)
