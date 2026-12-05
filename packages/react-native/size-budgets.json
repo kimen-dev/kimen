@@ -1,6 +1,6 @@
 {
   "./genui": 70673,
-  "./genui/all": 190101,
+  "./genui/all": 190186,
   "genui:ten-tag-app": 113826,
   "./genui-inventory": 699,
   "./ki-avatar": 1675,
@@ -204,7 +204,7 @@
   "./ki-slider": 4600,
   "./ki-select": 7061,
   "./ki-option": 2436,
-  "./ki-combobox": 8936,
+  "./ki-combobox": 9035,
   "./ki-search": 7575,
   "./ki-search-suggestion": 3541,
   "./ki-filter-bar": 9807,

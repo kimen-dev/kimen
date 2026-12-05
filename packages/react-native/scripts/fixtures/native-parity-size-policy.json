@@ -1,8 +1,8 @@
 {
   "./genui/all": {
     "main": 187514,
-    "measured": 190037,
-    "cause": "Includes constrained trailing responders, stable disabled-action boundaries, controlled picker echo and native caption name resolution in the registered views."
+    "measured": 190122,
+    "cause": "Includes stable linked-row targets, deferred empty-choice echoes and paragraph-aware Card names through the full native registry."
   },
   "genui:ten-tag-app": {
     "main": 113529,
@@ -62,8 +62,8 @@
   },
   "./ki-combobox": {
     "main": 8200,
-    "measured": 8872,
-    "cause": "Preserves wrapper search, authored match highlighting, separate picker labels and explicit empty-choice restoration."
+    "measured": 8971,
+    "cause": "Preserves wrapped search, authored results and picker labels, with a pending empty choice that survives delayed controlled echoes."
   },
   "./ki-search": {
     "main": 7175,
