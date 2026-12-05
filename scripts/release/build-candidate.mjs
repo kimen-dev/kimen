@@ -18,7 +18,6 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentViolation } from '../lib/package-contents.mjs';
-import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import {
   MCP_BINARY,
   MCP_PACKAGE,
@@ -681,8 +680,7 @@ function verifyPackedFiles(bytes, expected) {
   // Only what a consumer uses: no build cache, test or story artefact, no
   // absolute build path, no map without its sources, nothing no entry point
   // reaches, and within the package's size budget.
-  const packedSize = expected.name === MCP_PACKAGE ? packedTarballSize(tar) : bytes.length;
-  const violation = packageContentViolation(expected.name, entries, packedSize);
+  const violation = packageContentViolation(expected.name, entries, bytes.length);
   if (violation !== undefined) fail(violation);
 }
 

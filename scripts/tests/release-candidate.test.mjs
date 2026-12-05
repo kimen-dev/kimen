@@ -20,6 +20,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
@@ -910,6 +911,44 @@ test('refuses a tarball over its packed-size budget', async (t) => {
     buildFixture(t, fixture),
     /@kimen\/emitter tarball is \d+ B, over its \d+ B budget; raising it needs the founder's approval/u,
   );
+});
+
+test('S7 independent verification measures the bytes in the MCP gzip archive', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { packed, unpacked } = packageContentRules[mcpName].budget;
+  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(packed + 1024));
+  const built = await buildFixture(t, fixture);
+  const { directory } = await extractCandidate(t, built.archivePath);
+  const files = new Map(
+    await Promise.all(
+      built.manifest.packages.map(async ({ file }) => [
+        file,
+        await readFile(join(directory, file)),
+      ]),
+    ),
+  );
+  const mcpFile = fileOf(mcpName);
+  const original = files.get(mcpFile);
+  const tar = gunzipSync(original);
+  const larger = gzipSync(tar, { level: 0 });
+  assert.ok(original.length <= packed);
+  assert.ok(tar.length <= unpacked);
+  assert.ok(larger.length > packed);
+  files.set(mcpFile, larger);
+  const manifest = {
+    ...built.manifest,
+    packages: built.manifest.packages.map(({ name, file }) =>
+      packedRecord(name, file, files.get(file)),
+    ),
+  };
+  const { archive, sha256 } = candidateArchive(manifest, files);
+  const archivePath = join(directory, 'oversize-mcp-candidate.tar');
+  await writeFile(archivePath, archive);
+  const { verifyCandidate } = await loadSubject();
+
+  await assert.rejects(verifyCandidate({ archivePath, expectedSha256: sha256, environment: {} }), {
+    message: `${mcpName} tarball is ${larger.length} B, over its ${packed} B budget; raising it needs the founder's approval`,
+  });
 });
 
 test('refuses a tarball that unpacks over its budget', async (t) => {
