@@ -5,7 +5,7 @@ import {
   isHiddenFromAccessibility,
 } from '@testing-library/react-native/dist/helpers/accessibility';
 import { jest } from '@jest/globals';
-import { StyleSheet, processColor } from 'react-native';
+import { I18nManager, StyleSheet, processColor } from 'react-native';
 import type { ColorValue, TextStyle, ViewStyle } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import glyphWitnesses from '../generated/glyph-witnesses.json';
@@ -331,7 +331,25 @@ export function inspectRenderedTree(
   return controls;
 }
 
-function targetSize(host: TestInstance, dimension: 'width' | 'height'): number {
+type TargetDimension = 'width' | 'height';
+
+function targetInsets(paint: ViewStyle, dimension: TargetDimension, rtl: boolean) {
+  return dimension === 'height'
+    ? [paint.top, paint.bottom]
+    : [
+        paint.start ?? (rtl ? paint.right : paint.left),
+        paint.end ?? (rtl ? paint.left : paint.right),
+      ];
+}
+
+function isRtl(host: TestInstance) {
+  const direction = ancestry(host)
+    .map((node) => style(node).direction)
+    .find((value) => value === 'ltr' || value === 'rtl');
+  return direction === undefined ? I18nManager.isRTL : direction === 'rtl';
+}
+
+function targetSize(host: TestInstance, dimension: TargetDimension): number {
   const paint = style(host);
   const minimum = dimension === 'width' ? paint.minWidth : paint.minHeight;
   const maximum = dimension === 'width' ? paint.maxWidth : paint.maxHeight;
@@ -349,6 +367,11 @@ function targetSize(host: TestInstance, dimension: 'width' | 'height'): number {
   const crossAxis = row ? dimension === 'height' : dimension === 'width';
   const stretched =
     crossAxis && (paint.alignSelf ?? container?.alignItems ?? 'stretch') === 'stretch';
+  const [start, end] = targetInsets(paint, dimension, isRtl(host));
+  const positioned =
+    parent && paint.position === 'absolute' && typeof start === 'number' && typeof end === 'number'
+      ? Math.max(0, targetSize(parent, dimension) - start - end)
+      : 0;
   const filled = parent && (percent || (stretched && paint.position !== 'absolute'));
   const available = filled ? Math.max(0, targetSize(parent, dimension) - padding) : 0;
   const contents = host.children.reduce((largest, child) => {
@@ -368,36 +391,53 @@ function targetSize(host: TestInstance, dimension: 'width' | 'height'): number {
       ? size
       : percent
         ? (available * Number.parseFloat(size)) / 100
-        : Math.max(available, contents);
+        : Math.max(positioned, available, contents);
   return Math.min(
     Math.max(typeof minimum === 'number' ? minimum : 0, resolvedSize),
     typeof maximum === 'number' ? maximum : Infinity,
   );
 }
 
+function visibleTargetSize(host: TestInstance, dimension: TargetDimension) {
+  const rtl = isRtl(host);
+  const hitSlop = host.props['hitSlop'];
+  const edges =
+    dimension === 'height' ? ['top', 'bottom'] : rtl ? ['right', 'left'] : ['left', 'right'];
+  const [before = 0, after = 0] = edges.map((edge) =>
+    typeof hitSlop === 'number' ? hitSlop : Number(hitSlop?.[edge] ?? 0),
+  );
+  let lower = -before;
+  let upper = targetSize(host, dimension) + after;
+  for (let child = host; child.parent; child = child.parent) {
+    const parent = child.parent;
+    const paint = style(parent);
+    const clip = paint[dimension] ?? (dimension === 'width' ? paint.maxWidth : paint.maxHeight);
+    const current = style(child);
+    const [start, end] = targetInsets(current, dimension, rtl);
+    const size = targetSize(parent, dimension);
+    const offset =
+      typeof start === 'number'
+        ? start
+        : typeof end === 'number'
+          ? current.position === 'absolute' && size > 0
+            ? size - end - targetSize(child, dimension)
+            : -end
+          : 0;
+    lower += offset;
+    upper += offset;
+    if ((child === host || paint.overflow === 'hidden') && typeof clip === 'number') {
+      lower = Math.max(0, lower);
+      upper = Math.min(clip, upper);
+    }
+  }
+  return Math.max(upper - lower, 0);
+}
+
 export function inspectTouchTargets(controls: readonly TestInstance[], violations: string[]) {
   for (const host of controls) {
     if (disabled(host) || (!actionRoles.has(String(role(host))) && !editable(host))) continue;
-    const hitSlop = host.props['hitSlop'];
-    const padding = (first: string, last: string) =>
-      typeof hitSlop === 'number'
-        ? hitSlop * 2
-        : Number(hitSlop?.[first] ?? 0) + Number(hitSlop?.[last] ?? 0);
-    const effective = (dimension: 'width' | 'height', expansion: number) => {
-      const bounds = ancestry(host)
-        .slice(1)
-        .flatMap((parent, index) => {
-          const paint = style(parent);
-          const size =
-            paint[dimension] ?? (dimension === 'width' ? paint.maxWidth : paint.maxHeight);
-          return (index === 0 || paint.overflow === 'hidden') && typeof size === 'number'
-            ? [size]
-            : [];
-        });
-      return Math.min(targetSize(host, dimension) + expansion, ...bounds);
-    };
-    const width = effective('width', padding('left', 'right'));
-    const height = effective('height', padding('top', 'bottom'));
+    const width = visibleTargetSize(host, 'width');
+    const height = visibleTargetSize(host, 'height');
     checked.targets += 1;
     if (width < 44 || height < 44)
       violations.push(
