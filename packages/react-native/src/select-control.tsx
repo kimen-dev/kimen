@@ -6,11 +6,12 @@ import {
   selectRequest,
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { ChoiceRow } from './choice-row.js';
+import { composeRefs } from './compose-refs.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -42,13 +43,7 @@ export function SelectControl({
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
   const opener = useRef<ComponentRef<typeof View>>(null);
   const externalOpener = options.openerRef;
-  const bindOpener = useCallback(
-    (node: ComponentRef<typeof View> | null) => {
-      opener.current = node;
-      if (externalOpener) externalOpener.current = node;
-    },
-    [externalOpener],
-  );
+  const bindOpener = useMemo(() => composeRefs(opener, externalOpener), [externalOpener]);
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
   const controlledValue = options.provided.value ? options.value : undefined;

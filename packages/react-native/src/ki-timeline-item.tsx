@@ -14,6 +14,7 @@ import {
   use,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -21,6 +22,7 @@ import type { ComponentProps, ComponentType, ReactElement, ReactNode, Ref } from
 import { StyleSheet, Text, View } from 'react-native';
 import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
+import { composeRefs } from './compose-refs.js';
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
 import { committedFeedbackText } from './feedback-announcement.js';
@@ -62,31 +64,19 @@ function useClippingHost(
 ) {
   const style = StyleSheet.flatten(authoredStyle);
   const clips = style?.overflow === 'hidden' && style.display !== 'contents';
-  const attach = useCallback(
-    (host: HostInstance | null) => {
-      if (host === null) return;
-      if (clips) clippingViews.add(host);
-      let release: (() => void) | undefined;
-      if (typeof ref === 'function')
-        release =
-          ref(host) ??
-          (() => {
-            ref(null);
-          });
-      else if (ref) {
-        ref.current = host;
-        release = () => {
-          ref.current = null;
-        };
-      }
-      return () => {
-        clippingViews.delete(host);
-        release?.();
-      };
-    },
+  return useMemo(
+    () =>
+      clips || ref
+        ? composeRefs((host) => {
+            if (!host || !clips) return;
+            clippingViews.add(host);
+            return () => {
+              clippingViews.delete(host);
+            };
+          }, ref)
+        : undefined,
     [clips, ref],
   );
-  return clips || ref ? attach : undefined;
 }
 
 function SummaryHost<
