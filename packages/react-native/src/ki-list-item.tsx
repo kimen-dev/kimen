@@ -3,7 +3,11 @@ import '#kimen-glyph/chevron-left';
 import '#kimen-glyph/chevron-right';
 
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
-import { listItemLabel, normalizeListItemText } from '#kimen-shared/list-item-text';
+import {
+  listItemLabel,
+  listItemOptionValue,
+  normalizeListItemText,
+} from '#kimen-shared/list-item-text';
 import {
   cloneElement,
   isValidElement,
@@ -28,7 +32,6 @@ import {
   isAuthoredControl,
   isDisabledAction,
 } from './authored-interaction.js';
-import { resolveAuthoredValue } from './authored-value.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -154,16 +157,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const primary = normalizeListItemText(rowText(caption));
   const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
-  const rowValue =
-    value ??
-    (group
-      ? resolveAuthoredValue(
-          undefined,
-          normalizeListItemText(rowText(caption, true)),
-          normalizeListItemText(rowText(secondary, true)),
-        )
-      : undefined);
-  const unavailable = disabled || (option && rowValue === undefined);
+  const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
+  const unavailable = disabled;
   const endControls = countAuthoredControls(end);
   const controlCount =
     (authored && !option ? 0 : countAuthoredControls(children)) +

@@ -28,6 +28,21 @@ import { renderThemed, state, styles, themed } from './support.js';
 const theme = { groups: [tokens, itemTokens, link] };
 const option = (name: string) => screen.getByLabelText(name);
 
+it('S2 S6 S8 restores and submits the primary value of a secondary-only row', async () => {
+  const onKiChange = jest.fn();
+  const list = (value: string | null) => (
+    <KiList selection="single" value={value} onKiChange={onKiChange}>
+      <KiListItem secondary="North" />
+    </KiList>
+  );
+  const view = await renderThemed(list(''), theme);
+  expect(state(option('North')).checked).toBe(true);
+  await view.rerender(themed(list(null), theme));
+  expect(state(option('North')).checked).toBe(false);
+  await fireEvent.press(option('North'));
+  expect(onKiChange.mock.calls).toEqual([[{ value: '' }]]);
+});
+
 it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out of hardware focus', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn(() => {
