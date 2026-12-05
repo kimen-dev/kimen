@@ -6,13 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { booleanAttributes, kimenBooleanAttributes } from './boolean-attributes.mjs';
 
-const branches = `
-if (BUILD.formAssociated && isFormAssociated && typeof propValue === "string") {}
-newValue = newValue === null || newValue === "false" && !isFormAssociated ? false : true;
-let xlink = false;
-Object.defineProperty(prototype, cbName, {
-  value(...args) {}
-});`;
+import { booleanRuntime as branches } from './fixtures/boolean-runtime.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(join(packageRoot, 'package.json'));

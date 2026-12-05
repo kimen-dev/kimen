@@ -5,24 +5,15 @@ import {
   kimenBooleanAttributes,
 } from '../../packages/elements/scripts/boolean-attributes.mjs';
 
-// How the elements build makes Stencil's runtime read boolean attributes.
-const parse = [
-  '    if (BUILD15.propBoolean && propType & 4 /* Boolean */) {',
-  '      if (BUILD15.formAssociated && isFormAssociated && typeof propValue === "string") {',
-  '        return propValue === "" || !!propValue;',
-  '      } else {',
-  '        return propValue === "false" ? false : propValue === "" || !!propValue;',
-  '      }',
-].join('\n');
-const attribute =
-  '            newValue = newValue === null || newValue === "false" && !isFormAssociated ? false : true;';
-const reflectedValue = 'let xlink = false;';
-const runtime = `${parse}\n${attribute}\n${reflectedValue}\n`;
+import { booleanRuntime as runtime } from '../../packages/elements/scripts/fixtures/boolean-runtime.mjs';
+
+const [parse = '', attribute = ''] = runtime.trim().split('\n');
 
 describe('boolean-attributes', () => {
   it('applies the Kimen parsing and reflection rules without moving lines', () => {
-    const rewritten = kimenBooleanAttributes(runtime, { enabled: 1, optional: 2 });
+    const rewritten = kimenBooleanAttributes(runtime, () => ({ enabled: 1, optional: 2 }));
     expect(rewritten).toContain('if (false) {');
+    expect(rewritten).toContain('args = [this.matches(":disabled")]');
     expect(rewritten).toContain(
       'newValue = newValue === null ? defaultValue : newValue !== "false";',
     );
