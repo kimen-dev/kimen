@@ -13,7 +13,11 @@ import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
 import type { KiSearchProps } from '@kimen/react-native/ki-search';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
-import type { KiTableContentProps } from '@kimen/react-native/ki-table';
+import type {
+  KiTableContentProps,
+  KiTableProps,
+  KiTableSortDetail,
+} from '@kimen/react-native/ki-table';
 import type { KiTreeProps } from '@kimen/react-native/ki-tree';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
@@ -116,6 +120,8 @@ function paint(node: Fixture, key: number): ReactNode {
       return <TabsExample key={key} node={node} />;
     case 'ki-pagination':
       return <PaginationExample key={key} node={node} />;
+    case 'ki-table':
+      return <TableExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
     case 'svg':
@@ -409,6 +415,39 @@ function PopoverExample({ node }: { readonly node: FixtureNode }) {
     ...(node.slots['for'] ? {} : { for: <FixtureTrigger label={copy.open} /> }),
   };
   return nativeExample(node, 0, control);
+}
+
+function TableExample({ node }: { readonly node: FixtureNode }) {
+  const [sort, setSort] = useState<KiTableSortDetail>();
+  const [selected, setSelected] = useState<ReadonlySet<string>>();
+  const control: Pick<KiTableProps, 'onKiSort' | 'onKiSelectionChange'> = {
+    onKiSort: setSort,
+    onKiSelectionChange: (detail) => setSelected(new Set(detail.keys)),
+  };
+  const children = node.children.map((child) => {
+    if (typeof child === 'string' || child.tag !== 'table') return child;
+    const table = child.props as unknown as KiTableContentProps;
+    const index = sort ? table.columns.findIndex(({ sortKey }) => sortKey === sort.key) : -1;
+    const column = table.columns[index];
+    const rows = selected
+      ? table.rows.map((row) => ({ ...row, selected: selected.has(row.dataKey ?? '') }))
+      : table.rows;
+    if (!sort || !column) return { ...child, props: { ...table, rows } };
+
+    const columns = table.columns.map((entry) => {
+      const definition = { ...entry };
+      delete definition.sortDirection;
+      return entry === column ? { ...definition, sortDirection: sort.direction } : definition;
+    });
+    const sign = sort.direction === 'ascending' ? 1 : -1;
+    const ordered = [...rows].sort((first, second) => {
+      const left = String(first.cells[index] ?? '');
+      const right = String(second.cells[index] ?? '');
+      return sign * left.localeCompare(right, undefined, { numeric: column.numeric === true });
+    });
+    return { ...child, props: { ...table, columns, rows: ordered } };
+  });
+  return nativeExample({ ...node, children }, 0, control);
 }
 
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {

@@ -90,3 +90,16 @@ it('S4 links the chip selection outcome to the selected Design filter', async ()
   await fireEvent.press(chip);
   expect(chip.props['accessibilityState'].checked).toBe(false);
 });
+
+it('S4 commits the requested sort in the titled native table', async () => {
+  await checklist('ki-table');
+  await fireEvent.press(screen.getByRole('button', { name: '097-ki-table S12. Open State 1' }));
+  const name = () => screen.getByRole('columnheader', { name: 'Name' });
+  expect(name().props['accessibilityValue']).toMatchObject({ text: 'Ascending' });
+  await fireEvent.press(name());
+  expect(name().props['accessibilityValue']).toMatchObject({ text: 'Descending' });
+  expect(screen.getAllByText(/^(Billing|Search)$/u).map((cell) => cell.props['children'])).toEqual([
+    'Search',
+    'Billing',
+  ]);
+});
