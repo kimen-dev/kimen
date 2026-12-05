@@ -20,6 +20,8 @@ import {
   unmountAll,
 } from './modes';
 
+import { observePlainTextPaste } from './observe-paste';
+
 type TextField = HTMLElement & {
   validationMessage: string;
   maxlength: number | undefined;
@@ -498,11 +500,9 @@ async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, valu
 
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
-    const events: ClipboardEvent[] = [];
-    target.addEventListener('paste', (event) => events.push(event), { once: true });
+    const readPaste = observePlainTextPaste(target);
     await userEvent.paste();
-    expect(events[0]?.isTrusted).toBe(true);
-    expect(events[0]?.clipboardData?.getData('text/plain')).toBe(value);
+    expect(readPaste()).toEqual({ trusted: true, text: value });
   } finally {
     source.remove();
   }
