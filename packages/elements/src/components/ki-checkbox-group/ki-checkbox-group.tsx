@@ -11,6 +11,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import {
   type CheckboxGroupContext,
   checkboxGroupFor,
@@ -267,8 +268,13 @@ export class KiCheckboxGroup {
 
   componentDidLoad(): void {
     this.ready = true;
+    const released = onControlRelease(this.host, 'value', () => {
+      this.pendingValues.clear();
+    });
     const initial =
-      this.value !== this.defaultValue && Array.isArray(this.value) ? [...this.value] : undefined;
+      !released && this.value !== this.defaultValue && Array.isArray(this.value)
+        ? [...this.value]
+        : undefined;
     if (!initial) {
       // Options can be defined after the group when using separate imports.
       // Capture which nodes were present before reading their hydrated state.

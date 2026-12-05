@@ -271,8 +271,8 @@ specs (002–026) and are unchanged by wrapping.
   state the component changes in response to user interaction. Configuration
   such as disabled, required, read-only, and name compares with
   the previous render. Removing a mutable prop releases control and preserves
-  the element's live value and authored attribute. Release cancels a pending
-  Select request. Removing an ordinary prop removes its attribute and restores
+  the element's live value and authored attribute. Release cancels any pending
+  request for that property. Removing an ordinary prop removes its attribute and restores
   the default property value.
 - **FR-003**: The Vue wrapper MUST expose idiomatic typed components with
   native event binding, and the form components MUST support `v-model`

@@ -9,6 +9,7 @@ import {
   Prop,
   Watch,
 } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
@@ -120,6 +121,10 @@ export class KiList {
     if (this.initialValue && this.mode !== 'none') {
       this.pendingValue = new Set(this.initialValue);
     }
+    onControlRelease(this.host, 'value', () => {
+      this.pendingValue = undefined;
+      this.replacePendingValue = false;
+    });
     this.syncRows();
   }
 

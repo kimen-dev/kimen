@@ -10,6 +10,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -358,6 +359,9 @@ export class KiSelect {
   }
 
   componentDidLoad(): void {
+    onControlRelease(this.host, 'value', () => {
+      this.requestValue(undefined);
+    });
     Object.defineProperty(this.host, selectFormValueKey, {
       get: () => {
         // A later wrapper render must be able to replace a deferred request,

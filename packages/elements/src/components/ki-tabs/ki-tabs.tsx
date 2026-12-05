@@ -1,4 +1,5 @@
 import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { rovingTabIndex } from '../../utils/roving-focus';
 import {
@@ -186,6 +187,14 @@ export class KiTabs {
 
   componentDidLoad(): void {
     this.loaded = true;
+    const released = onControlRelease(this.host, 'value', () => {
+      this.pendingValue = '';
+    });
+    if (released) {
+      this.reconciling = true;
+      this.value = '';
+      this.reconciling = false;
+    }
     this.reconcile();
   }
 

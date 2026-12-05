@@ -598,6 +598,98 @@ it(`${pendingReleaseCase.name} in React ${version}`, async () => {
   }
 });
 
+it.each([false, true])(
+  `S7 cancels React ${version} CheckboxGroup requests for late options (authored check: %s)`,
+  async (authored) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    const { KiCheckboxGroup } = await import('../src/ki-checkbox-group');
+    const { KiCheckbox } = await import('../src/ki-checkbox');
+    const fieldForm = document.createElement('form');
+    document.body.append(fieldForm);
+    form = fieldForm;
+    root = createRoot(fieldForm);
+    const kept = authored ? ['kept'] : [];
+    const render = (supplied: boolean, late: boolean) => {
+      flushSync(() =>
+        root?.render(
+          <KiCheckboxGroup
+            label="Topics"
+            name="topics"
+            {...(supplied ? { value: [...kept, 'late'] } : {})}
+          >
+            {authored && (
+              <KiCheckbox key="kept" value="kept" checked>
+                Kept
+              </KiCheckbox>
+            )}
+            {late && (
+              <KiCheckbox key="late" value="late">
+                Late
+              </KiCheckbox>
+            )}
+          </KiCheckboxGroup>,
+        ),
+      );
+    };
+    const submitted = () => new FormData(fieldForm).getAll('topics');
+    render(!authored, false);
+    const group = fieldForm.querySelector('ki-checkbox-group');
+    await expect.poll(() => group?.shadowRoot?.querySelector('fieldset')).toBeTruthy();
+    await expect.poll(() => group?.value).toEqual(kept);
+    if (authored) render(true, false);
+    render(false, false);
+    render(false, true);
+
+    const lateCheckbox = () =>
+      fieldForm.querySelector<HTMLKiCheckboxElement>('ki-checkbox[value="late"]');
+    await expect.poll(() => lateCheckbox()?.shadowRoot?.querySelector('input')).toBeTruthy();
+    expect(lateCheckbox()?.checked).toBe(false);
+    expect(submitted()).toEqual(kept);
+    if (authored) {
+      fieldForm.reset();
+      expect(submitted()).toEqual(kept);
+    }
+  },
+);
+
+it(`S7 cancels a React ${version} SegmentedControl request before the first render`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiSegmentedControl } = await import('../src/ki-segmented-control');
+  const { KiSegment } = await import('../src/ki-segment');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (supplied: boolean, late: boolean) => {
+    flushSync(() =>
+      root?.render(
+        <KiSegmentedControl label="Filter" {...(supplied ? { value: 'late' } : {})}>
+          <KiSegment key="first" value="first">
+            First
+          </KiSegment>
+          {late && (
+            <KiSegment key="late" value="late">
+              Late
+            </KiSegment>
+          )}
+        </KiSegmentedControl>,
+      ),
+    );
+  };
+  render(true, false);
+  render(false, false);
+  const field = fieldForm.querySelector('ki-segmented-control');
+  await expect.poll(() => field?.value).toBe('first');
+  render(false, true);
+  const lateButton = () =>
+    fieldForm.querySelector('ki-segment[value="late"]')?.shadowRoot?.querySelector('button');
+  await expect.poll(() => lateButton()?.disabled).toBe(false);
+  expect(lateButton()?.getAttribute('aria-checked')).toBe('false');
+  expect(field?.value).toBe('first');
+});
+
 it(`S25 releases a React ${version} option's explicit value when its prop is removed`, async () => {
   const { KiSelect } = await import('../src/ki-select');
   const fieldForm = document.createElement('form');

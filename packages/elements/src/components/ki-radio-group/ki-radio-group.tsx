@@ -8,6 +8,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import {
   FieldMessage,
   fieldDescribedBy,
@@ -349,6 +350,10 @@ export class KiRadioGroup {
   }
 
   componentDidLoad(): void {
+    const released = onControlRelease(this.host, 'value', () => {
+      this.pendingValue = '';
+    });
+    if (released) this.setSelectedRadio(null);
     this.syncRoster();
   }
 

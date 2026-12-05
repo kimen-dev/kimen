@@ -29,6 +29,8 @@ const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEff
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
+const controlReleaseKey = Symbol.for('kimen.control-release.v1');
+type Release = (() => void) | { value: unknown };
 
 export function createComponent<
   I extends HTMLElement,
@@ -77,6 +79,7 @@ export function createComponent<
       const node = host.current;
       if (!node) return;
       const properties = node as unknown as Record<PropertyKey, unknown>;
+      const releaseHost = node as I & { [controlReleaseKey]?: Map<string, Release> };
       const old = previous.current;
       for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
         const value = elementProps[key];
@@ -101,8 +104,11 @@ export function createComponent<
           if (value === undefined) {
             if (old[key] === undefined) continue;
             if (controlled) {
-              // Release the Select request without removing its authored reset value.
-              if (key === 'value' && tagName === 'ki-select') properties[key] = undefined;
+              const handlers = releaseHost[controlReleaseKey] ?? new Map<string, Release>();
+              releaseHost[controlReleaseKey] = handlers;
+              const release = handlers.get(key);
+              if (typeof release === 'function') release();
+              else handlers.set(key, { value: properties[key] });
               continue;
             }
             const builtIn = key in HTMLElement.prototype;
@@ -117,6 +123,8 @@ export function createComponent<
             continue;
           }
           if (controlled) {
+            const handlers = releaseHost[controlReleaseKey];
+            if (typeof handlers?.get(key) === 'object') handlers.delete(key);
             // Select reads its live roster, including before slotchange. Its
             // public value projects both omission and an empty option as ''.
             const live = properties[key];
