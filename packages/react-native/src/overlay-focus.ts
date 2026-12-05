@@ -75,7 +75,7 @@ export function useOverlayFocus({
   const target = useRef<OverlayFocusTarget>(null);
   const active = useRef<Presentation | null>(null);
   const latest = useRef<Presentation | null>(null);
-  const pending = useRef<Dismissal | undefined>(undefined);
+  const pending = useRef(new Map<number, Dismissal>());
   const frames = useRef(new Set<number>());
 
   const finish = useCallback((dismissal: Dismissal) => {
@@ -126,7 +126,7 @@ export function useOverlayFocus({
       };
       active.current = null;
       if (Platform.OS === 'ios' || previous.phase === 'presenting') {
-        pending.current = dismissal;
+        pending.current.set(previous.id, dismissal);
         // An unconfirmed presentation may never get a native dismissal.
         // Keep its late evidence until a successor owns the window.
         if (previous.phase === 'presenting') onSettled?.();
@@ -138,7 +138,7 @@ export function useOverlayFocus({
     if (!active.current) {
       // Keep at most one canceled attempt awaiting late evidence. When a
       // successor takes ownership, only confirmed presentations still owe a close.
-      if (latest.current?.phase === 'presenting') pending.current = undefined;
+      if (latest.current?.phase === 'presenting') pending.current.delete(latest.current.id);
       const opener = moveFocus ? openerRef : undefined;
       const presentation: Presentation = {
         id: presentationId,
@@ -173,7 +173,7 @@ export function useOverlayFocus({
     return () => {
       for (const frame of scheduled) cancelAnimationFrame(frame);
       scheduled.clear();
-      pending.current = undefined;
+      pending.current.clear();
       active.current = null;
       latest.current = null;
     };
@@ -188,16 +188,16 @@ export function useOverlayFocus({
       if (active.current === presentation) presentation.enter();
       if (latest.current !== presentation) return;
       presentation.onShow?.();
-      if (Platform.OS !== 'ios' && pending.current?.presentation === presentation) {
-        const dismissal = pending.current;
-        pending.current = undefined;
+      const dismissal = pending.current.get(id);
+      if (Platform.OS !== 'ios' && dismissal) {
+        pending.current.delete(id);
         finishOnFrame(dismissal);
       }
     },
     dismiss: (id) => {
-      const dismissal = pending.current;
-      if (dismissal?.presentation.id !== id) return;
-      pending.current = undefined;
+      const dismissal = pending.current.get(id);
+      if (!dismissal) return;
+      pending.current.delete(id);
       if (dismissal.presentation.phase !== 'presenting') finish(dismissal);
       else if (latest.current === dismissal.presentation) latest.current = null;
     },

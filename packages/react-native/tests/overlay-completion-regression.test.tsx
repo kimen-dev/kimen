@@ -238,6 +238,60 @@ it.each(['none', 'show', 'dismiss', 'both'] as const)(
   },
 );
 
+it.each(['A', 'B'] as const)(
+  'S8 S19 completes both confirmed iOS presentations when %s dismisses first',
+  async (first) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const opened = jest.fn();
+    const closeA = jest.fn();
+    const closeB = jest.fn();
+    const restoreA = jest.fn();
+    const restoreB = jest.fn();
+    const sample = (open: boolean, decision: 'A' | 'B') => (
+      <KiDialog
+        open={open}
+        heading={decision}
+        onKiOpen={opened}
+        onKiClose={decision === 'A' ? closeA : closeB}
+        restoreFocus={decision === 'A' ? restoreA : restoreB}
+      />
+    );
+
+    const view = await renderOverlay(sample(true, 'A'));
+    const showA = modal().props.onShow as () => void;
+    const dismissA = modal().props.onDismiss as () => void;
+    await view.rerender(overlayTheme(sample(false, 'A')));
+    expect(opened).not.toHaveBeenCalled();
+    await act(showA);
+    expect(opened.mock.calls).toEqual([[{ openingId: 1 }]]);
+
+    await view.rerender(overlayTheme(sample(true, 'B')));
+    await fireEvent(modal(), 'show');
+    const dismissB = modal().props.onDismiss as () => void;
+    await view.rerender(overlayTheme(sample(false, 'B')));
+    expect(opened.mock.calls).toEqual([[{ openingId: 1 }], [{ openingId: 2 }]]);
+
+    if (first === 'A') {
+      await act(dismissA);
+      expect(closeA).toHaveBeenCalledWith({ reason: 'method', openingId: 1 });
+      expect(closeB).not.toHaveBeenCalled();
+      await act(dismissB);
+    } else {
+      await act(dismissB);
+      expect(closeA).not.toHaveBeenCalled();
+      expect(closeB).toHaveBeenCalledWith({ reason: 'method', openingId: 2 });
+      await act(dismissA);
+    }
+
+    await act(dismissA);
+    await act(dismissB);
+    expect(closeA.mock.calls).toEqual([[{ reason: 'method', openingId: 1 }]]);
+    expect(closeB.mock.calls).toEqual([[{ reason: 'method', openingId: 2 }]]);
+    expect(restoreA).not.toHaveBeenCalled();
+    expect(restoreB).toHaveBeenCalledTimes(1);
+  },
+);
+
 it('S19 does not announce a closing dialog again when the host changes its callback', async () => {
   const first = jest.fn();
   const next = jest.fn();
