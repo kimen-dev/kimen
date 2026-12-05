@@ -184,7 +184,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S9 | Adapted | The native dialog has a name and a polite platform announcement. |
 | S10 | Adapted | Present the modal when input is needed; its entry receives native accessibility focus. |
 | S11 | Not applicable | The native modal interrupts editing when the host presents it. |
-| S12 | Not applicable | There is no browser form submission or association. |
+| S12 | Applies | Approval is reported separately from KiForm submission and contributes no form data. |
 | S13 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S14 | Applies | Right-to-left placement follows the reading direction. |
 | S15 | Adapted | Native increased contrast supplies boundaries and action paint. |

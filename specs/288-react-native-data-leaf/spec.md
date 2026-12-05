@@ -189,7 +189,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S11 | Applies | Markers are at logical start. |
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |
-| S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+| S14 | Applies | Activating the details label twice closes the details and leaves the label nonselectable. |
 | S15 | Not applicable | The timeline owns batch announcements. |
 
 ### ki-pagination

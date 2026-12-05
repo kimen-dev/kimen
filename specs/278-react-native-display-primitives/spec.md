@@ -170,7 +170,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S2 | Adapted | The row updates its native accessible position and current dot. |
 | S3 | Applies | The shared normalization clamps to the last position. |
 | S4 | Applies | Non-finite current values resolve to the first position. |
-| S5 | Not applicable | The web's unknown HTML attribute has no corresponding native prop. |
+| S5 | Applies | An unsupported appearance prop leaves the default dots unchanged. |
 | S6 | Adapted | Native reduced motion skips indicator transitions. |
 | S7 | Adapted | The graphic and dots do not enter hardware focus traversal. |
 | S8 | Adapted | One native image exposes the label and position; dots are decorative. |

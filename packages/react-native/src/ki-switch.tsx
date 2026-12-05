@@ -35,7 +35,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
   const [picked, setPicked] = useState(initial.current);
   const form = useKiForm();
   const hostOwned = options.provided.checked || (!form && options.defaultChecked === undefined);
-  const checked = hostOwned ? options.checked : picked;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion -- JavaScript callers can supply an untyped checked value.
+  const checked = hostOwned ? Boolean(options.checked) : picked;
   const disabled = useFormDisabled(options.disabled);
   const field = useAuthoredField({
     name: options.name,

@@ -199,7 +199,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S5 | Not applicable | The companion `ki-segment` covers this scenario. |
 | S6 | Applies | A segmented selection is independent of form submission. |
 | S7 | Adapted | The native theme styles selection. |
-| S8 | Applies | In increased contrast the selected segment keeps a visible edge absent on unselected segments. |
+| S8 | Applies | Increased contrast keeps the selected boundary discernible against the track and selected fill, and unselected segments omit that edge. |
 | S9 | Adapted | Selection changes without animation. |
 | S10 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
 | S11 | Not applicable | The companion `ki-segment` covers this scenario. |

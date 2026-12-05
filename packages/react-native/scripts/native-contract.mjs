@@ -438,6 +438,10 @@ function generateComponent(tag, definition, stencil, entry) {
       '(options: { accept: string; maxFiles?: number | undefined; maxSize?: number | undefined }) => readonly { uri: string; name: string; type?: string; size?: number }[] | Promise<readonly { uri: string; name: string; type?: string; size?: number }[]>',
       'Open the host picker and return portable file descriptors. Return an empty array when the person cancels.',
     ],
+    attachmentRef: [
+      'Ref<{ addAttachments: (files: readonly { uri: string; name: string; type?: string; size?: number }[]) => void }>',
+      'Add file descriptors from an app-owned drop or paste handler using the same validation as the picker.',
+    ],
     defaultValue: [
       {
         'ki-checkbox-group': 'string[]',
@@ -517,11 +521,7 @@ function generateComponent(tag, definition, stencil, entry) {
   const reactTypes = [
     ...(result.includes('ReactNode') ? ['ReactNode'] : []),
     ...(viewRef ? ['ComponentRef', 'RefObject'] : []),
-    ...(hostMembersUsed.some(
-      (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',
-    )
-      ? ['Ref']
-      : []),
+    ...(/\bRef</u.test(result) ? ['Ref'] : []),
   ];
   const nativeImports = viewRef ? ['View'] : [];
   // The shared resolver costs more than a few inline defaults in standalone entries.

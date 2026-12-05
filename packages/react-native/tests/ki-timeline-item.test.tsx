@@ -193,3 +193,22 @@ it('S4 S5 S10 treats a collection of empty marker and details children as absent
   expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
   expect(hosts('RNSVGSvgView')).toHaveLength(1);
 });
+
+it('S14 two activations of the disclosure close the details and leave the label nonselectable', async () => {
+  await renderData(
+    <KiTimelineItem details="Deploy finished" detailsLabel="Deployment details">
+      Deployment
+    </KiTimelineItem>,
+    [timeline],
+    { theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }) },
+  );
+  const details = () => screen.getByRole('button', { name: 'Deployment details' });
+  const label = () => screen.getByText('Deployment details');
+  expect(state(details()).expanded).toBe(false);
+  await fireEvent.press(label());
+  expect(screen.getByText('Deploy finished')).toBeOnTheScreen();
+  await fireEvent.press(label());
+  expect(screen.queryByText('Deploy finished')).toBeNull();
+  expect(state(details()).expanded).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});

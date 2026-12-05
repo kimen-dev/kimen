@@ -1,5 +1,6 @@
 // @native:ki-ai-label
 // @spec:089-ki-ai-label
+import { AuthoredField, renderPassiveForm } from './authored-form-support.js';
 import { KiInput } from '@kimen/react-native/ki-input';
 import { KiAiLabel } from '@kimen/react-native/ki-ai-label';
 import { tokens as aiLabel } from '@kimen/react-native/theme/onmars/ki-ai-label';
@@ -146,4 +147,19 @@ it('S15 shows the disclosure hover layer without opening the explanation', async
   expect(trigger().props.accessibilityState).toMatchObject({ expanded: false });
   await fireEvent(trigger(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(trigger().queryAll((node) => styles(node).backgroundColor === '#223344')).toHaveLength(0);
+});
+
+it('S8 submits a field next to the AI label without adding the label to its form value', async () => {
+  const { form, onKiSubmit } = await renderPassiveForm(
+    <>
+      <AuthoredField name="Subject" value="Incident summary" />
+      <KiAiLabel />
+    </>,
+    'ki-ai-label',
+    'ki-popover',
+  );
+  expect(screen.getByText('AI')).toBeOnTheScreen();
+  expect(await form.getFormData()).toEqual([['Subject', 'Incident summary']]);
+  await fireEvent(screen.getByLabelText('Subject'), 'submitEditing');
+  expect(onKiSubmit.mock.calls).toEqual([[{ values: { Subject: 'Incident summary' } }]]);
 });

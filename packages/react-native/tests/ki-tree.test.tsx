@@ -268,3 +268,24 @@ it('S5 S21 exposes a separate label Copy action and keeps activation on the row'
   expect(select).toHaveBeenCalledTimes(1);
   expect(copy).toHaveBeenCalledTimes(1);
 });
+
+it('S20 two activations of the branch label close it and leave its label nonselectable', async () => {
+  await renderNavigation(
+    <KiTree label="Folders" selection="none">
+      <KiTreeItem itemKey="docs">
+        Docs
+        <KiTreeItem itemKey="readme">README</KiTreeItem>
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  const branch = () => screen.getByRole('button', { name: 'Docs' });
+  const label = () => screen.getByText('Docs');
+  expect(state(branch()).expanded).toBe(false);
+  await fireEvent.press(label());
+  expect(screen.getByText('README')).toBeOnTheScreen();
+  await fireEvent.press(label());
+  expect(screen.queryByText('README')).toBeNull();
+  expect(state(branch()).expanded).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});

@@ -272,3 +272,34 @@ it('S5 S33 exposes a separate label Copy action and keeps activation on the row'
   expect(select).toHaveBeenCalledTimes(1);
   expect(copy).toHaveBeenCalledTimes(1);
 });
+
+it('S32 activating the same option label twice keeps it selected and nonselectable', async () => {
+  const change = jest.fn();
+  function Regions() {
+    const [value, setValue] = useState('north');
+    return (
+      <KiRadioGroup
+        label="Region"
+        value={value}
+        onChange={(detail) => {
+          setValue(detail.value);
+          change(detail);
+        }}
+      >
+        <KiRadio value="north">North</KiRadio>
+        <KiRadio value="south">South</KiRadio>
+      </KiRadioGroup>
+    );
+  }
+  await renderFields(<Regions />, [radio, group]);
+  const option = () => screen.getByRole('radio', { name: 'South' });
+  const label = () => screen.getByText('South');
+  expect(state(option()).checked).toBe(false);
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(true);
+  expect(state(screen.getByRole('radio', { name: 'North' })).checked).toBe(false);
+  expect(change.mock.calls).toEqual([[{ value: 'south' }]]);
+  expect(label().props.selectable).not.toBe(true);
+});

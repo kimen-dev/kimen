@@ -235,7 +235,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S17 | Adapted | Increased contrast uses native focus and selection tokens. |
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
-| S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
+| S20 | Applies | Activating the branch label twice returns the branch to closed without selecting the label. |
 | S21 | Applies | A tree item can expose a separate Copy action without changing tree selection or disclosure. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |
@@ -268,7 +268,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S17 | Adapted | Increased contrast uses native focus and selection tokens. |
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
-| S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
+| S20 | Applies | Activating the branch label twice returns it to closed and keeps the label nonselectable. |
 | S21 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |

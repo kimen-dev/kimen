@@ -112,7 +112,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S5 | Adapted | Platform focus traversal and activation replace DOM key dispatch. |
 | S6 | Adapted | The fixed glyph box changes glyph while the control keeps its name. |
 | S7 | Adapted | The shared timeout restores idle feedback. |
-| S8 | Not applicable | Native copy controls have no HTML form association. |
+| S8 | Applies | Copy reports success separately from KiForm submission and contributes no form data. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
 | S11 | Adapted | With native pointer delivery enabled, the copy controls and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
@@ -294,7 +294,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Platform traversal follows each item in reading order. Activation alone changes the composer. |
 | S4 | Adapted | A named heading introduces the list. Each item retains its own focusable button and hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | A suggestion in send mode reports selection without submitting the form or changing its entries. |
 | S6 | Not applicable | Item paint is covered by ki-suggestion. |
 | S7 | Not applicable | Item focus paint is covered by ki-suggestion. |
 | S8 | Not applicable | Reduced motion paint is covered by ki-suggestion. |
@@ -315,7 +315,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Each named button is separately focusable in platform reading order; activation dispatches selection. |
 | S4 | Adapted | The button exposes its normalized title and description as an accessibility hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | Choosing the suggestion in send mode keeps the draft as the only form value. |
 | S6 | Applies | The card uses the custom colour. |
 | S7 | Applies | Increased contrast preserves the card edge and keyboard focus indicator. |
 | S8 | Applies | The button uses no animation or transition. |

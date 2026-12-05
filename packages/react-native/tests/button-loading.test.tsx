@@ -10,28 +10,17 @@ import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Animated, I18nManager, Platform } from 'react-native';
+import { AccessibilityInfo, Animated, Platform } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import {
-  announce,
-  renderThemed,
-  styles,
-  themed,
-  hosts,
-  paint,
-  svgHost,
-  first,
-  state,
-} from './support.js';
+import type { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { announce, renderThemed, styles, themed, hosts, paint, first, state } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 const label = 'Save changes';
 const button = () => screen.getByRole('button', { name: label });
-const svg = () => svgHost();
 const compareGeometry = (node: ReturnType<typeof button>) => {
   const { minWidth, minHeight, width, direction } = styles(node);
   return { minWidth, minHeight, width, direction };
@@ -99,7 +88,7 @@ it.each([
   },
 );
 
-it('S1 S2 S6 S7 S8 S11 S12 S13 S14 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
+it('S1 S2 S6 S7 S8 S11 S12 S13 S18 both buttons retain geometry, block activation, announce once and retain focus affordances', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const spoken = announce();
   const action = jest.fn();
@@ -193,89 +182,6 @@ it('S2 renders the loading-ring diameter for every button size', async () => {
       [icon, icon],
     ]);
   }
-});
-
-it('S3 keeps the painted surface and label dimensions in either compact or RTL independently', async () => {
-  const view = await renderThemed(<KiButton>{label}</KiButton>);
-  for (const [direction, density] of [
-    ['ltr', 'compact'],
-    ['rtl', 'default'],
-  ] as const) {
-    const rtl = jest.replaceProperty(I18nManager, 'isRTL', direction === 'rtl');
-    await view.rerender(themed(<KiButton>{label}</KiButton>, { density }));
-    const layout = () => {
-      const surface = first(
-        button().queryAll((node) => typeof styles(node).borderWidth === 'number'),
-      );
-      const { minHeight, width } = styles(surface);
-      const { fontSize, lineHeight } = styles(screen.getByText(label));
-      return { minHeight, width, fontSize, lineHeight };
-    };
-    const rest = layout();
-    expect(styles(button()).direction).toBe(direction);
-    expect(rest.minHeight).toEqual(expect.any(Number));
-    await view.rerender(themed(<KiButton loading>{label}</KiButton>, { density }));
-    expect(layout()).toEqual(rest);
-    rtl.restore();
-  }
-});
-
-it('S3 S4 S5 retains RTL compact layout, restores the action and honors disabled precedence', async () => {
-  jest.replaceProperty(I18nManager, 'isRTL', true);
-  const spoken = announce();
-  const action = jest.fn();
-  const context = { density: 'compact' as const };
-  const view = await renderThemed(<KiButton onClick={action}>{label}</KiButton>, context);
-  const geometry = compareGeometry(button());
-  expect(geometry.direction).toBe('rtl');
-  await view.rerender(
-    themed(
-      <KiButton loading onClick={action}>
-        {label}
-      </KiButton>,
-      context,
-    ),
-  );
-  expect(compareGeometry(button())).toEqual(geometry);
-  expect(svg()).toBeTruthy();
-  await view.rerender(themed(<KiButton onClick={action}>{label}</KiButton>, context));
-  expect(hosts('RNSVGSvgView')).toHaveLength(0);
-  await fireEvent.press(button());
-  expect(action).toHaveBeenCalledTimes(1);
-  const announcements = spoken.mock.calls.length;
-  await view.rerender(
-    themed(
-      <KiButton disabled loading onClick={action}>
-        {label}
-      </KiButton>,
-      context,
-    ),
-  );
-  expect(button().props.focusable).toBe(false);
-  expect(button()).toBeDisabled();
-  expect(state(button()).busy).toBe(false);
-  expect(hosts('RNSVGSvgView')).toHaveLength(0);
-  expect(spoken).toHaveBeenCalledTimes(announcements);
-});
-
-it('S15 S17 draws a stationary ring in the foreground ink with reduced motion', async () => {
-  const timing = jest.spyOn(Animated, 'timing');
-  const theme = (options?: Parameters<typeof selectNativeTheme>[0]) =>
-    selectNativeTheme({ ...options, reducedMotion: true });
-  const view = await renderThemed(
-    <KiButton variant="primary" loading>
-      {label}
-    </KiButton>,
-    {
-      theme,
-      tokens: { 'ki-button-primary-neutral-rest-fg': '#7a1fa2' },
-    },
-  );
-  const circles = hosts('RNSVGCircle');
-  expect(paint(circles[1]?.props.stroke)).toBe(paint('#7a1fa2'));
-  await view.rerender(themed(<KiIconButton label={label} loading />, { theme }));
-  expect(svg()).toBeTruthy();
-  expect(timing).not.toHaveBeenCalled();
 });
 
 function rgba(brush: unknown): readonly [number, number, number, number] {

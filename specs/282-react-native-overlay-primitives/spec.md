@@ -274,7 +274,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S9 | Applies | Follow a semantic surface override. |
 | S10 | Adapted | Flip or clamp in the native viewport, then place an inline panel relative to its trigger without taking focus. |
 | S11 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
-| S12 | Not applicable | Native does not serialize browser forms. |
+| S12 | Applies | A form inside the open popover submits only its named search field. |
 | S13 | Adapted | The same trigger toggles the inline panel closed. The modal backplane handles outside presses for interactive popovers. |
 
 ### ki-progress

@@ -367,7 +367,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S1 | Applies | SVG geometry renders the locally encoded value. |
 | S2 | Applies | Changing value rebuilds the code. |
 | S3 | Applies | Empty value renders nothing. |
-| S4 | Not applicable | Web-only appearance attributes have no native props. |
+| S4 | Applies | An unsupported appearance prop preserves the default geometry and the code still decodes. |
 | S5 | Adapted | The named graphic is passive on hardware traversal. |
 | S6 | Applies | A supplied purpose names the image. |
 | S7 | Applies | The encoded value gives the fallback name. |

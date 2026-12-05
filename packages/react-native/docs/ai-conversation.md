@@ -59,7 +59,13 @@ Supply `pickAttachments` to open the application's document picker. Resolve
 with descriptors carrying a URI, name, optional MIME type and the size in
 bytes. Return an empty list on cancellation. The composer checks the declared
 type, file count and byte limit, and reports rejected files beside the draft.
-A bounded size requires the picker to provide the byte count.
+A bounded size requires every source to provide the byte count.
+
+The host can also forward files from its platform drop and paste handlers.
+Pass a ref created with `useRef<KiPromptInputAttachmentController>(null)` as
+`attachmentRef`, then call `attachmentRef.current?.addAttachments(files)`
+with descriptors from the handler. All sources share the same attachment
+list, count limit, and validation.
 
 Use `onKiSuggest` to return mention or command suggestions and the `tools`
 slot for application actions such as model choice or voice input. The host

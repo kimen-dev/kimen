@@ -4,7 +4,7 @@ import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as actionButton } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as actionSpinner } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { renderAuthoredForm } from './authored-form-support.js';
+import { AuthoredField, renderAuthoredForm, renderPassiveForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, Linking, Platform, Text } from 'react-native';
@@ -613,4 +613,24 @@ it('S27 S28 S29 S30 S32 paints enabled hover, leaves selection fixed, and honors
     );
     await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   }
+});
+
+it('S8 S24 runs a regular action and a destination link without submitting their form', async () => {
+  const action = jest.fn();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const { form, onKiSubmit } = await renderPassiveForm(
+    <>
+      <AuthoredField name="invite" value="draft" />
+      <KiButton onClick={action}>Preview</KiButton>
+      <KiButton href="https://example.com/start">Get started</KiButton>
+    </>,
+    'ki-button',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('link', { name: 'Get started' }));
+  expect(open.mock.calls).toEqual([['https://example.com/start']]);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['invite', 'draft']]);
 });

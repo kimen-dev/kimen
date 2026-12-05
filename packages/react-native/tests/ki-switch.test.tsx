@@ -222,3 +222,41 @@ it.each([false, true])(
     expect(styles(thumb).boxShadow).toBeUndefined();
   },
 );
+
+it('S4 an untyped truthy checked value has boolean accessibility state and remains operable', async () => {
+  const change = jest.fn();
+  const checked = 'maybe' as unknown as boolean;
+  await renderFields(
+    <KiSwitch checked={checked} onChange={change}>
+      Email notifications
+    </KiSwitch>,
+    [tokens],
+  );
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(screen.getByText('Email notifications'));
+  expect(change.mock.calls).toEqual([[{ checked: false }]]);
+});
+
+it('S31 two visible-label activations return the switch to off and keep its label nonselectable', async () => {
+  function Preferences() {
+    const [checked, setChecked] = useState(false);
+    return (
+      <KiSwitch
+        checked={checked}
+        onChange={(value) => {
+          setChecked(value.checked);
+        }}
+      >
+        Email notifications
+      </KiSwitch>
+    );
+  }
+
+  await renderFields(<Preferences />, [tokens]);
+  const label = () => screen.getByText('Email notifications');
+  await fireEvent.press(label());
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(control()).checked).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});

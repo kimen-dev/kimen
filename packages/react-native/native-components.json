@@ -5595,6 +5595,7 @@
     ],
     "hostMembers": {
       "pickAttachments": "The application owns the platform file picker and returns descriptors with byte sizes.",
+      "attachmentRef": "The application owns drop and paste events and passes their file descriptors to addAttachments.",
       "defaultValue": "Seeds an uncontrolled draft and supplies its KiForm reset value.",
       "closeLabel": "The native suggestions list has a named dismissal action."
     },

@@ -206,3 +206,27 @@ it('S5 S26 exposes a separate label Copy action and keeps activation on the row'
   expect(select).toHaveBeenCalledTimes(1);
   expect(copy).toHaveBeenCalledTimes(1);
 });
+
+it('S25 two label activations return to unchecked and keep the label nonselectable', async () => {
+  function Preferences() {
+    const [checked, setChecked] = useState(false);
+    return (
+      <KiCheckbox
+        checked={checked}
+        onChange={(value) => {
+          setChecked(value.checked);
+        }}
+      >
+        Europe
+      </KiCheckbox>
+    );
+  }
+  await renderFields(<Preferences />, [tokens]);
+  const option = () => screen.getByRole('checkbox', { name: 'Europe' });
+  const label = () => screen.getByText('Europe');
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});
