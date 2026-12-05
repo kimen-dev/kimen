@@ -23,6 +23,7 @@ import { expect, it, onTestFinished } from 'vitest';
 import { themeRegistry } from '../../../tokens/style-dictionary.config.mjs';
 import { bundleNativePackage } from '../build.mjs';
 import cssReference from './fixtures/css-reference.json' with { type: 'json' };
+import { toPosixPath } from './paths.mjs';
 
 const workspace = fileURLToPath(new URL('../../../../', import.meta.url));
 const tokens = 'packages/tokens';
@@ -212,6 +213,40 @@ function run(cwd, script, ...args) {
 }
 const tsc = worktree('node_modules/typescript/bin/tsc');
 
+it('S3 retains current theme groups using Windows relative paths', () => {
+  const root = themeFixture('portable-paths', '{ light: lightConfig, dark: darkConfig }');
+  const cwd = join(root, native);
+  const sources = join(cwd, 'src/generated/tokens');
+  const declarations = join(cwd, 'dist/types/react-native/src/generated/tokens');
+  for (const directory of [sources, declarations]) {
+    mkdirSync(join(directory, 'onmars'), { recursive: true });
+  }
+  writeFileSync(join(sources, 'onmars/removed.ts'), 'stale source');
+  writeFileSync(join(declarations, 'onmars/ki-button.d.ts'), 'current declaration');
+  writeFileSync(join(declarations, 'onmars/removed.d.ts'), 'stale declaration');
+
+  writeFileSync(
+    join(cwd, 'windows-relative.mjs'),
+    `
+    import { syncBuiltinESMExports } from 'node:module';
+    import path from 'node:path';
+    const relative = path.relative;
+    path.relative = (from, to) => path.basename(from) === 'tokens'
+      && path.basename(path.dirname(from)) === 'generated'
+        ? path.win32.relative(from, to)
+        : relative(from, to);
+    syncBuiltinESMExports();
+  `,
+  );
+  run(cwd, '--import', './windows-relative.mjs', 'scripts/tokens/generate-theme.mjs');
+  expect(existsSync(join(sources, 'onmars/ki-button.ts'))).toBe(true);
+  expect(readFileSync(join(declarations, 'onmars/ki-button.d.ts'), 'utf8')).toBe(
+    'current declaration',
+  );
+  expect(existsSync(join(sources, 'onmars/removed.ts'))).toBe(false);
+  expect(existsSync(join(declarations, 'onmars/removed.d.ts'))).toBe(false);
+}, 60_000);
+
 it('S1 generates private immutable contrast endpoints from the DTCG primitives', async () => {
   const root = consumerThemeFixture();
   const primitivesFile = join(root, tokens, 'tokens/primitive.tokens.json');
@@ -318,7 +353,12 @@ it('S2 S4 S5 builds, imports, and isolates an added registry theme', async () =>
     await writeFile('bundle-outputs.json', JSON.stringify(metafile.outputs));
   `,
   );
-  const outputs = new Map(Object.entries(read(join(cwd, 'bundle-outputs.json'))));
+  const outputs = new Map(
+    Object.entries(read(join(cwd, 'bundle-outputs.json'))).map(([path, output]) => [
+      toPosixPath(path),
+      output,
+    ]),
+  );
   expect(existsSync(join(declarations, '../contrast-endpoints.d.ts'))).toBe(true);
 
   const { exports } = read(join(cwd, 'package.json'));
@@ -429,7 +469,7 @@ async function buildConsumerPackage(plugins = []) {
     directory,
     outputs: new Map(
       Object.entries(metafile.outputs).map(([file, output]) => [
-        relative(directory, resolve(worktree(native), file)),
+        toPosixPath(relative(directory, resolve(worktree(native), file))),
         output,
       ]),
     ),
@@ -480,20 +520,21 @@ function bundleThemeConsumer(directory, theme, extra = '') {
 }
 
 function reachedInputs(metafile) {
-  const entry = Object.keys(metafile.outputs).find(
-    (file) => metafile.outputs[file].entryPoint === 'app.tsx',
+  const byPath = new Map(
+    Object.entries(metafile.outputs).map(([path, output]) => [toPosixPath(path), output]),
   );
+  const entry = [...byPath].find(([, output]) => output.entryPoint === 'app.tsx')?.[0];
   if (!entry) throw new Error('Missing theme consumer entry in the esbuild metafile');
 
   const outputs = new Set([entry]);
   const files = new Set();
   for (const file of outputs) {
-    const { imports, inputs } = metafile.outputs[file];
+    const { imports, inputs } = byPath.get(file);
     for (const dependency of imports) {
-      if (!dependency.external) outputs.add(dependency.path);
+      if (!dependency.external) outputs.add(toPosixPath(dependency.path));
     }
     for (const [input, { bytesInOutput }] of Object.entries(inputs)) {
-      if (bytesInOutput > 0) files.add(input);
+      if (bytesInOutput > 0) files.add(toPosixPath(input));
     }
   }
   return files;
@@ -506,7 +547,8 @@ function paletteSources(metafile, packageOutputs) {
     for (const [source, { bytesInOutput }] of Object.entries(
       packageOutputs.get(file)?.inputs ?? {},
     )) {
-      if (source.startsWith(palettePrefix) && bytesInOutput > 0) sources.add(source);
+      const path = toPosixPath(source);
+      if (path.startsWith(palettePrefix) && bytesInOutput > 0) sources.add(path);
     }
   }
   return [...sources].sort();
@@ -551,14 +593,17 @@ it('S5 detects a foreign provider fallback in a shared chunk', async () => {
   const providerFallback = {
     name: 'provider-fallback',
     setup(builder) {
-      builder.onLoad({ filter: /\/src\/theme\.tsx$/ }, ({ path }) => ({
-        loader: 'tsx',
-        resolveDir: dirname(path),
-        contents: `import { selectNativeTheme as fallback } from './generated/tokens/material3.js';\n${readFileSync(
-          path,
-          'utf8',
-        ).replaceAll('  theme,\n  scheme,', '  theme = fallback,\n  scheme,')}`,
-      }));
+      builder.onLoad({ filter: /theme\.tsx$/ }, ({ path }) => {
+        if (!toPosixPath(path).endsWith('/src/theme.tsx')) return undefined;
+        return {
+          loader: 'tsx',
+          resolveDir: dirname(path),
+          contents: `import { selectNativeTheme as fallback } from './generated/tokens/material3.js';\n${readFileSync(
+            path,
+            'utf8',
+          ).replaceAll('  theme,\n  scheme,', '  theme = fallback,\n  scheme,')}`,
+        };
+      });
     },
   };
   const { directory, outputs } = await buildConsumerPackage([providerFallback]);
@@ -574,7 +619,10 @@ it('S5 detects a foreign provider fallback in a shared chunk', async () => {
   expect(
     [...inputs].some(
       (file) =>
-        file.startsWith('dist/chunks/') && outputs.get(file)?.inputs[fallback]?.bytesInOutput > 0,
+        file.startsWith('dist/chunks/') &&
+        Object.entries(outputs.get(file)?.inputs ?? {}).some(
+          ([source, input]) => toPosixPath(source) === fallback && input.bytesInOutput > 0,
+        ),
     ),
   ).toBe(true);
   expect(() => assertConsumerTheme(app, 'onmars', outputs)).toThrow(fallback);

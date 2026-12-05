@@ -13,6 +13,7 @@ import {
 import { componentSourceOf } from '../../../tokens/scripts/component-sheets.mjs';
 import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
+import { toPosixPath } from './paths.mjs';
 import { nativeThemeExports } from './theme-entries.mjs';
 
 const themeRegistry = await validateThemeRegistry();
@@ -310,7 +311,7 @@ async function removeOrphanFiles(directory, files) {
   for (const file of await readdir(directory, { recursive: true, withFileTypes: true })) {
     if (!file.isFile()) continue;
     const path = join(file.parentPath, file.name);
-    if (!files.has(relative(fileURLToPath(directory), path))) await rm(path);
+    if (!files.has(toPosixPath(relative(fileURLToPath(directory), path)))) await rm(path);
   }
 }
 
