@@ -487,3 +487,16 @@ it('finding 5 completes alert dismissal after removing the content', async () =>
   await fireEvent.press(action('Dismiss'));
   expect(states).toEqual([false]);
 });
+
+it('S5 S25 discards a retained dialog action after its surface unmounts', async () => {
+  const confirm = jest.fn();
+  const view = await renderOverlay(
+    <KiDialog open heading="Review changes" confirmLabel="Apply" onKiConfirm={confirm} />,
+  );
+  await fireEvent(modal(), 'show');
+  const press = action('Apply').props.onAccessibilityTap as () => void;
+
+  await view.unmount();
+  await act(press);
+  expect(confirm).not.toHaveBeenCalled();
+});

@@ -38,7 +38,7 @@ export function KiDrawer(props: KiDrawerProps) {
 }
 
 function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
-  const requested = props.open;
+  const { open: requested, modal } = props;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
   const { close, open, attempt, restoration, isCurrent, shown, settled } =
@@ -49,6 +49,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
       },
       'method',
       props.restoreFocus,
+      modal,
     );
   const {
     children,
@@ -58,7 +59,6 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
     headerActions,
     heading,
     initialFocus,
-    modal,
     onKiClose,
     openerRef,
     placement,

@@ -15,6 +15,10 @@ interface Presentation {
   restoration?: OverlayFocusRestoration;
 }
 
+function isOpen(phase: DialogPhase): boolean {
+  return phase === 'opening' || phase === 'open';
+}
+
 /** Preserve the props displayed by the outgoing presentation through its exit. */
 export function usePresentedProps<T>(props: T, active: boolean): T {
   const presented = useRef(props);
@@ -39,7 +43,8 @@ export function useOverlayDismissal<Reason>(
   requestedOpen: boolean,
   onClose: (reason: Reason, fromProp: boolean, attempt: OverlayAttempt) => unknown,
   programmatic: Reason,
-  restoreFocus: (() => void) | undefined,
+  restoreFocus?: () => void,
+  modal = true,
 ): OverlayDismissal<Reason> {
   const [presentation, setPresentation] = useState<Presentation>(() => ({
     phase: requestedOpen ? 'opening' : 'closed',
@@ -49,7 +54,20 @@ export function useOverlayDismissal<Reason>(
   const current = useRef(presentation);
   const desired = useRef(requestedOpen);
   const previous = useRef(requestedOpen);
+  const previousModal = useRef(modal);
+  const mounted = useRef(false);
   const requesting = useRef(false);
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const ownsSurface = useCallback(
+    () => mounted.current && current.current.attempt === attempt,
+    [attempt],
+  );
 
   const update = useCallback((next: Presentation) => {
     current.current = next;
@@ -58,17 +76,11 @@ export function useOverlayDismissal<Reason>(
 
   const close = useCallback(
     (reason: Reason, fromProp = false) => {
-      if (
-        requesting.current ||
-        current.current.attempt !== attempt ||
-        (current.current.phase !== 'open' && current.current.phase !== 'opening')
-      ) {
-        return;
-      }
+      if (requesting.current || !ownsSurface() || !isOpen(current.current.phase)) return;
 
       requesting.current = true;
       try {
-        if (onClose(reason, fromProp, attempt) === false) return;
+        if (onClose(reason, fromProp, attempt) === false || !ownsSurface()) return;
         desired.current = false;
         update({
           phase: 'closing',
@@ -76,42 +88,47 @@ export function useOverlayDismissal<Reason>(
           restoration: {
             openingId: attempt.id,
             restoreFocus,
-            shouldRestore: () => !desired.current,
+            shouldRestore: () => ownsSurface() && !desired.current,
           },
         });
       } finally {
         requesting.current = false;
       }
     },
-    [attempt, onClose, restoreFocus, update],
+    [attempt, onClose, ownsSurface, restoreFocus, update],
   );
 
   useLayoutEffect(() => {
-    if (previous.current !== requestedOpen) {
+    const changed = previous.current !== requestedOpen;
+    if (changed) {
       previous.current = requestedOpen;
       desired.current = requestedOpen;
-      if (!requestedOpen) close(programmatic, true);
     }
-    if (nextDialogTransition(current.current.phase, desired.current) === 'opening') {
-      update({ phase: 'opening', attempt: { id: attempt.id + 1 } });
+    const switchedSurface = previousModal.current !== modal;
+    previousModal.current = modal;
+    if (changed && !requestedOpen && !switchedSurface) close(programmatic, true);
+    // Switching view types retires the surface without changing the open instruction.
+    if (
+      switchedSurface ||
+      nextDialogTransition(current.current.phase, desired.current) === 'opening'
+    ) {
+      update({ phase: desired.current ? 'opening' : 'closed', attempt: { id: attempt.id + 1 } });
     }
-  }, [requestedOpen, phase, attempt, close, programmatic, update]);
+  }, [requestedOpen, phase, attempt, close, modal, programmatic, update]);
 
   return {
     attempt,
     restoration: presentation.restoration,
-    open: phase === 'opening' || phase === 'open',
+    open: isOpen(phase),
     close,
-    isCurrent: () =>
-      current.current.attempt === attempt &&
-      (current.current.phase === 'opening' || current.current.phase === 'open'),
+    isCurrent: () => ownsSurface() && isOpen(current.current.phase),
     shown: () => {
-      if (current.current.attempt === attempt && current.current.phase === 'opening') {
+      if (ownsSurface() && current.current.phase === 'opening') {
         update({ phase: 'open', attempt });
       }
     },
     settled: () => {
-      if (current.current.attempt === attempt && current.current.phase === 'closing') {
+      if (ownsSurface() && current.current.phase === 'closing') {
         update({ phase: 'closed', attempt });
       }
     },

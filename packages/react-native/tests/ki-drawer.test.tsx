@@ -324,3 +324,22 @@ it('S16 a scrim touch that ends inside the measured drawer never reaches the clo
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
   expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
 });
+
+it('S3 S19 invalidates retained surface callbacks when switching drawer modes', async () => {
+  const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const view = await renderOverlay(drawer({ onKiClose: close }));
+  await fireEvent(modal(), 'show');
+  const back = modal().props.onRequestClose as () => void;
+
+  await view.rerender(overlayTheme(drawer({ modal: false, onKiClose: close })));
+  await act(back);
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+
+  const inlineClose = action('Close').props.onAccessibilityTap as () => void;
+  await view.rerender(overlayTheme(drawer({ onKiClose: close })));
+  await fireEvent(modal(), 'show');
+  await act(inlineClose);
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+});
