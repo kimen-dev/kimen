@@ -336,6 +336,27 @@ it('S4 links routing checks to both local destinations', async () => {
   }
 });
 
+it('S1 lets a reviewer reveal an authored inactive wizard panel', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-wizard-step');
+  await advanceExamples(1);
+  expect(screen.queryByText('Check the workspace settings.')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show example content' }));
+  expect(screen.getByText('Check the workspace settings.')).toBeVisible();
+});
+
+it('S1 lets a reviewer inspect the choices in an authored disabled select', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-select');
+  await advanceExamples(3);
+  expect(screen.getByRole('combobox', { name: 'Disabled', disabled: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show example content' }));
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Disabled', disabled: false }));
+  await layoutOverlay(screen.getByTestId('example:ki-select'));
+  expect(screen.getByRole('option', { name: 'France' })).toBeVisible();
+});
+
 it.each([
   ['ki-switch', 'switch', 'Notifications'],
   ['ki-checkbox', 'checkbox', 'Unchecked'],

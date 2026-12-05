@@ -459,7 +459,27 @@ function RoutingExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function RevealableExample({ node }: { readonly node: FixtureNode }) {
+  const [revealed, setRevealed] = useState(false);
+  const props = node.tag === 'ki-wizard-step' ? { active: revealed } : { disabled: !revealed };
+  return (
+    <>
+      <Action
+        label={revealed ? copy.hideContent : copy.showContent}
+        expanded={revealed}
+        onPress={() => setRevealed((previous) => !previous)}
+      />
+      {paint({ ...node, props: { ...node.props, ...props } }, 0)}
+    </>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
+  if (
+    (node.tag === 'ki-wizard-step' && node.props['active'] === false) ||
+    (node.tag === 'ki-select' && node.props['disabled'] === true)
+  )
+    return <RevealableExample node={node} />;
   if (node.state?.demo === 'loading') return <LoadingExample node={node} />;
   if (node.state?.demo === 'routing') return <RoutingExample node={node} />;
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;

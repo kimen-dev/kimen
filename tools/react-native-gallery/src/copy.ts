@@ -23,6 +23,8 @@ export const copy = {
   stopLoading: 'Stop loading',
   openCheckState: (id: string, title: string) => `${id}. Open ${title}`,
   openedRoute: (href: string) => `Opened ${href}`,
+  showContent: 'Show example content',
+  hideContent: 'Hide example content',
   drawerEmail: 'Email demo prepared for this incident.',
   drawerDemoLink: 'https://example.com/incidents/demo',
   drawerLinkCopied: 'Incident link copied.',
