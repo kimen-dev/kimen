@@ -37,22 +37,34 @@ const htmlElementNames = `
   .trim()
   .split(/\s+/u);
 
-// These endings describe the named identifier's role in a composition.
-// Keep other hyphens intact so custom tags and unrelated compounds stay whole.
-const compoundEnding = String.raw`-(?:based|backed|wrapped|driven|only)`;
-const trailingCompound = new RegExp(`${compoundEnding}$`, 'iu');
-
 // Longer element names count even in prose. Inline tags with article or
 // pronoun spellings require a code span, selector, or element context.
 export const nativeMarkupSource = [
   String.raw`<\/?[a-z][a-z0-9]*(?=[\s/>])`,
-  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?=(?:${compoundEnding})*(?![\w-]))`,
+  String.raw`(?<![\w</-])(?:${htmlElementNames.join('|')})(?:s|es)?(?!\w)`,
   '`(?:a|b|i|p|q|s|u)\\b',
   String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels)\b`,
   String.raw`(?<![\w'’-])[bpqsu]\b`,
   String.raw`\b(?:a|i)(?=\s+(?:element|tag)\b|\[)`,
 ].join('|');
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
+
+// These expressions name platform concepts or visual styles in prose.
+const proseCompounds = new Set([
+  'code-morph',
+  'form-associated',
+  'form-data',
+  'link-like',
+  'time-range',
+]);
+
+function usesNativeMarkup(sentence, props) {
+  const prose = sentence.replaceAll(/(?<![\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+/giu, (compound) => {
+    const name = compound.toLowerCase();
+    return props.has(name) || proseCompounds.has(name) ? ' ' : compound;
+  });
+  return nativeMarkup.test(prose);
+}
 
 // Terms used in catalog prose to describe an attribute without naming it.
 const guidanceSynonyms = new Map([
@@ -112,10 +124,11 @@ function mentionedProps(text, props) {
     /\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:['’]s\b)?/giu,
   )) {
     const identifier = token.replace(/['’]s$/iu, '');
+    if (/^ki-/iu.test(identifier)) continue;
     let prefix = identifier;
     let name = match(prefix);
-    while (name === undefined && trailingCompound.test(prefix)) {
-      prefix = prefix.replace(trailingCompound, '');
+    while (name === undefined && prefix.includes('-')) {
+      prefix = prefix.slice(0, prefix.lastIndexOf('-'));
       name = match(prefix);
     }
     if (name === undefined) continue;
@@ -246,7 +259,7 @@ export function bindPropGuidance(
       const indexed = own(indexedProps, index) ?? [];
       const approval = reviews.find(({ text }) => text === sentence);
       const bound = new Set([...legacy, ...indexed, ...(approval?.binds ?? [])]);
-      const usesMarkup = nativeMarkup.test(sentence);
+      const usesMarkup = usesNativeMarkup(sentence, names);
       if (entry.tag.includes('-') && usesMarkup && !marked.has(index)) {
         violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
       }
