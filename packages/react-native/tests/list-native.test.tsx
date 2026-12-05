@@ -1,6 +1,6 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 import { Fragment } from 'react';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -81,6 +81,38 @@ it('S11 keeps an accessibility-hidden trailing action touchable beside a link', 
   await fireEvent.press(screen.getByRole('link', { name: 'North' }));
   expect(onNavigate.mock.calls).toEqual([['/north']]);
 });
+
+it.each(['ios', 'android'] as const)(
+  'S14 groups a linked caption into one accessibility element on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    for (const withAction of [false, true]) {
+      const view = await renderThemed(
+        <KiListItem
+          href="/north"
+          end={
+            withAction ? (
+              <Pressable role="button" onPress={jest.fn()}>
+                <Text>Remove</Text>
+              </Pressable>
+            ) : undefined
+          }
+        >
+          North
+        </KiListItem>,
+        theme,
+      );
+      const link = screen.getByRole('link', { name: 'North' });
+      expect(screen.getAllByRole('link')).toEqual([link]);
+      expect(within(link).getByText('North', { includeHiddenElements: true })).toBeOnTheScreen();
+      if (withAction) {
+        expect(screen.getByRole('button', { name: 'Remove' })).toBeOnTheScreen();
+        expect(within(link).queryByRole('button')).toBeNull();
+      }
+      await view.unmount();
+    }
+  },
+);
 
 it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
   const onKiChange = jest.fn();

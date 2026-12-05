@@ -87,15 +87,21 @@ Feature: Native display composites
     Given a trailing button with a wrapped caption and a label of "Remove region"
     When assistive technology reaches the button
     Then it is named "Remove region"
+
+  # S14
+  Scenario: A linked caption belongs to one accessibility element
+    Given a linked North row with a visible caption and a separate Remove action
+    When assistive technology traverses the row
+    Then North is exposed once as a link and Remove is a separate action
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S4, S5, S8, S11 | |
+| Core behavior | S4, S5, S8, S11, S12 | |
 | Keyboard path | S6 | |
-| Assistive-tech outcome | S1, S2, S3, S6, S9, S10 | |
+| Assistive-tech outcome | S1, S2, S3, S6, S9, S10, S13, S14 | |
 | Form participation | | The host owns forms and selected application values. |
 | Theming | S7 | Native font scaling also applies to the inherited theming scenarios. |
 
@@ -141,8 +147,6 @@ behind the default-off imperative-focus flag.
 | S9 | Adapted | The native card paints state changes immediately. |
 | S10 | Adapted | An authored native link owns navigation through the host router. |
 | S11 | Adapted | The platform keyboard activates the authored link. iOS Full Keyboard Access draws its own indicator. |
-| S12 | Core behavior | Linked rows receive passive touches through the native responder. |
-| S13 | Assistive-tech outcome | A wrapped trailing caption uses its provided action label. |
 | S12 | Adapted | A named native link retains its role and state. |
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |

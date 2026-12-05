@@ -80,3 +80,9 @@ Feature: Native display composites
     Given a trailing button with a wrapped caption and a label of "Remove region"
     When assistive technology reaches the button
     Then it is named "Remove region"
+
+  # S14
+  Scenario: A linked caption belongs to one accessibility element
+    Given a linked North row with a visible caption and a separate Remove action
+    When assistive technology traverses the row
+    Then North is exposed once as a link and Remove is a separate action
