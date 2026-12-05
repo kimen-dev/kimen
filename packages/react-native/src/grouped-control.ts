@@ -21,7 +21,14 @@ export type ResolveControlInk = (
   paint: readonly [ink: string, fill: string, border: string, outline: string],
   overlay: string | undefined,
   press: readonly [restingFill: string, radius: number] | undefined,
-) => [ink: string, border: string, outline: string, pressCue: ReactElement | undefined];
+  insetShadow: boolean,
+) => [
+  ink: string,
+  border: string,
+  outline: string,
+  pressCue: ReactElement | undefined,
+  backing: string | undefined,
+];
 
 interface ControlState {
   readonly activate: () => void;

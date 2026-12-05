@@ -175,21 +175,48 @@ export function Control({
       }, undefined)
     : undefined;
   let pressCue: ReactElement | undefined;
+  let backing: string | undefined;
   if (group?.resolveInk) {
     const restingFill =
       active && !selectedPaint && groupedPaint === undefined
         ? tokens[`${palette}-rest-bg`]
         : backgroundColor;
-    [ink, borderColor, outlineColor, pressCue] = group.resolveInk(
+    const insetShadow =
+      (Platform.OS !== 'android' || Platform.Version >= 29) &&
+      shadow?.some((layer) => layer.inset) === true;
+    [ink, borderColor, outlineColor, pressCue, backing] = group.resolveInk(
       [ink, backgroundColor, borderColor, outlineColor],
       overlay,
       interacting ? [restingFill, radius] : undefined,
+      insetShadow,
     );
   }
 
   function activate(): void {
     if (!blocked) onActivate();
   }
+
+  const body = (
+    <>
+      {pressCue}
+      <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
+            flexDirection: 'row',
+            paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
+            gap: tokens[`ki-button-${size}-gap`],
+            opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+          }}
+        >
+          {children(ink, backing ?? backgroundColor)}
+        </View>
+      </GlyphPresentationContext.Provider>
+    </>
+  );
 
   const control = (
     <Pressable
@@ -239,7 +266,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: legacyShadow ? undefined : shadow,
+          boxShadow: legacyShadow || backing !== undefined ? undefined : shadow,
           elevation,
           ...(focused && !disabled
             ? {
@@ -260,7 +287,7 @@ export function Control({
               : undefined,
         }}
       >
-        {overlay && (
+        {(overlay !== undefined || backing !== undefined) && (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -271,29 +298,27 @@ export function Control({
               bottom: tokens['ki-layout-spacing-zero'],
               start: tokens['ki-layout-spacing-zero'],
               end: tokens['ki-layout-spacing-zero'],
-              backgroundColor: overlay,
+              backgroundColor: backing === undefined ? overlay : undefined,
+              boxShadow: backing === undefined ? undefined : shadow,
               borderRadius: radius,
               ...group?.corners,
             }}
           />
         )}
-        {pressCue}
-        <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        {backing === undefined ? (
+          body
+        ) : (
           <View
             style={{
-              alignItems: 'center',
-              justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
-              flexDirection: 'row',
-              paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
-              gap: tokens[`ki-button-${size}-gap`],
-              opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+              flexGrow: 1,
+              justifyContent: 'center',
+              borderRadius: radius,
+              backgroundColor: backing,
             }}
           >
-            {children(ink, backgroundColor)}
+            {body}
           </View>
-        </GlyphPresentationContext.Provider>
+        )}
         {pending && (
           <View
             pointerEvents="none"

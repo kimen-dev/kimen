@@ -438,10 +438,20 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const surface = formComposite(tokens['ki-calendar-bg'], base);
   const contrastInk: ContrastInk = (preferred, minimum, ...fills) =>
     formReadableInk(tokens, preferred, surface, minimum, ...fills);
-  const resolveInk: ResolveControlInk = ([ink, fill, border, outline], overlay, press) => {
+  const resolveInk: ResolveControlInk = (
+    [ink, fill, border, outline],
+    overlay,
+    press,
+    insetShadow,
+  ) => {
+    // Keep an opaque native layer above the shadow and below the ink and press cue.
+    const baseFill = insetShadow ? formComposite(fill, surface) : undefined;
+    const backing = baseFill && overlay ? formComposite(overlay, baseFill) : baseFill;
+    const contentFill = backing ?? fill;
+    const wash = backing === undefined ? overlay : undefined;
     const inset = tokens['ki-focus-ring-width'];
     const pressCue =
-      press && formFillContrast(fill, press[0], surface, overlay) < 3 ? (
+      press && formFillContrast(contentFill, press[0], surface, wash) < 3 ? (
         <View
           pointerEvents="none"
           style={{
@@ -449,15 +459,16 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
             inset,
             borderRadius: Math.max(0, press[1] - inset),
             borderWidth,
-            borderColor: contrastInk(tokens['ki-outline-control'], 3, fill, overlay),
+            borderColor: contrastInk(tokens['ki-outline-control'], 3, contentFill, wash),
           }}
         />
       ) : undefined;
     return [
-      contrastInk(ink, 4.5, fill, overlay),
+      contrastInk(ink, 4.5, contentFill, wash),
       contrastInk(border, 3, fill),
       contrastInk(outline, 3),
       pressCue,
+      backing,
     ];
   };
   const unselectedViewFills = [

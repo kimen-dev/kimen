@@ -228,6 +228,85 @@ function paintedBackdrop(node: ReturnType<typeof screen.getByRole>) {
   return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#ffffff').rgb);
 }
 
+it('S5 keeps Calendar control ink legible over a solid inset shadow at rest and on press', async () => {
+  const shadow = [
+    {
+      color: '#000000',
+      inset: true,
+      offsetX: 0,
+      offsetY: 0,
+      blurRadius: 0,
+      spreadDistance: 200,
+    },
+  ];
+  const event = 'Review, All day, D';
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await renderData(
+    <KiCalendar
+      date="2026-11-18"
+      view="day"
+      locale="en-US"
+      events={[{ id: 'review', title: 'Review', start: '2026-11-18', calendar: 'D' }]}
+    />,
+    [calendar],
+    {
+      scheme: 'light',
+      tokens: {
+        'ki-button-quaternary-neutral-rest-bg': '#ffffff',
+        'ki-button-quaternary-neutral-active-bg': '#ffffff',
+        'ki-button-quaternary-neutral-rest-fg': '#000000',
+        'ki-button-quaternary-neutral-active-fg': '#000000',
+        'ki-button-quaternary-rest-shadow': shadow,
+        'ki-button-quaternary-active-shadow': shadow,
+        'ki-calendar-series-1': '#000000',
+      },
+    },
+  );
+  // The chosen spread covers the whole control interior. Layers between the
+  // shadow-bearing frame and the target determine the backdrop at the target.
+  function shadowBackdrop(target: PaintNode) {
+    const layers: string[] = [];
+    let node = target;
+    for (let parent = node.parent; parent; parent = node.parent) {
+      const { backgroundColor, boxShadow } = styles(parent);
+      const decoration = parent.children
+        .slice(0, parent.children.indexOf(node))
+        .find(
+          (sibling): sibling is PaintNode =>
+            typeof sibling !== 'string' && styles(sibling).boxShadow !== undefined,
+        );
+      if (boxShadow || decoration) {
+        expect(boxShadow ?? (decoration && styles(decoration).boxShadow)).toEqual(shadow);
+        expect(backgroundColor).toBe('#ffffff');
+        return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#000000').rgb);
+      }
+      if (typeof backgroundColor === 'string') layers.unshift(backgroundColor);
+      node = parent;
+    }
+    throw new Error('Expected the authored inset shadow');
+  }
+  for (const name of ['Previous period', event]) {
+    const button = () => screen.getByRole('button', { name });
+    for (const pressed of [false, true]) {
+      if (pressed) await fireEvent(button(), 'pressIn');
+      const label = screen.getByText(name);
+      expect(contrast(styles(label).color, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
+      if (pressed) {
+        const cue = first(pressCues(button()));
+        expect(contrast(styles(cue).borderColor, shadowBackdrop(cue))).toBeGreaterThanOrEqual(3);
+      }
+      if (name === event) {
+        const size = calendar.select({ scheme: 'light' })['ki-calendar-event-mark-size'];
+        const band = themeSelector('onmars')({ scheme: 'light' }).tokens['ki-control-border-width'];
+        const paint = eventMarkPaint(button(), size, band);
+        expect(paint.fill).toEqual(shadowBackdrop(paint.mark));
+        expect(paint.centerRatio).toBeGreaterThanOrEqual(3);
+      }
+    }
+    await fireEvent(button(), 'pressOut');
+  }
+});
+
 const markParts = (mark: PaintNode) => mark.queryAll((node) => node !== mark);
 
 function eventMarkPaint(
@@ -271,7 +350,7 @@ function eventMarkPaint(
       `Expected ${String(keylineCount)} Calendar mark keylines, found ${String(keylines.length)}`,
     );
   if (keylineCount > 0) expect(band).toBeGreaterThan(0);
-  const fill = painted(readStyle(first(views)).backgroundColor, surface);
+  const fill = paintedBackdrop(mark);
   let local = fill;
   let backdrop = fill;
   function scorePart(part: PaintNode, color: unknown) {
@@ -1118,16 +1197,16 @@ it.each([
   );
 });
 
-const yogaLabelTest = process.env.KIMEN_NOTE_YOGA ? it : it.skip;
-
-yogaLabelTest('S5 sweep rejects a label with no layout space inside its control', async () => {
+it('S5 sweep rejects a label with no layout space inside its control', async () => {
   const constrainTodayLabel = (node: PaintNode) => {
     const paint = styles(node);
     const wrapsToday = node.children.some(
       (child) =>
         typeof child !== 'string' && child.type === 'Text' && textContent(child) === 'Today',
     );
-    return wrapsToday ? { ...paint, width: 2, paddingStart: 1, paddingEnd: 1 } : paint;
+    return wrapsToday
+      ? { ...paint, width: process.env.KIMEN_NOTE_YOGA ? 2 : 0, paddingStart: 1, paddingEnd: 1 }
+      : paint;
   };
   await expect(verifyCalendarPalette(first(paletteSweep), constrainTodayLabel)).rejects.toThrow(
     /Today rest.*positive area/u,

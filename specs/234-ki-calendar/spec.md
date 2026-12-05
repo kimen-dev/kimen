@@ -107,6 +107,9 @@ provides less than 3:1 against rest. Each cue meets its own adjacent paint,
 including app overrides. Press cues appear immediately and clear on release
 when reduced motion is enabled. Empty month slots have no date action.
 
+When a control uses an inset shadow, Calendar paints the composited fill and
+overlay above the shadow and below the label, event mark and press cue.
+
 Calendar composites translucent app overrides of the theme base over the
 scheme's opaque fallback, white in light and black in dark.
 
