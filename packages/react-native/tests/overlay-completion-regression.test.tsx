@@ -442,6 +442,47 @@ it('S8 restores focus with the callback accepted before the exit animation', asy
   expect(restoreB).not.toHaveBeenCalled();
 });
 
+it('S8 S15 uses the outgoing callbacks when a prop close replaces them in the same commit', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const restoreA = jest.fn();
+  const restoreB = jest.fn();
+  const closeA = jest.fn();
+  const closeB = jest.fn();
+  const view = await renderOverlay(
+    <KiDialog heading="Archive" open restoreFocus={restoreA} onKiClose={closeA} />,
+  );
+  await fireEvent(modal(), 'show');
+  const dismiss = modal().props.onDismiss as () => void;
+  await view.rerender(
+    overlayTheme(
+      <KiDialog heading="Archive" open={false} restoreFocus={restoreB} onKiClose={closeB} />,
+    ),
+  );
+  await act(dismiss);
+  expect(restoreA).toHaveBeenCalledTimes(1);
+  expect(closeA.mock.calls).toEqual([[{ reason: 'method', openingId: 1 }]]);
+  expect(restoreB).not.toHaveBeenCalled();
+  expect(closeB).not.toHaveBeenCalled();
+});
+
+it('S8 captures the latest committed focus callback when a retained control requests close', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const former = jest.fn();
+  const latest = jest.fn();
+  const sample = (restoreFocus: () => void) => (
+    <KiDialog heading="Archive" open restoreFocus={restoreFocus} />
+  );
+  const view = await renderOverlay(sample(former));
+  await fireEvent(modal(), 'show');
+  const close = action('Close').props.onAccessibilityTap as () => void;
+  const dismiss = modal().props.onDismiss as () => void;
+  await view.rerender(overlayTheme(sample(latest)));
+  await act(close);
+  await act(dismiss);
+  expect(former).not.toHaveBeenCalled();
+  expect(latest).toHaveBeenCalledTimes(1);
+});
+
 it('finding 5 completes dialog close after the modal hides and host focus has been restored', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const calls: string[] = [];

@@ -57,6 +57,7 @@ export function useOverlayDismissal<Reason>(
   const current = useRef(presentation);
   const desired = useRef(requestedOpen);
   const previous = useRef(requestedOpen);
+  const callbacks = useRef([onClose, restoreFocus] as const);
   const mounted = useRef(false);
   const requesting = useRef(false);
 
@@ -80,6 +81,7 @@ export function useOverlayDismissal<Reason>(
     (reason: Reason, fromProp = false) => {
       if (requesting.current || !ownsSurface() || !isOpen(current.current.phase)) return;
 
+      const [onClose, restoreFocus] = callbacks.current;
       requesting.current = true;
       try {
         const accepted = onClose(reason, fromProp, attempt) !== false;
@@ -87,8 +89,9 @@ export function useOverlayDismissal<Reason>(
         desired.current = !accepted;
         if (!accepted) return;
         update({
-          ...current.current,
           phase: 'closing',
+          attempt,
+          modal,
           restoration: {
             openingId: attempt.id,
             restoreFocus,
@@ -99,7 +102,7 @@ export function useOverlayDismissal<Reason>(
         requesting.current = false;
       }
     },
-    [attempt, onClose, ownsSurface, restoreFocus, update],
+    [attempt, modal, ownsSurface, update],
   );
 
   useLayoutEffect(() => {
@@ -108,21 +111,31 @@ export function useOverlayDismissal<Reason>(
       previous.current = requestedOpen;
       desired.current = requestedOpen;
     }
+    // A close prop edge belongs to the presentation from the previous commit.
     if (changed && !requestedOpen) close(programmatic, true);
-    const active = current.current;
-    if (active.phase === 'closing') return;
+    callbacks.current = [onClose, restoreFocus];
+    const actual = current.current.phase;
+    if (actual === 'closing') return;
     // Keep an accepted dismissal on its outgoing surface until it settles.
-    if (
-      active.modal !== requestedModal ||
-      nextDialogTransition(active.phase, desired.current) === 'opening'
-    ) {
+    if (modal !== requestedModal || nextDialogTransition(actual, desired.current) === 'opening') {
       update({
         phase: desired.current ? 'opening' : 'closed',
         attempt: { id: attempt.id + 1 },
         modal: requestedModal,
       });
     }
-  }, [requestedOpen, phase, attempt, close, requestedModal, programmatic, update]);
+  }, [
+    requestedOpen,
+    phase,
+    attempt,
+    close,
+    modal,
+    requestedModal,
+    programmatic,
+    onClose,
+    restoreFocus,
+    update,
+  ]);
 
   return {
     attempt,
@@ -133,12 +146,12 @@ export function useOverlayDismissal<Reason>(
     isCurrent: () => ownsSurface() && isOpen(current.current.phase),
     shown: () => {
       if (ownsSurface() && current.current.phase === 'opening') {
-        update({ ...current.current, phase: 'open' });
+        update({ phase: 'open', attempt, modal });
       }
     },
     settled: () => {
       if (ownsSurface() && current.current.phase === 'closing') {
-        update({ ...current.current, phase: 'closed' });
+        update({ phase: 'closed', attempt, modal });
       }
     },
   };
