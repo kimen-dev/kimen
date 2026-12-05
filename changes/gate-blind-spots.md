@@ -12,3 +12,6 @@
 - Registered chart limits flow through the catalog validator and both Emitter schema entry points.
 - Issued catalog copies accept clone-safe host metadata and share the same envelope checks.
 - Native radar and Sankey labels use the chart surface halo, including over selected flows.
+- Catalog registration rejects chart fields that leave no usable plot. Host prompts publish the same effective bounds as the validator and schema.
+- Catalog derivation declines foreign-realm metadata before cloning it.
+- The example gate audits the contrast of each painted text run and reports individual frame and string-timer errors.
