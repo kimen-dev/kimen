@@ -221,3 +221,35 @@ it('S15 layers the frame and sticky header gradients over their independent fill
   const header = first(hosts('View').filter((node) => styles(node).backgroundColor === '#334455'));
   expect(header).toHaveStyle({ experimental_backgroundImage: backgroundImage });
 });
+
+it('S15 exposes the frame gradient through ordinary body rows and keeps the selected fill', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const selectedFill = '#553366';
+  await renderData(
+    services({ selectable: true, stickyHeader: true }, [billing, { ...search, selected: true }]),
+    [table],
+    {
+      tokens: {
+        'ki-table-bg': '#223344',
+        'ki-table-bg-image': gradient,
+        'ki-table-row-selected-bg': selectedFill,
+      },
+    },
+  );
+
+  const frame = screen.getByLabelText('Services');
+  expect(frame).toHaveStyle({ experimental_backgroundImage: backgroundImage });
+  function fillsBetweenCellAndFrame(name: string) {
+    const fills = [];
+    let layer = screen.getByRole('rowheader', { name }).parent;
+    while (layer && layer !== frame) {
+      const { backgroundColor } = styles(layer);
+      if (backgroundColor !== undefined) fills.push(backgroundColor);
+      layer = layer.parent;
+    }
+    expect(layer).toBe(frame);
+    return fills;
+  }
+  expect(fillsBetweenCellAndFrame('Billing API')).toEqual([]);
+  expect(fillsBetweenCellAndFrame('Search index')).toEqual([selectedFill]);
+});

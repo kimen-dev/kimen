@@ -209,7 +209,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           style={{
             flexDirection: 'row',
             direction,
-            backgroundColor: checked ? tokens['ki-table-row-selected-bg'] : bg,
+            backgroundColor: checked ? tokens['ki-table-row-selected-bg'] : undefined,
           }}
         >
           {options.selectable &&
