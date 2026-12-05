@@ -1,6 +1,9 @@
 import type { KiAlertProps } from '@kimen/react-native/ki-alert';
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
-import type { KiConversationHistoryItem } from '@kimen/react-native/ki-conversation-list';
+import type {
+  KiConversationHistoryItem,
+  KiConversationListProps,
+} from '@kimen/react-native/ki-conversation-list';
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -461,7 +464,7 @@ function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly
 }
 
 function ConversationExample({ node }: { readonly node: FixtureNode }) {
-  const [items] = useState<readonly KiConversationHistoryItem[]>(() => {
+  const [items, setItems] = useState<readonly KiConversationHistoryItem[]>(() => {
     const now = new Date();
     const authored = JSON.parse(
       String(node.props['itemsJson'] ?? '[]'),
@@ -475,7 +478,25 @@ function ConversationExample({ node }: { readonly node: FixtureNode }) {
       return { ...item, updated: updated.getTime() };
     });
   });
-  return nativeExample(node, 0, { items });
+  const [current, setCurrent] = useState(
+    node.props['current'] as KiConversationListProps['current'],
+  );
+  const props: KiConversationListProps = {
+    items,
+    current,
+    onKiOpenConversation: ({ id }) => setCurrent(id),
+    onKiDelete: ({ id }) => {
+      setItems((previous) => previous.filter((item) => item.id !== id));
+      setCurrent((previous) => (previous === id ? undefined : previous));
+    },
+    onKiPin: ({ id, pinned }) => {
+      setItems((previous) => previous.map((item) => (item.id === id ? { ...item, pinned } : item)));
+    },
+    onKiRename: ({ id, title }) => {
+      setItems((previous) => previous.map((item) => (item.id === id ? { ...item, title } : item)));
+    },
+  };
+  return nativeExample(node, 0, { ...props });
 }
 
 function FixtureTrigger({

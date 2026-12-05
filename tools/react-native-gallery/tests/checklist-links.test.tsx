@@ -1,7 +1,9 @@
 // @spec:295-react-native-expo-gallery
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import type * as ReactNative from 'react-native';
+import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { Gallery } from '../src/Gallery';
 import { copy } from '../src/copy';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
@@ -57,19 +59,64 @@ it.each(['S6', 'S7', 'S8'])(
   },
 );
 
-it('S4 provides the authored conversation rows for the deletion and focus check', async () => {
+async function conversationAction(name: string) {
+  const example = screen.getByTestId('example:ki-conversation-list');
+  await fireEvent.press(screen.getByRole('button', { name: 'Options for Release notes' }));
+  await layoutOverlay(example);
+  await fireEvent.press(screen.getByRole('menuitem', { name }));
+  await layoutOverlay(example);
+  return example;
+}
+
+it('S4 cancels deletion, then removes exactly the confirmed row and requests surviving focus', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const survivor = mockScreenReaderTarget('Chart review, current page');
+  try {
+    measureOverlays();
+    await checklist('ki-conversation-list');
+    await fireEvent.press(
+      screen.getByRole('button', { name: '209-ki-conversation-list S6. Open State 1' }),
+    );
+    const example = await conversationAction('Delete');
+    const card = () => screen.getByRole('button', { name: 'Release notes' });
+    const dismissSheet = async (choice: string) => {
+      const [confirmation] = example.queryAll(
+        (host) => host.type === 'Modal' && host.props['visible'] === true,
+      );
+      const dismiss = confirmation?.props['onDismiss'] as (() => void) | undefined;
+      expect(dismiss).toEqual(expect.any(Function));
+      await fireEvent.press(screen.getByRole('button', { name: choice }));
+      await layoutOverlay(example);
+      if (dismiss) await act(dismiss);
+    };
+    expect(screen.getByText('Delete this conversation?')).toBeVisible();
+    await dismissSheet('Cancel');
+    expect(card()).toBeVisible();
+    await conversationAction('Delete');
+    await dismissSheet('Delete');
+    expect(screen.queryByRole('button', { name: 'Release notes' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Chart review, current page' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Weekly report' })).toBeVisible();
+    expect(survivor.focus).toHaveBeenLastCalledWith(survivor.nativeTag);
+  } finally {
+    survivor.restore();
+  }
+});
+
+it('S4 commits the conversation pin and rename reported by native controls', async () => {
   measureOverlays();
   await checklist('ki-conversation-list');
   await fireEvent.press(
     screen.getByRole('button', { name: '209-ki-conversation-list S6. Open State 1' }),
   );
-  const example = screen.getByTestId('example:ki-conversation-list');
-  await fireEvent.press(screen.getByRole('button', { name: 'Options for Release notes' }));
+  await conversationAction('Unpin');
+  const example = await conversationAction('Rename');
+  const field = screen.getByLabelText('Chat name');
+  await fireEvent.changeText(field, 'Release draft');
+  await fireEvent(field, 'submitEditing');
   await layoutOverlay(example);
-  await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete' }));
-  await layoutOverlay(example);
-  expect(screen.getByText('Delete this conversation?')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Release draft' })).toBeVisible();
+  expect(screen.queryByText('Pinned')).toBeNull();
 });
 
 it('S4 provides a following Save control for the non-dismissible alert check', async () => {
