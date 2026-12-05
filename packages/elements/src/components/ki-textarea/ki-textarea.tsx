@@ -334,6 +334,7 @@ export class KiTextarea {
   private updatingFromInput = false;
   private commitBaseline = '';
   private beforeEdit: { event: InputEvent; selection: DraftSelection } | undefined;
+  private composition: { selection?: DraftSelection } | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -512,7 +513,35 @@ export class KiTextarea {
       edit && !edit.event.defaultPrevented && edit.event.inputType === event.inputType
         ? edit.selection
         : undefined;
+    if (event.isComposing || this.composition) {
+      this.composition ??= {};
+      if (selection?.text === normalizeKiTextareaNewlines(this.value)) {
+        this.composition.selection = selection;
+      }
+      event.stopPropagation();
+      return;
+    }
     if (!this.applyInput(selection)) event.stopPropagation();
+  };
+
+  private readonly handleCompositionStart = (event: CompositionEvent): void => {
+    if (event.isTrusted && this.textarea) {
+      this.composition = { selection: editorSelection(this.textarea) };
+    }
+  };
+
+  private readonly handleCompositionEnd = (event: CompositionEvent): void => {
+    if (!event.isTrusted || !this.composition) return;
+    const { selection } = this.composition;
+    this.composition = undefined;
+    this.beforeEdit = undefined;
+    if (selection && selection.text !== normalizeKiTextareaNewlines(this.value)) {
+      this.syncTextareaValue();
+      return;
+    }
+    if (this.applyInput(selection)) {
+      this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    }
   };
 
   private applyInput(selection?: DraftSelection): boolean {
@@ -559,6 +588,7 @@ export class KiTextarea {
   };
 
   private syncTextareaValue(): void {
+    if (this.composition) return;
     const value = normalizeKiTextareaNewlines(this.value);
     if (this.textarea && this.textarea.value !== value) {
       this.textarea.value = value;
@@ -702,7 +732,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={this.value}
+            value={(this.composition && this.textarea?.value) ?? this.value}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             {...(maximum === undefined ? {} : { maxlength: maximum })}
@@ -712,6 +742,8 @@ export class KiTextarea {
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onBeforeInput={this.handleBeforeInput}
+            onCompositionstart={this.handleCompositionStart}
+            onCompositionend={this.handleCompositionEnd}
             onInput={this.handleInput}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}

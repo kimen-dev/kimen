@@ -31,6 +31,9 @@ Issue #348 is in the branch base at `3f8c864`.
   even when the pasted and retained text share a prefix. If the browser
   supplies no usable selection, the field compares the normalized values.
   The caret follows the applied text.
+- During input method composition, the browser keeps control of the
+  provisional text. The field checks the committed text against the same
+  replacement rule when composition ends.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the

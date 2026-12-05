@@ -21,6 +21,8 @@ function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
     handleBeforeInput(event: InputEvent): void;
+    handleCompositionStart(event: Pick<CompositionEvent, 'isTrusted'>): void;
+    handleCompositionEnd(event: Pick<CompositionEvent, 'isTrusted'>): void;
     handleInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
@@ -95,6 +97,51 @@ it.for([
     expect(field.value).toBe(value);
     expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(fittedCaret, fittedCaret);
     expect(internals.setFormValue).toHaveBeenLastCalledWith(value);
+  },
+);
+
+it.for([
+  ['A', 3, 1, 'Akya', 'Aきゃ', 'Aきゃ', []],
+  ['ABAB', 5, 0, 'ABXYABAB', 'ABXABAB', 'AABAB', [[1, 1]]],
+] as const)(
+  'S8 S9 leaves provisional composition in %s alone and fits the committed text once',
+  ([draft, maximum, start, provisional, committed, value, selectionChanges]) => {
+    const { field, handlers, control, internals, host } = textareaFixture();
+    field.maxlength = maximum;
+    field.maxlengthMode = 'hard';
+    field.value = draft;
+    handlers.valueChanged();
+    internals.setFormValue.mockClear();
+    control.selectionStart = control.selectionEnd = start;
+
+    handlers.handleCompositionStart(trustedEvent);
+    control.value = provisional;
+    control.selectionStart = control.selectionEnd = start + provisional.length - draft.length;
+    const update = Object.assign(editingEvent('insertCompositionText'), { isComposing: true });
+    const stop = vi.spyOn(update, 'stopPropagation');
+    handlers.handleInput(update);
+
+    expect(control.value).toBe(provisional);
+    expect(control.setSelectionRange).not.toHaveBeenCalled();
+    expect(field.value).toBe(draft);
+    expect(internals.setFormValue).not.toHaveBeenCalled();
+    expect(stop).toHaveBeenCalledOnce();
+
+    control.value = committed;
+    control.selectionStart = control.selectionEnd = start + committed.length - draft.length;
+    handlers.handleInput(
+      Object.assign(editingEvent('insertCompositionText'), { isComposing: true }),
+    );
+    handlers.handleCompositionEnd(trustedEvent);
+    handlers.handleInput(editingEvent('insertCompositionText'));
+
+    expect(control.value).toBe(value);
+    expect(field.value).toBe(value);
+    expect(control.setSelectionRange.mock.calls).toEqual(selectionChanges);
+    expect(internals.setFormValue).toHaveBeenCalledExactlyOnceWith(value);
+    expect(host.dispatchEvent).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'input', bubbles: true, composed: true }),
+    );
   },
 );
 
