@@ -159,12 +159,10 @@ positioner for viewport coordinates (research D4, S32).
   at once (roughly five or more) or space is limited. Always with a
   `label`; declare a pre-selection via the select's `value`.
 - **When NOT to use**: two to four always-visible choices (use
-  ki-radio-group); on/off decisions (ki-switch or ki-checkbox); free or
-  searchable text entry (ki-input — this select has no typeahead in v1);
-  multiple selection (out of v1); command menus or navigation (not a menu
-  component); `ki-option` outside a `ki-select` (unsupported); authoring
-  selection on an option — there is no `selected` on `ki-option`; set the
-  select's `value` instead.
+  ki-radio-group), on/off decisions (use ki-switch or ki-checkbox), editable
+  text entry (use ki-input), multiple selection, or command menus and
+  navigation. Select typeahead matches existing options (S27). Nest `ki-option`
+  inside `ki-select` and set the select's `value` to declare a choice.
 
 ## Compatibility
 
