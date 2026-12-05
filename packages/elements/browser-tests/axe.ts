@@ -15,6 +15,7 @@ import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { settleEntryMotion } from './axe-motion';
 import {
+  chartLabelContrast,
   hasEmptySceneTextClip,
   isSceneSvgText,
   measureKeycapContrast,
@@ -191,10 +192,12 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
         if (key === 'color-contrast/bgOverlap') {
+          const label =
+            node.element instanceof SVGTextElement ? chartLabelContrast(node.element) : undefined;
           return {
             key,
             target: String(node.target),
-            allowed: false,
+            allowed: label !== undefined && label.ratio >= label.required,
             ...(node.element instanceof HTMLButtonElement && { trigger: node.element }),
           };
         }

@@ -764,6 +764,7 @@ export class KiChart {
                   {paintSvg(plot?.grid)}
                   {paintSvg(plot?.marks)}
                   {paintSvg(plot?.crosshair)}
+                  {plot?.labels && <g class="plot-labels">{paintSvg(plot.labels)}</g>}
                 </svg>
               </div>
             ) : (

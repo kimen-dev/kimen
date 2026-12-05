@@ -6,6 +6,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { contrast, over, parseColor } from '../../../browser-tests/modes';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { chartLabelContrast } from '../../../browser-tests/contracts';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { chartExamples, chartExampleType } from './chart-example';
 
@@ -675,7 +676,47 @@ it('S26 announces both radar scores at each spoke', async () => {
   part(chart, 'plot').focus();
   await userEvent.keyboard('{Home}{ArrowRight}');
   await announcement(chart).toMatch(/^Coding: (?=.*Model A 84)(?=.*Model B 83)/u);
+  await userEvent.keyboard('{Escape}');
+  await count(chart, '[part="tooltip"]').toBe(0);
+  expectReadablePlotLabels(chart, 9);
   await expectAccessible(fixture);
+});
+
+function expectReadablePlotLabels(chart: HTMLKiChartElement, count: number) {
+  const labels = part(chart, 'plot').querySelectorAll<SVGTextElement>(
+    'svg > .plot-labels > text.chart-halo',
+  );
+  expect(labels).toHaveLength(count);
+  for (const label of labels) {
+    const reading = chartLabelContrast(label);
+    expect(reading?.ratio, label.textContent).toBeGreaterThanOrEqual(4.5);
+  }
+}
+
+it('S26 rejects a chart label whose halo matches its ink or whose plot is covered', async () => {
+  const chart = mount('radar');
+  await count(chart, '.plot-labels > text').toBe(9);
+  const label = part(chart, 'plot').querySelector<SVGTextElement>('.plot-labels > text');
+  if (!label) throw new Error('Missing radar label');
+  expect(chartLabelContrast(label)?.ratio).toBeGreaterThanOrEqual(4.5);
+  label.style.fill = getComputedStyle(label).stroke;
+  expect(chartLabelContrast(label)?.ratio).toBeLessThan(4.5);
+  label.style.removeProperty('fill');
+
+  const cover = document.createElement('div');
+  const rect = label.getBoundingClientRect();
+  Object.assign(cover.style, {
+    position: 'fixed',
+    insetInlineStart: `${String(rect.left)}px`,
+    insetBlockStart: `${String(rect.top)}px`,
+    inlineSize: `${String(rect.width)}px`,
+    blockSize: `${String(rect.height)}px`,
+    background: getComputedStyle(label).fill,
+    pointerEvents: 'none',
+    zIndex: '1',
+  });
+  fixture.append(cover);
+  expect(chartLabelContrast(label)).toBeUndefined();
 });
 
 it('S27 reaches source nodes, flows and destinations with the shared keyboard model', async () => {
@@ -712,6 +753,10 @@ it('S28 discloses named Sankey flows and shares', async () => {
     ['Intake', 'Resolved', '75', '75%'],
     ['Intake', 'Escalated', '25', '25%'],
   ]);
+  expectReadablePlotLabels(chart, 3);
+  expect(
+    part(chart, 'plot').querySelectorAll('svg > .plot-labels > text.chart-halo[data-target]'),
+  ).toHaveLength(3);
   await expectAccessible(fixture);
 });
 

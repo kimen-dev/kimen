@@ -652,6 +652,54 @@ export function exampleSvgTextMeasurements(
   return svgTextMeasurementsForFrame(svgPaintFrame(stage, undefined, 'example'));
 }
 
+/** Prove that the visible label reaches the chart SVG through every enclosing tree. */
+export function chartLabelContrast(label: SVGTextElement): TextMeasurement | undefined {
+  const stage = label.ownerSVGElement;
+  const tree = label.getRootNode();
+  if (
+    !stage ||
+    !(tree instanceof ShadowRoot) ||
+    tree.host.localName !== 'ki-chart' ||
+    !label.matches('[part="plot"] svg[aria-hidden="true"] > .plot-labels > text.chart-halo')
+  )
+    return undefined;
+
+  const box = label.getBoundingClientRect();
+  const stageBox = stage.getBoundingClientRect();
+  const left = Math.max(box.left, stageBox.left, 0);
+  const right = Math.min(box.right, stageBox.right, window.innerWidth);
+  const top = Math.max(box.top, stageBox.top, 0);
+  const bottom = Math.min(box.bottom, stageBox.bottom, window.innerHeight);
+  if (left >= right || top >= bottom) return undefined;
+
+  for (let paint: Element = stage; ; ) {
+    const root = paint.getRootNode();
+    if (!(root instanceof ShadowRoot || root instanceof Document)) return undefined;
+    const svgIsFront = (x: number, y: number) => paint.contains(root.elementFromPoint(x, y));
+    if (!svgIsFront((left + right) / 2, (top + bottom) / 2)) return undefined;
+
+    for (const candidate of root.querySelectorAll('*')) {
+      if (candidate.contains(paint) || paint.contains(candidate)) continue;
+      const rect = candidate.getBoundingClientRect();
+      const x1 = Math.max(left, rect.left);
+      const x2 = Math.min(right, rect.right);
+      const y1 = Math.max(top, rect.top);
+      const y2 = Math.min(bottom, rect.bottom);
+      if (x1 >= x2 || y1 >= y2 || !isPainted(candidate)) continue;
+      // Hit testing omits pointer-transparent paint. Leave the finding open
+      // whenever such an outside box could cover the label.
+      if (
+        getComputedStyle(candidate).pointerEvents === 'none' ||
+        !svgIsFront((x1 + x2) / 2, (y1 + y2) / 2)
+      )
+        return undefined;
+    }
+    if (root instanceof Document) break;
+    paint = root.host;
+  }
+  return exampleSvgTextMeasurements(stage)(label);
+}
+
 function svgTextMeasurementsForFrame(frame: ReturnType<typeof svgPaintFrame>) {
   return (element: SVGTextContentElement): TextMeasurement =>
     measureSceneText(element, frame) ?? {

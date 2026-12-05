@@ -19,19 +19,26 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
   const targets: PlotTarget[] = [];
   const rings = [0.25, 0.5, 0.75, 1].map((share) => {
     const [x, y] = point(0.5, radius * share);
-    return svg(
-      'g',
-      { key: share },
-      svg('polygon', {
+    return {
+      line: svg('polygon', {
+        key: `ring-line-${String(share)}`,
         class: share === 1 ? 'axis radar-ring' : 'grid radar-ring',
         points: polygon(bands.map((_, index) => point(index, radius * share))),
       }),
-      svg(
+      label: svg(
         'text',
-        { class: 'tick chart-halo', x, y, dy: '.32em', 'text-anchor': 'middle' },
+        {
+          key: `ring-${String(share)}`,
+          class: 'tick chart-halo',
+          x,
+          y,
+          dy: '.32em',
+          'text-anchor': 'middle',
+          'pointer-events': 'none',
+        },
         yTick(max * share, max / 4),
       ),
-    );
+    };
   });
   const spokes = bands.map((band, index) => {
     const [x, y] = point(index, radius);
@@ -42,22 +49,29 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
     const room = anchor === 'middle' ? width / 2 : Math.max(14, Math.min(lx, width - lx));
     const maxLength = Math.floor(room / 6);
     targets.push({ title, point: [x, y], values: band.values });
-    return svg(
-      'g',
-      { key: index },
-      svg('line', {
+    return {
+      line: svg('line', {
+        key: `spoke-line-${String(index)}`,
         class: index === active ? 'axis point-active' : 'grid',
         x1: center[0],
         y1: center[1],
         x2: x,
         y2: y,
       }),
-      svg(
+      label: svg(
         'text',
-        { class: 'tick', x: lx, y: ly, dy: '.32em', 'text-anchor': anchor },
+        {
+          key: `spoke-${String(index)}`,
+          class: 'tick chart-halo',
+          x: lx,
+          y: ly,
+          dy: '.32em',
+          'text-anchor': anchor,
+          'pointer-events': 'none',
+        },
         title.length > maxLength ? `${title.slice(0, maxLength - 1)}…` : title,
       ),
-    );
+    };
   });
   const items = series.map(({ slot }) => {
     const points = bands.map((band, index) =>
@@ -100,5 +114,11 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
       'data-target': index,
     }),
   );
-  return { width, grid: spokes, marks: [items, rings, hitAreas], targets };
+  return {
+    width,
+    grid: spokes.map(({ line }) => line),
+    marks: [items, rings.map(({ line }) => line), hitAreas],
+    labels: [...spokes.map(({ label }) => label), ...rings.map(({ label }) => label)],
+    targets,
+  };
 }
