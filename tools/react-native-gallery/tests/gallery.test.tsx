@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  View,
   processColor,
 } from 'react-native';
 import type * as ReactNative from 'react-native';
@@ -110,7 +111,9 @@ it.each(combinations)(
     );
     await render(
       <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme, density }}>
-        <TestPage page={page} />
+        <View style={{ width: 320 }}>
+          <TestPage page={page} />
+        </View>
       </Presentation>,
     );
     expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
