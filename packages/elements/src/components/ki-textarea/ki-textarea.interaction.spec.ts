@@ -194,6 +194,22 @@ it('S2 S6 preserves the custom error when a browser paste leaves the value uncha
   expect(internals.setFormValue).not.toHaveBeenCalled();
 });
 
+it('S20 S2 S6 synchronizes a script-notified value without withdrawing the error or committing', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  field.value = 'ABC';
+  field.customError = 'Server rejected ABC';
+  field.componentDidLoad();
+
+  control.value = 'XYZ';
+  handlers.handleInput(editingEvent('insertText', 'XYZ', false));
+  handlers.handleBlur(trustedEvent);
+
+  expect(field.value).toBe('XYZ');
+  expect(internals.setFormValue).toHaveBeenLastCalledWith('XYZ');
+  expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
+  expect(host.dispatchEvent).not.toHaveBeenCalled();
+});
+
 it.for([
   ['user paste', undefined, 1],
   ['host replacement', 'XYZ', 0],

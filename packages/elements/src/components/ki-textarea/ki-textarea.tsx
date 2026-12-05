@@ -498,12 +498,19 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (): void => {
+  private readonly handleInput = (event: InputEvent): void => {
     const control = this.textarea;
     if (!control) return;
     const value = normalizeKiTextareaNewlines(control.value);
     const previous = this.value;
     if (value === previous) {
+      this.syncValidity();
+      return;
+    }
+    if (!event.isTrusted) {
+      // Adopt the script's value as a host write, with no user-edit effects.
+      this.value = value;
+      this.syncFormValue();
       this.syncValidity();
       return;
     }
