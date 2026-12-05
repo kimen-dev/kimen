@@ -327,6 +327,25 @@ export default defineConfig({
         ssrForm,
         prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
           await page.bringToFront();
+          if (browser !== 'chromium') return false;
+          await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+            origin: new URL(page.url()).origin,
+          });
+          return true;
+        }),
+        pasteChromiumClipboard: defineBrowserCommand(async ({ page }) => {
+          const session = await page.context().newCDPSession(page);
+          const key = { code: 'KeyV', key: 'v', windowsVirtualKeyCode: 86 };
+          try {
+            await session.send('Input.dispatchKeyEvent', {
+              ...key,
+              type: 'rawKeyDown',
+              commands: ['Paste'],
+            });
+            await session.send('Input.dispatchKeyEvent', { ...key, type: 'keyUp' });
+          } finally {
+            await session.detach();
+          }
         }),
         holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
           subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));

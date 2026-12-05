@@ -461,7 +461,8 @@ it('S5 validates assigned textarea values in the same task, using native newline
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    prepareClipboardPaste(): Promise<void>;
+    prepareClipboardPaste(): Promise<boolean>;
+    pasteChromiumClipboard(): Promise<void>;
   }
 }
 
@@ -472,19 +473,35 @@ async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, valu
   source.value = value;
   fixture.append(source);
   try {
-    await commands.prepareClipboardPaste();
+    const clipboardPermission = await commands.prepareClipboardPaste();
     await page.elementLocator(source).click();
-    source.select();
-    const copies: ClipboardEvent[] = [];
-    source.addEventListener('copy', (event) => copies.push(event), { once: true });
-    await userEvent.copy();
-    expect(copies[0]?.isTrusted).toBe(true);
+    if (clipboardPermission) {
+      // Seed and read back Chromium's clipboard in the focused browser
+      // context before asking its editor to paste the bytes.
+      await navigator.clipboard.writeText(value);
+      expect(
+        (await navigator.clipboard.readText()) === value,
+        'clipboard contains the fixture',
+      ).toBe(true);
+    } else {
+      source.select();
+      const copies: ClipboardEvent[] = [];
+      source.addEventListener('copy', (event) => copies.push(event), { once: true });
+      await userEvent.copy();
+      expect(copies[0]?.isTrusted).toBe(true);
+    }
 
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
     const events: ClipboardEvent[] = [];
     target.addEventListener('paste', (event) => events.push(event), { once: true });
-    await userEvent.paste();
+    if (clipboardPermission) {
+      // Chromium grants its paste command the test context's clipboard
+      // permission directly. Keyboard shortcuts can use the host clipboard.
+      await commands.pasteChromiumClipboard();
+    } else {
+      await userEvent.paste();
+    }
     expect(events[0]?.isTrusted).toBe(true);
     expect(events[0]?.clipboardData?.getData('text/plain')).toBe(value);
   } finally {
