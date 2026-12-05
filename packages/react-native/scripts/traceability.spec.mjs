@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import { expect, it } from 'vitest';
 import nativeLint from './native-lint.mjs';
-import { testEvidence } from './native-traceability.mjs';
+import { requireEvidence, testEvidence } from './native-traceability.mjs';
 
 const lint = (source) =>
   new Linter().verify(source, {
@@ -24,7 +24,24 @@ it('credits passed test titles, including table cases and multiple scenario IDs'
       test.only.each([1])('S5 S6 table case %i', () => {});
     });
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S5', 'S6']));
+  expect(executedIds(source)).toEqual(new Set(['S5', 'S6']));
+});
+
+it('credits a passed scenario only to its declared qualifier in a multi-spec file', () => {
+  const slider = '102-ki-slider';
+  const forms = '281-react-native-form-composites';
+  const source = `// @spec:${slider}
+    // @spec:${forms}
+    test('S2 unqualified overlapping ID', () => {});
+    test('[102 S2] [281 S4] runs a slider and native adjustable check', () => {});
+    test.skip('[281 S2] skips segmented control focus', () => {});
+    test('[999 S2] undeclared spec', () => {});
+  `;
+  const evidence = [testEvidence(source, circusResults(source))];
+  expect(() => requireEvidence(evidence, null, forms, ['S2'])).toThrow('S2');
+  expect(() => requireEvidence(evidence, null, forms, ['S4'])).not.toThrow();
+  expect(() => requireEvidence(evidence, null, slider, ['S2'])).not.toThrow();
+  expect(() => requireEvidence(evidence, null, slider, ['S4'])).toThrow('S4');
 });
 
 it.each([
@@ -67,8 +84,13 @@ it('credits globals when parameters shadow Jest names and Yoga cases do not regi
       test('S9 local helper', () => null);
     }
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S1']));
+  expect(executedIds(source)).toEqual(new Set(['S1']));
 });
+
+function executedIds(source) {
+  const spec = '002-ki-button';
+  return testEvidence(`// @spec:${spec}\n${source}`, circusResults(source)).idsBySpec.get(spec);
+}
 
 function circusResults(source) {
   const rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-circus-')));
@@ -145,7 +167,7 @@ it.each([
     ${register}
     test('S2 runs', () => {});
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(executedIds(source)).toEqual(new Set(['S2']));
   expect(lint(source)[0]?.ruleId).toBe('native/direct-jest-registration');
 });
 
@@ -161,7 +183,7 @@ it.each([
     test('S1 filtered', () => {});
     focus('S2 focused', () => {});
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(executedIds(source)).toEqual(new Set(['S2']));
   expect(lint(source)[0]?.ruleId).toBe('native/direct-jest-registration');
 });
 
@@ -170,7 +192,7 @@ it('credits tests when Circus never invokes the focused each builder', () => {
     test.only.each([1]);
     test('S1 runs', () => {});
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S1']));
+  expect(executedIds(source)).toEqual(new Set(['S1']));
 });
 
 it.each([
@@ -186,7 +208,7 @@ it.each([
       test('S2 runs', () => {});`,
   ],
 ])('rejects a %s instead of crediting a case Circus skips', (_name, source) => {
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(executedIds(source)).toEqual(new Set(['S2']));
   const messages = lint(source);
   expect(messages).toEqual([
     expect.objectContaining({ ruleId: 'native/direct-jest-registration', severity: 2 }),
@@ -201,5 +223,5 @@ it('credits only tests Circus registers and runs when a suite returns early', ()
     });
     test('S2 runs', () => {});
   `;
-  expect(testEvidence(source, circusResults(source)).ids).toEqual(new Set(['S2']));
+  expect(executedIds(source)).toEqual(new Set(['S2']));
 });

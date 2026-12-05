@@ -8,28 +8,34 @@ import discovery from '../native-test-discovery.json' with { type: 'json' };
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
 export function testEvidence(text, results) {
-  const spec = [];
+  const specs = new Set();
   const tags = [];
   for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
     if (comment.kind !== ts.SyntaxKind.SingleLineCommentTrivia) continue;
     const marker = /^\/\/ @(spec|native):([\w-]+)\s*$/u.exec(text.slice(comment.pos, comment.end));
-    if (marker?.[1] === 'spec') spec.push(marker[2]);
+    if (marker?.[1] === 'spec') specs.add(marker[2]);
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
-  const ids = new Set();
+  const idsBySpec = new Map([...specs].map((spec) => [spec, new Set()]));
+  const soleSpec = specs.size === 1 ? [...specs][0] : undefined;
   for (const { status, title } of results) {
     if (status !== 'passed') continue;
-    const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title)?.[0] ?? '';
-    for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+    const prefix = /^(?:(?:\[\d{3} S\d+\]|S\d+)(?:\s+|$))+/u.exec(title)?.[0] ?? '';
+    for (const [, number, qualified, bare] of prefix.matchAll(/\[(\d{3}) (S\d+)\]|(S\d+)/gu)) {
+      if (bare) {
+        idsBySpec.get(soleSpec)?.add(bare);
+      } else {
+        const matches = [...specs].filter((spec) => spec.startsWith(`${number}-`));
+        if (matches.length === 1) idsBySpec.get(matches[0]).add(qualified);
+      }
+    }
   }
-  return { spec, tags, ids };
+  return { tags, idsBySpec };
 }
 
 export function requireEvidence(tests, tag, spec, ids) {
-  const matching = tests.filter(
-    (test) => test.spec.includes(spec) && (tag === null || test.tags.includes(tag)),
-  );
-  const missing = ids.filter((id) => !matching.some((test) => test.ids.has(id)));
+  const matching = tests.filter((test) => tag === null || test.tags.includes(tag));
+  const missing = ids.filter((id) => !matching.some((test) => test.idsBySpec.get(spec)?.has(id)));
   if (missing.length)
     throw new Error(`${tag ?? 'platform'} ${spec} requires native tests for ${missing.join(', ')}`);
 }

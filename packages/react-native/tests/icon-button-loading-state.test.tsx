@@ -8,7 +8,7 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { androidDisclosureNode } from './android-disclosure-node.js';
 import { renderThemed, state, themed } from './support.js';
 
-it('S20 S12 clears a disclosure action on the same Android host without repeating its loading announcement', async () => {
+it('[022 S20] [046 S12] clears a disclosure action on the same Android host without repeating its loading announcement', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const spoken = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibility')

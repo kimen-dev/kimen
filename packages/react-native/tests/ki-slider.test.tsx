@@ -23,7 +23,7 @@ async function layout() {
   });
 }
 
-it('S1 previews changes before release and commits once', async () => {
+it('[102 S1] previews changes before release and commits once', async () => {
   const input = jest.fn();
   const change = jest.fn();
   await renderThemed(<KiSlider label="Volume" value={20} onInput={input} onChange={change} />, {
@@ -40,7 +40,7 @@ it('S1 previews changes before release and commits once', async () => {
   expect(change).toHaveBeenCalledWith({ value: 55 });
 });
 
-it('S2 S3 S4 S10 names formatted, bounded intervals and handles accessibility steps in order', async () => {
+it('[102 S2] [102 S3] [102 S4] [102 S10] [281 S4] names formatted, bounded intervals and handles accessibility steps in order', async () => {
   const events: unknown[] = [];
   await renderThemed(
     <KiSlider
@@ -68,9 +68,14 @@ it('S2 S3 S4 S10 names formatted, bounded intervals and handles accessibility st
     ['input', { value: '3,3' }],
     ['change', { value: '3,3' }],
   ]);
+  await fireEvent(last, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+  expect(events.slice(2)).toEqual([
+    ['input', { value: '2,4' }],
+    ['change', { value: '2,4' }],
+  ]);
 });
 
-it('S8 S9 adjusts upward in a vertical view and positions centered RTL fill logically', async () => {
+it('[102 S8] [102 S9] adjusts upward in a vertical view and positions centered RTL fill logically', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const change = jest.fn();
   const view = await renderThemed(
@@ -90,7 +95,7 @@ it('S8 S9 adjusts upward in a vertical view and positions centered RTL fill logi
   );
 });
 
-it('S7 S14 S15 tracks themed fill and keeps disabled adjustment unavailable', async () => {
+it('[102 S7] [102 S14] [102 S15] tracks themed fill and keeps disabled adjustment unavailable', async () => {
   const change = jest.fn();
   await renderThemed(<KiSlider disabled value={9} onChange={change} />, {
     groups,
@@ -113,7 +118,7 @@ it('S7 S14 S15 tracks themed fill and keeps disabled adjustment unavailable', as
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S4 exposes integer Android step units for a fractional slider range', async () => {
+it('[102 S4] exposes integer Android step units for a fractional slider range', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn();
   await renderThemed(
@@ -126,7 +131,7 @@ it('S4 exposes integer Android step units for a fractional slider range', async 
   expect(change.mock.calls).toEqual([[{ value: 0.6 }]]);
 });
 
-it('S1 S4 commits once after a controlled host echoes every preview', async () => {
+it('[102 S1] [102 S4] commits once after a controlled host echoes every preview', async () => {
   const change = jest.fn();
   const input = jest.fn();
   function Controlled() {
