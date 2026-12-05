@@ -152,6 +152,18 @@ it('S4 S13 S14 keeps the heading and localized actions readable at 200 percent',
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
+it('S4 follows scroll offsets through the animated header with the native Jest preset', async () => {
+  await renderOverlay(<KiDialog open heading={heading} fullscreen="always" />);
+  const headerFrame = header().parent;
+  const pinnedHeader = headerFrame?.parent;
+  const scroll = first(hosts('RCTScrollView'));
+  if (!headerFrame || !pinnedHeader || !scroll.parent) throw new Error('Missing scroll layout');
+  await fireEvent(headerFrame, 'layout', layout(320, 80));
+  await fireEvent(scroll.parent, 'layout', layout(320, 680));
+  await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 120 } } });
+  expect(styles(pinnedHeader).transform).toEqual([{ translateY: 120 }]);
+});
+
 it.each([1, 1.9, 2])(
   'S4 S14 pins the measured fullscreen header whenever it fits at font scale %s',
   async (fontScale) => {
