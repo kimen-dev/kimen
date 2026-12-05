@@ -30,6 +30,17 @@ This lot adds no Kimen component. The existing applicability matrix and
 its S-IDs remain in spec 294. The app-owned example projects its declared
 event through an accessible native button.
 
+| Spec 032 S-ID | Applicability | Native evidence |
+| --- | --- | --- |
+| S11, S12 | Applies | The shared validator rejects unknown props and catalog tags. |
+| S13 | Applies | A complete surface renders a registered app-owned view with its declared props. |
+| S14, S15 | Applies | Native preflight enforces URL policy and catalog schema compatibility. |
+| S16 | Applies | A mounted stream attaches a validated app-owned subtree. |
+| S18 | Applies | Native preflight enforces the registered prop constraints. |
+
+Tests for these outcomes live in `genui-consumer-032.test.tsx`. Spec 032's
+catalog creation scenarios are exercised by the shared catalog suite.
+
 ## Scenario families
 
 | Family | Coverage | Reason where inapplicable |
