@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectFixtures, componentName } from './fixtures.mjs';
 import { deviceChecks } from './checklists.mjs';
+import { declareDeviceStates, deviceStates } from './device-states.mjs';
 import { textMetrics } from './text-metrics.mjs';
 
 const gallery = fileURLToPath(new URL('../', import.meta.url));
@@ -32,11 +33,18 @@ drawerExamples.splice(editDrawerIndex, 0, {
   ...editDrawer,
   props: { ...editDrawer.props, heading: 'Non-modal drawer', modal: false, open: true },
 });
-const pages = tags.map((tag) => ({
-  tag,
-  examples: examples[tag],
-  checks: deviceChecks(tag, manifest[tag].traceability, workspace),
-}));
+declareDeviceStates(examples);
+const pages = tags.map((tag) => {
+  const states = examples[tag].map(
+    ({ state }, index) => state ?? { id: `state-${index + 1}`, title: `State ${index + 1}` },
+  );
+  return {
+    tag,
+    examples: examples[tag],
+    states,
+    checks: deviceChecks(tag, manifest[tag].traceability, workspace, states, deviceStates[tag]),
+  };
+});
 const imports = new Set();
 const components = tags.map((tag) => {
   const component = componentName(tag);

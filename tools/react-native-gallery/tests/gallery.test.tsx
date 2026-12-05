@@ -304,6 +304,39 @@ it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
 });
 
 it.each([
+  ['ki-button', 'primary'],
+  ['ki-icon-button', 'Add'],
+] as const)(
+  'S4 links the %s loading checks to a fixture that enters and leaves loading',
+  async (tag, name) => {
+    await render(<Gallery />);
+    await openComponent(tag);
+    for (const id of ['S7', 'S8', 'S11']) {
+      await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+      await fireEvent.press(
+        screen.getByRole('button', { name: `046-button-loading ${id}. Open Loading` }),
+      );
+      const action = () => screen.getByRole('button', { name });
+      await fireEvent.press(action());
+      expect(action().props['accessibilityState']).toMatchObject({ busy: true });
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop loading' }));
+      expect(action().props['accessibilityState']).toMatchObject({ busy: false });
+    }
+  },
+);
+
+it('S4 links routing checks to both local destinations', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  for (const href of ['/start', '#start']) {
+    await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+    await fireEvent.press(screen.getByRole('button', { name: `002-ki-button S22. Open ${href}` }));
+    await fireEvent.press(screen.getByRole('link', { name: href }));
+    expect(screen.getByText(`Opened ${href}`)).toBeVisible();
+  }
+});
+
+it.each([
   ['ki-switch', 'switch', 'Notifications'],
   ['ki-checkbox', 'checkbox', 'Unchecked'],
 ] as const)('S1 toggles the standalone %s in both directions', async (tag, role, name) => {

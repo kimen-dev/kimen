@@ -438,7 +438,30 @@ function FilterPopover({ node }: { readonly node: FixtureNode }) {
   });
 }
 
+function LoadingExample({ node }: { readonly node: FixtureNode }) {
+  const [loading, setLoading] = useState(false);
+  return (
+    <>
+      {nativeExample(node, 0, { loading, onClick: () => setLoading(true) })}
+      <Action label={copy.stopLoading} disabled={!loading} onPress={() => setLoading(false)} />
+    </>
+  );
+}
+
+function RoutingExample({ node }: { readonly node: FixtureNode }) {
+  const theme = useKimenTheme();
+  const [destination, setDestination] = useState<string>();
+  return (
+    <KimenThemeProvider theme={() => theme} onNavigate={setDestination}>
+      {nativeExample(node, 0)}
+      {destination && <GalleryText>{copy.openedRoute(destination)}</GalleryText>}
+    </KimenThemeProvider>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
+  if (node.state?.demo === 'loading') return <LoadingExample node={node} />;
+  if (node.state?.demo === 'routing') return <RoutingExample node={node} />;
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
   if (node.tag === 'ki-popover' && node.props['label'] === 'Incident filters')
     return <FilterPopover node={node} />;

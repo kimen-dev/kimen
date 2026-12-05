@@ -66,10 +66,12 @@ function DeviceChecklist({
   page,
   done,
   toggle,
+  openState,
 }: {
   readonly page: Page;
   readonly done: ReadonlySet<string>;
   readonly toggle: (id: string) => void;
+  readonly openState: (index: number) => void;
 }) {
   const { tokens } = useKimenTheme();
   const checks = checksFor(page);
@@ -79,14 +81,24 @@ function DeviceChecklist({
       <GalleryText heading>{copy.checklist}</GalleryText>
       <GalleryText>{copy.checkDescription}</GalleryText>
       <GalleryText>{copy.completion(done.size, checks.length)}</GalleryText>
-      {checks.map(({ id, outcome }) => (
-        <Action
-          key={id}
-          role="checkbox"
-          label={id.includes(' ') ? `${id}. ${outcome}` : outcome}
-          checked={done.has(id)}
-          onPress={() => toggle(id)}
-        />
+      {checks.map(({ id, outcome, states }) => (
+        <View key={id} style={{ gap: tokens['ki-layout-spacing-sm'] }}>
+          <Action
+            role="checkbox"
+            label={id.includes(' ') ? `${id}. ${outcome}` : outcome}
+            checked={done.has(id)}
+            onPress={() => toggle(id)}
+          />
+          {page.states.map(({ id: state, title }, index) =>
+            states?.includes(state) ? (
+              <Action
+                key={state}
+                label={copy.openCheckState(id, title)}
+                onPress={() => openState(index)}
+              />
+            ) : null,
+          )}
+        </View>
       ))}
     </View>
   );
@@ -208,7 +220,15 @@ function GalleryRoutes({
           }}
           renderItem={({ item }) =>
             checklist ? (
-              <DeviceChecklist page={item} done={done} toggle={toggle} />
+              <DeviceChecklist
+                page={item}
+                done={done}
+                toggle={toggle}
+                openState={(active) => {
+                  setRoute({ page: item, active });
+                  setChecklist(false);
+                }}
+              />
             ) : (
               <ComponentPage
                 page={item}

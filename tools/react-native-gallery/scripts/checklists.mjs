@@ -2,11 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const explicitDeviceCheck = /^\*\*Device check\.\*\*\s+/u;
-const deviceOutcome =
-  /\b(?:device|hardware|voiceover|talkback|screen.reader|full keyboard|d-pad|actual speech|(?:font|text)[ -]scal(?:e|ing))\b|\b200\s*%/iu;
-
-export function deviceChecks(tag, traceability, workspace) {
+export function deviceChecks(tag, traceability, workspace, states, declarations = {}) {
   const checks = new Map();
+  const available = new Set(states.map(({ id }) => id));
   for (const { matrix, heading, spec } of traceability) {
     const source = readFileSync(join(workspace, 'specs', matrix, 'spec.md'), 'utf8');
     const section = source.split(/^### /mu).find((part) => part.startsWith(`${heading}\n`));
@@ -15,11 +13,20 @@ export function deviceChecks(tag, traceability, workspace) {
     for (const [, scenario, outcome] of section.matchAll(
       /^\| (S\d+) \| (?:Adapted|Applies) \| (.+) \|$/gmu,
     )) {
-      if (!explicitDeviceCheck.test(outcome) && !deviceOutcome.test(outcome)) continue;
       const id = `${spec} ${scenario}`;
+      if (!Object.hasOwn(declarations, id)) continue;
+      const required = declarations[id];
+      if (!required.length || required.some((state) => !available.has(state))) {
+        throw new Error(
+          `${tag}: ${id} requires rendered state ${required.join(', ') || '(unspecified)'}`,
+        );
+      }
       const instruction = outcome.replace(explicitDeviceCheck, '').replaceAll('`', '');
-      checks.set(id, { id, outcome: instruction });
+      checks.set(id, { id, outcome: instruction, states: required });
     }
+  }
+  for (const id of Object.keys(declarations)) {
+    if (!checks.has(id)) throw new Error(`${tag}: ${id} has no applicable matrix row`);
   }
   return [...checks.values()];
 }
