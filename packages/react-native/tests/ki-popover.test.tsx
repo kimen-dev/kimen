@@ -5,7 +5,7 @@ import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/k
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
-import type { AccessibilityActionEvent } from 'react-native';
+import type { AccessibilityActionEvent, GestureResponderEvent } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
@@ -120,6 +120,91 @@ it('S1 S6 follows authored Android aliases on the same host through availability
   expect(action('Filters')).toBe(anchor);
   expect(anchor).toBeEnabled();
   expect(node.actions(anchor.props)).toEqual(['kimen-expand']);
+});
+
+it('S1 S2 S6 runs authored Android presses for disclosure and honors cancellation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const open = jest.fn();
+  const calls: string[] = [];
+  let veto = true;
+  const click = jest.fn((event: GestureResponderEvent) => {
+    calls.push('press');
+    if (veto) event.preventDefault();
+  });
+  const { rerender } = await renderOverlay(
+    popover({
+      for: <Pressable accessibilityRole="button" accessibilityLabel="Filters" onPress={click} />,
+      onKiOpen: open,
+    }),
+  );
+  const anchor = action('Filters');
+  const expand = { nativeEvent: { actionName: 'kimen-expand' } };
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(click.mock.calls[0]?.[0].isDefaultPrevented()).toBe(true);
+  expect(open).not.toHaveBeenCalled();
+  expect(hosts('Modal')).toHaveLength(0);
+
+  veto = false;
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(click).toHaveBeenCalledTimes(2);
+  expect(click.mock.calls[1]?.[0].nativeEvent.touches).toEqual([]);
+
+  const collapse = { nativeEvent: { actionName: 'kimen-collapse' } };
+  await fireEvent(anchor, 'accessibilityAction', collapse);
+  expect(click).toHaveBeenCalledTimes(3);
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Filters' }]);
+
+  const event = {
+    nativeEvent: {},
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+  };
+  veto = true;
+  await fireEvent.press(anchor, event);
+  expect(click).toHaveBeenCalledTimes(4);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(calls).toEqual(['press', 'press', 'press', 'press']);
+
+  await rerender(
+    overlayTheme(
+      popover({
+        for: (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filters"
+            disabled
+            onPress={click}
+          />
+        ),
+        onKiOpen: open,
+      }),
+    ),
+  );
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(click).toHaveBeenCalledTimes(4);
+
+  const tap = jest.fn();
+  await rerender(
+    overlayTheme(
+      popover({
+        for: (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filters"
+            onAccessibilityTap={tap}
+          />
+        ),
+        onKiOpen: open,
+      }),
+    ),
+  );
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(open).toHaveBeenCalledTimes(2);
+  expect(tap).not.toHaveBeenCalled();
 });
 
 it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {

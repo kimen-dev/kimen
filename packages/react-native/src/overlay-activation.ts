@@ -1,4 +1,4 @@
-import type { GestureResponderEvent, PressableProps } from 'react-native';
+import type { AccessibilityActionEvent, GestureResponderEvent, PressableProps } from 'react-native';
 
 import { resolveAccessibilityProps } from './accessibility-props.js';
 import type { NativeAccessibilityProps } from './accessibility-props.js';
@@ -46,4 +46,55 @@ export function overlayActivation(
       },
     }),
   };
+}
+
+/** Adapt a non-pointer activation to the authored Pressable callback's event contract. */
+function disclosurePressEvent(event: AccessibilityActionEvent): GestureResponderEvent {
+  let prevented = event.defaultPrevented === true;
+  let stopped = false;
+  const time = event.timeStamp;
+  return {
+    ...event,
+    type: 'click',
+    dispatchConfig: { registrationName: 'onClick' },
+    cancelable: true,
+    get defaultPrevented() {
+      return prevented;
+    },
+    preventDefault() {
+      prevented = true;
+    },
+    isDefaultPrevented: () => prevented,
+    stopPropagation() {
+      stopped = true;
+      event.stopPropagation();
+    },
+    isPropagationStopped: () => stopped,
+    persist: () => { event.persist(); },
+    nativeEvent: {
+      changedTouches: [],
+      touches: [],
+      identifier: 0,
+      locationX: 0,
+      locationY: 0,
+      pageX: 0,
+      pageY: 0,
+      timestamp: time,
+      target: typeof event.target === 'number' ? event.target : undefined,
+    },
+    touchHistory: {
+      indexOfSingleActiveTouch: -1,
+      mostRecentTimeStamp: time,
+      numberActiveTouches: 0,
+      touchBank: [],
+    },
+  };
+}
+
+export function activateOverlayDisclosure(
+  props: OverlayPressProps,
+  activate: () => void,
+  event: AccessibilityActionEvent,
+): void {
+  overlayActivation(props, activate).onPress(disclosurePressEvent(event));
 }

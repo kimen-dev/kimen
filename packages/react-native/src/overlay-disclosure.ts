@@ -5,7 +5,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 
 import { resolveAccessibilityProps } from './accessibility-props.js';
 import { clearableDisclosureAction } from './clearable-disclosure.js';
-import { isOverlayPressDisabled } from './overlay-activation.js';
+import { activateOverlayDisclosure, isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
 import { textContent } from './text-content.js';
 
@@ -39,8 +39,7 @@ export function prepareOverlayDisclosure(
       onAccessibilityAction(event: AccessibilityActionEvent) {
         const { actionName } = event.nativeEvent;
         if (actionName === action?.name) {
-          original.onAccessibilityTap?.();
-          requestOpen(!expanded);
+          activateOverlayDisclosure(original, () => { requestOpen(!expanded); }, event);
         } else if (!isDisclosure(actionName)) {
           original.onAccessibilityAction?.(event);
         }
