@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- serve the emitted Elements delivery paths in wrapper tests
 import { loaderBrowserPlugin } from '../elements/scripts/loader-browser-plugin.mjs';
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
