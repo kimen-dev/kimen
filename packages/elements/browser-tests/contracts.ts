@@ -788,7 +788,7 @@ interface SvgTextRun {
   directText?: Text;
 }
 
-function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
+export function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
   const visible = isPainted(element);
   if (!element.children.length) return visible && element.textContent.trim() ? [{ element }] : [];
 

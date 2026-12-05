@@ -64,9 +64,13 @@ function contrastFinding(element: Element, messageKey: string): axe.Result {
   };
 }
 
-it.each([false, true])(
-  'S3 audits actual SVG label paint in both entry points with an outside pseudo-element cover %s',
-  async (covered) => {
+it.each([
+  ['readable mixed-size text', false, false],
+  ['a pointer-transparent pseudo-element cover', true, false],
+  ['a small run below its own AA threshold', false, true],
+] as const)(
+  'S3 audits painted SVG labels in both entry points with %s',
+  async (_case, covered, lowContrast) => {
     const chart = document.createElement('ki-chart');
     const root = chart.attachShadow({ mode: 'open' });
     root.innerHTML = `
@@ -80,7 +84,7 @@ it.each([false, true])(
       <div part="plot">
         <svg aria-hidden="true" width="180" height="65" style="display:block;background:white">
           <g class="plot-labels">
-            <text class="chart-halo" x="10" y="40" fill="black" style="font:600 24px sans-serif">Revenue</text>
+            <text class="chart-halo" x="10" y="40" fill="#888" style="font:700 24px sans-serif">Revenue<tspan x="118" fill="${lowContrast ? '#888' : '#444'}" font-size="12">Q1</tspan></text>
           </g>
         </svg>
       </div>`;
@@ -95,7 +99,7 @@ it.each([false, true])(
     });
 
     const componentAudit = expectAccessible(fixture, { keepPointer: true });
-    if (covered) {
+    if (covered || lowContrast) {
       await expect(componentAudit).rejects.toThrow(/color-contrast\/bgOverlap/u);
       expect(
         await auditExampleAccessibility(fixture, undefined, commands.captureLabelPaint),

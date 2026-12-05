@@ -1,4 +1,4 @@
-import { requiredTextContrast } from './contracts';
+import { exampleTextRuns, requiredTextContrast } from './contracts';
 import { contrast } from './modes';
 
 import type { CapturePaint, PaintClip } from './doc-example-command';
@@ -26,7 +26,11 @@ const typography = [
   'text-transform',
 ];
 
-function svgReference(label: SVGTextElement, matrix: DOMMatrix): SVGSVGElement {
+function svgReference(
+  label: SVGTextElement,
+  matrix: DOMMatrix,
+  visible: SVGTextContentElement,
+): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, 'svg');
   svg.setAttribute('width', String(window.innerWidth));
   svg.setAttribute('height', String(window.innerHeight));
@@ -40,7 +44,7 @@ function svgReference(label: SVGTextElement, matrix: DOMMatrix): SVGSVGElement {
     const style = getComputedStyle(run);
     for (const name of typography) copy.style.setProperty(name, style.getPropertyValue(name));
     copy.style.setProperty('fill', 'black', 'important');
-    copy.style.setProperty('fill-opacity', '1', 'important');
+    copy.style.setProperty('fill-opacity', run === visible ? '1' : '0', 'important');
     copy.style.setProperty('stroke', 'none', 'important');
   }
   cloned.removeAttribute('transform');
@@ -230,18 +234,27 @@ export async function verifiesPaintedLabel(
   const viewport = (svg ? label.ownerSVGElement : label)?.getBoundingClientRect();
   const clip = viewport && roundedClip(bounds, viewport);
   if (!clip) return false;
-  const required = requiredTextContrast(
-    getComputedStyle(label),
-    matrix ? Math.hypot(matrix.c, matrix.d) : 1,
-  );
-  const reference =
-    svg && matrix ? svgReference(label, matrix) : buttonReference(label as HTMLButtonElement);
   const captureClip = () => pixels(capture, clip);
   try {
+    const textRuns = svg ? exampleTextRuns(label) : [{ element: label }];
+    if (!textRuns?.length) return false;
+    const runs = new Set(textRuns.map(({ element }) => element));
     const painted = await captureClip();
     const background = await suppressInk(label, captureClip);
-    const mask = await referenceMask(reference, captureClip);
-    return matchesInk(painted, background, mask, required);
+    for (const run of runs) {
+      const transform = run instanceof SVGTextContentElement ? run.getScreenCTM() : null;
+      const required = requiredTextContrast(
+        getComputedStyle(run),
+        transform ? Math.hypot(transform.c, transform.d) : 1,
+      );
+      const reference =
+        svg && matrix && run instanceof SVGTextContentElement
+          ? svgReference(label, matrix, run)
+          : buttonReference(label as HTMLButtonElement);
+      const mask = await referenceMask(reference, captureClip);
+      if (!matchesInk(painted, background, mask, required)) return false;
+    }
+    return true;
   } catch {
     return false;
   }
