@@ -6,12 +6,20 @@ import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Pressable, View } from 'react-native';
+import { BackHandler, Dimensions, I18nManager, Platform, Pressable, View } from 'react-native';
 
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import type { KiToasterProps } from '@kimen/react-native/ki-toaster';
-import { action, first, hosts, queuedSpeech, overlayTests, styles } from './overlay-support.js';
+import {
+  action,
+  first,
+  hosts,
+  mockScreenReaderTarget,
+  queuedSpeech,
+  overlayTests,
+  styles,
+} from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = overlayTests(
   [baseToaster, toasterMaterial],
@@ -136,4 +144,45 @@ it('S25 dismisses an active message through accessibility escape without consumi
   );
   await fireEvent(firstItem, 'accessibilityEscape');
   expect(names()).toEqual(['Two']);
+});
+
+it('S26 moves focus from a dismissed toast to the next visible dismiss action', async () => {
+  const reader = mockScreenReaderTarget('Dismiss Two');
+  try {
+    await renderOverlay(
+      <KiToaster>
+        {notice('One')}
+        {notice('Two')}
+      </KiToaster>,
+    );
+    await fireEvent(action('Dismiss One'), 'focusCapture');
+    await fireEvent.press(action('Dismiss One'));
+    expect(screen.queryByRole('button', { name: 'Dismiss One' })).toBeNull();
+    expect(reader.focus.mock.calls).toEqual([[reader.nativeTag]]);
+  } finally {
+    reader.restore();
+  }
+});
+
+it('S25 dismisses only the focused toast on Android Back and calls the screen fallback once', async () => {
+  jest.useFakeTimers();
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const back = jest.spyOn(BackHandler, 'addEventListener');
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn();
+  await renderOverlay(
+    <KiToaster onDismissFocus={onDismissFocus}>
+      <KiToast heading="Saved" onKiDismiss={onKiDismiss} />
+    </KiToaster>,
+  );
+  expect(back).not.toHaveBeenCalled();
+  await fireEvent(action('Dismiss'), 'focusCapture');
+  const handle = back.mock.calls.at(-1)?.[1];
+  expect(handle).toBeDefined();
+  await act(() => {
+    expect(handle?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+  });
+  expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
+  expect(onKiDismiss.mock.calls).toEqual([[{ reason: 'escape' }]]);
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
 });

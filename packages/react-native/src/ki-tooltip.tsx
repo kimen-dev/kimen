@@ -1,13 +1,14 @@
 import { parseDelay } from '#kimen-shared/ki-tooltip-delay';
 import { normalizePlacement } from '#kimen-shared/ki-tooltip-position';
 import { readRichTooltipText } from '#kimen-shared/ki-tooltip-rich-text';
-import { Children, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Text, View, useWindowDimensions } from 'react-native';
+import { Children, useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
+import { useOverlayEscape } from './overlay-escape.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { useComponentTheme } from './theme-context.js';
@@ -15,7 +16,14 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
 
 export function KiTooltip(props: KiTooltipProps) {
-  const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
+  const {
+    children,
+    closeLabel,
+    for: external,
+    heading,
+    label,
+    placement,
+  } = resolveKiTooltipProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { width, height } = useWindowDimensions();
   const [held, setHeld] = useState(false);
@@ -61,23 +69,17 @@ export function KiTooltip(props: KiTooltipProps) {
   const maxHeight = height;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
 
-  function cancelHide() {
+  const cancelHide = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
-  }
+  }, []);
 
-  useEffect(() => cancelHide, []);
-  useEffect(() => {
-    if (!open) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      cancelHide();
-      setHeld(false);
-      return true;
-    });
-    return () => {
-      back.remove();
-    };
-  }, [open]);
+  const dismiss = useCallback(() => {
+    cancelHide();
+    setHeld(false);
+  }, [cancelHide]);
+  useEffect(() => cancelHide, [cancelHide]);
+  useOverlayEscape(open, dismiss);
 
   return (
     <View pointerEvents="box-none" style={{ direction, alignSelf: 'flex-start' }}>
@@ -85,6 +87,7 @@ export function KiTooltip(props: KiTooltipProps) {
         anchorRef={anchor.ref}
         onLayout={anchor.measure}
         hint={hint === '' ? undefined : hint}
+        dismissal={open ? { label: closeLabel, dismiss } : undefined}
         delayLongPress={parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`)}
         onHold={
           hint

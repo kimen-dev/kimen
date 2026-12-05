@@ -2,7 +2,7 @@
 // @spec:198-ki-notification-center
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { KiNotification } from '@kimen/react-native/ki-notification';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
@@ -40,6 +40,9 @@ it.each([true, false])(
   'S10 S11 requests screen-reader entry to the native close action with initial open=%s',
   async (initiallyOpen) => {
     const { focus, nativeTag, restore } = mockScreenReaderTarget('Close feed');
+    const hardware = jest
+      .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+      .mockClear();
     const center = (open: boolean) => (
       <KiNotificationCenter open={open} closeLabel="Close feed" items={feed} />
     );
@@ -53,6 +56,7 @@ it.each([true, false])(
       expect(focus).not.toHaveBeenCalled();
       await fireEvent(modal(), 'show');
       expect(focus).toHaveBeenCalledWith(nativeTag);
+      expect(hardware).toHaveBeenCalledTimes(1);
     } finally {
       restore();
     }

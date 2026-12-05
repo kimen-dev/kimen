@@ -30,6 +30,7 @@ interface CompositeSheetProps {
   lightDismiss?: boolean;
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
+  portal?: ((content: ReactNode) => ReactNode) | undefined;
   childEntry?: boolean;
   children: (
     entry: RefObject<OverlayFocusTarget | null>,
@@ -53,6 +54,7 @@ export function CompositeSheet({
   lightDismiss = true,
   onClosed,
   initialFocus,
+  portal,
   childEntry = false,
   children,
   surface,
@@ -156,6 +158,7 @@ export function CompositeSheet({
         openerRef={openerRef ?? ownRef}
         label={name}
         initialFocus={initialFocus}
+        portal={portal}
         scrim={scrim}
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}

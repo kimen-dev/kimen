@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
+import type { DirectionalFocus } from './directional-focus.js';
 
 import { overlayActivation } from './overlay-activation.js';
 import { OverlayClosing } from './overlay-closing.js';
@@ -32,6 +33,7 @@ interface CompositeActionProps
   screenReaderHidden?: boolean;
   onActivate: () => void;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
+  navigation?: DirectionalFocus | undefined;
   paint: CompositePaint;
   radius?: number;
   style?: ViewStyle;
@@ -49,6 +51,7 @@ export function CompositeAction({
   screenReaderHidden = false,
   onActivate,
   controlRef,
+  navigation,
   paint,
   radius,
   style,
@@ -85,6 +88,7 @@ export function CompositeAction({
   return (
     <Pressable
       ref={controlRef}
+      {...navigation}
       nativeID={nativeID}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}

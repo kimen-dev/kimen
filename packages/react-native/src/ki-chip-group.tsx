@@ -12,7 +12,7 @@ import type { KiChipGroupProps, KiChipReorderDetail } from './generated/ki-chip-
 import { resolveKiChipProps } from './generated/ki-chip.js';
 import type { KiChipProps } from './generated/ki-chip.js';
 import { KiChip } from './ki-chip.js';
-import { focusOverlayTarget } from './overlay-focus.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -65,10 +65,10 @@ export function KiChipGroup(props: KiChipGroupProps): ReactElement {
     const focus = pendingFocus.current;
     pendingFocus.current = null;
     if (focus)
-      focusOverlayTarget(
+      focusOverlayControl(
         (focus.next ? targets.current.get(focus.next) : undefined) ??
-          options.openerRef?.current ??
-          (focus.previous ? targets.current.get(focus.previous) : undefined),
+          (focus.previous ? targets.current.get(focus.previous) : undefined) ??
+          options.openerRef?.current,
       );
   });
 

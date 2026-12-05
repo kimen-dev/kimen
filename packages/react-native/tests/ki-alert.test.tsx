@@ -4,6 +4,7 @@ import { tokens as baseAlert } from '@kimen/react-native/theme/onmars/ki-alert';
 import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { useState } from 'react';
 import { I18nManager, Pressable } from 'react-native';
 
 import { KiAlert } from '@kimen/react-native/ki-alert';
@@ -135,4 +136,45 @@ it('S13 S14 S15 S31 S32 S34 follows the current theme and direction and keeps it
   expect(styles(card()).boxShadow).toBeDefined();
   expect(paint(styles(card()).backgroundColor)).toBeDefined();
   expect(hosts('View').some((node) => styles(node).padding === 0)).toBe(true);
+});
+
+it('S16 S28 hands focus to the screen after either focused action disappears', async () => {
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn(() => {
+    expect(screen.queryByText(message)).toBeNull();
+  });
+  function Alert({ undo }: { undo: boolean }) {
+    const [dismissed, setDismissed] = useState(false);
+    return (
+      <KiAlert
+        dismissed={dismissed}
+        dismissible={!undo}
+        actions={
+          undo && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Undo"
+              onPress={() => {
+                setDismissed(true);
+              }}
+            />
+          )
+        }
+        onDismissFocus={onDismissFocus}
+        onKiDismiss={onKiDismiss}
+      >
+        {message}
+      </KiAlert>
+    );
+  }
+  const view = await renderOverlay(<Alert undo={false} key="dismiss" />);
+  await fireEvent(action('Dismiss'), 'focusCapture');
+  await fireEvent.press(action('Dismiss'));
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
+  await view.rerender(overlayTheme(<Alert undo key="undo" />));
+  await fireEvent(action('Undo'), 'focusCapture');
+  await fireEvent.press(action('Undo'));
+  expect(onDismissFocus).toHaveBeenCalledTimes(2);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
 });

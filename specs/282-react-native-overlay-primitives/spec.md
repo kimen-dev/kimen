@@ -107,7 +107,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S6 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S7 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S8 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S16 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S16 | Applies | The app supplies the successor through onDismissFocus. The callback runs after the focused dismiss control leaves. |
 | S9 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S10 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S17 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
@@ -126,7 +126,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S26 | Applies | Every tone keeps the same anatomy and wears its own colors. |
 | S35 | Applies | Without an icon the heading leaves room for the dismiss control. |
 | S27 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S28 | Not applicable | The inline alert cannot enumerate neighboring native focus targets owned by the app. |
+| S28 | Applies | A prop-driven dismissal from a focused authored action requests the same successor without emitting ki-dismiss. |
 | S29 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S30 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S31 | Applies | A theme flattens the shell and the card into one box through tokens alone. |
@@ -170,7 +170,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
 | S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
-| S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
+| S7 | Applies | The native modal contains traversal. Opening requests input focus on the first enabled authored field and Back closes through the overlay guard. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
@@ -192,10 +192,10 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S2 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
-| S3 | Adapted | Interactive presentation requests screen-reader focus on entry. Verify native keyboard entry and traversal on device. |
+| S3 | Applies | Once positioned, opening focuses the first enabled authored editor or action. The named close button is the fallback. |
 | S4 | Adapted | Restore screen-reader focus to the owned trigger after Android Back or Escape, or iOS close and VoiceOver escape. Hardware return remains platform-owned and is checked on device. |
-| S5 | Not applicable | The native Modal backplane owns traversal while the popover is visible. |
-| S6 | Adapted | Expose the dialog name or announce text from a toggletip without requesting focus. |
+| S5 | Applies | A host portal keeps the anchored surface and neighboring controls in the same native window. |
+| S6 | Applies | A host portal exposes the named dialog without OS modality. The invoker exposes its expanded state. |
 | S7 | Adapted | A plain toggletip stays inline and announces its text. The same trigger remains available and keeps focus. |
 | S8 | Adapted | Measure the usable viewport and resolve logical placement for inline and modal panels. An iOS toggletip stays inside the measured safe area. |
 | S9 | Applies | Follow a semantic surface override. |
@@ -253,7 +253,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S22 | Adapted | Native controls retain reading order and support platform activation. |
 | S23 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
 | S24 | Not applicable | The toaster owns this stack behavior. See its matrix. |
-| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
+| S25 | Applies | Android Back and VoiceOver escape dismiss the focused toast once. The named Dismiss control is also available. |
 | S26 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S44 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S45 | Not applicable | The toaster owns this stack behavior. See its matrix. |
@@ -306,8 +306,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S23 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S24 | Not applicable | The Expo Go baseline has no global F6 shortcut. |
-| S25 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Use the named dismiss action. |
-| S26 | Not applicable | The native app owns focus outside individual toast controls. |
+| S25 | Applies | After Escape removes the focused toast, the outlet hands focus to a visible action or requests the host fallback. |
+| S26 | Applies | When a focused toast leaves, the outlet selects the next visible dismiss action after committing the updated queue. |
 | S44 | Adapted | Pin the focused native toast until its control loses focus. |
 | S45 | Adapted | Pin the focused native toast until its control loses focus. |
 | S27 | Not applicable | The individual toast owns this behavior. See its matrix. |
@@ -341,10 +341,10 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
-| S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
+| S5 | Applies | Android Back, VoiceOver escape and the named accessibility action dismiss the active preview. |
 | S6 | Adapted | Release or losing focus clears the touch preview. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
-| S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
+| S16 | Applies | Android Modal consumes the first Back on the active tooltip and preserves the dialog. A second Back can close the dialog. |
 | S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |

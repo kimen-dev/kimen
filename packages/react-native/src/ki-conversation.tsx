@@ -31,7 +31,7 @@ import { resolveKiConversationProps } from './generated/ki-conversation.js';
 import type { KiMessageProps } from './generated/ki-message.js';
 import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
-import { focusOverlayTarget } from './overlay-focus.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
@@ -142,7 +142,7 @@ export function KiConversation(props: KiConversationProps) {
     current.followed = Math.max(zero, current.content - current.viewport);
     list.current?.scrollToEnd({ animated: false });
     updateAway(false);
-    if (restore) focusOverlayTarget(heading.current);
+    if (restore) focusOverlayControl(heading.current);
   }
 
   function followGrowth() {
@@ -213,7 +213,7 @@ export function KiConversation(props: KiConversationProps) {
       <FlatList
         ref={list}
         accessible={false}
-        focusable={false}
+        focusable={stickToBottom}
         role="list"
         testID="kimen-conversation-viewport"
         data={items}

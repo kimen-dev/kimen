@@ -16,7 +16,7 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, styles } from './overlay-support.js';
+import { action, first, hosts, modal, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -45,7 +45,7 @@ it.each(['android', 'ios'] as const)(
       },
     );
 
-    const nativeClick = async (control: ReturnType<typeof action>, callback: typeof open) => {
+    const nativeClick = async (control: ReturnType<typeof action>, callback?: typeof open) => {
       const host = first(
         hosts('View').filter(
           ({ props }) =>
@@ -70,10 +70,13 @@ it.each(['android', 'ios'] as const)(
         expect(strokes()).toHaveLength(2);
         expect(held()).toBe(0);
       });
-      expect(callback).toHaveBeenCalledTimes(1);
+      if (callback) expect(callback).toHaveBeenCalledTimes(1);
     };
 
-    await nativeClick(action('Actions'), open);
+    await nativeClick(action('Actions'));
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
+    expect(open).toHaveBeenCalledTimes(1);
     await nativeClick(screen.getByRole('menuitem', { name: 'Report' }), itemSelect);
     expect(select).toHaveBeenCalledTimes(1);
     expect(select).toHaveBeenCalledWith({ value: 'Report' });

@@ -1,7 +1,8 @@
 import { use, useEffect, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 
 import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
@@ -64,6 +65,7 @@ interface ControlProps {
   readonly role: AccessibilityRole;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
+  readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -88,6 +90,7 @@ export function Control({
   role,
   hint,
   label,
+  controlRef,
   state,
   disabled,
   loading,
@@ -165,6 +168,7 @@ export function Control({
 
   const control = (
     <Pressable
+      ref={controlRef}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

@@ -70,6 +70,12 @@ export interface KiFabMenuProps {
    */
   children?: ReactNode;
   /**
+   * Render the anchored surface in a host-managed non-modal overlay above the screen.
+   *
+   * The app can mount the menu in its screen window to retain traversal of neighboring controls.
+   */
+  portal?: (content: ReactNode) => ReactNode;
+  /**
    * Bottom safe-area inset in dp.
    *
    * Provide the bottom safe-area inset in dp when the parent does not already consume it.

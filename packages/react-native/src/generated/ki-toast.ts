@@ -90,6 +90,12 @@ export interface KiToastProps {
    * the person cannot skip belongs in `ki-dialog`.
    */
   action?: ReactNode;
+  /**
+   * Request the screen-owned successor after dismissal removes the focused action.
+   *
+   * A standalone toast delegates its successor to the host screen.
+   */
+  onDismissFocus?: () => void;
 }
 
 const KiToastDefaults = {

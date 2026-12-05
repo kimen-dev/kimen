@@ -150,3 +150,25 @@ it('S10 retires a removed menu and ignores its detached opener at dismissal', as
     jest.useRealTimers();
   }
 });
+
+it('S4 moves from a removed filter action to the next applied filter and then to search', async () => {
+  const hardware = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  await renderThemed(<KiFilterBar filters={filters} valueJson='{"city":["rome","paris"]}' />, {
+    groups,
+  });
+  const remove = (name: string) => screen.findByRole('button', { name: `Remove City: ${name}` });
+  const rome = await remove('Rome');
+  await fireEvent(rome, 'focusCapture');
+  await fireEvent.press(rome);
+  expect(screen.queryByRole('button', { name: 'Remove City: Rome' })).toBeNull();
+  expect(hardware.mock.instances[0]).toMatchObject({
+    props: { accessibilityLabel: 'Remove City: Paris' },
+  });
+  const paris = await remove('Paris');
+  await fireEvent(paris, 'focusCapture');
+  await fireEvent.press(paris);
+  expect(screen.queryByRole('button', { name: 'Remove City: Paris' })).toBeNull();
+  expect(hardware.mock.instances[1]).toMatchObject({ props: { role: 'searchbox' } });
+});

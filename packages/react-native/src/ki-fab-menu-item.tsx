@@ -5,7 +5,8 @@ import { Platform, View } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { FabMenuSelection } from './fab-menu-selection.js';
+import { useActionFocusOrder } from './directional-focus.js';
+import { FabMenuEntry, FabMenuSelection } from './fab-menu-selection.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
 import { resolveKiFabMenuItemProps } from './generated/ki-fab-menu-item.js';
@@ -20,6 +21,8 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const { increasedContrast, tokens } = useComponentTheme('ki-fab-menu-item');
   const { route } = useThemeContext();
   const report = use(FabMenuSelection);
+  const entry = use(FabMenuEntry);
+  const focusOrder = useActionFocusOrder(entry ?? undefined);
   const name = feedbackText(children);
   const destination = href?.trim();
   const prefix =
@@ -28,6 +31,7 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const outlined = increasedContrast || (Platform.OS === 'android' && Platform.Version < 28);
   return (
     <CompositeAction
+      {...focusOrder}
       accessibilityRole={destination ? 'link' : 'menuitem'}
       label={name}
       onActivate={() => {

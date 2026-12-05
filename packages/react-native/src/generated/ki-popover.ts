@@ -63,6 +63,12 @@ export interface KiPopoverProps {
    */
   children?: ReactNode;
   /**
+   * Render the anchored surface in a host-managed non-modal overlay above the screen.
+   *
+   * The host mounts the anchored surface in the screen window so neighboring controls remain traversable.
+   */
+  portal?: (content: ReactNode) => ReactNode;
+  /**
    * Called when the native modal is ready to receive focus.
    *
    * The host can focus the first appropriate control when native presentation completes.

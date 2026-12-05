@@ -22,6 +22,7 @@ interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
   onActivate?: (() => void) | undefined;
   onHold?: (() => void) | undefined;
   onRelease?: (() => void) | undefined;
+  dismissal?: { label: string; dismiss: () => void } | undefined;
 }
 
 export function OverlayTrigger({
@@ -34,6 +35,7 @@ export function OverlayTrigger({
   onActivate,
   onHold,
   onRelease,
+  dismissal,
   onLayout,
 }: OverlayTriggerProps) {
   const element = isValidElement<TriggerProps>(children) ? children : null;
@@ -66,6 +68,21 @@ export function OverlayTrigger({
       ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
       : {}),
     ...(onActivate ? overlayActivation(original, onActivate) : {}),
+    ...(dismissal
+      ? {
+          accessibilityActions: [
+            ...(original.accessibilityActions ?? []).filter(({ name }) => name !== 'dismiss'),
+            { name: 'dismiss', label: dismissal.label },
+          ],
+          onAccessibilityAction: (
+            event: Parameters<NonNullable<ViewProps['onAccessibilityAction']>>[0],
+          ) => {
+            if (event.nativeEvent.actionName === 'dismiss') dismissal.dismiss();
+            else original.onAccessibilityAction?.(event);
+          },
+          onAccessibilityEscape: dismissal.dismiss,
+        }
+      : {}),
     ...(onHold && !disabled
       ? {
           delayLongPress: original.delayLongPress ?? delayLongPress,

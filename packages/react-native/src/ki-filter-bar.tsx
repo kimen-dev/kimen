@@ -17,7 +17,7 @@ import { formInk } from './form-contrast.js';
 import type { AppliedFilter } from './filter-applied.js';
 import { resolveKiFilterBarProps } from './generated/ki-filter-bar.js';
 import type { KiFilterBarProps, KiFilterState, KiFilterValue } from './generated/ki-filter-bar.js';
-import { focusOverlayTarget } from './overlay-focus.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
@@ -71,6 +71,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const returnKey = useRef<string>(null);
   const buttons = useRef(new Map<string, ComponentRef<typeof View>>());
   const pending = useRef<KiFilterState>(null);
+  const appliedActions = useRef(new Map<string, ComponentRef<typeof View>>());
+  const removed = useRef<{ key: string; index: number }>(null);
   const menus = readFilters(options.filters ?? options.filtersJson);
   const ranges = readOptions(options.timeRanges ?? options.timeRangesJson);
   const state = normalizeFilterState(
@@ -130,8 +132,25 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     applied.push({ key: 'timeRange', ...selectedRange });
   const target = tokens['ki-control-size-touch'];
 
-  function remove({ key, value }: AppliedFilter) {
+  useLayoutEffect(() => {
+    const request = removed.current;
+    if (!request) return;
+    const keys = applied.map(({ key, value }) => JSON.stringify([key, value]));
+    if (keys.includes(request.key)) return;
+    removed.current = null;
+    const successor = keys[request.index] ?? keys[request.index - 1];
+    const target = successor === undefined ? undefined : appliedActions.current.get(successor);
+    focusOverlayControl(target ?? search.current);
+  });
+
+  function remove({ key, value }: AppliedFilter, focused: boolean) {
     if (menu && !presentation.active()) return;
+    if (focused) {
+      removed.current = {
+        key: JSON.stringify([key, value]),
+        index: applied.findIndex((item) => item.key === key && item.value === value),
+      };
+    }
     const selected = current(key);
     write({
       ...state,
@@ -325,12 +344,12 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               applied={applied}
               label={options.appliedLabel}
               removeLabel={options.removeLabel}
-              opener={search}
+              actions={appliedActions.current}
               onRemove={remove}
             />
           </Suspense>
           {button('clear', options.clearLabel, () => {
-            focusOverlayTarget(search.current);
+            focusOverlayControl(search.current);
             write({});
           })}
         </View>
@@ -346,7 +365,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         closeLabel={options.closeLabel}
         restoreFocus={() => {
           if (returnKey.current !== null)
-            focusOverlayTarget(buttons.current.get(returnKey.current));
+            focusOverlayControl(buttons.current.get(returnKey.current));
         }}
         onClose={dismiss}
       >

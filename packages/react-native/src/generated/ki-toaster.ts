@@ -49,6 +49,12 @@ export interface KiToasterProps {
    * counted, queued or placed.
    */
   children?: ReactNode;
+  /**
+   * Request the screen-owned successor after dismissal removes the focused action.
+   *
+   * The screen owns the fallback target when no visible toast action remains.
+   */
+  onDismissFocus?: () => void;
 }
 
 const KiToasterDefaults = {

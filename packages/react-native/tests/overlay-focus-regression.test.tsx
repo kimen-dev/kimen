@@ -14,7 +14,7 @@ import { action, first, hosts, modal, overlayTests } from './overlay-support.js'
 
 const { renderOverlay } = overlayTests([dialog, dialogMaterial], [popover, popoverMaterial]);
 
-it('finding 3 requests screen-reader focus on modal entry and on a regular Pressable opener', async () => {
+it('finding 3 keeps screen-reader entry on the dialog heading and restores both focus channels to its opener', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.useFakeTimers();
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
@@ -51,10 +51,12 @@ it('finding 3 requests screen-reader focus on modal entry and on a regular Press
     await fireEvent.press(action('Edit'));
     await fireEvent(modal(), 'show');
     expect(focus).toHaveBeenCalledWith(480);
+    expect(imperative).not.toHaveBeenCalled();
     await fireEvent(modal(), 'requestClose');
     await act(() => jest.advanceTimersByTimeAsync(17));
     expect(focus).toHaveBeenLastCalledWith(openerTag);
-    expect(imperative).not.toHaveBeenCalled();
+    expect(imperative).toHaveBeenCalledTimes(1);
+    expect(imperative.mock.instances[0]).toMatchObject({ props: { accessibilityLabel: 'Edit' } });
     expect(screen.queryByText('Edit draft')).toBeNull();
   } finally {
     if (previous) Object.defineProperty(prototype, 'canonical', previous);

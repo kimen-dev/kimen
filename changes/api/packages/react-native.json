@@ -252,7 +252,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiAlertProps {\n    dismissLabel?: string;\n    dismissed?: boolean;\n    dismissible?: boolean;\n    heading?: string | undefined;\n    layout?: \"inline\" | \"stacked\";\n    tone?: \"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string & {};\n    onKiDismiss?: (detail: null) => void;\n    children?: ReactNode;\n    actions?: ReactNode;\n    icon?: ReactNode;\n}"
+          "signature": "interface KiAlertProps {\n    dismissLabel?: string;\n    dismissed?: boolean;\n    dismissible?: boolean;\n    heading?: string | undefined;\n    layout?: \"inline\" | \"stacked\";\n    tone?: \"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string & {};\n    onKiDismiss?: (detail: null) => void;\n    children?: ReactNode;\n    actions?: ReactNode;\n    icon?: ReactNode;\n    onDismissFocus?: () => void;\n}"
         }
       },
       "target": "./dist/ki-alert.js"
@@ -1086,7 +1086,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiFabMenuProps {\n    closeLabel?: string;\n    iconName?: string;\n    label: string;\n    open?: boolean;\n    position?: \"fixed\" | \"static\";\n    scrim?: boolean;\n    variant?: \"primary\" | \"secondary\" | \"surface\";\n    onKiClose?: () => void;\n    onKiOpen?: () => void;\n    onKiSelect?: (detail: KiFabMenuSelectDetail) => void;\n    children?: ReactNode;\n    bottomInset?: number;\n}"
+          "signature": "interface KiFabMenuProps {\n    closeLabel?: string;\n    iconName?: string;\n    label: string;\n    open?: boolean;\n    position?: \"fixed\" | \"static\";\n    scrim?: boolean;\n    variant?: \"primary\" | \"secondary\" | \"surface\";\n    onKiClose?: () => void;\n    onKiOpen?: () => void;\n    onKiSelect?: (detail: KiFabMenuSelectDetail) => void;\n    children?: ReactNode;\n    portal?: (content: ReactNode) => ReactNode;\n    bottomInset?: number;\n}"
         },
         "KiFabMenuSelectDetail": {
           "kinds": [
@@ -1554,7 +1554,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMenuProps {\n    anchor?: ReactNode;\n    clearLabel?: string;\n    filterLabel?: string;\n    filterResultsLabel?: string;\n    label?: string | undefined;\n    open?: boolean;\n    placement?: \"bottom-end\" | \"bottom-start\" | \"top-end\" | \"top-start\";\n    onKiSelect?: (detail: KiMenuSelectDetail) => void;\n    children?: ReactNode;\n    header?: ReactNode;\n    closeLabel?: string;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiMenuProps {\n    anchor?: ReactNode;\n    clearLabel?: string;\n    filterLabel?: string;\n    filterResultsLabel?: string;\n    label?: string | undefined;\n    open?: boolean;\n    placement?: \"bottom-end\" | \"bottom-start\" | \"top-end\" | \"top-start\";\n    onKiSelect?: (detail: KiMenuSelectDetail) => void;\n    children?: ReactNode;\n    header?: ReactNode;\n    portal?: (content: ReactNode) => ReactNode;\n    closeLabel?: string;\n    accessibilityLabel?: string;\n}"
         },
         "KiMenuSelectDetail": {
           "kinds": [
@@ -1884,7 +1884,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiPopoverProps {\n    appearance?: \"default\" | \"rich\" | undefined;\n    arrow?: boolean;\n    for?: ReactNode;\n    kind?: \"dialog\" | \"toggletip\";\n    label?: string | undefined;\n    open?: boolean;\n    placement?: \"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\";\n    onKiClose?: () => void;\n    onKiOpen?: () => void;\n    children?: ReactNode;\n    initialFocus?: () => void;\n    closeLabel?: string;\n}"
+          "signature": "interface KiPopoverProps {\n    appearance?: \"default\" | \"rich\" | undefined;\n    arrow?: boolean;\n    for?: ReactNode;\n    kind?: \"dialog\" | \"toggletip\";\n    label?: string | undefined;\n    open?: boolean;\n    placement?: \"bottom\" | \"bottom-end\" | \"bottom-start\" | \"end\" | \"end-end\" | \"end-start\" | \"start\" | \"start-end\" | \"start-start\" | \"top\" | \"top-end\" | \"top-start\";\n    onKiClose?: () => void;\n    onKiOpen?: () => void;\n    children?: ReactNode;\n    portal?: (content: ReactNode) => ReactNode;\n    initialFocus?: () => void;\n    closeLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-popover.js"
@@ -2682,7 +2682,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiToastProps {\n    dismissLabel?: string;\n    dismissed?: boolean;\n    dismissible?: boolean;\n    duration?: number | undefined;\n    heading?: string | undefined;\n    queued?: boolean;\n    tone?: \"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string & {};\n    onKiDismiss?: (detail: KiToastDismissDetail) => void;\n    children?: ReactNode;\n    action?: ReactNode;\n}"
+          "signature": "interface KiToastProps {\n    dismissLabel?: string;\n    dismissed?: boolean;\n    dismissible?: boolean;\n    duration?: number | undefined;\n    heading?: string | undefined;\n    queued?: boolean;\n    tone?: \"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\" | string & {};\n    onKiDismiss?: (detail: KiToastDismissDetail) => void;\n    children?: ReactNode;\n    action?: ReactNode;\n    onDismissFocus?: () => void;\n}"
         }
       },
       "target": "./dist/ki-toast.js"
@@ -2700,7 +2700,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiToasterProps {\n    label?: string;\n    max?: number;\n    placement?: \"bottom-center\" | \"bottom-end\" | \"top-center\" | \"top-end\" | string & {};\n    children?: ReactNode;\n}"
+          "signature": "interface KiToasterProps {\n    label?: string;\n    max?: number;\n    placement?: \"bottom-center\" | \"bottom-end\" | \"top-center\" | \"top-end\" | string & {};\n    children?: ReactNode;\n    onDismissFocus?: () => void;\n}"
         }
       },
       "target": "./dist/ki-toaster.js"
@@ -2754,7 +2754,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTooltipProps {\n    for?: ReactNode;\n    heading?: string | undefined;\n    label?: string;\n    placement?: \"bottom\" | \"end\" | \"start\" | \"top\";\n    children?: ReactNode;\n}"
+          "signature": "interface KiTooltipProps {\n    for?: ReactNode;\n    heading?: string | undefined;\n    label?: string;\n    placement?: \"bottom\" | \"end\" | \"start\" | \"top\";\n    children?: ReactNode;\n    closeLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-tooltip.js"
@@ -2832,7 +2832,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiUserMenuProps {\n    avatar?: string & {};\n    avatarInitials?: string | undefined;\n    avatarSrc?: string | undefined;\n    darkLabel?: string;\n    email?: string;\n    lightLabel?: string;\n    menuLabel?: string;\n    name?: string;\n    open?: boolean;\n    signOutLabel?: string;\n    systemLabel?: string;\n    theme?: \"dark\" | \"light\" | \"system\" | undefined;\n    themeLabel?: string;\n    triggerLabel?: string;\n    value?: string;\n    workspace?: string;\n    onKiSelect?: (detail: KiUserMenuSelectDetail) => void;\n    children?: ReactNode;\n    closeLabel?: string;\n}"
+          "signature": "interface KiUserMenuProps {\n    avatar?: string & {};\n    avatarInitials?: string | undefined;\n    avatarSrc?: string | undefined;\n    darkLabel?: string;\n    email?: string;\n    lightLabel?: string;\n    menuLabel?: string;\n    name?: string;\n    open?: boolean;\n    signOutLabel?: string;\n    systemLabel?: string;\n    theme?: \"dark\" | \"light\" | \"system\" | undefined;\n    themeLabel?: string;\n    triggerLabel?: string;\n    value?: string;\n    workspace?: string;\n    onKiSelect?: (detail: KiUserMenuSelectDetail) => void;\n    children?: ReactNode;\n    portal?: (content: ReactNode) => ReactNode;\n    closeLabel?: string;\n}"
         },
         "KiUserMenuSelectDetail": {
           "kinds": [

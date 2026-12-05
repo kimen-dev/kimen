@@ -14,7 +14,15 @@ import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-inp
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Dimensions,
+  I18nManager,
+  Platform,
+  Text,
+  View,
+} from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
 import { announce, first, state, styles } from './support.js';
@@ -333,4 +341,27 @@ it('S25 uses the large onmars button corner for the composer and its editor heig
   expect(styles(field()).height).toBe(button.minHeight);
   await fireEvent(field(), 'focus');
   expect(styles(composer()).boxShadow).toHaveLength(1);
+});
+
+it('S30 Android Back dismisses only the prompt results and keeps the editor draft', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const addBackHandler = jest.spyOn(BackHandler, 'addEventListener').mockClear();
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      onKiSuggest={({ respond }) => {
+        respond([{ id: 'notes', label: 'Notes', kind: 'file' }]);
+      }}
+    />,
+    groups,
+  );
+  await fireEvent.changeText(field(), '@no');
+  expect(screen.getByRole('option', { name: 'Notes' })).toBeOnTheScreen();
+  const back = addBackHandler.mock.calls.at(-1)?.[1];
+  expect(back).toBeDefined();
+  await act(() => {
+    expect(back?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+  });
+  expect(screen.queryByRole('option', { name: 'Notes' })).toBeNull();
+  expect(field()).toHaveDisplayValue('@no');
 });

@@ -1,6 +1,8 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { expect, it, jest } from '@jest/globals';
+import type { ReactNode } from 'react';
+
 import {
   act,
   fireEvent,
@@ -63,9 +65,9 @@ it('S30 an initially open native menu enters through its in-modal close control'
 });
 
 it.each(['programmatic', 'touch'] as const)(
-  'S31 S33 requests modal entry on show after a %s open reports its state',
+  'S31 S33 requests first action focus before reporting a %s opening',
   async (opening) => {
-    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
     const onOpen = jest.fn();
     const menu = (open: boolean) => (
       <KiFabMenu open={open} label="Actions" closeLabel="Close actions" onKiOpen={onOpen}>
@@ -76,10 +78,11 @@ it.each(['programmatic', 'touch'] as const)(
       const view = await renderOverlay(menu(false));
       if (opening === 'touch') await fireEvent.press(action('Actions'));
       else await view.rerender(overlayTheme(menu(true)));
-      expect(onOpen).toHaveBeenCalledTimes(1);
+      expect(onOpen).not.toHaveBeenCalled();
       expect(focus).not.toHaveBeenCalled();
       await fireEvent(modal(), 'show');
       expect(focus).toHaveBeenCalledWith(nativeTag);
+      expect(onOpen).toHaveBeenCalledTimes(1);
       await fireEvent(modal(), 'show');
       expect(focus).toHaveBeenCalledTimes(1);
     } finally {
@@ -133,6 +136,7 @@ it.each(['android', 'ios'] as const)(
     );
     const enabled = screen.getByRole('button', { name: 'Create', disabled: false });
     await fireEvent.press(enabled);
+    await fireEvent(modal(), 'show');
     expect(open).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
   },
@@ -176,6 +180,7 @@ it('S1 S2 S4 S6 S7 S16 exposes a bounded, ordered action list and delivers selec
     </KiFabMenu>,
   );
   await fireEvent(action('Actions'), 'accessibilityTap');
+  await fireEvent(modal(), 'show');
   expect(open).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('menuitem').map((item) => item.props.accessibilityLabel)).toEqual(
     items.slice(0, 6).map((_, index) => 'Action ' + String(index)),
@@ -373,7 +378,7 @@ it.each(['ltr', 'rtl'] as const)(
   'S1 requests entry focus for each %s opening during an interrupted exit',
   async (direction) => {
     const { timing } = holdExitAnimation();
-    const { focus, nativeTag, restore } = mockScreenReaderTarget('Close menu');
+    const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
     const onKiClose = jest.fn();
     const settings = { direction, motion: true };
     const menu = (open: boolean) => (
@@ -386,7 +391,7 @@ it.each(['ltr', 'rtl'] as const)(
       await fireEvent(modal(), 'show');
       const nativeModal = modal();
       const close = first(expandedFab());
-      expect(focus).toHaveBeenCalledTimes(1);
+      expect(focus).not.toHaveBeenCalled();
 
       await view.rerender(overlayTheme(menu(false), settings));
       expect(timing).toHaveBeenLastCalledWith(
@@ -403,11 +408,71 @@ it.each(['ltr', 'rtl'] as const)(
       expect(first(expandedFab())).toBe(close);
       expect(close).toBeVisible();
       expect(onKiClose).not.toHaveBeenCalled();
-      expect(focus.mock.calls).toEqual([[nativeTag], [nativeTag]]);
+      expect(focus.mock.calls).toEqual([[nativeTag]]);
       await fireEvent(nativeModal, 'show');
-      expect(focus).toHaveBeenCalledTimes(2);
+      expect(focus).toHaveBeenCalledTimes(1);
     } finally {
       restore();
     }
   },
 );
+
+it('S31 S33 enters the first action before reporting a loaded menu opening', async () => {
+  const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
+  const onKiOpen = jest.fn(() => {
+    expect(focus).toHaveBeenCalledWith(nativeTag);
+  });
+  const menu = (open: boolean) => (
+    <KiFabMenu label="Actions" open={open} onKiOpen={onKiOpen}>
+      {items}
+    </KiFabMenu>
+  );
+  try {
+    const view = await renderOverlay(menu(false));
+    await view.rerender(overlayTheme(menu(true)));
+    expect(onKiOpen).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
+    expect(onKiOpen).toHaveBeenCalledTimes(1);
+    await fireEvent(modal(), 'show');
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+  } finally {
+    restore();
+  }
+});
+
+it('S7 directs Android focus among actions without activating the destination', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const target = mockScreenReaderTarget('Action 1');
+  const select = jest.fn();
+  try {
+    await renderOverlay(
+      <KiFabMenu label="Actions" open onKiSelect={select}>
+        {items}
+      </KiFabMenu>,
+    );
+    const first = screen.getByRole('menuitem', { name: 'Action 0' });
+    expect(first).toHaveProp('nextFocusDown', target.nativeTag);
+    await fireEvent(screen.getByRole('menuitem', { name: 'Action 1' }), 'focus');
+    expect(select).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
+});
+
+it('S30 keeps page focus when the menu is initially expanded in a host portal', async () => {
+  const portal = jest.fn((content: ReactNode) => content);
+  const target = mockScreenReaderTarget('Close menu');
+  try {
+    await renderOverlay(
+      <KiFabMenu label="Actions" open portal={portal}>
+        {items}
+      </KiFabMenu>,
+    );
+    expect(portal).toHaveBeenCalled();
+    expect(hosts('Modal')).toHaveLength(0);
+    expect(screen.getByRole('menuitem', { name: 'Action 0' })).toBeVisible();
+    expect(target.focus).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
+});

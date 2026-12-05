@@ -19,7 +19,9 @@ import {
   usePanelLayout,
 } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
+import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
@@ -45,6 +47,7 @@ export function usePopoverView(
     onKiOpen,
     open: requested,
     placement,
+    portal,
   } = resolved;
   const rich = appearance === 'rich';
   const plain = kind === 'toggletip' && !rich;
@@ -84,6 +87,8 @@ export function usePopoverView(
   }, [open, message]);
 
   const opener = useRef<OverlayFocusTarget>(null);
+  const closeTarget = useRef<OverlayFocusTarget>(null);
+  const body = useAuthoredOverlayEntry(children, !plain && !initialFocus);
   const window = useWindowDimensions();
   const { ref: anchorRef, measure: measureAnchor, frame: anchor } = useMeasuredFrame(present);
   const measureInsets = plain && Platform.OS === 'ios';
@@ -219,13 +224,19 @@ export function usePopoverView(
         onScrim={close}
         onEscape={close}
         label={label}
-        initialFocus={initialFocus}
+        portal={portal}
+        initialFocus={
+          initialFocus ??
+          (() => {
+            focusOverlayControl(body.target.current ?? closeTarget.current);
+          })
+        }
         openerRef={opener}
         focusReady={Boolean(position)}
         onClosed={onClosed}
         onDismissed={onKiClose}
       >
-        {(entry, surface) => (
+        {(_entry, surface) => (
           <View
             ref={viewport.ref}
             onLayout={viewport.measure}
@@ -249,12 +260,12 @@ export function usePopoverView(
                 style={{ flexShrink: 1 }}
               >
                 <View role="dialog" accessibilityLabel={label}>
-                  <OverlayContent style={text}>{children}</OverlayContent>
+                  <OverlayContent style={text}>{body.children}</OverlayContent>
                 </View>
               </ScrollView>
               <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
                 <OverlayAction
-                  controlRef={entry}
+                  controlRef={closeTarget}
                   label={closeLabel}
                   color={text.color}
                   onPress={close}

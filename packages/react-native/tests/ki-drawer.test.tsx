@@ -4,7 +4,15 @@ import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer
 import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Platform,
+  Pressable,
+  TextInput,
+  Text,
+  View,
+} from 'react-native';
 
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
@@ -167,4 +175,20 @@ it('S16 a scrim touch that ends inside the measured drawer never reaches the clo
   expect(close).not.toHaveBeenCalled();
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
   expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
+});
+
+it('S7 gives the first enabled field input focus when the modal drawer is shown', async () => {
+  const focus = jest.spyOn(
+    (TextInput as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
+  await renderOverlay(
+    <KiDrawer open heading="Review">
+      <TextInput accessibilityLabel="Unavailable" editable={false} />
+      <TextInput accessibilityLabel="Notes" />
+    </KiDrawer>,
+  );
+  await fireEvent(modal(), 'show');
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(focus.mock.instances[0]).toMatchObject({ props: { accessibilityLabel: 'Notes' } });
 });

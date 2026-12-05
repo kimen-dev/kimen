@@ -27,7 +27,7 @@ import {
 } from './form-schema-model.js';
 import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
-import { focusOverlayTarget } from './overlay-focus.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -154,7 +154,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     });
   }, [options.schema]);
   useLayoutEffect(() => {
-    if (pendingFocus.current) focusOverlayTarget(pendingFocus.current.field.target?.current);
+    if (pendingFocus.current) focusOverlayControl(pendingFocus.current.field.target?.current);
     pendingFocus.current = null;
   });
 
@@ -346,7 +346,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                 ? schemaDefinition(options.schema, id)?.title
                 : field.label;
               return button(id, `${label ?? field.name}: ${message}`, () => {
-                focusOverlayTarget(fields.current.get(id)?.().target?.current);
+                focusOverlayControl(fields.current.get(id)?.().target?.current);
               });
             })}
           </View>

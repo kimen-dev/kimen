@@ -1,6 +1,7 @@
 import { menuItemMatches, menuNavigationIndex } from '#kimen-shared/ki-menu-selection';
 import type { NavigationIntent } from '#kimen-shared/keyboard-intent';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
+import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import {
   Children,
   Fragment,
@@ -12,9 +13,10 @@ import {
   useState,
 } from 'react';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { AccessibilityInfo, Text, TextInput, View, findNodeHandle } from 'react-native';
+import { AccessibilityInfo, Text, TextInput, View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
+import { ActionFocusOrder, useDirectionalFocus } from './directional-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuProps } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
@@ -24,6 +26,7 @@ import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
 import { MenuRowOwner } from './menu-row-owner.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
 import { MenuSurface } from './menu-surface.js';
@@ -36,7 +39,11 @@ export type { KiMenuProps, KiMenuSelectDetail } from './generated/ki-menu.js';
 function menuContent(
   children: ReactNode,
   query: string,
-  render?: { entry: Ref<OverlayFocusTarget>; rows: ReadonlyMap<number, MenuRowState> },
+  render?: {
+    entry: Ref<OverlayFocusTarget>;
+    rows: ReadonlyMap<number, MenuRowState>;
+    focusOrder: ReturnType<typeof useDirectionalFocus>;
+  },
   register?: RegisterMenuRow,
 ) {
   const entries: { label: string; disabled?: boolean }[] = [];
@@ -44,6 +51,15 @@ function menuContent(
   const filtering = Boolean(query.trim());
   let index = 0;
   let groups = 0;
+  function adjacent(current: number, intent: 'previous' | 'next') {
+    const index = rovingFocusIndex(entries, current, intent, {
+      wrap: true,
+      isFocusable: ({ disabled, label }) => !disabled && menuItemMatches(label, query),
+    });
+    return index === current || index === null
+      ? undefined
+      : render?.focusOrder.targets.get(String(index));
+  }
 
   function visit(content: ReactNode, parentGroup: number, first?: number): ReactNode {
     return Children.map(content, (node) => {
@@ -81,7 +97,22 @@ function menuContent(
             importantForAccessibility={matching.has(current) ? 'auto' : 'no-hide-descendants'}
           >
             <MenuEntry.Provider value={first === current ? render?.entry : undefined}>
-              <MenuRow.Provider value={binding ?? null}>{node}</MenuRow.Provider>
+              <ActionFocusOrder.Provider
+                value={
+                  render && matching.has(current)
+                    ? {
+                        key: String(current),
+                        record: render.focusOrder.record,
+                        navigation: {
+                          nextFocusUp: adjacent(current, 'previous'),
+                          nextFocusDown: adjacent(current, 'next'),
+                        },
+                      }
+                    : null
+                }
+              >
+                <MenuRow.Provider value={binding ?? null}>{node}</MenuRow.Provider>
+              </ActionFocusOrder.Provider>
             </MenuEntry.Provider>
           </View>
         );
@@ -146,6 +177,7 @@ export function KiMenu(props: KiMenuProps) {
     onKiSelect,
     open: requested,
     placement,
+    portal,
     provided,
   } = resolveKiMenuProps(props);
   const { tokens } = useComponentTheme('ki-menu');
@@ -165,6 +197,7 @@ export function KiMenu(props: KiMenuProps) {
     };
   }, []);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const focusOrder = useDirectionalFocus();
   const actions = menuContent(children, query, undefined, register);
   const ink = tokens['ki-menu-fg'];
   const text = {
@@ -194,11 +227,7 @@ export function KiMenu(props: KiMenuProps) {
   }
 
   function focusFilter() {
-    const handle = findNodeHandle(inputRef.current);
-    if (handle != null) {
-      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Restore screen-reader navigation only.
-      AccessibilityInfo.setAccessibilityFocus(handle);
-    }
+    focusOverlayControl(inputRef.current);
   }
 
   return (
@@ -210,6 +239,7 @@ export function KiMenu(props: KiMenuProps) {
         setOpen={updateOpen}
         anchor={anchor}
         placement={placement}
+        portal={portal}
         closeLabel={closeLabel}
         initialFocus={filterLabel ? focusFilter : undefined}
         firstAction={!filterLabel && actions.first !== -1}
@@ -232,6 +262,7 @@ export function KiMenu(props: KiMenuProps) {
                 >
                   <TextInput
                     ref={inputRef}
+                    nextFocusDown={focusOrder.targets.get(String(actions.first))}
                     accessibilityLabel={filterLabel}
                     value={query}
                     onChangeText={(value) => {
@@ -272,7 +303,7 @@ export function KiMenu(props: KiMenuProps) {
       >
         {(entry) => (
           <OverlayContent style={text}>
-            {menuContent(children, query, { entry, rows }).nodes}
+            {menuContent(children, query, { entry, rows, focusOrder }).nodes}
           </OverlayContent>
         )}
       </MenuSurface>

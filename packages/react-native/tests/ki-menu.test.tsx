@@ -1,8 +1,9 @@
 // @native:ki-menu
 // @spec:081-ki-menu
+import type { ReactNode } from 'react';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, TextInput } from 'react-native';
 
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
@@ -16,6 +17,7 @@ import {
   material,
   measureFrames,
   measurePanel,
+  mockScreenReaderTarget,
   modal,
   layout,
   scrim,
@@ -141,6 +143,10 @@ it('S4 S8 closes from an outside touch or the platform request', async () => {
 });
 
 it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the clear action', async () => {
+  const inputFocus = jest.spyOn(
+    (TextInput as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
   const announce = spoken();
   await renderOverlay(
     <KiMenu open filterLabel="Search actions" clearLabel="Clear search">
@@ -154,6 +160,7 @@ it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the 
   expect(screen.queryByRole('radio')).toBeNull();
   await fireEvent(action('Clear search'), 'accessibilityTap');
   expect(filter.props.value).toBe('');
+  expect(inputFocus).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('radio')).toHaveLength(2);
   expect(announce).toHaveBeenLastCalledWith('Matching actions: 5');
 });
@@ -208,4 +215,50 @@ it('S17 clamps to the latest safe-area layout while its window measurement is st
   if (!viewport) throw new Error('Expected the safe-area child');
   await fireEvent(viewport, 'layout', layout(205, 165));
   expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 0, top: 0 });
+});
+
+it('S9 keeps the app action and menu items in the same native window when the host supplies a portal', async () => {
+  const portal = jest.fn((content: ReactNode) => content);
+  const save = jest.fn();
+  await renderOverlay(
+    <>
+      <KiMenu open portal={portal}>
+        {choices}
+      </KiMenu>
+      <Pressable accessibilityRole="button" accessibilityLabel="Save" onPress={save} />
+    </>,
+  );
+  expect(portal).toHaveBeenCalled();
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(screen.getByRole('menuitem', { name: 'Open file' })).toBeOnTheScreen();
+  await fireEvent.press(action('Save'));
+  expect(save).toHaveBeenCalledTimes(1);
+});
+
+it('S6 S12 maps Android focus from the filter and around disabled and filtered actions', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const target = mockScreenReaderTarget('Archive');
+  const select = jest.fn();
+  try {
+    await renderOverlay(
+      <KiMenu open filterLabel="Find action" onKiSelect={select}>
+        <KiMenuItem value="open">Open</KiMenuItem>
+        <KiMenuItem value="blocked" disabled>
+          Blocked
+        </KiMenuItem>
+        <KiMenuItem value="archive">Archive</KiMenuItem>
+      </KiMenu>,
+    );
+    expect(screen.getByRole('menuitem', { name: 'Open' })).toHaveProp(
+      'nextFocusDown',
+      target.nativeTag,
+    );
+    const filter = screen.getByLabelText('Find action');
+    await fireEvent.changeText(filter, 'arch');
+    expect(filter).toHaveProp('nextFocusDown', target.nativeTag);
+    await fireEvent(screen.getByRole('menuitem', { name: 'Archive' }), 'focus');
+    expect(select).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
 });

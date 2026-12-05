@@ -62,7 +62,7 @@ Feature: Native conversation and composition
 | S5 | Applies | Scrolled-back readers keep their offset and can jump to the end. |
 | S6 | Applies | Turning following off preserves the offset and removes the jump control. |
 | S7 | Applies | Returning to the end resumes following. |
-| S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
+| S8 | Applies | When the jump reaches the latest reply, restore both focus channels to the transcript. |
 | S9 | Adapted | A separate accessible heading immediately before the native list carries the transcript name. The list preserves individual access to the messages and their controls. The composer is a sibling. |
 | S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Each message renders its own streaming caret. |
 | S11 | Not applicable | The message owns bubble tokens. |
@@ -72,7 +72,7 @@ Feature: Native conversation and composition
 | S15 | Adapted | The native jump action itself is at least 44 dp on each axis. |
 | S16 | Applies | The down-arrow action overlays the bottom of the full-height list. |
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
-| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
+| S18 | Applies | Reduced motion jumps immediately and requests input and screen-reader focus on the transcript. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
 
 ### ki-conversation-list
@@ -168,5 +168,5 @@ Feature: Native conversation and composition
 | S27 | Adapted | The platform traverses suggestions and inserts the activated option. |
 | S28 | Adapted | An edit that removes part of a mention removes the entire token. |
 | S29 | Applies | Sending reports the text and structured mention identity. |
-| S30 | Adapted | A named close action or platform accessibility escape dismisses results and preserves the draft. |
+| S30 | Applies | Android Back, VoiceOver escape and the named close action dismiss results, preserve the draft and return editor focus. |
 | S31 | Adapted | KiForm submits plain text for the mention draft. |

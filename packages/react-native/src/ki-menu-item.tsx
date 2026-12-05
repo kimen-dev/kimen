@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { useActionFocusOrder } from './directional-focus.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
@@ -24,6 +25,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const row = use(MenuRow);
   const hostChecked = use(MenuHostChecked);
   const entry = use(MenuEntry);
+  const focusOrder = useActionFocusOrder(entry);
   const radios = use(MenuRadios);
   const id = useId();
   const [localChecked, setChecked] = useOverlayValue(checked, provided.checked);
@@ -53,7 +55,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   return (
     <CompositeAction
       label={feedbackText(children)}
-      controlRef={entry}
+      {...focusOrder}
       accessibilityRole={role}
       accessibilityState={checkable ? { checked: selected } : undefined}
       onActivate={activate}

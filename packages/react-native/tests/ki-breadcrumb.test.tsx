@@ -8,7 +8,7 @@ import { tokens as materialTrail } from '@kimen/react-native/theme/material3/ki-
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action, modal, modalContainer } from './overlay-support.js';
 import { state, styles } from './support.js';
@@ -43,6 +43,10 @@ it('S1 S3 S6 S11 S13 shows one link per ancestor and follows the last level sile
 
 it('S2 S4 S5 S10 S12 opens a static modal with ordered accessible links and closes on platform dismissal', async () => {
   const route = jest.fn();
+  const hardware = jest.spyOn(
+    (View as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
   const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
   jest
     .spyOn(native, 'findNodeHandle', 'get')
@@ -75,6 +79,7 @@ it('S2 S4 S5 S10 S12 opens a static modal with ordered accessible links and clos
   expect(links[2]).toHaveAccessibleName('Packages');
   await fireEvent(modal(), 'show');
   expect(focus).toHaveBeenLastCalledWith(101);
+  expect(hardware).toHaveBeenCalledTimes(1);
   await fireEvent(modal(), 'requestClose');
   expect(state(action('Show 3 more levels')).expanded).toBe(false);
   await fireEvent.press(action('Show 3 more levels'));

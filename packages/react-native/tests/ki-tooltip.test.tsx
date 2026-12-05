@@ -4,8 +4,11 @@ import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-toolt
 import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { BackHandler, I18nManager, Pressable, Text } from 'react-native';
+import { BackHandler, I18nManager, Platform, Pressable, Text } from 'react-native';
 
+import { KiDialog } from '@kimen/react-native/ki-dialog';
+import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
+import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
@@ -13,6 +16,7 @@ import {
   layout,
   material,
   measureFrames,
+  modal,
   overlayTests,
   styles,
 } from './overlay-support.js';
@@ -54,6 +58,7 @@ it('S1 S2 S4 S6 S7 S8 preserves tap, exposes the hint and hides the duplicate pr
 });
 
 it('S5 handles Android Back without claiming the iOS hardware Escape key', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   const back = jest.spyOn(BackHandler, 'addEventListener');
   await renderOverlay(tooltip());
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
@@ -120,4 +125,44 @@ it('a real press sequence invokes either long press or tap', async () => {
   expect(tap).not.toHaveBeenCalled();
   await user.press(action('Graph'));
   expect(tap).toHaveBeenCalledTimes(1);
+});
+
+it('S16 the Android modal dismisses a tooltip first and stays open until the next Back', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.useFakeTimers();
+  const close = jest.fn();
+  const { renderOverlay } = overlayTests(
+    [baseTooltip, tooltipMaterial],
+    [baseDialog, dialogMaterial],
+  );
+  await renderOverlay(
+    <KiDialog open heading="Review" onKiClose={close}>
+      {tooltip()}
+    </KiDialog>,
+  );
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  expect(hasPreview()).not.toBeNull();
+  await fireEvent(modal(), 'requestClose');
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph')).toBeOnTheScreen();
+  expect(close).not.toHaveBeenCalled();
+  await fireEvent(modal(), 'requestClose');
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('S5 S15 dismisses a visible hint through the trigger’s named VoiceOver action', async () => {
+  await renderOverlay(tooltip({ closeLabel: 'Hide help' }));
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  expect(action('Graph')).toHaveProp('accessibilityActions', [
+    { name: 'dismiss', label: 'Hide help' },
+  ]);
+  await fireEvent(action('Graph'), 'accessibilityAction', {
+    nativeEvent: { actionName: 'dismiss' },
+  });
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph')).toBeOnTheScreen();
+  await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+  await fireEvent(action('Graph'), 'accessibilityEscape');
+  expect(hasPreview()).toBeNull();
 });

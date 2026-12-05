@@ -72,6 +72,7 @@ export function KiDialog(props: KiDialogProps) {
       present={present}
       interactive={open}
       focusReady={open}
+      entryFocus="accessibility"
       label={heading}
       onEscape={() => {
         close('escape');

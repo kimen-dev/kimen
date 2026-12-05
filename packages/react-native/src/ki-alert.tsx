@@ -28,6 +28,7 @@ export function KiAlert(props: KiAlertProps) {
     heading,
     icon,
     layout,
+    onDismissFocus,
     onKiDismiss,
     tone: requestedTone,
   } = resolveKiAlertProps(props);
@@ -35,11 +36,18 @@ export function KiAlert(props: KiAlertProps) {
   const [dismissed, setDismissed] = useState(requested);
   const [previous, setPrevious] = useState(requested);
   const closePending = useRef(false);
+  const focused = useRef(false);
   useLayoutEffect(() => {
-    if (!dismissed || !closePending.current) return;
-    closePending.current = false;
-    onKiDismiss?.(null);
-  }, [dismissed, onKiDismiss]);
+    if (!dismissed) return;
+    if (focused.current) {
+      focused.current = false;
+      onDismissFocus?.();
+    }
+    if (closePending.current) {
+      closePending.current = false;
+      onKiDismiss?.(null);
+    }
+  }, [dismissed, onDismissFocus, onKiDismiss]);
   if (previous !== requested) {
     setPrevious(requested);
     setDismissed(requested);
@@ -60,6 +68,12 @@ export function KiAlert(props: KiAlertProps) {
 
   return (
     <View
+      onFocusCapture={() => {
+        focused.current = true;
+      }}
+      onBlurCapture={() => {
+        focused.current = false;
+      }}
       style={{
         direction,
         padding: tokens['ki-alert-shell-padding'],

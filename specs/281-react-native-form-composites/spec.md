@@ -97,10 +97,10 @@ Feature: Native form composites expose mobile actions
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S2 | Adapted | After removal, screen-reader focus advances to the next eligible chip action. |
+| S2 | Applies | Removal requests hardware and screen-reader focus on the next available removable chip. |
 | S3 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S4 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S5 | Adapted | After removing the final chip, screen-reader focus returns to the host field ref. |
+| S5 | Applies | Removing the final chip requests hardware and screen-reader focus on the linked field. |
 | S6 | Adapted | Move-earlier and move-later accessibility actions reorder in reading order. |
 | S7 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
 | S8 | Adapted | A stationary group label identifies the collection and leaves each action reachable. |
@@ -335,8 +335,8 @@ Feature: Native form composites expose mobile actions
 | S6 | Adapted | Platform traversal moves through individual suggestion rows without editing the query. |
 | S7 | Adapted | Native activation of a focused row runs its query. |
 | S8 | Applies | Submitting the editor runs its current query. |
-| S9 | Adapted | The first platform escape clears a nonempty query. |
-| S10 | Adapted | Accessibility escape from an empty view dismisses and restores screen-reader focus. |
+| S9 | Applies | Android Back and VoiceOver escape clear a nonempty query while keeping the search view open. |
+| S10 | Applies | A second Back or VoiceOver escape from an empty view closes it and restores editor focus. |
 | S11 | Adapted | Search accepts recent removal from the active batch, returns screen-reader focus to its field and reports the action after commit to the host callback captured at acceptance. |
 | S12 | Adapted | The native search box and region carry the authored name. |
 | S13 | Adapted | The native input describes and announces suggestion counts. |
@@ -410,7 +410,7 @@ Feature: Native form composites expose mobile actions
 | S1 | Adapted | A native picker edit reports all filters. Android Back and Escape, iOS accessibility escape, and the close action dismiss the picker. |
 | S2 | Adapted | Platform traversal and activation edit the time range. |
 | S3 | Adapted | The native accessibility API announces results. |
-| S4 | Adapted | Screen-reader focus returns to the search field so a user can immediately refine the remaining filters. |
+| S4 | Applies | Removing a focused chip hands focus to the next remaining chip, then to the search field when the last chip leaves. |
 | S5 | Applies | Clear resets search, time range and applied menus. |
 | S6 | Adapted | The generated native theme supplies the panel surface. |
 | S7 | Adapted | The native layout wraps the controls and scrolls the applied choices. |

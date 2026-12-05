@@ -45,6 +45,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
     name,
     onKiSelect,
     open,
+    portal,
     provided,
     signOutLabel,
     systemLabel,
@@ -118,6 +119,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
           label={menuLabel}
           {...(provided.open ? { open } : {})}
           placement="bottom-end"
+          {...(portal ? { portal } : {})}
           onKiSelect={report}
           anchor={
             <MenuAnchor

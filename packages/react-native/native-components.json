@@ -33,6 +33,9 @@
   },
   "ki-alert": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns focusable siblings of an inline alert."
+    },
     "exclusions": [
       {
         "members": [
@@ -3051,6 +3054,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "bottomInset": "Provide the bottom safe-area inset in dp when the parent does not already consume it."
     },
     "trackOmissions": {
@@ -4398,6 +4402,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "closeLabel": "Localize the action that closes the native menu.",
       "accessibilityLabel": "Supply a native name for the menu surface when label is omitted. An authored invoker can provide the name instead."
     },
@@ -5374,6 +5379,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
       "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
     }
@@ -7675,6 +7681,9 @@
   },
   "ki-toast": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "A standalone toast delegates its successor to the host screen."
+    },
     "exclusions": [
       {
         "members": [
@@ -7767,6 +7776,9 @@
   },
   "ki-toaster": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns the fallback target when no visible toast action remains."
+    },
     "exclusions": [
       {
         "members": ["part:stack"],
@@ -7929,6 +7941,9 @@
   },
   "ki-tooltip": {
     "status": "landed",
+    "hostMembers": {
+      "closeLabel": "Names the accessibility action used to dismiss an open hint."
+    },
     "exclusions": [
       {
         "members": ["part:tooltip"],
@@ -8552,6 +8567,7 @@
     ],
     "portableDeclaration": "components/ki-user-menu/ki-user-menu.d.ts",
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "closeLabel": "Localizes the native menu dismissal action."
     },
     "guidance": {

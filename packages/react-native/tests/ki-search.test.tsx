@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { startTransition, useState } from 'react';
-import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { AccessibilityInfo, BackHandler, I18nManager, Platform, Text } from 'react-native';
 import { KiSearch } from '@kimen/react-native/ki-search';
 import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-search';
@@ -459,4 +459,26 @@ it('S10 S14 honors a host close after the host echoed a local search opening', a
   await view.rerender(themed(sample(true), { groups }));
   await view.rerender(themed(sample(false), { groups }));
   expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S9 S10 handles Android Back in the docked search without leaving the screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const addBackHandler = jest.spyOn(BackHandler, 'addEventListener').mockClear();
+  const clear = jest.fn();
+  await renderThemed(<KiSearch mode="docked" open value="dialog" onKiClear={clear} />, { groups });
+  const search = screen.getByRole('searchbox');
+  const pressBack = async () => {
+    const back = addBackHandler.mock.calls.at(-1)?.[1];
+    expect(back).toBeDefined();
+    await act(() => {
+      expect(back?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+    });
+  };
+  await pressBack();
+  expect(search).toHaveDisplayValue('');
+  expect(search).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
+  expect(clear).toHaveBeenCalledTimes(1);
+  await pressBack();
+  expect(search).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
+  expect(clear).toHaveBeenCalledTimes(1);
 });

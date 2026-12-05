@@ -1,11 +1,13 @@
 import { normalizeMax, queuedFlags } from '#kimen-shared/ki-toaster-queue';
-import { Children, cloneElement, isValidElement, useState } from 'react';
+import { Children, cloneElement, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import type { KiToastProps } from './generated/ki-toast.js';
 import type { KiToasterProps } from './generated/ki-toaster.js';
 import { resolveKiToasterProps } from './generated/ki-toaster.js';
 import { KiToast } from './ki-toast.js';
+import { focusOverlayControl } from './overlay-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToastStack } from './toast-stack.js';
@@ -13,13 +15,15 @@ import { ToastStack } from './toast-stack.js';
 export type { KiToasterProps } from './generated/ki-toaster.js';
 
 export function KiToaster(props: KiToasterProps) {
-  const { children, label, max, placement } = resolveKiToasterProps(props);
+  const { children, label, max, onDismissFocus, placement } = resolveKiToasterProps(props);
   const { direction, tokens } = useComponentTheme('ki-toaster');
   const { width } = useWindowDimensions();
   const [dismissed, setDismissed] = useState(new Map<string | number, boolean | undefined>());
   const [focused, setFocused] = useState<string | number | null>(null);
   const [engaged, setEngaged] = useState<string | number | null>(null);
   const [previous, setPrevious] = useState(children);
+  const pending = useRef<{ key: string | number; index: number }>(null);
+  const actions = useRef(new Map<string | number, OverlayFocusTarget>());
   const items = Children.toArray(children).flatMap((node) =>
     isValidElement<KiToastProps>(node) && node.type === KiToast && node.key != null
       ? [{ node, key: node.key }]
@@ -42,6 +46,21 @@ export function KiToaster(props: KiToasterProps) {
   const focusIndex = items.findIndex(({ key }, index) => key === focused && !hidden[index]);
   const queued = queuedFlags(hidden, normalizeMax(max), focusIndex);
   const visible = items.some((_, index) => !hidden[index] && !queued[index]);
+
+  useLayoutEffect(() => {
+    const removal = pending.current;
+    if (!removal || items.some(({ key }, i) => key === removal.key && !hidden[i])) return;
+    pending.current = null;
+    const next = items.slice(removal.index).find(({ key }) => actions.current.has(key));
+    const previous = items
+      .slice(0, removal.index)
+      .reverse()
+      .find(({ key }) => actions.current.has(key));
+    const target = next ?? previous;
+    if (target) focusOverlayControl(actions.current.get(target.key));
+    else onDismissFocus?.();
+  });
+
   if (!items.length) return null;
 
   const narrow = width < tokens['ki-layout-grid-fixed-breakpoint'];
@@ -83,6 +102,13 @@ export function KiToaster(props: KiToasterProps) {
                 },
                 onEngage: (value) => {
                   setEngaged((previous) => (value ? key : previous === key ? null : previous));
+                },
+                onDismissFocused: () => {
+                  pending.current = { key, index };
+                },
+                registerDismiss: (target) => {
+                  if (target) actions.current.set(key, target);
+                  else actions.current.delete(key);
                 },
               }}
             >

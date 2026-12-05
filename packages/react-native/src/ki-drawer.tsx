@@ -9,6 +9,8 @@ import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
+import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
+import { focusOverlayControl } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -62,6 +64,9 @@ export function KiDrawer(props: KiDrawerProps) {
     tokens['ki-motion-easing-standard'],
   );
   const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
+  const body = useAuthoredOverlayEntry(children, modal && !initialFocus);
+  const namedEntry = useRef<OverlayFocusTarget>(null);
+  const closeEntry = useRef<OverlayFocusTarget>(null);
   const bottom = placement === 'bottom';
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = tokens['ki-layout-spacing-md'];
@@ -176,6 +181,7 @@ export function KiDrawer(props: KiDrawerProps) {
           {headerActions}
           {closeLabel && (
             <OverlayAction
+              controlRef={modal ? closeEntry : undefined}
               label={closeLabel}
               onPress={() => {
                 close('button');
@@ -191,7 +197,7 @@ export function KiDrawer(props: KiDrawerProps) {
           keyboardShouldPersistTaps="handled"
         >
           <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-            {children}
+            {body.children}
           </OverlayContent>
         </ScrollView>
         {footer != null && (
@@ -227,10 +233,15 @@ export function KiDrawer(props: KiDrawerProps) {
             : undefined
         }
         openerRef={openerRef}
-        initialFocus={initialFocus}
+        initialFocus={
+          initialFocus ??
+          (() => {
+            focusOverlayControl(body.target.current ?? closeEntry.current ?? namedEntry.current);
+          })
+        }
         restoreFocus={restoreFocus}
       >
-        {panel}
+        {(_entry, surface) => panel(namedEntry, surface)}
       </OverlayModal>
     );
   }

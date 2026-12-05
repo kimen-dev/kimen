@@ -14,9 +14,17 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
   AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
+/** Request input focus and screen-reader focus through their separate native channels. */
+export function focusOverlayControl(target: OverlayFocusTarget | null | undefined): void {
+  target?.focus();
+  focusOverlayTarget(target);
+}
+
 interface OverlayFocusOptions {
   present: boolean;
   moveFocus: boolean;
+  nativeModal?: boolean;
+  entryFocus?: 'accessibility' | 'control';
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
@@ -45,6 +53,8 @@ interface Dismissal {
 export function useOverlayFocus({
   present,
   moveFocus,
+  nativeModal = true,
+  entryFocus = 'control',
   ready = true,
   openerRef,
   initialFocus,
@@ -66,7 +76,7 @@ export function useOverlayFocus({
   const finish = useCallback(({ presentation, restoreFocus, onClosed, onDismissed }: Dismissal) => {
     if (latest.current === presentation) {
       if (presentation.openerRef?.current === presentation.opener)
-        focusOverlayTarget(presentation.opener);
+        focusOverlayControl(presentation.opener);
       restoreFocus?.();
       if (latest.current === presentation) onClosed?.();
     }
@@ -85,7 +95,7 @@ export function useOverlayFocus({
     if (!active.current) return;
     const dismissal = { presentation: active.current, restoreFocus, onClosed, onDismissed };
     active.current = null;
-    if (Platform.OS === 'ios') {
+    if (nativeModal && Platform.OS === 'ios') {
       // The native Modal reports dismissals in order even if it is visible again.
       pending.current.push(dismissal);
       return;
@@ -96,7 +106,7 @@ export function useOverlayFocus({
       finish(dismissal);
     });
     scheduled.add(frame);
-  }, [present, moveFocus, openerRef, restoreFocus, onClosed, onDismissed, finish]);
+  }, [present, moveFocus, nativeModal, openerRef, restoreFocus, onClosed, onDismissed, finish]);
 
   useLayoutEffect(() => {
     const queued = pending.current;
@@ -115,8 +125,9 @@ export function useOverlayFocus({
     if (!presentation?.shown || presentation.entered || !moveFocus || !ready) return;
     presentation.entered = true;
     if (initialFocus) initialFocus();
-    else focusOverlayTarget(target.current);
-  }, [moveFocus, ready, initialFocus]);
+    else if (entryFocus === 'accessibility') focusOverlayTarget(target.current);
+    else focusOverlayControl(target.current);
+  }, [entryFocus, moveFocus, ready, initialFocus]);
 
   useLayoutEffect(enter, [enter]);
 
