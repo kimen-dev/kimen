@@ -128,7 +128,8 @@ export const packageContentRules = Object.freeze({
     // archive to 1,415,127 B pinned and 5,573,191 B unpacked. Reserve 64 B.
     // The browser paste range fix measures 1,415,364 B pinned and
     // 5,573,481 B unpacked. Reserve 64 B.
-    budget: Object.freeze({ packed: 1_415_428, unpacked: 5_573_545 }),
+    // Shared-prefix recovery measures 5,573,567 B unpacked. Reserve 64 B.
+    budget: Object.freeze({ packed: 1_415_428, unpacked: 5_573_631 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
