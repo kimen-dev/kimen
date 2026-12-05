@@ -120,7 +120,9 @@ export const packageContentRules = Object.freeze({
     // Include the existing 155 B root provenance allowance.
     // The merged provenance and chart fixes measure 1,372,793 B packed and
     // 5,568,708 B unpacked. Keep 64 B above both.
-    budget: Object.freeze({ packed: 1_372_857, unpacked: 5_568_772 }),
+    // Shared catalog validation measures 1,373,918 B packed and
+    // 5,571,746 B unpacked with bundled zlib. Keep 64 B above both.
+    budget: Object.freeze({ packed: 1_373_982, unpacked: 5_571_810 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

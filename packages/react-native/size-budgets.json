@@ -1,7 +1,7 @@
 {
-  "./genui": 70673,
+  "./genui": 71153,
   "./genui/all": 187604,
-  "genui:ten-tag-app": 113529,
+  "genui:ten-tag-app": 113997,
   "./genui-inventory": 699,
   "./ki-avatar": 1675,
   "./ki-avatar-group": 2200,
@@ -328,7 +328,7 @@
   "./theme/material3/ki-date-picker": 889,
   "./theme/material3/ki-time-input": 735,
   "./theme/material3/ki-time-slot-picker": 522,
-  "./ki-chart": 22552,
+  "./ki-chart": 22629,
   "./theme/onmars/ki-chart": 1136,
   "./theme/material3/ki-chart": 1116,
   "./ki-table": 3938,

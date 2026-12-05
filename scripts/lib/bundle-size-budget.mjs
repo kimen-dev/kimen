@@ -660,6 +660,20 @@ const GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS = {
   mcpApps: { gzip: 175 },
 };
 
+// Shared provenance and registered plot validation, measured with bundled
+// zlib. Each changed ceiling leaves 64 B above the measured artifact.
+// Startup: 4,442,573 raw / 1,052,365 gzip / 759,856 Brotli.
+// Full MCP Apps: 1,997,580 raw / 479,150 gzip / 358,416 Brotli.
+// Data: 67,682 gzip / 58,819 Brotli. Form: 388,303 / 88,456 / 74,196.
+// GenUI host: 272,727 raw / 64,164 gzip / 55,129 Brotli.
+const SHARED_CATALOG_VALIDATION_DELTAS = {
+  mcpServer: { raw: 3_038, gzip: 1_202, brotli: 895 },
+  mcpApps: { raw: 1_234, gzip: 466, brotli: 365 },
+  mcpAppsData: { gzip: 135, brotli: 348 },
+  mcpAppsForm: { raw: 1_322, gzip: 469, brotli: 374 },
+  genuiHost: { raw: 1_367, gzip: 307, brotli: 247 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -723,6 +737,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS,
+    SHARED_CATALOG_VALIDATION_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
