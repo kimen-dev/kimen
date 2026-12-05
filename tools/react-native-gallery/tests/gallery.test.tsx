@@ -372,7 +372,9 @@ it('S4 exposes the device checks and S5 keeps completion local to each component
   const showIndex = () => fireEvent.press(screen.getByRole('button', { name: copy.index }));
   await render(<Gallery />);
   await openChecks('ki-button');
-  const compact = { name: '002-ki-button S38. Test compact layout at 200% font scaling.' };
+  const compact = {
+    name: /^002-ki-button S38\. Set Compact density and system text size to 200%/u,
+  };
   await fireEvent.press(screen.getByRole('checkbox', { ...compact, checked: false }));
   expect(screen.getByRole('checkbox', { ...compact, checked: true })).toBeOnTheScreen();
   expect(screen.getByRole('checkbox', { name: /^(VoiceOver|TalkBack)/u })).toBeOnTheScreen();

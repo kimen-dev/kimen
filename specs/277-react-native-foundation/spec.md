@@ -170,7 +170,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S35 | Adapted | A supported theme layout value stretches both native action modes. |
 | S36 | Applies | Pressed paint follows variant and tone. |
 | S37 | Applies | Disabled paint follows tone. |
-| S38 | Adapted | Test compact layout at 200% font scaling. |
+| S38 | Adapted | Set Compact density and system text size to 200% for the extra-small button. Compare its visible height with the space it occupies and verify its 44 dp touch target. |
 | S39 | Adapted | After a rejected activation, the next proposal still starts at the same checked state. The host can accept it by writing selected. Native toggles have no HTML form owner. |
 
 ### ki-icon-button

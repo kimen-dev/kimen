@@ -9,7 +9,7 @@ export const deviceStates = {
     '002-ki-button S3': ['default'],
     '002-ki-button S4': ['default'],
     '002-ki-button S22': ['route-path', 'route-fragment'],
-    '002-ki-button S38': ['default'],
+    '002-ki-button S38': ['compact-xs'],
     ...loading,
   },
   'ki-icon-button': {
@@ -91,6 +91,7 @@ export function declareDeviceStates(examples) {
     };
 
   // Bind named rows to the authored example that provides the relevant interaction.
+  name('ki-button', ({ props }) => props.size === 'xs', 'compact-xs', 'Extra-small button');
   name(
     'ki-code-block',
     ({ props }) => props.filename === 'main.ts',

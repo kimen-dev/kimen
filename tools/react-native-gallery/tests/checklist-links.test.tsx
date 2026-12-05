@@ -193,3 +193,16 @@ it('S4 presents a disabled France between enabled countries for the S22 check', 
   expect(field().props['accessibilityState'].expanded).toBe(false);
   expect(screen.getByText('Portugal')).toBeVisible();
 });
+
+it('S4 opens the extra-small button needed for the compact 200% check', async () => {
+  await checklist('ki-button');
+  const row = /^002-ki-button S38\. Set Compact density and system text size to 200%/u;
+  expect(screen.getByRole('checkbox', { name: row })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: /^002-ki-button S38\. Open/u }));
+  const visibleControl = screen.getByRole('button', { name: 'xs' });
+  expect(visibleControl).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+  expect(visibleControl).toHaveStyle({ minWidth: 44, minHeight: 44 });
+  expect(screen.getByText('xs')).toHaveStyle({ lineHeight: 16 });
+});
