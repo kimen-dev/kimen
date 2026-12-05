@@ -114,14 +114,22 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ? opener.x - viewport.x
       : viewport.x + width - opener.x - opener.width
     : offset;
-  const bottom = anchored ? viewport.y + height - opener.y - opener.height : inset;
   const closeEnd = anchored ? Math.max(zero, Math.min(end, width - opener.width)) : zero;
   // Keep the action list at its natural width. Shift it back inside the viewport if it would clip.
   const panelEnd =
     anchored && panel ? Math.min(closeEnd, Math.max(zero, width - panel.width)) : zero;
-  const paddingBottom = anchored
-    ? Math.min(Math.max(inset, bottom), Math.max(zero, height - opener.height))
-    : inset;
+  const actionPadding = tokens['ki-layout-spacing-md'];
+  const top = anchored ? opener.y - viewport.y : zero;
+  const bottom = anchored ? height - top - opener.height : inset;
+  const roomBelow = bottom - inset;
+  // If neither side fits a touch target, let the stack use the usable viewport.
+  const anchorVertically =
+    anchored && Math.max(top, roomBelow) >= tokens['ki-layout-touch-target'] + 2 * actionPadding;
+  const opensBelow = anchorVertically && roomBelow > top;
+  const paddingBottom =
+    anchored && anchorVertically && !opensBelow
+      ? Math.min(Math.max(inset, bottom), Math.max(zero, height - opener.height))
+      : inset;
   // Decorations grow into spare space. Only the scrollport shrinks when actions need room.
   const spacing = { flexBasis: zero, flexGrow: 1 };
 
@@ -226,13 +234,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 pointerEvents="box-none"
                 style={{
                   flex: 1,
-                  flexDirection: 'column',
+                  flexDirection: opensBelow ? 'column-reverse' : 'column',
                   justifyContent: 'flex-end',
                   alignItems: 'flex-end',
                   direction,
                   // The inner view carries host padding within the OS safe area.
                   paddingStart: anchored ? zero : offset,
                   paddingEnd: anchored ? zero : offset,
+                  paddingTop: opensBelow ? Math.max(zero, top) : undefined,
                   paddingBottom,
                   opacity,
                 }}
@@ -256,7 +265,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   }}
                   contentContainerStyle={{
                     gap: tokens['ki-fab-menu-gap'],
-                    padding: tokens['ki-layout-spacing-md'],
+                    padding: actionPadding,
                   }}
                 >
                   {ios && (
