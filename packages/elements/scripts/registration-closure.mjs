@@ -187,13 +187,10 @@ function renderTags({ tag, literal }, checker) {
   return stringsAt(tag, checker);
 }
 
-export function checkRegistrationClosure(
-  componentsRoot,
-  graph,
-  { managed = parentManaged, reviews = reviewedRenderTags } = {},
-) {
+/** Prepare the same source graph for checks with different reviewed edges. */
+export function prepareRegistrationClosure(componentsRoot, tags) {
   const sourcesByTag = new Map(
-    [...graph.keys()].map((tag) => {
+    [...tags].map((tag) => {
       const cwd = resolve(componentsRoot, tag);
       return [
         tag,
@@ -212,6 +209,22 @@ export function checkRegistrationClosure(
     moduleResolution: ts.ModuleResolutionKind.Bundler,
   });
   const checker = program.getTypeChecker();
+  return (graph, options) =>
+    checkPreparedClosure(componentsRoot, sourcesByTag, program, checker, graph, options);
+}
+
+export function checkRegistrationClosure(componentsRoot, graph, options) {
+  return prepareRegistrationClosure(componentsRoot, graph.keys())(graph, options);
+}
+
+function checkPreparedClosure(
+  componentsRoot,
+  sourcesByTag,
+  program,
+  checker,
+  graph,
+  { managed = parentManaged, reviews = reviewedRenderTags } = {},
+) {
   const violations = new Set();
   for (const [tag, files] of sourcesByTag) {
     const closure = new Set([tag]);

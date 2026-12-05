@@ -59951,7 +59951,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten."
+              "description": "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten."
             },
             {
               "name": "value",
@@ -59984,7 +59984,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
+              "description": "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
               "attribute": "selected",
               "reflects": true
             },
@@ -65616,7 +65616,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Output-only state written by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it."
+              "description": "State written only by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it."
             },
             {
               "name": "tone",
@@ -65696,7 +65696,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Output-only state written by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.",
+              "description": "State written only by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.",
               "attribute": "queued",
               "reflects": true
             },

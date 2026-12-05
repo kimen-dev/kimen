@@ -5,8 +5,11 @@ import { KiChart } from '@kimen/react-native/ki-chart';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
-import { first, hosts, paint } from './support.js';
+import { first, hosts, paint, svgHost } from './support.js';
 import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
+
+const onmars = themeSelector('onmars');
+const onmarsChart = first(themeGroups('onmars', 'ki-chart'));
 
 const base = {
   heading: 'Revenue',
@@ -43,6 +46,85 @@ function blend(over: string, under: string): string {
   );
   return `#${composite.join('')}`;
 }
+
+function expectLabelHalo(name: string | number, surface: string) {
+  const marks = svgHost().queryAll(({ type }) =>
+    ['RNSVGPath', 'RNSVGRect', 'RNSVGLine', 'RNSVGCircle', 'RNSVGText'].includes(type),
+  );
+  const label = marks.filter(
+    (label) =>
+      label.type === 'RNSVGText' &&
+      label.queryAll((node) => node.type === 'RNSVGTSpan' && node.props.content === name).length >
+        0,
+  );
+  expect(label).toHaveLength(2);
+  const [halo, ink] = label;
+  if (!halo || !ink) throw new Error('Expected two layers of label paint');
+  expect(marks.slice(0, marks.indexOf(halo)).some(({ type }) => type !== 'RNSVGText')).toBe(true);
+  expect(marks.slice(marks.indexOf(halo)).every(({ type }) => type === 'RNSVGText')).toBe(true);
+  expect(halo.props.x).toEqual(ink.props.x);
+  expect(halo.props.y).toEqual(ink.props.y);
+  expect(Number(halo.props.strokeWidth)).toBeGreaterThan(0);
+  const inkColor = css(ink.props.fill);
+  expect(formContrast(inkColor, css(halo.props.stroke), surface)).toBeGreaterThanOrEqual(4.5);
+  return inkColor;
+}
+
+it('S28 keeps Sankey endpoint labels readable over the inactive and active flow', async () => {
+  const surface = onmarsChart.select({ scheme: 'light' })['ki-chart-bg'];
+  if (!surface) throw new Error('Expected chart background');
+  await render(
+    <KimenThemeProvider theme={onmars} scheme="light" groups={[onmarsChart]}>
+      <KiChart
+        {...base}
+        type="sankey"
+        nodes={[
+          { id: 'i', label: 'Intake', column: 0 },
+          { id: 'r', label: 'Resolved', column: 1 },
+        ]}
+        links={[{ source: 'i', target: 'r', value: 100 }]}
+      />
+    </KimenThemeProvider>,
+  );
+  const flow = () =>
+    first(
+      hosts('RNSVGPath').filter(
+        ({ props }) => typeof props.d === 'string' && props.d.endsWith('Z'),
+      ),
+    );
+  expect(Number(flow().props.fillOpacity)).toBeLessThan(1);
+  expectLabelHalo('Intake 100', surface);
+  expectLabelHalo('Resolved 100', surface);
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  await fireEvent.press(screen.getByRole('button', { name: /Intake.*Resolved.*100/u }));
+  expect(Number(flow().props.fillOpacity)).toBe(1);
+  const ink = expectLabelHalo('Intake 100', surface);
+  expectLabelHalo('Resolved 100', surface);
+  expect(formContrast(ink, css(flow().props.fill), surface)).toBeLessThan(4.5);
+});
+
+it('S26 paints a readable radar label above the plot marks', async () => {
+  const surface = onmarsChart.select({ scheme: 'light' })['ki-chart-bg'];
+  if (!surface) throw new Error('Expected chart background');
+  const axes = ['Quality', 'Coverage', 'Cost', 'Speed', 'Size'];
+  await render(
+    <KimenThemeProvider theme={onmars} scheme="light" groups={[onmarsChart]}>
+      <KiChart
+        {...base}
+        type="radar"
+        axes={axes}
+        color={{ field: 'series' }}
+        data={{
+          rows: axes.flatMap((month) => [
+            { month, revenue: 52, series: 'A' },
+            { month, revenue: 61, series: 'B' },
+          ]),
+        }}
+      />
+    </KimenThemeProvider>,
+  );
+  expectLabelHalo('Quality', surface);
+});
 
 it.each(themeProfiles)(
   'S4 keeps both guide bands distinct across area fills in $name $scheme contrast=$increasedContrast',

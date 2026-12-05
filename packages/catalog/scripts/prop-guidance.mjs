@@ -37,22 +37,53 @@ const htmlElementNames = `
   .trim()
   .split(/\s+/u);
 
-// These endings describe the named identifier's role in a composition.
-// Keep other hyphens intact so custom tags and unrelated compounds stay whole.
-const compoundEnding = String.raw`-(?:based|backed|wrapped|driven)(?![\w-])`;
-const trailingCompound = new RegExp(`${compoundEnding}$`, 'iu');
-
 // Longer element names count even in prose. Inline tags with article or
 // pronoun spellings require a code span, selector, or element context.
 export const nativeMarkupSource = [
   String.raw`<\/?[a-z][a-z0-9]*(?=[\s/>])`,
-  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?=${compoundEnding}|[^\w-]|$)`,
+  String.raw`(?<![\w</-])(?:${htmlElementNames.join('|')})(?:s|es)?(?!\w)`,
   '`(?:a|b|i|p|q|s|u)\\b',
   String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels)\b`,
   String.raw`(?<![\w'’-])[bpqsu]\b`,
   String.raw`\b(?:a|i)(?=\s+(?:element|tag)\b|\[)`,
 ].join('|');
 export const nativeMarkup = new RegExp(nativeMarkupSource, 'iu');
+
+// These expressions name platform concepts or visual styles in prose.
+const proseCompounds = new Set([
+  'aria-label',
+  'code-morph',
+  'date-time',
+  'extra-extra-small',
+  'form-associated',
+  'form-data',
+  'free-form',
+  'link-like',
+  'recent-search',
+  'street-address',
+  'text-label',
+  'time-range',
+  'work-in-progress',
+  'yyyy-mm-dd',
+]);
+
+function usesNativeMarkup(sentence, props) {
+  const prose = sentence.replaceAll(
+    /(?<![\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+/giu,
+    (compound, index) => {
+      const name = compound.toLowerCase();
+      if (
+        props.has(name) ||
+        proseCompounds.has(name) ||
+        name.startsWith('ki-') ||
+        /<\/?$/u.test(sentence.slice(0, index))
+      )
+        return ' ';
+      return nativeMarkup.test(compound) ? compound : compound.replaceAll('-', ' ');
+    },
+  );
+  return nativeMarkup.test(prose);
+}
 
 // Terms used in catalog prose to describe an attribute without naming it.
 const guidanceSynonyms = new Map([
@@ -112,7 +143,18 @@ function mentionedProps(text, props) {
     /\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:['’]s\b)?/giu,
   )) {
     const identifier = token.replace(/['’]s$/iu, '');
-    const name = match(identifier) ?? match(identifier.replace(trailingCompound, ''));
+    if (
+      /^ki-/iu.test(identifier) ||
+      (identifier.includes('-') && /<\/?$/u.test(text.slice(0, index)))
+    )
+      continue;
+    const segments = identifier.split('-');
+    let name;
+    for (let width = segments.length; width > 0 && name === undefined; width -= 1) {
+      for (let start = 0; start + width <= segments.length && name === undefined; start += 1) {
+        name = match(segments.slice(start, start + width).join('-'));
+      }
+    }
     if (name === undefined) continue;
     const before = text[index - 1];
     const end = index + token.length;
@@ -241,7 +283,7 @@ export function bindPropGuidance(
       const indexed = own(indexedProps, index) ?? [];
       const approval = reviews.find(({ text }) => text === sentence);
       const bound = new Set([...legacy, ...indexed, ...(approval?.binds ?? [])]);
-      const usesMarkup = nativeMarkup.test(sentence);
+      const usesMarkup = usesNativeMarkup(sentence, names);
       if (entry.tag.includes('-') && usesMarkup && !marked.has(index)) {
         violations.push(`${entry.tag}.${field}: mark native markup in ${JSON.stringify(sentence)}`);
       }

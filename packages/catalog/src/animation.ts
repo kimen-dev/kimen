@@ -57,6 +57,7 @@ function withSceneContract(
   scene: NonNullable<CatalogEntry['props'][string]['scene']>,
   fallback: string,
 ): CatalogEntry {
+  Object.defineProperty(scene, 'issues', { enumerable: false });
   const result: CatalogEntry = {
     ...entry,
     guidanceProps: Object.keys(entry.props),

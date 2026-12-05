@@ -433,6 +433,16 @@ export function isSceneSvgText(element: Element): boolean {
   return isSceneShadow(element.getRootNode());
 }
 
+/** SVG labels owned by components with a contrast audit. */
+export function isKimenSvgText(element: SVGTextContentElement): boolean {
+  const root = element.getRootNode();
+  if (!(root instanceof ShadowRoot)) return false;
+  if (root.host.localName === 'ki-diagram') return element.closest('svg[part="diagram"]') !== null;
+  if (root.host.localName === 'ki-chart')
+    return element.closest('[part="plot"] svg[aria-hidden="true"]') !== null;
+  return isSceneSvgText(element);
+}
+
 function isSceneShadow(root: Node): root is ShadowRoot {
   return (
     root instanceof ShadowRoot &&
@@ -778,7 +788,7 @@ interface SvgTextRun {
   directText?: Text;
 }
 
-function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
+export function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
   const visible = isPainted(element);
   if (!element.children.length) return visible && element.textContent.trim() ? [{ element }] : [];
 

@@ -697,6 +697,14 @@ function checkProp(
   issues: ValidationIssue[],
 ): void {
   if (constraint.scene !== undefined && typeof value === 'string') {
+    if (typeof constraint.scene.issues !== 'function') {
+      issues.push({
+        code: 'invalid-scene',
+        message: 'This scene requires a local Animation catalog validator.',
+        path,
+      });
+      return;
+    }
     for (const detail of constraint.scene.issues(value)) {
       issues.push({
         code: 'invalid-scene',
@@ -1253,7 +1261,12 @@ function checkChartPlot(
   for (const [name, value] of Object.entries(node.props ?? {})) {
     if (!isChartPlotField(name)) continue;
     const profile = ownEntry(allowed, name);
-    if (profile !== undefined && acceptsChartPlotProp(value, profile)) continue;
+    if (
+      profile !== undefined &&
+      acceptsChartPlotProp(value, profile, ownEntry(entry.props, name))
+    ) {
+      continue;
+    }
     issues.push({
       code: 'invalid-prop-type',
       message: `ki-chart prop "${name}" is incompatible with the selected plot type`,

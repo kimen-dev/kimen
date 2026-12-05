@@ -762,6 +762,28 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
+// Root catalog provenance and the chart label paint order bring MCP startup to
+// 4,439,535 B raw, 1,051,163 B gzip and 758,961 B Brotli with bundled zlib.
+// The full MCP Apps document is 478,684 B gzip. Allow 64 B above each.
+const GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS = {
+  mcpServer: { raw: 49, gzip: 467, brotli: -101 },
+  mcpApps: { gzip: 175 },
+};
+
+// Shared provenance and registered plot validation, measured with bundled
+// zlib. Each changed ceiling leaves 64 B above the measured artifact.
+// Startup: 4,442,573 raw / 1,052,365 gzip / 759,856 Brotli.
+// Full MCP Apps: 1,997,580 raw / 479,150 gzip / 358,416 Brotli.
+// Data: 67,682 gzip / 58,819 Brotli. Form: 388,303 / 88,456 / 74,196.
+// GenUI host: 272,727 raw / 64,164 gzip / 55,129 Brotli.
+const SHARED_CATALOG_VALIDATION_DELTAS = {
+  mcpServer: { raw: 3_038, gzip: 1_202, brotli: 895 },
+  mcpApps: { raw: 1_234, gzip: 466, brotli: 365 },
+  mcpAppsData: { gzip: 135, brotli: 348 },
+  mcpAppsForm: { raw: 1_322, gzip: 469, brotli: 374 },
+  genuiHost: { raw: 1_367, gzip: 307, brotli: 247 },
+};
+
 // Lot I9 merged with the native GenUI renderer (#774), using bundled zlib.
 // MCP startup measures 758,431 B Brotli; 64 B above the measurement.
 const INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS = {
@@ -950,6 +972,19 @@ const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
   mcpServer: { raw: 89 },
 };
 
+// The merged chart validation brings MCP startup to 4,485,972 raw bytes and
+// the Catalog host to 272,935 raw, 64,242 gzip and 55,226 Brotli.
+// The full, data and form MCP Apps documents measure 2,040,138, 255,406
+// and 411,890 raw bytes respectively.
+// Each raised cap allows 64 B above the bundled-zlib measurement.
+const REGISTERED_CHART_MERGE_SHARED_DELTAS = {
+  mcpServer: { raw: 1513 },
+  mcpApps: { raw: 763 },
+  mcpAppsData: { raw: 578 },
+  mcpAppsForm: { raw: 273 },
+  genuiHost: { raw: 73, gzip: 78, brotli: 97 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1023,6 +1058,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     STENCIL_4456_RUNTIME_SHARED_DELTAS,
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS,
+    SHARED_CATALOG_VALIDATION_DELTAS,
     INITIAL_HTML_GEOMETRY_MERGE_SHARED_DELTAS,
     INITIAL_HTML_GENUI_MERGE_SHARED_DELTAS,
     SELECT_GENUI_MERGE_SHARED_DELTAS,
@@ -1044,6 +1081,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_RECONCILIATION_SHARED_DELTAS,
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
     STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
+    REGISTERED_CHART_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

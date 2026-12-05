@@ -14,6 +14,7 @@ import { followDocPagination } from './scripts/doc-pagination-browser-command.ts
 import { holdBrowserRoute } from './scripts/held-browser-route.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import { captureLabelPaint } from './scripts/paint-browser-command.ts';
 import {
   type NativeControlProbe,
   nativeControlsWithoutJavaScript,
@@ -456,6 +457,7 @@ export default defineConfig({
           async ({ page }, theme: 'onmars' | 'material3', withFonts: boolean) =>
             measureThemeFonts(page, theme, withFonts),
         ),
+        captureLabelPaint,
         captureOverlayFixture: defineBrowserCommand(async ({ iframe }) => {
           const png = await iframe
             .locator('#overlay-arrow-fixture')

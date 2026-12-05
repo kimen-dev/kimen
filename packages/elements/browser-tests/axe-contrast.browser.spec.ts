@@ -2,7 +2,7 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import axe from 'axe-core';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
 import { expectAccessible, parkPointer } from './axe';
@@ -36,7 +36,7 @@ afterAll(() => {
 });
 
 // Reproduce the incomplete axe check for a reported hover wash.
-function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
+function contrastFinding(element: Element, messageKey: string): axe.Result {
   return {
     id: 'color-contrast',
     description: '',
@@ -45,9 +45,9 @@ function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
     tags: [],
     nodes: [
       {
-        element,
+        element: element as HTMLElement,
         html: element.outerHTML,
-        target: ['button'],
+        target: [element.localName],
         any: [
           {
             id: 'color-contrast',
@@ -63,6 +63,79 @@ function contrastFinding(element: HTMLElement, messageKey: string): axe.Result {
     ],
   };
 }
+
+it.each([
+  ['readable mixed-size text', false, false],
+  ['a pointer-transparent pseudo-element cover', true, false],
+  ['a small run below its own AA threshold', false, true],
+] as const)(
+  'S3 audits painted SVG labels in both entry points with %s',
+  async (_case, covered, lowContrast) => {
+    const chart = document.createElement('ki-chart');
+    const root = chart.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>
+        :host { display:block;position:relative;width:180px }
+        :host([data-cover])::after {
+          content:'';position:absolute;inset:0 auto 0 0;width:58px;
+          z-index:1;background:white;pointer-events:none
+        }
+      </style>
+      <div part="plot">
+        <svg aria-hidden="true" width="180" height="65" style="display:block;background:white">
+          <g class="plot-labels">
+            <text class="chart-halo" x="10" y="40" fill="#888" style="font:700 24px sans-serif">Revenue<tspan x="118" fill="${lowContrast ? '#888' : '#444'}" font-size="12">Q1</tspan></text>
+          </g>
+        </svg>
+      </div>`;
+    chart.toggleAttribute('data-cover', covered);
+    fixture.append(chart);
+    const label = root.querySelector('text');
+    if (!label) throw new Error('Missing chart label');
+    const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+    vi.spyOn(runner, 'run').mockResolvedValue({
+      violations: [],
+      incomplete: [contrastFinding(label, 'bgOverlap')],
+    });
+
+    const componentAudit = expectAccessible(fixture, { keepPointer: true });
+    if (covered || lowContrast) {
+      await expect(componentAudit).rejects.toThrow(/color-contrast\/bgOverlap/u);
+      expect(
+        await auditExampleAccessibility(fixture, undefined, commands.captureLabelPaint),
+      ).toContainEqual('Unverified axe finding color-contrast/bgOverlap on ["text"]');
+    } else {
+      await componentAudit;
+      expect(
+        await auditExampleAccessibility(fixture, undefined, commands.captureLabelPaint),
+      ).toEqual([]);
+    }
+  },
+);
+
+it('S3: an outside cover prevents a scene label from passing the shared overlap check', async () => {
+  fixture.innerHTML = `<div style="position:relative;display:inline-block">
+    <ki-scene-contrast-fixture></ki-scene-contrast-fixture>
+    <div style="position:absolute;inset:0;background:white;opacity:.95;pointer-events:none"></div>
+  </div>`;
+  const scene = fixture.querySelector('ki-scene-contrast-fixture');
+  if (!scene) throw new Error('Missing covered scene');
+  const shadow = scene.attachShadow({ mode: 'open' });
+  shadow.innerHTML =
+    '<svg part="stage" width="160" height="60" style="background:white"><text x="20" y="34" fill="black">Scene label</text></svg>';
+  const svg = shadow.querySelector('svg');
+  const label = svg?.querySelector('text');
+  if (!svg || !label) throw new Error('Missing scene label');
+  expect(sceneSvgTextMeasurements(svg)(label).ratio).toBe(21);
+  const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+  vi.spyOn(runner, 'run').mockResolvedValue({
+    violations: [],
+    incomplete: [contrastFinding(label, 'bgOverlap')],
+  });
+  await expect(expectAccessible(fixture, { keepPointer: true })).rejects.toThrow(
+    /color-contrast\/bgOverlap/u,
+  );
+});
 
 function reportGradient(element: HTMLElement) {
   const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
@@ -88,35 +161,40 @@ it('S3: reports a zero-size button wash without a reviewed entry', async () => {
   ]);
 });
 
-it('S3: rechecks an incomplete tooltip trigger with its hidden bubble removed from layout', async () => {
-  fixture.innerHTML = `<ki-tooltip label="Saves a draft">
+it.each([false, true])(
+  'S3: verifies tooltip contrast after hiding the bubble, with independent cover %s',
+  async (covered) => {
+    fixture.innerHTML = `<div style="position:relative;display:inline-block"><ki-tooltip label="Saves a draft">
     <button type="button" style="background: white; color: black">Save draft</button>
-  </ki-tooltip>`;
-  const tooltip = fixture.querySelector('ki-tooltip');
-  const button = fixture.querySelector('button');
-  const getBubble = () => tooltip?.shadowRoot?.querySelector<HTMLElement>('[part="tooltip"]');
-  await expect.poll(getBubble).toBeInstanceOf(HTMLElement);
-  const bubble = getBubble();
-  if (!bubble || !button) throw new Error('Missing tooltip overlap fixture');
-  Object.assign(bubble.style, { position: 'absolute', display: 'block', inset: '0' });
+  </ki-tooltip>${covered ? '<div style="position:absolute;inset:0;z-index:1;background:black;opacity:.95;pointer-events:none"></div>' : ''}</div>`;
+    const tooltip = fixture.querySelector('ki-tooltip');
+    const button = fixture.querySelector('button');
+    const getBubble = () => tooltip?.shadowRoot?.querySelector<HTMLElement>('[part="tooltip"]');
+    await expect.poll(getBubble).toBeInstanceOf(HTMLElement);
+    const bubble = getBubble();
+    if (!bubble || !button) throw new Error('Missing tooltip overlap fixture');
+    Object.assign(bubble.style, { position: 'absolute', display: 'block', inset: '0' });
 
-  const scan = axe.run.bind(axe);
-  const runner: {
-    run: (
-      context: Parameters<typeof axe.run>[0],
-      options: axe.RunOptions,
-    ) => Promise<axe.AxeResults>;
-  } = axe;
-  const run = vi.spyOn(runner, 'run').mockImplementation(async (context, options) => {
-    const result = await scan(context, options);
-    return getComputedStyle(bubble).display === 'none'
-      ? result
-      : { ...result, violations: [], incomplete: [contrastFinding(button, 'bgOverlap')] };
-  });
-  await expectAccessible(fixture, { keepPointer: true });
-  expect(run).toHaveBeenCalledTimes(2);
-  expect(bubble.style.display).toBe('block');
-});
+    const scan = axe.run.bind(axe);
+    const runner: {
+      run: (
+        context: Parameters<typeof axe.run>[0],
+        options: axe.RunOptions,
+      ) => Promise<axe.AxeResults>;
+    } = axe;
+    const run = vi.spyOn(runner, 'run').mockImplementation(async (context, options) => {
+      const result = await scan(context, options);
+      return getComputedStyle(bubble).display === 'none'
+        ? result
+        : { ...result, violations: [], incomplete: [contrastFinding(button, 'bgOverlap')] };
+    });
+    const audit = expectAccessible(fixture, { keepPointer: true });
+    if (covered) await expect(audit).rejects.toThrow(/color-contrast\/bgOverlap/u);
+    else await audit;
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(bubble.style.display).toBe('block');
+  },
+);
 
 it.each(['plain button', 'tooltip trigger'])(
   'S3: reports a visible overlay on a %s',
@@ -236,7 +314,7 @@ it('S3: reviews the visible ink of a partially obscured documentation line', asy
   expect(await auditExampleAccessibility(fixture)).toEqual([]);
   line.style.color = 'lightgray';
   expect(await auditExampleAccessibility(fixture)).toContain(
-    'Unverified axe finding color-contrast/elmPartiallyObscured on ["button"]',
+    'Unverified axe finding color-contrast/elmPartiallyObscured on ["code"]',
   );
 });
 

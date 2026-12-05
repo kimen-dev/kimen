@@ -20,9 +20,15 @@ import {
   type ScalarDetailField,
   validActionDetails,
 } from './action-detail.js';
-import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
+import {
+  chartPlotContracts,
+  chartPropKinds,
+  chartProperty,
+  type ChartPropKind,
+  isChartPlotField,
+} from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
-import { freezeCatalog, inspectCatalog } from './provenance.js';
+import { captureCatalogBase, freezeCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -608,10 +614,11 @@ export function createCatalog(
   }
 
   const base = options.extend;
+  const capturedBase = base === undefined ? undefined : captureCatalogBase(base);
   let baseComponents: Record<string, CatalogEntry> | undefined;
   let baseElementsVersion: string | undefined;
   let restricted = false;
-  if (base !== undefined) {
+  if (capturedBase !== undefined) {
     // The extend base is as untrusted as the definition. Snapshot the WHOLE
     // base through the purity wall FIRST (review finding: reading
     // `base.components` or `base.catalogSchemaVersion` directly would invoke a
@@ -621,7 +628,7 @@ export function createCatalog(
     // (tag grammar, reserved names, key/tag, guidance, constraints, prop-name
     // safety), so an untrusted base cannot smuggle in a native tag such as
     // `iframe` that the definition boundary would reject.
-    const baseWall = toPlainData(base, EXTEND_MAX_BYTES, {
+    const baseWall = toPlainData(capturedBase.data, EXTEND_MAX_BYTES, {
       root: 'options.extend',
       surface: 'an extended catalog',
     });
@@ -691,6 +698,37 @@ export function createCatalog(
     });
   }
 
+  const chart = components['ki-chart'];
+  if (chart) {
+    const effective = chartPlotContracts(chart.props);
+    const stock = chartPlotContracts();
+    if (!effective.length) {
+      const required = Object.entries(chart.props)
+        .filter(([name, constraint]) => constraint.required && isChartPlotField(name))
+        .map(([name]) => name);
+      const root =
+        baseComponents && !Object.hasOwn(parsed.data.components, 'ki-chart')
+          ? 'options.extend.components'
+          : 'definition.components';
+      return {
+        ok: false,
+        issues: [
+          {
+            code: 'malformed-constraint',
+            path: `${root}.ki-chart.props`,
+            message: `ki-chart has no plot compatible with its declared type and required fields${required.length ? ` (${required.join(', ')})` : ''}`,
+          },
+        ],
+      };
+    }
+    restricted ||=
+      effective.length < stock.length ||
+      stock.some(([, { required, optional }]) =>
+        [...Object.keys(required), ...Object.keys(optional)].some(
+          (name) => !Object.hasOwn(chart.props, name),
+        ),
+      );
+  }
   const catalog: Catalog = {
     catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
     components: sortedRecord(Object.entries(components)),
@@ -699,6 +737,6 @@ export function createCatalog(
   };
   // Extending plain data validates its shape. Only a known base can establish
   // whether the inherited contract was narrowed before registration.
-  const rootEligible = base === undefined || inspectCatalog(base, () => true) === true;
+  const rootEligible = capturedBase?.rootEligible ?? true;
   return { catalog: freezeCatalog(catalog, rootEligible), issues: [], ok: true };
 }

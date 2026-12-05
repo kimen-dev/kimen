@@ -5,24 +5,15 @@ import {
   kimenBooleanAttributes,
 } from '../../packages/elements/scripts/boolean-attributes.mjs';
 
-// How the elements build makes Stencil's runtime read boolean attributes.
-const parse = [
-  '    if (BUILD15.propBoolean && propType & 4 /* Boolean */) {',
-  '      if (BUILD15.formAssociated && isFormAssociated && typeof propValue === "string") {',
-  '        return propValue === "" || !!propValue;',
-  '      } else {',
-  '        return propValue === "false" ? false : propValue === "" || !!propValue;',
-  '      }',
-].join('\n');
-const attribute =
-  '            newValue = newValue === null || newValue === "false" && !isFormAssociated ? false : true;';
-const reflectedValue = 'let xlink = false;';
-const runtime = `${parse}\n${attribute}\n${reflectedValue}\n`;
+import { booleanRuntime as runtime } from '../../packages/elements/scripts/fixtures/boolean-runtime.mjs';
+
+const [parse = '', attribute = ''] = runtime.trim().split('\n');
 
 describe('boolean-attributes', () => {
   it('applies the Kimen parsing and reflection rules without moving lines', () => {
-    const rewritten = kimenBooleanAttributes(runtime, { enabled: 1, optional: 2 });
+    const rewritten = kimenBooleanAttributes(runtime, () => ({ enabled: 1, optional: 2 }));
     expect(rewritten).toContain('if (false) {');
+    expect(rewritten).toContain('args = [this.matches(":disabled")]');
     expect(rewritten).toContain(
       'newValue = newValue === null ? defaultValue : newValue !== "false";',
     );
@@ -51,11 +42,11 @@ describe('boolean-attributes', () => {
     ],
   ])('refuses %s', (_label, source, branch, found) => {
     expect(() => kimenBooleanAttributes(source)).toThrowError(
-      `boolean-attributes: expected one ${branch} in Stencil's client runtime, found ${String(found)}`,
+      `boolean-attributes: expected one ${branch} in Stencil's runtime, found ${String(found)}`,
     );
   });
 
-  it('transforms only the client runtime module, keeping its source map', () => {
+  it('transforms client and hydrate runtimes, keeping their source maps', () => {
     expect(booleanAttributes.name).toBe('kimen-boolean-attributes');
     const id = '/r/node_modules/@stencil/core/internal/client/index.js';
     for (const runtimeId of [id, `${id}?app-data=conditional`, id.replaceAll('/', '\\')]) {
@@ -64,11 +55,12 @@ describe('boolean-attributes', () => {
         map: null,
       });
     }
-    for (const other of [
-      `${id}.map`,
-      '/r/node_modules/@stencil/core/internal/hydrate/index.js',
-      '/r/src/index.ts',
-    ]) {
+    const hydrateId = '/r/node_modules/@stencil/core/internal/hydrate/index.js';
+    const hydrated = booleanAttributes.transform(runtime, hydrateId);
+    expect(hydrated?.code).toContain('kimenBooleanDefaults');
+    expect(hydrated?.code).not.toContain('args = [this.matches(":disabled")]');
+    expect(hydrated?.map).toBeNull();
+    for (const other of [`${id}.map`, '/r/src/index.ts']) {
       expect(booleanAttributes.transform(runtime, other)).toBeNull();
     }
   });

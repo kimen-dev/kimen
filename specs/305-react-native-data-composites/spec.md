@@ -70,9 +70,9 @@ Feature: Inspect and act on native data composites
 | S23 | Applies | Conversion and drop-off use the same ratios. |
 | S24 | Adapted | The native data list exposes bin counts and reference values. |
 | S25 | Applies | Combo marks and values share a single measure scale. |
-| S26 | Adapted | The platform traverses the declared axis order. Each axis exposes its scores. |
+| S26 | Adapted | The platform traverses the declared axis order. Each axis exposes its scores, and the shared plot paints the axis labels with a chart-surface halo above the marks. |
 | S27 | Adapted | The platform traverses node and flow actions in reading order. |
-| S28 | Adapted | The native data list names each flow and its value. |
+| S28 | Adapted | The native data list names each flow and its value. The shared plot paints the node labels with a chart-surface halo above idle and active flows. |
 | S29 | Not applicable | Guarded spec validation belongs to GenUI. |
 | S30 | Adapted | A native theme override repaints the first chart color. |
 | S31 | Applies | Incomplete radar data displays the description and empty message. |

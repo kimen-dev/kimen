@@ -9,8 +9,11 @@
   const nativeClearTimeout = window.clearTimeout.bind(window);
   const nativeClearInterval = window.clearInterval.bind(window);
   const nativeCancelFrame = window.cancelAnimationFrame.bind(window);
+  const evaluateScript = window.eval;
   const timers = new Map();
   const frames = new Set();
+  const callbackIssues = [];
+  const occurrences = new Map();
   const startupLimit = 5000;
   let tracking = true;
   let ready;
@@ -39,34 +42,47 @@
       : 'example';
   }
 
+  function observe(invoke, source) {
+    try {
+      invoke();
+    } catch (error) {
+      if (!tracking || !source) throw error;
+      const issue = `Page error: ${error instanceof Error ? error.message : String(error)}`;
+      const count = (occurrences.get(issue) ?? 0) + 1;
+      occurrences.set(issue, count);
+      callbackIssues.push(count === 1 ? issue : `${issue} (occurrence ${String(count)})`);
+    }
+  }
+
   function scheduleTimer(schedule, kind, callback, delay, args) {
     const source = timerSource();
-    const milliseconds = Number(delay) || 0;
+    const timerDelay = Number(delay);
+    const milliseconds = Number.isFinite(timerDelay) ? Math.max(0, Math.ceil(timerDelay)) : 0;
+    // Playwright puts zero-delay recurrences back at the same instant.
+    const scheduledDelay = kind === 'setInterval' ? Math.max(1, milliseconds) : milliseconds;
+    const invoke = (...parameters) =>
+      observe(() => {
+        if (typeof callback === 'function') Reflect.apply(callback, window, parameters);
+        else evaluateScript(String(callback));
+      }, source);
     if (!source || (source === 'component' && milliseconds > startupLimit))
-      return schedule(callback, delay, ...args);
+      return schedule(invoke, scheduledDelay, ...args);
     const work = { kind, delay: milliseconds, source, ticked: false };
-    const tick = () => {
-      work.ticked = true;
-      if (kind === 'setTimeout') timers.delete(id);
-    };
     const id = schedule(
-      typeof callback === 'function'
-        ? function (...parameters) {
-            tick();
-            callback.apply(this, parameters);
-          }
-        : callback,
-      delay,
+      (...parameters) => {
+        work.ticked = true;
+        if (kind === 'setTimeout') timers.delete(id);
+        invoke(...parameters);
+      },
+      scheduledDelay,
       ...args,
     );
-    if (typeof callback !== 'function') work.completion = nativeTimeout(tick, delay);
     timers.set(id, work);
     return id;
   }
 
   function clearTimer(clear, handle) {
     const id = Number(handle);
-    nativeClearTimeout(timers.get(id)?.completion);
     timers.delete(id);
     clear(handle);
   }
@@ -79,12 +95,13 @@
     clearTimeout: (handle) => clearTimer(nativeClearTimeout, handle),
     clearInterval: (handle) => clearTimer(nativeClearInterval, handle),
     requestAnimationFrame: (callback) => {
-      if (timerSource() !== 'example') return nativeFrame(callback);
+      const source = timerSource();
+      if (!source) return nativeFrame(callback);
       const id = nativeFrame((time) => {
         frames.delete(id);
-        callback(time);
+        observe(() => callback(time), source);
       });
-      frames.add(id);
+      if (source === 'example') frames.add(id);
       return id;
     },
     cancelAnimationFrame: (handle) => {
@@ -116,14 +133,14 @@
           while (!expired && pending()) {
             await Promise.race([new Promise((resolve) => nativeTimeout(resolve, 20)), cap]);
           }
-          if (!expired) return [];
+          if (!expired) return callbackIssues;
           const issues = [...timers.values()]
             .filter(({ source, ticked }) => source === 'example' && !ticked)
             .map(({ kind, delay }) => `Detached startup work: ${kind} (${String(delay)} ms)`);
           if (frames.size) issues.push('Detached startup work: requestAnimationFrame (next frame)');
           if (!prepared && !issues.length)
             issues.push(`Detached startup work: setup exceeded ${startupLimit} ms`);
-          return issues;
+          return [...callbackIssues, ...issues];
         } finally {
           notifyReady(0);
           tracking = false;

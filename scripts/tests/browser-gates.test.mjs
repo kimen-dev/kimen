@@ -364,7 +364,10 @@ test('S6 local non-Linux visual specs are counted and CI or opt-in preserves the
 
 test('S6 Vitest configs isolate writable caches by suite and browser engine', () => {
   const cacheRoot = join(temporaryRoot, 'kimen-vitest-cache-contract');
-  const commonEnvironment = { KIMEN_CACHE_ROOT: cacheRoot };
+  const commonEnvironment = {
+    KIMEN_CACHE_ROOT: cacheRoot,
+    KIMEN_WORKTREE_CACHE_ROOT: undefined,
+  };
   const unit = inspectVitestConfig(elementsConfig, commonEnvironment);
   const node = inspectVitestConfig(nodeConfig, commonEnvironment);
   const chromium = inspectVitestConfig(browserConfig, {
@@ -393,6 +396,19 @@ test('S6 Vitest configs isolate writable caches by suite and browser engine', ()
     cacheDir: join(cacheRoot, 'vite/elements-browser-firefox'),
     name: 'elements-browser-firefox',
   });
+  const worktreeRoot = join(cacheRoot, 'worktree');
+  for (const [config, expected] of [
+    [elementsConfig, 'elements-unit'],
+    [nodeConfig, 'elements-node'],
+    [browserConfig, 'elements-browser-chromium'],
+  ]) {
+    const observed = inspectVitestConfig(config, {
+      KIMEN_CACHE_ROOT: cacheRoot,
+      KIMEN_WORKTREE_CACHE_ROOT: worktreeRoot,
+      KIMEN_BROWSER_ENGINE: 'chromium',
+    });
+    assert.equal(observed.cacheDir, join(worktreeRoot, 'vite', expected));
+  }
 });
 
 test('S6 browser gate rejects an engine outside the supported matrix', async (t) => {

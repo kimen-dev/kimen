@@ -1,5 +1,5 @@
 import { clonePlain } from './plain-clone.js';
-import type { CatalogEntry } from './validate.js';
+import type { CatalogEntry, CatalogPropConstraint } from './validate.js';
 import {
   chartContracts,
   chartLimits,
@@ -327,15 +327,42 @@ function eligiblePlot(
 ): boolean {
   return (
     props['type']?.values?.includes(type) === true &&
-    Object.keys(plot.required).every((name) => Object.hasOwn(props, name))
+    Object.keys(plot.required).every((name) => Object.hasOwn(props, name)) &&
+    Object.entries(props).every(
+      ([name, constraint]) =>
+        !constraint.required ||
+        !isChartPlotField(name) ||
+        Object.hasOwn(plot.required, name) ||
+        Object.hasOwn(plot.optional, name),
+    )
   );
+}
+
+function effectivePlotContract(
+  type: string,
+  plot: ChartPlotContract,
+  props: CatalogEntry['props'],
+): ChartPlotContract | undefined {
+  if (!eligiblePlot(type, plot, props)) return undefined;
+  const required = { ...plot.required };
+  const optional: Record<string, ChartPlotProfile> = {};
+  for (const [name, profile] of Object.entries(plot.optional)) {
+    if (!Object.hasOwn(props, name)) continue;
+    (props[name]?.required ? required : optional)[name] = profile;
+  }
+  return Object.entries(required).every(
+    ([name, profile]) => effectivePlotShape(profile, props[name]) !== false,
+  )
+    ? { required, optional }
+    : undefined;
 }
 
 export function chartPlotContracts(props?: CatalogEntry['props']): [string, ChartPlotContract][] {
   return clonePlain(
-    Object.entries(contracts).filter(
-      ([type, plot]) => props === undefined || eligiblePlot(type, plot, props),
-    ),
+    Object.entries(contracts).flatMap(([type, plot]) => {
+      const contract = props === undefined ? plot : effectivePlotContract(type, plot, props);
+      return contract ? [[type, contract]] : [];
+    }),
   );
 }
 
@@ -345,7 +372,7 @@ export function chartPlotContract(
 ): ChartPlotContract | undefined {
   if (typeof type !== 'string' || !Object.hasOwn(contracts, type)) return undefined;
   const plot = contracts[type];
-  return plot && eligiblePlot(type, plot, props) ? plot : undefined;
+  return plot && effectivePlotContract(type, plot, props);
 }
 
 const plotFields = new Set(
@@ -372,27 +399,90 @@ export type ChartPlotProfile =
   | 'bin-count'
   | 'positive-number';
 
-export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape {
+function plotShape(profile: ChartPlotProfile): ChartPropShape {
   switch (profile) {
     case 'string':
     case 'boolean':
     case 'orientation':
     case 'bin-count':
     case 'positive-number':
-      return clonePlain(chartOptions[profile]);
+      return chartOptions[profile];
     default:
-      return chartPropSchema(profile);
+      return shapes[profile];
   }
 }
 
-export function acceptsChartPlotProp(value: unknown, profile: ChartPlotProfile): boolean {
+const emptyOrNonBlank = text(/^(?:$|[\s\S]*\S)/u);
+
+function effectivePlotShape(
+  profile: ChartPlotProfile,
+  constraint?: CatalogPropConstraint,
+): ChartPropShape | false {
+  const shape = plotShape(profile);
+  if (!constraint) return shape;
+  if (profile === 'bin-count' || profile === 'positive-number') {
+    if (constraint.type === 'number-or-string') return shape;
+    if (constraint.type !== 'number' || !('type' in shape)) return false;
+    if (shape.type !== 'number' && shape.type !== 'integer') return false;
+    const minimum = Math.max(constraint.minimum ?? -Infinity, shape.minimum ?? -Infinity);
+    const maximum = Math.min(constraint.maximum ?? Infinity, shape.maximum ?? Infinity);
+    const first = shape.type === 'integer' ? Math.ceil(minimum) : minimum;
+    if (first > maximum || maximum <= (shape.exclusiveMinimum ?? -Infinity)) return false;
+    return {
+      ...shape,
+      ...(constraint.minimum === undefined ? {} : { minimum }),
+      ...(constraint.maximum === undefined ? {} : { maximum }),
+    };
+  }
+  if (profile === 'boolean') return constraint.type === 'boolean' && shape;
+  if (constraint.type === 'enum') {
+    const declared = new Set([
+      ...(constraint.values ?? []),
+      ...(constraint.deprecatedValues ?? []),
+    ]);
+    const values =
+      profile === 'orientation'
+        ? chartOrientations.filter((value) => declared.has(value))
+        : [...declared];
+    const accepted = values.filter(
+      (value) =>
+        (!constraint.required || value.trim() !== '') && acceptsChartPlotProp(value, profile),
+    );
+    return accepted.length ? enumeration(...accepted) : false;
+  }
+  if (constraint.type !== 'string' && constraint.type !== 'number-or-string') return false;
+  if (profile === 'string' && constraint.required)
+    return constraint.allowEmpty ? emptyOrNonBlank : nonBlank;
+  return shape;
+}
+
+export function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape;
+export function chartPlotProfile(
+  profile: ChartPlotProfile,
+  constraint: CatalogPropConstraint,
+): ChartPropShape | false;
+export function chartPlotProfile(
+  profile: ChartPlotProfile,
+  constraint?: CatalogPropConstraint,
+): ChartPropShape | false {
+  return clonePlain(effectivePlotShape(profile, constraint));
+}
+
+export function acceptsChartPlotProp(
+  value: unknown,
+  profile: ChartPlotProfile,
+  constraint?: CatalogPropConstraint,
+): boolean {
+  const shape = effectivePlotShape(profile, constraint);
+  if (!shape) return false;
+  if (constraint?.type === 'enum') return accepts(value, shape);
   switch (profile) {
     case 'string':
     case 'boolean':
     case 'orientation':
     case 'bin-count':
     case 'positive-number':
-      return accepts(value, chartOptions[profile]);
+      return accepts(value, shape);
     default:
       return acceptsChartProp(
         typeof value === 'string' ? readChartProp(value, profile) : value,
