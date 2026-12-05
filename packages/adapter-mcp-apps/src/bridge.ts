@@ -48,6 +48,7 @@ import type {
   RenderBudgets,
   RenderDiagnostic,
 } from '@kimen/catalog';
+import { snapshotSurfaceCatalog } from './consumer-policy.js';
 import {
   createLiveSurface,
   DEFAULT_RENDER_BUDGETS,
@@ -158,6 +159,12 @@ export interface SurfaceBridge {
 }
 
 export interface SurfaceBridgeOptions {
+  /** The surface's catalog. Defaults to Kimen's built-in catalog. */
+  readonly catalog?: PreflightOptions['catalog'];
+  /** Accept only catalog custom elements and slot text. */
+  readonly closedTree?: PreflightOptions['closedTree'];
+  /** Restrict URL properties and Markdown destinations to these exact origins. */
+  readonly allowedUrlOrigins?: PreflightOptions['allowedUrlOrigins'];
   /** Local integration lookup for named page-pattern datasets. */
   readonly resolveSource?: PreflightOptions['resolveSource'];
   readonly surface: Element;
@@ -266,22 +273,51 @@ export function negotiateProtocolVersion(
   };
 }
 
+type SurfacePolicy = Pick<PreflightOptions, 'allowedUrlOrigins' | 'catalog' | 'closedTree'>;
+
 export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridge {
+  const { allowedUrlOrigins, catalog, closedTree } = options;
+  if (allowedUrlOrigins === undefined && catalog === undefined && closedTree === undefined) {
+    return createStockSurfaceBridge(options);
+  }
+  return connectSurface(options, {
+    ...(catalog === undefined ? {} : { catalog: snapshotSurfaceCatalog(catalog) }),
+    ...(closedTree === undefined ? {} : { closedTree }),
+    ...(allowedUrlOrigins === undefined
+      ? {}
+      : {
+          allowedUrlOrigins: Array.isArray(allowedUrlOrigins)
+            ? Array.from<string>(allowedUrlOrigins)
+            : [],
+        }),
+  });
+}
+
+// The generated documents have their catalog built in. Keep consumer
+// catalog registration and checks out of those bundles.
+export function createStockSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridge {
+  return connectSurface(options);
+}
+
+function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): SurfaceBridge {
   const supported = options.supportedVersions ?? MCP_APPS_PROTOCOL_VERSIONS;
   const appInfo = options.appInfo ?? KIMEN_APP_INFO;
-  const budgets = options.budgets !== undefined ? { budgets: options.budgets } : {};
-  // The catalog-schema-version gate is preflight's alone: it runs on every
-  // result before anything paints or applies, with the spec's own declaration
-  // first and this option as the fallback, exactly as the guarded renderer.
-  const preflightOptions: PreflightOptions = {
+  const budgets = options.budgets === undefined ? {} : { budgets: { ...options.budgets } };
+  const renderOptions: PreflightOptions = {
+    ...policy,
     resolveSource: options.resolveSource,
     inlineTranscriptsOnly: true,
     ...budgets,
-    ...(options.catalogSchemaVersion !== undefined
-      ? { catalogSchemaVersion: options.catalogSchemaVersion }
-      : {}),
   };
-  const specBytes = options.budgets?.maxBytes ?? DEFAULT_RENDER_BUDGETS.maxBytes;
+  // Only preflight sees the fallback version. Once it accepts the spec's own
+  // version, live receives the validated nodes without a version declaration.
+  const preflightOptions: PreflightOptions = {
+    ...renderOptions,
+    ...(options.catalogSchemaVersion === undefined
+      ? {}
+      : { catalogSchemaVersion: options.catalogSchemaVersion }),
+  };
+  const specBytes = budgets.budgets?.maxBytes ?? DEFAULT_RENDER_BUDGETS.maxBytes;
 
   let state: SurfaceState = 'idle';
   let hostContext: Readonly<Record<string, unknown>> = {};
@@ -470,10 +506,8 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         report({ detail: diagnostic.message, reason: diagnostic.rule, value: diagnostic.value });
       },
       surface: mount,
-      inlineTranscriptsOnly: true,
       mountParent: options.surface,
-      resolveSource: options.resolveSource,
-      ...budgets,
+      ...renderOptions,
     });
     const root = spec.root;
     const painted = next.apply({ ops: [{ node: root, op: 'insert' }] });
@@ -501,7 +535,10 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
    * Applies a result's update (spec 157 FR-003 step 2). Returns why it was not
    * applied, or undefined once the live surface committed it.
    */
-  const applyUpdate = (raw: unknown, actions: ReadonlySet<string>): BridgeRefusal | undefined => {
+  const applyUpdate = (
+    raw: unknown,
+    actions: ReadonlySet<string>,
+  ): BridgeRefusal | ReceiveResult | undefined => {
     const update = readUpdate(raw);
     if (update === undefined) {
       return notApplied(
@@ -526,6 +563,9 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     const applied = live.apply(update.batch);
     const [first] = applied.diagnostics;
     if (!applied.ok) {
+      // A current consumer batch that the guard rejects leaves the revision
+      // and the live DOM in place, including local input and focus.
+      if (policy !== undefined) return refuseAll(applied.diagnostics);
       return notApplied(
         first?.rule ?? 'rejected-batch',
         first === undefined
@@ -572,6 +612,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       if (withheld === undefined) {
         return ACCEPTED;
       }
+      if ('handled' in withheld) return withheld;
       report(withheld);
     }
     return paint(verdict.spec, actions);
