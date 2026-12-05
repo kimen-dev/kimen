@@ -29,6 +29,7 @@ export const copy = {
   dismissals: (count: number) => `${count} ${count === 1 ? 'dismissal' : 'dismissals'}`,
   pageResults: (page: number) => `Results for page ${page}`,
   openCheckState: (id: string, title: string) => `${id}. Open ${title}`,
+  submitted: (values: object) => `Submitted ${JSON.stringify(values)}`,
   openedRoute: (href: string) => `Opened ${href}`,
   activated: (label: string) => `Activated ${label}`,
   activations: (count: number) => `${count} ${count === 1 ? 'activation' : 'activations'}`,

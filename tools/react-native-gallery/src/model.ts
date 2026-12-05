@@ -84,6 +84,7 @@ export type Fixture = string | FixtureNode;
 export interface FixtureNode {
   readonly tag: string;
   readonly state?: FixtureState;
+  readonly fieldName?: string;
   readonly clockOffset?: number;
   readonly conversationDayOffsets?: Readonly<Record<string, number>>;
   readonly expectedText?: readonly string[];

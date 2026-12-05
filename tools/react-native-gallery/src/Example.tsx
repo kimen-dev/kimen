@@ -6,6 +6,8 @@ import type {
 } from '@kimen/react-native/ki-conversation-list';
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
+import { useKiFormField } from '@kimen/react-native/ki-form';
+import type { KiFormProps, KiNativeFormField } from '@kimen/react-native/ki-form';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
 import type { KiListProps, KiListValue } from '@kimen/react-native/ki-list';
@@ -55,7 +57,12 @@ function metroImageUri() {
   return uri && /^https?:\/\//u.test(uri) ? uri : '';
 }
 
-function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps): ReactNode {
+function nativeExample(
+  node: FixtureNode,
+  key: number,
+  overrides?: FixtureProps,
+  registrations: readonly ReactNode[] = [],
+): ReactNode {
   // The generator projects only values and slots admitted by this tag's contract.
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
   const slots = Object.fromEntries(
@@ -95,7 +102,8 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       // These collections identify members by their native component types.
       const directMember =
         typeof child !== 'string' &&
-        ((node.tag === 'ki-checkbox-group' && child.tag === 'ki-checkbox') ||
+        ((node.tag === 'ki-form' && child.fieldName !== undefined) ||
+          (node.tag === 'ki-checkbox-group' && child.tag === 'ki-checkbox') ||
           (node.tag === 'ki-chip-group' && child.tag === 'ki-chip') ||
           ((node.tag === 'ki-menu' ||
             node.tag === 'ki-menu-group' ||
@@ -103,6 +111,7 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
             child.tag === 'ki-menu-item'));
       return directMember ? nativeExample(child, index) : paint(child, index);
     }),
+    ...registrations,
   );
   return inlineTextViews.has(node.tag) ? <GalleryText key={key}>{example}</GalleryText> : example;
 }
@@ -718,6 +727,60 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
   );
 }
 
+function FormFieldRegistration({ field }: { readonly field: KiNativeFormField }) {
+  useKiFormField(field);
+  return null;
+}
+
+function AuthoredFormExample({ node }: { readonly node: FixtureNode }) {
+  const [values, setValues] = useState<Readonly<Record<string, string>>>({});
+  const [submission, setSubmission] = useState<string>();
+  const registrations: ReactNode[] = [];
+  const children = node.children.map((child) => {
+    if (typeof child === 'string' || child.fieldName === undefined) return child;
+    const name = child.fieldName;
+    const initial = String(child.props['value'] ?? '');
+    const value = values[name] ?? initial;
+    registrations.push(
+      <FormFieldRegistration
+        key={name}
+        field={{
+          name,
+          value,
+          label: String(child.props['label'] ?? name),
+          disabled: child.props['disabled'] === true,
+          validate: () =>
+            child.props['required'] === true && !value.trim()
+              ? String(node.props['requiredFieldLabel'] ?? 'Required')
+              : undefined,
+          reset: () => {
+            setValues({});
+            setSubmission(undefined);
+          },
+        }}
+      />,
+    );
+    return {
+      ...child,
+      props: {
+        ...child.props,
+        value,
+        onInput: ({ value }: { value: string }) =>
+          setValues((previous) => ({ ...previous, [name]: value })),
+      },
+    };
+  });
+  const control: Pick<KiFormProps, 'onKiSubmit'> = {
+    onKiSubmit: ({ values }) => setSubmission(copy.submitted(values)),
+  };
+  return (
+    <>
+      {nativeExample({ ...node, children }, 0, control, registrations)}
+      {submission && <GalleryText>{submission}</GalleryText>}
+    </>
+  );
+}
+
 function OverlayExample({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   const nonModal = node.tag === 'ki-drawer' && node.props['modal'] === false;
@@ -1030,6 +1093,11 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
     return <FilterPopover node={node} />;
   if (node.tag === 'ki-menu') return <MenuExample node={node} />;
   if (node.tag === 'ki-popover') return <PopoverExample node={node} />;
+  if (
+    node.tag === 'ki-form' &&
+    node.children.some((child) => typeof child !== 'string' && child.fieldName !== undefined)
+  )
+    return <AuthoredFormExample node={node} />;
   if (node.tag === 'ki-card') return <CardExample node={node} />;
   if (node.tag === 'ki-prompt-input')
     return (

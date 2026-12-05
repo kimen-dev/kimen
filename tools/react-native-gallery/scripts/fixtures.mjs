@@ -403,6 +403,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       props,
       slots,
       children: contract.has('children') ? content : [],
+      ...(tag === 'ki-input' && attributes.name ? { fieldName: attributes.name } : {}),
       ...(clockOffset === undefined ? {} : { clockOffset }),
       ...(Object.keys(conversationDayOffsets).length ? { conversationDayOffsets } : {}),
       ...(expectedText === undefined ? {} : { expectedText }),

@@ -1,11 +1,20 @@
 import { Children } from 'react';
 import type { ReactNode } from 'react';
 import type { Fiber, TestInstance } from 'test-renderer';
-import { isDeepStrictEqual as equals } from 'node:util';
+import { expect } from '@jest/globals';
 import { components } from '../generated/registry';
 import type { FixtureNode } from '../src/model';
 
 type Props = Readonly<Record<string, unknown>>;
+
+function equals(actual: unknown, expected: unknown) {
+  try {
+    expect(actual).toEqual(expected);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function* descendants(fiber: Fiber | null): IterableIterator<Fiber> {
   for (let node = fiber; node; node = node.sibling) {

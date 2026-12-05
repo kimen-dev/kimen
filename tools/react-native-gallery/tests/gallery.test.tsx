@@ -1250,3 +1250,24 @@ it('S1 keeps the authored details in their exclusive accordion', async () => {
   expect(screen.queryByText('Only people you invite.')).toBeNull();
   expect(screen.getByText('Export your data as a CSV.')).toBeVisible();
 });
+
+it('S4 validates, submits and resets the authored shipping address', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-form');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const city = () => screen.getByLabelText(/^City \(required\)$/u);
+  const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+
+  await send();
+  expect(screen.getByText('Check the following fields')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'City: Required' })).toBeVisible();
+  await fireEvent.changeText(city(), 'Madrid');
+  await send();
+  expect(screen.getByText('Submitted {"city":"Madrid"}')).toBeVisible();
+  expect(screen.queryByText('Check the following fields')).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
+  expect(city()).toHaveDisplayValue('');
+  await send();
+  expect(screen.getByRole('button', { name: 'City: Required' })).toBeVisible();
+});
