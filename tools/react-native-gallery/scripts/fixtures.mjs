@@ -310,11 +310,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       let entry =
         tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
       if (entry === null) continue;
-      if (tag === 'ki-icon-button' && entry.tag === 'svg' && entry.props.shapes.length === 1) {
+      const slot = attr(child).slot;
+      const controlIcon = tag === 'ki-icon-button' || (tag === 'ki-fab' && slot === 'icon');
+      if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
         const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
         if (glyph) entry = { ...entry, props: { ...entry.props, nativeGlyph: glyph } };
       }
-      const slot = attr(child).slot;
       if (!slot) content.push(entry);
       else {
         const name = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
