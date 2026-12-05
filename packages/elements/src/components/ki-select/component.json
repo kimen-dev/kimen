@@ -12,7 +12,7 @@
   "formBinding": "select",
   "sizeBudget": {
     "marginal": {
-      "brotli": 6544,
+      "brotli": 6610,
       "gzip": 7378,
       "managedPositionFallbackGzip": 3325
     },

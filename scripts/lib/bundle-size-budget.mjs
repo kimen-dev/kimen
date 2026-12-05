@@ -853,8 +853,8 @@ const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
 
 // Integration train measurements with bundled zlib, with 64 B above each overrun.
 const TRAIN_SHARED_DELTAS = {
-  // The dialog-free train measures 409,978 B raw and 95,898 B gzip.
-  mcpAppsForm: { raw: 1961, gzip: 319, brotli: 633 },
+  // The train measures 410,218 B raw and 95,973 B gzip after the focus fixes.
+  mcpAppsForm: { raw: 2201, gzip: 394, brotli: 633 },
   pages: { button: 138 },
   mcpApps: { raw: 848, brotli: 216 },
   mcpServer: { raw: 1562 },
