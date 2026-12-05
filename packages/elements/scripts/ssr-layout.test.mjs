@@ -5,7 +5,14 @@ import { renderToString } from '../dist/hydrate/index.mjs';
 import { trackBrowserCalls } from './ssr-browser-apis.mjs';
 import { documentedExamples } from './ssr-example-fixtures.mjs';
 
-for (const tag of ['ki-app-shell', 'ki-calendar', 'ki-conversation', 'ki-fab', 'ki-lightbox']) {
+for (const tag of [
+  'ki-app-shell',
+  'ki-calendar',
+  'ki-conversation',
+  'ki-fab',
+  'ki-lightbox',
+  'ki-mobile-nav',
+]) {
   test(`S14: ${tag} renders its documented layout without measuring in SSR`, async () => {
     const example = documentedExamples.find(
       ({ name, markup }) =>
