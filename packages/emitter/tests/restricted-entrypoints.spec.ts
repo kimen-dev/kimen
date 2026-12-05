@@ -342,20 +342,18 @@ it('S11 copies an Animation restriction for derivation and retains its local val
   expect(hostSchema(copy)).toEqual(hostSchema(catalog));
 });
 
-it('S11 derives the same scene artifacts from an issued Animation catalog and its shallow copy', () => {
+it('S11 S12 derives from the issued Animation envelope and its copy and rejects a proxy', () => {
   const options = { components: ['ki-scene-agent-loop'] };
   const copy = { ...animationCatalog };
-  const clone = vi.spyOn(globalThis, 'structuredClone');
-  try {
-    for (const [derive] of rootDerivations) {
-      const original = derive(animationCatalog, options);
-      expect(original.ok).toBe(true);
-      expect(derive(copy, options)).toEqual(original);
-    }
-    expect(clone).not.toHaveBeenCalled();
-  } finally {
-    clone.mockRestore();
+  for (const [derive] of rootDerivations) {
+    const original = derive(animationCatalog, options);
+    expect(original.ok).toBe(true);
+    expect(derive(copy, options)).toEqual(original);
   }
+  expectUnverifiedCatalog(new Proxy(copy, {}), options);
+  expect(
+    structuredClone(copy).components['ki-scene-agent-loop']?.props.spec?.scene?.schema,
+  ).toEqual(animationCatalog.components['ki-scene-agent-loop']?.props.spec?.scene?.schema);
 });
 
 it('S11 restrictCatalog owns and freezes the copied data', () => {
@@ -483,7 +481,7 @@ it('S12 rejects a symbol-keyed accessor before any root derivation reads it', ()
   }
 });
 
-it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
+it('S11 root derivations check issued catalogs, restrictions and copies the same way', () => {
   const registered = createCatalog(
     {
       components: {
@@ -523,7 +521,7 @@ it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
         issues: [{ code: 'restricted-catalog' }],
       });
     }
-    expect(walk).not.toHaveBeenCalled();
+    expect(walk).toHaveBeenCalledTimes(5 * derives.length);
   } finally {
     walk.mockRestore();
   }

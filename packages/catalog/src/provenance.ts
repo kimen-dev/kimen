@@ -1,23 +1,16 @@
 import { type Catalog, type CatalogEntry, deepFreeze } from './validate.js';
 
-const verifiedCatalogs = /* @__PURE__ */ new WeakSet();
 const verifiedComponents = /* @__PURE__ */ new WeakMap<object, boolean>();
-const sceneComponents = /* @__PURE__ */ new WeakSet();
 
 /** Freezes a catalog built from Kimen's generated or validated data. */
-export function freezeCatalog<T extends Catalog>(
-  catalog: T,
-  rootEligible: boolean | 'scene-validators' = true,
-): T {
+export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true): T {
   deepFreeze(catalog);
   if (rootEligible) {
-    verifiedCatalogs.add(catalog);
     verifiedComponents.set(
       catalog.components,
       Object.getOwnPropertyDescriptor(catalog, 'restricted')?.value === true,
     );
   }
-  if (rootEligible === 'scene-validators') sceneComponents.add(catalog.components);
   return catalog;
 }
 
@@ -26,6 +19,7 @@ export function captureCatalogBase(base: Catalog): { data: unknown; rootEligible
   try {
     const descriptors: Record<PropertyKey, PropertyDescriptor> =
       Object.getOwnPropertyDescriptors(base);
+    Object.setPrototypeOf(descriptors, null);
     return {
       data: Object.create(Object.getPrototypeOf(base) as object | null, descriptors) as unknown,
       rootEligible:
@@ -43,16 +37,13 @@ export function inspectCatalog<T>(
   derive: (restricted: boolean, snapshot?: Catalog) => T,
 ): T | undefined {
   try {
-    const marker = Object.getOwnPropertyDescriptor(catalog, 'restricted');
-    if (marker && !('value' in marker)) return undefined;
-    if (marker?.value === true) return derive(true);
-    if (verifiedCatalogs.has(catalog)) return derive(false, catalog as Catalog);
     const descriptors = Object.getOwnPropertyDescriptors(catalog);
+    Object.setPrototypeOf(descriptors, null);
     const components: unknown = descriptors['components']?.value;
     if (components === null || typeof components !== 'object') return undefined;
-    const restricted = verifiedComponents.get(components);
-    if (restricted === undefined) return undefined;
-    if (restricted) return derive(true);
+    const issued = verifiedComponents.get(components);
+    const restricted = descriptors['restricted']?.value === true || issued === true;
+    if (!restricted && issued === undefined) return undefined;
     if (
       Reflect.ownKeys(descriptors).some((key) => {
         const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
@@ -67,10 +58,9 @@ export function inspectCatalog<T>(
       })
     )
       return undefined;
-    // Animation's issued map carries executable scene validators. Inspect the
-    // envelope once and derive from the captured fields and exact frozen map.
-    // Ordinary data copies also go through structured clone's proxy check.
-    if (!sceneComponents.has(components)) structuredClone(catalog);
+    // Structured clone rejects proxied envelopes. The local scene callbacks
+    // are non-enumerable, so their catalog follows the same path.
+    structuredClone(catalog);
     const catalogSchemaVersion: unknown = descriptors['catalogSchemaVersion']?.value;
     const elementsVersion: unknown = descriptors['elementsVersion']?.value;
     if (
@@ -78,7 +68,7 @@ export function inspectCatalog<T>(
       (elementsVersion !== undefined && typeof elementsVersion !== 'string')
     )
       return undefined;
-    return derive(false, {
+    return derive(restricted, {
       catalogSchemaVersion,
       components: components as Catalog['components'],
       ...(elementsVersion === undefined ? {} : { elementsVersion }),
@@ -95,7 +85,9 @@ function copyCatalogData<T>(data: T): T {
   if (data === null || typeof data !== 'object') return data;
   if (Array.isArray(data)) return data.map(copyCatalogData) as T;
   const copy = {};
-  for (const [key, value] of Object.entries(data)) {
+  for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(data))) {
+    const value: unknown = descriptor.value;
+    if (!descriptor.enumerable && typeof value !== 'function') continue;
     Object.defineProperty(copy, key, {
       enumerable: typeof value !== 'function',
       value: copyCatalogData(value),
