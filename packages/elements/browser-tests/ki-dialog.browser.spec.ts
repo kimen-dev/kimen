@@ -872,6 +872,7 @@ describe('ki-dialog in a real browser', () => {
             void blocker.show();
           }
           el.heading = 'Reopened decision';
+          expect(el.open).toBe(true);
           if (request === 'method') void el.show();
           else el.open = true;
         },
@@ -2070,6 +2071,34 @@ describe('ki-dialog in a real browser', () => {
 });
 
 describe('ki-dialog boolean attributes', () => {
+  it('S1 S15 S17 reflects a property opening so removing the attribute dismisses it', async () => {
+    cleanup();
+    const el = await mountDialog();
+    el.open = true;
+    expect(el.hasAttribute('open')).toBe(true);
+    await expect.poll(() => internalDialog(el).matches(':modal')).toBe(true);
+
+    const closed = nextClose(el);
+    el.removeAttribute('open');
+    await closed;
+    expect(el.open).toBe(false);
+    expect(el.hasAttribute('open')).toBe(false);
+  });
+
+  it.each(['method', 'escape'] as const)(
+    'S1 S15 S17 reflects a markup opening after %s dismisses it',
+    async (via) => {
+      cleanup();
+      const el = await mountDialog({ open: true });
+      const closed = nextClose(el);
+      if (via === 'method') await el.close();
+      else await userEvent.keyboard('{Escape}');
+      expect((await closed).detail.reason).toBe(via);
+      expect(el.open).toBe(false);
+      expect(el.hasAttribute('open')).toBe(false);
+    },
+  );
+
   it('S17 open="false" in the markup leaves the page interactive', async () => {
     cleanup();
     const el = await mountDialog({ open: 'false' });
@@ -2087,7 +2116,7 @@ describe('ki-dialog boolean attributes', () => {
 
     expect(el.open).toBe(false);
     expect(dialog.matches(':modal')).toBe(false);
-    expect(el.getAttribute('open')).toBe('false');
+    expect(el.hasAttribute('open')).toBe(false);
   });
 
   it('S15 S17 coalesces consecutive open attribute changes before transitioning', async () => {
@@ -2104,7 +2133,7 @@ describe('ki-dialog boolean attributes', () => {
     await el.show();
 
     expect(el.open).toBe(true);
-    expect(el.getAttribute('open')).toBe('true');
+    expect(el.hasAttribute('open')).toBe(true);
     expect(dialog.matches(':modal')).toBe(true);
     expect(events).toEqual([]);
     const focused = document.activeElement;
