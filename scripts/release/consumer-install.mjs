@@ -1,6 +1,6 @@
 // Project the frozen pnpm installation into a clean, offline consumer.
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -239,6 +239,7 @@ export async function installLockedConsumer({
   const globalConfig = join(root, '.npmrc-global');
   const pnpmStore = join(cacheDirectory, 'pnpm-store');
   const env = {
+    COPYFILE_DISABLE: '1',
     HOME: root,
     PATH: process.env.PATH,
     LC_ALL: 'C',
@@ -275,7 +276,7 @@ export async function installLockedConsumer({
     }
   }
   const files = new Map();
-  for (const [id, { archive, directory }] of graph.packages) {
+  for (const [id, { archive, directory, name, version }] of graph.packages) {
     const staging = join(archiveDirectory, Buffer.from(id).toString('base64url'));
     await mkdir(staging, { recursive: true });
     if (archive !== undefined) {
@@ -284,17 +285,20 @@ export async function installLockedConsumer({
       files.set(id, destination);
       continue;
     }
-    const output = await run('npm', [
-      'pack',
-      '--json',
-      '--ignore-scripts',
-      '--offline',
-      '--pack-destination',
-      staging,
-      directory,
-    ]);
-    const [{ filename }] = JSON.parse(output);
-    files.set(id, join(staging, basename(filename)));
+    // The registry already packed this payload. Its installed copy only needs a
+    // package/ archive prefix, without pnpm's dependency links.
+    const payload = join(staging, 'package');
+    const dependencies = join(directory, 'node_modules');
+    const leaf = name.startsWith('@') ? name.slice(1) : name;
+    const filename = `${leaf.replaceAll('/', '-')}-${version}.tgz`;
+    const destination = join(staging, filename);
+    await cp(directory, payload, {
+      recursive: true,
+      filter: async (source) => source !== dependencies && !(await lstat(source)).isSymbolicLink(),
+    });
+    await run('tar', ['--no-xattrs', '-czf', destination, '-C', staging, 'package']);
+    await rm(payload, { recursive: true });
+    files.set(id, destination);
   }
   const resolutions = consumerResolutions(
     graph,

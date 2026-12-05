@@ -105,6 +105,20 @@ test('offline smoke seeds stock npm from the candidate and the installed pnpm de
       name === '@kimen/tokens' ? { dependencies: { '@csstools/css-tokenizer': '4.0.3' } } : {};
     tarballs.set(name, await packTarball(t, generativeManifest(name, extra)));
   }
+  const toolDirectory = await temporaryDirectory(t, 'kimen-npm-pack-fault-');
+  const npm = spawnSync('/bin/sh', ['-c', 'command -v npm'], { encoding: 'utf8' });
+  assert.equal(npm.status, 0, npm.stderr);
+  await symlink(npm.stdout.trim(), join(toolDirectory, 'real-npm'));
+  await writeFile(
+    join(toolDirectory, 'npm'),
+    `#!/bin/sh\nif [ "$1" = pack ]; then printf '%s\\n' 'npm error Exit handler never called!' >&2; exit 1; fi\nexec "\${0%/*}/real-npm" "$@"\n`,
+    { mode: 0o700 },
+  );
+  const originalPath = process.env.PATH;
+  t.after(() => {
+    process.env.PATH = originalPath;
+  });
+  process.env.PATH = `${toolDirectory}:${originalPath}`;
   // These tarballs deliberately have no smoke entry points. Reaching the
   // missing-module error proves the real npm installation ran first.
   await assert.rejects(
