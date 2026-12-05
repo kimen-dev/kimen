@@ -32,8 +32,9 @@ const sourceDir = fileURLToPath(new URL('../src/', import.meta.url));
 // Keep the existing GenUI theme contract when a view's rendering moves behind
 // an import boundary. General form schema fields have their own host contract.
 const deferredThemeGroups = {
+  'ki-confirmation': ['ki-button', 'ki-checkbox', 'ki-spinner'],
   'ki-markdown': ['ki-button', 'ki-code-block', 'ki-copy-button', 'ki-note'],
-  'ki-toolbar': ['ki-menu-group', 'ki-menu-item'],
+  'ki-toolbar': ['ki-menu', 'ki-menu-group', 'ki-menu-item'],
   'ki-user-menu': ['ki-menu-group', 'ki-menu-item'],
   'ki-wizard': ['ki-form', 'ki-wizard-step'],
 };

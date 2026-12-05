@@ -3,56 +3,21 @@ import {
   hasText,
   isDecisionAvailable,
 } from '#kimen-shared/ki-confirmation-decision';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { useAnnouncement } from './activity.js';
-import { buttonText } from './button-text.js';
 import { ConfirmationModal } from './confirmation-modal.js';
-import { Control, controlTone, controlVariant } from './control.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
-import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiConfirmationProps } from './generated/ki-confirmation.js';
 import { resolveKiConfirmationProps } from './generated/ki-confirmation.js';
-import { KiCheckbox } from './ki-checkbox.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiConfirmationProps } from './generated/ki-confirmation.js';
 
-const { loadingLabel, size, tone: defaultTone } = resolveKiButtonProps({});
-
-function DecisionButton({
-  label,
-  primary,
-  tone,
-  loading = false,
-  disabled,
-  onActivate,
-}: {
-  label: string;
-  primary?: boolean;
-  tone?: KiConfirmationProps['tone'];
-  loading?: boolean;
-  disabled: boolean;
-  onActivate: () => void;
-}) {
-  const theme = useComponentTheme('ki-button', 'ki-spinner');
-  useAnnouncement(loading && !disabled ? loadingLabel : undefined);
-  return (
-    <Control
-      variant={controlVariant(primary ? 'primary' : 'secondary', 'ki-button', theme.theme)}
-      tone={controlTone(tone ?? defaultTone)}
-      size={size}
-      role="button"
-      disabled={disabled}
-      loading={loading}
-      onActivate={onActivate}
-    >
-      {(ink) => buttonText(theme, size, ink, label)}
-    </Control>
-  );
-}
+const ConfirmationActions = lazy(async () => ({
+  default: (await import('./confirmation-actions.js')).ConfirmationActions,
+}));
 
 export function KiConfirmation(props: KiConfirmationProps) {
   const request = resolveKiConfirmationProps(props);
@@ -175,44 +140,20 @@ export function KiConfirmation(props: KiConfirmationProps) {
             </Text>
           )}
           {isDecisionAvailable(request) && (
-            <>
-              {remember && (
-                <KiCheckbox
-                  checked={preference}
-                  disabled={decision !== undefined}
-                  onChange={(detail) => {
-                    if (!closing.current) setPreference(detail.checked);
-                  }}
-                >
-                  {rememberLabel}
-                </KiCheckbox>
-              )}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: tokens['ki-confirmation-inline-gap'],
-                }}
-              >
-                <DecisionButton
-                  label={denyLabel}
-                  disabled={decision !== undefined}
-                  onActivate={() => {
-                    if (!closing.current) report('deny');
-                  }}
-                />
-                <DecisionButton
-                  label={approveLabel}
-                  primary
-                  tone={tone}
-                  loading={decision === 'approve'}
-                  disabled={decision === 'deny'}
-                  onActivate={() => {
-                    if (!closing.current) report('approve');
-                  }}
-                />
-              </View>
-            </>
+            <Suspense fallback={null}>
+              <ConfirmationActions
+                approveLabel={approveLabel}
+                denyLabel={denyLabel}
+                tone={tone}
+                remember={remember}
+                rememberLabel={rememberLabel}
+                preference={preference}
+                decision={decision}
+                report={report}
+                setPreference={setPreference}
+                closing={closing}
+              />
+            </Suspense>
           )}
         </View>
       )}

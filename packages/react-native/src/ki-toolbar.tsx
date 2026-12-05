@@ -15,14 +15,12 @@ import type { KiToolbarProps } from './generated/ki-toolbar.js';
 import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
 import { GroupedControl } from './grouped-control.js';
 import { isMarkedInteractive } from './interactive-mark.js';
-import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
-import { MenuHostChecked } from './menu-selection.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { overlayTextRuns } from './overlay-text.js';
-import { SimpleActionMenu } from './simple-action-menu.js';
 import { useComponentTheme } from './theme-context.js';
+import type { ToolbarOverflow } from './toolbar-overflow.js';
 import { ToolbarControl } from './toolbar-control.js';
 import { toolbarVisibleCount } from './toolbar-layout.js';
 
@@ -254,7 +252,18 @@ export function KiToolbar(props: KiToolbarProps) {
       : rows.length;
   // A passive divider may fall in the overflow tail. It never becomes a menu action.
   const tail = vertical ? [] : rows.slice(mountWidth);
+  const [Overflow, setOverflow] = useState<typeof ToolbarOverflow>();
   const hasOverflow = tail.some(({ action }) => action !== undefined);
+  useLayoutEffect(() => {
+    if (!hasOverflow || Overflow) return;
+    let mounted = true;
+    void import('./toolbar-overflow.js').then(({ ToolbarOverflow }) => {
+      if (mounted) setOverflow(() => ToolbarOverflow);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [hasOverflow, Overflow]);
   useLayoutEffect(() => {
     if (!hasOverflow) focus(overflowId, false);
     const offset = scrollOffset ?? zero;
@@ -291,7 +300,7 @@ export function KiToolbar(props: KiToolbarProps) {
       node={
         typeof run === 'string' ? <OverlayContent style={text}>{run}</OverlayContent> : run.node
       }
-      hidden={!vertical && order >= mountWidth && action !== undefined}
+      hidden={Overflow !== undefined && !vertical && order >= mountWidth && action !== undefined}
       report={report}
       onFocus={focus}
     />
@@ -358,50 +367,41 @@ export function KiToolbar(props: KiToolbarProps) {
         >
           {controls}
         </ScrollView>
-        {hasOverflow && (
-          <MenuHostChecked.Provider value>
-            <SimpleActionMenu
-              label={overflowLabel}
-              closeLabel={closeLabel}
-              placement={docked ? 'top-end' : 'bottom-end'}
-              onSelect={undefined}
-              anchor={
-                <MenuAnchor
-                  accessibilityLabel={overflowLabel}
-                  compact={zero}
-                  fill={fill}
-                  ink={ink}
-                  onFocus={() => {
-                    focus(overflowId, true);
-                  }}
-                  onBlur={() => {
-                    focus(overflowId, false);
-                  }}
-                  onAccessibilityTap={menuAnchorAction}
-                >
-                  <DecorativeGlyph
-                    name="ellipsis"
-                    size={tokens['ki-icon-size-md']}
-                    ink={ink}
-                    strokeWidth={tokens['ki-glyph-stroke-width']}
-                  />
-                </MenuAnchor>
-              }
-              actions={tail.flatMap(({ key, actionProps, action }) =>
-                action
-                  ? {
-                      key,
-                      value: String(key),
-                      label: action.name,
-                      disabled: actionProps?.disabled === true || actionProps?.loading === true,
-                      type: action.checked === undefined ? 'item' : 'checkbox',
-                      ...(action.checked === undefined ? {} : { checked: action.checked }),
-                      onClick: action.activate,
-                    }
-                  : [],
-              )}
+        {hasOverflow && Overflow && (
+          <Overflow
+            label={overflowLabel}
+            closeLabel={closeLabel}
+            docked={docked}
+            compact={zero}
+            fill={fill}
+            ink={ink}
+            onFocus={() => {
+              focus(overflowId, true);
+            }}
+            onBlur={() => {
+              focus(overflowId, false);
+            }}
+            actions={tail.flatMap(({ key, actionProps, action }) =>
+              action
+                ? {
+                    key,
+                    value: String(key),
+                    label: action.name,
+                    disabled: actionProps?.disabled === true || actionProps?.loading === true,
+                    type: action.checked === undefined ? 'item' : 'checkbox',
+                    ...(action.checked === undefined ? {} : { checked: action.checked }),
+                    onClick: action.activate,
+                  }
+                : [],
+            )}
+          >
+            <DecorativeGlyph
+              name="ellipsis"
+              size={tokens['ki-icon-size-md']}
+              ink={ink}
+              strokeWidth={tokens['ki-glyph-stroke-width']}
             />
-          </MenuHostChecked.Provider>
+          </Overflow>
         )}
       </View>
       {companion && (

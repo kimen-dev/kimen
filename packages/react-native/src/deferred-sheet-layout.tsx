@@ -9,7 +9,7 @@ import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anch
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
-import { insetWindow, useOverlayInsets } from './overlay-insets.js';
+import { fullUsableExtent, insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { useThemeContext } from './theme-context.js';
 
 interface DeferredSheetLayoutProps {
@@ -24,6 +24,7 @@ interface DeferredSheetLayoutProps {
   closing: OverlayClosingRef;
   entry: OverlayOpenerRef;
   panelRef: Ref<OverlayFocusTarget>;
+  fillSheet?: boolean;
   onReady: (state: 'pending' | 'mounted' | 'positioned') => void;
 }
 
@@ -39,6 +40,7 @@ export function DeferredSheetLayout({
   closing,
   entry,
   panelRef,
+  fillSheet = false,
   onReady,
 }: DeferredSheetLayoutProps) {
   const {
@@ -143,7 +145,7 @@ export function DeferredSheetLayout({
         alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
         position: effective || sheet ? 'absolute' : undefined,
         bottom: sheet ? zero : undefined,
-        width: sheet ? maxWidth : undefined,
+        width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : undefined,
         start: effective?.start,
         top: effective?.y,
         maxWidth,
