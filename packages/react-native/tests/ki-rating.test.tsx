@@ -5,11 +5,9 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
 import { KiRating } from '@kimen/react-native/ki-rating';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialRating } from '@kimen/react-native/theme/material3/ki-rating';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-rating';
 import { hosts, paint, renderThemed, styles, themed } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 it('S4 S5 S6 S9 S16 announces one adjustable score and performs bounded steps', async () => {
   const change = jest.fn();
@@ -80,19 +78,20 @@ it('S18 S19 diagnoses an unavailable glyph and stale star labels in development'
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('option-singular-label'));
 });
 
-it.each([
-  { theme: selectNativeTheme, group: tokens, scheme: 'light', tone: undefined },
-  { theme: selectNativeTheme, group: tokens, scheme: 'dark', tone: 'primary' },
-  { theme: material, group: materialRating, scheme: 'light', tone: 'primary' },
-  { theme: material, group: materialRating, scheme: 'dark', tone: 'neutral' },
-] as const)(
-  'S14 S15 S21 S22 S23 S24 uses the generated $scheme $tone palette',
-  async ({ theme, group, scheme, tone }) => {
+it.each(
+  nativeThemeNames.flatMap((name) =>
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      ([undefined, 'primary', 'neutral'] as const).map((tone) => ({ name, scheme, tone })),
+    ),
+  ),
+)(
+  'S14 S15 S21 S22 S23 S24 uses the generated $name $scheme $tone palette',
+  async ({ name, scheme, tone }) => {
     await renderThemed(
       <KiRating label="Quality" {...(tone === undefined ? {} : { tone })} value={1} max={2} />,
       {
-        theme,
-        groups: [group],
+        theme: themeSelector(name),
+        groups: themeGroups(name, 'ki-rating'),
         scheme,
       },
     );

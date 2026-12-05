@@ -16,6 +16,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 import {
   endKeyboardPress,
@@ -273,6 +274,7 @@ export class KiWorkflow {
   private focusAfterRender: string | undefined;
 
   connectedCallback() {
+    if (isServer) return;
     this.observer = new MutationObserver(() => {
       this.syncGraph();
     });
@@ -397,6 +399,7 @@ export class KiWorkflow {
   }
 
   componentDidRender() {
+    if (isServer) return;
     if (this.graphDirty) {
       this.graphDirty = false;
       this.confirmEdit();

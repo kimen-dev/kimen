@@ -1,4 +1,5 @@
-import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { rovingTabIndex } from '../../utils/roving-focus';
 import {
@@ -163,6 +164,7 @@ export class KiTabs {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.childObserver = new MutationObserver(() => {
       this.reconcile();
     });
@@ -182,11 +184,12 @@ export class KiTabs {
     if (this.pendingValue === '') {
       this.pendingValue = this.value;
     }
+    if (Build.isServer) this.reconcile();
   }
 
   componentDidLoad(): void {
     this.loaded = true;
-    this.reconcile();
+    if (Build.isBrowser) this.reconcile();
   }
 
   disconnectedCallback(): void {
@@ -349,6 +352,7 @@ export class KiTabs {
    * physical, so they hold in either writing direction.
    */
   private revealTab(tab: HTMLElement): void {
+    if (isServer) return;
     const strip = this.tabStrip;
     // Nothing to do unless the strip measurably overflows (also covers
     // runtimes with no layout, where both sizes are absent).
@@ -548,7 +552,8 @@ export class KiTabs {
 
   private setBooleanAttribute(element: HTMLElement, name: string, enabled: boolean): void {
     if (element.hasAttribute(name) !== enabled) {
-      element.toggleAttribute(name, enabled);
+      if (enabled) element.setAttribute(name, '');
+      else element.removeAttribute(name);
     }
   }
 

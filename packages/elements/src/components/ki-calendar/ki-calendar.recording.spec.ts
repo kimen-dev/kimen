@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { KiCalendar } from './ki-calendar';
 
 vi.mock('@stencil/core', () => ({
+  Build: { isBrowser: true },
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Event: () => vi.fn(),

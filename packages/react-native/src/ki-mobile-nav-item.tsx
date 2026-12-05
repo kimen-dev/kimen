@@ -4,11 +4,12 @@ import { use, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import { accessibleIconName } from './accessible-icon-name.js';
+import { readAccessibleContent } from './accessible-name.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
-import { hasTabContent } from './mobile-nav-name.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
@@ -39,11 +40,13 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     tokens['ki-mobile-nav-item-target-min'],
   );
   const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
+  const content = readAccessibleContent(children, { iconName: accessibleIconName });
   const name =
     accessibilityLabel ??
-    (hasTabContent(children)
+    (content.hasNativeName
       ? undefined
-      : fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '').trim());
+      : content.text ||
+        fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '').trim());
   const badge = formatCount(count);
   const full = formatCount(count, Number.MAX_VALUE);
   const caption: TextStyle = {

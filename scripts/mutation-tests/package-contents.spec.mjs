@@ -254,6 +254,7 @@ describe('package content rules', () => {
     expect(Object.keys(packageContentRules)).toEqual([
       '@kimen/elements',
       '@kimen/tokens',
+      '@kimen/animation',
       '@kimen/mcp-server',
       '@kimen/catalog',
       '@kimen/emitter',
@@ -293,12 +294,17 @@ describe('package content rules', () => {
         'dist/generated/catalog-guidance.js',
         'dist/generated/catalog-structure.js',
         'dist/generated/catalog.js',
+        'dist/generated/chart-contract.js',
+        'dist/generated/scenes/explainer.js',
+        'dist/generated/scenes/prop-guidance.js',
       ],
+      '@kimen/emitter': ['dist/generated/prop-guidance.js'],
       '@kimen/adapter-mcp-apps': [
         'dist/generated/surface-document.js',
         'dist/generated/surface-profile-data.js',
         'dist/generated/surface-profile-form.js',
       ],
+      '@kimen/react': ['dist/components.js', 'dist/next.js'],
     });
   });
 

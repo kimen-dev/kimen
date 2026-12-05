@@ -1,4 +1,5 @@
 // @spec:115-ki-conversation
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -173,22 +174,24 @@ describe('system preferences', () => {
     expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
   });
 
-  it('S14 preserves an outline and the caret under forced colors', async (test) => {
-    await browserCommands.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) {
-      test.skip('this engine cannot activate forced colors');
-    }
-    await showTranscript();
-    fixture.querySelector('#reply')?.setAttribute('streaming', '');
+  if (browserCheckApplies('forced-colors')) {
+    it('S14 preserves an outline and the caret under forced colors', async (test) => {
+      await browserCommands.emulateForcedColors('active');
+      if (!matchMedia('(forced-colors: active)').matches) {
+        test.skip('this engine cannot activate forced colors');
+      }
+      await showTranscript();
+      fixture.querySelector('#reply')?.setAttribute('streaming', '');
 
-    await expect
-      .poll(() => getComputedStyle(part('#question', 'message')).outlineStyle)
-      .toBe('solid');
-    await expect
-      .poll(() => fixture.querySelector('#reply')?.shadowRoot?.querySelector('[part~="caret"]'))
-      .toBeInstanceOf(HTMLElement);
-    const caret = part('#reply', 'caret');
-    expect(getComputedStyle(caret).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
-    expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
-  });
+      await expect
+        .poll(() => getComputedStyle(part('#question', 'message')).outlineStyle)
+        .toBe('solid');
+      await expect
+        .poll(() => fixture.querySelector('#reply')?.shadowRoot?.querySelector('[part~="caret"]'))
+        .toBeInstanceOf(HTMLElement);
+      const caret = part('#reply', 'caret');
+      expect(getComputedStyle(caret).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
+    });
+  }
 });

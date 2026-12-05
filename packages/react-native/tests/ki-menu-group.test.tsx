@@ -6,12 +6,10 @@ import { Platform } from 'react-native';
 
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
-import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
-import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
 import { compositeTests } from './composite-support.js';
 import { first, hosts, styles } from './overlay-support.js';
 
-const { overlayTheme } = compositeTests([menuBase, menuMd]);
+const { overlayTheme } = compositeTests('ki-menu');
 
 it('S22 leaves a token gap below the Android menu group heading without adding a focus stop', async () => {
   const platform = jest.replaceProperty(Platform, 'OS', 'android');

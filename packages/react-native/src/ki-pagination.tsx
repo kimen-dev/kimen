@@ -7,7 +7,18 @@ import {
   paginationState,
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
-import { Children, Fragment, isValidElement, use, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  createContext,
+  Fragment,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  isValidElement,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import type { AccessibilityRole, AccessibilityState } from 'react-native';
@@ -30,7 +41,35 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiPaginationProps } from './generated/ki-pagination.js';
 
 const compactBelow = 480;
+
 const currentPagePaint = 'ki-pagination-current' satisfies ControlPaint;
+
+const PaginationSlotPresence = createContext<(() => () => void) | null>(null);
+
+/** Hides this authored pagination child while it reports false. */
+export function usePaginationSlotPresence(present: boolean): void {
+  const register = use(PaginationSlotPresence);
+  useLayoutEffect(() => (present ? undefined : register?.()), [present, register]);
+}
+
+function PaginationChild({
+  identity,
+  present,
+  reportAbsence,
+  children,
+}: {
+  identity: string;
+  present: boolean;
+  reportAbsence: (identity: string) => () => void;
+  children: ReactNode;
+}): ReactElement {
+  const register = useCallback(() => reportAbsence(identity), [identity, reportAbsence]);
+  return (
+    <PaginationSlotPresence.Provider value={register}>
+      <View style={{ display: present ? 'contents' : 'none' }}>{children}</View>
+    </PaginationSlotPresence.Provider>
+  );
+}
 
 function authoredPagePaint(
   role: AccessibilityRole,
@@ -117,10 +156,30 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
   const { tokens, typography, direction, boldText } = theme;
   const { width: deviceWidth } = useWindowDimensions();
   const [available, setAvailable] = useState<number>();
+  const [reports, setReports] = useState<ReadonlySet<{ identity: string }>>(() => new Set());
   const { page, pages } = paginationState(resolved.page, resolved.pages);
-  const authored = hasSlot(children) || hasSlot(previous) || hasSlot(next);
+  const reportAbsence = useCallback((identity: string) => {
+    const report = { identity };
+    setReports((current) => new Set(current).add(report));
+    return () => {
+      setReports((current) => {
+        const next = new Set(current);
+        next.delete(report);
+        return next;
+      });
+    };
+  }, []);
+  const slots = [
+    ['previous', previous],
+    ['children', children],
+    ['next', next],
+  ] as const;
+  const authored = slots.flatMap(([slot, content]) => authoredChildren(content, slot));
+  const absent = new Set(Array.from(reports, ({ identity }) => identity));
+  const showGenerated = authored.every(({ identity }) => absent.has(identity));
   const more = variant === 'load-more';
-  if (!authored && !more && !pages) return null;
+  const empty = showGenerated && !more && !pages;
+  if (authored.length === 0 && !more && !pages) return null;
   const compact = variant === 'compact' || (available ?? deviceWidth) < compactBelow;
   const text = {
     ...typography['body-1'],
@@ -193,15 +252,15 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
 
   return (
     <View
-      role="navigation"
-      importantForAccessibility="yes"
-      accessibilityLabel={label}
+      role={empty ? undefined : 'navigation'}
+      importantForAccessibility={empty ? 'no' : 'yes'}
+      accessibilityLabel={empty ? undefined : label}
       onLayout={(event) => {
         setAvailable(event.nativeEvent.layout.width);
       }}
       style={{ direction, alignSelf: 'stretch' }}
     >
-      {authored ? (
+      {authored.length > 0 && (
         <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
           <Theme.Provider value={buttonTheme}>
             <View
@@ -212,59 +271,73 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
                 gap: tokens['ki-pagination-gap'],
               }}
             >
-              {nativeContent(previous, text)}
-              {nativeContent(children, text)}
-              {nativeContent(next, text)}
+              {authored.map(({ identity, child }) => (
+                <PaginationChild
+                  key={identity}
+                  identity={identity}
+                  present={!absent.has(identity)}
+                  reportAbsence={reportAbsence}
+                >
+                  {nativeContent(child, text)}
+                </PaginationChild>
+              ))}
             </View>
           </Theme.Provider>
         </GroupedControl.Provider>
-      ) : more ? (
-        <PaginationMore {...resolved} />
-      ) : (
-        <Theme.Provider value={buttonTheme}>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: tokens[compact ? 'ki-pagination-compact-gap' : 'ki-pagination-gap'],
-            }}
-          >
-            {pageAction(page - 1, 'previous')}
-            {compact ? (
-              <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
-                {compactLabel
-                  .replaceAll('{page}', String(page))
-                  .replaceAll('{pages}', String(pages))}
-              </Text>
-            ) : (
-              pageItems(page, pages, siblings, boundaries).map((item, index) =>
-                item === 'gap' ? (
-                  <Text
-                    key={`gap-${String(index)}`}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={text}
-                  >
-                    {paginationGap}
-                  </Text>
-                ) : (
-                  pageAction(item, 'page')
-                ),
-              )
-            )}
-            {pageAction(page + 1, 'next')}
-          </View>
-        </Theme.Provider>
       )}
+      {showGenerated &&
+        (more ? (
+          <PaginationMore {...resolved} />
+        ) : pages > 0 ? (
+          <Theme.Provider value={buttonTheme}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: tokens[compact ? 'ki-pagination-compact-gap' : 'ki-pagination-gap'],
+              }}
+            >
+              {pageAction(page - 1, 'previous')}
+              {compact ? (
+                <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
+                  {compactLabel
+                    .replaceAll('{page}', String(page))
+                    .replaceAll('{pages}', String(pages))}
+                </Text>
+              ) : (
+                pageItems(page, pages, siblings, boundaries).map((item, index) =>
+                  item === 'gap' ? (
+                    <Text
+                      key={`gap-${String(index)}`}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={text}
+                    >
+                      {paginationGap}
+                    </Text>
+                  ) : (
+                    pageAction(item, 'page')
+                  ),
+                )
+              )}
+              {pageAction(page + 1, 'next')}
+            </View>
+          </Theme.Provider>
+        ) : null)}
     </View>
   );
 }
 
-function hasSlot(children: KiPaginationProps['children']): boolean {
-  return Children.toArray(children).some((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? hasSlot(child.props.children)
-      : child !== '',
-  );
+function authoredChildren(
+  children: ReactNode,
+  ...path: (string | number)[]
+): { identity: string; child: ReactNode }[] {
+  return Children.toArray(children).flatMap((child, index) => {
+    if (typeof child === 'string' && !child.trim()) return [];
+    const element = isValidElement<{ children?: ReactNode }>(child) ? child : undefined;
+    const childPath = [...path, element?.key ?? index];
+    if (element?.type === Fragment) return authoredChildren(element.props.children, ...childPath);
+    return [{ identity: JSON.stringify(childPath), child }];
+  });
 }

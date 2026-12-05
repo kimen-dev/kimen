@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { checkPublicApi } from '../gates/check-public-api.mjs';
 
 import {
   canonicalJson,
@@ -20,7 +21,11 @@ import {
   createPublicApiSnapshot,
   evaluatePublicApiChange,
 } from '../lib/public-api.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { splitPublicApiSnapshot } from '../lib/public-api-storage.mjs';
+import {
+  readPublishedApiRelease,
+  readPublishedElementsNamespaces,
+} from '../lib/published-elements-namespaces.mjs';
 
 const gatePath = fileURLToPath(new URL('../gates/check-public-api.mjs', import.meta.url));
 const packageJsonPath = fileURLToPath(new URL('../../package.json', import.meta.url));
@@ -230,6 +235,201 @@ test('[S10] the gate has no implicit repository candidate or declaration', async
   assert.match(output(result), /explicit --baseline, --candidate, and --declaration/u);
 });
 
+test('[S10] published comparison retires the shipped jump even if its rationale changes', async (t) => {
+  const root = await createFixture(t);
+  const declarations = join(root, 'declarations');
+  const candidatePath = join(root, 'candidate.json');
+  const declarationPath = join(declarations, 'button.json');
+  const original = createPublicApiSnapshot(aSurface('1.2.0'));
+  const next = aSurface('1.3.0');
+  next.packages[elementsPackage].components['ki-button'].description = 'Run an action.';
+  const published = createPublicApiSnapshot(next);
+  const declaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: published,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  await Promise.all([
+    writeCanonicalJsonFile(candidatePath, published),
+    writeCanonicalJsonFile(declarationPath, declaration),
+  ]);
+  const run = () =>
+    checkPublicApi({
+      arguments_: [
+        '--baseline',
+        'published',
+        '--candidate',
+        candidatePath,
+        '--declarations',
+        declarations,
+      ],
+      readPublication: () => ({ baseline: published, previousPublications: [original] }),
+    });
+  assert.equal((await run()).decision, 'passed');
+  await writeCanonicalJsonFile(candidatePath, original);
+  assert.equal((await run()).decision, 'blocked');
+  await writeCanonicalJsonFile(declarationPath, {
+    ...declaration,
+    reason: 'Update the rationale for the historical declaration.',
+  });
+  assert.equal((await run()).decision, 'blocked');
+});
+
+test('[S10] publishing Button leaves a Textarea declaration from the same baseline active', async (t) => {
+  const root = await createFixture(t);
+  const declarations = join(root, 'declarations');
+  const candidatePath = join(root, 'candidate.json');
+  const snapshot = (version, button, textarea) => {
+    const surface = aSurface(version);
+    const { components } = surface.packages[elementsPackage];
+    components['ki-textarea'] = { ...components['ki-button'], description: textarea };
+    components['ki-button'].description = button;
+    return createPublicApiSnapshot(surface);
+  };
+  const original = snapshot('1.2.0', 'Button', 'Textarea');
+  const buttonRelease = snapshot('1.3.0', 'Action button', 'Textarea');
+  const textareaChange = snapshot('1.2.0', 'Button', 'Multiline field');
+  const both = snapshot('1.4.0', 'Action button', 'Multiline field');
+  const buttonDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: buttonRelease,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  const textareaDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: textareaChange,
+    release: 'patch',
+    reason: 'Describe the multiline field.',
+  });
+  await Promise.all([
+    writeCanonicalJsonFile(candidatePath, both),
+    writeCanonicalJsonFile(join(declarations, 'button.json'), buttonDeclaration),
+    writeCanonicalJsonFile(join(declarations, 'textarea.json'), textareaDeclaration),
+  ]);
+  const run = (baseline, previousPublications = [], publishedDeclarations = []) =>
+    checkPublicApi({
+      arguments_: [
+        '--baseline',
+        'published',
+        '--candidate',
+        candidatePath,
+        '--declarations',
+        declarations,
+      ],
+      readPublication: () => ({ baseline, previousPublications, publishedDeclarations }),
+    });
+
+  assert.equal((await run(original)).decision, 'passed');
+  const taggedDeclarations = [buttonDeclaration, textareaDeclaration];
+  assert.equal((await run(buttonRelease, [original], taggedDeclarations)).decision, 'passed');
+  assert.deepEqual((await run(both, [buttonRelease, original], taggedDeclarations)).changes, []);
+  const combinedDeclaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate: both,
+    release: 'patch',
+    reason: 'Describe both controls.',
+  });
+  assert.equal(
+    evaluatePublicApiChange({
+      baseline: buttonRelease,
+      candidate: both,
+      declarations: [combinedDeclaration],
+      previousPublications: [original],
+    }).decision,
+    'passed',
+  );
+
+  const intervening = snapshot('1.3.0', 'Action button', 'Notes field');
+  const afterIntervening = await run(intervening, [original], taggedDeclarations);
+  assert.equal(afterIntervening.decision, 'blocked');
+  assert.match(afterIntervening.reasons.join('\n'), /Stale declaration for.*ki-textarea/u);
+
+  const reversal = snapshot('1.5.0', 'Action button', 'Textarea');
+  await writeCanonicalJsonFile(candidatePath, reversal);
+  assert.equal(
+    (await run(both, [buttonRelease, original], taggedDeclarations)).decision,
+    'blocked',
+  );
+
+  await writeCanonicalJsonFile(candidatePath, both);
+  const replay = await run(reversal, [both, buttonRelease, original], taggedDeclarations);
+  assert.equal(replay.decision, 'blocked');
+  assert.match(replay.reasons.join('\n'), /Undeclared.*ki-textarea/u);
+});
+
+test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {
+  const directory = 'packages/elements/generated/public-api/';
+  const markerScript = 'scripts/release/record-publication.mjs';
+  const original = createPublicApiSnapshot(aSurface('1.2.0'));
+  const next = aSurface('1.3.0');
+  next.packages[elementsPackage].components['ki-button'].description = 'Run an action.';
+  const candidate = createPublicApiSnapshot(next);
+  const declaration = createPublicApiDeclaration({
+    baseline: original,
+    candidate,
+    release: 'patch',
+    reason: 'Explain what activating the button does.',
+  });
+  const snapshotFiles = (snapshot) =>
+    new Map(
+      [...splitPublicApiSnapshot(snapshot)].map(([path, bytes]) => [directory + path, bytes]),
+    );
+  const originalFiles = snapshotFiles(original);
+  const candidateFiles = snapshotFiles(candidate);
+  candidateFiles.set(markerScript, '/* publication marker support */');
+  candidateFiles.set('changes/api/button.json', canonicalJson(declaration));
+  const refs = new Map([
+    ['refs/tags/v1.3.0', candidateFiles],
+    ['refs/tags/v1.2.0', originalFiles],
+  ]);
+  const tags = () => [...refs.keys()];
+  function execute(command, args, { input } = {}) {
+    assert.equal(command, 'git');
+    if (args[0] === 'for-each-ref') {
+      if (args.includes('refs/remotes/origin/main')) return 'refs/remotes/origin/main\n';
+      const prefix = args.at(-1).slice(0, -1);
+      return tags()
+        .filter((tag) => tag.startsWith(prefix))
+        .sort()
+        .reverse()
+        .join('\n');
+    }
+    if (args[0] === 'ls-tree') {
+      if (!args.includes('-z')) {
+        return refs.get(args[1]).has(args.at(-1)) ? markerScript : '';
+      }
+      return [...refs.get(args[4]).keys()].join('\0');
+    }
+    assert.deepEqual(args, ['cat-file', '--batch']);
+    return Buffer.concat(
+      input
+        .trimEnd()
+        .split('\n')
+        .flatMap((key) => {
+          const [tag, path] = key.split(':');
+          const bytes = Buffer.from(refs.get(tag).get(path));
+          return [Buffer.from(`0 blob ${bytes.length}\n`), bytes, Buffer.from('\n')];
+        }),
+    );
+  }
+  const publication = () => readPublishedApiRelease('.', execute);
+  const evaluate = (declarations = []) =>
+    evaluatePublicApiChange({ ...publication(), candidate, declarations });
+  // The candidate has been tagged, including its declaration, but npm has
+  // failed. This also covers the first release using publication markers.
+  assert.equal(evaluate().decision, 'blocked');
+  assert.equal(evaluate([declaration]).decision, 'passed');
+  refs.set('refs/tags/published/v1.2.0', originalFiles);
+  assert.equal(evaluate().decision, 'blocked');
+  const beforePublication = publication();
+  refs.set('refs/tags/published/v1.3.0', candidateFiles);
+  assert.deepEqual([...beforePublication.previousPublications], []);
+  assert.equal(evaluate([declaration]).decision, 'passed');
+  assert.deepEqual(evaluate([declaration]).changes, []);
+});
+
 const publishedComponentsCases = [
   ['required addition', '"nextLabel": string;', 'major', 'minor'],
   ['type change', '"anchor": number;', 'major', 'minor'],
@@ -238,13 +438,13 @@ const publishedComponentsCases = [
 ];
 
 for (const [name, member, release, undersized] of publishedComponentsCases) {
-  test(`[S10] bootstrap classifies a published ./components ${name} as ${release}`, async (t) => {
+  test(`[S10] classifies a published ./components ${name} as ${release}`, async (t) => {
     const root = await createFixture(t);
     const baselinePath = join(root, 'baseline.json');
     const candidatePath = join(root, 'candidate.json');
     const declarationsPath = join(root, 'declarations');
     const declarationPath = join(declarationsPath, 'components.json');
-    const surface = aSurface('0.0.0');
+    const surface = aSurface('1.2.0');
     const elements = surface.packages[elementsPackage];
     const target = './dist/index.js';
     const releasedNamespaces = readPublishedElementsNamespaces();
@@ -256,7 +456,6 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
         symbols: releasedNamespaces['./loader'],
       },
     };
-    const baseline = createPublicApiSnapshot(surface);
     const published = releasedNamespaces['./components'];
     const start = 'interface KiMenuAttributes {\n';
     const anchor = '        "anchor": string;\n';
@@ -271,13 +470,7 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
       declaration: './dist/types/components.d.ts',
       symbols: published,
     };
-    const previous = createPublicApiDeclaration({
-      baseline,
-      candidate: createPublicApiSnapshot(surface),
-      release: 'minor',
-      releasedNamespaces,
-      reason: 'Publish the components export.',
-    });
+    const baseline = createPublicApiSnapshot(surface);
     elements.modules['./components'].symbols = {
       ...published,
       JSX: {
@@ -289,15 +482,12 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
     const declaration = createPublicApiDeclaration({
       baseline,
       candidate,
-      declarations: [previous],
       release,
-      releasedNamespaces,
       reason: 'Edit a generated namespace.',
     });
     await Promise.all([
       writeCanonicalJsonFile(baselinePath, baseline),
       writeCanonicalJsonFile(candidatePath, candidate),
-      writeCanonicalJsonFile(join(declarationsPath, 'published.json'), previous),
       writeCanonicalJsonFile(declarationPath, { ...declaration, release: undersized }),
     ]);
 
@@ -325,12 +515,12 @@ for (const [name, member, release, undersized] of publishedComponentsCases) {
   });
 }
 
-test('[S10] bootstrap rejects dropping the entire published ./components export', async (t) => {
+test('[S10] rejects dropping the entire published ./components export', async (t) => {
   const root = await createFixture(t);
   const baselinePath = join(root, 'baseline.json');
   const candidatePath = join(root, 'candidate.json');
   const declarationsPath = join(root, 'declarations');
-  const surface = aSurface('0.0.0');
+  const surface = aSurface('1.2.0');
   const elements = surface.packages[elementsPackage];
   const target = './dist/index.js';
   elements.exports['./loader'] = publicExport(target);
@@ -341,10 +531,17 @@ test('[S10] bootstrap rejects dropping the entire published ./components export'
       symbols: readPublishedElementsNamespaces()['./loader'],
     },
   };
-  const snapshot = createPublicApiSnapshot(surface);
+  const candidate = createPublicApiSnapshot(surface);
+  elements.exports['./components'] = publicExport(target);
+  elements.modules['./components'] = {
+    target,
+    declaration: './dist/types/components.d.ts',
+    symbols: readPublishedElementsNamespaces()['./components'],
+  };
+  const baseline = createPublicApiSnapshot(surface);
   await Promise.all([
-    writeCanonicalJsonFile(baselinePath, snapshot),
-    writeCanonicalJsonFile(candidatePath, snapshot),
+    writeCanonicalJsonFile(baselinePath, baseline),
+    writeCanonicalJsonFile(candidatePath, candidate),
     mkdir(declarationsPath),
   ]);
   const result = runGate(
@@ -474,63 +671,173 @@ test('[S2] changing the declared value requires a new declaration at that path',
   );
 });
 
-test('[S1] cumulative migration upgrades only the exact deltas outside the active ledger', () => {
-  const baseline = createPublicApiSnapshot(aSurface());
-  const browser = aSurface();
-  browser.browserBaseline.push('servo');
-  const first = createPublicApiDeclaration({
-    baseline,
-    candidate: createPublicApiSnapshot(browser),
-    release: 'minor',
-    reason: 'Support Servo.',
-  });
-  const surface = JSON.parse(JSON.stringify(browser));
-  surface.packages[elementsPackage].components['ki-button'].description = 'An action trigger.';
-  const candidate = createPublicApiSnapshot(surface);
-  const legacy = {
+const memberSnapshot = (version, description) => {
+  const surface = aSurface(version);
+  surface.packages[elementsPackage].components['ki-button'].description = description;
+  return createPublicApiSnapshot(surface);
+};
+const originalMember = memberSnapshot('1.2.0', 'Button');
+const firstEdit = memberSnapshot('1.2.0', 'Action button');
+const revisedEdit = memberSnapshot('1.2.0', 'Run an action');
+const publishedEdit = memberSnapshot('1.3.0', 'Run an action');
+const restoredMember = memberSnapshot('1.4.0', 'Button');
+const declareMember = (candidate, declarations = []) =>
+  createPublicApiDeclaration({
+    baseline: originalMember,
     candidate,
-    declaration: {
-      baselineSha256: baseline.surfaceSha256,
-      baselineVersion: '1.2.0',
-      candidateSha256: candidate.surfaceSha256,
-      packages: [elementsPackage],
-      reason: 'Support Servo and clarify the action button.',
-      release: 'minor',
-      schemaVersion: 1,
-    },
-  };
+    declarations,
+    release: 'patch',
+    reason: 'Describe the action button.',
+  });
+const firstMemberDeclaration = { ...declareMember(firstEdit), release: 'major' };
+const revisedMemberDeclaration = declareMember(revisedEdit);
+const chainedMemberDeclaration = declareMember(revisedEdit, [firstMemberDeclaration]);
+const supersededDeclarations = [revisedMemberDeclaration, firstMemberDeclaration];
+const chainedDeclarations = [chainedMemberDeclaration, firstMemberDeclaration];
+const fingerprintDeclarations = ['Action button', 'Run an action'].map((after) => ({
+  ...firstMemberDeclaration,
+  schemaVersion: 2,
+  deltas: {
+    '/packages/@kimen~1elements/components/ki-button/description': canonicalJsonSha256({
+      before: ['Button'],
+      after: [after],
+      container: false,
+      kind: 'documentation',
+      packageName: elementsPackage,
+      release: 'patch',
+    }),
+  },
+}));
 
-  const migrated = createPublicApiDeclaration({
-    baseline,
-    candidate,
-    declarations: [first],
-    legacy,
-  });
-  assert.deepEqual(Object.keys(migrated.deltas), [
-    '/packages/@kimen~1elements/components/ki-button/description',
-  ]);
-  assert.equal(migrated.reason, legacy.declaration.reason);
-  assert.equal(
-    evaluatePublicApiChange({
+const memberDeclarationCases = [
+  ['superseded', originalMember, revisedEdit, supersededDeclarations, [], 'passed'],
+  ['chained', originalMember, revisedEdit, chainedDeclarations, [], 'passed'],
+  [
+    'chained without its predecessor',
+    originalMember,
+    revisedEdit,
+    [chainedMemberDeclaration],
+    [],
+    'blocked',
+  ],
+  ['stale', originalMember, revisedEdit, [firstMemberDeclaration], [], 'blocked'],
+  ['published', publishedEdit, publishedEdit, supersededDeclarations, [originalMember], 'passed'],
+  [
+    'published chain',
+    publishedEdit,
+    publishedEdit,
+    chainedDeclarations,
+    [originalMember],
+    'passed',
+  ],
+  [
+    'published with superseded fingerprint declarations',
+    publishedEdit,
+    publishedEdit,
+    fingerprintDeclarations,
+    [originalMember],
+    'passed',
+  ],
+  [
+    'published with a replayed predecessor',
+    publishedEdit,
+    firstEdit,
+    supersededDeclarations,
+    [originalMember],
+    'blocked',
+  ],
+  [
+    'published and subsequently restored to the original signature',
+    restoredMember,
+    firstEdit,
+    supersededDeclarations,
+    [publishedEdit, originalMember],
+    'blocked',
+  ],
+];
+
+for (const [
+  name,
+  baseline,
+  candidate,
+  declarations,
+  previousPublications,
+  decision,
+] of memberDeclarationCases) {
+  test(`[S10 S2] resolves a member declaration by signature when ${name}`, () => {
+    const result = evaluatePublicApiChange({
       baseline,
       candidate,
-      declarations: [first, migrated],
-    }).decision,
-    'passed',
-  );
+      declarations,
+      previousPublications,
+    });
+    assert.equal(result.decision, decision, result.reasons.join('\n'));
+    assert.equal(result.release, 'patch');
+  });
+}
 
-  surface.browserBaseline.push('edge');
-  assert.throws(
-    () =>
-      createPublicApiDeclaration({
+for (const originalVersion of ['1.2.0', '0.0.0']) {
+  test(`[S1] cumulative migration from ${originalVersion} upgrades only exact uncovered deltas`, () => {
+    const baseline = createPublicApiSnapshot(aSurface());
+    const original = createPublicApiSnapshot(aSurface(originalVersion));
+    const browser = aSurface();
+    browser.browserBaseline.push('servo');
+    const first = createPublicApiDeclaration({
+      baseline,
+      candidate: createPublicApiSnapshot(browser),
+      release: 'minor',
+      reason: 'Support Servo.',
+    });
+    const surface = JSON.parse(JSON.stringify(browser));
+    surface.packages[elementsPackage].components['ki-button'].description = 'An action trigger.';
+    const candidate = createPublicApiSnapshot(surface);
+    const legacy = {
+      baseline: original,
+      candidate,
+      declaration: {
+        baselineSha256: original.surfaceSha256,
+        baselineVersion: originalVersion,
+        candidateSha256: candidate.surfaceSha256,
+        packages: [elementsPackage],
+        reason: 'Support Servo and clarify the action button.',
+        release: 'minor',
+        schemaVersion: 1,
+      },
+    };
+
+    const migrated = createPublicApiDeclaration({
+      baseline,
+      candidate,
+      declarations: [first],
+      legacy,
+    });
+    assert.deepEqual(Object.keys(migrated.deltas), [
+      '/packages/@kimen~1elements/components/ki-button/description',
+    ]);
+    assert.equal(migrated.baselineSha256, baseline.surfaceSha256);
+    assert.equal(migrated.reason, legacy.declaration.reason);
+    assert.equal(
+      evaluatePublicApiChange({
         baseline,
-        candidate: createPublicApiSnapshot(surface),
-        declarations: [first],
-        legacy,
-      }),
-    /Legacy declaration does not match the uncovered delta at \/browserBaseline\/edge/u,
-  );
-});
+        candidate,
+        declarations: [first, migrated],
+      }).decision,
+      'passed',
+    );
+
+    surface.browserBaseline.push('edge');
+    assert.throws(
+      () =>
+        createPublicApiDeclaration({
+          baseline,
+          candidate: createPublicApiSnapshot(surface),
+          declarations: [first],
+          legacy,
+        }),
+      /Legacy declaration does not match the uncovered delta at \/browserBaseline\/edge/u,
+    );
+  });
+}
 
 test('[S10] non-canonical snapshot bytes are rejected', async (t) => {
   const root = await createFixture(t);
@@ -608,7 +915,7 @@ test('[S10] public API stays in fast quality while packed consumers stay release
   );
   assert.equal(
     packageJson.scripts['test:consumer-contract:isolated'],
-    'node --test scripts/tests/consumer-contract.test.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
+    'node --test scripts/tests/consumer-contract.test.mjs && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
   );
   assert.equal(
     packageJson.scripts['check:packed-manifest'],
