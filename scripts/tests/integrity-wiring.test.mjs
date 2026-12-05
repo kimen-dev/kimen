@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+
+import { classifyChangedFiles } from '../gates/classify-ci-scope.mjs';
+import { releasePackages } from '../release/release-plan.mjs';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -41,6 +45,35 @@ function workflowStep(job, id) {
   const step = job.split(/^ {6}- /mu).find((part) => part.includes(`\n        id: ${id}\n`));
   assert.ok(step, `missing step ${id}`);
   return step;
+}
+
+for (const [file, scope] of [
+  ['.github/workflows/ci.yml', 'workflows'],
+  ['sandbox/package-lock.json', 'sandbox'],
+]) {
+  test(`S8 a PR changing only ${file} requests the Native build packaging needs on a clean checkout`, async () => {
+    const classified = classifyChangedFiles([file], { event: 'pull_request' });
+    assert.equal(classified, scope);
+    const core = workflowJob(await read('.github/workflows/ci.yml'), 'core');
+    const [, build] = workflowStep(core, 'build').split('\n        run: |\n');
+    assert.ok(build, 'CI build step must have a shell body');
+    // Capture the Nx targets from the real build step. Local dist files cannot
+    // satisfy the assertion because the clean runner must get them from Nx.
+    const result = spawnSync('bash', ['-ec', `pnpm() { printf '%s\\n' "$@"; }\n${build}`], {
+      cwd: new URL('../../', import.meta.url),
+      encoding: 'utf8',
+      env: { ...process.env, SCOPE: classified },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const args = result.stdout.trim().split('\n');
+    assert.deepEqual(args.slice(0, 5), ['exec', 'nx', 'run-many', '-t', 'build']);
+    const selected = args.find((argument) => argument.startsWith('--projects='));
+    assert.ok(selected);
+    const projects = selected.slice('--projects='.length).split(',');
+    for (const project of [...releasePackages.keys(), '@kimen/react-native']) {
+      assert.ok(projects.includes(project), `${scope} build omitted ${project}`);
+    }
+  });
 }
 
 test('S8 rerunning a core job after Node smoke fails can upload a new candidate', async () => {
