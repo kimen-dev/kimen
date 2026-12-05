@@ -10,13 +10,16 @@ const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
 function install() {
   vi.useFakeTimers();
   const fired = vi.fn<(kind: string) => void>();
+  const intervalDelay = vi.fn<(delay: number) => void>();
   const context = createContext({ Event, EventTarget, URL, location: url, performance, fired });
   const window = {
     top: context,
     setTimeout: (callback: () => void, delay: number): number =>
       Number(setTimeout(callback, delay)),
-    setInterval: (callback: () => void, delay: number): number =>
-      Number(setInterval(callback, delay)),
+    setInterval: (callback: () => void, delay: number): number => {
+      intervalDelay(delay);
+      return Number(setInterval(callback, delay));
+    },
     clearTimeout,
     clearInterval,
     requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
@@ -40,12 +43,19 @@ function install() {
   if (!kimenDocExampleStartup) throw new Error('Missing timer instrumentation');
   return {
     fired,
+    intervalDelay,
     run: (source: string, filename = url.href) => runInContext(source, context, { filename }),
     finish: kimenDocExampleStartup.finish,
   };
 }
 
 afterEach(() => vi.useRealTimers());
+
+it.each(['0', '', '-1'])('S4: advances the clock between interval ticks with delay %j', (delay) => {
+  const startup = install();
+  startup.run(`setInterval(() => {}, ${delay})`);
+  expect(startup.intervalDelay.mock.calls[0]?.[0]).toBeGreaterThan(0);
+});
 
 it('S4: drains example timers and ignores component-origin timers', async () => {
   const startup = install();

@@ -163,6 +163,22 @@ it('S4: reports the listener error when an unavailable tour ends during startup'
   expectSingleTimerError(issues, 'tour end listener failed');
 });
 
+it.each(['0', ''])(
+  'S4: a recurring interval with delay %j lets a later timeout run',
+  async (delay) => {
+    expect(
+      await commands.auditDocExample(`
+    <button id="action" type="button"></button>
+    <script>
+      setInterval(() => {}, ${delay});
+      setTimeout(() => { document.querySelector('#action').textContent = 'Save'; }, 100);
+    </script>
+  `),
+    ).toEqual([]);
+  },
+  20_000,
+);
+
 it('S4: reports an error on the second tick of a repeating interval', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>
