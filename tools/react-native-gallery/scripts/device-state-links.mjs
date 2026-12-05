@@ -10,6 +10,7 @@ export const matrixStateLinks = {
   'ki-badge': rows('010-ki-badge', [4], 'state-1'),
   'ki-breadcrumb': rows('096-ki-breadcrumb', [5, 12], 'state-2'),
   'ki-button-group': {
+    ...rows('083-ki-button-group', [4], 'joined-save-menu'),
     ...rows('083-ki-button-group', [5, 7, 9], 'formatting-traversal'),
     ...rows('083-ki-button-group', [6, 8], 'toolbar-and-inline'),
   },
@@ -31,7 +32,7 @@ export const matrixStateLinks = {
   'ki-code-block': rows('127-ki-code-block', [5, 7, 21], 'code-caption'),
   'ki-confirmation': rows('098-ki-confirmation', [7], 'state-1'),
   'ki-conversation': rows('115-ki-conversation', [8, 17, 18], 'conversation-scrollback'),
-  'ki-conversation-list': rows('209-ki-conversation-list', [6], 'state-1'),
+  'ki-conversation-list': rows('209-ki-conversation-list', [6, 9], 'state-1'),
   'ki-copy-button': rows('086-ki-copy-button', [11], 'state-1'),
   'ki-counter': rows('072-ki-counter', [5], 'state-1'),
   'ki-dialog': rows('012-ki-dialog', [6, 7, 8, 14], 'modal-actions'),
@@ -81,6 +82,7 @@ export const matrixStateLinks = {
   'ki-pagination': rows('100-ki-pagination', [6], 'keyboard-page-change'),
   'ki-plan': rows('212-ki-plan', [2], 'state-2'),
   'ki-popover': rows('080-ki-popover', [3, 4], 'state-1'),
+  'ki-progress': rows('015-ki-progress', [3, 6, 7, 9, 15], 'indeterminate'),
   'ki-prompt-input': rows('116-ki-prompt-input', [8], 'state-1'),
   'ki-qr': rows('026-ki-qr', [5], 'state-1'),
   'ki-radio-group': {
@@ -108,7 +110,7 @@ export const matrixStateLinks = {
   'ki-toast': rows('049-ki-toast', [25], 'state-1'),
   'ki-toaster': rows('049-ki-toast', [25], 'state-1'),
   'ki-toolbar': rows('111-ki-toolbar', [8], 'state-1'),
-  'ki-tooltip': rows('013-ki-tooltip', [5], 'state-2'),
+  'ki-tooltip': rows('013-ki-tooltip', [1, 2, 4, 5, 6, 7], 'state-2'),
   'ki-tree': rows('122-ki-tree', [15], 'state-2'),
   'ki-tree-item': rows('122-ki-tree', [15], 'state-1'),
   'ki-date-picker': rows('124-ki-date-picker', [7, 9, 21], 'state-3'),

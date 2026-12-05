@@ -172,7 +172,8 @@ const exercises = pages.flatMap((page) =>
 
 it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, exercise }) => {
   measureOverlays();
-  if (tag === 'ki-list' || tag === 'ki-list-item') jest.replaceProperty(Platform, 'OS', 'android');
+  if (tag === 'ki-list' || tag === 'ki-list-item' || id === '083-ki-button-group S4')
+    jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
   jest
     .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')

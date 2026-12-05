@@ -198,6 +198,33 @@ export function declareDeviceStates(examples) {
 
   const [fab] = examples['ki-fab'];
   add('ki-fab', fab, 'fab-after-page-controls', 'FAB after page controls', {}, 'traversal');
+  const saveActions = examples['ki-button-group'].find(
+    ({ props }) => props.label === 'Save actions',
+  );
+  const [save, tooltip] = saveActions.children;
+  add(
+    'ki-button-group',
+    saveActions,
+    'joined-save-menu',
+    'Open the joined Save menu with TalkBack',
+    {
+      children: [
+        save,
+        {
+          tag: 'ki-menu',
+          props: {},
+          children: [
+            { tag: 'ki-menu-item', props: { value: 'copy' }, children: ['Save a copy'], slots: {} },
+          ],
+          slots: { anchor: tooltip.children },
+        },
+      ],
+    },
+  );
+  const [progress] = examples['ki-progress'];
+  add('ki-progress', progress, 'indeterminate', 'Passive indeterminate progress', {
+    props: { ...progress.props, label: 'Loading', indeterminate: true },
+  });
   const formatting = examples['ki-button-group'].find(({ props }) => props.toolbar);
   const history = examples['ki-button-group'].find(({ props }) => props.label === 'History');
   add(

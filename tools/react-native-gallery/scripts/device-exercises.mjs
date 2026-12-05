@@ -108,6 +108,15 @@ const exercises = {
     loading: loading('primary'),
   },
   'ki-button-group': {
+    'joined-save-menu': [
+      { op: 'accessibility', target: button('More save options'), value: 'expand' },
+      state(button('More save options'), { expanded: true }),
+      visible(role('menuitem', 'Save a copy')),
+      absent(text('Activated Save')),
+      { op: 'accessibility', target: button('More save options'), value: 'collapse' },
+      state(button('More save options'), { expanded: false }),
+      absent(role('menuitem', 'Save a copy')),
+    ],
     'formatting-traversal': [
       focus(button('Control before example')),
       ...format,
@@ -205,6 +214,7 @@ const exercises = {
     'conversation-scrollback': transcript(false),
   },
   'ki-conversation-list': {
+    '209-ki-conversation-list S9': [visible(button('Chart review, current page'))],
     'state-1': [
       conversationMenu,
       deleteConversation,
@@ -464,6 +474,12 @@ const exercises = {
     ],
   },
   'ki-popover': { 'state-1': disclosure(button('Filters'), text('Incident filters')) },
+  'ki-progress': {
+    indeterminate: [
+      passive(role('progressbar', 'Loading')),
+      prop(role('progressbar', 'Loading'), 'accessibilityValue', undefined),
+    ],
+  },
   'ki-prompt-input': {
     'state-1': [
       type(label('Message Kimen Assistant'), 'A useful draft'),
