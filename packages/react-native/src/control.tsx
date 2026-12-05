@@ -102,6 +102,7 @@ export function Control({
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
@@ -111,6 +112,12 @@ export function Control({
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
   const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const tracksHover = variant === 'quaternary' && !toggle;
+  const hoverPalette =
+    tracksHover && hovered && !blocked && !active
+      ? (`ki-button-quaternary-${tone}-hover` as const)
+      : undefined;
+  const statePalette = hoverPalette ?? (`${palette}-${paint}` as const);
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
@@ -121,14 +128,14 @@ export function Control({
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
         ? 'ki-button-outline-rest'
-        : (`${palette}-${paint}` as const));
+        : statePalette);
   const ink = tokens[`${colorPair}-fg`];
   const backgroundColor = tokens[`${colorPair}-bg`];
   const borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
-    : tokens[`${palette}-${paint}-border`];
+    : tokens[`${statePalette}-border`];
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -157,7 +164,14 @@ export function Control({
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
-  const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
+  const shadow =
+    variant === 'outline'
+      ? undefined
+      : tokens[
+          hoverPalette
+            ? 'ki-button-quaternary-hover-shadow'
+            : (`ki-button-${variant}-${paint}-shadow` as const)
+        ];
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
@@ -201,6 +215,20 @@ export function Control({
       onBlur={() => {
         setFocused(false);
       }}
+      onHoverIn={
+        tracksHover
+          ? () => {
+              setHovered(true);
+            }
+          : undefined
+      }
+      onHoverOut={
+        tracksHover
+          ? () => {
+              setHovered(false);
+            }
+          : undefined
+      }
       onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);

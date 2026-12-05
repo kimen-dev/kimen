@@ -8,10 +8,13 @@ import {
   controlPaint,
   hosts,
   materialGroups,
+  paint,
   renderThemed,
   styles,
+  svgHost,
   themed,
 } from './support.js';
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -152,6 +155,38 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
   expect(onKiCopy).not.toHaveBeenCalled();
   expect(onKiCopyError).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
+});
+
+it('S21 matches quaternary paint on pointer enter and leave at the code copy action', async () => {
+  await renderThemed(
+    <>
+      <KiCodeBlock>const answer = 42;</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = () => screen.getByRole('button', { name: 'Copy code' });
+  const reference = () => screen.getByRole('button', { name: 'Reference' });
+  const snapshot = () => {
+    const { backgroundColor, borderColor, boxShadow } = controlPaint(copy());
+    const ref = controlPaint(reference());
+    const ink = paint(svgHost().props.color);
+    expect({ backgroundColor, borderColor, boxShadow, ink }).toEqual({
+      backgroundColor: ref.backgroundColor,
+      borderColor: ref.borderColor,
+      boxShadow: ref.boxShadow,
+      ink: paint(styles(screen.getByText('Reference')).color),
+    });
+    return { backgroundColor, borderColor, boxShadow, ink };
+  };
+
+  const rest = snapshot();
+  await fireEvent(copy(), 'hoverIn');
+  await fireEvent(reference(), 'hoverIn');
+  expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
+  await fireEvent(copy(), 'hoverOut');
+  await fireEvent(reference(), 'hoverOut');
+  expect(snapshot()).toEqual(rest);
 });
 
 it.each(['light', 'dark'] as const)(

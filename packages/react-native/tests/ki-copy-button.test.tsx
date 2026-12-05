@@ -4,7 +4,16 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
-import { announce, controlPaint, hosts, renderThemed, styles, svgHost, themed } from './support.js';
+import {
+  announce,
+  controlPaint,
+  hosts,
+  paint,
+  renderThemed,
+  styles,
+  svgHost,
+  themed,
+} from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { KiCopyButton } from '@kimen/react-native/ki-copy-button';
@@ -113,7 +122,7 @@ it('S7 S9 applies success ink and resets the feedback at the shared deadline', a
   }
 });
 
-it('S11 uses quaternary paint in both brands and schemes', async () => {
+it('S11 matches quaternary rest, hover and press paint in both brands and schemes', async () => {
   const view = await renderThemed(<KiCopyButton />, options);
   for (const [theme, groups] of themes) {
     for (const scheme of ['light', 'dark'] as const) {
@@ -126,22 +135,30 @@ it('S11 uses quaternary paint in both brands and schemes', async () => {
           { theme, groups, scheme },
         ),
       );
-      for (const event of [undefined, 'pressIn', 'pressOut']) {
+      const copy = () => screen.getByRole('button', { name: 'Copy' });
+      const reference = () => screen.getByRole('button', { name: 'Reference' });
+      const restFill = controlPaint(copy()).backgroundColor;
+      const buttonTokens = groups[0].select({ scheme });
+      for (const event of [undefined, 'hoverIn', 'hoverOut', 'pressIn', 'pressOut']) {
         if (event) {
-          await fireEvent(screen.getByRole('button', { name: 'Copy' }), event);
-          await fireEvent(screen.getByRole('button', { name: 'Reference' }), event);
+          await fireEvent(copy(), event);
+          await fireEvent(reference(), event);
         }
-        const paint = (name: string) =>
-          styles(
-            screen
-              .getByRole('button', { name })
-              .children.find((x) => typeof x !== 'string') as Parameters<typeof styles>[0],
+        const { backgroundColor, borderColor, boxShadow } = controlPaint(reference());
+        expect(controlPaint(copy())).toMatchObject({ backgroundColor, borderColor, boxShadow });
+        expect(paint(svgHost().props.color)).toEqual(
+          paint(styles(screen.getByText('Reference')).color),
+        );
+        if (event === 'hoverIn') {
+          expect(backgroundColor).not.toBe(restFill);
+          expect(backgroundColor).toBe(buttonTokens['ki-button-quaternary-neutral-hover-bg']);
+          expect(borderColor).toBe(buttonTokens['ki-button-quaternary-neutral-hover-border']);
+          expect(boxShadow).toEqual(buttonTokens['ki-button-quaternary-hover-shadow']);
+          expect(styles(screen.getByText('Reference')).color).toBe(
+            buttonTokens['ki-button-quaternary-neutral-hover-fg'],
           );
-        expect(paint('Copy')).toMatchObject({
-          backgroundColor: paint('Reference').backgroundColor,
-          borderColor: paint('Reference').borderColor,
-          boxShadow: paint('Reference').boxShadow,
-        });
+        }
+        if (event === 'hoverOut') expect(backgroundColor).toBe(restFill);
       }
     }
   }

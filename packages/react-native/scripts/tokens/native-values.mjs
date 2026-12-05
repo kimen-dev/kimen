@@ -93,7 +93,14 @@ const visualKeyword =
 
 function convert(name, type, value, resolveMix, fontSize) {
   const nativeLinkHover = name === 'ki-link-hover-fg' || name === 'ki-link-neutral-hover-fg';
-  if (/-backdrop-/u.test(name) || (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover))
+  const nativeQuaternaryHover =
+    /^ki-button-quaternary-(?:(?:neutral|success|danger)-hover-(?:bg|fg|border)|hover-shadow)$/u.test(
+      name,
+    );
+  if (
+    /-backdrop-/u.test(name) ||
+    (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover && !nativeQuaternaryHover)
+  )
     return null;
   if (nativeLinkHover && value === 'inherit') return value;
   if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);
