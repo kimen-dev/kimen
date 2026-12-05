@@ -26,3 +26,9 @@ Feature: Native form controls participate in mobile accessibility
     Given the native Seats field displays 3 with a maximum of 4
     When assistive technology invokes its increment action
     Then Seats reports a quantity of 4
+
+  # S5
+  Scenario: Copy a native choice label independently of activation
+    Given a native choice with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without changing the choice

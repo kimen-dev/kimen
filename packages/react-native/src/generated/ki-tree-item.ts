@@ -67,6 +67,12 @@ export interface KiTreeItemProps {
    */
   children?: ReactNode;
   /**
+   * Optional separate action for copying the visible label through the host clipboard.
+   *
+   * Pass a separate KiCopyButton with the visible tree item label as its value.
+   */
+  copyAction?: ReactNode;
+  /**
    * Stable, required tree-wide item identity.
    *
    * Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.

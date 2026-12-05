@@ -106,6 +106,7 @@ export function Regions() {
 
 - `KiCheckbox` and `KiSwitch` report `onChange({ checked })`. A checkbox also supports `indeterminate`. A switch can display a separate trailing value with `end`.
 - `KiCheckboxGroup` uses each child's initial checked state when `value` is omitted. Pass `[]` to clear the selection. `KiRadioGroup` accepts direct `KiRadio` children and reports a new choice with `onChange({ value })`. Each enabled option has its own native focus stop. Activation changes selection.
+- `KiCheckbox`, `KiRadio`, `KiSwitch` and `KiTreeItem` accept an optional `copyAction` beside the row. Supply a named `KiCopyButton` with the visible label as `value` and the application's `writeClipboard` callback. The row keeps its own activation gesture.
 - `KiInput` and `KiTextarea` report `onInput({ value })` as a person edits and `onChange({ value })` on commit. The input accepts `start`, `end` and `action` content. The textarea supports `rows` and a character count.
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
 

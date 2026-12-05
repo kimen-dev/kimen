@@ -17,6 +17,7 @@ interface ChoiceProps {
   readonly labelDetail?: ReactElement | undefined;
   readonly labelDetailGap?: number;
   readonly children: ReactNode;
+  readonly copyAction?: ReactNode;
   readonly onActivate?: (() => void) | undefined;
   readonly indicator: (pressed: boolean, focused: boolean) => ReactNode;
 }
@@ -33,6 +34,7 @@ export function FieldChoice({
   labelDetail,
   labelDetailGap,
   children,
+  copyAction,
   onActivate,
   indicator,
 }: ChoiceProps): ReactElement {
@@ -48,7 +50,7 @@ export function FieldChoice({
     if (!disabled) onActivate?.();
   }
 
-  return (
+  const control = (
     <Pressable
       accessible
       accessibilityRole={role}
@@ -93,5 +95,13 @@ export function FieldChoice({
         </>
       )}
     </Pressable>
+  );
+  return copyAction ? (
+    <View style={{ flexDirection: 'row', direction, alignItems: 'center', gap }}>
+      {control}
+      {copyAction}
+    </View>
+  ) : (
+    control
   );
 }

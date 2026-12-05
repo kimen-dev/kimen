@@ -362,6 +362,10 @@ function generateComponent(tag, definition, stencil, entry) {
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the mounted native trigger the counter follows.',
     ],
+    copyAction: [
+      'ReactNode',
+      'Optional separate action for copying the visible label through the host clipboard.',
+    ],
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
     restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],

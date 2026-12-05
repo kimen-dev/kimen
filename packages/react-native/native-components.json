@@ -1451,6 +1451,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible checkbox label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -5680,6 +5681,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible option label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -7130,6 +7132,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible switch label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -8146,6 +8149,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible tree item label as its value.",
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "levelLabel": "Use {level} to describe this row\u2019s depth.",

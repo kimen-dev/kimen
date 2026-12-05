@@ -1,10 +1,11 @@
 // @native:ki-switch
 // @spec:008-ki-switch
+// @spec:280-react-native-forms
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Pressable } from 'react-native';
 
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -105,4 +106,30 @@ it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty vis
   expect(control()).toBeOnTheScreen();
   expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Email notifications')).toBeNull();
+});
+
+it('S5 S32 exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiSwitch
+      onChange={select}
+      copyAction={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Copy Primary"
+          onPress={() => copy('Primary')}
+        />
+      }
+    >
+      Primary
+    </KiSwitch>,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('switch', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
 });

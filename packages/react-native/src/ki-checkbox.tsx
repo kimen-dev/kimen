@@ -56,6 +56,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
   return (
     <View style={{ direction, alignSelf: 'flex-start', flexShrink: 1 }}>
       <FieldChoice
+        copyAction={options.copyAction}
         role="checkbox"
         label={options.accessibilityLabel}
         hint={fieldHint(labelHint, error ?? options.helpText)}

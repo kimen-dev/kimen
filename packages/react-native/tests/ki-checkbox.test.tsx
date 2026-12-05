@@ -1,10 +1,11 @@
 // @native:ki-checkbox
 // @spec:006-ki-checkbox
+// @spec:280-react-native-forms
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Pressable, Text } from 'react-native';
 
 import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -113,4 +114,30 @@ it('S29 retains mixed state through a rejected request and an accepted retry', a
     [{ current: false, proposed: true }],
   ]);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S5 S26 exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiCheckbox
+      onChange={select}
+      copyAction={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Copy Primary"
+          onPress={() => copy('Primary')}
+        />
+      }
+    >
+      Primary
+    </KiCheckbox>,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
 });

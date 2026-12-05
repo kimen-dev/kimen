@@ -26,6 +26,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
     accessibilityLabel,
     children,
     collapseLabel,
+    copyAction,
     disabled,
     expandLabel,
     href,
@@ -212,6 +213,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
             </OverlayContent>
           </View>
         </Pressable>
+        {copyAction}
       </View>
       {row?.loading && (
         <Text
