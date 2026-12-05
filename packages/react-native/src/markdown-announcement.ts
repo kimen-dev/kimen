@@ -3,46 +3,41 @@ import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import { markdownSource } from '#kimen-shared/ki-markdown-routing';
 
 import { plainText } from './ai-content.js';
+import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 
-export function markdownAnnouncement({
+export function nativeMarkdownBlocks({
   children,
   srcText,
-  streaming = false,
-  taskCheckedLabel = 'Checked',
-  taskUncheckedLabel = 'Unchecked',
-}: KiMarkdownProps): string {
-  function spokenBlock(block: MarkdownBlock): string {
-    switch (block.type) {
-      case 'heading':
-      case 'paragraph':
-        return inlinePlainText(block.tokens);
-      case 'code':
-        return block.text;
-      case 'literal':
-        return block.raw;
-      case 'blockquote':
-      case 'note':
-        return block.tokens.map(spokenBlock).join(' ');
-      case 'list':
-        return block.items
-          .map(({ checked, tokens }) => {
-            const item = tokens.map(spokenBlock).join(' ');
-            if (checked === undefined) return item;
-            const state = checked ? taskCheckedLabel : taskUncheckedLabel;
-            return `${state}. ${item}`;
-          })
-          .join(' ');
-      case 'table':
-        return [block.header, ...block.rows].flatMap((row) => row.map(inlinePlainText)).join(' ');
-      case 'divider':
-        return '';
-    }
+  streaming,
+}: KiMarkdownProps): MarkdownBlock[] {
+  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming === true);
+}
+
+export function markdownAnnouncement(props: KiMarkdownProps): string {
+  const resolved = resolveKiMarkdownProps(props);
+  const { taskCheckedLabel, taskUncheckedLabel } = resolved;
+  function speak(blocks: MarkdownBlock[]): string {
+    return blocks
+      .map((block) => {
+        if ('items' in block)
+          return block.items
+            .map(
+              ({ checked, tokens }) =>
+                `${checked === undefined ? '' : `${checked ? taskCheckedLabel : taskUncheckedLabel}. `}${speak(tokens)}`,
+            )
+            .join(' ');
+        if ('header' in block)
+          return [block.header, ...block.rows].flat().map(inlinePlainText).join(' ');
+        if ('tokens' in block) {
+          return block.type === 'paragraph' || block.type === 'heading'
+            ? inlinePlainText(block.tokens)
+            : speak(block.tokens);
+        }
+        return 'text' in block ? block.text : 'raw' in block ? block.raw : '';
+      })
+      .join(' ');
   }
 
-  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming)
-    .map(spokenBlock)
-    .join(' ')
-    .replace(/\s+/gu, ' ')
-    .trim();
+  return speak(nativeMarkdownBlocks(resolved)).replace(/\s+/gu, ' ').trim();
 }

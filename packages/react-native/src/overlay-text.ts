@@ -1,46 +1,39 @@
-import { Children, Fragment, isValidElement } from 'react';
-import type { ReactNode } from 'react';
+import { Children, isValidElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { authoredChildren } from './authored-children.js';
 
 type TextRun = string | { key: string; node: ReactNode };
 
 export function overlayTextRuns(children: ReactNode): TextRun[] {
   const runs: TextRun[] = [];
   let text = '';
-
-  function flush() {
+  for (const [index, node] of authoredChildren(children).entries()) {
+    if (typeof node !== 'object') {
+      text += String(node);
+      continue;
+    }
     if (text) runs.push(text);
     text = '';
+    runs.push({ key: String(isValidElement(node) ? (node.key ?? index) : index), node });
   }
-
-  function visit(content: ReactNode, parentKey: string) {
-    Children.toArray(content).forEach((node, index) => {
-      if (typeof node === 'string' || typeof node === 'number' || typeof node === 'bigint') {
-        text += String(node);
-        return;
-      }
-
-      const key = parentKey + '/' + String(isValidElement(node) ? (node.key ?? index) : index);
-      if (isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment) {
-        visit(node.props.children, key);
-        return;
-      }
-
-      flush();
-      runs.push({ key, node });
-    });
-  }
-
-  visit(children, '');
-  flush();
+  if (text) runs.push(text);
   return runs;
 }
 
-/** The label of a text-only slot, including authored Text and fragments. */
-export function plainSlotText(content: ReactNode): string {
+type AuthoredTextElement = ReactElement<{ children?: ReactNode }>;
+
+/** The text of an authored slot. A caller may exclude branches or supply their labels. */
+export function plainSlotText(
+  content: ReactNode,
+  readChildren?: (child: AuthoredTextElement) => ReactNode,
+): string {
   return Children.toArray(content)
     .map((child) => {
       if (isValidElement<{ children?: ReactNode }>(child))
-        return plainSlotText(child.props.children);
+        return plainSlotText(
+          readChildren ? readChildren(child) : child.props.children,
+          readChildren,
+        );
       return typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint'
         ? String(child)
         : '';

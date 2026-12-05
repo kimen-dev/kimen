@@ -6,6 +6,7 @@ import { FabControl, FabPosition } from './fab-control.js';
 import { feedbackText } from './feedback-announcement.js';
 import type { KiFabProps } from './generated/ki-fab.js';
 import { resolveKiFabProps } from './generated/ki-fab.js';
+import { inlineLabel } from './inline-label.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -30,6 +31,7 @@ export function KiFab(props: KiFabProps) {
   const { reducedMotion, tokens } = useComponentTheme('ki-fab');
   const { route } = useThemeContext();
   const destination = href?.trim();
+  const spoken = label?.trim();
   const [collapsed, setCollapsed] = useState(false);
   const offset =
     scrollOffset === undefined || !Number.isFinite(scrollOffset)
@@ -56,7 +58,8 @@ export function KiFab(props: KiFabProps) {
   return (
     <FabPosition position={position} bottomInset={bottomInset}>
       <FabControl
-        label={label ?? feedbackText(children)}
+        label={spoken?.length ? spoken : inlineLabel(children).trim()}
+        caption={label ?? feedbackText(children)}
         icon={icon}
         iconName={iconName}
         size={size}

@@ -7,7 +7,7 @@ import { passiveAccessibility } from './passive-focus.js';
 import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';
-import { KiCopyButton } from './ki-copy-button.js';
+import { NamedCopyButton } from './copy-control.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiCodeBlockProps } from './generated/ki-code-block.js';
@@ -68,7 +68,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
             </Text>
           )}
           {resolved.copyable && (
-            <KiCopyButton
+            <NamedCopyButton
               label={resolved.copyLabel}
               size="xs"
               value={source}

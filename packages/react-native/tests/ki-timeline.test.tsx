@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode, ReactPortal } from 'react';
+import type { ReactElement, ReactNode, ReactPortal, RefCallback } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { createRoot } from 'test-renderer';
 import type { TextInstance, ViewInstance } from 'react-native';
@@ -1141,6 +1141,33 @@ it('S7 walks a boxless fallback and leaves the hidden primary unread', async () 
   expect(screen.getByText('Visible audit fallback')).toBeOnTheScreen();
   await advanceWindow(100);
   expect(spoken.mock.calls).toEqual([['Visible audit fallback complete', { queue: true }]]);
+});
+
+it('S7 detaches callback refs with React 19 cleanup semantics', async () => {
+  let assigned: ViewInstance | null = null;
+  const assignment = ((host: ViewInstance | null) =>
+    (assigned = host)) as unknown as RefCallback<ViewInstance>;
+  const release = jest.fn<() => void>();
+  const attach = jest.fn<RefCallback<ViewInstance>>(() => release);
+  const mounted = await renderData(
+    <KiTimeline>
+      <KiTimelineItem>
+        <View ref={assignment} style={{ overflow: 'hidden' }}>
+          <Text>Assigned</Text>
+        </View>
+        <View ref={attach} style={{ overflow: 'hidden' }}>
+          <Text>Cleanup</Text>
+        </View>
+      </KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+  );
+  expect(assigned).not.toBeNull();
+  expect(attach).toHaveBeenCalledTimes(1);
+  await mounted.unmount();
+  expect(assigned).toBeNull();
+  expect(release).toHaveBeenCalledTimes(1);
+  expect(attach).toHaveBeenCalledTimes(1);
 });
 
 it('S7 skips fully clipped fallbacks by layout size and reads through boxless views', async () => {

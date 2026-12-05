@@ -1,22 +1,26 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
-import { isValidElement, useState } from 'react';
+import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
+import { readAccessibleContent } from './accessible-name.js';
 import { countAuthoredControls } from './authored-interaction.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
-import { feedbackText } from './feedback-announcement.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
-import { KiLink } from './ki-link.js';
-import type { KiLinkProps } from './ki-link.js';
+import { resolveAccessibleName } from './inline-label.js';
+import { isNativeLink } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiCardProps } from './generated/ki-card.js';
+
+function cardCaption(content: ReactNode): string {
+  return readAccessibleContent(content, { exclude: ({ type }) => type !== Text });
+}
 
 /** Composes a themed panel with an optional, separately accessible primary action. */
 export function KiCard(props: KiCardProps): ReactElement {
@@ -35,13 +39,10 @@ export function KiCard(props: KiCardProps): ReactElement {
   const { route } = useThemeContext();
   const { focused, focusEvents } = useContentFocus();
   const [pressed, setPressed] = useState(false);
-  const authored =
-    isValidElement<KiLinkProps>(header) &&
-    header.type === KiLink &&
-    header.props.href !== undefined;
-  const name = [accessibilityLabel?.trim(), feedbackText(header), feedbackText(children)].find(
-    Boolean,
-  );
+  const authored = isNativeLink(header) && header.props.href !== undefined;
+  const name =
+    resolveAccessibleName({ accessibilityLabel, text: cardCaption(header) }) ??
+    resolveAccessibleName({ text: cardCaption(children) });
   const action = authored
     ? { role: 'link' as const, href: header.props.href ?? '' }
     : getCardAction(href, interactive, Boolean(name));

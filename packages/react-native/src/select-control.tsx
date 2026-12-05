@@ -6,11 +6,13 @@ import {
   selectRequest,
 } from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextProps } from 'react-native';
 
 import { ChoiceRow } from './choice-row.js';
+import { composeRefs } from './compose-refs.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -24,8 +26,10 @@ import { useComponentTheme } from './theme-context.js';
 export interface OptionRow {
   identity: string;
   label: string;
-  accessibleLabel?: string | undefined;
+  accessibleLabel: string | undefined;
   content?: ReactNode;
+  hideCaption?: boolean | undefined;
+  renderCaption?: ((props: TextProps) => ReactElement) | undefined;
   render?: (presentation: OptionContext) => ReactElement;
   value: string;
   disabled: boolean;
@@ -41,13 +45,7 @@ export function SelectControl({
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
   const opener = useRef<ComponentRef<typeof View>>(null);
   const externalOpener = options.openerRef;
-  const bindOpener = useCallback(
-    (node: ComponentRef<typeof View> | null) => {
-      opener.current = node;
-      if (externalOpener) externalOpener.current = node;
-    },
-    [externalOpener],
-  );
+  const bindOpener = useMemo(() => composeRefs(opener, externalOpener), [externalOpener]);
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
   const controlledValue = options.provided.value ? options.value : undefined;
@@ -131,6 +129,31 @@ export function SelectControl({
     if (!options.disabled) setOpen(true);
   }
 
+  const captionProps = {
+    accessibilityElementsHidden: selected?.hideCaption,
+    importantForAccessibility: selected?.hideCaption ? ('no-hide-descendants' as const) : undefined,
+    style: {
+      flexShrink: 1,
+      fontFamily: tokens['ki-typography-family-base'],
+      fontSize: tokens[`${size}-font-size`],
+      lineHeight: tokens[`${size}-line-height`],
+      fontWeight: boldText
+        ? tokens['ki-typography-weight-body-bold']
+        : tokens['ki-select-font-weight'],
+      color:
+        tokens[
+          options.disabled
+            ? 'ki-select-disabled-fg'
+            : !selected
+              ? 'ki-select-placeholder-fg'
+              : focused
+                ? 'ki-select-focus-fg'
+                : 'ki-select-rest-fg'
+        ],
+    },
+    children: text,
+  };
+
   return (
     <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
       <Text
@@ -169,9 +192,7 @@ export function SelectControl({
         accessibilityHint={fieldHint(error ?? options.helpText)}
         accessibilityState={{ disabled: options.disabled, expanded: presented }}
         accessibilityValue={{
-          text: selected
-            ? (selected.accessibleLabel ?? (selected.label || undefined))
-            : options.placeholder,
+          text: selected ? selected.accessibleLabel : options.placeholder,
         }}
         onFocus={() => {
           setFocused(true);
@@ -217,29 +238,7 @@ export function SelectControl({
           };
         }}
       >
-        <Text
-          style={{
-            flexShrink: 1,
-            fontFamily: tokens['ki-typography-family-base'],
-            fontSize: tokens[`${size}-font-size`],
-            lineHeight: tokens[`${size}-line-height`],
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : tokens['ki-select-font-weight'],
-            color:
-              tokens[
-                options.disabled
-                  ? 'ki-select-disabled-fg'
-                  : !selected
-                    ? 'ki-select-placeholder-fg'
-                    : focused
-                      ? 'ki-select-focus-fg'
-                      : 'ki-select-rest-fg'
-              ],
-          }}
-        >
-          {text}
-        </Text>
+        {selected?.renderCaption?.(captionProps) ?? <Text {...captionProps} />}
         <DecorativeGlyph
           name="chevron-down"
           size={tokens['ki-select-indicator-glyph-size']}
@@ -302,8 +301,11 @@ export function SelectControl({
       >
         {roster.map((choice, index) => {
           const presentation: OptionContext = {
-            label: choice.accessibleLabel ?? (choice.label || undefined),
+            label: choice.hideCaption
+              ? `${options.label} ${String(index + 1)}`
+              : choice.accessibleLabel,
             children: choice.content ?? choice.label,
+            hideCaption: choice.hideCaption,
             surface: tokens['ki-select-listbox-bg'],
             selected: index === selectedIndex,
             highlighted: index === highlight,

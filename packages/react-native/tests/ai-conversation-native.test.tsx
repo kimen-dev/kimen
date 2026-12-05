@@ -31,6 +31,14 @@ it('S6 speaks the complete host-supplied announcement for a composed reply once'
   expect(spoken.mock.calls).toEqual([['Revenue rose by 12%', { queue: true }]]);
 });
 
+it('S5 declares default task speech labels in the generated resolver', async () => {
+  const { resolveKiMarkdownProps } = await import('../src/generated/ki-markdown.js');
+  expect(resolveKiMarkdownProps({})).toMatchObject({
+    taskCheckedLabel: 'Checked',
+    taskUncheckedLabel: 'Unchecked',
+  });
+});
+
 it('S5 announces the localized checked and unchecked task labels together on completion', async () => {
   const spoken = announce();
   const chat = (streaming: boolean) => (

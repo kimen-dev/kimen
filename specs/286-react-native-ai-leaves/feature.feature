@@ -38,3 +38,9 @@ Feature: Native AI views use application-owned capabilities
     When the reader activates Read
     Then the summary reports its expanded state
     And the supporting detail appears after the summary
+
+  # S7
+  Scenario: A copy action with an empty caption keeps its default name
+    Given a native copy control with a textless caption and a clipboard writer
+    When the reader activates the default-named Copy action
+    Then the writer receives the exact value once

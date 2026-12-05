@@ -3,8 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
+import manifest from '../package.json' with { type: 'json' };
+import paritySize from './fixtures/native-parity-size-policy.json' with { type: 'json' };
 
 const roots = [];
+
+it('checks main-build parity in the ordinary native test target', () => {
+  expect(manifest.scripts.test.split(' && ')).toContain(
+    'node scripts/check-differential-parity.mjs',
+  );
+});
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
 });
@@ -119,6 +127,12 @@ it.each([
 
 it('preserves the original CheckboxGroup gzip cap', () => {
   expect(budgets['./ki-checkbox-group']).toBe(3_345);
+});
+
+it('keeps the production Badge import within the main-branch gzip cap', async () => {
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry('./ki-badge').outputFiles[0];
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(paritySize['./ki-badge'].main);
 });
 
 it('ships the native expanded state without browser panel relationship code', async () => {

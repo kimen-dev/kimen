@@ -1,19 +1,23 @@
-import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
+import { labelMatcher, normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
-import { optionValue } from '#kimen-shared/ki-select-selection';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { authoredChildren } from './authored-children.js';
+import { resolveAuthoredValue } from './authored-value.js';
 import { useAnnouncement } from './activity.js';
+import { ChipControl } from './chip-control.js';
 import { ChoiceRow } from './choice-row.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiChipProps } from './generated/ki-chip.js';
 import { resolveKiComboboxProps } from './generated/ki-combobox.js';
 import type { KiComboboxProps } from './generated/ki-combobox.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
-import { KiChip } from './ki-chip.js';
+import { isPlainCaption } from './inline-label.js';
 import { KiOption } from './ki-option.js';
+import { optionContent } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
@@ -31,43 +35,71 @@ interface ComboChoice {
   description?: string | undefined;
   leading?: ReactNode;
   match?: readonly [number, number];
+  name?: string | undefined;
+  caption?: string | undefined;
+  content?: ReactNode;
+  hideCaption?: boolean;
+}
+
+interface ChoiceLabel {
+  display: string;
+  name: string | undefined;
 }
 
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-combobox');
-  const [picked, setPicked] = useState<Selection>(options.value);
+  const [picked, setPicked] = useState<Selection | undefined>(
+    options.provided.value ? options.value : undefined,
+  );
+  const [emptyChoiceFrom, setEmptyChoiceFrom] = useState<string | null>();
   const [query, setQuery] = useState<string>();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
-  const selected = normalizedValues(
-    options.provided.value ? options.value : picked,
-    options.multiple,
-  );
   const opener = useRef<ComponentRef<typeof TextInput>>(null);
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const pendingNotification = useRef<{ value: Selection }>(null);
-  const labels = useRef(new Map<string, string>());
+  const labels = useRef(new Map<string, ChoiceLabel>());
   const custom = useFieldError(options.customError);
   const unique = new Set<string>();
-  const roster = Children.toArray(options.children).flatMap((child): ComboChoice[] => {
+  const roster = authoredChildren(options.children).flatMap((child): ComboChoice[] => {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
     const option = resolveKiOptionProps(child.props);
-    const label = plainSlotText(option.children).trim();
-    const value = optionValue(option.value, label);
+    const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
     if (unique.has(value)) return [];
     unique.add(value);
+    const text = optionContent(option);
+    const fallback =
+      text.display || text.hideCaption || option.accessibilityLabel ? undefined : value;
+    const caption =
+      fallback ?? (isPlainCaption(text.children) ? plainSlotText(text.children) : undefined);
     return [
       {
-        id: value === 'custom' ? 'option:custom' : `option:${value}`,
+        id: `option:${value}`,
         value,
-        label: label || value,
+        label: text.display || value,
+        name: text.label ?? fallback,
+        hideCaption: text.hideCaption,
+        caption,
+        content: caption === undefined ? text.children : undefined,
         disabled: option.disabled,
         description: option.description,
         leading: option.start,
       },
     ];
   });
+  const controlled = options.provided.value;
+  const value = controlled ? options.value : picked;
+  const pickedEmpty = Array.isArray(picked) && picked[0] === '';
+  const arrayValue = Array.isArray(value);
+  const firstValue = arrayValue ? value[0] : value;
+  const selected =
+    firstValue === '' &&
+    !options.multiple &&
+    unique.has('') &&
+    (arrayValue || (controlled && (pickedEmpty || emptyChoiceFrom !== undefined)))
+      ? ['']
+      : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
     roster,
     query ?? '',
@@ -76,6 +108,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.allowCustom ? options.addLabel : undefined,
     options.loading,
   );
+  const matchCaption = labelMatcher(query ?? '', options.filter);
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
   const count =
@@ -85,8 +118,18 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   const status = options.loading ? options.loadingLabel : count;
   useAnnouncement(presented ? status : undefined);
   const error = options.disabled ? undefined : custom.error;
-  const labelFor = (value: string) =>
-    roster.find((item) => item.value === value)?.label ?? labels.current.get(value) ?? value;
+  function labelFor(value: string): ChoiceLabel {
+    const choice = roster.find((item) => item.value === value);
+    if (choice) return { display: choice.label, name: choice.name };
+    return labels.current.get(value) ?? { display: value, name: value };
+  }
+  const currentLabel = selected[0] === undefined ? undefined : labelFor(selected[0]);
+  const chips = options.multiple
+    ? selected.map((value) => {
+        const { display, name } = labelFor(value);
+        return { display, value, name: name ?? (display || value) };
+      })
+    : [];
 
   useLayoutEffect(() => {
     if (options.disabled && open) {
@@ -98,10 +141,21 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
 
   useLayoutEffect(() => {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
-    if (!pendingNotification.current) return;
+    if (
+      emptyChoiceFrom !== undefined &&
+      (!controlled || options.multiple || value === '' || emptyChoiceFrom !== (firstValue ?? null))
+    ) {
+      setEmptyChoiceFrom(undefined);
+      // A refresh can temporarily leave the acknowledged value out of the roster.
+      if (controlled && !options.multiple && value === '') setPicked(['']);
+    } else if (controlled && pickedEmpty && (value !== '' || options.multiple)) {
+      setPicked(undefined);
+    }
     const detail = pendingNotification.current;
-    pendingNotification.current = null;
-    options.onChange?.(detail);
+    if (detail) {
+      pendingNotification.current = null;
+      options.onChange?.(detail);
+    }
   });
 
   function dismiss() {
@@ -115,8 +169,11 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     if (sameSelection(selected, values)) return;
     custom.withdraw();
     const value = options.multiple ? values : (values[0] ?? '');
+    const emptyChoice = !options.multiple && values[0] === '';
     pendingNotification.current = { value };
-    setPicked(value);
+    // Keep an empty choice pending while the host still supplies the previous value.
+    setEmptyChoiceFrom(controlled && emptyChoice ? (firstValue ?? null) : undefined);
+    setPicked(!controlled && emptyChoice ? [''] : value);
   }
 
   function choose(choice: ComboChoice) {
@@ -147,7 +204,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         }}
         editable={!options.disabled}
         autoFocus={modal}
-        value={modal ? (query ?? '') : options.multiple ? '' : labelFor(selected[0] ?? '')}
+        accessibilityValue={
+          !modal && !options.multiple && currentLabel?.name
+            ? { text: currentLabel.name }
+            : undefined
+        }
+        value={modal ? (query ?? '') : options.multiple ? '' : (currentLabel?.display ?? '')}
         placeholder={options.placeholder}
         onFocus={() => {
           if (modal && !presentation.active()) return;
@@ -199,25 +261,34 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
         >
-          {selected.map((value) => (
-            <KiChip
-              key={value}
-              value={value}
-              type="input"
-              removable
-              disabled={options.disabled}
-              removeAriaLabel={options.removeLabel.replaceAll('{label}', labelFor(value))}
-              onKiRemove={() => {
-                if (!options.disabled) {
-                  commit(selected.filter((item) => item !== value));
-                  focusOverlayTarget(opener.current);
-                }
-                return false;
-              }}
-            >
-              {labelFor(value)}
-            </KiChip>
-          ))}
+          {chips.map(({ display, value, name }) => {
+            const collision = chips.some(
+              (peer) => peer.value !== value && (peer.value === name || peer.name === name),
+            );
+            return (
+              <ChipControl
+                key={value}
+                label={display.trim()}
+                options={resolveKiChipProps({
+                  value,
+                  type: 'input',
+                  removable: true,
+                  disabled: options.disabled,
+                  children: display,
+                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () =>
+                    collision ? value : name,
+                  ),
+                  onKiRemove: () => {
+                    if (!options.disabled) {
+                      commit(selected.filter((item) => item !== value));
+                      focusOverlayTarget(opener.current);
+                    }
+                    return false;
+                  },
+                })}
+              />
+            );
+          })}
         </View>
       )}
       {input(false)}
@@ -246,12 +317,22 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             {options.loading ? options.loadingLabel : options.emptyLabel}
           </Text>
         )}
-        {choices.map((choice) => {
-          const [start, end] = choice.match ?? [0, 0];
+        {choices.map((choice, index) => {
+          const caption = choice.caption ?? choice.label;
+          const [start, end] = (caption === choice.label
+            ? choice.match
+            : matchCaption(caption)) ?? [0, 0];
           return (
             <ChoiceRow
               key={choice.id}
-              label={choice.label}
+              label={
+                choice.hideCaption
+                  ? `${options.label} ${String(index + 1)}`
+                  : choice.id === 'custom'
+                    ? choice.label
+                    : choice.name
+              }
+              hideCaption={choice.hideCaption}
               description={choice.description}
               leading={choice.leading}
               selected={selected.includes(choice.value)}
@@ -262,11 +343,15 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                 choose(choice);
               }}
             >
-              {choice.label.slice(0, start)}
-              <Text style={{ color: tokens['ki-combobox-match-fg'] }}>
-                {choice.label.slice(start, end)}
-              </Text>
-              {choice.label.slice(end)}
+              {choice.content ?? (
+                <>
+                  {caption.slice(0, start)}
+                  <Text style={{ color: tokens['ki-combobox-match-fg'] }}>
+                    {caption.slice(start, end)}
+                  </Text>
+                  {caption.slice(end)}
+                </>
+              )}
             </ChoiceRow>
           );
         })}

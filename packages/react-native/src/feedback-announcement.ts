@@ -22,7 +22,9 @@ export function committedFeedbackText(root: HostInstance, clippingViews: WeakSet
   function read(node: HostInstance['childNodes'][number]): string {
     if (node.nodeType === 3) return node.textContent;
     // Virtual text is laid out as part of its enclosing visible paragraph.
-    if (node.nodeName !== 'RN:Text') {
+    const name = node.nodeName;
+    const paragraph = name === 'RN:Paragraph';
+    if (name !== 'RN:Text') {
       const host = node as typeof node &
         Pick<HostInstance, 'getBoundingClientRect' | 'measureLayout' | 'offsetParent'>;
       const { width, height } = host.getBoundingClientRect();
@@ -30,9 +32,7 @@ export function committedFeedbackText(root: HostInstance, clippingViews: WeakSet
       // A custom host can delegate layout to its children and have no box of
       // its own. Its paragraphs still report their own visibility in Fabric.
       if (
-        !width &&
-        !height &&
-        !host.offsetParent &&
+        !(width || height || host.offsetParent) &&
         (host.nodeName === 'RN:View' || host.nodeName === 'RN:Paragraph')
       )
         return '';
@@ -40,13 +40,13 @@ export function committedFeedbackText(root: HostInstance, clippingViews: WeakSet
         const layout = { clipped: false };
         // Fabric synchronously measures the committed layout without transforms.
         host.measureLayout(root, (_x, _y, layoutWidth, layoutHeight) => {
-          layout.clipped = layoutWidth === 0 || layoutHeight === 0;
+          layout.clipped = !(layoutWidth && layoutHeight);
         });
         if (layout.clipped) return '';
       }
     }
     const text = Array.from(node.childNodes, read).join('');
-    return text && node.nodeName === 'RN:Paragraph' ? ` ${text} ` : text;
+    return text && paragraph ? ` ${text} ` : text;
   }
   return read(root);
 }

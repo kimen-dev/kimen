@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S6 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
-| Assistive-tech outcome | S3, S6 | |
+| Assistive-tech outcome | S3, S6, S7 | |
 | Form participation | | These views do not collect form values. |
 | Theming | | Reuses the web theming scenarios mapped below. |
 
@@ -65,6 +65,12 @@ Feature: Native AI views use application-owned capabilities
     When the reader activates Read
     Then the summary reports its expanded state
     And the supporting detail appears after the summary
+
+  # S7
+  Scenario: A copy action with an empty caption keeps its default name
+    Given a native copy control with a textless caption and a clipboard writer
+    When the reader activates the default-named Copy action
+    Then the writer receives the exact value once
 ```
 
 ## Native applicability
@@ -97,7 +103,7 @@ host-owned trigger controls the overlay.
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
 | S11 | Adapted | Native copy controls use quaternary paint at rest and while pressed. Pointer hover uses the same paint on builds that dispatch native pointer events. Default React Native 0.88 Android and iOS builds omit pointer hover. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
-| S13 | Applies | The application callback receives the exact value and the copy control confirms success. |
+| S13 | Applies | The callback receives the exact value. The control uses the explicit accessibilityLabel or label, accessible caption text, or the localized default name. |
 | S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
 
 ### ki-code-block

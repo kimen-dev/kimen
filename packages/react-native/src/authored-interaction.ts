@@ -1,6 +1,6 @@
-import { Children, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, TextInput } from 'react-native';
+import { Pressable, Switch, TextInput } from 'react-native';
 import type { ViewProps } from 'react-native';
 
 import {
@@ -10,6 +10,7 @@ import {
   nativeRole,
 } from './accessibility-props.js';
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 
 type AccessibleNameProps = Pick<
@@ -23,6 +24,8 @@ interface ActionProps
       ViewProps,
       | 'role'
       | 'accessibilityRole'
+      | 'accessibilityState'
+      | 'aria-disabled'
       | 'onMoveShouldSetResponder'
       | 'onResponderGrant'
       | 'onResponderMove'
@@ -30,6 +33,8 @@ interface ActionProps
       | 'onStartShouldSetResponder'
     > {
   readonly children?: ReactNode;
+  readonly disabled?: boolean;
+  readonly label?: string;
   readonly onPress?: unknown;
   readonly onLongPress?: unknown;
   readonly onChange?: unknown;
@@ -75,6 +80,7 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
   // React Native calls responder predicates during gestures with the actual event.
   return (
     type === Pressable ||
+    type === Switch ||
     type === TextInput ||
     (typeof type !== 'string' && isMarkedInteractive(type)) ||
     actionRoles.has(readAccessibilityProp(props, nativeRole) ?? '') ||
@@ -95,8 +101,15 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
   );
 }
 
+export function isDisabledAction(props: ActionProps): boolean {
+  return (
+    props.disabled === true ||
+    (props['aria-disabled'] ?? props.accessibilityState?.disabled) === true
+  );
+}
+
 export function countAuthoredControls(content: ReactNode): number {
-  return Children.toArray(content).reduce<number>((count, child) => {
+  return authoredChildren(content).reduce<number>((count, child) => {
     if (
       !isValidElement<ActionProps & ViewProps>(child) ||
       isAccessibilitySubtreeHidden(child.props)

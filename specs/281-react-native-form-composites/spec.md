@@ -57,13 +57,32 @@ Feature: Native form composites expose mobile actions
     Given a removable chip with custom visual content and a supplied spoken name
     When assistive technology reads the removal action
     Then the action name includes the supplied spoken name
+
+  # S9
+  Scenario Outline: A controlled combobox distinguishes clearing from restoring an empty-valued choice
+    Given the native combobox has "Acme" selected and "No company" has an empty value
+    When the app writes <value>
+    Then the field <result> without a selection event
+
+    Examples:
+      | value                        | result                 |
+      | an empty string              | clears its text        |
+      | an array with an empty entry | displays "No company"  |
+      | an empty array               | clears its text        |
+
+  # S10
+  Scenario: A controlled combobox keeps an empty-valued choice when the app echoes it
+    Given a native combobox with a choice named "No company" whose value is empty
+    When the user chooses "No company" and the app later echoes the submitted value
+    Then the field displays "No company"
+    And the choice is marked selected when the picker reopens, even if its options were reloaded
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S7 | Native reorder, adjustment, dismissal, and selection. |
+| Core behavior | S1, S3, S4, S5, S7, S9, S10 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
 | Form participation | S6 | Portable file descriptors survive collection and submission. |
@@ -251,13 +270,13 @@ Feature: Native form composites expose mobile actions
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
-| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Supply a label for collapsed text and typeahead or an accessibility label for speech. Plain inline text supplies a default, and an empty option falls back to its value. |
+| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Authored caption text supplies the default for collapsed text, typeahead and speech, including when a component receives that text as children. A label overrides the visible text and matching, and an accessibility label overrides speech. An option with no authored content uses the label or value. If an opaque caption lays out no text, the visible row and collapsed value use the supplied value. Typeahead uses that fallback when no authored text or label is available. A caption hidden from assistive technology stays visible. Its option can be activated by its field label and position, and the collapsed accessibility value omits the hidden caption. The submitted value uses authored text or the label when value is omitted. An option without either keeps the legacy empty submitted value, including blank and description-only rows. |
 | S9 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action discard the draft. |
 | S10 | Not applicable | Platform focus traversal replaces the web Home and End key handlers. |
 | S21 | Not applicable | Native Tab traverses the presented modal. The close action dismisses it. |
 | S22 | Adapted | Unavailable options leave hardware focus traversal. |
 | S23 | Adapted | With no selection, initial accessibility focus goes to the first enabled option. |
-| S27 | Adapted | A native text editor uses the shared prefix match to locate options. |
+| S27 | Adapted | A native text editor uses the shared prefix match to locate options by label or authored caption, including captions passed to a component. |
 | S11 | Applies | The native trigger exposes its name, role and current value. |
 | S12 | Adapted | A named native list exposes individually named option rows and their selected state. |
 | S13 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
@@ -321,15 +340,15 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Text input filters matching options. |
-| S2 | Applies | Choosing a row commits its value and projects the label. |
+| S1 | Applies | Text input filters on the displayed option text, including authored text passed to a caption component, or the explicit KiOption label. Results retain the authored caption and highlight matching runs in plain text. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label and then an empty string as fallbacks. An independent empty string clears the field. An empty string echoed by the host keeps the chosen row, including when the host still supplies the previous value while saving. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
 | S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
-| S8 | Adapted | The field exposes its name, current text and announced result count. |
-| S9 | Applies | Each selected value has a separately named remove action. |
+| S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence. An explicit KiOption accessibilityLabel names the result while preserving its authored visible content. A result without a declared caption uses its value as a visible and spoken fallback. Explicitly hidden captions stay out of the option name. Such results use the field label and position so the action remains named. |
+| S9 | Applies | Each selected value has a separately named remove action sourced from its spoken label, visible caption or value. |
 | S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S12 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
@@ -401,7 +420,7 @@ Feature: Native form composites expose mobile actions
 | S8 | Not applicable | The companion `ki-search` covers this scenario. |
 | S9 | Not applicable | The companion `ki-search` covers this scenario. |
 | S10 | Not applicable | The companion `ki-search` covers this scenario. |
-| S11 | Adapted | A separate remove control replaces the browser keyboard gesture. |
+| S11 | Adapted | A separate remove control replaces the browser keyboard gesture and uses the suggestion’s authored caption, including text passed to a caption component. A spoken label takes precedence and an item with a hidden caption uses its visible title or value for removal. Selection and removal retain the submitted value. |
 | S12 | Not applicable | The companion `ki-search` covers this scenario. |
 | S13 | Not applicable | The companion `ki-search` covers this scenario. |
 | S14 | Not applicable | The companion `ki-search` covers this scenario. |

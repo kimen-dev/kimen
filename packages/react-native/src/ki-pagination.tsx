@@ -8,9 +8,7 @@ import {
 } from '#kimen-shared/ki-pagination-model';
 import { offendingScheme } from '#kimen-shared/url-scheme';
 import {
-  Children,
   createContext,
-  Fragment,
   use,
   useCallback,
   useEffect,
@@ -26,6 +24,7 @@ import type { AccessibilityRole, AccessibilityState } from 'react-native';
 import '../../elements/icons/chevron-left.js';
 import '../../elements/icons/chevron-right.js';
 import { useAnnouncement } from './activity.js';
+import { authoredChildren } from './authored-children.js';
 import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
@@ -174,7 +173,13 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     ['children', children],
     ['next', next],
   ] as const;
-  const authored = slots.flatMap(([slot, content]) => authoredChildren(content, slot));
+  const authored = slots.flatMap(([slot, content]) =>
+    authoredChildren(content).flatMap((child, index) =>
+      typeof child === 'string' && !child.trim()
+        ? []
+        : [{ identity: `${slot}:${String(isValidElement(child) ? child.key : index)}`, child }],
+    ),
+  );
   const absent = new Set(Array.from(reports, ({ identity }) => identity));
   const showGenerated = authored.every(({ identity }) => absent.has(identity));
   const more = variant === 'load-more';
@@ -186,6 +191,12 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     color: tokens['ki-pagination-item-fg'],
     fontWeight:
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-medium'],
+  };
+  const row = {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'center' as const,
+    gap: tokens['ki-pagination-gap'],
   };
   const buttonTheme = {
     ...context,
@@ -263,14 +274,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       {authored.length > 0 && (
         <GroupedControl.Provider value={{ ...inheritedControl, paint: authoredPagePaint }}>
           <Theme.Provider value={buttonTheme}>
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: tokens['ki-pagination-gap'],
-              }}
-            >
+            <View style={row}>
               {authored.map(({ identity, child }) => (
                 <PaginationChild
                   key={identity}
@@ -290,14 +294,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
           <PaginationMore {...resolved} />
         ) : pages > 0 ? (
           <Theme.Provider value={buttonTheme}>
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: tokens[compact ? 'ki-pagination-compact-gap' : 'ki-pagination-gap'],
-              }}
-            >
+            <View style={compact ? { ...row, gap: tokens['ki-pagination-compact-gap'] } : row}>
               {pageAction(page - 1, 'previous')}
               {compact ? (
                 <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
@@ -327,17 +324,4 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         ) : null)}
     </View>
   );
-}
-
-function authoredChildren(
-  children: ReactNode,
-  ...path: (string | number)[]
-): { identity: string; child: ReactNode }[] {
-  return Children.toArray(children).flatMap((child, index) => {
-    if (typeof child === 'string' && !child.trim()) return [];
-    const element = isValidElement<{ children?: ReactNode }>(child) ? child : undefined;
-    const childPath = [...path, element?.key ?? index];
-    if (element?.type === Fragment) return authoredChildren(element.props.children, ...childPath);
-    return [{ identity: JSON.stringify(childPath), child }];
-  });
 }

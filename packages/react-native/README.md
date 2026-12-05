@@ -130,6 +130,7 @@ export function Regions() {
 - `KiCheckboxGroup` uses each child's initial checked state when `value` is omitted. Pass `[]` to clear the selection. `KiRadioGroup` accepts direct `KiRadio` children and reports a new choice with `onChange({ value })`. Each enabled option has its own native focus stop. Activation changes selection.
 - `KiInput` and `KiTextarea` report `onInput({ value })` as a person edits and `onChange({ value })` on commit. The input accepts `start`, `end` and `action` content. The textarea supports `rows` and a character count.
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
+- In a controlled `KiCombobox`, choosing an option with `value=""` reports an empty string. Echoing that value keeps the choice selected, including when the host continues to supply the previous value while saving. Pass `value={[]}` to clear any selection or `value={['']}` to restore the empty-valued choice. An independent `value=""` write also clears the field.
 
 Labels, help and errors are exposed to assistive technology through native
 accessibility. Supply localized `labelHint` with `required` for input, textarea and radio groups.
@@ -145,13 +146,17 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
-For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+Both Select and Combobox use `KiOption label` for the displayed selection and matching, and `accessibilityLabel` for the spoken name. The picker preserves the row content and uses the text passed as children to provide the default display and search caption. The submitted option value comes from `value`, then authored text, then `label`. Use `value=""` to submit an empty string. Give custom trailing actions an `accessibilityLabel` or `label` if their names come from internal component state. An authored caption can name the action. The row name is the fallback.
+
+A linked `KiListItem` reserves its trailing region for trailing actions. Tapping the region leaves the row's destination closed, including over passive content and disabled actions. For a composed action elsewhere inside the row, pass the same `disabled` value to the control and its `KiListItemAction` wrapper from `@kimen/react-native/ki-list-item`. The wrapper keeps the action mounted and consumes touches while disabled.
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
+
+`KiCopyButton` uses `accessibilityLabel`, then an explicit `label`, then the accessible caption. A textless caption keeps the localized Copy default.
 
 Import each view and its token group by tag. Supply the groups for any views
 composed together. The same groups carry each brand's light, dark and preference

@@ -3,7 +3,9 @@
 // @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { computeAriaValue } from '@testing-library/react-native/dist/helpers/accessibility';
+import { useSyncExternalStore } from 'react';
 import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
@@ -15,8 +17,134 @@ import {
 } from '../../elements/browser-tests/fixtures/select-value-cases.js';
 import { action, measurePanel, modal, modalContainer, scrim } from './overlay-support.js';
 import { hosts, renderThemed, state, styles, themed } from './support.js';
+import type * as MockNativeHost from './timeline-host-mock.js';
+
+jest.mock('react-native/Libraries/Text/Text', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('Text'),
+}));
 
 const groups = [tokens];
+
+it.each([
+  { name: 'null', result: null },
+  { name: 'an empty string', result: '' },
+  { name: 'false', result: false },
+])('S8 S12 S27 uses the option value when a custom caption returns $name', async ({ result }) => {
+  const change = jest.fn();
+  let visible = false;
+  const listeners = new Set<() => void>();
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  const updateCaption = (show: boolean) =>
+    act(() => {
+      visible = show;
+      for (const listener of listeners) listener();
+    });
+  function Caption() {
+    return useSyncExternalStore(subscribe, () => visible) ? <Text>I</Text> : result;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Caption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  const row = () => screen.getByRole('option', { name: 'company-001' });
+  async function reportIOSLine(target: ReturnType<typeof row>) {
+    const [caption] = target.queryAll((node) => typeof node.props.onTextLayout === 'function');
+    if (!caption) throw new Error('Missing native caption layout target');
+    await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [{ text: 'I' }] } });
+  }
+  // UIKit may report an I for an empty paragraph.
+  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
+  await reportIOSLine(row());
+  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'company');
+  expect(screen.getByDisplayValue('company')).toBeOnTheScreen();
+  await fireEvent.press(row());
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+
+  await updateCaption(true);
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('I')).toBeOnTheScreen();
+  expect(within(trigger()).queryByText('company-001')).toBeNull();
+
+  await updateCaption(false);
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+});
+
+it('S8 displays the declared label when a custom option renders nothing', async () => {
+  function EmptyCaption() {
+    return null;
+  }
+  await renderThemed(
+    <KiSelect label="Company" value="company-001">
+      <KiOption value="company-001" label="Acme">
+        <EmptyCaption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = screen.getByRole('combobox', { name: 'Company' });
+  expect(within(trigger).getByText('Acme')).toBeOnTheScreen();
+  await fireEvent.press(trigger);
+  expect(within(screen.getByRole('option', { name: 'Acme' })).getByText('Acme')).toBeOnTheScreen();
+});
+
+it('S8 keeps a hidden-caption choice actionable without speaking the caption', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          Internal name
+        </Text>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  await fireEvent.press(screen.getByRole('option', { name: 'Company 1' }));
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+  expect(computeAriaValue(trigger()).text).toBeUndefined();
+});
+
+it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {
+  const onChange = jest.fn();
+  function CompanyCaption() {
+    return <Text>Acme Corporation</Text>;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={onChange}>
+      <KiOption>
+        <CompanyCaption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  const option = screen.getByRole('option', { name: 'Acme Corporation' });
+  expect(within(option).getByText('Acme Corporation')).toBeOnTheScreen();
+  await fireEvent.press(option);
+  expect(onChange.mock.calls).toEqual([[{ value: '' }]]);
+  expect(within(screen.getByRole('combobox')).getByText('Acme Corporation')).toBeOnTheScreen();
+});
 
 it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
   '$name',
@@ -89,6 +217,38 @@ const options = [
     Asia Pacific
   </KiOption>,
 ];
+
+it.each([
+  { optionValue: undefined, mainValue: 'Europe (ID)' },
+  { optionValue: '', mainValue: '' },
+])(
+  '[005 S11] [005 S12] retains the main-branch submitted value "$mainValue"',
+  async ({ optionValue, mainValue }) => {
+    const onChange = jest.fn();
+    const entry = (
+      <KiOption {...(optionValue === undefined ? {} : { value: optionValue })}>
+        Europe<Text style={{ display: 'none' }}> (ID)</Text>
+      </KiOption>
+    );
+    const picker = (saved: boolean) => (
+      <KiSelect
+        label="Region"
+        placeholder="Choose"
+        onChange={onChange}
+        {...(saved ? { value: mainValue } : {})}
+      >
+        {entry}
+      </KiSelect>
+    );
+    const view = await renderThemed(picker(false), { groups });
+    await fireEvent.press(screen.getByRole('combobox'));
+    await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+    expect(onChange.mock.calls).toEqual([[{ value: mainValue }]]);
+    await view.unmount();
+    await renderThemed(picker(true), { groups });
+    expect(within(screen.getByRole('combobox')).getByText('Europe')).toBeOnTheScreen();
+  },
+);
 
 it('[005 S1] [005 S2] [005 S7] [005 S8] [005 S11] [005 S12] [005 S22] [005 S23] commits one focusable option with input before change', async () => {
   const events: unknown[] = [];
@@ -193,6 +353,29 @@ it.each([
     });
   },
 );
+
+it('[005 S1] [005 S8] [005 S27] searches authored text through a custom caption and submits its value', async () => {
+  const change = jest.fn();
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Caption>Acme Corporation</Caption>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox');
+  await fireEvent.press(trigger());
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Acme');
+  expect(screen.getByDisplayValue('Acme')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('option', { name: 'Acme Corporation' }));
+  expect(within(trigger()).getByText('Acme Corporation')).toBeOnTheScreen();
+  expect(trigger()).toHaveAccessibilityValue({ text: 'Acme Corporation' });
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
 
 it('[005 S1] [005 S8] [005 S27] uses the visible option label for display and typeahead', async () => {
   const change = jest.fn();

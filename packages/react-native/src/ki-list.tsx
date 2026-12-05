@@ -5,18 +5,11 @@ import {
   selectionValues,
 } from '#kimen-shared/ki-list-selection';
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
-import {
-  Children,
-  isValidElement,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { authoredChildren } from './authored-children.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiListProps } from './generated/ki-list.js';
 import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
@@ -58,8 +51,8 @@ function normalizeChoices(state: ListState, mode: Mode): ListState {
   const unmatched = new Set(pending?.values);
   const rows = inReadingOrder(state.rows).map((row) => {
     if (!pending) return row;
-    const matches = pending.values.has(row.value);
-    unmatched.delete(row.value);
+    const matches = row.value !== undefined && pending.values.has(row.value);
+    if (row.value !== undefined) unmatched.delete(row.value);
     const selected = matches || (!pending.replace && row.selected);
     return selected === row.selected ? row : { ...row, selected };
   });
@@ -141,7 +134,7 @@ export function KiList(props: KiListProps): ReactElement {
     // Keep the boundary on the list backdrop, beyond the choice's focus ring.
     marginBlockStart: mode === 'none' ? undefined : minimumSpace + dividerWidth,
   };
-  const elements = Children.toArray(children).filter(
+  const elements = authoredChildren(children).filter(
     (child): child is ReactElement => isValidElement(child) && child.type === KiListItem,
   );
   const selected = new Set(
@@ -162,7 +155,8 @@ export function KiList(props: KiListProps): ReactElement {
       )
         return current;
       const edited = old !== undefined && old.authoredSelected !== row.authoredSelected;
-      const selected = !old || edited ? row.authoredSelected : old.selected;
+      const selected =
+        row.value !== undefined && (!old || edited ? row.authoredSelected : old.selected);
       return {
         ...current,
         rows: new Map(current.rows).set(row.id, { ...row, selected }),
@@ -220,9 +214,9 @@ export function KiList(props: KiListProps): ReactElement {
         },
         mode,
       );
-      const values = inReadingOrder(updated.rows)
-        .filter((row) => row.selected && !row.disabled)
-        .map((row) => row.value);
+      const values = inReadingOrder(updated.rows).flatMap((row) =>
+        row.selected && !row.disabled && row.value !== undefined ? [row.value] : [],
+      );
       return {
         ...updated,
         notices: [...current.notices, { value: listSelectionValue(mode, values) }],

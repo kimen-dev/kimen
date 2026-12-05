@@ -35,7 +35,7 @@ export interface KiCopyButtonProps {
    */
   iconName?: string | undefined;
   /**
-   * Accessible name for the icon-only control. Visible slot text supplies the name when present.
+   * Supply a localized accessible name. An explicit accessibilityLabel takes precedence.
    *
    * @defaultValue 'Copy'
    */
@@ -73,6 +73,12 @@ export interface KiCopyButtonProps {
    * places the icon at the inline start. Use plain text or non-interactive markup.
    */
   children?: ReactNode;
+  /**
+   * Accessible name for the control.
+   *
+   * Explicit spoken name for the native copy action.
+   */
+  accessibilityLabel?: string;
 }
 
 const KiCopyButtonDefaults = {
@@ -84,6 +90,9 @@ const KiCopyButtonDefaults = {
   variant: "quaternary",
 } as const satisfies Partial<KiCopyButtonProps>;
 
-export function resolveKiCopyButtonProps(props: KiCopyButtonProps): KiCopyButtonProps & Required<Pick<KiCopyButtonProps, keyof typeof KiCopyButtonDefaults>> {
-  return resolvePropDefaults(props, KiCopyButtonDefaults);
+export function resolveKiCopyButtonProps(props: KiCopyButtonProps): KiCopyButtonProps & Required<Pick<KiCopyButtonProps, keyof typeof KiCopyButtonDefaults>> & { provided: { label: boolean } } {
+  return {
+    ...resolvePropDefaults(props, KiCopyButtonDefaults),
+    provided: { label: props.label !== undefined },
+  };
 }

@@ -60,6 +60,7 @@ export function FormSchemaField({
         roster={choices.map(({ value, label }) => ({
           identity: value,
           label: label.trim(),
+          accessibleLabel: label.trim() || undefined,
           content: label,
           value,
           disabled: false,

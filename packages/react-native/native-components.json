@@ -2397,7 +2397,17 @@
         "reason": "Native has no DOM source lookup. Pass the current source through value."
       }
     ],
+    "hostMembers": {
+      "accessibilityLabel": "Explicit spoken name for the native copy action."
+    },
+    "trackOmissions": {
+      "label": "A supplied label takes precedence while an omitted label is a fallback for a textless caption."
+    },
     "memberGuidance": {
+      "prop:label": {
+        "text": "Supply a localized accessible name. An explicit accessibilityLabel takes precedence.",
+        "reason": "The native action uses the localized Copy default when the caption has no accessible text."
+      },
       "prop:writeClipboard": {
         "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
         "reason": "React Native delegates clipboard writes to the host application."
@@ -4784,7 +4794,7 @@
     "hostMembers": {
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "onDestinationSelect": "Use a host callback when the item is rendered without a navigation bar.",
-      "fallbackLabel": "Provides an accessible name when the tab has neither an explicit name nor exposed children."
+      "fallbackLabel": "Names a tab without an authored caption. Give a custom caption without spoken text an accessibilityLabel."
     },
     "memberGuidance": {
       "prop:href": {

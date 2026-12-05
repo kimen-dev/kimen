@@ -1,17 +1,27 @@
-import { Fragment, isValidElement } from 'react';
+import { isValidElement } from 'react';
+import { Text } from 'react-native';
 import type { ReactNode } from 'react';
+import type { TextProps } from 'react-native';
 
-import { conversationMarkdown, hasConversationMarker } from './conversation-markers.js';
-import type { KiMarkdownProps } from './generated/ki-markdown.js';
-import { inlineLabel } from './inline-label.js';
-import { markdownAnnouncement } from './markdown-announcement.js';
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
+import { conversationMarkdown, conversationMarker } from './conversation-markers.js';
 
-export function messageSourceText(children: ReactNode): string {
-  if (Array.isArray(children)) return children.map(messageSourceText).filter(Boolean).join(' ');
-  if (isValidElement<KiMarkdownProps>(children)) {
-    if (children.type === Fragment) return messageSourceText(children.props.children);
-    if (hasConversationMarker(children.type, conversationMarkdown))
-      return markdownAnnouncement(children.props);
+export function messageSourceText(children: ReactNode, inline = false): string {
+  const parts: string[] = [];
+  for (const child of authoredChildren(children)) {
+    let source = '';
+    if (isValidElement<TextProps>(child)) {
+      if (child.type === Text) {
+        if (!isAccessibilitySubtreeHidden(child.props))
+          source = messageSourceText(child.props.children, true);
+      } else {
+        const read = conversationMarker(child.type, conversationMarkdown);
+        if (typeof read === 'function') source = (read as (props: object) => string)(child.props);
+      }
+    } else if (typeof child !== 'object') source = String(child);
+    if (!inline) source = source.trim();
+    if (source) parts.push(source);
   }
-  return inlineLabel(children).trim();
+  return parts.join(inline ? '' : ' ');
 }

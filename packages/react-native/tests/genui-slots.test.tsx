@@ -11,7 +11,7 @@ import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as tooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
 import { messageGroups } from './message-support.js';
-import { announce, renderThemed, themed } from './support.js';
+import { announce, reducedMotionTheme, renderThemed, themed } from './support.js';
 
 it('S6 paints supported dialog footer text inside native text', async () => {
   const spec = {
@@ -22,7 +22,10 @@ it('S6 paints supported dialog footer text inside native text', async () => {
       slots: { footer: ['Footer message'] },
     },
   };
-  await renderThemed(<KiGenUiView spec={spec} />, { groups: [dialog] });
+  await renderThemed(<KiGenUiView spec={spec} />, {
+    groups: [dialog],
+    theme: reducedMotionTheme,
+  });
   expect(screen.getByText('Footer message')).toBeOnTheScreen();
 });
 

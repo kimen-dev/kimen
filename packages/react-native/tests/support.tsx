@@ -9,6 +9,9 @@ import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { themeGroups } from './theme-support.js';
 
+export const reducedMotionTheme: typeof selectNativeTheme = (settings) =>
+  selectNativeTheme({ ...settings, reducedMotion: true });
+
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
   const { theme = selectNativeTheme, groups, ...props } = options;
   return (

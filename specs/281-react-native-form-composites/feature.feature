@@ -52,3 +52,22 @@ Feature: Native form composites expose mobile actions
     Given a removable chip with custom visual content and a supplied spoken name
     When assistive technology reads the removal action
     Then the action name includes the supplied spoken name
+
+  # S9
+  Scenario Outline: A controlled combobox distinguishes clearing from restoring an empty-valued choice
+    Given the native combobox has "Acme" selected and "No company" has an empty value
+    When the app writes <value>
+    Then the field <result> without a selection event
+
+    Examples:
+      | value                        | result                 |
+      | an empty string              | clears its text        |
+      | an array with an empty entry | displays "No company"  |
+      | an empty array               | clears its text        |
+
+  # S10
+  Scenario: A controlled combobox keeps an empty-valued choice when the app echoes it
+    Given a native combobox with a choice named "No company" whose value is empty
+    When the user chooses "No company" and the app later echoes the submitted value
+    Then the field displays "No company"
+    And the choice is marked selected when the picker reopens, even if its options were reloaded

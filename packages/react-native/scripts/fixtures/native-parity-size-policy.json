@@ -1,0 +1,183 @@
+{
+  "./genui/all": {
+    "main": 200379
+  },
+  "genui:ten-tag-app": {
+    "main": 119152
+  },
+  "./ki-badge": {
+    "main": 875
+  },
+  "./ki-code-block": {
+    "main": 6287
+  },
+  "./ki-copy-button": {
+    "main": 4907
+  },
+  "./ki-fab": {
+    "main": 3731,
+    "measured": 3983,
+    "cause": "Names the FAB from accessible authored text while keeping the legacy painted caption.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-fab-menu": {
+    "main": 6909,
+    "measured": 7007,
+    "cause": "Includes spoken-label filtering for the FAB and menu actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-fab-menu-item": {
+    "main": 2983,
+    "measured": 3145,
+    "cause": "Filters hidden text from the spoken menu label and preserves its authored submitted value.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-menu": {
+    "main": 9999,
+    "measured": 10109,
+    "cause": "Names authored menu rows without their hidden caption text.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-menu-item": {
+    "main": 3056,
+    "measured": 3147,
+    "cause": "Filters hidden authored caption text from the menu action name.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-chip": {
+    "main": 3132
+  },
+  "./ki-chip-group": {
+    "main": 4756
+  },
+  "./ki-select": {
+    "main": 7498,
+    "measured": 7899,
+    "cause": "Preserves a custom caption while measuring empty text and keeps selection values and typeahead independent.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "composeRefs",
+        "minifiedBytes": 241
+      }
+    ]
+  },
+  "./ki-combobox": {
+    "main": 8846,
+    "measured": 9521,
+    "cause": "Keeps custom options visible, restores controlled empty choices through reloads and distinguishes removal actions.",
+    "functions": [
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "KiCombobox",
+        "minifiedBytes": 5571
+      }
+    ]
+  },
+  "./ki-search": {
+    "main": 7563,
+    "measured": 7701,
+    "cause": "Includes the suggestion caption reader and supplied-value fallback for search and removal actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-search-suggestion": {
+    "main": 3225,
+    "measured": 3464,
+    "cause": "Resolves authored suggestion labels and remains actionable when a caption is hidden.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-card": {
+    "main": 4501
+  },
+  "./ki-list": {
+    "main": 7882
+  },
+  "./ki-list-item": {
+    "main": 6178
+  },
+  "./ki-pagination": {
+    "main": 6586
+  },
+  "./ki-timeline-item": {
+    "main": 5691
+  },
+  "./ki-mobile-nav-item": {
+    "main": 2912
+  },
+  "./ki-message": {
+    "main": 5843
+  },
+  "./ki-prompt-input": {
+    "main": 7937
+  },
+  "./ki-filter-bar": {
+    "main": 10307
+  },
+  "./ki-toolbar": {
+    "main": 13095,
+    "measured": 13189,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-user-menu": {
+    "main": 12271,
+    "measured": 12374,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  }
+}

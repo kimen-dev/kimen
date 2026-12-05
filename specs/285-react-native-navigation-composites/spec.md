@@ -131,7 +131,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S11 | Adapted | Theme heights are minimums so scaled labels can grow. |
 | S12 | Adapted | One tab dispatches its authored destination to the host. |
 | S13 | Adapted | Each tab has one platform focus stop. |
-| S14 | Adapted | The tab exposes its name and selected state. |
+| S14 | Adapted | The tab exposes its name and selected state. React Native names a custom caption from its exposed text. Supply accessibilityLabel to override the name or to name a custom component without spoken text. The localized destination name covers an omitted caption. |
 | S15 | Adapted | Native destinations share one token-backed style. |
 
 ### ki-carousel

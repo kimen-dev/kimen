@@ -9,8 +9,6 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
-  Children,
-  Fragment,
   cloneElement,
   isValidElement,
   use,
@@ -26,95 +24,129 @@ import type { ViewProps, ViewStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
-import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-visibility.js';
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
+import { authoredChildren } from './authored-children.js';
 import {
   countAuthoredControls,
   hasAuthoredName,
   isAuthoredControl,
+  isDisabledAction,
 } from './authored-interaction.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { isAccessibilityIcon } from './icon-accessibility.js';
-import { inlineLabel } from './inline-label.js';
-import { KiLink } from './ki-link.js';
-import type { KiLinkProps } from './ki-link.js';
+import { inlineLabel, resolveAccessibleName } from './inline-label.js';
 import { ListRowContext } from './list-row.js';
+import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
-import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiListItemProps } from './generated/ki-list-item.js';
 
+/** Keeps a composed action's disabled touches within its native bounds. */
+export function KiListItemAction({
+  children,
+  disabled,
+}: {
+  readonly children: ReactNode;
+  readonly disabled: boolean;
+}): ReactElement {
+  return (
+    <View
+      accessible={false}
+      collapsable={false}
+      pointerEvents={disabled ? 'box-only' : 'box-none'}
+      onStartShouldSetResponder={disabled ? () => true : undefined}
+    >
+      {children}
+    </View>
+  );
+}
+
 function hasTextOrContent(content: ReactNode): boolean {
-  return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
+  return authoredChildren(content).some(
+    (entry) => typeof entry !== 'string' || entry.trim() !== '',
+  );
 }
 
-const nativeContainers = new Set<unknown>([Fragment, View, ScrollView, Text]);
-
-function slotMayHandleTouch(content: ReactNode): boolean {
-  return Children.toArray(content).some((node) => {
-    if (!isValidElement<ViewProps>(node)) return false;
-    const { type, props } = node;
-    if (props.pointerEvents === 'none' || isDisplayHidden(props)) return false;
-    if (isAuthoredControl(node)) return true;
-    if (nativeContainers.has(type)) return slotMayHandleTouch(props.children);
-    return !isAccessibilityIcon(type);
-  });
-}
-
-function hasLabelContent(content: ReactNode): boolean {
-  return Children.toArray(content).some((node) => {
-    if (!isValidElement<ViewProps>(node)) return typeof node !== 'string' || node.trim() !== '';
-    const { type, props } = node;
-    if (isAccessibilitySubtreeHidden(props) || isAuthoredControl(node)) return false;
-    const icon = accessibleIconName(node);
-    if (icon !== undefined) return Boolean(icon);
-    return hasAuthoredName(props) || !nativeContainers.has(type) || hasLabelContent(props.children);
-  });
-}
-
-function rowText(content: ReactNode): string {
+function rowText(content: ReactNode, authoredValue = false): string {
   return readAccessibleContent(content, {
     textOnly: true,
+    authoredValue,
     exclude: (node) => {
       const { props } = node;
       if (isAuthoredControl(node)) return true;
-      if (props.importantForAccessibility === 'no') return false;
+      if (!authoredValue && props.importantForAccessibility === 'no') return false;
       const role = props.role ?? props.accessibilityRole;
       return (
         hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
       );
     },
-  }).text;
+  });
 }
 
-function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
-  if (Array.isArray(content))
-    return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
-  if (isValidElement<ViewProps>(content) && isAccessibilitySubtreeHidden(content.props))
-    return content;
-  if (
-    isValidElement<ViewProps>(content) &&
-    (content.type === Fragment ||
-      ((content.type === View || content.type === ScrollView) && !isAuthoredControl(content)))
-  ) {
-    return cloneElement(content, undefined, nameTrailingControl(content.props.children, rowLabel));
-  }
-  if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
-    return content;
+// Preserve the native name when the action already has an authored caption.
+function hasAuthoredCaption(content: ReactNode): boolean {
+  return authoredChildren(content).some((child) => {
+    if (!isValidElement<ViewProps>(child))
+      return typeof child !== 'object' && String(child).trim() !== '';
+    const { props } = child;
+    if (isAccessibilitySubtreeHidden(props) || isAuthoredControl(child)) return false;
+    const icon = accessibleIconName(child);
+    if (icon !== undefined) return Boolean(icon);
+    return (
+      (props.importantForAccessibility !== 'no' && hasAuthoredName(props)) ||
+      hasAuthoredCaption(props.children)
+    );
+  });
+}
 
-  const { children } = content.props;
-  if (countAuthoredControls(children) > 0) {
-    const name = inlineLabel(children, false, isAuthoredControl).trim();
-    if (name) return cloneElement(content, { accessibilityLabel: name });
-  }
-  return hasLabelContent(children)
-    ? content
-    : cloneElement(content, { accessibilityLabel: rowLabel });
+function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: string): ReactNode {
+  return authoredChildren(children).map((child) => {
+    if (!isValidElement<ViewProps>(child)) return child;
+    const label = isAccessibilitySubtreeHidden(child.props) ? undefined : rowLabel;
+    if (!isAuthoredControl(child)) {
+      if (
+        (linked || label !== undefined) &&
+        (child.type === View || child.type === ScrollView || child.type === Text)
+      ) {
+        return cloneElement(
+          child,
+          undefined,
+          authoredRowActions(child.props.children, linked, label),
+        );
+      }
+      return child;
+    }
+
+    let action = child;
+    if (label !== undefined && !isNativeLinkType(child.type) && !hasAuthoredName(child.props)) {
+      const { children: caption, label: explicit } = child.props;
+      if (
+        explicit?.trim() ||
+        countAuthoredControls(caption) !== 0 ||
+        !hasAuthoredCaption(caption)
+      ) {
+        const name = resolveAccessibleName({
+          children: caption,
+          label: explicit,
+          exclude: isAuthoredControl,
+          defaultName: label,
+        });
+        if (name) action = cloneElement(child, { accessibilityLabel: name });
+      }
+    }
+    if (!linked) return action;
+
+    return (
+      <KiListItemAction key={child.key} disabled={isDisabledAction(child.props)}>
+        {action}
+      </KiListItemAction>
+    );
+  });
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -134,32 +166,36 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const mode = group?.mode ?? 'none';
   const option = mode !== 'none';
   const checked = option && (group?.selected.has(id) ?? false);
-  const authored =
-    isValidElement<KiLinkProps>(children) &&
-    children.type === KiLink &&
-    children.props.href !== undefined;
-  const primary = normalizeListItemText(rowText(authored ? children.props.children : children));
+  const authored = isNativeLink(children) && children.props.href !== undefined;
+  const caption = authored ? children.props.children : children;
+  const primary = normalizeListItemText(
+    rowText(caption) || inlineLabel(caption, false, isAuthoredControl),
+  );
   const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
-  const rowValue = listItemOptionValue(value, primary);
+  const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
+  const unavailable = disabled;
   const endControls = countAuthoredControls(end);
+  const primaryControls = authored && !option ? 0 : countAuthoredControls(children);
+  const secondaryControls = countAuthoredControls(secondary);
   const controlCount =
-    (authored && !option ? 0 : countAuthoredControls(children)) +
-    countAuthoredControls(start) +
-    countAuthoredControls(secondary) +
-    endControls;
+    primaryControls + secondaryControls + countAuthoredControls(start) + endControls;
   const destination = generatedListItemHref(option, authored, false, href);
   const link = !option && (authored || Boolean(destination));
   const target = option || Boolean(destination);
-  const independent = Boolean(
-    destination && [children, start, secondary, end].some(slotMayHandleTouch),
-  );
   const android = Platform.OS === 'android';
 
   useLayoutEffect(() => {
     if (index !== undefined)
-      register?.({ id, index, label, value: rowValue, disabled, authoredSelected: selected });
-  }, [register, id, index, label, rowValue, disabled, selected]);
+      register?.({
+        id,
+        index,
+        label,
+        value: rowValue,
+        disabled: unavailable,
+        authoredSelected: selected,
+      });
+  }, [register, id, index, label, rowValue, unavailable, selected]);
 
   useLayoutEffect(
     () => () => {
@@ -180,17 +216,23 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   }, [option, authored, href, controlCount, endControls]);
 
   function activate(): void {
-    if (disabled) return;
+    if (unavailable) return;
     if (option) group?.activate(id);
     else if (destination) navigateNative(destination, route);
   }
 
-  const trailing = !option && endControls === 1 ? nameTrailingControl(end, label) : end;
+  const trailingLabel = !option && endControls === 1 ? label : undefined;
+  const trailing =
+    destination || trailingLabel !== undefined
+      ? authoredRowActions(end, Boolean(destination), trailingLabel)
+      : end;
+  const touchContent = (content: ReactNode) =>
+    destination ? authoredRowActions(content, true) : content;
   const step = size === 'sm' || size === 'lg' || size === 'xl' ? (`${size}-` as const) : '';
   const multiLine = hasTextOrContent(secondary);
   const primarySize = tokens[`ki-list-item-${step}primary-font-size`];
   const markSize = tokens['ki-list-item-indicator-size'].em * primarySize;
-  const active = pressed && !disabled;
+  const active = pressed && !unavailable;
   const shape =
     option || link ? tokens['ki-list-item-interactive-radius'] : tokens['ki-list-item-radius'];
   const touch = tokens['ki-layout-touch-target'];
@@ -244,21 +286,70 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     backgroundColor: background,
   };
 
-  function slot(content: ReactNode, style: typeof primaryStyle) {
-    if (!independent) return <OverlayContent style={style}>{content}</OverlayContent>;
+  const zero = tokens['ki-layout-spacing-zero'];
+  const overlay = {
+    position: 'absolute' as const,
+    top: zero,
+    bottom: zero,
+    start: zero,
+    end: zero,
+  };
+  const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
+  const name = option
+    ? label || value
+    : primary || (!hasTextOrContent(caption) ? detail : undefined);
+  const groupPrimary = primaryControls === 0;
+  const groupSecondary = groupPrimary && secondaryControls === 0;
+  const semantics = {
+    accessibilityLabel: name === '' ? undefined : name,
+    accessibilityState: { disabled: unavailable, checked: option ? checked : undefined },
+    accessibilityHint: (option || groupSecondary) && primary && detail ? detail : undefined,
+    importantForAccessibility: 'yes' as const,
+  };
+  const pressHandlers = {
+    onPressIn: () => {
+      setPressed(true);
+    },
+    onPressOut: () => {
+      setPressed(false);
+    },
+    onPress: activate,
+  };
+  function semanticTarget(body: ReactNode, style: ViewStyle): ReactElement {
     return (
-      <View pointerEvents={slotMayHandleTouch(content) ? 'box-none' : 'none'}>
-        <OverlayContent style={style}>{content}</OverlayContent>
-      </View>
+      <Pressable
+        {...semantics}
+        accessible={!android || !unavailable}
+        screenReaderFocusable={android && unavailable}
+        focusable={!unavailable}
+        role={unavailable && !android ? undefined : role}
+        pointerEvents={unavailable ? 'none' : undefined}
+        disabled={unavailable}
+        {...focusEvents}
+        {...(!unavailable && pressHandlers)}
+        onAccessibilityTap={unavailable ? undefined : activate}
+        style={style}
+      >
+        {body}
+      </Pressable>
     );
   }
+
+  const primaryContent = (
+    <OverlayContent style={primaryStyle}>
+      {option && authored ? primary : touchContent(children)}
+    </OverlayContent>
+  );
+  const secondaryContent = multiLine && (
+    <OverlayContent style={secondaryStyle}>{touchContent(secondary)}</OverlayContent>
+  );
 
   const content = (
     <>
       <View
-        pointerEvents={independent ? 'box-none' : target ? 'none' : undefined}
-        accessibilityElementsHidden={target && !independent}
-        importantForAccessibility={target && !independent ? 'no-hide-descendants' : 'auto'}
+        pointerEvents={option ? 'none' : undefined}
+        accessibilityElementsHidden={option}
+        importantForAccessibility={option ? 'no-hide-descendants' : 'auto'}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -267,12 +358,35 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           gap: rowStyle.gap,
         }}
       >
-        {hasTextOrContent(start) && slot(start, primaryStyle)}
-        <View pointerEvents={independent ? 'box-none' : undefined} style={{ flex: 1 }}>
-          {slot(option && authored ? primary : children, primaryStyle)}
-          {multiLine && slot(secondary, secondaryStyle)}
+        {hasTextOrContent(start) && (
+          <OverlayContent style={primaryStyle}>{touchContent(start)}</OverlayContent>
+        )}
+        <View style={{ flex: 1 }}>
+          {destination &&
+            semanticTarget(
+              <>
+                {groupPrimary && primaryContent}
+                {groupSecondary && secondaryContent}
+              </>,
+              {
+                ...(!groupPrimary && overlay),
+                direction,
+                minWidth: touch,
+                minHeight: touch,
+              },
+            )}
+          {(!destination || !groupPrimary) && primaryContent}
+          {(!destination || !groupSecondary) && secondaryContent}
         </View>
-        {hasTextOrContent(trailing) && slot(trailing, secondaryStyle)}
+        {hasTextOrContent(trailing) && (
+          <View
+            accessible={false}
+            collapsable={destination ? false : undefined}
+            onStartShouldSetResponder={destination ? () => true : undefined}
+          >
+            <OverlayContent style={secondaryStyle}>{trailing}</OverlayContent>
+          </View>
+        )}
       </View>
       {link && (
         <DecorativeGlyph
@@ -324,83 +438,38 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            position: 'absolute',
-            top: tokens['ki-layout-spacing-zero'],
-            bottom: tokens['ki-layout-spacing-zero'],
-            start: tokens['ki-layout-spacing-zero'],
-            end: tokens['ki-layout-spacing-zero'],
+            ...overlay,
             borderRadius: shape,
             borderWidth: tokens['ki-outline-hairline-width'],
             borderColor: tokens['ki-text-high-em'],
           }}
         />
       )}
-      {focused && !disabled && <ContentFocus radius={shape} />}
+      {focused && !unavailable && <ContentFocus radius={shape} />}
     </>
   );
 
-  const zero = tokens['ki-layout-spacing-zero'];
-  const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
-  const semantics = {
-    accessibilityLabel: label ? label : undefined,
-    accessibilityState: { disabled, checked: option ? checked : undefined },
-    accessibilityHint: primary && detail ? detail : undefined,
-    importantForAccessibility: 'yes' as const,
-  };
-  const targetStyle: ViewStyle = independent
-    ? {
-        position: 'absolute',
-        top: zero,
-        bottom: zero,
-        start: zero,
-        end: zero,
-        minWidth: touch,
-        minHeight: touch,
-      }
-    : rowStyle;
-  const surface = !target ? (
-    <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
-      {content}
-    </View>
-  ) : disabled ? (
-    <View
-      {...semantics}
-      accessible={!android}
-      screenReaderFocusable={android}
-      focusable={false}
-      role={android ? role : undefined}
-      pointerEvents="none"
-      style={targetStyle}
-    >
-      {independent ? undefined : content}
-    </View>
-  ) : (
+  if (!target)
+    return (
+      <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
+        {content}
+      </View>
+    );
+
+  if (!destination) return semanticTarget(content, rowStyle);
+
+  // The row receives passive touches after any descendant responder.
+  return (
     <Pressable
-      {...semantics}
-      accessible
-      focusable
-      role={role}
-      {...focusEvents}
-      onPressIn={() => {
-        setPressed(true);
-      }}
-      onPressOut={() => {
-        setPressed(false);
-      }}
-      onPress={activate}
-      onAccessibilityTap={activate}
-      style={targetStyle}
+      accessible={false}
+      focusable={false}
+      importantForAccessibility="no"
+      disabled={unavailable}
+      style={rowStyle}
+      {...pressHandlers}
     >
-      {independent ? undefined : content}
-    </Pressable>
-  );
-  return independent ? (
-    <View style={rowStyle}>
-      {surface}
       {content}
-    </View>
-  ) : (
-    surface
+    </Pressable>
   );
 }
 
