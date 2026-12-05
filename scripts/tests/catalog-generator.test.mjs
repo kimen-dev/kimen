@@ -99,6 +99,7 @@ test('S2 requires a prop binding for possessives, compounds and inflected instru
     'Use href-only navigation.',
     'Use href-enabled navigation.',
     'Use href-based-only navigation.',
+    'Use custom-href navigation.',
     'An HTTPS-only transcript-href-based destination.',
   ]) {
     const name = sentence.includes('transcript-href') ? 'transcript-href' : 'href';
@@ -130,6 +131,7 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
     'Use img-only logos.',
     'Use img-first logos.',
     'Use img-based-only logos.',
+    'Use inline-img logos.',
     'Use output-only status.',
     'Use strong-wrapped copy for emphasis.',
     'Use the FIGCAPTION’s content.',
@@ -154,7 +156,7 @@ test('S2 binds the longest known prop at a compound boundary', () => {
   const manifest = manifestWith(
     ['href', 'href-enabled'].map((name) => ({ name, type: { text: 'string' } })),
   );
-  const sentence = 'Use href-enabled-first navigation.';
+  const sentence = 'Use custom-href-enabled-first navigation.';
   manifest.modules[0].declarations[0].whenToUse = sentence;
   assert.throws(() => deriveCatalog(manifest, catalogOptions), /bind "href-enabled"/u);
   assert.doesNotThrow(() =>
@@ -167,9 +169,9 @@ test('S2 binds the longest known prop at a compound boundary', () => {
 
 // @spec:301-catalog-host-options
 test('S9 generation distinguishes Kimen tags and ordinary compounds from HTML authoring', () => {
-  const manifest = manifestWith([]);
+  const manifest = manifestWith([{ name: 'href', type: { text: 'string' } }]);
   manifest.modules[0].declarations[0].whenToUse =
-    'Use ki-button-only controls with link-like styling and form-data values inside ki-app-shell.';
+    'Use ki-button-only controls with link-like styling and form-data values inside ki-app-shell, <host-img>, and <host-href>.';
   assert.doesNotThrow(() => deriveCatalog(manifest, catalogOptions));
 });
 
