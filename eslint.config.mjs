@@ -195,6 +195,40 @@ export default tseslint.config(
     },
   },
   {
+    // The compiled Next acceptance uses the same workspace matrix as Elements.
+    // Both imports are test harnesses and are absent from published outputs.
+    files: ['packages/react/tests/next-in-process.test.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./elements/scripts/ssr-example-acceptance\\.mjs$',
+            '^\\./fixtures/next/in-process\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The copied App Router fixture is JavaScript and has no TS project.
+    files: ['packages/react/tests/fixtures/next/app/ssr-matrix/route.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { Response: 'readonly' } },
+    rules: {
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^@kimen/elements/hydrate$'],
+        },
+      ],
+    },
+  },
+  {
     // By-name glyph registrations go through the native build's reviewed source boundary.
     files: [
       'packages/react-native/src/ki-meter.tsx',
