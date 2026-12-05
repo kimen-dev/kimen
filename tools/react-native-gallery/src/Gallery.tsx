@@ -5,7 +5,7 @@ import generatedPages from '../generated/pages.json';
 import { themes } from '../generated/registry';
 import { Example } from './Example';
 import { Presentation } from './Presentation';
-import { Action, AppearanceControls, GalleryText } from './controls';
+import { Action, AppearanceControls, GalleryText, useGalleryFocus } from './controls';
 import { baselineChecks, copy } from './copy';
 import type { Appearance, Page } from './model';
 import { initialAppearance, visiblePages } from './model';
@@ -133,6 +133,7 @@ function GalleryRoutes({
   readonly update: (next: Partial<Appearance>) => void;
 }) {
   const { direction, tokens, typography } = useKimenTheme();
+  const searchFocus = useGalleryFocus();
   const [query, setQuery] = useState('');
   const [route, setRoute] = useState<{ page: Page; active: number }>();
   const page = route?.page;
@@ -259,6 +260,8 @@ function GalleryRoutes({
                 autoCapitalize="none"
                 autoCorrect={false}
                 onChangeText={setQuery}
+                onFocus={searchFocus.focus}
+                onBlur={searchFocus.blur}
                 placeholder={copy.search}
                 placeholderTextColor={tokens['ki-text-med-em']}
                 style={{
@@ -272,6 +275,7 @@ function GalleryRoutes({
                   fontSize,
                   fontWeight,
                   lineHeight,
+                  ...searchFocus.outline,
                 }}
                 value={query}
               />

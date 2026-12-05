@@ -15,7 +15,8 @@ export function useGalleryFocus() {
     outline: focused
       ? {
           outlineColor: tokens['ki-focus-ring-color'],
-          outlineWidth: tokens['ki-layout-border-width'],
+          outlineWidth: tokens['ki-focus-ring-width'],
+          outlineOffset: tokens['ki-focus-ring-offset'],
         }
       : {},
   };

@@ -235,6 +235,17 @@ it('S2 searches the inventory and S1 opens an example page', async () => {
   expect(screen.getByText(/^State 2 of /u)).toBeVisible();
 });
 
+it('S2 paints the gallery focus ring on the inventory search', async () => {
+  await render(<Gallery />);
+  const search = screen.getByLabelText(copy.search);
+  const outline = () => StyleSheet.flatten(search.props['style']).outlineWidth;
+  expect(outline()).toBeUndefined();
+  await fireEvent(search, 'focus');
+  expect(outline()).toBeGreaterThan(0);
+  await fireEvent(search, 'blur');
+  expect(outline()).toBeUndefined();
+});
+
 it('S3 updates the example when appearance controls change on its open page', async () => {
   const dimensions = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...dimensions, fontScale: 1 });
@@ -530,7 +541,8 @@ it('S1 shows and clears token-backed focus on the projected Filters trigger', as
   expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
   await fireEvent(filters(), 'focus');
   expect(filters()).toHaveStyle({
-    outlineWidth: tokens['ki-layout-border-width'],
+    outlineWidth: tokens['ki-focus-ring-width'],
+    outlineOffset: tokens['ki-focus-ring-offset'],
     outlineColor: tokens['ki-focus-ring-color'],
   });
   await fireEvent(filters(), 'blur');
