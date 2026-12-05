@@ -174,7 +174,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S1 | Adapted | The layout switches at 600 dp and keeps authored content while moving Confirm. |
 | S2 | Applies | Always-fullscreen fills a wide modal window. |
 | S3 | Applies | The default modal remains centered in a narrow window. |
-| S4 | Adapted | The header stays above the native body ScrollView when it fits within 40% of the measured viewport. At every text scale, a taller header joins the scroll so every action remains reachable. |
+| S4 | Adapted | The header stays fixed when it fits within 40% of the measured viewport. A taller header scrolls with the form. The heading and actions remain mounted and retain focus across the change. |
 | S5 | Adapted | The native presentation requests screen-reader focus through initialFocus or the heading target. |
 | S6 | Adapted | The platform dismissal callback asks the host before closing. |
 | S7 | Adapted | The fullscreen close action asks the host before closing. |

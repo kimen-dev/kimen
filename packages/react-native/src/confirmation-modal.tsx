@@ -93,6 +93,7 @@ export function ConfirmationModal({
             }}
           >
             <DialogScrollBody
+              backgroundColor={tokens['ki-confirmation-bg']}
               header={(onLayout) => (
                 <View
                   onLayout={onLayout}

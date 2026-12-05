@@ -20,6 +20,7 @@ import {
   layout,
   material,
   modal,
+  mockScreenReaderTarget,
   modalContainer,
   queuedSpeech,
   styles,
@@ -154,22 +155,33 @@ it.each([1, 1.9, 2])(
         ))}
       </KiConfirmation>,
     );
-    await fireEvent(modal(), 'show');
-    const head = screen.getByRole('header', { name: request.heading }).parent;
-    const viewport = head?.parent;
-    if (!head || !viewport) throw new Error('Missing confirmation layout');
+    const { focus, nativeTag, restore } = mockScreenReaderTarget(request.heading);
+    try {
+      await fireEvent(modal(), 'show');
+      expect(focus).toHaveBeenCalledWith(nativeTag);
+    } finally {
+      restore();
+    }
+    const focusedHeading = screen.getByRole('header', { name: request.heading });
+    const close = action('Close');
+    const head = focusedHeading.parent;
+    const pinnedHeader = head?.parent;
     const scroll = () => first(hosts('RCTScrollView'));
-    const closeInScroll = () => scroll().queryAll((node) => node === action('Close'));
+    const viewport = scroll().parent;
+    if (!head || !pinnedHeader || !viewport) throw new Error('Missing confirmation layout');
     await fireEvent(head, 'layout', layout(320, 150));
     await fireEvent(viewport, 'layout', layout(320, 680));
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 460 } } });
-    expect(closeInScroll()).toHaveLength(0);
+    expect(styles(pinnedHeader).transform).toBeDefined();
     expect(scroll().queryAll((node) => node === screen.getByText('Preview line 20'))).toHaveLength(
       1,
     );
 
     await fireEvent(viewport, 'layout', layout(320, 300));
-    expect(closeInScroll()).toHaveLength(1);
+    expect(screen.getByRole('header', { name: request.heading }) === focusedHeading).toBe(true);
+    expect(action('Close') === close).toBe(true);
+    expect(styles(pinnedHeader).transform).toBeUndefined();
+    expect(focus).toHaveBeenCalledTimes(1);
     await fireEvent.scroll(scroll(), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
     await fireEvent.press(action('Close'));
     expect(screen.queryByRole('header', { name: request.heading })).toBeNull();

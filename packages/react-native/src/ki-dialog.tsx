@@ -121,6 +121,7 @@ export function KiDialog(props: KiDialogProps) {
     true,
   );
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
+  const backgroundColor = tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'];
   const border = tokens['ki-dialog-border'];
   const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
   const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
@@ -251,14 +252,18 @@ export function KiDialog(props: KiDialogProps) {
                   width: full
                     ? undefined
                     : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
-                  backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
+                  backgroundColor,
                   borderRadius: full ? undefined : tokens['ki-dialog-radius'],
                   borderColor: border?.color,
                   borderWidth: border?.width,
                   boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
                 }}
               >
-                <DialogScrollBody fullscreen={full} header={header}>
+                <DialogScrollBody
+                  fullscreen={full}
+                  backgroundColor={backgroundColor}
+                  header={header}
+                >
                   {description && (
                     <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
                       {description}
