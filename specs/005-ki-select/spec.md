@@ -511,7 +511,7 @@ Feature: Select
   the select commits the value, closes the popup, and restores trigger focus.
   Event listeners can reopen the popup or move focus after the commit.
   Selection writes and resets requested during focus restoration or either
-  notification apply in order after the event pair.
+  notification keep the latest desired state, which applies after the event pair.
   Programmatic `value` writes and roster changes dispatch
   no `input`/`change` (native parity — programmatic mutation is silent).
 - **FR-006**: Pointer path: activating the trigger toggles the popup;

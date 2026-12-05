@@ -48,6 +48,15 @@ type RosterOption = SelectOptionRecord & {
   language: { lang?: string; dir?: string };
 };
 
+type CommitRequest =
+  | { kind: 'value'; value: string | null | undefined }
+  | { kind: 'reset'; value: string | null }
+  | { kind: 'choice'; option: HTMLElement };
+interface CommitState {
+  desired?: CommitRequest;
+  rosterChanged?: boolean;
+}
+
 /**
  * A form-associated select-only combobox for choosing one option from
  * declarative `ki-option` children.
@@ -229,7 +238,7 @@ export class KiSelect {
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
-  private commitRequests: (() => void)[] | undefined;
+  private committing: CommitState | undefined;
   private typed = '';
   private typedAt = 0;
 
@@ -338,6 +347,9 @@ export class KiSelect {
   componentDidLoad(): void {
     Object.defineProperty(this.host, selectFormValueKey, {
       get: () => {
+        // A later wrapper render must be able to replace a deferred request,
+        // even while its value still matches the selection seen by listeners.
+        if (this.committing?.desired) return undefined;
         const element = this.selectedOption?.identity;
         const slot = this.host.shadowRoot?.querySelector('slot');
         return element && slot?.assignedElements({ flatten: true }).includes(element)
@@ -423,10 +435,7 @@ export class KiSelect {
 
   formResetCallback(): void {
     const declaredValue = this.host.getAttribute('value');
-    if (this.commitRequests)
-      this.commitRequests.push(() => {
-        this.resetValue(declaredValue);
-      });
+    if (this.committing) this.committing.desired = { kind: 'reset', value: declaredValue };
     else this.resetValue(declaredValue);
   }
 
@@ -535,8 +544,8 @@ export class KiSelect {
   };
 
   private reconcileRoster(request?: string | null): void {
-    if (this.commitRequests) {
-      this.commitRequests.push(this.handleSlotChange);
+    if (this.committing) {
+      this.committing.rosterChanged = true;
       return;
     }
     const slot = this.host.shadowRoot?.querySelector('slot');
@@ -613,10 +622,8 @@ export class KiSelect {
   }
 
   private requestValue(value: string | null | undefined): void {
-    if (this.commitRequests) {
-      this.commitRequests.push(() => {
-        this.requestValue(value);
-      });
+    if (this.committing) {
+      this.committing.desired = { kind: 'value', value };
       // Stencil stores the write before calling the watcher. Keep the
       // committed projection visible throughout both notifications.
       this.projectValue(selectFormValue(this.selectedOption) ?? '');
@@ -641,10 +648,8 @@ export class KiSelect {
       !this.listboxElement?.matches(':popover-open')
     )
       return;
-    if (this.commitRequests) {
-      this.commitRequests.push(() => {
-        this.commit(target);
-      });
+    if (this.committing) {
+      this.committing.desired = { kind: 'choice', option: target };
       return;
     }
     // The rendered row can outlive its light-DOM option until slotchange.
@@ -664,8 +669,8 @@ export class KiSelect {
       this.userInvalid = false;
       this.syncValidity();
     }
-    const requests: (() => void)[] = [];
-    this.commitRequests = requests;
+    const committing: CommitState = {};
+    this.committing = committing;
     try {
       this.close();
       this.triggerElement?.focus();
@@ -674,8 +679,12 @@ export class KiSelect {
         this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
       }
     } finally {
-      this.commitRequests = undefined;
-      for (const apply of requests) apply();
+      this.committing = undefined;
+      const { desired, rosterChanged } = committing;
+      if (desired?.kind === 'reset') this.resetValue(desired.value);
+      else if (desired?.kind === 'value') this.requestValue(desired.value);
+      else if (desired?.kind === 'choice') this.commit(desired.option);
+      else if (rosterChanged) this.reconcileRoster();
     }
   }
 

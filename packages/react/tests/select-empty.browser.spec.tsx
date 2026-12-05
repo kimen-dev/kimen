@@ -313,6 +313,52 @@ it.each(['fr', ''])(
   },
 );
 
+it(`S1 S8 S34 keeps the latest React ${version} value written during a Select commit`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (value: string) => {
+    flushSync(() =>
+      root?.render(
+        <KiSelect label="Country" name="country" value={value}>
+          <KiOption value="pt">Portugal</KiOption>
+          <KiOption value="fr">France</KiOption>
+          <KiOption value="es">Spain</KiOption>
+        </KiSelect>,
+      ),
+    );
+  };
+  render('pt');
+  await expect.poll(() => labels(fieldForm)).toEqual(['Portugal']);
+  const field = fieldForm.querySelector('ki-select');
+  const trigger = field?.shadowRoot?.querySelector<HTMLButtonElement>('[part="trigger"]');
+  const row = field?.shadowRoot?.querySelectorAll<HTMLElement>('[role="option"]')[2];
+  if (!field || !trigger || !row) throw new Error('missing reentrant Select fixture');
+  const seen: [string, string, FormDataEntryValue | null][] = [];
+  for (const [type, desired] of [
+    ['input', 'fr'],
+    ['change', 'es'],
+  ] as const) {
+    field.addEventListener(type, () => {
+      render(desired);
+      seen.push([type, field.value, new FormData(fieldForm).get('country')]);
+    });
+  }
+  trigger.click();
+  await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true');
+  row.click();
+  expect(seen).toEqual([
+    ['input', 'es', 'es'],
+    ['change', 'es', 'es'],
+  ]);
+  expect(new FormData(fieldForm).get('country')).toBe('es');
+  await expect.poll(() => labels(fieldForm)).toEqual(['Spain']);
+});
+
 it(`S1 S34 keeps a chosen empty duplicate through an unrelated React ${version} rerender`, async () => {
   expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
   expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
