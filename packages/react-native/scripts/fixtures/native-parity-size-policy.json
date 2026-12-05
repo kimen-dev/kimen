@@ -77,7 +77,7 @@
   },
   "./ki-select": {
     "main": 7498,
-    "measured": 7907,
+    "measured": 7899,
     "cause": "Preserves a custom caption while measuring empty text and keeps selection values and typeahead independent.",
     "functions": [
       {
@@ -96,7 +96,7 @@
   },
   "./ki-combobox": {
     "main": 8846,
-    "measured": 9518,
+    "measured": 9521,
     "cause": "Keeps custom options visible, restores controlled empty choices through reloads and distinguishes removal actions.",
     "functions": [
       {
@@ -158,21 +158,6 @@
   "./ki-filter-bar": {
     "main": 10307
   },
-  "./ki-form": {
-    "main": 12723,
-    "measured": 12800,
-    "cause": "The country picker uses Select and keeps opaque captions while providing a fallback after empty layout.",
-    "functions": [
-      {
-        "name": "OptionCaption",
-        "minifiedBytes": 307
-      },
-      {
-        "name": "optionContent",
-        "minifiedBytes": 426
-      }
-    ]
-  },
   "./ki-toolbar": {
     "main": 13095,
     "measured": 13189,
@@ -192,36 +177,6 @@
       {
         "name": "inlineLabel",
         "minifiedBytes": 258
-      }
-    ]
-  },
-  "./ki-wizard": {
-    "main": 16138,
-    "measured": 16266,
-    "cause": "The bundled form picker preserves custom captions and uses the supplied value for an empty caption.",
-    "functions": [
-      {
-        "name": "OptionCaption",
-        "minifiedBytes": 307
-      },
-      {
-        "name": "optionContent",
-        "minifiedBytes": 426
-      }
-    ]
-  },
-  "./ki-wizard-step": {
-    "main": 13314,
-    "measured": 13396,
-    "cause": "The bundled form picker preserves custom captions and uses the supplied value for an empty caption.",
-    "functions": [
-      {
-        "name": "OptionCaption",
-        "minifiedBytes": 307
-      },
-      {
-        "name": "optionContent",
-        "minifiedBytes": 426
       }
     ]
   }

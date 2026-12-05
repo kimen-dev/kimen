@@ -9,6 +9,7 @@ import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextProps } from 'react-native';
 
 import { ChoiceRow } from './choice-row.js';
 import { composeRefs } from './compose-refs.js';
@@ -16,7 +17,6 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import type { resolveKiSelectProps } from './generated/ki-select.js';
-import { OptionCaption } from './option-caption.js';
 import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
@@ -29,7 +29,7 @@ export interface OptionRow {
   accessibleLabel: string | undefined;
   content?: ReactNode;
   hideCaption?: boolean | undefined;
-  captionFallback?: string | undefined;
+  renderCaption?: ((props: TextProps) => ReactElement) | undefined;
   render?: (presentation: OptionContext) => ReactElement;
   value: string;
   disabled: boolean;
@@ -77,12 +77,7 @@ export function SelectControl({
   const highlight = match < 0 ? first : match;
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
-  const fallback = selected?.captionFallback;
-  const text = selected
-    ? fallback
-      ? selected.content
-      : selected.label || selected.content
-    : options.placeholder;
+  const text = selected ? selected.label || selected.content : options.placeholder;
   const error = options.disabled ? undefined : custom.error;
   const name = fieldName(
     options.label,
@@ -243,11 +238,7 @@ export function SelectControl({
           };
         }}
       >
-        {fallback ? (
-          <OptionCaption key={selected.identity} {...captionProps} fallback={fallback} />
-        ) : (
-          <Text {...captionProps} />
-        )}
+        {selected?.renderCaption?.(captionProps) ?? <Text {...captionProps} />}
         <DecorativeGlyph
           name="chevron-down"
           size={tokens['ki-select-indicator-glyph-size']}
@@ -315,7 +306,6 @@ export function SelectControl({
               : choice.accessibleLabel,
             children: choice.content ?? choice.label,
             hideCaption: choice.hideCaption,
-            captionFallback: choice.captionFallback,
             surface: tokens['ki-select-listbox-bg'],
             selected: index === selectedIndex,
             highlighted: index === highlight,
