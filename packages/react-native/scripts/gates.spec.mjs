@@ -96,5 +96,6 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6513);
+  // The item entry includes the generated minute and hour locale data.
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(19_608);
 });
