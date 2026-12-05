@@ -20,7 +20,6 @@ export function prepareOverlayDisclosure(
   pilot: boolean,
   expanded: boolean,
   requestOpen: (open: boolean) => void,
-  closeLabel: string,
   disclosureLabels: DisclosureLabels,
 ): ReactElement<TriggerProps> {
   const original = element.props;
@@ -30,9 +29,10 @@ export function prepareOverlayDisclosure(
   const triggerLabel =
     readAccessibilityProp(original, nativeName) ??
     (typeof original.children === 'function' ? undefined : plainText(original.children));
-  const label = expanded && closeLabel.trim() ? closeLabel : triggerLabel;
   const action =
-    android && !unavailable ? clearableDisclosureAction(expanded, label, disclosureLabels) : null;
+    android && !unavailable
+      ? clearableDisclosureAction(expanded, triggerLabel, disclosureLabels)
+      : null;
   const extraActions = original.accessibilityActions?.filter(({ name }) => !isDisclosure(name));
   return cloneElement(element, {
     'aria-expanded': undefined,

@@ -260,14 +260,14 @@ it('S4 opens and collapses the split menu through TalkBack without invoking Save
   const expand = { nativeEvent: { actionName: 'kimen-expand' } };
   const collapse = { nativeEvent: { actionName: 'kimen-collapse' } };
   expect(trigger().props.accessibilityActions).toEqual([
-    { name: 'kimen-expand', label: 'More save options' },
+    { name: 'kimen-expand', label: 'Expand More save options' },
   ]);
   await fireEvent(trigger(), 'accessibilityAction', expand);
   await fireEvent(trigger(), 'accessibilityAction', expand);
   expect(state(trigger()).expanded).toBeUndefined();
   expect(screen.getByRole('menuitem', { name: 'Save a copy' })).toBeOnTheScreen();
   expect(trigger().props.accessibilityActions).toEqual([
-    { name: 'kimen-collapse', label: 'Close menu' },
+    { name: 'kimen-collapse', label: 'Collapse More save options' },
   ]);
   await fireEvent(trigger(), 'accessibilityAction', collapse);
   await fireEvent(trigger(), 'accessibilityAction', collapse);

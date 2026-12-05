@@ -1,7 +1,7 @@
 // @native:ki-icon-button
 // @spec:022-ki-icon-button
 import { expect, it, jest } from '@jest/globals';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -143,6 +143,53 @@ it('S19 S20 toggles an Android icon button through either disclosure or press', 
   expect(state(control()).checked).toBe(false);
   expect(change.mock.calls).toEqual([[{ selected: true }], [{ selected: false }]]);
   expect(click).toHaveBeenCalledTimes(2);
+});
+
+it('S20 names and announces the Android disclosure transition on the same host', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const speak = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .mockImplementation(() => undefined);
+  speak.mockClear();
+  const click = jest.fn();
+  const render = (expanded?: boolean) => (
+    <KiIconButton label="Details" expanded={expanded} onClick={click} />
+  );
+  const view = await renderThemed(render(false));
+  const control = screen.getByRole('button', { name: 'Details' });
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand Details' },
+  ]);
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+
+  const disclosureLabels = {
+    expand: '{name} öffnen',
+    collapse: '{name} schließen',
+    expanded: '{name} ist ausgeklappt',
+    collapsed: '{name} ist eingeklappt',
+  };
+  await view.rerender(themed(render(true), { disclosureLabels }));
+  expect(screen.getByRole('button', { name: 'Details' })).toBe(control);
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Details schließen' },
+  ]);
+  expect(speak).toHaveBeenLastCalledWith('Details ist ausgeklappt');
+  await fireEvent(control, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+  await fireEvent(control, 'accessibilityAction', {
+    nativeEvent: { actionName: 'kimen-collapse' },
+  });
+  expect(click).toHaveBeenCalledTimes(2);
+
+  await view.rerender(themed(render(false), { disclosureLabels }));
+  expect(control.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Details öffnen' },
+  ]);
+  expect(speak).toHaveBeenLastCalledWith('Details ist eingeklappt');
+  await view.rerender(themed(render(), { disclosureLabels }));
+  expect(control.props.accessibilityActions).toEqual([]);
+  expect(speak.mock.calls).toEqual([['Details ist ausgeklappt'], ['Details ist eingeklappt']]);
 });
 
 it('S20 removes both optional states after exposing explicit false', async () => {

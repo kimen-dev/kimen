@@ -28,7 +28,7 @@ export interface KiButtonProps {
    */
   disabled?: boolean;
   /**
-   * App-owned disclosure state for a button that opens a menu or panel. iOS exposes expanded accessibility state. Android offers a removable accessibility action. It uses the button name when plain text is available, or the provider’s localized disclosureLabels.
+   * App-owned disclosure state for a button that opens a menu or panel. iOS exposes expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.
    */
   expanded?: "false" | "true" | undefined;
   /**

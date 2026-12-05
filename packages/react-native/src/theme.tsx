@@ -35,20 +35,33 @@ export interface KimenThemeProviderProps {
   readonly onNavigate?: (href: string) => void;
   /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
-  /** Localized Android disclosure labels for triggers without a plain-text name. */
-  readonly disclosureLabels?: { readonly expand: string; readonly collapse: string };
+  /** Localized Android disclosure actions and state announcements. Use {name} to position the trigger name. */
+  readonly disclosureLabels?: {
+    readonly expand: string;
+    readonly collapse: string;
+    readonly expanded?: string;
+    readonly collapsed?: string;
+  };
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;
 }
 
 const { expandLabel, collapseLabel } = resolveKiTreeItemProps({ itemKey: '' });
-const defaultDisclosureLabels: DisclosureLabels = { expand: expandLabel, collapse: collapseLabel };
+const defaultDisclosureLabels: DisclosureLabels = {
+  expand: expandLabel,
+  collapse: collapseLabel,
+  expanded: 'Expanded',
+  collapsed: 'Collapsed',
+};
 
-function resolveDisclosureLabels(labels: DisclosureLabels | undefined): DisclosureLabels {
-  if (!labels) return defaultDisclosureLabels;
+function resolveDisclosureLabels(
+  labels: NonNullable<KimenThemeProviderProps['disclosureLabels']>,
+): DisclosureLabels {
   return {
     expand: labels.expand.trim() ? labels.expand : defaultDisclosureLabels.expand,
     collapse: labels.collapse.trim() ? labels.collapse : defaultDisclosureLabels.collapse,
+    expanded: labels.expanded?.trim() ? labels.expanded : defaultDisclosureLabels.expanded,
+    collapsed: labels.collapsed?.trim() ? labels.collapsed : defaultDisclosureLabels.collapsed,
   };
 }
 

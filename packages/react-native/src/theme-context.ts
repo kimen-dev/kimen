@@ -22,6 +22,8 @@ export interface NativeSafeAreaInsets {
 export interface DisclosureLabels {
   readonly expand: string;
   readonly collapse: string;
+  readonly expanded: string;
+  readonly collapsed: string;
 }
 
 interface Context {

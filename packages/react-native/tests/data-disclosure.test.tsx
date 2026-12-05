@@ -57,7 +57,7 @@ it('withholds expanded state and actions on the same Android control', async () 
   const enabled = screen.getByRole('button', { name: 'Details' });
   expect(state(enabled).expanded).toBeUndefined();
   expect(enabled.props.accessibilityActions).toEqual([
-    { name: 'kimen-collapse', label: 'Details' },
+    { name: 'kimen-collapse', label: 'Collapse Details' },
   ]);
 
   await view.rerender(dataView(control(true)));

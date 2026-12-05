@@ -2940,7 +2940,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly disclosureLabels?: {\n        readonly expand: string;\n        readonly collapse: string;\n    };\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
+          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly disclosureLabels?: {\n        readonly expand: string;\n        readonly collapse: string;\n        readonly expanded?: string;\n        readonly collapsed?: string;\n    };\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
         },
         "NativeBezier": {
           "kinds": [

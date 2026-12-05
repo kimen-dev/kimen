@@ -78,7 +78,7 @@ it.each([
       expect(state(control).expanded).toBe(os === 'ios' && discloses ? true : undefined);
       if (os === 'android') {
         expect(control.props.accessibilityActions).toEqual(
-          discloses ? [{ name: 'kimen-collapse', label }] : [],
+          discloses ? [{ name: 'kimen-collapse', label: `Collapse ${label}` }] : [],
         );
       }
       expect(outline()).toEqual(focused);

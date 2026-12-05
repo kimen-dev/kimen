@@ -107,7 +107,9 @@ it('S1 S6 follows authored Android aliases on the same host through availability
   const view = await renderOverlay(render(false));
   const anchor = action('Filters');
   const node = androidDisclosureNode();
-  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Filters' }]);
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand Filters' },
+  ]);
 
   await view.rerender(overlayTheme(render(true)));
   expect(action('Filters')).toBe(anchor);
@@ -154,7 +156,9 @@ it('S1 S2 S6 runs authored Android presses for disclosure and honors cancellatio
   const collapse = { nativeEvent: { actionName: 'kimen-collapse' } };
   await fireEvent(anchor, 'accessibilityAction', collapse);
   expect(click).toHaveBeenCalledTimes(3);
-  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Filters' }]);
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand Filters' },
+  ]);
 
   const event = {
     nativeEvent: {},
@@ -235,7 +239,9 @@ it('S1 S6 exposes Android disclosure on a render-prop anchor through availabilit
   await fireEvent(anchor, 'accessibilityAction', expand);
   expect(modalContainer().props.accessibilityLabel).toBe(label);
   expect(activate).toHaveBeenCalledTimes(1);
-  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-collapse', label: 'Close' }]);
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Cerrar filtros' },
+  ]);
 });
 
 it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
@@ -250,7 +256,7 @@ it('S1 S2 applies repeated Android Expand requests made before the next render',
     handler(event);
   });
   expect(action('Filters').props.accessibilityActions).toEqual([
-    { name: 'kimen-collapse', label: 'Close' },
+    { name: 'kimen-collapse', label: 'Collapse Filters' },
   ]);
   expect(modalContainer().props.accessibilityLabel).toBe(label);
 });

@@ -74,12 +74,14 @@ The package is private during device review. [Foundation spec](../../specs/277-r
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
-An enabled `KiButton` or `KiIconButton` with `expanded` exposes disclosure
-actions on Android. A composed button keeps the accessible name calculated by
-React Native. For localized disclosure action labels when a name cannot be read
-from plain text, set `disclosureLabels={{ expand, collapse }}` on
-`KimenThemeProvider`. Menu and Popover use the same fallback with composed
-triggers, including render functions. Their `closeLabel` labels the collapse action.
+An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
+disclosure action on Android. A composed button keeps the accessible name
+calculated by React Native. Buttons, Menu, and Popover use the provider’s
+`disclosureLabels.expand` and `disclosureLabels.collapse` to name the custom
+actions. Supply localized text with `{name}` to place the trigger name in the
+phrase. By default the operation precedes the name when it can be resolved.
+The optional `expanded` and `collapsed` entries localize announcements of
+standalone button state changes. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
 
 ## Form fields
 
