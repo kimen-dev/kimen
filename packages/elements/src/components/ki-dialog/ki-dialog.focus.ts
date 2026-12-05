@@ -38,6 +38,41 @@ export function resolveFocusableTargets(dialog: HTMLDialogElement): FocusTarget[
   return focusScope(dialog.children, dialog);
 }
 
+/** A programmatic focus origin uses document order, even when Tab stops use tabindex. */
+export function hasStopInDirection(
+  active: Element,
+  targets: readonly Element[],
+  backward: boolean,
+): boolean {
+  const direction = backward ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+  return targets.some((target) => (documentPosition(active, target) & direction) !== 0);
+}
+
+function documentPosition(active: Element, target: Element): number {
+  const position = active.compareDocumentPosition(target);
+  if (!(position & Node.DOCUMENT_POSITION_DISCONNECTED)) return position;
+
+  // Compare across open shadow trees at their insertion point in the dialog.
+  const activePath = orderPath(active);
+  const targetPath = orderPath(target);
+  while (activePath.length && activePath.at(-1) === targetPath.at(-1)) {
+    activePath.pop();
+    targetPath.pop();
+  }
+  const left = activePath.at(-1);
+  const right = targetPath.at(-1);
+  if (!left) return Node.DOCUMENT_POSITION_FOLLOWING;
+  if (!right) return Node.DOCUMENT_POSITION_PRECEDING;
+  const order = left.compareDocumentPosition(right);
+  return order & Node.DOCUMENT_POSITION_DISCONNECTED ? 0 : order;
+}
+
+function orderPath(start: Element): Element[] {
+  const path: Element[] = [];
+  for (let node: Element | null = start; node; node = overlayParent(node)) path.push(node);
+  return path;
+}
+
 function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarget[] {
   const entries: { priority: number; targets: FocusTarget[] }[] = [];
   function visit(element: Node): void {

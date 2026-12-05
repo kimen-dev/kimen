@@ -1538,6 +1538,21 @@ describe('ki-dialog in a real browser', () => {
     await tabTo(requireEl(el, '#last'), true);
   });
 
+  it('S7 S21 continues in document order from a programmatically focused group', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<button id="cancel">Cancel</button><div id="group" tabindex="-1"><button id="review">Review</button><button>Save</button></div>',
+    );
+    await openDialog(el);
+    const group = requireEl(el, '#group');
+    group.focus();
+    await tabTo(requireEl(el, '#review'));
+    group.focus();
+    await tabTo(requireEl(el, '#cancel'), true);
+  });
+
   it('S21 wraps around the tabindex order in both directions', async () => {
     cleanup();
     const el = await mountDialog(

@@ -15,6 +15,7 @@ import {
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
+  hasStopInDirection,
   isNativePlayer,
   resolveDialogFocusTarget,
   resolveEntryFocusTarget,
@@ -650,7 +651,12 @@ export class KiDialog {
     const opposite = targets.at(event.shiftKey ? -1 : 0);
     if (!active || !edge || !opposite) return;
     const activeIndex = targets.findIndex((target) => target === active);
-    if (activeIndex >= 0 ? activeIndex !== edgeIndex : !isWithinOverlay(edge, active)) return;
+    if (
+      activeIndex >= 0
+        ? activeIndex !== edgeIndex
+        : hasStopInDirection(active, targets, event.shiftKey)
+    )
+      return;
 
     if (isNativePlayer(edge) && active === edge) {
       // The browser retargets every private media control to the player. Keep
