@@ -1,0 +1,24 @@
+// @spec:309-web-ssr-progressive-enhancement
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { inProcessNext } from './next-in-process.mjs';
+
+test('S18: the compiled App Router page renders the open sources and citation', async () => {
+  const fixture = process.env.KIMEN_NEXT_FIXTURE;
+  assert.ok(fixture, 'Build the Next fixture before running the in-process request');
+  const next = await inProcessNext(fixture);
+  try {
+    const response = await next.request('/');
+    assert.equal(response.status, 200);
+    assert.match(response.body, /<ki-sources\b[^>]*open[^>]*><template shadowrootmode="open"/u);
+    assert.match(response.body, /<details\b(?=[^>]*part="disclosure")(?=[^>]*\bopen="")[^>]*>/u);
+    assert.match(response.body, /<a\b[^>]*href="#details"[^>]*aria-label="Source 1: Evidence"/u);
+    assert.match(response.body, /<a\b[^>]*part="source"[^>]*data-source-id="evidence"/u);
+    assert.doesNotMatch(
+      response.body,
+      /BAILOUT_TO_CLIENT_SIDE_RENDERING|NEXT_HTTP_ERROR_FALLBACK/u,
+    );
+  } finally {
+    await next.close();
+  }
+});
