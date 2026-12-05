@@ -4,7 +4,7 @@
 // @spec:014-ki-tabs
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Pressable, Text } from 'react-native';
+import { AccessibilityInfo, I18nManager, Platform, Pressable, Text } from 'react-native';
 import { KiTab } from '@kimen/react-native/ki-tab';
 import { KiTabPanel } from '@kimen/react-native/ki-tab-panel';
 import { KiTabs } from '@kimen/react-native/ki-tabs';
@@ -17,6 +17,7 @@ import { tokens as panel } from '@kimen/react-native/theme/onmars/ki-tab-panel';
 import { tokens as tabs } from '@kimen/react-native/theme/onmars/ki-tabs';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { hosts, state, styles } from './support.js';
+import { mockScreenReaderTarget } from './overlay-support.js';
 
 export const tabGroups = [tabs, tab, panel];
 
@@ -151,4 +152,36 @@ it('S3 retains keyed selection when a value changes and falls back when an activ
   expect(state(screen.getByRole('tab', { name: 'Notifications' })).selected).toBe(true);
   await view.rerender(navigationThemed(roster(null), tabGroups));
   expect(state(screen.getByRole('tab', { name: 'Email' })).selected).toBe(true);
+});
+
+it('S8 S15 gives only a panel with passive content its own named hardware focus stop', async () => {
+  await renderNavigation(tabList('email'), tabGroups);
+  expect(screen.getByRole('tab', { name: 'Email' })).toBeSelected();
+  const passive = screen.getByRole('header', { name: 'Email' });
+  expect(passive).toHaveProp('focusable', true);
+  expect(screen.getByText('Email settings')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Notifications' }));
+  expect(screen.queryByRole('header', { name: 'Email' })).toBeNull();
+  expect(screen.getByRole('header', { name: 'Notifications' })).toHaveProp('focusable', false);
+  expect(screen.getByRole('button', { name: 'Notification settings' })).toBeOnTheScreen();
+});
+
+it('S4 S13 S16 maps native directional focus around disabled tabs and selects on Android focus', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const { restore, nativeTag } = mockScreenReaderTarget('Notifications');
+  try {
+    const view = await renderNavigation(tabList('email'), tabGroups);
+    const email = screen.getByRole('tab', { name: 'Email' });
+    const notifications = screen.getByRole('tab', { name: 'Notifications' });
+    expect(email).toHaveProp('nextFocusRight', nativeTag);
+    expect(email).toHaveProp('nextFocusLeft', nativeTag);
+    await fireEvent(notifications, 'focus');
+    expect(notifications).toBeSelected();
+    expect(screen.getByText('Notification settings')).toBeOnTheScreen();
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    await view.rerender(navigationThemed(tabList('email'), tabGroups));
+    expect(email).toHaveProp('nextFocusLeft', nativeTag);
+  } finally {
+    restore();
+  }
 });

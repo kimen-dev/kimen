@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
+import { countAuthoredControls } from './authored-interaction.js';
 import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 import { TabPanelContext } from './tab-context.js';
@@ -29,7 +30,13 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
         paddingInline: tokens['ki-tab-panel-padding-inline'],
       }}
     >
-      {visible && panel?.label && <NavigationName role="heading" label={panel.label} />}
+      {visible && panel?.label && (
+        <NavigationName
+          role="heading"
+          label={panel.label}
+          focusable={countAuthoredControls(children) === 0}
+        />
+      )}
       <TabPanelContext.Provider value={null}>
         {textSegments(children, {
           color: tokens['ki-tab-panel-fg'],

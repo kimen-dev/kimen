@@ -5,7 +5,7 @@ import type { KiTableColumn, KiTableProps, KiTableRow } from '@kimen/react-nativ
 import { tokens as table } from '@kimen/react-native/theme/onmars/ki-table';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { I18nManager, Platform } from 'react-native';
+import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
@@ -202,4 +202,68 @@ it('S7 removes the native pin when stickyHeader changes on the mounted table', a
   expect(pinned()).toEqual([0]);
   await view.rerender(dataView(services({ stickyHeader: false }), [table]));
   expect(pinned() ?? []).toEqual([]);
+});
+
+it('S12 names each value with column and row context and leaves cell controls operable', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const open = jest.fn();
+  await renderData(
+    <KiTable>
+      <KiTableContent
+        caption="Services"
+        columns={[...columns, { label: 'Actions' }]}
+        rows={[
+          {
+            ...billing,
+            cells: [
+              ...billing.cells,
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Inspect"
+                onPress={open}
+                key="inspect"
+              />,
+            ],
+          },
+        ]}
+      />
+    </KiTable>,
+    [table],
+  );
+  expect(screen.getByLabelText('Billing API, Requests, 12')).toBeOnTheScreen();
+  expect(screen.getByRole('heading', { name: 'Billing API' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Inspect' }));
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
+it('S12 supplies context for text beside a control in the same authored cell', async () => {
+  const inspect = jest.fn();
+  await renderData(
+    <KiTable>
+      <KiTableContent
+        columns={[{ label: 'Service', rowHeader: true }, { label: 'Status' }]}
+        rows={[
+          {
+            cells: [
+              'Billing API',
+              <View key="details">
+                <Text>Degraded</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Inspect"
+                  onPress={inspect}
+                />
+              </View>,
+            ],
+          },
+        ]}
+      />
+    </KiTable>,
+    [table],
+  );
+  expect(screen.getByLabelText('Billing API, Status, Degraded')).toBeOnTheScreen();
+  const control = screen.getByRole('button', { name: 'Inspect' });
+  expect(control).toBeEnabled();
+  await fireEvent.press(control);
+  expect(inspect).toHaveBeenCalledTimes(1);
 });

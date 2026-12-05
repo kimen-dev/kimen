@@ -30,16 +30,24 @@ interface NavigationNameProps {
   readonly role: 'group' | 'toolbar' | 'heading' | 'listitem';
   readonly hint?: string | undefined;
   readonly state?: AccessibilityState | undefined;
+  readonly focusable?: boolean;
 }
 
 /** Names the region on its own element so the region can keep its descendants accessible. */
-export function NavigationName({ label, role, hint, state }: NavigationNameProps): ReactElement {
+export function NavigationName({
+  label,
+  role,
+  hint,
+  state,
+  focusable = false,
+}: NavigationNameProps): ReactElement {
   const { tokens } = useComponentTheme();
   const edge = tokens['ki-layout-spacing-zero'];
   const heading = role === 'heading';
   return (
     <View
       {...readingFocus()}
+      focusable={focusable}
       role={heading || (Platform.OS === 'android' && role !== 'toolbar') ? undefined : role}
       accessibilityRole={heading && Platform.OS === 'ios' ? 'header' : undefined}
       accessibilityLabel={label}

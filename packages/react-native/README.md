@@ -215,6 +215,40 @@ Reduced motion keeps overlays at their final positions. Modal surfaces
 use the platform's safe area and scroll bodies that can accommodate
 larger text.
 
+### Keyboard and screen-reader focus
+
+Pass `onDismissFocus` to an inline `KiAlert` or standalone `KiToast` to focus the
+next control owned by the screen when dismissal removes a focused action.
+`KiToaster` requests focus on the next visible dismiss action and calls the
+same hook when the stack has no visible action to receive focus. An editor
+target can use its React Native `TextInput` ref.
+
+`KiPopover`, `KiMenu`, `KiFabMenu`, and `KiUserMenu` accept a `portal` function. Mount its content in your
+screen's full-window overlay host so the anchored panel shares keyboard and
+screen-reader traversal with neighboring controls. Dialogs and modal drawers
+use the native modal window.
+
+Use the named close action, Android Back, or VoiceOver's escape gesture to
+dismiss an overlay. A tooltip inside a modal handles the first Android Back
+while its preview is visible. Localize the tooltip's accessibility action with
+`closeLabel`. On opening a loaded FAB menu, `onKiOpen` runs after the first
+action receives its focus request.
+
+### Accessible names in composed content
+
+Use `questionLabel` on `KiCheckboxGroup` and `KiRadioGroup` for the text of a
+question rendered elsewhere on the screen. The group combines that text with
+its own label, and each option keeps its individual name.
+
+A single direct `KiLink` child with an `href` supplies the route, appearance,
+content, and focus stop of an outer `KiLink`. A direct native `Pressable` or
+`Text` link can also run the app router through its own press handler. The
+outer link's destination and content provide the fallback when the child is absent.
+
+An active tab panel with passive content has a named focus stop. Panels with
+controls keep those controls in the focus order. Table values include the
+available row and column names, and cell controls keep their own activation.
+
 ## Data and time views
 
 See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.

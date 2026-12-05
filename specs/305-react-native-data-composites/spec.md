@@ -92,7 +92,7 @@ Feature: Inspect and act on native data composites
 | S9 | Adapted | The platform traverses each sort action and dispatches activation. |
 | S10 | Adapted | The platform traverses each enabled checkbox and dispatches activation. |
 | S11 | Adapted | The native scroll view owns traversal and scrolling. There is no authored arrow handler. |
-| S12 | Adapted | A caption names the table. Android exposes both header types as native headings for TalkBack. iOS retains column and row header roles. Activating a sortable heading requests sorting, with the current direction exposed as words. HTML scope associations are unavailable in the native tree. |
+| S12 | Applies | The caption and headings remain named. Values carry row and column context without absorbing interactive cell controls. |
 | S13 | Applies | Both selection labels use the supplied text. |
 | S14 | Adapted | Density sets minimum heights. Rows grow with text, and numeric cells align at the logical end. |
 | S15 | Adapted | Native sticky headers use a generated surface. CSS background images and backdrop filters have no native equivalent here. |

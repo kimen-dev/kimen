@@ -160,13 +160,13 @@ Feature: Native navigation and structure primitives
 | S12 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S18 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
-| S13 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S4 | Applies | Android uses explicit horizontal targets. Moving hardware focus selects the enabled destination. |
+| S13 | Applies | Android horizontal focus wraps around the strip and skips disabled tabs. |
 | S5 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S14 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S6 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S15 | Not applicable | Panel semantics and focus are covered at the panel entry. |
-| S16 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S16 | Applies | Android horizontal focus mirrors the reading direction and updates selection. |
 | S7 | Adapted | The native tab list and tabs expose a name, role and selected state. |
 | S8 | Not applicable | Panel semantics and focus are covered at the panel entry. |
 | S9 | Adapted | The native token provider selects brand and scheme. |
@@ -185,13 +185,13 @@ Feature: Native navigation and structure primitives
 | S12 | Not applicable | These are tab list, pairing and panel contracts. |
 | S18 | Not applicable | These are tab list, pairing and panel contracts. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
-| S13 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S4 | Applies | Android uses explicit horizontal targets. Moving hardware focus selects the enabled destination. |
+| S13 | Applies | Android horizontal focus wraps around the strip and skips disabled tabs. |
 | S5 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S14 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S6 | Not applicable | These are tab list, pairing and panel contracts. |
 | S15 | Not applicable | These are panel contracts. |
-| S16 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S16 | Applies | Android horizontal focus mirrors the reading direction and updates selection. |
 | S7 | Adapted | Each native tab exposes its name and selected state. |
 | S8 | Not applicable | These are panel contracts. |
 | S9 | Not applicable | These are tab list, pairing and panel contracts. |
@@ -215,10 +215,10 @@ Feature: Native navigation and structure primitives
 | S5 | Not applicable | These are tab list and tab contracts. |
 | S14 | Not applicable | These are tab list and tab contracts. |
 | S6 | Not applicable | These are tab list and tab contracts. |
-| S15 | Adapted | The platform owns input focus. A separate panel label is a heading on iOS and a passive named element on Android. Verify with VoiceOver and TalkBack that the cue is announced and the panel controls remain independently reachable. |
+| S15 | Applies | A passive active panel exposes a named hardware focus stop. Panels with controls retain separate traversal. |
 | S16 | Not applicable | These are tab list and tab contracts. |
 | S7 | Not applicable | These are tab list and tab contracts. |
-| S8 | Adapted | The selected panel has a heading on iOS and a passive named cue on Android. Verify on each platform that the cue names the selected tab, changes with selection and leaves the panel controls independently reachable. |
+| S8 | Applies | The active panel exposes its tab name and leaves its interactive descendants reachable. |
 | S9 | Not applicable | These are tab list and tab contracts. |
 | S10 | Not applicable | These are tab list and tab contracts. |
 | S11 | Not applicable | These are tab list and tab contracts. |

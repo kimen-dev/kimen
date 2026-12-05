@@ -3,7 +3,7 @@ import { Children, isValidElement, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
-import { fieldHint, FieldGroupLabel, FieldMessage, useFieldError } from './field-ui.js';
+import { fieldHint, FieldGroupLabel, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { resolveKiCheckboxGroupProps } from './generated/ki-checkbox-group.js';
 import type { KiCheckboxGroupProps } from './generated/ki-checkbox-group.js';
 import { resolveKiCheckboxProps } from './generated/ki-checkbox.js';
@@ -44,6 +44,7 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
       <FieldGroupLabel
         role="group"
         label={options.label}
+        accessibilityLabel={fieldName(options.label, undefined, options.questionLabel)}
         hidden={options.labelHidden}
         disabled={options.disabled}
         hint={fieldHint(error ?? options.helpText)}

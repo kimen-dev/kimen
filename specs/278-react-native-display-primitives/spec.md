@@ -235,8 +235,8 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S11 | Adapted | The native glyph slot follows the text before the external marker. |
 | S12 | Adapted | The standalone hover state uses themed ink and weight. |
 | S13 | Not applicable | Running without JavaScript is an HTML anchor capability. |
-| S14 | Not applicable | A direct HTML anchor cannot own a native link's navigation props. |
-| S15 | Not applicable | The native accessibility and keyboard stop is covered by S3 and S4; the HTML-child mode is browser-only. |
-| S16 | Not applicable | The HTML-child mode is browser-only. |
-| S17 | Not applicable | The HTML-child mode is browser-only. |
-| S18 | Not applicable | The HTML-child mode is browser-only. |
+| S14 | Applies | A single authored Native KiLink supplies its route and the complete link content. |
+| S15 | Applies | The authored link supplies the only focus stop and its themed focus ring. |
+| S16 | Applies | Only the authored link contributes a link role and accessible name. |
+| S17 | Applies | The authored link uses the normal KiLink theme, with the settings on that link. |
+| S18 | Applies | Adding or removing the authored link switches between its destination and the outer fallback. |

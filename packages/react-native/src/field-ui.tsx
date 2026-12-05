@@ -30,8 +30,14 @@ export function fieldHint(...parts: (string | undefined)[]): string | undefined 
   );
 }
 
-export function fieldName(label: string, instruction: string | undefined): string {
-  return instruction ? `${label} ${instruction}` : label;
+export function fieldName(
+  label: string,
+  instruction: string | undefined,
+  question?: string,
+): string {
+  const prompt = question?.trim();
+  const name = prompt ? [prompt, label.trim()].filter(Boolean).join(' ') : label;
+  return instruction ? `${name} ${instruction}` : name;
 }
 
 export function FieldMessage({

@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { DirectionalFocus, RecordFocusTarget } from './directional-focus.js';
 import type { KiTabsProps } from './generated/ki-tabs.js';
 
 interface TabPresentation {
@@ -9,6 +10,9 @@ interface TabPresentation {
   readonly focusable: boolean;
   readonly selected: boolean;
   readonly onActivate: () => void;
+  readonly targetKey: string;
+  readonly recordTarget: RecordFocusTarget;
+  readonly navigation: DirectionalFocus;
 }
 
 export const TabPresentationContext = createContext<TabPresentation | null>(null);

@@ -1482,6 +1482,9 @@
   },
   "ki-checkbox-group": {
     "status": "landed",
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label."
+    },
     "exclusions": [
       {
         "members": ["part:error", "part:help", "part:label"],
@@ -5692,6 +5695,9 @@
   },
   "ki-radio-group": {
     "status": "landed",
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label and required instruction."
+    },
     "exclusions": [
       {
         "members": ["part:error", "part:help", "part:label", "part:label-hint"],
