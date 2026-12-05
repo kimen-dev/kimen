@@ -13,6 +13,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { authoredChildren } from './authored-children.js';
 import { CompositeAction } from './composite-action.js';
+import { useFocusOutline } from './content-focus.js';
 import { ConversationTranscript } from './conversation-context.js';
 import { conversationMarker, conversationMessage } from './conversation-markers.js';
 import { messageSourceText } from './conversation-content.js';
@@ -75,6 +76,7 @@ export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom } =
     resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
+  const { events: viewportFocus, outline } = useFocusOutline();
   const list = useRef<FlatList<TranscriptItem>>(null);
   const entry = useRef<OverlayFocusTarget>(null);
   const ios = Platform.OS === 'ios';
@@ -196,6 +198,8 @@ export function KiConversation(props: KiConversationProps) {
         accessibilityLabel={ios ? undefined : label}
         importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}
         testID="kimen-conversation-viewport"
+        {...(stickToBottom && viewportFocus)}
+        style={stickToBottom ? outline : undefined}
         data={items}
         keyExtractor={itemKey}
         renderItem={({ item, index }) => (

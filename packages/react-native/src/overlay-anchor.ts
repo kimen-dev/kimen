@@ -82,6 +82,7 @@ export function useMeasuredFrame(
   active: boolean,
   onMeasureComplete?: () => void,
   measuredRef?: RefObject<OverlayFocusTarget | null>,
+  retainFrame = !measuredRef,
 ): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
@@ -106,11 +107,11 @@ export function useMeasuredFrame(
             ? value
             : { x, y, width, height },
         );
-      } else if (measuredRef) setFrame(undefined);
+      } else if (!retainFrame) setFrame(undefined);
       // The completed request can use the retained frame when native returns no usable bounds.
       onMeasureComplete?.();
     });
-  }, [active, measuredRef, onMeasureComplete, ref]);
+  }, [active, measuredRef, onMeasureComplete, ref, retainFrame]);
 
   useLayoutEffect(() => {
     if (!active) setFrame(undefined);

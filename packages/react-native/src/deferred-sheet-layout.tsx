@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref, RefObject } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -9,6 +9,7 @@ import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anch
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
+import { insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { useThemeContext } from './theme-context.js';
 
 interface DeferredSheetLayoutProps {
@@ -50,13 +51,13 @@ export function DeferredSheetLayout({
     children,
   } = options;
   const { direction, tokens } = useThemeContext().value;
-  const { width, height } = useWindowDimensions();
+  const { window, insets } = useOverlayInsets();
   const [anchorReady, setAnchorReady] = useState(false);
   const anchorRequest = useRef({ shown, layout: anchorLayout, trigger: options.trigger });
   const measured = useCallback(() => {
     if (anchorRequest.current.shown) setAnchorReady(true);
   }, []);
-  const { frame: anchor, measure } = useMeasuredFrame(external, measured, anchorRef);
+  const { frame: anchor, measure } = useMeasuredFrame(external, measured, anchorRef, true);
   useLayoutEffect(() => {
     const previous = anchorRequest.current;
     const trigger = options.trigger;
@@ -86,7 +87,7 @@ export function DeferredSheetLayout({
     viewport.measure();
   }
   const { panel, onLayout } = usePanelLayout(external);
-  const bounds = safeLayout ?? { x: zero, y: zero, width, height };
+  const bounds = safeLayout ?? insetWindow(window, insets, direction);
   const refinement = viewport.frame;
   const usable =
     refinement?.width === bounds.width && refinement.height === bounds.height

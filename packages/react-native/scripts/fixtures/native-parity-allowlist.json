@@ -1244,6 +1244,562 @@
       },
       "scenario": "005/S27",
       "reason": "Typeahead uses visible authored caption text through wrapper elements."
+    },
+    {
+      "example": "Conversation and Message literal Markdown punctuation",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Show **exactly** as typed"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Show **exactly** as typed"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message literal Markdown punctuation",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Show **exactly** as typed"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Show **exactly** as typed"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message reusable iterable",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Build",
+        "ready"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Build", "ready"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message reusable iterable",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Build"
+        },
+        {
+          "role": "text",
+          "name": "ready"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Build"
+        },
+        {
+          "role": "text",
+          "name": "ready"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message opaque hidden content",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Acme Corporation"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Acme Corporation"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message opaque hidden content",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message explicit announcement",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Acme Corporation"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Acme Corporation"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message explicit announcement",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Acme Corporation"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Acme Corporation"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message independent streaming Markdown",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Name | State"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Name | State"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message independent streaming Markdown",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Name | State"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Name | State"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message localized Markdown task states",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Ship",
+        "Review"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Ship", "Review"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message localized Markdown task states",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "checkbox",
+          "name": "Ship"
+        },
+        {
+          "role": "text",
+          "name": "Ship"
+        },
+        {
+          "role": "checkbox",
+          "name": "Review"
+        },
+        {
+          "role": "text",
+          "name": "Review"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "checkbox",
+          "name": "Ship"
+        },
+        {
+          "role": "text",
+          "name": "Ship"
+        },
+        {
+          "role": "checkbox",
+          "name": "Review"
+        },
+        {
+          "role": "text",
+          "name": "Review"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation completion while composed Suspense falls back",
+      "field": "displayedClosed",
+      "before": ["Assistant said", "Build ready"],
+      "after": ["Build ready"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation completion while composed Suspense falls back",
+      "field": "displayedOpen",
+      "before": ["Assistant said", "Loading draft"],
+      "after": ["Loading draft"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "GenUI literal Message and explicit Markdown origin policy",
+      "field": "displayedClosed",
+      "before": ["Assistant said", "[Guide](https://docs.example.test/guide)"],
+      "after": ["[Guide](https://docs.example.test/guide)"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "GenUI literal Message and explicit Markdown origin policy",
+      "field": "displayedOpen",
+      "before": ["Assistant said", "Guide", " Outside"],
+      "after": ["Guide", " Outside"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
     }
   ]
 }

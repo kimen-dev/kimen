@@ -7,28 +7,23 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactNode, Ref } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import type { AccessibilityActionEvent } from 'react-native';
 
+import { clearableDisclosureAction } from './clearable-disclosure.js';
 import type { CompositeSheetProps } from './composite-sheet.js';
 import { CompositeAction } from './composite-action.js';
 import { overlayActivation } from './overlay-activation.js';
-import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
+import type { TriggerProps } from './overlay-trigger.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
 export interface DeferredSheetProps extends CompositeSheetProps {
   loading?: readonly string[] | undefined;
-}
-
-interface TriggerProps extends OverlayPressProps {
-  accessibilityLabel?: string;
-  children?: ReactNode;
-  ref?: Ref<OverlayFocusTarget>;
 }
 
 const Panel = lazy(async () => ({
@@ -38,7 +33,10 @@ const Panel = lazy(async () => ({
 /** Present and dismiss one native modal throughout loading and the settled view. */
 export function DeferredCompositeSheet(options: DeferredSheetProps) {
   const { open, setOpen, trigger, label, closeLabel, loading, surface, ink } = options;
-  const { reducedMotion, tokens, typography } = useThemeContext().value;
+  const {
+    value: { reducedMotion, tokens, typography },
+    disclosureLabels,
+  } = useThemeContext();
   const moveFocus = useSheetEntryFocus(open);
   const { present, opacity } = useOverlayMotion(
     open,
@@ -61,8 +59,17 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
     closing.current = true;
     setOpen(false);
   };
+  const toggle = () => {
+    if (open) close();
+    else setOpen(true);
+  };
   const name = label ?? control?.props.accessibilityLabel;
   const busy = open && content === 'pending';
+  const android = Platform.OS === 'android';
+  const disclosure =
+    android && !busy
+      ? clearableDisclosureAction(open, control?.props.accessibilityLabel, disclosureLabels)
+      : undefined;
   const bodyStyle = { ...typography['body-1'], color: ink };
 
   return (
@@ -78,9 +85,17 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
         >
           {cloneElement(control, {
             ref: opener,
-            ...overlayActivation(control.props, () => {
-              if (open) close();
-              else setOpen(true);
+            ...overlayActivation(control.props, toggle),
+            accessibilityState: {
+              ...control.props.accessibilityState,
+              expanded: android ? undefined : open && !busy,
+              busy,
+            },
+            ...(disclosure && {
+              accessibilityActions: [disclosure],
+              onAccessibilityAction(event: AccessibilityActionEvent) {
+                if (event.nativeEvent.actionName === disclosure.name) toggle();
+              },
             }),
             ...(busy && {
               children: (
@@ -91,11 +106,6 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
                 />
               ),
             }),
-            accessibilityState: {
-              ...control.props.accessibilityState,
-              expanded: open && !busy,
-              busy,
-            },
           })}
         </View>
       )}
@@ -107,6 +117,7 @@ export function DeferredCompositeSheet(options: DeferredSheetProps) {
         openerRef={options.openerRef ?? opener}
         label={name}
         initialFocus={options.initialFocus}
+        portal={options.portal}
         scrim={options.scrim ?? true}
         onScrim={options.lightDismiss === false ? undefined : close}
         onEscape={close}

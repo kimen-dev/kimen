@@ -1027,7 +1027,7 @@ it('[281 S11] reenables a nested field with its authored value after the outer f
 });
 
 it.each(['replacement', 'unmount'] as const)(
-  'S1 S3 discards the pre-commit submission snapshot on %s',
+  '[217 S1] [217 S3] discards the pre-commit submission snapshot on %s',
   async (change) => {
     const submitted = jest.fn();
     const controller = { current: null as KiNativeFormController | null };
@@ -1056,7 +1056,7 @@ it.each(['replacement', 'unmount'] as const)(
 );
 
 it.each([false, true])(
-  'S1 S3 reads a reordered grid of mixed fields in authored order, RTL is %s',
+  '[217 S1] [217 S3] reads a reordered grid of mixed fields in authored order, RTL is %s',
   async (rtl) => {
     jest.replaceProperty(I18nManager, 'isRTL', rtl);
     const controller = { current: null as KiNativeFormController | null };
@@ -1096,7 +1096,7 @@ it.each([false, true])(
   },
 );
 
-it('S3 keeps schema text entry at least 44 dp wide and high', async () => {
+it('[217 S3] keeps schema text entry at least 44 dp wide and high', async () => {
   await renderThemed(
     <KiForm schema={{ type: 'object', properties: { City: { type: 'string' } } }} />,
     { groups },

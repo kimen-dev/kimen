@@ -341,6 +341,7 @@ it.each([
   expect(style?.minWidth).toBeGreaterThanOrEqual(44);
   await fireEvent.press(opener());
   expect(screen.getByText(heading)).toBeOnTheScreen();
+  await showNativeModal(tag);
   await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
   await act(async () => {
     await jest.runAllTimersAsync();
@@ -348,6 +349,12 @@ it.each([
   expect(screen.queryByText(heading)).toBeNull();
   expect(opener()).toBeVisible();
 });
+
+async function showNativeModal(tag: string) {
+  const [modal] = screen.getByTestId(`example:${tag}`).queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error(`Missing native Modal for ${tag}`);
+  await fireEvent(modal, 'show');
+}
 
 it('S2 searches the inventory and S1 opens an example page', async () => {
   await render(<Gallery />);
@@ -491,8 +498,8 @@ it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
   await openComponent('ki-drawer');
   await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
   for (const name of [
-    '103-ki-drawer S5. Swipe down from the handle. The bottom drawer closes.',
-    '103-ki-drawer S6. Try a short or sideways gesture on the handle. The bottom drawer stays open.',
+    '103-ki-drawer S5. Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder.',
+    '103-ki-drawer S6. Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder.',
     '103-ki-drawer S16. Start a press in the drawer and release it on the scrim. The drawer stays open.',
   ]) {
     await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
@@ -799,6 +806,7 @@ it.each(['Cancel', 'Confirm'])(
     await render(<Gallery />);
     await openComponent('ki-dialog');
     await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await showNativeModal('ki-dialog');
     await fireEvent.press(screen.getByRole('button', { name }));
     await act(async () => {
       await jest.runAllTimersAsync();
@@ -1067,7 +1075,7 @@ it('S1 follows authored pagination links within the gallery', async () => {
   expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
 });
 
-it('S1 animates the drawer to full opacity and removes it after closing', async () => {
+it('S1 animates the opaque drawer into position and removes it after closing', async () => {
   // Frame timers may be virtual even when the host still supplies a real Date.
   jest.useFakeTimers({ doNotFake: ['Date'] });
   await render(<Gallery />);
@@ -1076,12 +1084,19 @@ it('S1 animates the drawer to full opacity and removes it after closing', async 
   const drawer = () =>
     screen.getByTestId('example:ki-drawer').queryAll((node) => node.props['role'] === 'dialog')[0];
   await fireEvent.press(screen.getByRole('button', { name: copy.open }));
-  expect(drawer()).toHaveStyle({ opacity: 0 });
+  const paint = () => StyleSheet.flatten(drawer()?.props['style']);
+  const entering = paint()?.transform;
+  expect(entering).toBeDefined();
+  expect(paint()?.opacity ?? 1).toBe(1);
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });
-  expect(drawer()).toHaveStyle({ opacity: 1 });
+  expect(paint()?.opacity ?? 1).toBe(1);
+  expect(paint()?.transform).not.toEqual(entering);
   expect(screen.getByText('Edit incident')).toBeVisible();
+  const [modal] = screen.getByTestId('example:ki-drawer').queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error('Missing native Drawer modal');
+  await fireEvent(modal, 'show');
   await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
@@ -1120,7 +1135,7 @@ it('S4 exposes the initially open non-modal drawer and an unobstructed target at
   const [dialog] = screen
     .getByTestId('example:ki-drawer')
     .queryAll((node) => node.props['role'] === 'dialog');
-  const backdrop = dialog?.parent?.parent;
+  const backdrop = dialog?.parent?.parent?.parent;
   expect(backdrop).toHaveStyle({ position: 'absolute' });
   const drawerArea = backdrop?.parent;
   expect(drawerArea).not.toContainElement(pageAction);

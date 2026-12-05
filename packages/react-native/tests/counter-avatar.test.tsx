@@ -20,7 +20,7 @@ const options = { groups: [avatar, counter, status], scheme: 'light' as const };
 const hidden = { includeHiddenElements: true };
 
 it.each(['ltr', 'rtl'] as const)(
-  'S4 S6 follows an external trigger in %s and hides at zero intersection',
+  '[072 S4] [072 S6] [278 S6] follows an external trigger in %s and hides at zero intersection',
   async (direction) => {
     jest.replaceProperty(I18nManager, 'isRTL', direction === 'rtl');
     let triggerY = 65;
@@ -72,7 +72,7 @@ it.each(['ltr', 'rtl'] as const)(
   },
 );
 
-it('S3 S10 S12 anchors digits and full-diameter dots at distinct avatar edges', async () => {
+it('[072 S3] [072 S10] [072 S12] anchors digits and full-diameter dots at distinct avatar edges', async () => {
   const optionsWithPortrait = { ...options, tokens: { 'ki-avatar-radius': 100 } };
   const display = (dot: boolean) => (
     <KiAvatar
@@ -107,7 +107,7 @@ it('S3 S10 S12 anchors digits and full-diameter dots at distinct avatar edges', 
 });
 
 it.each(nativeThemeNames)(
-  'S11 S12 paints separate outer token rings on Android 27 in %s without shifting the dots',
+  '[072 S11] [072 S12] paints separate outer token rings on Android 27 in %s without shifting the dots',
   async (name) => {
     const groups = themeGroups(name, 'ki-avatar', 'ki-counter', 'ki-status');
     const counter = first(groups.filter((group) => group.component === 'ki-counter'));

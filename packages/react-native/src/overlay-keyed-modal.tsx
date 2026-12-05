@@ -1,7 +1,7 @@
 import type { OverlayFocusRestoration } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import type { OverlayModalProps } from './overlay-modal.js';
-import { OverlayModalWindow } from './overlay-modal.js';
+import { OverlayModalWindow, useModalTranslucency } from './overlay-modal.js';
 
 interface KeyedOverlayModalProps extends OverlayModalProps {
   presentationId: number;
@@ -18,6 +18,7 @@ export function KeyedOverlayModal({
   onSettled,
   ...props
 }: KeyedOverlayModalProps) {
+  const translucent = useModalTranslucency();
   const focus = useOverlayFocus({
     ...props,
     present,
@@ -30,6 +31,7 @@ export function KeyedOverlayModal({
     <OverlayModalWindow
       {...(present ? props : undefined)}
       key={presentationId}
+      translucent={translucent}
       visible={present}
       entry={focus.target}
       onShow={() => {

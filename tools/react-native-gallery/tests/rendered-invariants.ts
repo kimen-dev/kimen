@@ -262,16 +262,27 @@ export function focusTokenColors(tokens: readonly object[]) {
 }
 
 function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base: RGBA) {
-  const relevant = [...ancestry(node), ...node.queryAll(visible)];
+  const lineage = ancestry(node);
+  const siblingRings = lineage.flatMap((host) =>
+    host.children.filter(
+      (child): child is TestInstance =>
+        typeof child !== 'string' &&
+        child.props['pointerEvents'] === 'none' &&
+        style(child).position === 'absolute' &&
+        visible(child),
+    ),
+  );
+  const relevant = [...new Set([...lineage, ...node.queryAll(visible), ...siblingRings])];
   const bands = relevant.filter((host) => {
     const paint = style(host);
     return (
       host.props['pointerEvents'] === 'none' &&
       paint.position === 'absolute' &&
-      typeof paint.top === 'number' &&
-      paint.top === paint.bottom &&
-      paint.top === paint.start &&
-      paint.top === paint.end &&
+      (typeof paint.inset === 'number' ||
+        (typeof paint.top === 'number' &&
+          paint.top === paint.bottom &&
+          paint.top === paint.start &&
+          paint.top === paint.end)) &&
       !!paint.borderWidth
     );
   });
@@ -717,6 +728,9 @@ export async function exposeContent(example: TestInstance, inspect: () => Promis
         !disabled(node) &&
         !visited.has(identity(node)) &&
         (state(node).expanded === false ||
+          (node.props['accessibilityActions'] as { name: string }[] | undefined)?.some(
+            ({ name }) => name === 'kimen-expand',
+          ) ||
           (role(node) === 'button' && name(node) === copy.open) ||
           (role(node) === 'tab' && state(node).selected === false)),
     );

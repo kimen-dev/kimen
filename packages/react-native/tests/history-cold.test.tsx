@@ -42,8 +42,10 @@ it('S6 dismisses both cold history surfaces before their content resolves', asyn
   expect(screen.getByText('In progress')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Release notes, 4 December' })).toBeNull();
   await act(releaseRows);
+  const options = 'Options for Release notes, 4 December';
+  await screen.findByRole('button', { name: options });
   const releaseMenu = holdLazyImports();
-  const opener = () => action('Options for Release notes');
+  const opener = () => action(options);
   await fireEvent.press(opener());
   expect(state(opener())).toMatchObject({ expanded: false, busy: true });
   expect(

@@ -1,7 +1,6 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
 import { increasedTheme } from './visual-contrast.fixture.js';
-import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';

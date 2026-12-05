@@ -1,5 +1,6 @@
 const role = (role, name, index) => ({ role, name, index });
 const label = (label) => ({ label });
+const displayValue = (displayValue) => ({ displayValue });
 const text = (text) => ({ text });
 const id = (testId) => ({ testId });
 const button = (name, index) => role('button', name, index);
@@ -65,7 +66,7 @@ const transcript = (animated) => [
   { op: 'scrollRequest', animated },
   { op: 'scrollEnd' },
   absent(button('Jump to latest')),
-  visible(role('header', 'Release history')),
+  visible(role('text', 'Release history')),
 ];
 const wizard = [
   visible(role('header', 'Workspace')),
@@ -113,12 +114,16 @@ const exercises = {
   },
   'ki-button-group': {
     'joined-save-menu': [
-      { op: 'accessibility', target: button('More save options'), value: 'expand' },
-      state(button('More save options'), { expanded: true }),
+      { op: 'accessibility', target: button('More save options'), value: 'kimen-expand' },
+      prop(button('More save options'), 'accessibilityActions', [
+        { name: 'kimen-collapse', label: 'Collapse More save options' },
+      ]),
       visible(role('menuitem', 'Save a copy')),
       absent(text('Activated Save')),
-      { op: 'accessibility', target: button('More save options'), value: 'collapse' },
-      state(button('More save options'), { expanded: false }),
+      { op: 'accessibility', target: button('More save options'), value: 'kimen-collapse' },
+      prop(button('More save options'), 'accessibilityActions', [
+        { name: 'kimen-expand', label: 'Expand More save options' },
+      ]),
       absent(role('menuitem', 'Save a copy')),
     ],
     'formatting-traversal': [
@@ -281,6 +286,14 @@ const exercises = {
       value: 'Open example',
     }),
     '012-ki-dialog S14': [{ op: 'dialogMotion', target: role('dialog', 'Confirm changes') }],
+    '126-fullscreen-dialog S5': modalContent('Confirm changes', {
+      op: 'modalEntry',
+      value: 'Confirm changes',
+    }),
+    '126-fullscreen-dialog S8': modalContent('Confirm changes', {
+      op: 'modalReturn',
+      value: 'Open example',
+    }),
   },
   'ki-drawer': {
     '103-ki-drawer S5': modalContent('Share incident', swipe(2, 60), absent(share)),
@@ -324,6 +337,12 @@ const exercises = {
       closeFab,
       open,
       visible(button('Close menu')),
+    ],
+    'pending-open': [
+      absent(button('Close menu')),
+      press(button('Show example content')),
+      visible(role('menuitem', 'New message')),
+      focus(role('menuitem', 'New message')),
     ],
     'state-1': [
       fab,
@@ -377,8 +396,8 @@ const exercises = {
   'ki-input': {
     'state-1': [focus(label('Name'))],
     'readonly-field': [
-      prop(label('Readonly'), 'editable', false),
-      prop(label('Readonly'), 'value', 'Locked value'),
+      prop(displayValue('Locked value'), 'editable', false),
+      prop(displayValue('Locked value'), 'value', 'Locked value'),
     ],
   },
   'ki-link': { 'state-1': [focus(role('link', 'catalog contract'))] },
@@ -509,11 +528,25 @@ const exercises = {
       event(label('Message Kimen Assistant'), 'submitEditing'),
       activated('A useful draft'),
     ],
+    'dismiss-mentions': [
+      type(label('Draft with a file mention'), '@re'),
+      visible(role('option', 'report.csv')),
+      press(button('Close')),
+      absent(role('option', 'report.csv')),
+      prop(label('Draft with a file mention'), 'value', '@re'),
+    ],
   },
   'ki-qr': { 'state-1': [passive(role('image', 'Open onmars.dev on your phone'))] },
   'ki-radio-group': { 'state-1': toggles(role('radio', 'Basic')) },
   'ki-relative-time': { 'state-1': [passive(text('2 hours ago'))] },
   'ki-search': {
+    '099-ki-search S9': [
+      focus(role('searchbox', 'Search components')),
+      type(role('searchbox', 'Search components'), 'button'),
+      press(button('Clear search')),
+      prop(role('searchbox', 'Search components'), 'value', ''),
+      visible(button('Back')),
+    ],
     'empty-fullscreen-search': [
       focus(role('searchbox', 'Search components')),
       visible(button('Back')),
@@ -611,6 +644,12 @@ const exercises = {
       absent(text('Changes saved')),
       visible(text('Sync complete.')),
     ],
+    '049-ki-toast S26': [
+      press(button('Dismiss', 0)),
+      absent(text('Changes saved')),
+      visible(text('Sync complete.')),
+      focus(button('Dismiss')),
+    ],
   },
   'ki-toolbar': {
     'state-1': [
@@ -642,7 +681,14 @@ const exercises = {
     'state-2': disclosure(button('Account: Ana García, AG'), role('menuitem', 'Sign out')),
     'mounted-open': [open, visible(role('radio', 'Light')), focus(role('radio', 'Light'))],
   },
-  'ki-wizard': { 'state-1': wizard },
+  'ki-wizard': {
+    'state-1': wizard,
+    'invalid-workspace': [
+      visible(role('header', 'Workspace')),
+      { op: 'pressAndRequestFocus', target: button('Next'), value: 'Workspace name Required' },
+      absent(role('header', 'Review')),
+    ],
+  },
   'ki-wizard-step': { 'wizard-navigation': wizard },
 };
 

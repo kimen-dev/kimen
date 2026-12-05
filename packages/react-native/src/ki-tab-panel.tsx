@@ -4,11 +4,13 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { countAuthoredControls } from './authored-interaction.js';
+import { focusOutline } from './content-focus.js';
 import { resolveKiTabPanelProps } from './generated/ki-tab-panel.js';
 import type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 import { TabPanelContext } from './tab-context.js';
 import { textSegments } from './text-segments.js';
 import { NavigationName } from './navigation-accessibility.js';
+import { useNativeFocus } from './native-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTabPanelProps } from './generated/ki-tab-panel.js';
@@ -18,6 +20,8 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
   const panel = use(TabPanelContext);
   const { tokens, direction } = useComponentTheme('ki-tab-panel');
   const visible = panel?.visible ?? true;
+  const focusProxy = visible && Platform.OS === 'android' && countAuthoredControls(children) === 0;
+  const { focused, focusEvents } = useNativeFocus(focusProxy);
   return (
     <View
       accessibilityElementsHidden={!visible}
@@ -32,7 +36,7 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
     >
       {visible &&
         panel?.label &&
-        (Platform.OS === 'android' && countAuthoredControls(children) === 0 ? (
+        (focusProxy ? (
           <View
             ref={panel.focusRef}
             accessible
@@ -41,7 +45,8 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
             collapsable={false}
             accessibilityLabel={panel.label}
             pointerEvents="none"
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, focusOutline(tokens, focused)]}
+            {...focusEvents}
           />
         ) : (
           <NavigationName role="heading" label={panel.label} />

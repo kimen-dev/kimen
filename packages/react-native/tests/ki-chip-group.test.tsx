@@ -114,19 +114,19 @@ async function expectMeasuredDrop(source: string, x: number, toIndex: number) {
   ]);
 }
 
-it('S7 drags a measured chip onto another chip', async () => {
+it('[075 S7] drags a measured chip onto another chip', async () => {
   await expectMeasuredDrop('Owner', 135, 0);
 });
 
-it('S14 S16 inserts at a gap and clears the marker on release', async () => {
+it('[075 S14] [075 S16] inserts at a gap and clears the marker on release', async () => {
   await expectMeasuredDrop('Owner', 201, 1);
 });
 
-it('S15 appends a measured chip in the trailing space', async () => {
+it('[075 S15] appends a measured chip in the trailing space', async () => {
   await expectMeasuredDrop('Priority', 400, 2);
 });
 
-it('S6 S8 S17 exposes a named group and moves a chip once through its native action', async () => {
+it('[075 S6] [075 S8] [075 S17] [281 S1] exposes a named group and moves a chip once through its native action', async () => {
   const reorder = jest.fn();
   await renderThemed(
     <KiChipGroup label="Regions" type="input" reorderable onKiReorder={reorder}>
@@ -156,7 +156,7 @@ it('S6 S8 S17 exposes a named group and moves a chip once through its native act
   ]);
 });
 
-it('S2 S5 requests screen-reader focus after each removal without generic hardware focus', async () => {
+it('[075 S2] [075 S5] requests screen-reader focus after each removal without generic hardware focus', async () => {
   const hardware = jest.spyOn(
     (View as unknown as { prototype: { focus: () => void } }).prototype,
     'focus',
@@ -206,7 +206,7 @@ it('S2 S5 requests screen-reader focus after each removal without generic hardwa
   }
 });
 
-it('S8 paints the group’s visible label with semantic theme ink', async () => {
+it('[075 S8] paints the group’s visible label with semantic theme ink', async () => {
   await renderThemed(
     <KiChipGroup label="Regions" type="filter">
       <KiChip>Europe</KiChip>

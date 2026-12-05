@@ -87,15 +87,19 @@ async function dialogMotion(example: TestInstance, name: string) {
     example.queryAll(
       ({ props }) => props['role'] === 'dialog' && props['accessibilityLabel'] === name,
     );
-  const opacity = () => StyleSheet.flatten(panels()[0]?.props['style'])?.opacity;
+  const paint = () => StyleSheet.flatten(panels()[0]?.props['style']);
   timing.mockClear();
   await open();
-  expect(opacity()).toBe(0);
+  expect(paint()?.opacity ?? 1).toBe(1);
+  const entering = paint()?.transform;
+  expect(entering).toBeDefined();
   expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 1 }));
   await layoutOverlay(example);
-  expect(opacity()).toBe(1);
+  expect(paint()?.opacity ?? 1).toBe(1);
+  expect(paint()?.transform).not.toEqual(entering);
   const [modal] = example.queryAll(({ type }) => type === 'Modal');
   if (!modal) throw new Error('Missing native Modal dismissal');
+  await fireEvent(modal, 'show');
   const dismiss = modal.props['onDismiss'] as () => void;
   await close();
   await layoutOverlay(example);
@@ -107,7 +111,11 @@ async function dialogMotion(example: TestInstance, name: string) {
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   timing.mockClear();
   await open();
-  expect(opacity()).toBe(1);
+  expect(paint()?.opacity ?? 1).toBe(1);
+  expect(paint()?.transform).toBeUndefined();
+  const [reducedModal] = example.queryAll(({ type }) => type === 'Modal');
+  if (!reducedModal) throw new Error('Missing reduced-motion Modal');
+  await fireEvent(reducedModal, 'show');
   await close();
   expect(panels()).toHaveLength(0);
   expect(timing).not.toHaveBeenCalled();
@@ -121,9 +129,11 @@ function matchStep(example: TestInstance, target: Target) {
     ? query.queryAllByRole(target.role, { name: target.name })
     : 'label' in target
       ? query.queryAllByLabelText(target.label)
-      : 'text' in target
-        ? query.queryAllByText(target.text, { includeHiddenElements: true }).filter(visible)
-        : query.queryAllByTestId(target.testId);
+      : 'displayValue' in target
+        ? query.queryAllByDisplayValue(target.displayValue)
+        : 'text' in target
+          ? query.queryAllByText(target.text, { includeHiddenElements: true }).filter(visible)
+          : query.queryAllByTestId(target.testId);
 }
 
 function mutateHost(host: TestInstance, step: ExerciseStep, kind: string): () => void {
@@ -386,8 +396,16 @@ it.each(exercises)(
       tag === 'ki-conversation' ? jest.spyOn(FlatList.prototype, 'scrollToEnd') : undefined;
     await layoutOverlay(example);
     const { kind, step: mutationIndex } = exercise.mutation;
+    const shown = new WeakSet<TestInstance>();
     for (const [index, step] of exercise.steps.entries()) {
       try {
+        if (tag === 'ki-drawer' || tag === 'ki-confirmation') {
+          for (const modal of example.queryAll(({ type }) => type === 'Modal')) {
+            if (shown.has(modal)) continue;
+            shown.add(modal);
+            await fireEvent(modal, 'show');
+          }
+        }
         if (kind === 'skipDismissal' && index === mutationIndex - 1) {
           const outcome = exercise.steps[mutationIndex];
           if (!outcome) throw new Error('Missing dismissal witness');

@@ -17,8 +17,7 @@ import { AccessibilityInfo, Text, TextInput, View } from 'react-native';
 import { CompositeAction } from './composite-action.js';
 import { feedbackText } from './feedback-announcement.js';
 import { canonicalGenUiViews } from './genui-registry.js';
-import type { KiMenuProps } from './generated/ki-menu.js';
-import { resolveKiMenuProps } from './generated/ki-menu.js';
+import type { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
@@ -155,10 +154,6 @@ function menuContent(
     owners,
     first,
   };
-}
-
-export function MenuView(props: KiMenuProps) {
-  return useMenuView(resolveKiMenuProps(props));
 }
 
 export function useMenuView(

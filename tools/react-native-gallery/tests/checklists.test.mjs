@@ -86,13 +86,14 @@ test('generation rejects a real state that has no executable scenario outcome', 
 
 test('generation rejects an explicitly declared scenario that is not applicable on native', () => {
   const tag = 'ki-icon';
-  const id = '069-ki-icon S12';
+  const id = '069-ki-icon S8';
   assert.throws(
     () =>
       deviceChecks(tag, manifest[tag].traceability, workspace, [{ id: 'default' }], {
         '069-ki-icon S2': ['default'],
+        '069-ki-icon S12': ['default'],
         [id]: ['default'],
       }),
-    /ki-icon.*069-ki-icon S12.*not applicable/iu,
+    /ki-icon.*069-ki-icon S8.*not applicable/iu,
   );
 });

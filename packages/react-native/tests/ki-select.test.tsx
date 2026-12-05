@@ -34,63 +34,66 @@ it.each([
   { name: 'null', result: null },
   { name: 'an empty string', result: '' },
   { name: 'false', result: false },
-])('S8 S12 S27 uses the option value when a custom caption returns $name', async ({ result }) => {
-  const change = jest.fn();
-  let visible = false;
-  const listeners = new Set<() => void>();
-  const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
+])(
+  '[005 S8] [005 S12] [005 S27] uses the option value when a custom caption returns $name',
+  async ({ result }) => {
+    const change = jest.fn();
+    let visible = false;
+    const listeners = new Set<() => void>();
+    const subscribe = (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     };
-  };
-  const updateCaption = (show: boolean) =>
-    act(() => {
-      visible = show;
-      for (const listener of listeners) listener();
-    });
-  function Caption() {
-    return useSyncExternalStore(subscribe, () => visible) ? <Text>I</Text> : result;
-  }
-  await renderThemed(
-    <KiSelect label="Company" onChange={change}>
-      <KiOption value="company-001">
-        <Caption />
-      </KiOption>
-    </KiSelect>,
-    { groups },
-  );
-  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
-  await fireEvent.press(trigger());
-  const row = () => screen.getByRole('option', { name: 'company-001' });
-  async function reportIOSLine(target: ReturnType<typeof row>) {
-    const [caption] = target.queryAll((node) => typeof node.props.onTextLayout === 'function');
-    if (!caption) throw new Error('Missing native caption layout target');
-    await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [{ text: 'I' }] } });
-  }
-  // UIKit may report an I for an empty paragraph.
-  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
-  await reportIOSLine(row());
-  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
-  await fireEvent.changeText(screen.getByDisplayValue(''), 'company');
-  expect(screen.getByDisplayValue('company')).toBeOnTheScreen();
-  await fireEvent.press(row());
-  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
-  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
-  await reportIOSLine(trigger());
-  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+    const updateCaption = (show: boolean) =>
+      act(() => {
+        visible = show;
+        for (const listener of listeners) listener();
+      });
+    function Caption() {
+      return useSyncExternalStore(subscribe, () => visible) ? <Text>I</Text> : result;
+    }
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption value="company-001">
+          <Caption />
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    const row = () => screen.getByRole('option', { name: 'company-001' });
+    async function reportIOSLine(target: ReturnType<typeof row>) {
+      const [caption] = target.queryAll((node) => typeof node.props.onTextLayout === 'function');
+      if (!caption) throw new Error('Missing native caption layout target');
+      await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [{ text: 'I' }] } });
+    }
+    // UIKit may report an I for an empty paragraph.
+    expect(within(row()).getByText('company-001')).toBeOnTheScreen();
+    await reportIOSLine(row());
+    expect(within(row()).getByText('company-001')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByDisplayValue(''), 'company');
+    expect(screen.getByDisplayValue('company')).toBeOnTheScreen();
+    await fireEvent.press(row());
+    expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+    expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+    await reportIOSLine(trigger());
+    expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
 
-  await updateCaption(true);
-  await reportIOSLine(trigger());
-  expect(within(trigger()).getByText('I')).toBeOnTheScreen();
-  expect(within(trigger()).queryByText('company-001')).toBeNull();
+    await updateCaption(true);
+    await reportIOSLine(trigger());
+    expect(within(trigger()).getByText('I')).toBeOnTheScreen();
+    expect(within(trigger()).queryByText('company-001')).toBeNull();
 
-  await updateCaption(false);
-  await reportIOSLine(trigger());
-  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
-});
+    await updateCaption(false);
+    await reportIOSLine(trigger());
+    expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+  },
+);
 
-it('S8 displays the declared label when a custom option renders nothing', async () => {
+it('[005 S8] displays the declared label when a custom option renders nothing', async () => {
   function EmptyCaption() {
     return null;
   }
@@ -108,7 +111,7 @@ it('S8 displays the declared label when a custom option renders nothing', async 
   expect(within(screen.getByRole('option', { name: 'Acme' })).getByText('Acme')).toBeOnTheScreen();
 });
 
-it('S8 keeps a hidden-caption choice actionable without speaking the caption', async () => {
+it('[005 S8] keeps a hidden-caption choice actionable without speaking the caption', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiSelect label="Company" onChange={change}>
@@ -127,7 +130,7 @@ it('S8 keeps a hidden-caption choice actionable without speaking the caption', a
   expect(computeAriaValue(trigger()).text).toBeUndefined();
 });
 
-it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {
+it('[005 S1] [005 S8] [005 S11] [005 S12] keeps the legacy empty value for an authored custom caption without a value', async () => {
   const onChange = jest.fn();
   function CompanyCaption() {
     return <Text>Acme Corporation</Text>;
@@ -584,7 +587,7 @@ it.each([false, true])(
   },
 );
 
-it('S25 keeps a controlled duplicate and resolves its value when that row leaves', async () => {
+it('[005 S25] keeps a controlled duplicate and resolves its value when that row leaves', async () => {
   const change = jest.fn();
   const sample = (alternate: boolean) => (
     <KiSelect label="Region" value="eu" placeholder="Choose" onChange={change}>
@@ -700,7 +703,7 @@ it('[005 S1] [005 S25] resolves a controlled duplicate whose live value no longe
   expect(change.mock.calls).toEqual([[{ value: 'x' }]]);
 });
 
-it('S13 S14 S15 S24 omits an empty select, requires a choice and restores the initial choice', async () => {
+it('[005 S13] [005 S14] [005 S15] [005 S24] omits an empty select, requires a choice and restores the initial choice', async () => {
   const form = await renderAuthoredForm(
     <KiSelect name="region" label="Region" required errorText="Choose a region">
       {options}
@@ -719,7 +722,7 @@ it('S13 S14 S15 S24 omits an empty select, requires a choice and restores the in
   expect(await form.entries()).toEqual([]);
 });
 
-it('S16 inherits disabled fieldset state and contributes no form entry', async () => {
+it('[005 S16] inherits disabled fieldset state and contributes no form entry', async () => {
   const form = await renderAuthoredForm(
     <KiFormFieldset disabled>
       <KiSelect name="choice" label="Choice" value="eu" required>
@@ -733,7 +736,7 @@ it('S16 inherits disabled fieldset state and contributes no form entry', async (
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
 
-it('S29 uses the themed trigger fill while the pointer is over it', async () => {
+it('[005 S29] uses the themed trigger fill while the pointer is over it', async () => {
   await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
     groups,
     tokens: { 'ki-select-hover-bg': '#332244' },
@@ -746,7 +749,7 @@ it('S29 uses the themed trigger fill while the pointer is over it', async () => 
   expect(styles(control).backgroundColor).toBe(rest);
 });
 
-it('S22 draws the shared focus ring on the open typeahead field', async () => {
+it('[005 S22] draws the shared focus ring on the open typeahead field', async () => {
   await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
     groups,
     tokens: { 'ki-focus-ring-color': '#226699' },

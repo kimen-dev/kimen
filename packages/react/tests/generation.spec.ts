@@ -51,32 +51,59 @@ function publishedTags(): string[] {
 
 describe('wrapper generation', () => {
   it.each([
-    { tag: 'ki-input', mutable: ['value'], defaults: ['"value": ""'] },
-    { tag: 'ki-select', mutable: ['value'], defaults: ['"value": ""'] },
-    { tag: 'ki-checkbox', mutable: ['checked', 'indeterminate'], defaults: ['"checked": false'] },
-    { tag: 'ki-option', mutable: [], defaults: [] },
+    { tag: 'ki-input', mutable: ['value'], defaults: {}, omittedDefaults: ['value'] },
+    {
+      tag: 'ki-select',
+      mutable: ['value'],
+      defaults: { placeholder: '' },
+      omittedDefaults: ['value'],
+    },
+    {
+      tag: 'ki-checkbox',
+      mutable: ['checked', 'indeterminate'],
+      defaults: { disabled: false },
+      omittedDefaults: ['checked', 'indeterminate'],
+    },
+    { tag: 'ki-option', mutable: [], defaults: {} },
     {
       tag: 'ki-button',
       mutable: ['selected'],
-      defaults: ['"variant": "secondary"'],
-      omittedDefaults: ['value'],
+      defaults: { variant: 'secondary' },
+      omittedDefaults: ['value', 'selected'],
     },
-    { tag: 'ki-dialog', mutable: ['open'], defaults: ['"open": false'] },
+    {
+      tag: 'ki-dialog',
+      mutable: ['open'],
+      defaults: { closeOnBackdrop: false },
+      omittedDefaults: ['open'],
+    },
     {
       tag: 'ki-radio-group',
       mutable: ['value'],
-      defaults: ['"disabled": false', '"required": false'],
+      defaults: { disabled: false, required: false },
+      omittedDefaults: ['value'],
     },
-    { tag: 'ki-file-upload', mutable: ['files'], defaults: ['"multiple": false'] },
-    { tag: 'ki-table', mutable: [], defaults: [] },
+    {
+      tag: 'ki-file-upload',
+      mutable: ['files'],
+      defaults: { multiple: false },
+      omittedDefaults: ['files'],
+    },
+    { tag: 'ki-table', mutable: [], defaults: {} },
   ])(
     'S7 generates exact mutable props and reset defaults for $tag',
     ({ tag, mutable, defaults, omittedDefaults }) => {
       const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
       const mutableDeclaration = /mutableProps: (\[[^\n]*\])/u.exec(wrapper);
       expect(mutableDeclaration?.[1] ?? '[]').toBe(JSON.stringify(mutable));
-      for (const reset of defaults) expect(wrapper).toContain(reset);
-      for (const prop of omittedDefaults ?? []) expect(wrapper).not.toContain(`"${prop}":`);
+      const resetData = /propResetData: ("[^\n]*"),/u.exec(wrapper)?.[1];
+      const serialized = resetData === undefined ? undefined : (JSON.parse(resetData) as string);
+      const resetDefaults =
+        serialized === undefined
+          ? {}
+          : (JSON.parse(serialized) as { defaults: Record<string, unknown> }).defaults;
+      expect(resetDefaults).toMatchObject(defaults);
+      for (const prop of omittedDefaults ?? []) expect(resetDefaults).not.toHaveProperty(prop);
     },
   );
 

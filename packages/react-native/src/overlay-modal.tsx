@@ -80,6 +80,14 @@ interface ModalWindowProps extends Partial<OverlayModalProps> {
   visible: boolean;
   entry: OverlayOpenerRef;
   onDismiss: () => void;
+  translucent?: boolean | undefined;
+}
+
+export function useModalTranslucency() {
+  const { insets } = useOverlayInsets();
+  // Changing either prop recreates the native dialog on fitted Android hosts.
+  const [translucent] = useState(() => Platform.OS === 'android' && insets !== undefined);
+  return translucent;
 }
 
 export function OverlayModalWindow({
@@ -94,13 +102,14 @@ export function OverlayModalWindow({
   scrim = true,
   label,
   portal,
+  translucent: configuredTranslucency,
   children,
 }: ModalWindowProps) {
   const theme = useThemeContext();
   const { direction, tokens } = theme.value;
   const { insets, estimated, window } = useOverlayInsets();
-  // Changing either prop recreates the native dialog on fitted Android hosts.
-  const [translucent] = useState(() => Platform.OS === 'android' && insets !== undefined);
+  const [initialTranslucency] = useState(() => Platform.OS === 'android' && insets !== undefined);
+  const translucent = configuredTranslucency ?? initialTranslucency;
   const needsEstimate = translucent && !insets;
   // Fitted modals already receive system clearance in their own window.
   const modalInsets =

@@ -25,7 +25,7 @@ export const deviceStates = {
     '103-ki-drawer S16': ['scrim'],
     '103-ki-drawer S19': ['non-modal'],
   },
-  'ki-icon': { '069-ki-icon S2': ['default'] },
+  'ki-icon': { '069-ki-icon S2': ['default'], '069-ki-icon S12': ['default'] },
   'ki-spinner': { '071-ki-spinner S4': ['default'] },
   'ki-checkbox': { '006-ki-checkbox S5': ['default'], '006-ki-checkbox S6': ['default'] },
 };
@@ -255,6 +255,16 @@ export function declareDeviceStates(examples) {
   );
   const [fabMenu] = examples['ki-fab-menu'];
   add('ki-fab-menu', fabMenu, 'insufficient-actions', 'Menu with one action', {}, 'fab-threshold');
+  add(
+    'ki-fab-menu',
+    fabMenu,
+    'pending-open',
+    'Open a menu before all actions are present',
+    {
+      props: { ...fabMenu.props, open: true },
+    },
+    'fab-threshold',
+  );
   for (const [tag, source, title] of [
     ['ki-fab-menu', fabMenu, 'Open the mounted action menu'],
     ['ki-notification-center', examples['ki-notification-center'][0], 'Open mounted notifications'],
@@ -273,6 +283,12 @@ export function declareDeviceStates(examples) {
   }
 
   const search = examples['ki-search'].find(({ props }) => props.open === true);
+  name(
+    'ki-prompt-input',
+    ({ props }) => props.label === 'Draft with a file mention',
+    'dismiss-mentions',
+    'Dismiss file suggestions',
+  );
   add('ki-search', search, 'empty-fullscreen-search', 'Empty fullscreen search', {
     props: { ...search.props, value: '', mode: 'fullscreen', open: false },
     children: [],
@@ -333,4 +349,22 @@ export function declareDeviceStates(examples) {
   add('ki-list-item', list, 'interactive-rows', 'Interactive rows in increased contrast', {});
   const wizard = examples['ki-wizard'][0];
   add('ki-wizard-step', wizard, 'wizard-navigation', 'Move focus to the next wizard step', {});
+  const [workspace, ...steps] = wizard.children;
+  add('ki-wizard', wizard, 'invalid-workspace', 'Continue with a required workspace name missing', {
+    children: [
+      {
+        ...workspace,
+        props: {
+          ...workspace.props,
+          schema: {
+            type: 'object',
+            properties: { workspace: { type: 'string', title: 'Workspace name' } },
+            required: ['workspace'],
+          },
+        },
+        children: [],
+      },
+      ...steps.map((step) => ({ ...step, children: [] })),
+    ],
+  });
 }

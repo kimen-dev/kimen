@@ -119,7 +119,7 @@ export function Control({
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [keyPressed, setKeyPressed] = useState(false);
-  const { focused, focusEvents } = useNativeFocus(!disabled);
+  const { focused, focusEvents } = useNativeFocus();
   const { hovered, pointer } = usePointerHover();
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;

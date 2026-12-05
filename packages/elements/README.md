@@ -98,7 +98,7 @@ selectSpecIcons(["minus"]);
 await defineWithDependencies(['ki-number-input']);
 ```
 
-This defines `ki-number-input` and the `ki-icon` that draws its steppers.
+This registers `ki-number-input`, whose steppers draw inline glyphs. The spec can use the explicitly registered `minus` glyph.
 Parents still register their conditional children on demand.
 Pass host-authored tags explicitly. Use the catalog subset for validation
 and rendering. Declare spec glyphs with `selectSpecIcons()` to exclude

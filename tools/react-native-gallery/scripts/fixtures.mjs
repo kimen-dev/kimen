@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 import parse5 from 'parse5';
 import ts from 'typescript';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Reuse the Elements fixture registry during gallery generation.
+import { componentRegistrationPlugin } from '../../../packages/elements/scripts/component-registration-plugin.mjs';
 
 const camel = (name) => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase());
 export const componentName = (tag) => camel(tag).replace(/^k/u, 'K');
@@ -436,6 +438,7 @@ export async function collectFixtures(
     if (!existsSync(file)) throw new Error(`Missing existing fixture for ${tag}`);
     return file;
   });
+  const registrations = componentRegistrationPlugin({ workspaceRoot: join(elements, '../..') });
   const { outputFiles } = await build({
     stdin: {
       contents: [
@@ -488,6 +491,14 @@ export { fixtureDateOffsets, fixtureDayOffsets };
       {
         name: 'fixture-build-only',
         setup(builder) {
+          builder.onResolve({ filter: /^virtual:kimen-component-registrations$/ }, ({ path }) => ({
+            path,
+            namespace: registrations.name,
+          }));
+          builder.onLoad({ filter: /.*/, namespace: registrations.name }, async ({ path }) => ({
+            contents: await registrations.load(registrations.resolveId(path)),
+            resolveDir: elements,
+          }));
           builder.onResolve({ filter: /(?:\/icons\/|\?raw$|^vitest\/browser$)/ }, (args) => ({
             path: args.path,
             namespace: 'browser-only',
@@ -507,7 +518,7 @@ export { fixtureDateOffsets, fixtureDayOffsets };
           }));
           builder.onLoad({ filter: /.*/, namespace: 'browser-only' }, () => ({
             contents:
-              'export default ""; export const page = undefined; export const userEvent = undefined;',
+              'export default ""; export const page = undefined, userEvent = undefined, commands = undefined, server = undefined;',
           }));
         },
       },

@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -128,6 +128,10 @@ it.each(['esm', 'iife'] as const)(
       stdio: 'pipe',
     });
     if (format === 'esm') {
+      const entryOutput = Object.entries(result.metafile.outputs).find(
+        ([path]) => resolve(directory, path) === output,
+      )?.[1];
+      if (!entryOutput) throw new Error('The bundle did not emit the consumer entry');
       const chunks = ['', '-retry'].map((suffix) => {
         const name = `ki-date-picker.subdivisions${suffix}.js`;
         const chunk = Object.entries(result.metafile.outputs).find(([, output]) =>
@@ -136,7 +140,7 @@ it.each(['esm', 'iife'] as const)(
         if (!chunk) throw new Error(`The bundle did not emit ${name}`);
         const [path, metadata] = chunk;
         expect(metadata.imports).toEqual([]);
-        expect(result.metafile.outputs['esm/app.mjs']?.imports).toContainEqual({
+        expect(entryOutput.imports).toContainEqual({
           kind: 'dynamic-import',
           path,
         });

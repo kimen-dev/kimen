@@ -24,7 +24,7 @@ import { mockScreenReaderTarget } from './overlay-support.js';
 const groups = [radio, group];
 const option = (name: string) => screen.getByRole('radio', { name });
 
-it('S1 S2 S3 S6 S7 S8 S10 S11 selects only when activated and ignores disabled options', async () => {
+it('[007 S1] [007 S2] [007 S3] [007 S6] [007 S7] [007 S8] [007 S10] [007 S11] selects only when activated and ignores disabled options', async () => {
   const change = jest.fn();
   function Example() {
     const [value, setValue] = useState('');
@@ -63,7 +63,7 @@ it('S1 S2 S3 S6 S7 S8 S10 S11 selects only when activated and ignores disabled o
   expect(change.mock.calls).toEqual([[{ value: 'eu' }], [{ value: 'am' }]]);
 });
 
-it('S4 S5 S9 S19 S20 S21 S25 S28 exposes logical focus order and controlled selection', async () => {
+it('[007 S4] [007 S5] [007 S9] [007 S19] [007 S20] [007 S21] [007 S25] [007 S28] exposes logical focus order and controlled selection', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const change = jest.fn();
   const viewFor = (value: string, disabled = false) => (
@@ -88,7 +88,7 @@ it('S4 S5 S9 S19 S20 S21 S25 S28 exposes logical focus order and controlled sele
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S16 S17 S18 S22 S34 S35 reapplies generated themes and retains names with large text', async () => {
+it('[007 S16] [007 S17] [007 S18] [007 S22] [007 S34] [007 S35] reapplies generated themes and retains names with large text', async () => {
   const control = (
     <KiRadioGroup label="Regions" required helpText="Choose one region" value="eu">
       <KiRadio value="eu" accessibilityLabel="Europe" />
@@ -112,7 +112,7 @@ it('S16 S17 S18 S22 S34 S35 reapplies generated themes and retains names with la
   expect(screen.queryByText('Europe')).toBeNull();
 });
 
-it('S29 S30 combines the authored question with the visible label and keeps options reachable', async () => {
+it('[007 S29] [007 S30] combines the authored question with the visible label and keeps options reachable', async () => {
   const question = 'Which plan suits you?';
   const contents = (label: string) => (
     <>
@@ -131,7 +131,7 @@ it('S29 S30 combines the authored question with the visible label and keeps opti
   expect(screen.getByRole('radio', { name: 'Europe' })).toBeEnabled();
 });
 
-it('S6 S7 S21 maps Android arrow destinations and commits only on activation', async () => {
+it('[007 S6] [007 S7] [007 S21] [280 S2] maps Android arrow destinations and commits only on activation', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const { restore, nativeTag } = mockScreenReaderTarget('Americas');
   const change = jest.fn();
@@ -169,7 +169,7 @@ it('S6 S7 S21 maps Android arrow destinations and commits only on activation', a
   }
 });
 
-it('S5 S9 leaves an unanswered Android group unchanged during forward and backward traversal', async () => {
+it('[007 S5] [007 S9] leaves an unanswered Android group unchanged during forward and backward traversal', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn();
   function Example() {
@@ -201,7 +201,7 @@ it('S5 S9 leaves an unanswered Android group unchanged during forward and backwa
   expect(change).toHaveBeenCalledTimes(1);
 });
 
-it('S12 S13 S14 S23 S24 validates an authored group, skips its disabled choice and resets', async () => {
+it('[007 S12] [007 S13] [007 S14] [007 S23] [007 S24] validates an authored group, skips its disabled choice and resets', async () => {
   const named = { name: 'route', defaultValue: 'north' };
   const form = await renderAuthoredForm(
     <>
@@ -231,7 +231,7 @@ it('S12 S13 S14 S23 S24 validates an authored group, skips its disabled choice a
   expect(await form.entries()).toEqual([['route', 'north']]);
 });
 
-it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+it('[007 S15] inherits disabled fieldset state and contributes no form entry', async () => {
   const form = await renderAuthoredForm(
     <KiFormFieldset disabled>
       <KiRadioGroup {...{ name: 'choice' }} label="Options" value="north" required>
@@ -245,7 +245,7 @@ it('S15 inherits disabled fieldset state and contributes no form entry', async (
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
 
-it('S5 S33 exposes a separate label Copy action and keeps activation on the row', async () => {
+it('[007 S5] [007 S33] [280 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
   const copy = jest.fn();
   const select = jest.fn();
   await renderFields(
@@ -273,7 +273,7 @@ it('S5 S33 exposes a separate label Copy action and keeps activation on the row'
   expect(copy).toHaveBeenCalledTimes(1);
 });
 
-it('S32 activating the same option label twice keeps it selected and nonselectable', async () => {
+it('[007 S32] activating the same option label twice keeps it selected and nonselectable', async () => {
   const change = jest.fn();
   function Regions() {
     const [value, setValue] = useState('north');

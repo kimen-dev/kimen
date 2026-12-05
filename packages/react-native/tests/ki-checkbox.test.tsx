@@ -18,7 +18,7 @@ import { fields, renderFields } from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 it.each([false, true])(
-  'S1 S3 S19 S20 S7 S8 resolves a mixed choice from checked=%s',
+  '[006 S1] [006 S3] [006 S19] [006 S20] [006 S7] [006 S8] resolves a mixed choice from checked=%s',
   async (initial) => {
     const change = jest.fn();
     function Example() {
@@ -47,7 +47,7 @@ it.each([false, true])(
   },
 );
 
-it('S2 S5 S6 S9 guards disabled activation and enables the platform focus path', async () => {
+it('[006 S2] [006 S5] [006 S6] [006 S9] guards disabled activation and enables the platform focus path', async () => {
   const change = jest.fn();
   const view = await renderFields(
     <KiCheckbox disabled onChange={change}>
@@ -66,7 +66,7 @@ it('S2 S5 S6 S9 guards disabled activation and enables the platform focus path',
   expect(change).toHaveBeenCalledWith({ checked: true });
 });
 
-it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows native themes', async () => {
+it('[006 S16] [006 S17] [006 S18] [006 S21] [006 S27] [006 S28] keeps an unlabeled visual target compact and follows native themes', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const control = <KiCheckbox accessibilityLabel="Europe" checked />;
   const view = await renderFields(control, [tokens], { scheme: 'light' });
@@ -86,7 +86,7 @@ it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows
   expect(screen.queryByText('Europe')).toBeNull();
 });
 
-it('S29 retains mixed state through a rejected request and an accepted retry', async () => {
+it('[006 S29] retains mixed state through a rejected request and an accepted retry', async () => {
   const activate = jest.fn();
   const change = jest.fn();
   const example = (checked: boolean, indeterminate: boolean) => (
@@ -118,7 +118,7 @@ it('S29 retains mixed state through a rejected request and an accepted retry', a
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S1 emits input once before change on each guarded activation', async () => {
+it('[006 S1] [280 S1] emits input once before change on each guarded activation', async () => {
   const order: string[] = [];
   const input = jest.fn(() => {
     order.push('input');
@@ -148,7 +148,7 @@ it('S1 emits input once before change on each guarded activation', async () => {
   expect(order).toEqual(['input', 'change', 'input', 'change']);
 });
 
-it('S10 S11 S12 S13 S14 validates and resets an authored checkbox independently of its mixed presentation', async () => {
+it('[006 S10] [006 S11] [006 S12] [006 S13] [006 S14] validates and resets an authored checkbox independently of its mixed presentation', async () => {
   const named = { name: 'consent', defaultChecked: true };
   const form = await renderAuthoredForm(
     <KiCheckbox {...named} required value="agreed" indeterminate errorText="Consent required">
@@ -167,7 +167,7 @@ it('S10 S11 S12 S13 S14 validates and resets an authored checkbox independently 
   expect(form.submitted).toHaveBeenCalledWith({ values: { consent: 'agreed' } });
 });
 
-it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+it('[006 S15] inherits disabled fieldset state and contributes no form entry', async () => {
   const form = await renderAuthoredForm(
     <KiFormFieldset disabled>
       <KiCheckbox {...{ name: 'choice' }} checked required>
@@ -181,7 +181,7 @@ it('S15 inherits disabled fieldset state and contributes no form entry', async (
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
 
-it('S5 S26 exposes a separate label Copy action and keeps activation on the row', async () => {
+it('[006 S5] [006 S26] [280 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
   const copy = jest.fn();
   const select = jest.fn();
   await renderFields(
@@ -207,7 +207,7 @@ it('S5 S26 exposes a separate label Copy action and keeps activation on the row'
   expect(copy).toHaveBeenCalledTimes(1);
 });
 
-it('S25 two label activations return to unchecked and keep the label nonselectable', async () => {
+it('[006 S25] two label activations return to unchecked and keep the label nonselectable', async () => {
   function Preferences() {
     const [checked, setChecked] = useState(false);
     return (

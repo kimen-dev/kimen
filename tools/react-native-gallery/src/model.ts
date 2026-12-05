@@ -32,6 +32,7 @@ export interface DeviceCheck {
 type DeviceTarget =
   | { readonly role: AccessibilityRole | Role; readonly name: string; readonly index?: number }
   | { readonly label: string }
+  | { readonly displayValue: string }
   | { readonly text: string }
   | { readonly testId: string };
 

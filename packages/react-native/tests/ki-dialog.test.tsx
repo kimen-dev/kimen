@@ -192,7 +192,8 @@ it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wra
     <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />
   );
   const view = await renderOverlay(dialog, { scheme: 'light' });
-  expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
+  expect(surface()).toMatchObject({ direction: 'rtl' });
+  expect(surface().opacity ?? 1).toBe(1);
   const firstPaint = surface().backgroundColor;
   await view.rerender(
     overlayTheme(<KiDialog heading={heading} open confirmLabel="Delete" />, {

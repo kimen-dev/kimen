@@ -121,7 +121,8 @@ export function checkNativeTraceability(manifest) {
   }
   for (const feature of globSync('specs/*/feature.feature', { cwd: workspace })) {
     const spec = nativeSpecForPath(feature);
-    if (spec) {
+    // The Expo gallery owns a separate Jest project under tools.
+    if (spec && spec !== '295-react-native-expo-gallery') {
       requireEvidence(
         tests,
         null,

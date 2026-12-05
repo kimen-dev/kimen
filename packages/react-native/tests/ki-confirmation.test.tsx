@@ -248,6 +248,7 @@ it('S12 approves the request without submitting or contributing data to its form
       {overlayTheme(<KiConfirmation {...request} remember onKiApprove={approve} />)}
     </>,
   );
+  await fireEvent(modal(), 'show');
   await fireEvent.press(screen.getByRole('checkbox'));
   await fireEvent.press(action('Delete report'));
   expect(approve.mock.calls).toEqual([[{ remember: true }]]);

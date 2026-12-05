@@ -164,7 +164,7 @@ it('[102 S1] [102 S4] commits once after a controlled host echoes every preview'
   expect(change.mock.calls).toEqual([[{ value: 65 }]]);
 });
 
-it('S5 S6 submits scalar and range shapes and restores the uncontrolled start', async () => {
+it('[102 S5] [102 S6] submits scalar and range shapes and restores the uncontrolled start', async () => {
   const form = await renderAuthoredForm(
     <>
       <KiSlider name="amount" label="Amount" min={0} max={10} />
@@ -183,7 +183,7 @@ it('S5 S6 submits scalar and range shapes and restores the uncontrolled start', 
   ]);
 });
 
-it('S12 inherits disabled fieldset state and contributes no form entry', async () => {
+it('[102 S12] inherits disabled fieldset state and contributes no form entry', async () => {
   const form = await renderAuthoredForm(
     <KiFormFieldset disabled>
       <KiSlider name="choice" label="Choice" value={3} />
@@ -195,7 +195,7 @@ it('S12 inherits disabled fieldset state and contributes no form entry', async (
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
 
-it('S5 submits the displayed slider position while a drag is active', async () => {
+it('[102 S5] submits the displayed slider position while a drag is active', async () => {
   const form = await renderAuthoredForm(<KiSlider name="amount" value={20} />, groups);
   await layout();
   const thumb = screen.getByRole('adjustable');

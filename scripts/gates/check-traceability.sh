@@ -355,6 +355,14 @@ discover_marked_tests() {
   done
 }
 
+is_native_spec() {
+  case "$1" in
+    295-react-native-expo-gallery) return 1 ;;
+    [0-9][0-9][0-9]-react-native-*|[0-9][0-9][0-9]-native-genui-consumer-entries) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 FEATURES=()
 if [ -n "$ONLY" ]; then
   [ -f "$ONLY" ] && ONLY=$(dirname "$ONLY")
@@ -396,7 +404,7 @@ FAIL=0
 CHECKED=0
 for FEATURE in "${FEATURES[@]}"; do
   FID=$(basename "$(dirname "$FEATURE")")
-  if [ -z "$TEST_ROOT_OVERRIDE" ] && [[ "$FID" == [0-9][0-9][0-9]-react-native-* ]]; then
+  if [ -z "$TEST_ROOT_OVERRIDE" ] && is_native_spec "$FID"; then
     continue
   fi
   IDS=$(grep -oE '^[[:space:]]*# S[0-9]+' "$FEATURE" | grep -oE 'S[0-9]+' | sort -u)
@@ -452,7 +460,7 @@ done
 if [ "$FAIL" -eq 0 ] && [ -z "$TEST_ROOT_OVERRIDE" ] &&
   [ -f packages/react-native/scripts/check-foundation.mjs ] &&
   [ "${KIMEN_DEFER_NATIVE_TRACEABILITY:-0}" != 1 ] &&
-  { [[ "${ONLY##*/}" == [0-9][0-9][0-9]-react-native-* ]] || [ -z "$ONLY" ]; }; then
+  { [ -z "$ONLY" ] || is_native_spec "${ONLY##*/}"; }; then
   node packages/react-native/scripts/check-foundation.mjs traceability || FAIL=1
 fi
 

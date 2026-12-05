@@ -33,7 +33,7 @@ const editor = () => {
   return input;
 };
 
-it('S2 S10 retains an echoed empty choice and clears it when the host assigns an empty array', async () => {
+it('[095 S2] [095 S10] [281 S10] retains an echoed empty choice and clears it when the host assigns an empty array', async () => {
   const change = jest.fn();
   function Picker() {
     const [value, setValue] = useState<string | string[]>('acme');
@@ -76,7 +76,7 @@ it('S2 S10 retains an echoed empty choice and clears it when the host assigns an
   expect(change).toHaveBeenCalledTimes(1);
 });
 
-it('S2 S9 clears a controlled empty string and restores an empty choice explicitly', async () => {
+it('[095 S2] [095 S9] [281 S9] clears a controlled empty string and restores an empty choice explicitly', async () => {
   const onChange = jest.fn();
   const picker = (value: string | string[]) => (
     <KiCombobox label="Company" value={value} onChange={onChange}>
@@ -97,7 +97,7 @@ it('S2 S9 clears a controlled empty string and restores an empty choice explicit
 });
 
 it.each([false, true])(
-  'S2 S10 keeps the old value during a delayed echo unless the host replaces it (%s)',
+  '[095 S2] [095 S10] [281 S10] keeps the old value during a delayed echo unless the host replaces it (%s)',
   async (replaced) => {
     const onChange = jest.fn();
     const picker = (value: string | string[] | undefined, saving = false) => (
@@ -140,7 +140,7 @@ it.each([false, true])(
   },
 );
 
-it('S2 S10 recovers an echoed empty choice after the roster reloads', async () => {
+it('[095 S2] [095 S10] [281 S10] recovers an echoed empty choice after the roster reloads', async () => {
   const change = jest.fn();
   const picker = (value: string, loading = false) => (
     <KiCombobox label="Company" value={value} loading={loading} onChange={change}>
@@ -165,7 +165,7 @@ it('S2 S10 recovers an echoed empty choice after the roster reloads', async () =
   expect(change.mock.calls).toEqual([[{ value: '' }]]);
 });
 
-it('S1 S2 searches authored text through a custom caption and submits its value', async () => {
+it('[095 S1] [095 S2] searches authored text through a custom caption and submits its value', async () => {
   const change = jest.fn();
   function Caption({ children }: { children: string }) {
     return <Text>{children}</Text>;
@@ -185,7 +185,7 @@ it('S1 S2 searches authored text through a custom caption and submits its value'
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
-it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID', async () => {
+it('[095 S1] [095 S2] indexes a caption inside a passive native wrapper and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" onChange={onChange}>
@@ -205,7 +205,7 @@ it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID',
   expect(onChange.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
-it('S1 S2 paints the authored caption in results and uses the label in the field', async () => {
+it('[095 S1] [095 S2] [281 S7] paints the authored caption in results and uses the label in the field', async () => {
   await renderThemed(
     <KiCombobox label="Company">
       <KiOption value="company-001" label="Acme Europe">
@@ -226,7 +226,7 @@ it('S1 S2 paints the authored caption in results and uses the label in the field
   expect(screen.getByRole('combobox')).toHaveProp('value', 'Acme Europe');
 });
 
-it('S1 S2 S8 filters by the option label, speaks its accessible label and submits its ID', async () => {
+it('[095 S1] [095 S2] [095 S8] filters by the option label, speaks its accessible label and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" onChange={onChange}>
@@ -250,7 +250,7 @@ it.each([
       </Text>
     ),
   },
-])('S1 paints the matching run in a plain $kind caption', async ({ children }) => {
+])('[095 S1] paints the matching run in a plain $kind caption', async ({ children }) => {
   await renderThemed(
     <KiCombobox label="Company">
       <KiOption>{children}</KiOption>
@@ -263,7 +263,7 @@ it.each([
   expect(within(row).getByText('lob')).toHaveStyle({ color: matchInk });
 });
 
-it('S1 S2 S5 S6 S8 filters, announces count, and commits a result once', async () => {
+it('[095 S1] [095 S2] [095 S5] [095 S6] [095 S8] filters, announces count, and commits a result once', async () => {
   const spoken = announce();
   const change = jest.fn();
   const input = jest.fn();
@@ -287,7 +287,7 @@ it('S1 S2 S5 S6 S8 filters, announces count, and commits a result once', async (
   expect(screen.getByRole('combobox').props.value).toBe('Rome');
 });
 
-it('S3 S9 S17 provides separately named touch-sized removal for free values', async () => {
+it('[095 S3] [095 S9] [095 S17] provides separately named touch-sized removal for free values', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Cities" allowCustom multiple onChange={change}>
@@ -304,7 +304,7 @@ it('S3 S9 S17 provides separately named touch-sized removal for free values', as
   expect(change).toHaveBeenLastCalledWith({ value: [] });
 });
 
-it('S7 S9 keeps replacement characters literal in a chip removal name', async () => {
+it('[095 S7] [095 S9] keeps replacement characters literal in a chip removal name', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" multiple value={['invoice']} onChange={change}>
@@ -316,7 +316,7 @@ it('S7 S9 keeps replacement characters literal in a chip removal name', async ()
   expect(change.mock.calls).toEqual([[{ value: [] }]]);
 });
 
-it('S8 names a hidden-caption result without speaking the caption', async () => {
+it('[095 S8] names a hidden-caption result without speaking the caption', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" onChange={change}>
@@ -333,7 +333,7 @@ it('S8 names a hidden-caption result without speaking the caption', async () => 
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
-it('S2 S8 preserves a custom result with an explicit spoken label', async () => {
+it('[095 S2] [095 S8] preserves a custom result with an explicit spoken label', async () => {
   const change = jest.fn();
   function CompanyCaption() {
     return <Text>Acme Corporation</Text>;
@@ -355,7 +355,7 @@ it('S2 S8 preserves a custom result with an explicit spoken label', async () => 
   expect(screen.getByDisplayValue('company-001')).toBeOnTheScreen();
 });
 
-it('S2 S8 displays and names the value when an undeclared caption renders nothing', async () => {
+it('[095 S2] [095 S8] displays and names the value when an undeclared caption renders nothing', async () => {
   const change = jest.fn();
   function ConditionalCaption() {
     return null;
@@ -375,7 +375,7 @@ it('S2 S8 displays and names the value when an undeclared caption renders nothin
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
-it('S7 S9 distinguishes removal actions when two option captions are hidden from speech', async () => {
+it('[095 S7] [095 S9] distinguishes removal actions when two option captions are hidden from speech', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" multiple value={['acme', 'globex']} onChange={change}>
@@ -393,7 +393,7 @@ it('S7 S9 distinguishes removal actions when two option captions are hidden from
   expect(change.mock.calls).toEqual([[{ value: ['acme'] }]]);
 });
 
-it('S7 S9 uses distinct values when selected captions would name removal actions alike', async () => {
+it('[095 S7] [095 S9] uses distinct values when selected captions would name removal actions alike', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Company" multiple value={['acme-001', 'acme-002']} onChange={change}>
@@ -411,7 +411,7 @@ it('S7 S9 uses distinct values when selected captions would name removal actions
   expect(change.mock.calls).toEqual([[{ value: ['acme-001'] }]]);
 });
 
-it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces', async () => {
+it('[095 S4] [095 S13] [095 S14] [095 S15] [095 S16] loading replaces options and follows themed RTL surfaces', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const component = (loading: boolean) => (
     <KiCombobox label="City" loading={loading}>
@@ -434,7 +434,7 @@ it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces'
   );
 });
 
-it('S6 retires a queued editor change and option activation when closing', async () => {
+it('[095 S6] retires a queued editor change and option activation when closing', async () => {
   const change = jest.fn();
   const input = jest.fn();
   await renderThemed(
@@ -458,7 +458,7 @@ it('S6 retires a queued editor change and option activation when closing', async
   expect(screen.queryByRole('option')).toBeNull();
 });
 
-it('S5 lets the platform activate a result without committing on typing, Return or focus', async () => {
+it('[095 S5] lets the platform activate a result without committing on typing, Return or focus', async () => {
   const change = jest.fn();
   const input = jest.fn();
   await renderThemed(
@@ -480,7 +480,7 @@ it('S5 lets the platform activate a result without committing on typing, Return 
   expect(change.mock.calls).toEqual([[{ value: 'pa' }]]);
 });
 
-it('S6 stays closed after an open combobox is disabled then re-enabled', async () => {
+it('[095 S6] stays closed after an open combobox is disabled then re-enabled', async () => {
   const component = (disabled: boolean) => (
     <KiCombobox disabled={disabled} label="City">
       {options}
@@ -497,7 +497,7 @@ it('S6 stays closed after an open combobox is disabled then re-enabled', async (
   expect(screen.getByRole('option', { name: 'Rome' })).toBeTruthy();
 });
 
-it('S7 Backspace removes only the last chip from an empty query and keeps the editor open', async () => {
+it('[095 S7] Backspace removes only the last chip from an empty query and keeps the editor open', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Cities" multiple onChange={change}>
@@ -521,7 +521,7 @@ it('S7 Backspace removes only the last chip from an empty query and keeps the ed
   expect(state(editor()).expanded).toBe(true);
 });
 
-it('S10 S11 S12 submits committed choices under one name and resets without accepting the query', async () => {
+it('[095 S10] [095 S11] [095 S12] submits committed choices under one name and resets without accepting the query', async () => {
   const form = await renderAuthoredForm(
     <KiCombobox name="city" label="Cities" multiple required errorText="Choose a city">
       {options}
@@ -542,7 +542,7 @@ it('S10 S11 S12 submits committed choices under one name and resets without acce
   expect(await form.entries()).toEqual([]);
 });
 
-it('S14 gives only the focused choice a visible outline in increased contrast', async () => {
+it('[095 S14] gives only the focused choice a visible outline in increased contrast', async () => {
   await renderThemed(<KiCombobox label="City">{options}</KiCombobox>, {
     groups,
     theme: increasedTheme,

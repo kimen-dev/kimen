@@ -239,7 +239,7 @@ it('S5 keeps Calendar control ink legible over a solid inset shadow at rest and 
       spreadDistance: 200,
     },
   ];
-  const event = 'Review, All day, D';
+  const event = 'Review, All day, D, November 18, 2026';
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await renderData(
     <KiCalendar
@@ -289,7 +289,7 @@ it('S5 keeps Calendar control ink legible over a solid inset shadow at rest and 
     const button = () => screen.getByRole('button', { name });
     for (const pressed of [false, true]) {
       if (pressed) await fireEvent(button(), 'pressIn');
-      const label = screen.getByText(name);
+      const label = screen.getByText(name === event ? 'Review, All day, D' : name);
       expect(contrast(styles(label).color, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
       if (pressed) {
         const cue = first(pressCues(button()));
@@ -959,19 +959,15 @@ async function verifyCalendarPalette(
       first(button(name).queryAll((node) => node.type.startsWith('View')));
     await fireEvent.press(button('+2 more'));
     expect(state(button('+2 more')).expanded).toBe(true);
-    for (const name of [
-      'Today',
-      'Previous period',
-      'Next period',
-      'Month',
-      'Week',
-      'Day',
-      '+2 more',
-      ...categories.map((category, index) =>
-        index < 2
-          ? `All day Review, ${category}, November 18, 2026`
-          : `Review, All day, ${category}, November 18, 2026`,
+    for (const [name, caption] of [
+      ...['Today', 'Previous period', 'Next period', 'Month', 'Week', 'Day', '+2 more'].map(
+        (name) => [name, name] as const,
       ),
+      ...categories.map((category, index) => {
+        const caption = index < 2 ? 'All day Review' : `Review, All day, ${category}`;
+        const name = `${caption}${index < 2 ? `, ${category}` : ''}, November 18, 2026`;
+        return [name, caption] as const;
+      }),
     ]) {
       await fireEvent(button(name), 'focus');
       const restingFill = paintedFill(controlPaint(name));
@@ -979,7 +975,7 @@ async function verifyCalendarPalette(
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
         if (phase === 'released') await fireEvent(button(name), 'pressOut');
         const control = controlPaint(name);
-        const label = checkVisibleLabel(button(name), name, phase);
+        const label = checkVisibleLabel(button(name), caption, phase);
         checkOutline(`${name} ${phase} outline`, control);
         checkBorder(`${name} ${phase} border`, control);
         expect(readStyle(control).transform).toBeUndefined();

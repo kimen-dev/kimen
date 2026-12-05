@@ -123,7 +123,7 @@ interface NameCase {
 
 const cases: NameCase[] = [
   {
-    id: 'S13',
+    id: '[279 S13]',
     component: 'ListItem',
     situation: 'wrapped caption with label and distinct value',
     children: <WrappedCaption />,
@@ -132,7 +132,7 @@ const cases: NameCase[] = [
     name: 'Remove region',
   },
   {
-    id: 'S10',
+    id: '[279 S10]',
     component: 'ListItem',
     situation: 'explicit accessibility label before label',
     children: <WrappedCaption />,
@@ -142,7 +142,7 @@ const cases: NameCase[] = [
     name: 'Archive region',
   },
   {
-    id: 'S10',
+    id: '[279 S10]',
     component: 'ListItem',
     situation: 'direct inline caption excludes nested Preview',
     children: inline,
@@ -150,7 +150,7 @@ const cases: NameCase[] = [
     name: 'ACME',
   },
   {
-    id: 'S10',
+    id: '[279 S10]',
     component: 'ListItem',
     situation: 'textless custom caption falls back to the row',
     children: <EmptyCaption />,
@@ -158,7 +158,7 @@ const cases: NameCase[] = [
     name: 'North',
   },
   {
-    id: 'S10',
+    id: '[279 S10]',
     component: 'ListItem',
     situation: 'hidden caption falls back to the row',
     children: privateText,
@@ -166,7 +166,7 @@ const cases: NameCase[] = [
     name: 'North',
   },
   {
-    id: 'S8 S9',
+    id: '[075 S8] [075 S9] [281 S8]',
     component: 'Chip',
     situation: 'explicit accessibility label before label',
     children: inline,
@@ -176,7 +176,7 @@ const cases: NameCase[] = [
     name: 'Acme headquarters',
   },
   {
-    id: 'S8 S9',
+    id: '[075 S8] [075 S9]',
     component: 'Chip',
     situation: 'plain inline joins',
     children: inline,
@@ -184,7 +184,7 @@ const cases: NameCase[] = [
     name: 'ACME',
   },
   {
-    id: 'S8 S9',
+    id: '[075 S8] [075 S9]',
     component: 'Chip',
     situation: 'hidden span is omitted',
     children: mixed,
@@ -192,7 +192,7 @@ const cases: NameCase[] = [
     name: 'Public',
   },
   {
-    id: 'S8 S9',
+    id: '[075 S8] [075 S9]',
     component: 'Chip',
     situation: 'textless caption falls back to value',
     children: <EmptyCaption />,
@@ -200,7 +200,7 @@ const cases: NameCase[] = [
     name: 'opaque-id',
   },
   {
-    id: 'S8',
+    id: '[005 S8]',
     component: 'Select',
     situation: 'explicit accessibility label before label',
     children: inline,
@@ -210,7 +210,7 @@ const cases: NameCase[] = [
     name: 'Acme headquarters',
   },
   {
-    id: 'S8',
+    id: '[005 S8]',
     component: 'Select',
     situation: 'plain inline joins',
     children: inline,
@@ -218,7 +218,7 @@ const cases: NameCase[] = [
     name: 'ACME',
   },
   {
-    id: 'S8',
+    id: '[005 S8]',
     component: 'Select',
     situation: 'hidden span is omitted',
     children: mixed,
@@ -226,14 +226,14 @@ const cases: NameCase[] = [
     name: 'Public',
   },
   {
-    id: 'S8',
+    id: '[005 S8]',
     component: 'Select',
     situation: 'empty caption falls back to value',
     value: 'opaque-id',
     name: 'opaque-id',
   },
   {
-    id: 'S8',
+    id: '[095 S8]',
     component: 'Combobox',
     situation: 'explicit accessibility label before label',
     children: inline,
@@ -243,7 +243,7 @@ const cases: NameCase[] = [
     name: 'Acme headquarters',
   },
   {
-    id: 'S8',
+    id: '[095 S8]',
     component: 'Combobox',
     situation: 'plain inline joins',
     children: inline,
@@ -251,7 +251,7 @@ const cases: NameCase[] = [
     name: 'ACME',
   },
   {
-    id: 'S8',
+    id: '[095 S8]',
     component: 'Combobox',
     situation: 'hidden span is omitted',
     children: mixed,
@@ -259,14 +259,14 @@ const cases: NameCase[] = [
     name: 'Public',
   },
   {
-    id: 'S8',
+    id: '[095 S8]',
     component: 'Combobox',
     situation: 'empty caption falls back to value',
     value: 'opaque-id',
     name: 'opaque-id',
   },
   {
-    id: 'S13 S7',
+    id: '[086 S13] [286 S7]',
     component: 'CopyButton',
     situation: 'textless caption keeps the localized default',
     children: <EmptyCaption />,
@@ -274,7 +274,7 @@ const cases: NameCase[] = [
     name: 'Copy',
   },
   {
-    id: 'S13',
+    id: '[086 S13]',
     component: 'CopyButton',
     situation: 'explicit label before caption',
     children: 'Visible caption',
@@ -283,7 +283,7 @@ const cases: NameCase[] = [
     name: 'Copy report',
   },
   {
-    id: 'S13',
+    id: '[086 S13]',
     component: 'CopyButton',
     situation: 'explicit accessibility label before label',
     children: 'Visible caption',
@@ -293,7 +293,7 @@ const cases: NameCase[] = [
     name: 'Copy report source',
   },
   {
-    id: 'S13',
+    id: '[086 S13]',
     component: 'CopyButton',
     situation: 'plain inline joins',
     children: inline,
@@ -301,7 +301,7 @@ const cases: NameCase[] = [
     name: 'ACME',
   },
   {
-    id: 'S13',
+    id: '[086 S13]',
     component: 'CopyButton',
     situation: 'hidden span is omitted',
     children: mixed,
@@ -390,6 +390,7 @@ it.each(cases)('$id $component names an action or option when $situation', async
 
 it.each([
   {
+    trace: '[005 S1] [005 S8] [005 S11] [005 S12]',
     component: 'Select',
     optionValue: undefined,
     label: 'Globex',
@@ -397,14 +398,23 @@ it.each([
     value: 'Globex',
   },
   {
+    trace: '[095 S2] [095 S8]',
     component: 'Combobox',
     optionValue: undefined,
     label: 'Globex',
     name: 'Globex headquarters',
     value: 'Globex',
   },
-  { component: 'Select', optionValue: '', label: 'Globex', name: 'Globex headquarters', value: '' },
   {
+    trace: '[005 S1] [005 S8] [005 S11] [005 S12]',
+    component: 'Select',
+    optionValue: '',
+    label: 'Globex',
+    name: 'Globex headquarters',
+    value: '',
+  },
+  {
+    trace: '[095 S2] [095 S8]',
     component: 'Combobox',
     optionValue: '',
     label: 'Globex',
@@ -412,7 +422,7 @@ it.each([
     value: '',
   },
 ] as const)(
-  'S1 S2 S8 S11 S12 $component restores the value "$value" with spoken name "$name"',
+  '$trace $component restores the value "$value" with spoken name "$name"',
   async ({ component, optionValue, label, name, value }) => {
     const onChange = jest.fn();
     const Picker = component === 'Select' ? KiSelect : KiCombobox;
@@ -458,13 +468,13 @@ it.each([
 );
 
 it.each([
-  ['Select', KiSelect, undefined],
-  ['Select', KiSelect, 'No preference'],
-  ['Combobox', KiCombobox, undefined],
-  ['Combobox', KiCombobox, 'No preference'],
+  ['[005 S1] [005 S8] [005 S11] [005 S12]', 'Select', KiSelect, undefined],
+  ['[005 S1] [005 S8] [005 S11] [005 S12]', 'Select', KiSelect, 'No preference'],
+  ['[095 S2] [095 S8]', 'Combobox', KiCombobox, undefined],
+  ['[095 S2] [095 S8]', 'Combobox', KiCombobox, 'No preference'],
 ] as const)(
-  'S1 S2 S8 S11 S12 %s keeps an unlabeled option with the legacy empty value (%#)',
-  async (component, Picker, description) => {
+  '%s %s keeps an unlabeled option with the legacy empty value (%#)',
+  async (_trace, component, Picker, description) => {
     const change = jest.fn();
     await renderThemed(
       <Picker label="Company" onChange={change}>
@@ -486,10 +496,10 @@ it.each([
 );
 
 it.each([
-  { component: 'Select', Picker: KiSelect },
-  { component: 'Combobox', Picker: KiCombobox },
+  { trace: '[005 S8] [005 S11]', component: 'Select', Picker: KiSelect },
+  { trace: '[095 S8]', component: 'Combobox', Picker: KiCombobox },
 ])(
-  'S8 S11 $component keeps a named option without an explicit value',
+  '$trace $component keeps a named option without an explicit value',
   async ({ component, Picker }) => {
     await renderThemed(
       <Picker label="Company">
@@ -518,7 +528,7 @@ it.each([
     spokenValue: 'Approved label',
   },
 ])(
-  'S8 Select keeps the option named and the value readable when $situation',
+  '[005 S8] Select keeps the option named and the value readable when $situation',
   async ({ accessibilityLabel, optionName, spokenValue }) => {
     await renderThemed(
       <KiSelect label="Company">
@@ -547,7 +557,7 @@ it.each([
 
 it.each([
   {
-    id: 'S1',
+    id: '[009 S1]',
     component: 'Card',
     situation: 'hidden heading span',
     role: 'link',
@@ -555,7 +565,7 @@ it.each([
     expected: 'Public',
   },
   {
-    id: 'S1',
+    id: '[104 S1]',
     component: 'FAB',
     situation: 'hidden caption span',
     role: 'button',
@@ -563,7 +573,7 @@ it.each([
     expected: 'Public',
   },
   {
-    id: 'S1',
+    id: '[128 S1]',
     component: 'FAB menu item',
     situation: 'hidden caption span',
     role: 'menuitem',
@@ -571,7 +581,7 @@ it.each([
     expected: 'Public',
   },
   {
-    id: 'S1',
+    id: '[081 S1]',
     component: 'Menu item',
     situation: 'hidden caption span',
     role: 'menuitem',
@@ -579,7 +589,7 @@ it.each([
     expected: 'Public',
   },
   {
-    id: 'S5 S14',
+    id: '[119 S5] [119 S14]',
     component: 'MobileNav item',
     situation: 'empty caption uses the explicit fallback',
     role: 'tab',
@@ -591,7 +601,7 @@ it.each([
     expected: 'Open Inbox',
   },
   {
-    id: 'S1',
+    id: '[099 S1]',
     component: 'Search suggestion',
     situation: 'hidden caption span',
     role: 'option',

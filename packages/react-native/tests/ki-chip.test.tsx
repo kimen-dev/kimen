@@ -87,7 +87,7 @@ it('[075 S13] [075 S19] leaves hidden text out of the chip remove name', async (
   expect(screen.getByRole('button', { name: 'Remove Europe' })).toBeOnTheScreen();
 });
 
-it('S13 S19 uses a visible caption for removal when the spoken caption and value are empty', async () => {
+it('[075 S13] [075 S19] uses a visible caption for removal when the spoken caption and value are empty', async () => {
   const remove = jest.fn<NonNullable<Parameters<typeof KiChip>[0]['onKiRemove']>>();
   await renderThemed(
     <KiChip type="input" removable value="" onKiRemove={remove}>

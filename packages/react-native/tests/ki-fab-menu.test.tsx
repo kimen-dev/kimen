@@ -38,7 +38,7 @@ const items = Array.from({ length: 7 }, (_, index) => (
   </KiFabMenuItem>
 ));
 
-it('S7 S32 opens once and requests focus on the first action after late actions arrive', async () => {
+it('[128 S7] [128 S32] [283 S7] opens once and requests focus on the first action after late actions arrive', async () => {
   const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
   const onKiOpen = jest.fn();
   const menu = (count: number, open = true) => (
@@ -64,7 +64,7 @@ it('S7 S32 opens once and requests focus on the first action after late actions 
   }
 });
 
-it('S32 cancels the pending opening when the host withdraws it', async () => {
+it('[128 S32] [283 S7] cancels the pending opening when the host withdraws it', async () => {
   const onKiOpen = jest.fn();
   const view = await renderOverlay(<KiFabMenu open label="Create" onKiOpen={onKiOpen} />);
   await view.rerender(overlayTheme(<KiFabMenu open={false} label="Create" onKiOpen={onKiOpen} />));
@@ -79,7 +79,7 @@ it('S32 cancels the pending opening when the host withdraws it', async () => {
   expect(onKiOpen).not.toHaveBeenCalled();
 });
 
-it('S30 an initially open native menu enters through its in-modal close control', async () => {
+it('[128 S30] an initially open native menu enters through its in-modal close control', async () => {
   const { focus, nativeTag, restore } = mockScreenReaderTarget('Close actions');
   try {
     await renderOverlay(
@@ -97,7 +97,7 @@ it('S30 an initially open native menu enters through its in-modal close control'
 });
 
 it.each(['programmatic', 'touch'] as const)(
-  'S31 S33 requests first action focus before reporting a %s opening',
+  '[128 S31] [128 S33] requests first action focus before reporting a %s opening',
   async (opening) => {
     const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
     const onOpen = jest.fn();
@@ -124,7 +124,7 @@ it.each(['programmatic', 'touch'] as const)(
 );
 
 it.each(['android', 'ios'] as const)(
-  'S5 keeps Create visible and disabled with one action on %s',
+  '[128 S5] keeps Create visible and disabled with one action on %s',
   async (platform) => {
     jest.replaceProperty(Platform, 'OS', platform);
     const open = jest.fn();
@@ -175,7 +175,7 @@ it.each(['android', 'ios'] as const)(
 );
 
 it.each(['android', 'ios'] as const)(
-  'S11 exposes the named menu and independently accessible actions on %s',
+  '[128 S11] exposes the named menu and independently accessible actions on %s',
   async (platform) => {
     jest.replaceProperty(Platform, 'OS', platform);
     const select = jest.fn();
@@ -202,7 +202,7 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
-it('S1 S2 S4 S6 S7 S16 exposes a bounded, ordered action list and delivers selection once', async () => {
+it('[128 S1] [128 S2] [128 S4] [128 S6] [128 S7] [128 S16] exposes a bounded, ordered action list and delivers selection once', async () => {
   const select = jest.fn();
   const open = jest.fn();
   const close = jest.fn();
@@ -230,7 +230,7 @@ it('S1 S2 S4 S6 S7 S16 exposes a bounded, ordered action list and delivers selec
   expect(close).toHaveBeenCalledTimes(1);
 });
 
-it('S3 S8 S15 S17 dismissal follows the scrim and accessibility policy on the same mount', async () => {
+it('[128 S3] [128 S8] [128 S15] [128 S17] [283 S2] dismissal follows the scrim and accessibility policy on the same mount', async () => {
   const view = await renderOverlay(
     <KiFabMenu label="Actions" open scrim={false}>
       {items}
@@ -264,7 +264,7 @@ it('S3 S8 S15 S17 dismissal follows the scrim and accessibility policy on the sa
   expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull();
 });
 
-it('S12 S14 S20 S23 changes trigger and action treatments with state and theme', async () => {
+it('[128 S12] [128 S14] [128 S20] [128 S23] changes trigger and action treatments with state and theme', async () => {
   const view = await renderOverlay(<KiFabMenu label="Actions">{items}</KiFabMenu>, {
     tokens: { 'ki-fab-menu-trigger-bg': '#243568', 'ki-fab-primary-bg': '#981267' },
   });
@@ -287,7 +287,7 @@ it('S12 S14 S20 S23 changes trigger and action treatments with state and theme',
   expect(styles(row()).backgroundColor).not.toBe(resting);
 });
 
-it('S10 S25 S26 S27 S28 routes a native link and closes the list', async () => {
+it('[128 S10] [128 S25] [128 S26] [128 S27] [128 S28] routes a native link and closes the list', async () => {
   const navigate = jest.fn();
   const select = jest.fn();
   await renderOverlay(
@@ -345,7 +345,7 @@ const dismissals = (['android', 'ios'] as const).flatMap((platform) =>
 );
 
 it.each(dismissals)(
-  'S1 closes from the fixed $platform $direction modal trigger with scrim=$scrim before a queued item press',
+  '[128 S1] closes from the fixed $platform $direction modal trigger with scrim=$scrim before a queued item press',
   async ({ platform, direction, scrim: shade }) => {
     jest.replaceProperty(Platform, 'OS', platform);
     const { start, timing } = holdExitAnimation();
@@ -407,7 +407,7 @@ it.each(dismissals)(
 );
 
 it.each(['ltr', 'rtl'] as const)(
-  'S1 requests entry focus for each %s opening during an interrupted exit',
+  '[128 S1] requests entry focus for each %s opening during an interrupted exit',
   async (direction) => {
     const { timing } = holdExitAnimation();
     const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
@@ -449,7 +449,7 @@ it.each(['ltr', 'rtl'] as const)(
   },
 );
 
-it('S31 S33 enters the first action before reporting a loaded menu opening', async () => {
+it('[128 S31] [128 S33] enters the first action before reporting a loaded menu opening', async () => {
   const { focus, nativeTag, restore } = mockScreenReaderTarget('Action 0');
   const onKiOpen = jest.fn(() => {
     expect(focus).toHaveBeenCalledWith(nativeTag);
@@ -472,7 +472,7 @@ it('S31 S33 enters the first action before reporting a loaded menu opening', asy
   }
 });
 
-it('S7 directs Android focus among actions without activating the destination', async () => {
+it('[128 S7] directs Android focus among actions without activating the destination', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const target = mockScreenReaderTarget('Action 1');
   const select = jest.fn();
@@ -491,7 +491,7 @@ it('S7 directs Android focus among actions without activating the destination', 
   }
 });
 
-it('S30 keeps page focus when the menu is initially expanded in a host portal', async () => {
+it('[128 S30] keeps page focus when the menu is initially expanded in a host portal', async () => {
   const portal = jest.fn((content: ReactNode) => content);
   const target = mockScreenReaderTarget('Close menu');
   try {
@@ -509,7 +509,7 @@ it('S30 keeps page focus when the menu is initially expanded in a host portal', 
   }
 });
 
-it('S18 S19 S21 S22 paints the closed and open triggers and the menu actions on hover', async () => {
+it('[128 S18] [128 S19] [128 S21] [128 S22] paints the closed and open triggers and the menu actions on hover', async () => {
   await renderOverlay(
     <KiFabMenu label="Create">
       <KiFabMenuItem>New issue</KiFabMenuItem>
