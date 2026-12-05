@@ -1308,13 +1308,19 @@ function publishedReferences(baseline, previousPublications) {
   };
 }
 
-function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) {
+function moduleSymbolPath(pointer) {
   const match = /^\/packages\/([^/]+)\/modules\/([^/]+)\/symbols\/([^/]+)$/u.exec(pointer);
   if (!match) return undefined;
   const [packageName, subpath, symbol] = match
     .slice(1)
     .map((part) => part.replaceAll('~1', '/').replaceAll('~0', '~'));
-  const path = ['packages', packageName, 'modules', subpath, 'symbols', symbol];
+  return ['packages', packageName, 'modules', subpath, 'symbols', symbol];
+}
+
+function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) {
+  const path = moduleSymbolPath(pointer);
+  if (!path) return undefined;
+  const [, packageName, , subpath, , symbol] = path;
   const previous = surfaceValue(baseline.surface, path);
   const next = surfaceValue(candidate.surface, path);
   if (
@@ -1426,12 +1432,29 @@ function declarationCoverage(
       : entries.map(([pointer, entry]) => [pointer, entry, fingerprint]);
     for (const [pointer, entry, isFingerprint] of bindings) {
       const delta = deltas.get(pointer);
-      if (!delta) continue;
-      const matches = isFingerprint
-        ? entry === delta.sha256
-        : entry.before === delta.before && entry.after === delta.after;
+      const matches =
+        delta &&
+        (isFingerprint
+          ? entry === delta.sha256
+          : entry.before === delta.before && entry.after === delta.after);
       // The records arrive oldest first. Even a stale newer binding supersedes an older one.
-      latest.set(pointer, original && matches ? release : undefined);
+      if (delta) latest.set(pointer, original && matches ? release : undefined);
+      if (matches) continue;
+      const symbol = moduleSymbolPath(pointer);
+      if (!symbol) continue;
+      const prefix = `${pointer}/interfaces/`;
+      if (bindings.some(([member]) => member.startsWith(prefix))) continue;
+      // An unresolved aggregate can cover any of its projected members. It
+      // takes precedence until its sealed snapshot can be migrated.
+      if (
+        original &&
+        !isFingerprint &&
+        entry.before !== memberSignature(surfaceValue(original.surface, symbol), false)
+      )
+        continue;
+      for (const member of deltas.keys()) {
+        if (member.startsWith(prefix)) latest.set(member, undefined);
+      }
     }
   }
   for (const [pointer, release] of latest) {

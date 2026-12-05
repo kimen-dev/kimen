@@ -1080,6 +1080,68 @@ test('[S10 S2] a superseded Button default cannot return after another publicati
   assert.equal(run([first, second, third, fresh, restored]).decision, 'blocked');
 });
 
+test('[S10 S2] a newer unresolved interface declaration supersedes an older member binding', () => {
+  const snapshot = (type) => {
+    const surface = aSurface();
+    surface.packages[elementsPackage].modules = {
+      './components': {
+        target: './dist/index.js',
+        declaration: './dist/types/components.d.ts',
+        symbols: {
+          Components: {
+            kinds: ['namespace'],
+            signature: `declare namespace Components { interface KiTextarea { value: ${type}; } }`,
+          },
+        },
+      },
+    };
+    return createPublicApiSnapshot(surface);
+  };
+  const baseline = snapshot('string');
+  const candidate = snapshot('number');
+  const revised = snapshot('boolean');
+  const member = (snapshot) => [
+    snapshot.surface.packages[elementsPackage].modules['./components'].symbols.Components,
+  ];
+  const older = createPublicApiDeclaration({
+    baseline,
+    candidate,
+    release: 'major',
+    reason: 'Change the Textarea to a number.',
+  });
+  const pointer = '/packages/@kimen~1elements/modules/.~1components/symbols/Components';
+  const before = member(baseline);
+  const after = member(revised);
+  for (const [schemaVersion, binding] of [
+    [
+      2,
+      canonicalJsonSha256({
+        before,
+        after,
+        container: false,
+        kind: 'signature',
+        packageName: elementsPackage,
+        release: 'major',
+      }),
+    ],
+    [3, { before: canonicalJsonSha256(before), after: canonicalJsonSha256(after) }],
+  ]) {
+    const newer = { ...older, schemaVersion, deltas: { [pointer]: binding } };
+    const result = evaluatePublicApiChange({ baseline, candidate, declarations: [older, newer] });
+    assert.equal(result.decision, 'blocked', `schema ${schemaVersion}`);
+    assert.match(result.reasons.join('\n'), /Stale declaration for.*KiTextarea.*value/u);
+    assert.equal(
+      evaluatePublicApiChange({ baseline, candidate, declarations: [newer, older] }).decision,
+      'passed',
+    );
+    assert.equal(
+      evaluatePublicApiChange({ baseline, candidate: revised, declarations: [older, newer] })
+        .decision,
+      'passed',
+    );
+  }
+});
+
 test('[S10 S2] Git order makes a newer declaration authoritative across file names', async (t) => {
   const root = await createFixture(t);
   const directory = join(root, 'declarations');

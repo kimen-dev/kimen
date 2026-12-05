@@ -66,7 +66,9 @@ including interfaces inside `Components` and `LocalJSX`. Publishing one
 property leaves declarations for other properties eligible.
 For older declarations that bind a whole interface or namespace, the gate
 verifies the original baseline and exact candidate signatures against the
-record before splitting them into member declarations.
+record before splitting them into member declarations. An unresolved aggregate
+supersedes older declarations for its changed members until it is migrated
+or a newer declaration covers those members.
 
 When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its signature has changed.
