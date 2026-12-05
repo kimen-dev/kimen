@@ -37,6 +37,8 @@ export function inspectCatalog<T>(
   derive: (restricted: boolean, snapshot?: Catalog) => T,
 ): T | undefined {
   try {
+    const prototype: unknown = Object.getPrototypeOf(catalog);
+    if (prototype !== Object.prototype && prototype !== null) return undefined;
     const descriptors = Object.getOwnPropertyDescriptors(catalog);
     Object.setPrototypeOf(descriptors, null);
     const components: unknown = descriptors['components']?.value;
@@ -72,17 +74,21 @@ export function inspectCatalog<T>(
   return undefined;
 }
 
-// Structured clone reads enumerable getters. Check host data first, including
-// the keys and values of cloneable collections. Issued maps are already frozen.
+// Structured clone reads enumerable getters, including inside collections.
+// Admit local data prototypes and inspect collections with their own intrinsics.
 function hasDataProperties(pending: unknown[]): boolean {
   const seen = new WeakSet();
   while (pending.length > 0) {
     const value = pending.pop();
     if (value === null || typeof value !== 'object' || seen.has(value)) continue;
     seen.add(value);
-    if (value instanceof Map)
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (prototype === Map.prototype)
       Map.prototype.forEach.call(value, (item, key) => pending.push(item, key));
-    if (value instanceof Set) Set.prototype.forEach.call(value, (item) => pending.push(item));
+    else if (prototype === Set.prototype)
+      Set.prototype.forEach.call(value, (item) => pending.push(item));
+    else if (prototype !== null && prototype !== Object.prototype && prototype !== Array.prototype)
+      return false;
     const descriptors = Object.getOwnPropertyDescriptors(value);
     for (const key of Reflect.ownKeys(descriptors)) {
       const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;

@@ -1,4 +1,5 @@
 // @spec:301-catalog-host-options
+import { runInNewContext } from 'node:vm';
 import { catalogData, createCatalog, validateUiSpec } from '@kimen/catalog';
 import { animationCatalog } from '@kimen/catalog/animation';
 import { expect, it, vi } from 'vitest';
@@ -377,6 +378,17 @@ it('S12 declines metadata with a nested accessor without reading it', () => {
   expectUnverifiedCatalog({ ...catalogData, metadata: new Set([item]) });
   expect(read).not.toHaveBeenCalled();
 });
+
+it.each(['new Map([["label", item]])', 'new Set([item])'])(
+  'S12 declines foreign collection metadata %s without reading its contents',
+  (source) => {
+    const read = vi.fn(() => 'unexpected');
+    const item = Object.defineProperty({}, 'label', { enumerable: true, get: read });
+    const metadata: unknown = runInNewContext(source, { item });
+    expectUnverifiedCatalog({ ...catalogData, metadata }, { components: ['ki-card'] });
+    expect(read).not.toHaveBeenCalled();
+  },
+);
 
 it('S11 restrictCatalog owns and freezes the copied data', () => {
   const entry = catalogData.components['ki-chip'];
