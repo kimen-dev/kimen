@@ -59,7 +59,7 @@ it('S9 exposes the transcript and author headings on Android without hardware fo
   expect(list).not.toHaveProp('screenReaderFocusable', true);
   const heading = screen.getByLabelText('Project chat');
   expect(heading).toHaveProp('accessibilityRole', 'header');
-  const author = within(list).getByText('Ava said');
+  const author = within(list).getByLabelText('Ava said');
   expect(author).toHaveProp('role', 'heading');
   for (const element of [heading, author]) {
     expect(element).not.toHaveProp('accessible', true);
