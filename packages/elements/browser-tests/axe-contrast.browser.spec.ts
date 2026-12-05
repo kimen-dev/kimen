@@ -177,6 +177,10 @@ it('S3: measures unobscured slotted ink and rejects low contrast or pointer-tran
   cover.hidden = false;
   expect(verifiesHtmlTextContrast(link)).toBe(false);
   expect(cover.style.pointerEvents).toBe('none');
+  // A sibling behind the ink can also change the effective background.
+  link.style.position = 'relative';
+  link.style.zIndex = '1';
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
 });
 
 it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {

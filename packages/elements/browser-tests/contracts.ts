@@ -253,7 +253,9 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
       const value = candidate.style.getPropertyValue('pointer-events');
       const priority = candidate.style.getPropertyPriority('pointer-events');
       candidate.style.setProperty('pointer-events', 'auto', 'important');
-      restore.push(() => { candidate.style.setProperty('pointer-events', value, priority); });
+      restore.push(function restorePointerEvents() {
+        candidate.style.setProperty('pointer-events', value, priority);
+      });
     }
 
     const range = doc.createRange();
@@ -277,7 +279,8 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
         if (root instanceof ShadowRoot) roots.add(root);
       }
       if (!ancestors.has(element)) continue;
-      if (!(styled instanceof HTMLSlotElement) && !isPainted(styled)) continue;
+      const style = getComputedStyle(styled);
+      if (style.display !== 'contents' && !isPainted(styled)) continue;
       range.selectNodeContents(node);
       const lines = [...range.getClientRects()];
       for (const line of lines) {
@@ -290,16 +293,10 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
         for (const fraction of [0.2, 0.5, 0.8]) {
           const x = left + fraction * (right - left);
           for (const root of roots) {
-            const hit = root.elementFromPoint(x, y);
-            if (!hit || !ancestors.has(hit)) return false;
+            if (!hasClearTextStack(root.elementsFromPoint(x, y), ancestors)) return false;
           }
         }
-        const { ratio, required } = measure(
-          styled,
-          getComputedStyle(styled).color,
-          node.data,
-          'text',
-        );
+        const { ratio, required } = measure(styled, style.color, node.data, 'text');
         if (ratio < required) return false;
         measured = true;
       }
@@ -308,6 +305,26 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
   } finally {
     for (const restorePointerEvents of restore) restorePointerEvents();
   }
+}
+
+function hasClearTextStack(stack: Element[], ancestors: ReadonlySet<Element>): boolean {
+  const [front] = stack;
+  if (!front || !ancestors.has(front)) return false;
+  for (const layer of stack) {
+    const style = getComputedStyle(layer);
+    const alpha = alphaOf(style.backgroundColor) * Number(style.opacity);
+    if (ancestors.has(layer)) {
+      if (alpha > OPAQUE) return true;
+    } else if (
+      alpha > 0 ||
+      style.backgroundImage !== 'none' ||
+      layer.matches('svg, img, video, canvas')
+    ) {
+      // The ancestor contrast measurement cannot see paint from this sibling.
+      return false;
+    }
+  }
+  return true;
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
