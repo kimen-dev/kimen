@@ -28,7 +28,7 @@ People can narrow a list by typing, choose an available option, and optionally e
 | Core behavior | S1–S4, S18, S19 |
 | Keyboard path | S5–S7 |
 | Assistive-tech outcome | S8–S9 |
-| Form participation | S10–S12, S20 |
+| Form participation | S10–S12, S20–S21 |
 | Theming | S13–S17 |
 
 ## Gherkin scenarios
@@ -189,4 +189,16 @@ Feature: Searchable single and multiple choice
       | text from an editable custom field | the trimmed custom text      | the custom value    |
       | invalid text in a restricted field | the selected option's label  | the selected value  |
       | exact match for a new tag          | an empty query and both tags | both tag values     |
+
+  # S21
+  Scenario Outline: An unresolved remote query keeps the current selection on Enter
+    Given a form with a selected option and a pending query with its suggestions <visibility>
+    When the user presses Enter
+    Then the editor keeps the typed query and the committed selection
+    And the form stays unsubmitted
+
+    Examples:
+      | visibility |
+      | open       |
+      | dismissed  |
 ```

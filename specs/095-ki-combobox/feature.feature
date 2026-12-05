@@ -153,3 +153,15 @@ Feature: Searchable single and multiple choice
       | text from an editable custom field | the trimmed custom text      | the custom value    |
       | invalid text in a restricted field | the selected option's label  | the selected value  |
       | exact match for a new tag          | an empty query and both tags | both tag values     |
+
+  # S21
+  Scenario Outline: An unresolved remote query keeps the current selection on Enter
+    Given a form with a selected option and a pending query with its suggestions <visibility>
+    When the user presses Enter
+    Then the editor keeps the typed query and the committed selection
+    And the form stays unsubmitted
+
+    Examples:
+      | visibility |
+      | open       |
+      | dismissed  |

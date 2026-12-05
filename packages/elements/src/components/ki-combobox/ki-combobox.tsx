@@ -426,17 +426,15 @@ export class KiCombobox {
   private resolveQuery(): void {
     if (this.query === undefined) return;
     const text = this.query.trim().toLowerCase();
-    const option =
-      text && !this.loading
-        ? this.options.find(
-            ({ disabled, label, value }) =>
-              !disabled && (label.toLowerCase() === text || value.toLowerCase() === text),
-          )
-        : undefined;
+    const option = text
+      ? this.options.find(
+          ({ disabled, label, value }) =>
+            !disabled && (label.toLowerCase() === text || value.toLowerCase() === text),
+        )
+      : undefined;
     const selected = this.selected;
     const value =
-      option?.value ??
-      (this.allowCustom && !this.loading ? offerCustom(this.query, this.options, selected) : null);
+      option?.value ?? (this.allowCustom ? offerCustom(this.query, this.options, selected) : null);
     this.dismiss();
 
     if (value !== null && !selected.includes(value)) {
@@ -445,6 +443,10 @@ export class KiCombobox {
   }
 
   private onEnter(event: KeyboardEvent): void {
+    if (this.loading && this.query !== undefined) {
+      event.preventDefault();
+      return;
+    }
     const active = this.open && this.choices.find((choice) => choice.id === this.activeId);
     if (active) {
       event.preventDefault();

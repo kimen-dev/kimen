@@ -180,6 +180,43 @@ it.each([
   },
 );
 
+it.each([false, true])(
+  'S4 S20 S21 waits for remote results before Enter submits (closed: %s)',
+  async (closed) => {
+    const { form, host, input, combo } = await mount(
+      'name="assignee" value="a" filter="none" loading',
+      '<ki-option value="a">Alpha</ki-option>',
+    );
+    const submissions: [string, FormDataEntryValue | null][] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push([input.value, new FormData(form).get('assignee')]);
+    });
+
+    await combo.fill('Beta');
+    await expect.element(page.getByRole('option', { name: 'Loading results' })).toBeVisible();
+    if (closed) {
+      await userEvent.keyboard('{Escape}');
+      await expect.element(combo).toHaveAttribute('aria-expanded', 'false');
+    }
+    await userEvent.keyboard('{Enter}');
+    expect(submissions).toEqual([]);
+    expect(input.value).toBe('Beta');
+    expect(new FormData(form).get('assignee')).toBe('a');
+    await expect.element(combo).toHaveAttribute('aria-expanded', String(!closed));
+
+    host.insertAdjacentHTML('beforeend', '<ki-option value="b">Beta</ki-option>');
+    host.loading = false;
+    await settleFrames(2);
+    expect(submissions).toEqual([]);
+    expect(input.value).toBe('Beta');
+
+    await userEvent.keyboard('{Enter}');
+    expect(submissions).toEqual([['Beta', 'b']]);
+    await expect.element(combo).toHaveValue('Beta');
+  },
+);
+
 it('S6 clears a native edit when input and both Escape presses share one render', async () => {
   const { input, combo } = await mount();
   input.focus();

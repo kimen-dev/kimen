@@ -322,6 +322,7 @@ Feature: Native form composites expose mobile actions
 | S18 | Not applicable | Native A2UI rendering belongs to a later lot. |
 | S19 | Not applicable | React boolean props replace markup attribute coercion. |
 | S20 | Not applicable | The scenario resolves the editor for implicit HTML form submission. Native forms are owned by the host. |
+| S21 | Not applicable | This scenario requires Enter during pending HTML form submission. |
 
 ### ki-search
 
