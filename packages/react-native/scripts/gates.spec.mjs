@@ -157,3 +157,12 @@ it('keeps expanded-trigger accessibility actions out of the production Tooltip b
   );
   expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
 });
+
+it.each([
+  ['./ki-relative-time', 1_600],
+  ['./ki-timeline-item', 6_000],
+])('keeps %s close to its original gzip budget', async (entry, cap) => {
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry(entry).outputFiles[0];
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(cap);
+});

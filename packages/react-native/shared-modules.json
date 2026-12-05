@@ -6,7 +6,6 @@
   "checkbox-group-constraints": "packages/elements/src/components/ki-checkbox-group/ki-checkbox-group.constraints.ts",
   "disclosure-state": "packages/elements/src/components/ki-details/disclosure-state.ts",
   "field-count": "packages/elements/src/utils/field-count.ts",
-  "format-relative": "packages/elements/src/utils/format-relative.ts",
   "format-date": "packages/elements/src/utils/format-date.ts",
   "format-exact-number": "packages/elements/src/utils/format-exact-number.ts",
   "format-locale": "packages/elements/src/utils/format-locale.language.ts",

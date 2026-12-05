@@ -22,9 +22,6 @@
       "#kimen-shared/field-count": [
         "../../../elements/src/utils/field-count.ts"
       ],
-      "#kimen-shared/format-relative": [
-        "../../../elements/src/utils/format-relative.ts"
-      ],
       "#kimen-shared/format-date": [
         "../../../elements/src/utils/format-date.ts"
       ],

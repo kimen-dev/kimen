@@ -13,7 +13,7 @@ The calendar frame derives from `ki-card` and the selected cell uses the selecti
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3 | Relative wording switches to the absolute date on foreground refresh, including on Hermes. |
+| Core behavior | S1, S3 | Relative wording switches to the absolute date on foreground refresh where the platform supports it. Hermes displays a stable absolute date. |
 | Keyboard path | S3 | Platform traversal is verified on device. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Data displays and navigation actions have no submitted values. |
@@ -50,7 +50,7 @@ Feature: Native data and time views
 
 React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The DOM-free number formatter detects ignored compact notation and fills the reported precision and percent-unit gaps with locale-aware output. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
 
-Hermes has no `Intl.RelativeTimeFormat`. Relative time and Timeline use the same DOM-free locale fallback when that formatter is missing or fails. The foreground clock still updates visible relative wording. Relative time continues to expose the absolute date as its accessible name. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+Hermes has no `Intl.RelativeTimeFormat`. RelativeTime and Timeline use platform `Intl` and display the localized absolute date when relative formatting is unavailable or rejects the call. When the constructor is missing, neither view subscribes to a relative refresh clock. RelativeTime exposes the absolute date as its accessible name. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
 
@@ -105,8 +105,8 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Not applicable | This scenario covers another view in the web feature. |
-| S4 | Applies | Automatic and numeric wording come from the runtime or the shared locale data. |
-| S5 | Applies | Foreground sync switches from relative wording to the absolute date at the threshold, including when the fallback supplies the wording. |
+| S4 | Adapted | The platform supplies automatic and numeric wording when supported. Hermes displays the absolute date in both modes. |
+| S5 | Adapted | Foreground sync crosses the threshold when relative formatting is supported. Hermes displays the absolute date throughout. |
 | S6 | Applies | With sync off, the displayed wording stays fixed on both formatter paths. |
 | S7 | Applies | An impossible timestamp renders no text. |
 | S8 | Adapted | Native text stays out of hardware traversal. |
@@ -171,7 +171,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | Recent timestamps use the shared relative formatter, including on Hermes. Older timestamps stay absolute, and invalid dates have no label. React Native Text has no machine-readable time element. |
+| S3 | Adapted | Recent timestamps use the platform relative formatter when available. Older timestamps and the Hermes fallback are absolute, and invalid dates have no label. React Native Text has no machine-readable time element. |
 | S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. An empty conditional details array has no action. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |

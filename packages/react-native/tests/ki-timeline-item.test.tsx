@@ -125,21 +125,27 @@ it('S13 paints the unadorned marker for each remaining status tone', async () =>
   }
 });
 
-it('S3 shows the relative time for a recent event on Hermes', async () => {
+function absoluteTimelineTime(datetime: string): string {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(datetime),
+  );
+}
+
+it('S3 shows the absolute date when the platform relative formatter is missing', async () => {
   jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
   Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
   try {
     const datetime = '2026-11-19T12:00:00Z';
     await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
-    expect(screen.getByText('5 minutes ago')).toBeOnTheScreen();
+    expect(screen.getByText(absoluteTimelineTime(datetime))).toBeOnTheScreen();
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
   }
 });
 
 it.each(['construction', 'formatting'])(
-  'S3 falls back to shared relative formatting when relative %s rejects',
+  'S3 falls back to the absolute date when relative %s rejects',
   async (failure) => {
     jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
     const reject = () => {
@@ -152,7 +158,7 @@ it.each(['construction', 'formatting'])(
     });
     const datetime = '2026-11-19T12:00:00Z';
     await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
-    expect(screen.getByText('5 minutes ago')).toBeOnTheScreen();
+    expect(screen.getByText(absoluteTimelineTime(datetime))).toBeOnTheScreen();
   },
 );
 

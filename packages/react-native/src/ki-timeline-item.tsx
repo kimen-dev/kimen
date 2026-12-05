@@ -1,4 +1,3 @@
-import { formatTimelineRelative } from '#kimen-shared/format-relative';
 import {
   formatTimelineDate,
   nextTimelineRefresh,
@@ -43,9 +42,10 @@ function readableTime(
   now: number | undefined,
 ): string | undefined {
   try {
-    return formatTimelineDate(datetime, timestamp, now, undefined, formatTimelineRelative);
+    return formatTimelineDate(datetime, timestamp, now);
   } catch {
-    return undefined;
+    // Retry once without relative formatting. A rejected absolute label is empty.
+    return now === undefined ? undefined : readableTime(datetime, timestamp, undefined);
   }
 }
 
@@ -169,9 +169,12 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
       timestamp === undefined ? undefined : nextTimelineRefresh(datetime ?? '', timestamp, now),
     [datetime, timestamp],
   );
-  const now = useForegroundClock(timestamp !== undefined, nextDelay);
+  const relative = typeof Intl.RelativeTimeFormat === 'function';
+  const now = useForegroundClock(relative && timestamp !== undefined, nextDelay);
   const timeLabel =
-    datetime && timestamp !== undefined ? readableTime(datetime, timestamp, now) : undefined;
+    datetime && timestamp !== undefined
+      ? readableTime(datetime, timestamp, relative ? now : undefined)
+      : undefined;
   const toneFill = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-bg`];
   const fill = toneFill ?? tokens['ki-timeline-dot-bg'];
   const toneInk = tone === 'neutral' ? undefined : tokens[`ki-timeline-dot-${tone}-fg`];
