@@ -73,3 +73,10 @@ Feature: App-owned components on native generative surfaces
       Given the app maps the delivery card's implicit click activation
       When the person activates the confirmation control bound to a named action
       Then the surface reports that action
+
+    # S11
+    Scenario: A view exposes a shared accessible name and a scoped label reference
+      Given the app maps the delivery card's accessible name and label reference
+      When the surface receives a card with a label target in its subtree
+      Then the native control receives its accessible name
+      And the reference identifies only the label in that subtree

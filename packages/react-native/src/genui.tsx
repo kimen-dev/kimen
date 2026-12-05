@@ -13,6 +13,7 @@ import {
   use,
   useEffect,
   useEffectEvent,
+  useId,
   useInsertionEffect,
   useLayoutEffect,
   useMemo,
@@ -34,6 +35,7 @@ import {
   controlledFields,
   nativeBindings,
   nativeEntry,
+  nativeReferences,
   nativeSpecGuard,
   nativeThemeDiagnostics,
 } from './genui-plan.js';
@@ -320,6 +322,7 @@ function Surface({
   channels: ActionChannels;
 }) {
   const catalog: Catalog = options.catalog ?? catalogStructure;
+  const surfaceId = useId();
   const maxActionBurst = options.budgets?.maxActionBurst ?? DEFAULT_ACTION_BURST;
   const actionRefillMs = options.budgets?.actionRefillMs ?? DEFAULT_ACTION_REFILL_MS;
   const [edits, setEdits] = useState<ReadonlyMap<string, Edit>>(() => new Map());
@@ -371,6 +374,7 @@ function Surface({
     path: string,
     key: string,
     reactKey: string,
+    nativeIdFor: (id: string) => string | undefined,
     parent?: UiSpecNode,
     parentView?: MountedView,
   ): ReactElement {
@@ -394,11 +398,14 @@ function Surface({
     for (const [name, value] of Object.entries(props)) {
       const field = native.props[name];
       if (!field) continue;
+      const constraint = entry.props[name];
+      if (constraint?.format === 'idref' && typeof value === 'string') {
+        mapped[field] = nativeIdFor(value);
+        continue;
+      }
       const profile = chartProperty(node.component, name);
       mapped[field] =
-        profile !== undefined &&
-        entry.props[name]?.structured === profile &&
-        typeof value === 'string'
+        profile !== undefined && constraint?.structured === profile && typeof value === 'string'
           ? readChartProp(value, profile)
           : value;
     }
@@ -424,6 +431,7 @@ function Surface({
           `${path}.slots.${slot}[${String(index)}]`,
           key + JSON.stringify([slot, identity]),
           identity,
+          nativeIdFor,
           node,
           view,
         );
@@ -537,8 +545,10 @@ function Surface({
     ) {
       mapped['interactive'] = true;
     }
+    const nativeID = node.id === undefined ? undefined : nativeIdFor(node.id);
     return createElement(registration.component as ComponentType<Record<string, unknown>>, {
       ...mapped,
+      ...(nativeID === undefined ? {} : { nativeID }),
       key: reactKey,
     });
   }
@@ -548,7 +558,13 @@ function Surface({
       {roots.map(({ node, path }, index) => {
         const identity = nodeKey(node, index);
         const key = roots.length === 1 && path === 'root' ? identity : path;
-        return renderNode(node, path, key, key);
+        const refs =
+          catalog === catalogStructure
+            ? undefined
+            : nativeReferences(node, path, catalog, options.registry).references;
+        return renderNode(node, path, key, key, (id) =>
+          refs?.has(id) ? `${surfaceId}/${path}/${id}` : undefined,
+        );
       })}
     </>
   );

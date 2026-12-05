@@ -8,6 +8,8 @@ provider groups, including an empty list when it uses semantic tokens alone.
 An incompatible entry or mapping stops the whole subtree before any native
 view runs. Literal slot text becomes themed native text. A catalog entry
 with no declared events can map implicit click for a binding by name.
+Explicit mappings can use guarded ARIA props. Resolved references receive
+a native identifier scoped to the current surface and subtree.
 
 Full and streaming preflight apply the same registration checks. Streaming
 holds accepted content up to the first rejected subtree. Buffered content
@@ -34,7 +36,7 @@ event through an accessible native button.
 | --- | --- | --- |
 | Core behavior | S1–S3, S6–S9 | |
 | Keyboard path | N/A | App views use native control activation and platform focus traversal. |
-| Assistive-tech outcome | S1, S5 | |
+| Assistive-tech outcome | S1, S5, S10–S11 | |
 | Form participation | N/A | The registration provides component and action mappings. |
 | Theming | S4 | |
 
@@ -121,4 +123,11 @@ Feature: App-owned components on native generative surfaces
       Given the app maps the delivery card's implicit click activation
       When the person activates the confirmation control bound to a named action
       Then the surface reports that action
+
+    # S11
+    Scenario: A view exposes a shared accessible name and a scoped label reference
+      Given the app maps the delivery card's accessible name and label reference
+      When the surface receives a card with a label target in its subtree
+      Then the native control receives its accessible name
+      And the reference identifies only the label in that subtree
 ```

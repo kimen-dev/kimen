@@ -1,5 +1,5 @@
 import { catalogStructure } from '#kimen-shared/catalog-structure';
-import { FORBIDDEN_KEYS, validatePlainData } from '#kimen-shared/catalog-validate';
+import { ariaProp, FORBIDDEN_KEYS, validatePlainData } from '#kimen-shared/catalog-validate';
 import { getIcon } from '#kimen-shared/icon-registry';
 import {
   chipActivationFor,
@@ -79,7 +79,8 @@ function consumerMappingIssue(
         kind === 'events' &&
         name === DEFAULT_ACTIVATION_EVENT &&
         declaredEvents(entry).length === 0;
-      if (!Object.hasOwn(entry[kind], name) && !implicitClick)
+      const guardedAria = kind === 'props' && ariaProp(name) !== undefined;
+      if (!Object.hasOwn(entry[kind], name) && !implicitClick && !guardedAria)
         return `maps undeclared ${kind} member "${name}"`;
       if (
         typeof target !== 'string' ||
@@ -172,7 +173,10 @@ function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: Reado
       }
     }
     for (const [name, value] of Object.entries(node.props ?? {})) {
-      if (!Object.hasOwn(native.props, name) || own(entry.props, name)?.format === 'idref') {
+      if (
+        !Object.hasOwn(native.props, name) ||
+        (canonical && own(entry.props, name)?.format === 'idref')
+      ) {
         reject('unsupported-native-prop', `.props.${name}`, name);
       }
       if (
@@ -233,12 +237,11 @@ function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: Reado
   };
 }
 
-type NodeGuard = (node: UiSpecNode, path: string, parent?: UiSpecNode) => RenderDiagnostic[];
+type NodeVisitor = (node: UiSpecNode, path: string, parent?: UiSpecNode) => void;
 
-function guardTree(root: UiSpecNode, path: string, guard: NodeGuard): RenderDiagnostic[] {
-  const diagnostics: RenderDiagnostic[] = [];
+function visitTree(root: UiSpecNode, path: string, visitor: NodeVisitor): void {
   function visit(node: UiSpecNode, path: string, parent?: UiSpecNode) {
-    diagnostics.push(...guard(node, path, parent));
+    visitor(node, path, parent);
     for (const [slot, children] of Object.entries(node.slots ?? {})) {
       children.forEach((child, index) => {
         if (typeof child !== 'string')
@@ -247,7 +250,41 @@ function guardTree(root: UiSpecNode, path: string, guard: NodeGuard): RenderDiag
     }
   }
   visit(root, path);
+}
+
+function guardTree(
+  root: UiSpecNode,
+  path: string,
+  guard: (node: UiSpecNode, path: string, parent?: UiSpecNode) => RenderDiagnostic[],
+): RenderDiagnostic[] {
+  const diagnostics: RenderDiagnostic[] = [];
+  visitTree(root, path, (node, path, parent) => {
+    diagnostics.push(...guard(node, path, parent));
+  });
   return diagnostics;
+}
+
+/** Collect references already resolved by the catalog, and the app views that can expose nativeID. */
+export function nativeReferences(
+  root: UiSpecNode,
+  path: string,
+  catalog: Catalog,
+  registry: GenUiRegistry,
+): { references: Map<string, string>; targets: Set<string> } {
+  const references = new Map<string, string>();
+  const targets = new Set<string>();
+  visitTree(root, path, (node, at) => {
+    if (!own(registry, node.component)?.consumer) return;
+    if (node.id !== undefined) targets.add(node.id);
+    const entry = own(catalog.components, node.component);
+    if (!entry) return;
+    for (const [name, value] of Object.entries(node.props ?? {})) {
+      if (typeof value === 'string' && own(entry.props, name)?.format === 'idref') {
+        references.set(value, `${at}.props.${name}`);
+      }
+    }
+  });
+  return { references, targets };
 }
 
 /** Resolves only capabilities available in the surface's native registry. */
@@ -280,7 +317,25 @@ export function nativeSpecGuard(
       );
       if (!canonical.ok) return canonical.issues.map(toDiagnostic);
     }
-    return guardTree(spec.root, path, guard);
+    const diagnostics = guardTree(spec.root, path, guard);
+    if (diagnostics.length === 0 && canonicalCatalog) {
+      const { references, targets } = nativeReferences(
+        spec.root,
+        path,
+        catalog,
+        options?.registry ?? {},
+      );
+      for (const [id, at] of references) {
+        if (!targets.has(id))
+          diagnostics.push({
+            path: at,
+            rule: 'unsupported-native-reference-target',
+            value: id,
+            message: `"${id}" must refer to an app view that exposes nativeID`,
+          });
+      }
+    }
+    return diagnostics;
   };
 }
 

@@ -270,6 +270,15 @@ directly to that callback so the renderer can project its declared fields.
 List the provider groups your view uses in `themeGroups`. Use `[]` for
 a view that reads only semantic tokens.
 
+You can map a guarded accessibility prop such as `aria-label` directly to
+`accessibilityLabel`. A catalog prop with `format: 'idref'` can point to
+an app-owned node within the same subtree. Forward the target's
+renderer-supplied `nativeID` to its native view and pass the mapped reference
+to `accessibilityLabelledBy` on Android. React Native exposes label
+references on Android. Use an explicit `accessibilityLabel` for names on
+both platforms. For entries with `events: {}`, a `click` mapping can handle
+an action bound by name.
+
 This example imports the standalone disclosure catalog from the shared app
 module. The view uses native `Pressable`, `Text` and `View` and exposes
 the open state to assistive technology.
