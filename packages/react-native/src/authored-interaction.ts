@@ -23,6 +23,7 @@ interface ActionProps
     > {
   readonly children?: ReactNode;
   readonly accessibilityRole?: string;
+  readonly label?: string;
   readonly role?: string;
   readonly onPress?: unknown;
   readonly onLongPress?: unknown;

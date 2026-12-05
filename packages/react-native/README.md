@@ -79,7 +79,7 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
-For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions an `accessibilityLabel` or `label` when their captions are wrapped. Plain inline `Text` can name a trailing action. The row name is the fallback.
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 

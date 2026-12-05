@@ -9,7 +9,6 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
-  Children,
   Fragment,
   cloneElement,
   isValidElement,
@@ -21,10 +20,9 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
-import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
@@ -37,7 +35,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { inlineLabel } from './inline-label.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
@@ -50,19 +48,6 @@ export type { KiListItemProps } from './generated/ki-list-item.js';
 
 function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
-}
-
-const nativeContainers = new Set<unknown>([Fragment, View, ScrollView, Text]);
-
-function hasLabelContent(content: ReactNode): boolean {
-  return Children.toArray(content).some((node) => {
-    if (!isValidElement<ViewProps>(node)) return typeof node !== 'string' || node.trim() !== '';
-    const { type, props } = node;
-    if (isAccessibilitySubtreeHidden(props) || isAuthoredControl(node)) return false;
-    const icon = accessibleIconName(node);
-    if (icon !== undefined) return Boolean(icon);
-    return hasAuthoredName(props) || !nativeContainers.has(type) || hasLabelContent(props.children);
-  });
 }
 
 function rowText(content: ReactNode): string {
@@ -95,14 +80,12 @@ function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
   if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
     return content;
 
-  const { children } = content.props;
-  if (countAuthoredControls(children) > 0) {
-    const name = inlineLabel(children, false, isAuthoredControl).trim();
-    if (name) return cloneElement(content, { accessibilityLabel: name });
-  }
-  return hasLabelContent(children)
-    ? content
-    : cloneElement(content, { accessibilityLabel: rowLabel });
+  const name = resolveAccessibleName({
+    ...content.props,
+    exclude: isAuthoredControl,
+    defaultName: rowLabel,
+  });
+  return name ? cloneElement(content, { accessibilityLabel: name }) : content;
 }
 
 /** Composes a passive, navigational or selectable native list row. */
@@ -322,7 +305,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const zero = tokens['ki-layout-spacing-zero'];
   const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
   const semantics = {
-    accessibilityLabel: label ? label : undefined,
+    accessibilityLabel: resolveAccessibleName({ text: label, value }),
     accessibilityState: { disabled, checked: option ? checked : undefined },
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
@@ -338,8 +321,12 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       }
     : rowStyle;
   const pressHandlers = {
-    onPressIn: () => { setPressed(true); },
-    onPressOut: () => { setPressed(false); },
+    onPressIn: () => {
+      setPressed(true);
+    },
+    onPressOut: () => {
+      setPressed(false);
+    },
     onPress: activate,
   };
   if (!target)

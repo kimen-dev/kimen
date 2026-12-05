@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import type { View, ViewProps } from 'react-native';
 import { isDisplayHidden } from './accessibility-visibility.js';
 import type { KiOptionProps } from './generated/ki-option.js';
-import { inlineLabel } from './inline-label.js';
+import { inlineLabel, resolveAccessibleName } from './inline-label.js';
 
 export interface OptionContext {
   readonly label: string | undefined;
@@ -32,19 +32,19 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   label: string | undefined;
   display: string;
   children: ReactNode;
-  visible: string;
 } {
   const content = displayedContent(children);
   const present = content?.some((node) => typeof node !== 'string' || node.trim() !== '');
   const visible = inlineLabel(content, true).trim();
   const display = label ?? (visible || (present ? '' : (value ?? '')));
   return {
-    label:
-      accessibilityLabel ??
-      label ??
-      (inlineLabel(children).trim() || (present ? undefined : value)),
+    label: resolveAccessibleName({
+      accessibilityLabel,
+      label,
+      children,
+      value: present ? undefined : value,
+    }),
     display,
     children: present ? content : display,
-    visible,
   };
 }

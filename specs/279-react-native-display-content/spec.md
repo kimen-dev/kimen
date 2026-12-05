@@ -63,7 +63,7 @@ Feature: Native display composites
     Then one accessible summary includes "down 3 ms" and the comparison period
 
   # S10
-  Scenario: A trailing button takes its name from its own visible text
+  Scenario: A trailing button takes its name from its own plain caption
     Given a Remove button at the end of the North row contains a separate Preview control
     And another trailing action is hidden
     When assistive technology reads the trailing button
@@ -81,6 +81,12 @@ Feature: Native display composites
     When the reader taps the badge or the row body
     Then the row opens its destination
     And tapping Remove activates only Remove
+
+  # S13
+  Scenario: A wrapped trailing caption uses its supplied action name
+    Given a trailing button with a wrapped caption and a label of "Remove region"
+    When assistive technology reaches the button
+    Then it is named "Remove region"
 ```
 
 ## Scenario Family Coverage
@@ -136,6 +142,7 @@ behind the default-off imperative-focus flag.
 | S10 | Adapted | An authored native link owns navigation through the host router. |
 | S11 | Adapted | The platform keyboard activates the authored link. iOS Full Keyboard Access draws its own indicator. |
 | S12 | Core behavior | Linked rows receive passive touches through the native responder. |
+| S13 | Assistive-tech outcome | A wrapped trailing caption uses its provided action label. |
 | S12 | Adapted | A named native link retains its role and state. |
 | S13 | Adapted | The native theme paints the card and its native link. |
 | S14 | Not applicable | Native React views mount without custom-element registration. |
@@ -292,7 +299,7 @@ behind the default-off imperative-focus flag.
 | S6 | Adapted | Platform activation toggles the focused option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | Each enabled option exposes its name and checked state through a native radio or checkbox role. Disabled options remain readable outside interactive traversal. |
-| S9 | Adapted | The trailing control keeps its explicit name. Its visible passive text supplies the name when nested actions are present. A control without passive text inherits the row text. |
+| S9 | Adapted | The trailing control uses its accessibilityLabel, then its label, then plain inline Text visible to assistive technology. A control with a wrapped or custom caption supplies its own label. The row text is the default when these sources are empty. |
 | S10 | Not applicable | A native item does not submit form data. |
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |

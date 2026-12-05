@@ -56,7 +56,7 @@ Feature: Native display composites
     Then one accessible summary includes "down 3 ms" and the comparison period
 
   # S10
-  Scenario: A trailing button takes its name from its own visible text
+  Scenario: A trailing button takes its name from its own plain caption
     Given a Remove button at the end of the North row contains a separate Preview control
     And another trailing action is hidden
     When assistive technology reads the trailing button
@@ -74,3 +74,9 @@ Feature: Native display composites
     When the reader taps the badge or the row body
     Then the row opens its destination
     And tapping Remove activates only Remove
+
+  # S13
+  Scenario: A wrapped trailing caption uses its supplied action name
+    Given a trailing button with a wrapped caption and a label of "Remove region"
+    When assistive technology reaches the button
+    Then it is named "Remove region"
