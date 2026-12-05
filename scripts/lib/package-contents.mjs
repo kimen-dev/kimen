@@ -205,7 +205,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
-    budget: Object.freeze({ packed: 756_093, unpacked: 2_991_197 }),
+    // The merged Select surface packs to 757,221 B and unpacks to 2,995,782 B.
+    budget: Object.freeze({ packed: 757_285, unpacked: 2_995_846 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -214,7 +215,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // NJ1's separate client slot payload measures 66,755 B packed.
     // Reserve 64 B for compressed release metadata with the pinned compressor.
-    budget: Object.freeze({ packed: 66_819, unpacked: 495_840 }),
+    // The merged wrapper metadata packs to 81,335 B. Allow 64 B above that.
+    budget: Object.freeze({ packed: 81_399, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
