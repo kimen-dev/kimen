@@ -89,6 +89,19 @@ Feature: ki-calendar shows scheduled events
     When the user presses F2 and the retry succeeds
     Then the calendar uses the locale subdivision's week start
     And the focused event action retains focus
+
+  # S13
+  Scenario Outline: An event activation survives a week redraw
+    Given a person holding <input> on an event action while the calendar uses a fallback week
+    When the subdivision data arrives
+    Then the event action stays in place through release
+    And completing the press activates the event once and updates the week start
+
+    Examples:
+      | input           |
+      | the pointer     |
+      | Space           |
+      | Enter           |
 ```
 
 ## Scenario family coverage
@@ -96,7 +109,7 @@ Feature: ki-calendar shows scheduled events
 | Family | Scenarios | Justification |
 | --- | --- | --- |
 | Core behavior | S1, S4, S6, S7, S10 | |
-| Keyboard path | S2, S9, S11, S12 | |
+| Keyboard path | S2, S9, S11, S12, S13 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |
 | Form participation | N/A | This component does not submit form values. |

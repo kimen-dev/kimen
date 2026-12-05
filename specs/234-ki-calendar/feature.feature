@@ -80,3 +80,16 @@ Feature: ki-calendar shows scheduled events
     When the user presses F2 and the retry succeeds
     Then the calendar uses the locale subdivision's week start
     And the focused event action retains focus
+
+  # S13
+  Scenario Outline: An event activation survives a week redraw
+    Given a person holding <input> on an event action while the calendar uses a fallback week
+    When the subdivision data arrives
+    Then the event action stays in place through release
+    And completing the press activates the event once and updates the week start
+
+    Examples:
+      | input           |
+      | the pointer     |
+      | Space           |
+      | Enter           |

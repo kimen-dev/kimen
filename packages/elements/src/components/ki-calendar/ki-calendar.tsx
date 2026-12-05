@@ -159,8 +159,12 @@ export class KiCalendar {
   #focusAfterRender: [day: string, action?: string | undefined] | undefined;
   #overflowFocus: HTMLElement | undefined;
   #declarationsObserver?: MutationObserver;
+  #presses = new Set<string | number>();
+  #releaseFrame: number | undefined;
+  #weekRedrawPending = false;
   #weekData = createWeekStart(() => {
-    if (this.host.isConnected) forceUpdate(this);
+    this.#weekRedrawPending = true;
+    this.#redrawWeek();
   });
   #renderedWeekStart = 1;
 
@@ -179,6 +183,9 @@ export class KiCalendar {
     this.#declarationsObserver?.disconnect();
     this.#weekData.disconnect();
     this.#overflowFocus = undefined;
+    this.#presses.clear();
+    if (this.#releaseFrame !== undefined) cancelAnimationFrame(this.#releaseFrame);
+    this.#releaseFrame = undefined;
   }
 
   componentDidRender(): void {
@@ -242,7 +249,56 @@ export class KiCalendar {
   @Listen('click', { capture: true })
   protected retryWeekData(event: globalThis.Event): void {
     if (event instanceof KeyboardEvent && consumeRepeatedEnter(event)) return;
+    if (event.isTrusted && !event.defaultPrevented) {
+      const press =
+        event instanceof PointerEvent && event.type === 'pointerdown' && event.button === 0
+          ? event.pointerId
+          : event instanceof KeyboardEvent && (event.key === 'Enter' || event.key === ' ')
+            ? event.code || event.key
+            : undefined;
+      if (
+        press !== undefined &&
+        event.composedPath().some((node) => node instanceof HTMLElement && node.role === 'grid')
+      ) {
+        this.#presses.add(press);
+      }
+    }
     this.#weekData.retry(event);
+  }
+
+  @Listen('pointerup', { target: 'window', capture: true })
+  @Listen('pointercancel', { target: 'window', capture: true })
+  @Listen('keyup', { target: 'window', capture: true })
+  protected releasePress(event: PointerEvent | KeyboardEvent): void {
+    const press = 'pointerId' in event ? event.pointerId : event.code || event.key;
+    if (event.isTrusted && this.#presses.delete(press) && !this.#presses.size) {
+      this.#finishPress();
+    }
+  }
+
+  @Listen('blur', { target: 'window' })
+  protected cancelPresses(): void {
+    if (!this.#presses.size) return;
+    this.#presses.clear();
+    this.#finishPress();
+  }
+
+  #finishPress(): void {
+    // Let the browser dispatch the click from pointerup or Space before replacing its target.
+    this.#releaseFrame ??= requestAnimationFrame(() => {
+      this.#releaseFrame = undefined;
+      this.#redrawWeek();
+    });
+  }
+
+  get #activationPending(): boolean {
+    return this.#presses.size > 0 || this.#releaseFrame !== undefined;
+  }
+
+  #redrawWeek(): void {
+    if (this.#weekRedrawPending && !this.#activationPending && this.host.isConnected) {
+      forceUpdate(this);
+    }
   }
 
   #keyDay = (event: KeyboardEvent): void => {
@@ -408,7 +464,9 @@ export class KiCalendar {
     const anchor = this.#anchor;
     const today = todayDate();
     const mode = this.#mode;
-    const first = this.#weekData(locale, this.firstDayOfWeek);
+    const deferWeek = this.#weekRedrawPending && this.#activationPending;
+    const first = deferWeek ? this.#renderedWeekStart : this.#weekData(locale, this.firstDayOfWeek);
+    if (!deferWeek) this.#weekRedrawPending = false;
     const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
     const focusedDay = focused?.closest<HTMLElement>('[data-date]')?.dataset.date;
     if (!focusedDay) this.#focusAfterRender = undefined;

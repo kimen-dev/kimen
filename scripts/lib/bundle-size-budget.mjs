@@ -708,6 +708,16 @@ const WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS = {
   mcpServer: { brotli: 348 },
 };
 
+// After sharing the Enter guard and preserving Calendar activation, bundled
+// zlib measures 489_532 B gzip and 366_492 B Brotli for MCP Apps, 73_973 B
+// Brotli for its form profile, and 1_062_542 B gzip for MCP startup.
+// Allow 64 B above each exceeded measurement.
+const ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS = {
+  mcpApps: { gzip: 545, brotli: 238 },
+  mcpAppsForm: { brotli: 151 },
+  mcpServer: { gzip: 434 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -776,6 +786,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SHARED_FORM_AND_WEEK_MERGE_DELTAS,
     SUBDIVISION_MODULE_SHARED_DELTAS,
     WEB_CALENDAR_AND_COMBOBOX_SHARED_DELTAS,
+    ENTER_AND_CALENDAR_ACTIVATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
