@@ -404,6 +404,26 @@ test('@spec:018-project-integrity-hardening S6 browsers and independent verifica
 // Every engine and every shard is a `browser` job: needing `browser` waits for
 // all of them, and any one that fails or is cancelled keeps publish from
 // starting.
+test('@spec:018-project-integrity-hardening S7 manually dispatching a tag still builds a dry run', () => {
+  const core = readJob(releaseWorkflow, 'validate-core');
+  const selectionStart = core.indexOf("mode='dry-run'");
+  const selection = core.slice(selectionStart, core.indexOf('result=', selectionStart));
+  const execute = (event) =>
+    spawnSync('bash', ['-c', `git() { :; }; ${selection}\nprintf '%s' "$mode"`], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GITHUB_REF_TYPE: 'tag',
+        GITHUB_REF_NAME: 'v1.2.3',
+        GITHUB_EVENT_NAME: event,
+      },
+    });
+  const manual = execute('workflow_dispatch');
+  assert.equal(manual.status, 0, manual.stderr);
+  assert.equal(manual.stdout, 'dry-run');
+  assert.equal(execute('push').stdout, 'release');
+});
+
 test('@spec:018-project-integrity-hardening S6 publication needs the complete prerelease evidence set', () => {
   const publish = readJob(releaseWorkflow, 'publish');
 
@@ -449,14 +469,14 @@ test('@spec:018-project-integrity-hardening S7 the nightly release dry run valid
   assert.equal(occurrenceCount(validateCore, "mode='release'"), 1);
   assert.match(
     validateCore,
-    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
+    /^ {10}mode='dry-run'\n {10}tag_arguments=\(\)\n {10}if \[\[ "\$GITHUB_EVENT_NAME" == 'push' && "\$GITHUB_REF_TYPE" == 'tag' \]\]; then\n {12}mode='release'$/mu,
   );
 
   // Publication needs a tag ref as well as a release manifest...
   const publish = readJob(releaseWorkflow, 'publish');
   assert.match(
     publish,
-    /^ {4}if: github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
+    /^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
   );
   assert.match(publish, /^ {4}environment:\n {6}name: npm$/mu);
   // ...while every validation job runs unconditionally, outside the npm

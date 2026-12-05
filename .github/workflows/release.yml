@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           mode='dry-run'
           tag_arguments=()
-          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == 'push' && "$GITHUB_REF_TYPE" == 'tag' ]]; then
             mode='release'
             tag_arguments=(--tag "$GITHUB_REF_NAME")
             git update-ref refs/heads/main "$(git rev-parse refs/remotes/origin/main)"
@@ -393,7 +393,7 @@ jobs:
     # Only a run on a tag publishes. A scheduled run is on main, a branch, so
     # this job never starts there and never enters the npm environment, whose
     # deployment policy admits only v*.*.* tags in any case.
-    if: github.ref_type == 'tag' && needs.validate-core.outputs.mode == 'release'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.validate-core.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
