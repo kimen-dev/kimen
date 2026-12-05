@@ -31,16 +31,14 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
     await expect.element(heading).toHaveAccessibleName('Monday');
     await userEvent.keyboard('{Home}');
     await expect.element(activeDay).toHaveFocus();
-    activeDay
-      .element()
-      .dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: 'End',
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-        }),
-      );
+    activeDay.element().dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'End',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
     (nextField.element() as HTMLInputElement).focus();
     await expect
       .element(dialog.getByRole('button', { name: /(?:15 November|November 15),? 2026/u }))
