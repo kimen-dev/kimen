@@ -68,6 +68,12 @@ The package is private during device review. [Foundation spec](../../specs/277-r
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+An enabled `KiButton` or `KiIconButton` with `expanded` exposes disclosure
+actions on Android. A composed button keeps the accessible name calculated by
+React Native. For localized disclosure action labels when a name cannot be read
+from plain text, set `disclosureLabels={{ expand, collapse }}` on
+`KimenThemeProvider`.
+
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also

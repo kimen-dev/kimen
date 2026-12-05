@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { resolveAccessibilityProps } from './accessibility-props.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
-import { standaloneDisclosure } from './clearable-disclosure.js';
+import { useStandaloneDisclosure } from './clearable-disclosure.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
@@ -53,11 +53,11 @@ export function KiButton(props: KiButtonProps): ReactElement {
     onClick?.();
   }
 
-  const disclosure = standaloneDisclosure(
-    expanded === undefined || destination ? undefined : expanded === 'true',
+  const disclosure = useStandaloneDisclosure(
+    expanded === undefined ? undefined : expanded === 'true',
     disabled || loading,
     label ?? (expanded === undefined ? undefined : plainText(children)?.trim()),
-    interactiveToggle || onClick ? activate : undefined,
+    activate,
   );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (

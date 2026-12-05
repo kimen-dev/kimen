@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
-import { standaloneDisclosure } from './clearable-disclosure.js';
+import { useStandaloneDisclosure } from './clearable-disclosure.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiIconButtonProps } from './generated/ki-icon-button.js';
@@ -41,12 +41,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     onClick?.();
   }
 
-  const disclosure = standaloneDisclosure(
-    expanded,
-    disabled || loading,
-    label,
-    toggle || onClick ? activate : undefined,
-  );
+  const disclosure = useStandaloneDisclosure(expanded, disabled || loading, label, activate);
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control

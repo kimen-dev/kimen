@@ -34,6 +34,8 @@ export interface KimenThemeProviderProps {
   readonly onNavigate?: (href: string) => void;
   /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
+  /** Localized Android disclosure labels for buttons without a plain-text name. */
+  readonly disclosureLabels?: { readonly expand: string; readonly collapse: string };
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;
 }
@@ -93,6 +95,7 @@ export function KimenThemeProvider({
   groups,
   onNavigate,
   safeAreaInsets,
+  disclosureLabels,
 }: KimenThemeProviderProps): ReactElement {
   const context = use(Theme);
   const parent = context?.value ?? null;
@@ -166,6 +169,7 @@ export function KimenThemeProvider({
       groups: selectedGroups,
       route: onNavigate ?? context?.route,
       safeAreaInsets: safeAreaInsets ?? context?.safeAreaInsets,
+      disclosureLabels: disclosureLabels ?? context?.disclosureLabels,
     };
   }, [
     theme,
@@ -177,6 +181,7 @@ export function KimenThemeProvider({
     groups,
     onNavigate,
     safeAreaInsets,
+    disclosureLabels,
     context,
     parent,
     deviceScheme,

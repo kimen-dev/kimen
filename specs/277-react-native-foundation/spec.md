@@ -146,7 +146,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S12 | Not applicable | Native views have no browser form reset. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
-| S40 | Adapted | Expose iOS expanded state and a removable Android disclosure action when the app supplies activation. HTML IDREF relations and panel lifecycle are web-only. |
+| S40 | Adapted | Expose iOS expanded state and a removable Android disclosure action that works with plain or composed names. The provider can localize the action label for composed content. HTML IDREF relations and panel lifecycle are web-only. |
 | S15 | Adapted | Theme keeps the smallest text at least 12 dp before scaling. |
 | S16 | Applies | Tertiary keeps its onmars alias. |
 | S17 | Applies | Development warns for the deprecated enum. |

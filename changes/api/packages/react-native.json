@@ -2934,13 +2934,13 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, safeAreaInsets, }: KimenThemeProviderProps): ReactElement;"
+          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, safeAreaInsets, disclosureLabels, }: KimenThemeProviderProps): ReactElement;"
         },
         "KimenThemeProviderProps": {
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
+          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly disclosureLabels?: {\n        readonly expand: string;\n        readonly collapse: string;\n    };\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
         },
         "NativeBezier": {
           "kinds": [

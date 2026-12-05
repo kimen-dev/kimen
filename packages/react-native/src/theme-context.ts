@@ -24,6 +24,7 @@ interface Context {
   readonly scope: object;
   readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly safeAreaInsets?: NativeSafeAreaInsets | undefined;
+  readonly disclosureLabels?: { readonly expand: string; readonly collapse: string } | undefined;
   readonly route?: ((href: string) => void) | undefined;
 }
 

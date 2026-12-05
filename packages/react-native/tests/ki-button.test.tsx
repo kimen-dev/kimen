@@ -2,7 +2,7 @@
 // @spec:002-ki-button
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Linking, Platform } from 'react-native';
+import { Dimensions, I18nManager, Linking, Platform, Text } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
@@ -420,4 +420,35 @@ it('S39 leaves a controlled toggle unselected until the host accepts a retry', a
   ]);
   expect(change).not.toHaveBeenCalled();
   expect(click).toHaveBeenCalledTimes(2);
+});
+
+it('S40 retains disclosure actions and the native name of composed content', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const click = jest.fn();
+  function Filename() {
+    return <Text>budget.csv</Text>;
+  }
+  const render = (expanded: 'true' | 'false') => (
+    <KiButton expanded={expanded} onClick={click}>
+      Preview <Filename />
+    </KiButton>
+  );
+  const view = await renderThemed(render('false'));
+  const anchor = screen.getByRole('button', { name: 'Preview budget.csv' });
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Expand' }]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+
+  await view.rerender(
+    themed(render('true'), { disclosureLabels: { expand: 'Abrir', collapse: 'Cerrar' } }),
+  );
+  expect(screen.getByRole('button', { name: 'Preview budget.csv' })).toBe(anchor);
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-collapse', label: 'Cerrar' }]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-collapse' } });
+  expect(click).toHaveBeenCalledTimes(2);
+
+  await view.rerender(themed(<KiButton expanded="false">Details</KiButton>));
+  expect(screen.getByRole('button', { name: 'Details' }).props.accessibilityActions).toHaveLength(
+    1,
+  );
 });
