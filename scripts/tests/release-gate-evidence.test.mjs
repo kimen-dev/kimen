@@ -242,6 +242,7 @@ test('S13 release checks each browser shard’s actual collection and execution 
     await fixture(engine, 1, `test-browser-${engine}-1-2`, 'elements-a.ts');
     await fixture(engine, 2, `test-browser-${engine}-2-2`, 'elements-b.ts');
     await fixture(engine, 2, `test-browser-animation-${engine}`, 'animation.ts');
+    await fixture(engine, 2, `test-browser-ssr-${engine}`, 'ssr.ts');
   }
   for (const suite of [
     'wrapper-react',
@@ -253,9 +254,35 @@ test('S13 release checks each browser shard’s actual collection and execution 
     await fixture('chromium', 2, `test-browser-${suite}-chromium`, 'other.ts');
   }
 
-  const check = () => checkReleaseBrowserEvidence(directory);
+  const inventory = Object.fromEntries(
+    RELEASE_BROWSER_ENGINES.map((engine) => {
+      const projectFiles = (files) => ({ [`${engine}-light`]: files });
+      return [
+        engine,
+        {
+          elements: projectFiles(['elements-a.ts', 'elements-b.ts']),
+          animation: projectFiles(['animation.ts']),
+          ssr: projectFiles(['ssr.ts']),
+          ...(engine === 'chromium'
+            ? Object.fromEntries(
+                ['wrapper:react', 'wrapper:vue', 'catalog', 'adapter-mcp-apps', 'mcp-server'].map(
+                  (suite) => [suite, projectFiles(['other.ts'])],
+                ),
+              )
+            : {}),
+        },
+      ];
+    }),
+  );
+  const check = () => checkReleaseBrowserEvidence(directory, inventory);
   assert.ok(
     (await check()).includes('webkit elements: verified 2 spec files and 2 executed tests'),
+  );
+  const missingAtDiscovery = structuredClone(inventory);
+  missingAtDiscovery.webkit.elements['webkit-light'].push('lost-at-discovery.ts');
+  await assert.rejects(
+    () => checkReleaseBrowserEvidence(directory, missingAtDiscovery),
+    /webkit elements:.*missing browser file.*lost-at-discovery/u,
   );
   await fixture('webkit', 2, 'test-browser-webkit-2-2', 'elements-a.ts');
   await assert.rejects(check(), /webkit elements:.*duplicate functional browser file/u);
@@ -936,4 +963,29 @@ test('S13 evidence commands fail on missing input when invoked through symlinks'
     assert.equal(result.status, 1, `${command}: ${result.stdout + result.stderr}`);
     assert.match(result.stderr, /missing\.json/u);
   }
+});
+
+test('S13 a file missing from discovery and an unregistered Details case cannot both go green', async () => {
+  const { verifyBrowserSuite } = await import('../gates/browser-evidence-manifest.mjs');
+  const lightbox = 'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts';
+  const details = 'packages/elements/src/components/ki-details/ki-details.browser.spec.ts';
+  const project = 'webkit-light';
+  const discovered = [registeredFile(details, project)];
+  const scheduled = { [project]: [details, lightbox] };
+  const { checkBrowserInventory } = await import('../gates/browser-evidence-manifest.mjs');
+  assert.equal(typeof checkBrowserInventory, 'function');
+  assert.throws(() => checkBrowserInventory(discovered, scheduled), /missing.*ki-lightbox/u);
+  const discoveredScale = [registeredFile('overlay.spec.ts', 'webkit-overlay-arrow-1')];
+  assert.throws(
+    () =>
+      checkBrowserInventory(discoveredScale, {
+        'webkit-overlay-arrow-1': ['overlay.spec.ts'],
+        'webkit-overlay-arrow-1.25': ['overlay.spec.ts'],
+      }),
+    /missing.*webkit-overlay-arrow-1\.25/u,
+  );
+  assert.throws(
+    () => verifyBrowserSuite(browserResults([{ ...discovered[0], cases: ['control'] }], 'webkit')),
+    /missing required registration.*S10/u,
+  );
 });

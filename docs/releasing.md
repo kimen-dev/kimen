@@ -384,10 +384,19 @@ Only the marked answer should record a trusted `beforematch` event.
 
 ## Immutable handoff and authority boundaries
 
-Each browser shard uploads a Vitest collection manifest and an execution
-report. Collection takes place in the configured browser projects, with
-their real media and device conditions. Release checks each project’s
-registered files and full assertion names, including table variants.
+Each browser shard uploads the tests Vitest registered in its configured
+engine and projects, alongside its execution report. Release compares the
+combined files and projects with the
+[versioned browser inventory](../scripts/gates/release-browser-inventory.json).
+The inventory is produced separately with `vitest list --filesOnly`.
+Release also compares full assertion names with the collection and requires
+the named Details search and double-click cases and AI Label hover case.
+
+When intentionally adding or moving a browser spec or project, run
+`node scripts/gates/generate-browser-inventory.mjs --write` from the workspace
+with its pinned dependencies installed. Review and commit the inventory diff.
+Use `--check` to verify the configured discovery against the recorded list.
+
 Tests record platform exclusions by key from the
 [browser exclusion registry](../packages/elements/browser-tests/browser-exclusions.json).
 Each key names its engines, approved assertions, reason and proof.
