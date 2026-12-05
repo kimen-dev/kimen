@@ -164,7 +164,9 @@ it('S3: measures unobscured slotted ink and rejects low contrast or pointer-tran
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = `
     <div style="background:white;color:black;position:relative;display:inline-block">
-      <a href="#review" style="color:inherit"><slot></slot></a>
+      <a href="#review" style="color:inherit"><slot></slot>
+        <span style="position:absolute;clip-path:inset(50%);color:white">Hidden help</span>
+      </a>
       <div hidden style="position:absolute;inset:0;pointer-events:none;background:black"></div>
     </div>`;
   const link = shadow.querySelector('a');

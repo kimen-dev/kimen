@@ -273,21 +273,43 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
       if (!styled || isInactive(styled)) continue;
       const ancestors = new Set<Element>();
       const roots = new Set<Document | ShadowRoot>([doc]);
+      const clip = {
+        left: Math.max(0, bounds.left),
+        top: Math.max(0, bounds.top),
+        right: Math.min(view.innerWidth, bounds.right),
+        bottom: Math.min(view.innerHeight, bounds.bottom),
+      };
+      let hidden = false;
       for (let parent: Element | null = styled; parent; parent = flatParent(parent)) {
         ancestors.add(parent);
         const root = parent.getRootNode();
         if (root instanceof ShadowRoot) roots.add(root);
+        const paint = getComputedStyle(parent);
+        if (paint.clipPath === 'inset(50%)') {
+          hidden = true;
+          break;
+        }
+        if (paint.overflowX === 'visible' && paint.overflowY === 'visible') continue;
+        const area = parent.getBoundingClientRect();
+        if (paint.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, area.left);
+          clip.right = Math.min(clip.right, area.right);
+        }
+        if (paint.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, area.top);
+          clip.bottom = Math.min(clip.bottom, area.bottom);
+        }
       }
-      if (!ancestors.has(element)) continue;
+      if (hidden || !ancestors.has(element)) continue;
       const style = getComputedStyle(styled);
       if (style.display !== 'contents' && !isPainted(styled)) continue;
       range.selectNodeContents(node);
       const lines = [...range.getClientRects()];
       for (const line of lines) {
-        const left = Math.max(0, bounds.left, line.left);
-        const top = Math.max(0, bounds.top, line.top);
-        const right = Math.min(view.innerWidth, bounds.right, line.right);
-        const bottom = Math.min(view.innerHeight, bounds.bottom, line.bottom);
+        const left = Math.max(clip.left, line.left);
+        const top = Math.max(clip.top, line.top);
+        const right = Math.min(clip.right, line.right);
+        const bottom = Math.min(clip.bottom, line.bottom);
         if (left >= right || top >= bottom) continue;
         const y = top + (bottom - top) / 2;
         for (const fraction of [0.2, 0.5, 0.8]) {
