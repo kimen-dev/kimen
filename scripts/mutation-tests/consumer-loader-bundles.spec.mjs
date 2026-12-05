@@ -270,7 +270,7 @@ function fakePlaywright({
       state.contexts.push(context);
       const listeners = new Map();
       return {
-        on: () => {},
+        on: (name, listener) => listeners.set(name, listener),
         routeWebSocket: async (pattern, handler) => context.sockets.push({ pattern, handler }),
         route: async (pattern, handler) => context.routes.push({ pattern, handler }),
         close: async () => {
@@ -278,7 +278,9 @@ function fakePlaywright({
         },
         newPage: async () => ({
           clock: {
-            install: async () => {},
+            install: async () => {
+              context.clockInstalled = true;
+            },
             fastForward: async (time) => {
               if (deferredImport && time >= 9_000 && !context.advanced) {
                 context.advanced = true;
@@ -289,6 +291,7 @@ function fakePlaywright({
           on: (name, listener) => listeners.set(name, listener),
           goto: async (url, options) => {
             context.goto = { url, options };
+            context.clockInstalledAtNavigation = context.clockInstalled;
             await routeSteps(script.slice(0, startupCount));
           },
           waitForFunction: async (predicate, argument, options) => {
@@ -443,6 +446,7 @@ describe('the loader bundle browser check', () => {
       { serviceWorkers: 'block' },
     ]);
     for (const context of fake.state.contexts) {
+      expect(context.clockInstalledAtNavigation).toBe(true);
       expect(context.goto).toEqual({
         url: `${origin}/`,
         options: { waitUntil: 'load', timeout: 1234 },
