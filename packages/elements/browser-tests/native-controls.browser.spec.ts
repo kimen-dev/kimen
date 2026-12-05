@@ -677,7 +677,7 @@ it('S5 exposes native names, descriptions, states and error text and passes axe'
   await expectAccessible(region);
 });
 
-it('S5 checks listbox option ink and the native switch mark when axe needs a paint review', () => {
+it('S5 checks listbox option ink and the native switch mark when axe needs a paint review', async () => {
   const region = mount();
   const listbox = select(region, '#format');
   const selected = select(listbox, 'option:checked');
@@ -687,10 +687,9 @@ it('S5 checks listbox option ink and the native switch mark when axe needs a pai
   expect(verifiesNativeSwitchMark(label)).toBe(true);
 
   selected.style.setProperty('-webkit-text-fill-color', getComputedStyle(selected).backgroundColor);
-  label.style.setProperty(
-    '--ki-switch-glyph-checked',
-    getComputedStyle(mark, '::before').backgroundColor,
-  );
+  const thumb = getComputedStyle(mark, '::before').backgroundColor;
+  label.style.setProperty('--ki-switch-glyph-checked', thumb);
+  await expect.poll(() => getComputedStyle(mark, '::after').backgroundColor).toBe(thumb);
   expect(verifiesHtmlTextContrast(listbox)).toBe(false);
   expect(verifiesNativeSwitchMark(label)).toBe(false);
 });
