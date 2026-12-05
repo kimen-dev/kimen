@@ -453,13 +453,28 @@ if (probe) {
   it.each([
     { width: 320, height: 600, screenWidth: 320, screenHeight: 600, top: 30 },
     { width: 320, height: 528, screenWidth: 320, screenHeight: 600, top: 30 },
-    { width: 600, height: 320, screenWidth: 600, screenHeight: 320, top: 24 },
+    {
+      width: 600,
+      height: 320,
+      screenWidth: 600,
+      screenHeight: 320,
+      top: 24,
+      placement: 'start' as const,
+    },
+    {
+      width: 600,
+      height: 320,
+      screenWidth: 600,
+      screenHeight: 320,
+      top: 24,
+      placement: 'end' as const,
+    },
     { width: 580, height: 700, screenWidth: 1200, screenHeight: 700, top: 24 },
   ])(
-    'S10 keeps a full Android drawer within fallback insets with zero theme spacing in a $width x $height window',
-    async ({ width, height, screenWidth, screenHeight, top }) => {
+    'S10 keeps a full Android drawer within fallback insets in a $width x $height window at $placement',
+    async ({ width, height, screenWidth, screenHeight, top, placement }) => {
       const bottom = 48;
-      const inline = 0;
+      const inline = width > height ? 48 : 0;
       jest.replaceProperty(Platform, 'OS', 'android');
       jest.replaceProperty(I18nManager, 'isRTL', false);
       jest.replaceProperty(StatusBar, 'currentHeight', width > height ? 0 : top);
@@ -478,7 +493,7 @@ if (probe) {
         );
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
       await renderOverlay(
-        <KiDrawer heading="Archive report" open placement="bottom" size="100%" />,
+        <KiDrawer heading="Archive report" open placement={placement ?? 'bottom'} size="100%" />,
         { tokens: barSpacingOverrides },
       );
       const root = modalContainer();

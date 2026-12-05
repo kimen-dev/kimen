@@ -76,8 +76,8 @@ Feature: Native overlay primitives
     When a bottom drawer opens
     Then it fits within the fitted window or the host's complete inset snapshot
     And without a snapshot in edge-to-edge mode it reserves the measured status-bar
-      height with a 24 dp minimum and 48 dp at the bottom, keeping the window's
-      inline width available even in a split-screen pane
+      height with a 24 dp minimum and 48 dp at the bottom, plus 48 dp
+      on each inline edge for landscape windows
     And exact display cutout bounds require the host's complete inset snapshot
 
   # S11
@@ -125,7 +125,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 Modal and fixed overlays use a complete window snapshot from the host’s theme
 provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
 insets, Android modals extend behind the system bars and inset their content
-inside that window. Without host insets, fitted Android windows use the system bounds. Enforced edge-to-edge windows reserve the larger of the display height difference and the standard navigation-bar height. Anchored panels continue
+inside that window. Without host insets, fitted Android windows use the system bounds. Enforced edge-to-edge windows reserve the status bar and bottom navigation bar. Landscape estimates also reserve both side edges because the system can place the navigation bar on either side. Anchored panels continue
 to measure and clamp to the resulting content area.
 
 ## Native applicability

@@ -128,7 +128,7 @@ it('S6 S12 reserves Android edge-to-edge system clearance without a host snapsho
     .mockReturnValue({ width: 600, height: 320, scale: 1, fontScale: 1 });
   await renderOverlay(<KiFab label="Compose" position="fixed" />);
   const position = styles(fixedArea());
-  expect(position).toMatchObject({ paddingStart: 0, paddingEnd: 0, paddingBottom: 48 });
+  expect(position).toMatchObject({ paddingStart: 48, paddingEnd: 48, paddingBottom: 48 });
   const offset = Number(fabBase.select({})['ki-fab-offset']);
   expect(Number(styles(fixedOffset()).marginBottom) + Number(position.paddingBottom)).toBe(
     offset + 48,

@@ -155,8 +155,8 @@ it('S37 S38 offsets the fixed outlet at Android system bars and keeps the inline
   );
   expect(styles(outlet)).toMatchObject({
     paddingTop: expect.any(Number),
-    paddingStart: 0,
-    paddingEnd: 0,
+    paddingStart: 48,
+    paddingEnd: 48,
     paddingBottom: 48,
   });
   expect(Number(styles(outlet).paddingTop)).toBeGreaterThanOrEqual(24);

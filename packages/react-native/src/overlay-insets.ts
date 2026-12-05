@@ -25,6 +25,18 @@ export function insetWindow(
 const androidStatusBar = 24;
 const androidNavigationBar = 48;
 
+export function estimateAndroidInsets(
+  window: Pick<Frame, 'width' | 'height'>,
+): NativeSafeAreaInsets {
+  const inline = window.width > window.height ? androidNavigationBar : 0;
+  return {
+    top: Math.max(StatusBar.currentHeight ?? 0, androidStatusBar),
+    bottom: androidNavigationBar,
+    start: inline,
+    end: inline,
+  };
+}
+
 export function useOverlayInsets(): {
   window: ReturnType<typeof useWindowDimensions>;
   insets: NativeSafeAreaInsets | undefined;
@@ -37,12 +49,7 @@ export function useOverlayInsets(): {
 
   return {
     window,
-    insets: {
-      top: Math.max(StatusBar.currentHeight ?? 0, androidStatusBar),
-      bottom: androidNavigationBar,
-      start: 0,
-      end: 0,
-    },
+    insets: estimateAndroidInsets(window),
     estimated: true,
   };
 }
