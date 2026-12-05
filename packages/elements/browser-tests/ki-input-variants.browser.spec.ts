@@ -21,6 +21,7 @@ import {
 } from './modes';
 
 type TextField = HTMLElement & {
+  reportValidity(): boolean;
   validationMessage: string;
   maxlength: number | undefined;
   maxlengthErrorText: string | undefined;
@@ -1147,16 +1148,18 @@ it('S5 refreshes the visible length error when an inherited or local language ch
   await expect.element(textbox).toHaveAccessibleDescription(english);
 
   form.lang = 'es-MX';
-  await expect.poll(() => host.validationMessage).toBe(spanish);
+  expect(host.reportValidity()).toBe(false);
+  expect(host.validationMessage).toBe(spanish);
   await expect.element(textbox).toHaveAccessibleDescription(spanish);
 
   host.lang = 'en';
-  await expect.poll(() => host.validationMessage).toBe(english);
+  expect(host.validationMessage).toBe(english);
   await expect.element(textbox).toHaveAccessibleDescription(english);
 
   host.removeAttribute('lang');
-  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+  expect(form.reportValidity()).toBe(false);
   expect(host.validationMessage).toBe(spanish);
+  await expect.element(textbox).toHaveAccessibleDescription(spanish);
   expect(new FormData(form).get('code')).toBe('ABCD');
 });
 

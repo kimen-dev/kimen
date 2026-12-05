@@ -51,6 +51,7 @@ function textareaFixture() {
   const internals = {
     setFormValue: vi.fn(),
     setValidity: vi.fn(),
+    reportValidity: vi.fn(() => false),
     validity: { valid: false },
     validationMessage: '',
     states: { add: vi.fn(), delete: vi.fn() },
@@ -426,6 +427,15 @@ it('S5 refreshes an existing length error when the nearest language changes', ()
   );
 
   language = 'es';
+  internals.reportValidity.mockImplementationOnce(() => {
+    expect(internals.setValidity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tooLong: true }),
+      'Acorta el texto para ajustarte al límite de caracteres.',
+      control,
+    );
+    return false;
+  });
+  expect(field.reportValidity()).toBe(false);
   activeObservers.get(ancestor)?.();
 
   expect(internals.setValidity).toHaveBeenLastCalledWith(

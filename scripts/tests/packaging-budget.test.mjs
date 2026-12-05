@@ -30,9 +30,9 @@ const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 test('MCP bundle ceilings leave 64 bytes above the reviewed measurements', () => {
   const budgets = readBundleSizeBudgets();
   const measured = {
-    mcpServer: { raw: 4_443_406, gzip: 1_052_744, brotli: 760_438 },
-    mcpApps: { raw: 2_000_513, gzip: 480_063, brotli: 359_112 },
-    mcpAppsForm: { raw: 389_740, gzip: 88_978, brotli: 74_641 },
+    mcpServer: { raw: 4_443_514, gzip: 1_052_767, brotli: 760_382 },
+    mcpApps: { raw: 2_000_621, gzip: 480_090, brotli: 359_062 },
+    mcpAppsForm: { raw: 389_848, gzip: 89_002, brotli: 74_682 },
   };
   for (const [bundle, bytes] of Object.entries(measured)) {
     assert.deepEqual(

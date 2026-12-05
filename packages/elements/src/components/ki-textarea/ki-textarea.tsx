@@ -398,6 +398,7 @@ export class KiTextarea {
    * application code.
    */
   get validationMessage(): string {
+    this.syncValidity();
     return this.internals.validationMessage;
   }
 
@@ -427,6 +428,8 @@ export class KiTextarea {
    * When NOT to use: do not call it on every keystroke; it interrupts the user.
    */
   reportValidity(): boolean {
+    // An inherited language change may still be queued for the observer.
+    this.syncValidity();
     return this.internals.reportValidity();
   }
 
@@ -498,6 +501,7 @@ export class KiTextarea {
 
   @Listen('invalid')
   protected handleInvalid(): void {
+    this.syncValidity();
     this.updateUserInvalidState();
   }
 
@@ -589,6 +593,7 @@ export class KiTextarea {
     this.internals.setFormValue(this.effectiveDisabled ? null : this.value);
   }
 
+  @Watch('lang')
   private syncValidity(): void {
     if (!this.textarea?.validity) {
       return;
