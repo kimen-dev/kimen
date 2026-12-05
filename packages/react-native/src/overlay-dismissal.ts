@@ -1,77 +1,121 @@
+import { nextDialogTransition } from '#kimen-shared/ki-dialog-presentation';
+import type { DialogPhase } from '#kimen-shared/ki-dialog-presentation';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { OverlayFocusRestoration } from './overlay-focus.js';
-import { nativePresentations } from './overlay-presentation-queue.js';
 
 interface OverlayAttempt {
   id: number;
   openingId?: number;
 }
 
-/** A close request may be vetoed before the presented state is updated. */
+interface Presentation {
+  phase: DialogPhase;
+  attempt: OverlayAttempt;
+  restoration?: OverlayFocusRestoration;
+}
+
+/** Preserve the props displayed by the outgoing presentation through its exit. */
+export function usePresentedProps<T>(props: T, active: boolean): T {
+  const presented = useRef(props);
+  useLayoutEffect(() => {
+    if (active) presented.current = props;
+  }, [active, props]);
+  return active ? props : presented.current;
+}
+
+interface OverlayDismissal<Reason> {
+  attempt: OverlayAttempt;
+  restoration: OverlayFocusRestoration | undefined;
+  open: boolean;
+  close: (reason: Reason) => void;
+  isCurrent: () => boolean;
+  shown: () => void;
+  settled: () => void;
+}
+
+/** Reconcile each settled native window against the latest requested visibility. */
 export function useOverlayDismissal<Reason>(
   requestedOpen: boolean,
+  instruction: object,
   onClose: (reason: Reason, fromProp: boolean, attempt: OverlayAttempt) => unknown,
   programmatic: Reason,
   restoreFocus: (() => void) | undefined,
-): {
-  open: boolean;
-  attempt: OverlayAttempt;
-  close: (reason: Reason) => void;
-  isCurrent: () => boolean;
-  restoration?: OverlayFocusRestoration;
-} {
-  const [presentation, setPresentation] = useState<{
-    open: boolean;
-    attempt: OverlayAttempt;
-    restoration?: OverlayFocusRestoration;
-  }>(() => ({
-    open: requestedOpen,
+): OverlayDismissal<Reason> {
+  const [presentation, setPresentation] = useState<Presentation>(() => ({
+    phase: requestedOpen ? 'opening' : 'closed',
     attempt: { id: requestedOpen ? 1 : 0 },
   }));
-  const { attempt } = presentation;
-  const active = useRef(requestedOpen ? attempt : undefined);
+  const { phase, attempt } = presentation;
+  const current = useRef(presentation);
+  const desired = useRef(requestedOpen);
+  const previous = useRef(instruction);
   const requesting = useRef(false);
-  const previous = useRef(requestedOpen);
+
+  const update = useCallback((next: Presentation) => {
+    current.current = next;
+    setPresentation(next);
+  }, []);
 
   const close = useCallback(
     (reason: Reason, fromProp = false) => {
-      if (requesting.current) return;
-      nativePresentations.run(() => {
-        if (active.current !== attempt) return;
-        requesting.current = true;
-        try {
-          if (onClose(reason, fromProp, attempt) === false) return;
-          if (active.current !== attempt) return;
-          active.current = undefined;
-          setPresentation({
-            open: false,
-            attempt,
-            restoration: { openingId: attempt.id, restoreFocus },
-          });
-        } finally {
-          requesting.current = false;
-        }
-      });
+      if (
+        requesting.current ||
+        current.current.attempt !== attempt ||
+        (current.current.phase !== 'open' && current.current.phase !== 'opening')
+      ) {
+        return;
+      }
+
+      requesting.current = true;
+      try {
+        if (onClose(reason, fromProp, attempt) === false) return;
+        desired.current = false;
+        update({
+          phase: 'closing',
+          attempt,
+          restoration: {
+            openingId: attempt.id,
+            restoreFocus,
+            shouldRestore: () => !desired.current,
+          },
+        });
+      } finally {
+        requesting.current = false;
+      }
     },
-    [attempt, onClose, restoreFocus],
+    [attempt, onClose, restoreFocus, update],
   );
 
   useLayoutEffect(() => {
-    if (previous.current === requestedOpen) return;
-    previous.current = requestedOpen;
-    if (requestedOpen) {
-      const next = { id: attempt.id + 1 };
-      active.current = next;
-      setPresentation((previous) => ({
-        ...previous,
-        open: true,
-        attempt: next,
-      }));
-    } else {
-      close(programmatic, true);
+    // Internal renders reuse the same props. A new host commit can repeat open.
+    if (previous.current !== instruction) {
+      previous.current = instruction;
+      desired.current = requestedOpen;
+      if (!requestedOpen) close(programmatic, true);
     }
-  }, [requestedOpen, attempt, close, programmatic]);
+    if (nextDialogTransition(current.current.phase, desired.current) === 'opening') {
+      update({ phase: 'opening', attempt: { id: attempt.id + 1 } });
+    }
+  }, [requestedOpen, instruction, phase, attempt, close, programmatic, update]);
 
-  return { ...presentation, close, isCurrent: () => active.current === attempt };
+  return {
+    attempt,
+    restoration: presentation.restoration,
+    open: phase === 'opening' || phase === 'open',
+    close,
+    isCurrent: () =>
+      current.current.attempt === attempt &&
+      (current.current.phase === 'opening' || current.current.phase === 'open'),
+    shown: () => {
+      if (current.current.attempt === attempt && current.current.phase === 'opening') {
+        update({ phase: 'open', attempt });
+      }
+    },
+    settled: () => {
+      if (current.current.attempt === attempt && current.current.phase === 'closing') {
+        update({ phase: 'closed', attempt });
+      }
+    },
+  };
 }

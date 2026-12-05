@@ -104,10 +104,12 @@ it('S4 S7 ignores an earlier drawer opening’s queued Escape and Close', async 
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   const view = await renderOverlay(drawer());
   await fireEvent(modal(), 'show');
+  const dismissA = modal().props.onDismiss as () => void;
   const escapeA = modal().props.onRequestClose as () => void;
   const closeA = action('Close').props.onAccessibilityTap as () => void;
   await view.rerender(overlayTheme(drawer({ open: false })));
   await view.rerender(overlayTheme(drawer({ onKiClose: close })));
+  await act(dismissA);
   await fireEvent(modal(), 'show');
 
   await act(escapeA);
@@ -144,7 +146,7 @@ it('S4 S5 S6 S16 S17 distinguishes swipe, aborted gesture and disabled scrim', a
 });
 
 it('S5 S6 S16 discards touch events across an animated inline Drawer reopen', async () => {
-  mockJavaScriptAnimations();
+  const timing = mockJavaScriptAnimations();
   const closeB = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   const motion = { motion: true };
   const sample = (open: boolean, onKiClose?: KiDrawerProps['onKiClose']) =>
@@ -157,7 +159,9 @@ it('S5 S6 S16 discards touch events across an animated inline Drawer reopen', as
   await fireEvent(handle(), 'touchStart', start);
   const cancelA = handle().props.onTouchCancel as (event: typeof start) => void;
   await view.rerender(overlayTheme(sample(false), motion));
+  const exitDuration = timing.mock.lastCall?.[1].duration ?? 0;
   await view.rerender(overlayTheme(sample(true, closeB), motion));
+  await act(() => jest.advanceTimersByTimeAsync(exitDuration + 17));
   await fireEvent(handle(), 'touchEnd', end);
   expect(closeB).not.toHaveBeenCalled();
 

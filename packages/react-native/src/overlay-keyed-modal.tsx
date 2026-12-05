@@ -7,6 +7,7 @@ interface KeyedOverlayModalProps extends OverlayModalProps {
   presentationId: number;
   restoration?: OverlayFocusRestoration | undefined;
   onDismissed?: (() => void) | undefined;
+  onSettled?: (() => void) | undefined;
 }
 
 export function KeyedOverlayModal({
@@ -14,6 +15,7 @@ export function KeyedOverlayModal({
   presentationId,
   moveFocus = true,
   focusReady = true,
+  onSettled,
   ...props
 }: KeyedOverlayModalProps) {
   const focus = useOverlayFocus({
@@ -22,37 +24,20 @@ export function KeyedOverlayModal({
     presentationId,
     moveFocus,
     ready: focusReady,
+    onSettled,
   });
-  const retained = focus.retained.includes(presentationId)
-    ? focus.retained
-    : [...focus.retained, presentationId];
-  return retained.map((id) => {
-    const show = () => {
-      focus.show(id);
-    };
-    const dismiss = () => {
-      focus.dismiss(id);
-    };
-    if (id !== presentationId || !present)
-      return (
-        <OverlayModalWindow
-          key={id}
-          visible={false}
-          entry={focus.target}
-          onShow={show}
-          onDismiss={dismiss}
-        />
-      );
-
-    return (
-      <OverlayModalWindow
-        {...props}
-        key={id}
-        visible
-        entry={focus.target}
-        onShow={show}
-        onDismiss={dismiss}
-      />
-    );
-  });
+  return (
+    <OverlayModalWindow
+      {...(present ? props : undefined)}
+      key={presentationId}
+      visible={present}
+      entry={focus.target}
+      onShow={() => {
+        focus.show(presentationId);
+      }}
+      onDismiss={() => {
+        focus.dismiss(presentationId);
+      }}
+    />
+  );
 }
