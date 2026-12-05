@@ -186,9 +186,7 @@ export function declareDeviceStates(examples) {
     'chip-removal',
   );
   const [fabMenu] = examples['ki-fab-menu'];
-  add('ki-fab-menu', fabMenu, 'insufficient-actions', 'Menu with one action', {
-    children: fabMenu.children.slice(0, 1),
-  });
+  add('ki-fab-menu', fabMenu, 'insufficient-actions', 'Menu with one action', {}, 'fab-threshold');
   for (const [tag, source, title] of [
     ['ki-fab-menu', fabMenu, 'Open the mounted action menu'],
     ['ki-notification-center', examples['ki-notification-center'][0], 'Open mounted notifications'],

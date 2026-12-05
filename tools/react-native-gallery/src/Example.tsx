@@ -98,6 +98,8 @@ function paint(node: Fixture, key: number): ReactNode {
       return <MessageExample key={key} node={node} />;
     case 'ki-search':
       return <SearchExample key={key} node={node} />;
+    case 'ki-tabs':
+      return <TabsExample key={key} node={node} />;
     case 'ki-pagination':
       return <PaginationExample key={key} node={node} />;
     case 'table':
@@ -207,12 +209,22 @@ function DisclosureExample({
 
 function FabMenuExample({ node }: { readonly node: FixtureNode }) {
   const [open, setOpen] = useState(node.props['open'] === true);
+  const [revealed, setRevealed] = useState(false);
+  const threshold = node.state?.demo === 'fab-threshold';
+  const children = threshold && !revealed ? node.children.slice(0, 1) : node.children;
   const control: Pick<KiFabMenuProps, 'open' | 'onKiOpen' | 'onKiClose'> = {
     open,
     onKiOpen: () => setOpen(true),
     onKiClose: () => setOpen(false),
   };
-  return nativeExample(node, 0, control);
+  return (
+    <>
+      {threshold && !revealed && (
+        <Action label={copy.showContent} expanded={false} onPress={() => setRevealed(true)} />
+      )}
+      {nativeExample({ ...node, children }, 0, control)}
+    </>
+  );
 }
 
 function FilterBarExample({ node }: { readonly node: FixtureNode }) {
@@ -250,6 +262,7 @@ function SearchExample({ node }: { readonly node: FixtureNode }) {
         ),
       ),
   );
+
   const control: Pick<KiSearchProps, 'value' | 'onKiInput' | 'onKiClear' | 'onKiRemoveRecent'> = {
     value,
     onKiInput: (detail) => setValue(detail.value),
@@ -257,6 +270,34 @@ function SearchExample({ node }: { readonly node: FixtureNode }) {
     onKiRemoveRecent: (detail) => setRemoved((previous) => new Set(previous).add(detail.value)),
   };
   return nativeExample({ ...node, children }, 0, control);
+}
+
+function TabsExample({ node }: { readonly node: FixtureNode }) {
+  const [value, setValue] = useState(() => fixtureValue(node.props['value']));
+  const [revealed, setRevealed] = useState(false);
+  const isDisabledTab = (child: Fixture): child is FixtureNode =>
+    typeof child !== 'string' && child.tag === 'ki-tab' && child.props['disabled'] === true;
+  const hasDisabledTab = node.children.some(isDisabledTab);
+  const children = revealed
+    ? node.children.map((child) =>
+        isDisabledTab(child) ? { ...child, props: { ...child.props, disabled: false } } : child,
+      )
+    : node.children;
+  return (
+    <>
+      {hasDisabledTab && (
+        <Action
+          label={revealed ? copy.hideContent : copy.showContent}
+          expanded={revealed}
+          onPress={() => setRevealed((previous) => !previous)}
+        />
+      )}
+      {nativeExample({ ...node, children }, 0, {
+        value,
+        onKiChange: (detail: { readonly value: string }) => setValue(detail.value),
+      })}
+    </>
+  );
 }
 
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
@@ -400,7 +441,6 @@ const valueEvents = {
   'ki-segmented-control': 'onKiChange',
   'ki-select': 'onChange',
   'ki-slider': 'onInput',
-  'ki-tabs': 'onKiChange',
   'ki-textarea': 'onInput',
   'ki-time-input': 'onInput',
   'ki-time-slot-picker': 'onKiChange',

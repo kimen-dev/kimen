@@ -1,0 +1,227 @@
+import { Platform, StyleSheet, processColor } from 'react-native';
+import type { ColorValue, ViewStyle } from 'react-native';
+import type { TestInstance } from 'test-renderer';
+import type { FixtureNode } from '../src/model';
+import { fixtureNodes } from '../src/model';
+import { renderedText, visible } from './rendered-invariants';
+
+const role = (host: TestInstance) => host.props['role'] ?? host.props['accessibilityRole'];
+const style = (host: TestInstance): ViewStyle => StyleSheet.flatten(host.props['style']) ?? {};
+const number = (props: FixtureNode['props'], key: string, fallback: number) => {
+  const value = props[key];
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+};
+const close = (actual: number | undefined, expected: number) =>
+  actual !== undefined && Math.abs(actual - expected) < 1e-6;
+const format = (value: number, props: FixtureNode['props']) => {
+  const locale = typeof props['lang'] === 'string' ? props['lang'] : undefined;
+  const options =
+    typeof props['format'] === 'object' && props['format'] !== null
+      ? (props['format'] as Intl.NumberFormatOptions)
+      : undefined;
+  return new Intl.NumberFormat(locale, options).format(value);
+};
+
+function range(node: FixtureNode, defaultMax: number) {
+  const min = number(node.props, 'min', 0);
+  const max = Math.max(min, number(node.props, 'max', defaultMax));
+  const now = Math.max(min, Math.min(max, number(node.props, 'value', min)));
+  return { min, max, now, fraction: min === max ? 0 : (now - min) / (max - min) };
+}
+
+function accessibilityRange(
+  host: TestInstance,
+  expected: ReturnType<typeof range>,
+  reading?: string,
+) {
+  const value = host.props['accessibilityValue'];
+  return (
+    (value?.now === expected.now && value?.min === expected.min && value?.max === expected.max) ||
+    (reading !== undefined &&
+      value?.now === undefined &&
+      typeof value?.text === 'string' &&
+      value.text.includes(reading))
+  );
+}
+
+function visibleDashFraction(host: TestInstance | undefined) {
+  if (!host) return;
+  const segments = host.props['strokeDasharray'] as readonly number[] | undefined;
+  return segments?.length === 2 ? Number(segments[0]) / Number(segments[1]) : undefined;
+}
+
+function rgbaPaint(value: unknown) {
+  const raw =
+    typeof value === 'object' && value !== null && 'payload' in value ? value.payload : value;
+  const argb = typeof raw === 'string' ? processColor(raw as ColorValue) : raw;
+  return typeof argb === 'number' && argb >>> 24 > 0;
+}
+
+type Report = (part: string) => void;
+
+function verifyProgress(host: TestInstance, node: FixtureNode, report: Report) {
+  const expected = range(node, 100);
+  const pending = node.props['indeterminate'] === true;
+  if (
+    pending ? host.props['accessibilityValue'] !== undefined : !accessibilityRange(host, expected)
+  )
+    report(`accessible value should be ${pending ? 'indeterminate' : expected.now}`);
+  const fraction = pending ? 0.25 : expected.fraction;
+  if (node.props['shape'] === 'circular') {
+    const arc = host
+      .queryAll(
+        (child) =>
+          child.type.startsWith('RNSVGCircle') &&
+          visible(child) &&
+          child.props['strokeDasharray'] != null,
+      )
+      .at(-1);
+    if (!close(visibleDashFraction(arc) ?? (arc ? undefined : 0), fraction))
+      report(`visible arc should fill ${fraction * 100}%`);
+    return;
+  }
+  const [fill] = host.queryAll(({ props }) => props['testID'] === 'kimen-progress-fill');
+  const width = fill && style(fill).width;
+  if (
+    !fill ||
+    !rgbaPaint(style(fill).backgroundColor) ||
+    !close(
+      typeof width === 'string' && width.endsWith('%') ? Number.parseFloat(width) : undefined,
+      fraction * 100,
+    ) ||
+    (fraction > 0 && !visible(fill))
+  ) {
+    report(`visible fill should be ${fraction * 100}% wide`);
+  }
+}
+
+function verifyMeter(host: TestInstance, node: FixtureNode, report: Report) {
+  const expected = range(node, 100);
+  const unit = String(node.props['unit'] ?? '');
+  const reading = [format(expected.now, {}), unit].filter(Boolean).join(unit === '%' ? '' : ' ');
+  if (!accessibilityRange(host, expected, reading))
+    report(`accessible reading should be ${reading}`);
+  if (!renderedText(host).includes(reading)) report(`visible reading should be ${reading}`);
+
+  const paths = host.queryAll((child) => child.type.startsWith('RNSVGPath') && visible(child));
+  const gauge = node.props['variant'] === 'gauge';
+  const arc = paths.find((path) => path.props['strokeDasharray'] != null);
+  const fill = paths
+    .filter(
+      (path) =>
+        rgbaPaint(path.props['fill']) &&
+        /^M[\d.]+ [\d.]+h[\d.]+V[\d.]+H[\d.]+Z$/u.test(String(path.props['d'])),
+    )
+    .at(-1);
+  const track = host.queryAll((child) => child.type.startsWith('RNSVGSvg')).at(0);
+  const length = /h([\d.]+)V/u.exec(String(fill?.props['d']));
+  const ratio = gauge
+    ? (visibleDashFraction(arc) ?? (arc ? undefined : 0))
+    : Number(length?.[1]) / Number(track?.props['vbWidth']);
+  if (!close(ratio, expected.fraction))
+    report(`visible meter fill should cover ${expected.fraction * 100}%`);
+}
+
+function verifyRating(host: TestInstance, node: FixtureNode, report: Report) {
+  const expected = range(node, 5);
+  const readonly = node.props['readonly'] === true;
+  const precision = number(node.props, 'precision', 1);
+  const value = readonly ? expected.now : Math.round(expected.now / precision) * precision;
+  const score = String(
+    node.props[readonly ? 'ratedLabel' : 'scoreLabel'] ??
+      (readonly ? 'Rated {value} out of {max}' : '{value} of {max}'),
+  )
+    .replaceAll('{value}', String(value))
+    .replaceAll('{max}', String(expected.max));
+  const integerSteps = Platform.OS === 'android' && !Number.isInteger(precision);
+  const nativeRange = {
+    ...expected,
+    now: integerSteps ? Math.round(value / precision) : value,
+    max: integerSteps ? Math.ceil(expected.max / precision) : expected.max,
+  };
+  if (
+    readonly
+      ? host.props['accessibilityLabel'] !== score
+      : !accessibilityRange(host, nativeRange) || host.props['accessibilityValue']?.text !== score
+  )
+    report(`accessible rating should be ${score}`);
+  if (!renderedText(host).includes(readonly ? String(value) : score))
+    report(`visible score should show ${value}`);
+  // A filled half-mark is a painted SVG presented through the native clipped overlay.
+  const glyphs = host.queryAll(
+    (child) =>
+      child.type.startsWith('RNSVGGroup') && rgbaPaint(child.props['fill']) && visible(child),
+  );
+  const filled = glyphs.reduce((sum, glyph) => {
+    for (let ancestor = glyph.parent; ancestor && ancestor !== host; ancestor = ancestor.parent) {
+      const paint = style(ancestor);
+      if (paint.position === 'absolute' && paint.overflow === 'hidden') return sum + 0.5;
+    }
+    return sum + 1;
+  }, 0);
+  if (!close(filled, readonly ? Math.round(value * 2) / 2 : value))
+    report(`visible stars should represent ${value}`);
+}
+
+export function inspectFixtureValue(
+  example: TestInstance,
+  fixture: FixtureNode,
+  violations: string[],
+) {
+  let checks = 0;
+  for (const node of fixtureNodes(fixture)) {
+    const report: Report = (part) => {
+      const label = typeof node.props['label'] === 'string' ? `${node.props['label']} ` : '';
+      violations.push(`value: ${label}${node.tag} ${part}`);
+    };
+    const label = node.props['label'];
+    if (node.tag === 'ki-progress' || node.tag === 'ki-meter' || node.tag === 'ki-rating') {
+      checks += 1;
+      const expectedRole =
+        node.tag === 'ki-progress'
+          ? 'progressbar'
+          : node.tag === 'ki-meter'
+            ? 'meter'
+            : node.props['readonly'] === true
+              ? 'image'
+              : 'adjustable';
+      const [host] = example.queryAll(
+        (child) =>
+          role(child) === expectedRole &&
+          visible(child) &&
+          (label === undefined ||
+            node.props['readonly'] === true ||
+            child.props['accessibilityLabel'] === label),
+      );
+      if (!host) {
+        report(`needs a visible ${expectedRole} host`);
+      } else if (node.tag === 'ki-progress') verifyProgress(host, node, report);
+      else if (node.tag === 'ki-meter') verifyMeter(host, node, report);
+      else verifyRating(host, node, report);
+    } else if (
+      node.tag === 'ki-counter' &&
+      typeof node.props['value'] === 'number' &&
+      node.props['value'] >= 1 &&
+      node.props['dot'] !== true
+    ) {
+      const value = node.props['value'];
+      const max = number(node.props, 'max', 99);
+      const shown = value > max ? `${max}+` : String(value);
+      checks += 1;
+      if (!renderedText(example).split(/\s+/u).includes(shown))
+        report(`visible count should be ${shown}`);
+    } else if (node.tag === 'ki-stat' && typeof node.props['value'] === 'number') {
+      checks += 1;
+      const reading = format(node.props['value'], node.props);
+      const host = example.queryAll(
+        (child) =>
+          role(child) === 'text' &&
+          visible(child) &&
+          String(child.props['accessibilityLabel']).includes(reading),
+      )[0];
+      if (!host || !renderedText(host).includes(reading))
+        report(`accessible and visible readings should include ${reading}`);
+    }
+  }
+  return checks;
+}

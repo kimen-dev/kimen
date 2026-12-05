@@ -53,10 +53,39 @@ function style(node: TestInstance): ViewStyle & TextStyle {
   return StyleSheet.flatten(node.props['style']) ?? {};
 }
 
-function visible(node: TestInstance) {
-  return ancestry(node).every((parent) => {
-    const paint = style(parent);
-    return paint.display !== 'none' && (paint.opacity ?? 1) > 0;
+function hasArea(paint: ViewStyle & TextStyle) {
+  return !(
+    (paint.width === 0 && !paint.minWidth) ||
+    (paint.height === 0 && !paint.minHeight) ||
+    paint.maxWidth === 0 ||
+    paint.maxHeight === 0 ||
+    paint.fontSize === 0
+  );
+}
+
+function outsideClip(child: ViewStyle, clip: ViewStyle) {
+  if (clip.overflow !== 'hidden' || child.position !== 'absolute') return false;
+  const inline = child.start ?? child.left;
+  const block = child.top;
+  return (
+    (typeof inline === 'number' && typeof clip.width === 'number' && inline >= clip.width) ||
+    (typeof block === 'number' && typeof clip.height === 'number' && block >= clip.height) ||
+    (typeof inline === 'number' && typeof child.width === 'number' && inline + child.width <= 0) ||
+    (typeof block === 'number' && typeof child.height === 'number' && block + child.height <= 0)
+  );
+}
+
+export function visible(node: TestInstance) {
+  const lineage = ancestry(node);
+  return lineage.every((host, index) => {
+    const paint = style(host);
+    const parent = lineage[index + 1];
+    return (
+      paint.display !== 'none' &&
+      (paint.opacity ?? 1) > 0 &&
+      hasArea(paint) &&
+      !(parent && outsideClip(paint, style(parent)))
+    );
   });
 }
 
@@ -82,6 +111,7 @@ function control(node: TestInstance) {
   return (
     editable(node) ||
     node.props['focusable'] === true ||
+    (node.props['screenReaderFocusable'] === true && actionRoles.has(String(role(node)))) ||
     (isAccessibilityElement(node) &&
       (actionRoles.has(String(role(node))) ||
         ['onClick', 'onPress', 'onLongPress', 'onAccessibilityTap'].some(
@@ -226,6 +256,7 @@ export const checked = {
   text: 0,
   authored: 0,
   edits: 0,
+  values: 0,
   focus: 0,
 };
 
@@ -269,24 +300,18 @@ export function inspectRenderedTree(
     const canvas = surface.canvas && svgPaint(ancestry(surface.canvas), 'fill');
     if (canvas) background = over(canvas, background);
     const alpha = lineage.reduce((value, node) => value * (style(node).opacity ?? 1), 1);
-    const textColor = lineage.map((node) => style(node).color).find((color) => color !== undefined);
     const inks =
       glyph || vectorText
         ? [
             host.type.startsWith('RNSVGLine') ? undefined : svgPaint(lineage, 'fill'),
             svgPaint(lineage, 'stroke'),
           ]
-        : [
-            rgba(
-              field && !host.props['value']
-                ? (host.props['placeholderTextColor'] ?? textColor ?? 'black')
-                : (textColor ?? 'black'),
-            ),
-          ];
+        : [nativeTextPaint(lineage, field)];
     const threshold = glyph ? 3 : 4.5;
-    if (glyph && inks.every((ink) => !ink || ink[3] === 0)) {
-      checked.glyphs += 1;
-      violations.push(`glyph: ${elementName(host)} has no visible paint`);
+    if (inks.every((ink) => !ink || ink[3] === 0)) {
+      if (glyph) checked.glyphs += 1;
+      else checked.text += 1;
+      violations.push(`${glyph ? 'glyph' : 'text'}: ${elementName(host)} has no visible paint`);
     }
     for (const ink of inks) {
       if (!ink || ink[3] === 0) continue;
@@ -319,24 +344,74 @@ export async function inspectFocus(
   }
 }
 
+function nativeTextPaint(lineage: readonly TestInstance[], field: boolean) {
+  const [host] = lineage;
+  const color = lineage.map((node) => style(node).color).find((ink) => ink !== undefined);
+  const placeholder =
+    field && !host?.props['value'] ? host?.props['placeholderTextColor'] : undefined;
+  return rgba(placeholder ?? color ?? 'black');
+}
+
+function textHost(host: TestInstance) {
+  return /^(?:Text|RCTText|RCTVirtualText)$/u.test(host.type);
+}
+
+function enoughRoomForText(host: TestInstance, lineage: readonly TestInstance[]) {
+  const size = style(host);
+  const height = size.lineHeight ?? size.fontSize;
+  if (height === undefined) return true;
+  return lineage.slice(1).every((parent) => {
+    const bounds = style(parent);
+    const available = bounds.height ?? bounds.maxHeight;
+    return bounds.overflow !== 'hidden' || typeof available !== 'number' || available >= height;
+  });
+}
+
+function textRuns(host: TestInstance): string {
+  const lineage = ancestry(host);
+  if (!visible(host) || !nativeTextPaint(lineage, false)?.[3] || !enoughRoomForText(host, lineage))
+    return '';
+  return host.children
+    .map((child) => (typeof child === 'string' ? child : textRuns(child)))
+    .join('');
+}
+
 export function renderedText(example: TestInstance) {
   return normalized(
     example
-      .queryAll(() => true)
-      .flatMap((host) => [
-        ownText(host),
-        host.props['accessibilityLabel'],
-        host.props['accessibilityHint'],
-        host.props['value'],
-        host.props['accessibilityValue']?.text,
-        host.props['content'],
-      ])
-      .filter((text): text is string => typeof text === 'string')
+      .queryAll(visible)
+      .flatMap((host) => {
+        const lineage = ancestry(host);
+        if (svgShape.test(host.type)) {
+          const content = host.props['content'];
+          const inks = [svgPaint(lineage, 'fill'), svgPaint(lineage, 'stroke')];
+          return typeof content === 'string' && inks.some((ink) => ink && ink[3] > 0)
+            ? [content]
+            : [];
+        }
+        const field = inputHost.test(host.type);
+        if (!nativeTextPaint(lineage, field)?.[3] || !enoughRoomForText(host, lineage)) return [];
+        if (textHost(host) && host.parent && textHost(host.parent)) return [];
+        const text = field
+          ? host.props['value'] || host.props['placeholder']
+          : textHost(host)
+            ? textRuns(host)
+            : ownText(host);
+        return typeof text === 'string' ? [text] : [];
+      })
       .join(' '),
   );
 }
 
 function authoredText(fixture: FixtureNode): string[] {
+  if (fixture.tag === 'ki-code-block')
+    return fixture.children.flatMap((child) =>
+      typeof child === 'string'
+        ? child.split(/\r?\n/u).filter((line) => line.trim())
+        : authoredText(child),
+    );
+  // An icon-only FAB uses its textual child as its accessible name.
+  if (fixture.tag === 'ki-fab' && fixture.props['extended'] !== true) return [];
   return (
     fixture.expectedText?.slice() ??
     [...fixture.children, ...Object.values(fixture.slots).flat()]

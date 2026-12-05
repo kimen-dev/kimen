@@ -122,3 +122,43 @@ it('S1 exempts a disabled control’s paint and still audits its name and enable
     expect.stringMatching(/^text: Read only .* below 4.5:1$/u),
   ]);
 });
+
+it('S1 requires authored words to have visible paint and room to render', async () => {
+  await render(
+    <View testID="example" accessibilityLabel="Hidden panel">
+      <View style={{ display: 'none' }}>
+        <Text>Hidden panel</Text>
+      </View>
+      <Text style={{ color: 'transparent' }}>Unpainted label</Text>
+      <Text style={{ fontSize: 0 }}>Zero-sized label</Text>
+      <View style={{ height: 10, overflow: 'hidden' }}>
+        <Text style={{ position: 'absolute', top: 20 }}>Clipped label</Text>
+      </View>
+      <View style={{ height: 10, overflow: 'hidden' }}>
+        <Text style={{ lineHeight: 20 }}>Partially clipped line</Text>
+      </View>
+      <Text>Visible label</Text>
+    </View>,
+  );
+  const example = screen.getByTestId('example');
+  const authored = {
+    ...fixture,
+    children: [
+      'Hidden panel',
+      'Unpainted label',
+      'Zero-sized label',
+      'Clipped label',
+      'Partially clipped line',
+      'Visible label',
+    ],
+  };
+  const violations: string[] = [];
+  inspectAuthored(authored, [renderedText(example)], violations);
+  expect(violations).toEqual([
+    'authored: missing “Hidden panel”',
+    'authored: missing “Unpainted label”',
+    'authored: missing “Zero-sized label”',
+    'authored: missing “Clipped label”',
+    'authored: missing “Partially clipped line”',
+  ]);
+});

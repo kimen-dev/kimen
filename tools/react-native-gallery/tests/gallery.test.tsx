@@ -20,8 +20,9 @@ import { ComponentPage, Gallery, pages } from '../src/Gallery';
 import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
-import { initialAppearance, schemes } from '../src/model';
+import { fixtureNodes, initialAppearance, schemes } from '../src/model';
 import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
+import { inspectFixtureValue } from './fixture-value';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
 import {
   checked,
@@ -128,6 +129,7 @@ it.each(combinations)(
         await inspectFocus(controls, focusColors, stateViolations);
       };
       await inspect();
+      checked.values += inspectFixtureValue(example, fixture, stateViolations);
       const opener = within(example).queryByRole('button', { name: copy.open });
       if (opener && ['ki-dialog', 'ki-drawer'].includes(fixture.tag)) {
         await fireEvent.press(opener);
@@ -135,6 +137,33 @@ it.each(combinations)(
         await inspect();
       }
       await exposeContent(example, inspect);
+      if (fixture.tag === 'ki-tooltip') {
+        for (const trigger of fixtureNodes(fixture)) {
+          if (trigger.tag !== 'trigger') continue;
+          const anchor = within(example).queryByRole('button', {
+            name: String(trigger.props['label']),
+          });
+          if (!anchor) continue;
+          await fireEvent(anchor, 'longPress', { nativeEvent: {}, defaultPrevented: false });
+          await layoutOverlay(example);
+          await inspect();
+        }
+      }
+      if (fixture.tag === 'ki-wizard') {
+        for (const label of [
+          String(fixture.props['backLabel'] ?? 'Back'),
+          String(fixture.props['nextLabel'] ?? 'Next'),
+        ]) {
+          for (const child of fixture.children) {
+            if (typeof child === 'string' || child.tag !== 'ki-wizard-step') continue;
+            const action = within(example).queryByRole('button', { name: label, disabled: false });
+            if (!action) break;
+            await fireEvent.press(action);
+            await layoutOverlay(example);
+            await inspect();
+          }
+        }
+      }
       if (fixture.tag === 'ki-toaster') {
         for (const child of fixture.children) {
           if (typeof child === 'string' || child.tag !== 'ki-toast') continue;
@@ -142,7 +171,11 @@ it.each(combinations)(
           if (!dismiss) break;
           await fireEvent.press(dismiss);
           await layoutOverlay(example);
-          if (example.children.length > 0) text.push(renderedText(example));
+          // Closing commits the queue change before the newly mounted toast can animate in.
+          await act(async () => {
+            await jest.advanceTimersByTimeAsync(500);
+          });
+          text.push(renderedText(example));
         }
       }
       inspectNamedGlyphs(example, fixture, stateViolations);

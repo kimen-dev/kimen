@@ -39,7 +39,8 @@ interface FixtureState {
     | 'programmatic-open'
     | 'page-results'
     | 'scrollback'
-    | 'guarded-drawer';
+    | 'guarded-drawer'
+    | 'fab-threshold';
 }
 
 export type Fixture = string | FixtureNode;
