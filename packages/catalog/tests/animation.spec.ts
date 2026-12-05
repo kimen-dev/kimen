@@ -2,11 +2,10 @@
 // @spec:274-animation-explainer
 import { expect, it } from 'vitest';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
 import { examples } from '../../animation/browser-tests/fixtures/compose-time.js';
 import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
-import { catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
-import type { Catalog } from '../src/index.js';
+import { type Catalog, catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
 
 const valid = {
   type: 'process',
