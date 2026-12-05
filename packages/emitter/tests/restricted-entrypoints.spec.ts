@@ -113,7 +113,7 @@ const rootDerivations = [
 ] as const;
 
 function expectUnverifiedCatalog(
-  catalog: ReturnType<typeof restrictCatalog>,
+  catalog: ReturnType<typeof restrictCatalog> & { readonly metadata?: unknown },
   options?: { components: readonly string[] },
 ) {
   for (const [derive, subpath] of rootDerivations) {
@@ -354,6 +354,28 @@ it('S11 S12 derives from the issued Animation envelope and its copy and rejects 
   expect(
     structuredClone(copy).components['ki-scene-agent-loop']?.props.spec?.scene?.schema,
   ).toEqual(animationCatalog.components['ki-scene-agent-loop']?.props.spec?.scene?.schema);
+});
+
+it.each([catalogData, animationCatalog])(
+  'S11 accepts a shallow copy with clone-safe host metadata',
+  (catalog) => {
+    const copy = {
+      ...catalog,
+      metadata: { paths: ['workspace'], labels: new Map([['role', 'host']]) },
+    };
+    const options = { components: ['ki-card'] };
+    for (const [derive] of rootDerivations) {
+      expect(derive(catalog, options).ok).toBe(true);
+      expect(derive(copy, options)).toEqual(derive(catalog, options));
+    }
+  },
+);
+
+it('S12 declines metadata with a nested accessor without reading it', () => {
+  const read = vi.fn(() => 'unexpected');
+  const item = Object.defineProperty({}, 'label', { enumerable: true, get: read });
+  expectUnverifiedCatalog({ ...catalogData, metadata: new Set([item]) });
+  expect(read).not.toHaveBeenCalled();
 });
 
 it('S11 restrictCatalog owns and freezes the copied data', () => {

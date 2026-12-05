@@ -44,20 +44,13 @@ export function inspectCatalog<T>(
     const issued = verifiedComponents.get(components);
     const restricted = descriptors['restricted']?.value === true || issued === true;
     if (!restricted && issued === undefined) return undefined;
-    if (
-      Reflect.ownKeys(descriptors).some((key) => {
-        const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
-        const value: unknown = descriptor.value;
-        return (
-          !('value' in descriptor) ||
-          (key !== 'components' &&
-            value !== undefined &&
-            typeof value !== 'string' &&
-            typeof value !== 'boolean')
-        );
-      })
-    )
-      return undefined;
+    const data: unknown[] = [];
+    for (const key of Reflect.ownKeys(descriptors)) {
+      const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
+      if (!('value' in descriptor)) return undefined;
+      if (key !== 'components' || issued === undefined) data.push(descriptor.value);
+    }
+    if (!hasDataProperties(data)) return undefined;
     // Structured clone rejects proxied envelopes. The local scene callbacks
     // are non-enumerable, so their catalog follows the same path.
     structuredClone(catalog);
@@ -77,6 +70,27 @@ export function inspectCatalog<T>(
     // Foreign input can throw during inspection or during derivation.
   }
   return undefined;
+}
+
+// Structured clone reads enumerable getters. Check host data first, including
+// the keys and values of cloneable collections. Issued maps are already frozen.
+function hasDataProperties(pending: unknown[]): boolean {
+  const seen = new WeakSet();
+  while (pending.length > 0) {
+    const value = pending.pop();
+    if (value === null || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    if (value instanceof Map)
+      Map.prototype.forEach.call(value, (item, key) => pending.push(item, key));
+    if (value instanceof Set) Set.prototype.forEach.call(value, (item) => pending.push(item));
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    for (const key of Reflect.ownKeys(descriptors)) {
+      const descriptor = Reflect.get(descriptors, key) as PropertyDescriptor;
+      if (!('value' in descriptor)) return false;
+      pending.push(descriptor.value);
+    }
+  }
+  return true;
 }
 
 // Scene contracts carry an executable validator for local rendering. Keep it
