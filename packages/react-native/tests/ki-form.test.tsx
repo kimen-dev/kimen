@@ -758,8 +758,8 @@ it.each([
   },
 );
 
-it.each(['container', 'field', 'read'] as const)(
-  'S1 S3 S6 reorders moved fields after one refresh frame triggered by %s',
+it.each(['read', 'submit', 'validate'] as const)(
+  'S1 S3 S6 uses fresh visual order on the first %s after an ancestor moves fields',
   async (trigger) => {
     const controller = { current: null as KiNativeFormController | null };
     const submit = jest.fn();
@@ -822,34 +822,22 @@ it.each(['container', 'field', 'read'] as const)(
 
       y.text = 44;
       y.file = 0;
-      if (trigger === 'read') {
-        await act(() => jest.advanceTimersByTimeAsync(4 * 17));
-        expect(measured).not.toHaveBeenCalled();
-        expect(await current.getFormData()).toEqual(firstOrder);
-      } else {
-        const view =
-          trigger === 'container'
-            ? hosts('View').find((node) => styles(node).flexDirection === 'column')
-            : screen.getByLabelText('file');
-        if (!view) throw new Error('Missing layout target');
-        const event = { nativeEvent: { layout: { x: 0, y: 0, width: 44, height: 44 } } };
-        await fireEvent(view, 'layout', event);
-        await fireEvent(view, 'layout', event);
-      }
       expect(measured).not.toHaveBeenCalled();
-      await act(() => jest.advanceTimersByTimeAsync(17));
-      expect(measured.mock.calls).toEqual([['text'], ['file']]);
-      expect(await current.getFormData()).toEqual([
-        ['route', firstFile],
-        ['route', 'North'],
-      ]);
-      await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
-      expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
-      invalid = true;
-      await act(async () => {
-        expect(await current.validate()).toBe(false);
-      });
-      expect(focus).toHaveBeenLastCalledWith(252);
+      if (trigger === 'read') {
+        expect(await current.getFormData()).toEqual([
+          ['route', firstFile],
+          ['route', 'North'],
+        ]);
+      } else if (trigger === 'submit') {
+        await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+        expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
+      } else {
+        invalid = true;
+        await act(async () => {
+          expect(await current.validate()).toBe(false);
+        });
+        expect(focus).toHaveBeenLastCalledWith(252);
+      }
     } finally {
       jest.useRealTimers();
     }
@@ -916,5 +904,34 @@ it.each(prototypeNames)(
       action: 'accept',
       content: { [name]: 'Required value' },
     });
+  },
+);
+
+it.each(['replacement', 'unmount'] as const)(
+  'S1 S3 discards the pre-commit submission snapshot on %s',
+  async (change) => {
+    const submitted = jest.fn();
+    const controller = { current: null as KiNativeFormController | null };
+    function Answer({ updated }: { updated: boolean }) {
+      useKiFormField({ name: 'route', value: updated ? 'South' : 'North' });
+      return null;
+    }
+    function DuringLayout() {
+      const [updated, setUpdated] = useState(false);
+      useLayoutEffect(() => {
+        controller.current?.submit();
+        setUpdated(true);
+      }, []);
+      if (updated && change === 'unmount') return null;
+      return (
+        <KiForm formRef={controller} onKiSubmit={submitted}>
+          <Answer updated={updated} />
+        </KiForm>
+      );
+    }
+    await renderThemed(<DuringLayout />, { groups: [...groups, inputTokens] });
+    expect(submitted.mock.calls).toEqual(
+      change === 'unmount' ? [] : [[{ values: { route: 'South' } }]],
+    );
   },
 );
