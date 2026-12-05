@@ -760,6 +760,15 @@ const SELECT_LIVE_VALUE_SHARED_DELTAS = {
   mcpServer: { gzip: 87 },
 };
 
+// Select's form-value projection and atomic commit bring the raw MCP Apps
+// document to 2,001,325 B, the form profile to 397,647 B, and startup to
+// 4,443,973 B. Allow 64 B above each measurement.
+const SELECT_ATOMIC_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 169 },
+  mcpAppsForm: { raw: 108 },
+  mcpServer: { raw: 192 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -834,6 +843,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
     SELECT_RECONCILIATION_SHARED_DELTAS,
     SELECT_LIVE_VALUE_SHARED_DELTAS,
+    SELECT_ATOMIC_COMMIT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

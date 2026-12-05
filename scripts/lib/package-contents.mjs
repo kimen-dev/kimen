@@ -134,7 +134,9 @@ export const packageContentRules = Object.freeze({
     // Shared Select reconciliation unpacks to 5,572,812 B. Allow 64 B.
     // Live Select value resolution now packs to 1,374,426 B and unpacks to
     // 5,573,013 B with bundled zlib. Allow 64 B above each measurement.
-    budget: Object.freeze({ packed: 1_374_490, unpacked: 5_573_077 }),
+    // The atomic Select commit packs to 1,374,496 B and unpacks to 5,573,146 B.
+    // Keep 64 B above both measurements with bundled zlib.
+    budget: Object.freeze({ packed: 1_374_560, unpacked: 5_573_210 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
