@@ -111,6 +111,32 @@ function formattedDate(node: FixtureNode) {
   }).format(new Date(date));
 }
 
+const textFields = new Set(['ki-input', 'ki-textarea', 'ki-prompt-input', 'ki-number-input']);
+
+function optionText(node: FixtureNode, tag: string, value: string) {
+  const option = [...fixtureNodes(node)].find(
+    (child) => child.tag === tag && child.props['value'] === value,
+  );
+  return option?.children.filter((child) => typeof child === 'string').join(' ') ?? value;
+}
+
+function verifyField(example: TestInstance, node: FixtureNode, value: string, report: Report) {
+  const name = node.props['label'];
+  const editors = example.queryAll(
+    (host) =>
+      visible(host) &&
+      /(?:TextInput|TextField|TextView)$/u.test(host.type) &&
+      (typeof name !== 'string' || String(host.props['accessibilityLabel']).includes(name)),
+  );
+  const readonlyText = node.props['readonly'] === true && Platform.OS === 'android';
+  if (
+    !editors.some((host) => host.props['value'] === value) &&
+    !(readonlyText && renderedText(example).includes(value))
+  ) {
+    report(`native field value should be “${value}”`);
+  }
+}
+
 function verifyProgress(host: TestInstance, node: FixtureNode, report: Report) {
   const expected = range(node, 100);
   const pending = node.props['indeterminate'] === true;
@@ -297,9 +323,48 @@ export function inspectFixtureValue(
       violations.push(`value: ${label}${node.tag} ${part}`);
     };
     const label = node.props['label'];
+    const value = node.props['value'];
     if (node.tag === 'ki-slider') {
       checks += node.props['range'] === true ? 2 : 1;
       verifySlider(example, node, report);
+    } else if (textFields.has(node.tag) && typeof value === 'string') {
+      checks += 1;
+      verifyField(example, node, value, report);
+    } else if (node.tag === 'ki-number-input' && typeof value === 'number') {
+      checks += 1;
+      verifyField(example, node, format(value, node.props), report);
+    } else if (node.tag === 'ki-select' && typeof value === 'string') {
+      checks += 1;
+      const displayed = optionText(node, 'ki-option', value);
+      const host = example.queryAll(
+        (child) =>
+          role(child) === 'combobox' &&
+          visible(child) &&
+          String(child.props['accessibilityLabel']).includes(String(label)),
+      )[0];
+      if (!host || !renderedText(host).includes(displayed))
+        report(`visible selection should be “${displayed}”`);
+    } else if (node.tag === 'ki-combobox' && typeof value === 'string') {
+      checks += 1;
+      verifyField(example, node, optionText(node, 'ki-option', value), report);
+    } else if (node.tag === 'ki-combobox' && Array.isArray(value)) {
+      for (const selected of value) {
+        checks += 1;
+        const displayed = optionText(node, 'ki-option', String(selected));
+        if (!renderedText(example).includes(displayed))
+          report(`visible selection should include “${displayed}”`);
+      }
+    } else if (node.tag === 'ki-segmented-control' && typeof value === 'string') {
+      checks += 1;
+      const selectedLabel = optionText(node, 'ki-segment', value);
+      const selected = example.queryAll(
+        (host) =>
+          role(host) === 'radio' &&
+          visible(host) &&
+          host.props['accessibilityState']?.checked === true,
+      );
+      if (!selected.some((host) => renderedText(host).includes(selectedLabel)))
+        report(`native radio selection should be “${selectedLabel}”`);
     } else if (node.tag === 'ki-indicator') {
       checks += 1;
       verifyIndicator(example, node, report);

@@ -1210,3 +1210,18 @@ it('S1 rejects an undersized painted Contrast mode action and accepts usable hit
   inspectTouchTargets([screen.getByRole('button', { name: 'Padded action' })], paddedViolations);
   expect(paddedViolations).toEqual([]);
 });
+
+it('S1 rejects a native editor that replaces an authored initial value with a different value', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-input');
+  const fixture = page?.examples.find(({ props }) => props['value'] === 'Ada Lovelace');
+  const theme = themes[0];
+  if (!fixture || !theme) throw new Error('Missing input fixture or theme');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={{ ...fixture, props: { ...fixture.props, value: 'Jane Doe' } }} />
+    </Presentation>,
+  );
+  const violations: string[] = [];
+  inspectFixtureValue(screen.container, fixture, violations);
+  expect(violations).toContain('value: Name ki-input native field value should be “Ada Lovelace”');
+});
