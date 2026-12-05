@@ -94,7 +94,7 @@ export function KiChipGroup(props: KiChipGroupProps): ReactElement {
           label={options.label}
           hidden={false}
           disabled={false}
-          style={typography['body-1']}
+          style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
         />
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-chip-group-gap'] }}>

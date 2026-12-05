@@ -82,3 +82,17 @@ it('S2 S5 sends accessibility focus after each removal', async () => {
     else Reflect.deleteProperty(prototype, 'canonical');
   }
 });
+
+it('S8 paints the group’s visible label with semantic theme ink', async () => {
+  await renderThemed(
+    <KiChipGroup label="Regions" type="filter">
+      <KiChip>Europe</KiChip>
+    </KiChipGroup>,
+    {
+      groups: [chip, group],
+      scheme: 'dark',
+      tokens: { 'ki-text-high-em': '#cceeff' },
+    },
+  );
+  expect(screen.getByText('Regions')).toHaveStyle({ color: '#cceeff' });
+});
