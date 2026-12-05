@@ -650,6 +650,16 @@ it('S1 preserves the authored Discount percentage before and after editing', asy
   expect(field()).toHaveDisplayValue('25%');
 });
 
+it.each(['2027-03-05T12:00:00Z', '2030-10-19T12:00:00Z'])(
+  'S1 keeps Recent relative time stable when launched on %s',
+  async (launch) => {
+    jest.setSystemTime(new Date(launch));
+    await render(<Gallery />);
+    await openComponent('ki-relative-time');
+    expect(screen.getByText('2 hours ago')).toBeVisible();
+  },
+);
+
 async function advanceExamples(count: number) {
   for (let index = 0; index < count; index += 1)
     await fireEvent.press(screen.getByRole('button', { name: copy.next }));

@@ -311,7 +311,16 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       slots.for = [trigger(anchors.get(attributes.for))];
     if (tag === 'ki-icon-button' && !content.length)
       content.push({ tag: 'ki-icon', props: { name: 'plus' }, children: [], slots: {} });
-    return { tag, props, slots, children: contract.has('children') ? content : [] };
+    const clockOffset =
+      tag === 'ki-relative-time' ? chartData.fixtureDateOffsets.get(props.date) : undefined;
+    if (clockOffset !== undefined) delete props.date;
+    return {
+      tag,
+      props,
+      slots,
+      children: contract.has('children') ? content : [],
+      ...(clockOffset === undefined ? {} : { clockOffset }),
+    };
   }
 
   function visit(node) {
@@ -325,7 +334,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
   return cases;
 }
 
-export async function collectFixtures(manifest, native, elements) {
+export async function collectFixtures(
+  manifest,
+  native,
+  elements,
+  referenceTime = Date.UTC(2026, 10, 20, 12),
+) {
   const hillsSvg = join(elements, 'src/components/ki-image/fixtures/hills.svg');
   const tags = Object.keys(manifest);
   const contracts = portableContracts(tags, native);
@@ -350,6 +364,26 @@ export async function collectFixtures(manifest, native, elements) {
     platform: 'node',
     format: 'esm',
     write: false,
+    define: { Date: 'GalleryFixtureDate' },
+    banner: {
+      js: `
+const fixtureDateOffsets = new Map();
+class GalleryFixtureDate extends Date {
+  constructor(...parts) {
+    super(...(parts.length ? parts : [${referenceTime}]));
+  }
+  static now() {
+    return ${referenceTime};
+  }
+  toISOString() {
+    const value = super.toISOString();
+    fixtureDateOffsets.set(value, this.getTime() - ${referenceTime});
+    return value;
+  }
+}
+export { fixtureDateOffsets };
+`,
+    },
     plugins: [
       {
         name: 'fixture-build-only',

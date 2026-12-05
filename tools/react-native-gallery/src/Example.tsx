@@ -54,6 +54,8 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
 
 function paint(node: Fixture, key: number): ReactNode {
   if (typeof node === 'string') return node;
+  if (node.clockOffset !== undefined)
+    return <ClockedExample key={key} node={node} offset={node.clockOffset} />;
   switch (node.tag) {
     case 'ki-checkbox':
     case 'ki-switch':
@@ -90,6 +92,11 @@ function paint(node: Fixture, key: number): ReactNode {
         return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       return nativeExample(node, key);
   }
+}
+
+function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
+  const [date] = useState(() => new Date(Date.now() + offset).toISOString());
+  return nativeExample(node, 0, { date });
 }
 
 function FixtureTrigger({
