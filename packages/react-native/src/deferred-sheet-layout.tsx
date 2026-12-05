@@ -4,7 +4,7 @@ import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-nat
 import type { LayoutChangeEvent } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
-import type { CompositeSheetProps } from './composite-sheet-frame.js';
+import type { CompositeSheetProps } from './composite-sheet.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
@@ -89,7 +89,9 @@ export function DeferredSheetLayout({
   const focusReady = !external || (anchorReady && Boolean(effective));
   useLayoutEffect(() => {
     onReady(focusReady ? 'positioned' : 'mounted');
-    return () => { onReady('pending'); };
+    return () => {
+      onReady('pending');
+    };
   }, [focusReady, onReady]);
   const closeAction = (
     <View style={{ alignSelf: 'flex-end' }}>

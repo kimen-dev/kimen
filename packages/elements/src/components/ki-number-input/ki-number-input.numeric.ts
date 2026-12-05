@@ -117,19 +117,17 @@ function localizedDecimal(symbols: Intl.NumberFormat) {
   }
 
   function parse(value: string, scale = 0): number | undefined {
-    if (minus !== '-') value = value.replaceAll(minus, '-');
+    value = value.replaceAll(minus, '-');
     for (const [digit, localized] of digits.entries()) {
       value = value.replaceAll(localized, String(digit));
     }
     if (group) {
       if (!group.trim()) value = value.replace(/[ \u00a0\u202f]/gu, group);
       if (value.includes(group)) {
-        const ungrouped = removeGrouping(value, group, decimal, primary, secondary);
-        if (ungrouped === undefined) return undefined;
-        value = ungrouped;
+        value = removeGrouping(value, group, decimal, primary, secondary) ?? '';
       }
     }
-    const parsed = decimalParts(decimal === '.' ? value : value.replaceAll(decimal, '.'));
+    const parsed = decimalParts(value.replaceAll(decimal, '.'));
     if (!parsed) return undefined;
     return finiteNumber(Number(`${parsed.sign}${parsed.digits}e${String(parsed.power - scale)}`));
   }
@@ -180,11 +178,10 @@ export function createNumberCodec(
     const accounting =
       settings.currencySign === 'accounting' && value.startsWith('(') && value.endsWith(')');
     if (accounting) value = value.slice(1, -1).trim();
+    const signLength = value.startsWith(minus) || value.startsWith('+') ? 1 : 0;
     for (const affix of affixes) {
-      const sign = value.startsWith(minus) || value.startsWith('+') ? (value[0] ?? '') : '';
-      const unsigned = value.slice(sign.length);
-      if (unsigned.startsWith(affix)) {
-        value = `${sign}${unsigned.slice(affix.length).trimStart()}`;
+      if (value.startsWith(affix, signLength)) {
+        value = value.slice(0, signLength) + value.slice(signLength + affix.length).trimStart();
         break;
       }
       if (value.endsWith(affix)) {

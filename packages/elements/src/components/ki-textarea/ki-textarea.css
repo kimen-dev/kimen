@@ -107,7 +107,8 @@
   --_ki-field-placeholder-fg: var(--ki-textarea-readonly-placeholder-fg);
 }
 
-:host(:state(user-invalid)) {
+:host(:state(user-invalid)),
+.root[data-user-invalid] {
   --_ki-field-bg: var(--ki-textarea-invalid-bg);
   --_ki-field-fg: var(--ki-textarea-invalid-fg);
   --_ki-field-border: var(--ki-textarea-invalid-border);
@@ -178,7 +179,8 @@
 
 /* Apply the invalid glow after the focus rule so the error stays visible. The outline still marks
  * keyboard focus. */
-:host(:state(user-invalid)) [part="field"] {
+:host(:state(user-invalid)) [part="field"],
+.root[data-user-invalid] [part="field"] {
   box-shadow: var(--ki-textarea-invalid-ring);
 }
 

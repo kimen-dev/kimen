@@ -105,6 +105,11 @@ for example `@kimen/react-native/icons/circle-check`. Both registration and
 selection are required. The renderer caps depth, node count and UTF-8 bytes.
 The action channel has a configurable burst and refill interval.
 
+Compose Markdown inside a message by registering `ki-markdown` and placing a
+`ki-markdown` node in the default slot of `ki-message`. The nested view
+receives the same origin policy as a standalone registered Markdown node.
+Plain Message slot strings stay literal.
+
 ## Progressively display complete subtrees
 
 Create a stream with `createGenUiStream({ registry, actions: ['continue'] })` and

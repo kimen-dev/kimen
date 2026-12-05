@@ -59,3 +59,28 @@ Bind an action to the chip using the catalog's `action` field. The chip
 kind selects its declared event. Set `removable: true` for an input action.
 On a live surface, handle a removal request with the host's remove patch so
 the DOM and live model stay aligned.
+
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-chip` with `css/core` and `css/ki-chip`,
+or with the full token sheet. Use text for a display chip, an anchor for
+navigation, or a checkbox and its immediately following label for a filter.
+Display text uses the filled input-chip palette. Links and unchecked filters
+use the resting outline palette.
+Wrap each filter in its own `span[data-ki-chip-filter]` so keyboard focus
+scrolls the visible chip into view when the row wraps.
+
+```html
+<span data-ki-chip>Technology</span>
+<a href="/topics/technology" data-ki-chip>Browse technology</a>
+<span data-ki-chip-filter>
+  <input type="checkbox" id="technology" name="topic" value="technology" checked>
+  <label for="technology" data-ki-chip="filter">Technology</label>
+</span>
+```
+
+For mutually exclusive filters, use same-name radio inputs and a fieldset
+with a legend. The browser submits the enabled checked values and restores
+their defaults on reset. Put `data-ki-size="sm"` on the chip or filter label
+for the smaller size. In touch density the link and filter retain the pill's
+height and accept taps in the surrounding target area.

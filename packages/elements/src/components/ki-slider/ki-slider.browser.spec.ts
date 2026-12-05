@@ -1,4 +1,6 @@
 // @spec:102-ki-slider
+// @spec:043-contrast-more
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -257,25 +259,61 @@ describe('ki-slider', () => {
     expect(new FormData(required(fixture.querySelector('form'))).has('volume')).toBe(false);
   });
 
-  it('keeps the track, fill, and thumb edge visible in forced colors', async (context) => {
-    try {
-      await media.emulateForcedColors('active');
-      const paletteActive = () => matchMedia('(forced-colors: active)').matches;
-      if (navigator.userAgent.includes('Chrome/')) {
-        await expect.poll(paletteActive).toBe(true);
-      } else if (!paletteActive()) {
-        context.skip();
-        return;
+  if (browserCheckApplies('forced-colors')) {
+    it('S16 paints enabled and disabled rail boundaries with forced-colors system colors', async (context) => {
+      try {
+        await media.emulateForcedColors('active');
+        const paletteActive = () => matchMedia('(forced-colors: active)').matches;
+        if (navigator.userAgent.includes('Chrome/')) {
+          await expect.poll(paletteActive).toBe(true);
+        } else if (!paletteActive()) {
+          context.skip();
+          return;
+        }
+        const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+        const palette = document.createElement('span');
+        palette.style.forcedColorAdjust = 'none';
+        fixture.append(palette);
+        const systemColor = (name: string) => {
+          palette.style.color = name;
+          return getComputedStyle(palette).color;
+        };
+        const track = part(host, 'track');
+        const enabledRail = getComputedStyle(track);
+        const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
+        const grip = getComputedStyle(part(host, 'thumb'), '::before');
+        expect(enabledRail.backgroundColor).toBe(systemColor('CanvasText'));
+        expect(enabledRail.outlineStyle).toBe('none');
+        expect(fill).not.toBe(enabledRail.backgroundColor);
+        expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
+
+        host.setAttribute('disabled', '');
+        await expect.element(thumb('Volume')).toHaveAttribute('aria-disabled', 'true');
+        const disabledRail = getComputedStyle(track);
+        expect(disabledRail.backgroundColor).toBe(systemColor('GrayText'));
+        expect(disabledRail.outlineStyle).toBe('none');
+      } finally {
+        await media.emulateForcedColors(null);
       }
-      const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
-      const track = getComputedStyle(part(host, 'track')).backgroundColor;
-      const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
-      const grip = getComputedStyle(part(host, 'thumb'), '::before');
-      expect(track).not.toBe('rgba(0, 0, 0, 0)');
-      expect(fill).not.toBe(track);
-      expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
+    });
+  }
+
+  it('S16 keeps the default rail edge if forced-colors media queries never match', async () => {
+    const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+    const shadow = required(host.shadowRoot);
+    const queries = [...shadow.styleSheets, ...shadow.adoptedStyleSheets]
+      .flatMap((sheet) => Array.from(sheet.cssRules))
+      .filter(
+        (rule): rule is CSSMediaRule =>
+          rule instanceof CSSMediaRule && rule.media.mediaText.includes('forced-colors'),
+      )
+      .map((rule) => ({ rule, media: rule.media.mediaText }));
+    expect(queries.length).toBeGreaterThan(0);
+    try {
+      for (const { rule } of queries) rule.media.mediaText = 'not all';
+      expect(getComputedStyle(part(host, 'track')).outlineStyle).toBe('solid');
     } finally {
-      await media.emulateForcedColors(null);
+      for (const { rule, media } of queries) rule.media.mediaText = media;
     }
   });
 
@@ -350,7 +388,7 @@ it.each(['light', 'dark'] as const)(
 );
 
 it.each(['light', 'dark'] as const)(
-  'S15 gives the disabled onmars grip the fill and edge of a disabled switch thumb in %s',
+  'S15 S9 preserves disabled grip and rail paint under more contrast in %s',
   async (scheme) => {
     await media.emulateColorScheme(scheme);
     await media.emulateReducedMotion('reduce');
@@ -370,9 +408,45 @@ it.each(['light', 'dark'] as const)(
       expect(grip.backgroundColor).toBe(thumb.backgroundColor);
       expect(grip.borderTopColor).toBe(edge.borderTopColor);
       expect(grip.borderTopWidth).not.toBe('0px');
+
+      const railPaint = () => {
+        const { backgroundColor, outlineStyle, outlineColor } = getComputedStyle(
+          part(host, 'track'),
+        );
+        return {
+          backgroundColor,
+          outlineStyle,
+          outlineColor: outlineStyle === 'none' ? null : outlineColor,
+        };
+      };
+      const standard = railPaint();
+      fixture.dataset.kiContrast = 'more';
+      expect(railPaint()).toEqual(standard);
     } finally {
+      delete fixture.dataset.kiContrast;
       await media.emulateReducedMotion('no-preference');
       await media.emulateColorScheme('light');
     }
   },
 );
+
+describe.each(['onmars', 'material3'])('inactive rail in %s', (theme) => {
+  it.each(['light', 'dark'] as const)('S16 has a 3:1 boundary in %s', async (scheme) => {
+    await media.emulateColorScheme(scheme);
+    try {
+      fixture.dataset.kiTheme = theme;
+      fixture.style.backgroundColor = 'var(--ki-surface-base)';
+      const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+      const rail = getComputedStyle(part(host, 'track'));
+      const background = getComputedStyle(fixture).backgroundColor;
+      const paint =
+        rail.outlineStyle === 'solid' && Number.parseFloat(rail.outlineWidth) > 0
+          ? rail.outlineColor
+          : rail.backgroundColor;
+      expect(paintContrast(paint, background)).toBeGreaterThanOrEqual(3);
+    } finally {
+      fixture.style.removeProperty('background-color');
+      await media.emulateColorScheme('light');
+    }
+  });
+});

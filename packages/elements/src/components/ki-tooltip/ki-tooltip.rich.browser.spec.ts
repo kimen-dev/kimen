@@ -1,4 +1,5 @@
 // @spec:132-rich-tooltip
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -260,23 +261,25 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   }
 });
 
-it('S12 keeps a visible boundary in forced colours', async (test) => {
-  try {
-    if ((await media.emulateForcedColors('active')) === false) {
-      test.skip('This engine does not emulate forced colours');
-    }
-    const { trigger, tip } = mountTooltip();
-    await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
-    trigger.element().focus();
+if (browserCheckApplies('forced-colors')) {
+  it('S12 keeps a visible boundary in forced colours', async (test) => {
+    try {
+      if ((await media.emulateForcedColors('active')) === false) {
+        test.skip('This engine does not emulate forced colours');
+      }
+      const { trigger, tip } = mountTooltip();
+      await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
+      trigger.element().focus();
 
-    await expect.element(tip).toBeVisible();
-    const paint = getComputedStyle(tip.element());
-    expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
-    expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
-  } finally {
-    await media.emulateForcedColors(null);
-  }
-});
+      await expect.element(tip).toBeVisible();
+      const paint = getComputedStyle(tip.element());
+      expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
+      expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
+    } finally {
+      await media.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S12 opens without animation with reduced motion', async () => {
   await media.emulateReducedMotion('reduce');

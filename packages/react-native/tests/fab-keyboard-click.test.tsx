@@ -9,20 +9,10 @@ import { Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
-import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
-import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
-import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
-import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
-import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, styles } from './overlay-support.js';
 
-const { renderOverlay } = compositeTests(
-  [fabBase, fabMd],
-  [fabMenuBase, fabMenuMd],
-  [fabMenuItemBase, fabMenuItemMd],
-);
+const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
 it.each(['android', 'ios'] as const)(
   'S24 confirms that a native non-pointer click selects once with focus feedback on %s',

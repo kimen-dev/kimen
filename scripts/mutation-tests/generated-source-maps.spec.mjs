@@ -37,6 +37,11 @@ describe('generated modules published without a source map', () => {
       'dist/generated/catalog.js':
         'export const catalog = {};\n//# sourceMappingURL=catalog.js.map\n\n  //# sourceMappingURL=catalog.js.map',
       'dist/generated/catalog.js.map': '{}',
+      'dist/generated/chart-contract.js': 'export const chart = {};\n',
+      'dist/generated/scenes/explainer.js':
+        'export const entry = {};\n//# sourceMappingURL=explainer.js.map\n',
+      'dist/generated/scenes/explainer.js.map': '{}',
+      'dist/generated/scenes/prop-guidance.js': 'export const guidance = {};\n',
       'dist/index.js': 'export {};\n//# sourceMappingURL=index.js.map\n',
       'dist/index.js.map': '{}',
     });
@@ -45,6 +50,9 @@ describe('generated modules published without a source map', () => {
       'dist/generated/catalog-guidance.js',
       'dist/generated/catalog-structure.js',
       'dist/generated/catalog.js',
+      'dist/generated/chart-contract.js',
+      'dist/generated/scenes/explainer.js',
+      'dist/generated/scenes/prop-guidance.js',
     ]);
 
     expect(await readFile(join(root, 'dist/generated/catalog.js'), 'utf8')).toBe(
@@ -55,6 +63,10 @@ describe('generated modules published without a source map', () => {
       'export const structure = {};\n',
     );
     expect(await exists(join(root, 'dist/generated/catalog-structure.js.map'))).toBe(false);
+    expect(await readFile(join(root, 'dist/generated/scenes/explainer.js'), 'utf8')).toBe(
+      'export const entry = {};\n',
+    );
+    expect(await exists(join(root, 'dist/generated/scenes/explainer.js.map'))).toBe(false);
     expect(await readFile(join(root, 'dist/index.js'), 'utf8')).toBe(
       'export {};\n//# sourceMappingURL=index.js.map\n',
     );
@@ -87,7 +99,7 @@ describe('generated modules published without a source map', () => {
   });
 
   it('S7 does nothing for a package without unmapped modules', async () => {
-    const root = await aPackage('@kimen/emitter', { 'dist/index.js.map': '{}' });
+    const root = await aPackage('@kimen/react', { 'dist/index.js.map': '{}' });
 
     await expect(unmapGeneratedModules(root)).resolves.toEqual([]);
     expect(await exists(join(root, 'dist/index.js.map'))).toBe(true);

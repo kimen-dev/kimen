@@ -1,4 +1,5 @@
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 import { anchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import {
@@ -90,6 +91,7 @@ export class KiFab {
   @Watch('extended')
   @Watch('collapseOnScroll')
   protected syncScrollListener(): void {
+    if (isServer) return;
     const view =
       this.host.isConnected && this.extended && this.collapseOnScroll
         ? this.host.ownerDocument.defaultView

@@ -1,15 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
+import { packedTarballSize as gzip } from '../../../scripts/lib/packed-tarball-size.mjs';
 import { nativeRoot } from './shared-logic.mjs';
+
+export { gzip as measureGzipSize };
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const pkg = read('../package.json');
 const entries = Object.keys(pkg.exports);
 const genUiExample = 'genui:ten-tag-app';
-// Rebase affected caps to the observed size plus 64 B with the bundled zlib.
+// Match the packed-size compressor. Rebase an exceeded cap to the measured size plus 64 B.
 const shared = {
   absWorkingDir: nativeRoot,
   bundle: true,
@@ -24,34 +26,79 @@ const shared = {
   external: Object.keys(pkg.peerDependencies),
   define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
 };
-const gzip = (contents) => gzipSync(contents, { level: 9 }).length;
-export function bundleNativeEntry(entry, { metafile = false, splitting = false } = {}) {
-  const subpath = pkg.name + entry.slice(1);
+export function bundleNativeConsumer(contents, { metafile = false, splitting = false } = {}) {
   return buildSync({
     ...shared,
     metafile: metafile || splitting,
     ...(splitting ? { splitting, outdir: 'consumer-measurements' } : {}),
-    stdin: { contents: `export * from ${JSON.stringify(subpath)};`, resolveDir: nativeRoot },
+    stdin: { contents, resolveDir: nativeRoot },
   });
 }
 
-/** Count the entry and every statically imported chunk once. */
-export function measureNativeInitialSize(entry) {
-  const { metafile, outputFiles } = bundleNativeEntry(entry, { splitting: true });
-  const outputs = Object.entries(metafile.outputs);
-  const initial = new Set(
-    outputs.filter(([, output]) => output.entryPoint === '<stdin>').map(([path]) => path),
-  );
-  if (initial.size !== 1) throw new Error(`Expected one consumer output for ${entry}.`);
-  for (const path of initial) {
-    for (const dependency of metafile.outputs[path].imports) {
-      if (!dependency.external && dependency.kind !== 'dynamic-import')
-        initial.add(dependency.path);
+export function bundleNativeEntry(entry, options) {
+  const subpath = pkg.name + entry.slice(1);
+  return bundleNativeConsumer(`export * from ${JSON.stringify(subpath)};`, options);
+}
+
+function staticOutputs(outputs, root) {
+  const paths = new Set([root]);
+  for (const path of paths) {
+    const output = outputs[path];
+    if (!output) throw new Error(`Missing consumer output ${path}.`);
+    for (const { external, kind, path: dependency } of output.imports) {
+      if (!external && kind !== 'dynamic-import') paths.add(dependency);
     }
   }
-  return outputFiles
-    .filter(({ path }) => initial.has(relative(nativeRoot, path).replaceAll(sep, '/')))
-    .reduce((size, { contents }) => size + gzip(contents), 0);
+  return paths;
+}
+
+/** Measure actual splitting-consumer files, using their logical roots or owners. */
+export function measureNativeSplit(entry) {
+  const { metafile, outputFiles } = bundleNativeEntry(entry, { splitting: true });
+  const { outputs } = metafile;
+  const entryFiles = Object.keys(outputs).filter((path) => outputs[path].entryPoint === '<stdin>');
+  if (entryFiles.length !== 1) throw new Error(`Expected one consumer output for ${entry}.`);
+  const initial = staticOutputs(outputs, entryFiles[0]);
+  const measured = new Map(
+    outputFiles.map(({ path, contents }) => [
+      relative(nativeRoot, path).replaceAll(sep, '/'),
+      gzip(contents),
+    ]),
+  );
+  const roots = new Map();
+  for (const { imports } of Object.values(outputs)) {
+    for (const { external, kind, path } of imports) {
+      if (external || kind !== 'dynamic-import' || initial.has(path)) continue;
+      const module = outputs[path]?.entryPoint;
+      if (!module) throw new Error(`${entry} has a deferred output without a module: ${path}`);
+      roots.set(path, basename(module, '.js').replaceAll(/-[A-Z0-9]{8}$/gu, ''));
+    }
+  }
+  const owners = [...roots].map(([path, name]) => [name, staticOutputs(outputs, path)]);
+  const deferred = {};
+  let initialBytes = 0;
+  for (const path of Object.keys(outputs)) {
+    const size = measured.get(path);
+    if (size === undefined) throw new Error(`Missing gzip measurement for ${path}.`);
+    if (initial.has(path)) {
+      initialBytes += size;
+      continue;
+    }
+    const parents = owners
+      .filter(([, paths]) => paths.has(path))
+      .map(([name]) => name)
+      .sort();
+    if (!parents.length) throw new Error(`${entry} has an unreachable output: ${path}`);
+    const name = roots.get(path) ?? `shared:${parents.join('+')}`;
+    if (Object.hasOwn(deferred, name))
+      throw new Error(`${entry} has duplicate deferred output ${name}.`);
+    deferred[name] = size;
+  }
+  return { initial: initialBytes, deferred };
+}
+
+export function measureNativeInitialSize(entry) {
+  return measureNativeSplit(entry).initial;
 }
 
 function measureSizes() {
@@ -85,46 +132,46 @@ function measureSizes() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const initialBudgets = read('../initial-size-budgets.json');
+  const { sizes, glyphs, largestGlyph } = measureSizes();
   if (process.argv.includes('--measure-initial')) {
+    const initial = read('../initial-size-budgets.json');
     console.log(
       JSON.stringify(
         Object.fromEntries(
-          Object.keys(initialBudgets).map((entry) => [entry, measureNativeInitialSize(entry)]),
+          Object.keys(initial).map((entry) => [entry, measureNativeInitialSize(entry)]),
         ),
         null,
         2,
       ),
     );
+  } else if (process.argv.includes('--measure')) {
+    console.log(JSON.stringify(sizes, null, 2));
+    console.log(
+      `Largest of ${glyphs.length} glyphs: ${largestGlyph.name} (${largestGlyph.size} B gzip)`,
+    );
   } else {
-    const { sizes, glyphs, largestGlyph } = measureSizes();
-    if (process.argv.includes('--measure')) {
-      console.log(JSON.stringify(sizes, null, 2));
-      console.log(
-        `Largest of ${glyphs.length} glyphs: ${largestGlyph.name} (${largestGlyph.size} B gzip)`,
-      );
-    } else {
-      const budgets = read('../size-budgets.json');
-      if (Object.keys(budgets).length !== entries.length + 1)
-        throw new Error('Declare a gzip budget for every native entry and the GenUI example.');
-      for (const [entry, size] of Object.entries(sizes)) {
-        const limit = budgets[entry];
-        if (!Number.isSafeInteger(limit) || size > limit) {
-          console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
-          process.exitCode = 1;
-        } else {
-          console.log(`${entry}: ${size} / ${limit} B gzip`);
-        }
+    const budgets = read('../size-budgets.json');
+    if (Object.keys(budgets).some((entry) => !Object.hasOwn(sizes, entry)))
+      throw new Error('Native gzip budgets must refer to measured entries.');
+    for (const [entry, size] of Object.entries(sizes)) {
+      // Newly generated theme entries inherit the single-digit KB ceiling.
+      // Existing entries retain their measured budgets.
+      const limit = budgets[entry] ?? (entry.startsWith('./theme/') ? 9_999 : undefined);
+      if (!Number.isSafeInteger(limit) || size > limit) {
+        console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
+        process.exitCode = 1;
+      } else {
+        console.log(`${entry}: ${size} / ${limit} B gzip`);
       }
-      console.log(`Measured ${glyphs.length} glyph entries. Largest: ${largestGlyph.name}`);
-      for (const [entry, limit] of Object.entries(initialBudgets)) {
-        const size = measureNativeInitialSize(entry);
-        if (!Number.isSafeInteger(limit) || size > limit || size >= 10_000) {
-          console.error(`${entry}: initial ${size} B gzip exceeds the ceiling (budget ${limit} B)`);
-          process.exitCode = 1;
-        } else {
-          console.log(`${entry}: initial ${size} / ${limit} B gzip`);
-        }
+    }
+    console.log(`Measured ${glyphs.length} glyph entries. Largest: ${largestGlyph.name}`);
+    for (const [entry, limit] of Object.entries(read('../initial-size-budgets.json'))) {
+      const size = measureNativeInitialSize(entry);
+      if (!Number.isSafeInteger(limit) || size > limit || size >= 10_000) {
+        console.error(`${entry}: initial ${size} B gzip exceeds the ceiling (budget ${limit} B)`);
+        process.exitCode = 1;
+      } else {
+        console.log(`${entry}: initial ${size} / ${limit} B gzip`);
       }
     }
   }

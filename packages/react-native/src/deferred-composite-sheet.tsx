@@ -11,7 +11,7 @@ import {
 import type { Ref } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import type { CompositeSheetProps } from './composite-sheet-frame.js';
+import type { CompositeSheetProps } from './composite-sheet.js';
 import { CompositeAction } from './composite-action.js';
 import { overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';

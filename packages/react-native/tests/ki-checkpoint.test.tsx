@@ -2,7 +2,9 @@
 // @spec:210-ki-checkpoint
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { renderThemed, styles } from './support.js';
+import { Platform } from 'react-native';
+import { controlPaint, renderThemed, styles } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -54,4 +56,35 @@ it('S2 S3 confirms once or cancels an inline decision without changing the host'
   await fireEvent(confirm, 'accessibilityTap');
   expect(onKiRestore.mock.calls).toEqual([[{ id: 'c42' }]]);
   expect(screen.queryByText('Restore this checkpoint?')).toBeNull();
+});
+
+it('S2 derives confirmation elevation from Material 3 shadows on API 27', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+  const shadow = {
+    offsetX: 0,
+    offsetY: 3,
+    blurRadius: 11,
+    spreadDistance: 0,
+    color: '#000000',
+    inset: false,
+  };
+  await renderThemed(<KiCheckpoint label="Before edits" checkpointId="c42" restorable />, {
+    theme: themeSelector('material3'),
+    scheme: 'dark',
+    groups: themeGroups(
+      'material3',
+      'ki-button',
+      'ki-icon',
+      'ki-icon-button',
+      'ki-spinner',
+      'ki-checkpoint',
+    ),
+    tokens: { 'ki-button-primary-rest-shadow': [shadow] },
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Restore' }));
+  expect(screen.getByText('Restore this checkpoint?')).toBeOnTheScreen();
+  const [, confirm] = screen.getAllByRole('button', { name: 'Restore' });
+  if (!confirm) throw new Error('Expected the confirmation action');
+  expect(controlPaint(confirm)).toMatchObject({ elevation: 11, boxShadow: undefined });
 });

@@ -53,15 +53,9 @@ import {
   renderThemeStylesheet,
   themeOverrides,
 } from './scripts/theme-stylesheet.mjs';
-import {
-  darkConfig,
-  lightConfig,
-  material3DarkConfig,
-  material3LightConfig,
-  sharedConfig,
-  withDensity,
-} from './style-dictionary.config.mjs';
+import { sharedConfig, validateThemeRegistry, withDensity } from './style-dictionary.config.mjs';
 
+const themeRegistry = await validateThemeRegistry();
 const dist = new URL('./dist/css/', import.meta.url);
 
 // A sheet that names a private foundation anywhere, in a declaration, a
@@ -90,14 +84,9 @@ assertNoDeprecationDue(deprecations, version);
 
 await mkdir(dist, { recursive: true });
 
-const themes = {
-  onmars: { light: lightConfig, dark: darkConfig },
-  material3: { light: material3LightConfig, dark: material3DarkConfig },
-};
 // One theme's two schemes merged into one expression per token, optionally
 // varied (a density level) in both.
-async function theme(name, variant = (config) => config) {
-  const { light, dark } = themes[name];
+async function theme({ light, dark }, variant = (config) => config) {
   const declarations = combineSchemes({
     light: await composition(variant(light)),
     dark: await composition(variant(dark)),
@@ -107,18 +96,13 @@ async function theme(name, variant = (config) => config) {
   );
 }
 
-const onmars = await theme('onmars');
+const { onmars: defaultTheme, ...optInConfigs } = themeRegistry;
+const onmars = await theme(defaultTheme);
 const optInThemes = await Promise.all(
-  Object.keys(themes)
-    .filter((name) => name !== 'onmars')
-    .map(async (name) => {
-      const declarations = await theme(name);
-      return {
-        name,
-        declarations,
-        overrides: themeOverrides({ base: onmars, theme: declarations }),
-      };
-    }),
+  Object.entries(optInConfigs).map(async ([name, config]) => {
+    const declarations = await theme(config);
+    return { name, declarations, overrides: themeOverrides({ base: onmars, theme: declarations }) };
+  }),
 );
 
 // Each mode re-points the tokens that have a value for it to that value, in
@@ -130,7 +114,7 @@ for (const { declarations } of optInThemes) modeReassignments(declarations, depr
 
 // Density (spec 045): the document-inherited tokens, declared on :root alone,
 // and one rule per level that reassigns them on any element.
-const lightComposition = await composition(lightConfig);
+const lightComposition = await composition(defaultTheme.light);
 const inherited = new Set(
   [...lightComposition].filter(([, token]) => token.inherited).map(([name]) => name),
 );
@@ -149,7 +133,7 @@ for (const { mode, declarations } of baseModes) {
 const levels = [];
 for (const level of DENSITIES) {
   const declarations = layeredOverrides({
-    target: await theme('onmars', (config) => withDensity(config, level)),
+    target: await theme(defaultTheme, (config) => withDensity(config, level)),
     layers: [onmars],
   });
   for (const name of declarations.keys()) {
@@ -358,6 +342,16 @@ const PRE_REGISTRATION_BLOCKS = [
   'ki-sidebar-item',
   'ki-mobile-nav-item',
 ];
+// Registration can precede Stencil's first render. Keep the reservation
+// until the hydrated component takes over the same token-sized box.
+const pendingAvatar =
+  'ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)';
+const avatarSizeFallbacks = ['xxs', 'xs', 'sm', 'lg', 'xl'].map(
+  (size) => `:where(${pendingAvatar}[size="${size}"]) {
+  inline-size: var(--ki-avatar-${size}-size);
+  block-size: var(--ki-avatar-${size}-size);
+}`,
+);
 const pageContractCss = `:root {
   background-color: var(--ki-surface-base);
   color: var(--ki-text-high-em);
@@ -367,6 +361,16 @@ const pageContractCss = `:root {
 :where(${PRE_REGISTRATION_BLOCKS.join(', ')}):where(:not(:defined)) {
   display: block;
 }
+
+:where(${pendingAvatar}) {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--ki-avatar-md-size);
+  block-size: var(--ki-avatar-md-size);
+  vertical-align: middle;
+}
+
+${avatarSizeFallbacks.join('\n\n')}
 
 :where(ki-link:not(:defined) > a[href]) {
   color: var(--ki-link-fg, var(--ki-text-primary-high-em));

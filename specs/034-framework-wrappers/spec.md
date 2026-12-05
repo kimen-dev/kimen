@@ -238,6 +238,14 @@ Feature: Framework wrappers
     Given the three packed wrapper packages
     When the packaging validators run
     Then each package passes with its declared entry points and framework peer ranges
+
+  # S13
+  Scenario: React renders initial host presentation and preserves it through hydration
+    Given a server-rendered React view with a host class and explicitly supported presentation props
+    When React hydrates the view
+    Then the initial HTML already contains the class and presentation attributes
+    And React reuses the hosts without hydration warnings
+    And hydration and later updates preserve classes added by the component or the application
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -249,7 +257,7 @@ specs (002–026) and are unchanged by wrapping.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S8, S9, S10, S11, S12 | |
+| Core behavior | S1, S2, S3, S4, S8, S9, S10, S11, S12, S13 | |
 | Keyboard path | | N/A — wrappers add no interaction surface; the components' keyboard contracts are specs 002–026 |
 | Assistive-tech outcome | | N/A — the accessibility tree is produced by the wrapped components, unchanged |
 | Form participation | S5, S6, S7 | |

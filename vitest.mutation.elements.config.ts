@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import browserConfig from './packages/elements/vitest.browser.config.ts';
+import browserConfig, { ssrFixtures } from './packages/elements/vitest.browser.config.ts';
 import unitConfig from './packages/elements/vitest.config.ts';
 
 // Keep both suites: the node unit project kills mutants in the pure helpers
@@ -22,6 +22,8 @@ export default defineConfig(async () => ({
       },
       {
         ...browserConfig,
+        // The SSR acceptance specs are outside the component mutation projects.
+        plugins: (browserConfig.plugins ?? []).filter((plugin) => plugin !== ssrFixtures),
         root,
         cacheDir: '../../reports/cache/vite/mutation-elements-browser',
         test: {

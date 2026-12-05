@@ -76,6 +76,17 @@ test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
     }
   }
 
+  assert.deepEqual(
+    report.html.referenceRoute[1].dsd.diagnostics,
+    [],
+    'S16: clean production route',
+  );
+  assert.equal(
+    report.diagnostics.disabledFalse.dsd.falseAttributeDisabled,
+    false,
+    'S19: false stays false',
+  );
+
   assert.deepEqual(Object.keys(report.diagnostics), [
     'badge',
     'mutationObserver',
@@ -102,4 +113,59 @@ test('S2, S15: the CLI reports both shadow modes and comparable byte counts', {
     assert.equal(typeof report.diagnostics.disabledFalse[mode].falseAttributeDisabled, 'boolean');
     assert.ok(Array.isArray(report.diagnostics.disabledFalse[mode].diagnostics));
   }
+});
+
+function assertReleaseOutput(report) {
+  for (const mode of ['dsd', 'scoped']) {
+    assert.deepEqual(report.html.referenceRoute[1][mode].table, { visible: true, styled: true });
+    assert.deepEqual(report.html.referenceRoute[1][mode].diagnostics, []);
+  }
+  assert.ok(report.server.modules['renderer.mjs']);
+  assert.ok(report.server.modules['index.mjs']);
+  assert.ok(report.server.modules['token-sheets.mjs']);
+  for (const encoding of ['raw', 'gzip', 'brotli']) {
+    assert.equal(
+      report.server.esm[encoding],
+      Object.values(report.server.modules).reduce((sum, module) => sum + module[encoding], 0),
+    );
+  }
+}
+
+test('S15, S16: the existing release build uses the public entry and styles the table', async () => {
+  const script = fileURLToPath(new URL('./ssr-probe.mjs', import.meta.url));
+  const { stdout } = await exec(process.execPath, [script, '--release-built']);
+  assertReleaseOutput(JSON.parse(stdout));
+});
+
+test('S15, S16: paired release measurements include the shipped server modules and the styled table', {
+  timeout: 180_000,
+}, async (t) => {
+  const script = fileURLToPath(new URL('./ssr-probe.mjs', import.meta.url));
+  const { stdout } = await exec(process.execPath, [script, '--release']);
+  const report = JSON.parse(stdout);
+  assertReleaseOutput(report);
+  t.diagnostic(
+    JSON.stringify({
+      buildMilliseconds: report.buildMilliseconds,
+      server: report.server.esm,
+      route: report.html.referenceRoute[1].dsd.bytes,
+      client: report.client.referenceRoute,
+    }),
+  );
+});
+
+test('S15: paired client enforcement rejects a 4,000-byte Brotli increase on either entry', async () => {
+  const { enforcePairedClientBudget: enforce } = await import('./ssr-policy.mjs');
+  const within = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 13_075 } };
+  const above = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 14_000 } };
+  assert.doesNotThrow(() => enforce({ standaloneRuntime: within, referenceRoute: within }));
+  assert.throws(
+    () => enforce({ standaloneRuntime: above, referenceRoute: within }),
+    /standaloneRuntime.*4000.*3075/u,
+  );
+  assert.throws(
+    () => enforce({ standaloneRuntime: within, referenceRoute: above }),
+    /referenceRoute.*4000.*3075/u,
+  );
+  assert.throws(() => enforce({ referenceRoute: within }), /standaloneRuntime.*missing/u);
 });

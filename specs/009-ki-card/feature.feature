@@ -102,3 +102,23 @@ Feature: Card
     Given a card with a direct header link named "Project" and a footer button named "Bookmark"
     When the reader clicks "Bookmark"
     Then the footer action runs once and the reader stays on the current page
+
+  # S16
+  Scenario: The host reflects the selected surface variant
+    Given an outlined card whose presentation is styled by the page
+    When the application selects the filled surface
+    Then the host's variant attribute reports "filled"
+
+  # S17
+  Scenario: Card content and focus stay visible throughout entry
+    Given an outlined card with a header link and an independent footer action
+    When the reader tabs through its controls during entry
+    Then each control is reachable once with a visible focus indicator at the first and midpoint frames
+    And text contrast is at least 4.5:1 and focus indicator contrast is at least 3:1
+    And reduced motion shows the same contrast without entrance motion anywhere in the card
+
+  # S18
+  Scenario: An omitted variant leaves the host attribute absent
+    Given a card with no variant selection
+    When the card renders
+    Then the card uses the default treatment and its variant attribute is absent

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatSourceLabel, orderSources } from './sources-model';
+import { sameSource } from './sources-scope';
 import { readSourceUrl } from './sources-url';
 
 describe('source order', () => {
@@ -15,13 +16,15 @@ describe('source order', () => {
 });
 
 describe('source URLs', () => {
-  it('resolves relative URL references and derives their hostname from the destination', () => {
-    expect(readSourceUrl('../methods', 'https://docs.example.org:8443/research/findings/')).toEqual(
-      {
-        href: 'https://docs.example.org:8443/research/methods',
-        domain: 'docs.example.org',
-      },
-    );
+  it.each([
+    ['../methods', 'docs.example.org'],
+    ['#details', 'docs.example.org'],
+    ['HTTPS://Sources.Example.org:443/research/../methods', 'sources.example.org'],
+  ])('keeps %j as authored and derives the destination hostname', (href, domain) => {
+    expect(readSourceUrl(href, 'https://docs.example.org:8443/research/findings/')).toEqual({
+      href,
+      domain,
+    });
   });
 
   it.each(['', '  ', 'https://', 'javascript:;', 'java\tscript:;', 'data:text/plain,example'])(
@@ -34,6 +37,18 @@ describe('source URLs', () => {
   it('rejects a relative URL when its base has no allowed scheme', () => {
     expect(readSourceUrl('/example', 'file:///research.html')).toBeUndefined();
   });
+});
+
+it('treats a new hostname as a source change when the authored href stays the same', () => {
+  const source = {
+    id: 'methods',
+    number: 1,
+    title: 'Methods',
+    snippet: '',
+    href: '../methods',
+    domain: 'docs.example.org',
+  };
+  expect(sameSource(source, { ...source, domain: 'research.example.org' })).toBe(false);
 });
 
 it('interpolates templates once and keeps absent placeholders and title text literal', () => {

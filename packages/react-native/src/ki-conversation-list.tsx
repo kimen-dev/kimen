@@ -4,6 +4,8 @@ import '#kimen-glyph/square-pen';
 import { arrayData } from '#kimen-shared/array-data';
 import {
   conversationDeleteFocus,
+  conversationHref,
+  conversationMetadata,
   conversationRename,
   conversationRowAction,
   groupConversations,
@@ -13,17 +15,19 @@ import type { KiConversationHistoryItem } from '#kimen-shared/ki-conversation-li
 import { lazy, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { DeferredCompositeSheet } from './deferred-composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
+import type { KiMenuSelectDetail } from './generated/ki-menu.js';
+import { dispatchNativeLink } from './navigation.js';
 import { SimpleActionMenu } from './simple-action-menu.js';
 import type { SimpleMenuAction } from './simple-action-menu.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type {
   KiConversationHistoryItem,
@@ -35,7 +39,7 @@ interface HistoryOptionsProps {
   ink: string;
   items: readonly SimpleMenuAction[];
   closeLabel: string;
-  onSelect: (value: string) => void;
+  onSelect: (detail: KiMenuSelectDetail) => void;
 }
 
 const HistoryDeleteAction = lazy(async () => ({
@@ -80,9 +84,7 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
       }
       closeLabel={closeLabel}
       placement="bottom-end"
-      onSelect={({ value }) => {
-        onSelect(value);
-      }}
+      onSelect={onSelect}
       actions={items}
     />
   );
@@ -122,10 +124,11 @@ export function KiConversationList(props: KiConversationListProps) {
     yesterdayLabel,
   } = options;
   const { direction, tokens } = useComponentTheme('ki-conversation-list', 'ki-menu');
+  const { route } = useThemeContext();
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<{ id: string; draft: string }>();
   const [deleting, setDeleting] = useState<KiConversationHistoryItem>();
-  const [deleteReport, setDeleteReport] = useState<{ id: string }>();
+  const [deleteReport, setDeleteReport] = useState<string>();
   const rowTargets = useRef(new Map<string, OverlayFocusTarget>());
   const newChat = useRef<OverlayFocusTarget>(null);
   const renameTarget = useRef<string | undefined>(undefined);
@@ -136,12 +139,12 @@ export function KiConversationList(props: KiConversationListProps) {
     new Date(),
     locale,
   );
-  const headings = new Map([
-    ['pinned', pinnedLabel],
-    ['today', todayLabel],
-    ['yesterday', yesterdayLabel],
-    ['recent', recentLabel],
-  ]);
+  const headings: Record<string, string> = {
+    pinned: pinnedLabel,
+    today: todayLabel,
+    yesterday: yesterdayLabel,
+    recent: recentLabel,
+  };
   const fill = tokens['ki-conversation-list-bg'];
   const ink = tokens['ki-conversation-list-fg'];
   const gap = tokens['ki-layout-spacing-sm'];
@@ -171,9 +174,9 @@ export function KiConversationList(props: KiConversationListProps) {
   }, [editing]);
 
   useLayoutEffect(() => {
-    if (!deleteReport) return;
+    if (deleteReport === undefined) return;
     setDeleteReport(undefined);
-    onKiDelete?.(deleteReport);
+    onKiDelete?.({ id: deleteReport });
   }, [deleteReport, onKiDelete]);
 
   function manage(value: string, item: KiConversationHistoryItem) {
@@ -265,10 +268,15 @@ export function KiConversationList(props: KiConversationListProps) {
                 fontSize: tokens['ki-typography-size-caption-2'],
               }}
             >
-              {group.month ?? headings.get(group.key)}
+              {group.month ?? headings[group.key]}
             </Text>
             {group.items.map((item) => {
               const selected = isCurrentConversation(item, current);
+              const href = conversationHref(item, Array.isArray(items));
+              const absolute = /^https?:/u.test(href ?? '');
+              const destination = absolute || route ? href : undefined;
+              const metadata = conversationMetadata(item);
+              const rowName = metadata ? `${item.title}, ${metadata}` : item.title;
               const rowFill = selected ? tokens['ki-conversation-list-row-current-bg'] : fill;
               const rowInk = selected ? tokens['ki-conversation-list-row-current-fg'] : ink;
               return (
@@ -325,10 +333,9 @@ export function KiConversationList(props: KiConversationListProps) {
                           else rowTargets.current.delete(item.id);
                         }}
                         label={
-                          selected
-                            ? currentLabel.replaceAll('{label}', () => item.title)
-                            : item.title
+                          selected ? currentLabel.replaceAll('{label}', () => rowName) : rowName
                         }
+                        accessibilityRole={destination ? 'link' : 'button'}
                         accessibilityState={{ selected }}
                         paint={{ fill: rowFill, ink: rowInk, pressedFill: rowFill }}
                         style={{
@@ -337,18 +344,30 @@ export function KiConversationList(props: KiConversationListProps) {
                           borderStartWidth: tokens['ki-control-border-width'],
                           borderStartColor: selected ? rowInk : tokens['ki-surface-transparent'],
                         }}
-                        onActivate={() => onKiOpenConversation?.({ id: item.id })}
+                        onActivate={() => {
+                          if (!destination) {
+                            onKiOpenConversation?.({ id: item.id });
+                            return;
+                          }
+                          dispatchNativeLink(destination, absolute, route);
+                        }}
                       >
                         {(color) => (
-                          <Text
-                            style={{
-                              color,
-                              flexShrink: 1,
-                              fontSize: tokens['ki-typography-size-body'],
-                            }}
-                          >
-                            {item.title}
-                          </Text>
+                          <View style={{ flexShrink: 1 }}>
+                            <Text style={{ color, fontSize: tokens['ki-typography-size-body'] }}>
+                              {item.title}
+                            </Text>
+                            {metadata && (
+                              <Text
+                                style={{
+                                  color: selected ? color : tokens['ki-text-med-em'],
+                                  fontSize: tokens['ki-typography-size-caption-2'],
+                                }}
+                              >
+                                {metadata}
+                              </Text>
+                            )}
+                          </View>
                         )}
                       </CompositeAction>
                       {item.running && (
@@ -375,7 +394,7 @@ export function KiConversationList(props: KiConversationListProps) {
                             },
                             { value: 'delete', label: deleteLabel, tone: 'danger' },
                           ]}
-                          onSelect={(value) => {
+                          onSelect={({ value }) => {
                             manage(value, item);
                           }}
                         />
@@ -426,7 +445,7 @@ export function KiConversationList(props: KiConversationListProps) {
                 deleting.id,
               );
               close();
-              setDeleteReport({ id: deleting.id });
+              setDeleteReport(deleting.id);
             }}
           />
         )}

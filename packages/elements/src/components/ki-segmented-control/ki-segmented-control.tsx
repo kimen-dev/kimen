@@ -108,7 +108,7 @@ export class KiSegmentedControl {
     this.observer?.observe(this.host, { childList: true });
     const options = this.segments.map((segment) => {
       this.observer?.observe(segment, { attributeFilter: ['disabled', 'value', 'hidden', 'slot'] });
-      const slotted = !segment.hidden && segment.slot === '';
+      const slotted = !segment.hidden && !segment.getAttribute('slot');
       return {
         value: slotted ? (childValue(segment) ?? '') : '',
         disabled: childDisabled(segment),
