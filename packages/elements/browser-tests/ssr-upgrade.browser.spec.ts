@@ -127,6 +127,7 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     ssrOpenDialog: (mode: 'disabled' | 'delayed', name?: string) => Promise<string[]>;
     ssrDisabledCheckboxGroup: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+    ssrScopedSelectValidity: () => Promise<unknown>;
     ssrVisibleInitialStates: (name: string, shown: string[], hidden: string[]) => Promise<string[]>;
   }
 }
@@ -354,3 +355,12 @@ it.each(['disabled', 'delayed'] as const)(
     });
   },
 );
+
+it('S19: scoped Select leaves native validity alone until shadow adoption', async () => {
+  expect(await commands.ssrScopedSelectValidity()).toEqual({
+    before: { valid: true, nativeValid: true, values: [['profile', 'Saved']] },
+    after: { form: true, select: true },
+    cleared: false,
+    errors: [],
+  });
+});

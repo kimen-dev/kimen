@@ -116,6 +116,14 @@ const initialDialog =
   '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>';
 
 export const browserFixtures = {
+  'scoped-select-validity': {
+    document: fixtureDocument(
+      'scoped-select-validity',
+      '<form><input name="profile" value="Saved" required><ki-select label="Region" name="region" required value="eu"><ki-option value="eu">Europe</ki-option></ki-select></form>',
+    ),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
   'initial-search': {
     document: fixtureDocument(
       'initial-search',

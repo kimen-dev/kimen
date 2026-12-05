@@ -1,5 +1,6 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
@@ -132,5 +133,25 @@ test('S16: native invalid fields override the shared filled and outlined appeara
       /:has\([^{}]+aria-invalid[^{}]+\)\s*\{[^{}]*--_ki-field-appearance-border:\s*initial/u,
       tag,
     );
+  }
+});
+
+test('S19: a scoped required select cannot invalidate a valid native form before registration', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const { html } = await renderToString(
+    '<form><input name="profile" value="Saved" required><ki-select label="Region" name="region" required value="eu"><ki-option value="eu">Europe</ki-option></ki-select></form>',
+    { fullDocument: false, serializeShadowRoot: 'scoped' },
+  );
+  const window = new Window({ settings: { disableCSSFileLoading: true } });
+  try {
+    window.document.body.innerHTML = html;
+    const form = window.document.querySelector('form');
+    assert.equal(form.querySelector('input').validity.valid, true);
+    assert.equal(form.checkValidity(), true);
+    assert.deepEqual([...new window.FormData(form)], [['profile', 'Saved']]);
+  } finally {
+    await window.happyDOM.close();
   }
 });

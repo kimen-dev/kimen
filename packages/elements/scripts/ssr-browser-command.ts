@@ -550,6 +550,39 @@ export const ssrVisibleInitialStates = defineBrowserCommand(
     }),
 );
 
+export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(
+    page,
+    'delayed',
+    'scoped-select-validity',
+    async ({ fixture, errors, release }) => {
+      const form = fixture.locator('form');
+      const before = await form.evaluate((node: HTMLFormElement) => ({
+        valid: node.checkValidity(),
+        nativeValid: node.querySelector('input')?.validity.valid,
+        values: Array.from(new FormData(node)),
+      }));
+      release();
+      await fixture.waitForFunction(() => {
+        const node = document.querySelector('form');
+        return node && new FormData(node).get('region') === 'eu';
+      });
+      const after = await form.evaluate((node: HTMLFormElement) => {
+        const field = node.querySelector('ki-select');
+        return { form: node.checkValidity(), select: field?.validity.valid };
+      });
+      await fixture.locator('ki-select').evaluate((field: HTMLKiSelectElement) => {
+        field.value = '';
+      });
+      await fixture.waitForFunction(
+        () => document.querySelector('ki-select')?.validity.valueMissing,
+      );
+      const cleared = await form.evaluate((node: HTMLFormElement) => node.checkValidity());
+      return { before, after, cleared, errors };
+    },
+  ),
+);
+
 export const ssrDisabledCheckboxGroup = defineBrowserCommand(
   async ({ page }, mode: 'disabled' | 'delayed') =>
     withSsrFixture(page, mode, 'disabled-checkbox-group', async ({ fixture, errors, release }) => {

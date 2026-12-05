@@ -147,13 +147,13 @@ test('S19: a disabled menu item has a disabled native button before upgrade', as
   assert.equal(button.hasAttribute('disabled'), true);
 });
 
-test('S19: a disabled select has a disabled native validity control before upgrade', async () => {
+test('S19: a disabled select disables its visible trigger before upgrade', async () => {
   for (const mode of modes) {
     const page = await firstPaint(
       '<ki-select disabled label="Region"><option value="eu">Europe</option></ki-select>',
       mode,
     );
-    const field = surface(page.querySelector('ki-select')).querySelector('select');
+    const field = surface(page.querySelector('ki-select')).querySelector('button');
     assert.equal(field.hasAttribute('disabled'), true);
   }
 });
