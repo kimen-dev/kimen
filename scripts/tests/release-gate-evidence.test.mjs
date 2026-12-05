@@ -308,69 +308,51 @@ test('S13 release checks each browser shard’s actual collection and execution 
   await assert.rejects(check(), /webkit elements:.*expected.json/u);
 });
 
-test('235 S4 requires a trusted swipe outcome and records unavailable touch injection', () => {
-  const mouse = {
-    status: 'passed',
-    ancestorTitles: [],
-    title: 'S4: a trusted mouse swipe advances the viewer by one image',
-  };
-  const title = 'S4: a trusted touch swipe advances the viewer by one image';
+test('235 S4 requires separate mouse and touch outcomes in every engine', async () => {
+  const { verifyBrowserSuite } = await import('../gates/browser-evidence-manifest.mjs');
+  const root = 'packages/elements/src/components/ki-lightbox';
+  const mouse = 'S4: a trusted mouse swipe advances the viewer by one image';
+  const touch = 'S4: a trusted touch swipe advances the viewer by one image';
   const { reason, proof } = browserExclusions['trusted-touch-swipe'];
-  const unavailableTouch = (engine) => ({
-    ancestorTitles: [],
-    status: 'skipped',
-    title,
-    fullName: title,
-    meta: {
-      browserApplicability: {
-        status: 'not-applicable',
-        engine,
-        scenario: title,
-        key: 'trusted-touch-swipe',
-        reason,
-        proof,
-      },
+  const files = (engine, touchTitle = touch) => [
+    {
+      ...registeredFile(`${root}/ki-lightbox.browser.spec.ts`, `${engine}-light`),
+      cases: [mouse],
     },
-  });
-  const report = (assertionResults) => ({
-    success: true,
-    numTotalTests: assertionResults.length,
-    numPassedTests: assertionResults.filter(({ status }) => status === 'passed').length,
-    numFailedTests: 0,
-    numPendingTests: assertionResults.filter(({ status }) => status === 'skipped').length,
-    numTodoTests: 0,
-    testResults: [
-      {
-        name: 'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts',
-        status: 'passed',
-        assertionResults,
+    {
+      ...registeredFile(`${root}/ki-lightbox.touch.browser.spec.ts`, `${engine}-lightbox-touch`),
+      cases: [touchTitle],
+    },
+  ];
+  const excludeTouch = (data) => {
+    data.report.numPassedTests -= 1;
+    data.report.numPendingTests += 1;
+    Object.assign(data.report.testResults[1].assertionResults[0], {
+      status: 'skipped',
+      fullName: touch,
+      meta: {
+        browserApplicability: {
+          status: 'not-applicable',
+          engine: data.engine,
+          scenario: touch,
+          key: 'trusted-touch-swipe',
+          reason,
+          proof,
+        },
       },
-    ],
-  });
-  const count = (assertions, engine) =>
-    countExecutedTests(
-      report(assertions),
-      'vitest',
-      engine,
-      browserResults(
-        [
-          {
-            ...registeredFile(report(assertions).testResults[0].name, `${engine}-light`),
-            cases: assertions.map(({ title }) => title),
-          },
-        ],
-        engine,
-      ).manifest,
-    );
+    });
+    return data;
+  };
   for (const engine of ['firefox', 'webkit']) {
-    assert.equal(count([mouse, unavailableTouch(engine)], engine), 1);
-    assert.throws(() => count([mouse], engine), /235 S4/u);
+    assert.equal(verifyBrowserSuite(excludeTouch(browserResults(files(engine), engine))).passed, 1);
+    assert.throws(
+      () => verifyBrowserSuite(browserResults(files(engine, 'other test'), engine)),
+      /missing required registration.*trusted touch/u,
+    );
   }
-  assert.equal(count([mouse, { status: 'passed', title, ancestorTitles: [] }], 'chromium'), 2);
-  assert.throws(
-    () => count([mouse, unavailableTouch('chromium')], 'chromium'),
-    /undeclared platform exclusion/u,
-  );
+  const chromium = browserResults(files('chromium'), 'chromium');
+  assert.equal(verifyBrowserSuite(chromium).passed, 2);
+  assert.throws(() => verifyBrowserSuite(excludeTouch(chromium)), /undeclared platform exclusion/u);
 });
 
 test('S13 independent packed engine evidence is required exactly once', async () => {

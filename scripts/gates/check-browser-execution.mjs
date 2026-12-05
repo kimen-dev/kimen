@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import browserExclusions from '../../packages/elements/browser-tests/browser-exclusions.json' with {
   type: 'json',
@@ -87,31 +87,6 @@ export function checkExpectedBrowserFiles({ workspace, planned, specs, reported 
   if (failures.length) throw new Error(failures.join('\n'));
 }
 
-function requireLightboxSwipeEvidence(files, engine) {
-  const lightbox = files.filter(
-    ({ name }) => typeof name === 'string' && basename(name) === 'ki-lightbox.browser.spec.ts',
-  );
-  for (const { assertionResults } of lightbox) {
-    const swipes = (pointer) =>
-      assertionResults.filter(
-        (assertion) =>
-          assertion?.title === `S4: a trusted ${pointer} swipe advances the viewer by one image`,
-      );
-    const mouse = swipes('mouse');
-    const touch = swipes('touch');
-    const touchRecorded =
-      touch[0]?.status === 'passed' || (engine !== 'chromium' && touch[0]?.status === 'skipped');
-    if (
-      mouse.length !== 1 ||
-      mouse[0]?.status !== 'passed' ||
-      touch.length !== 1 ||
-      !touchRecorded
-    ) {
-      throw new Error('235 S4 requires a passing mouse swipe and a touch swipe outcome');
-    }
-  }
-}
-
 function verifyExclusion(test, engine, path, project) {
   const parts = [...(Array.isArray(test.ancestorTitles) ? test.ancestorTitles : []), test.title];
   const fullName = parts.join(' > ');
@@ -175,7 +150,6 @@ function explicitPlatformExclusions(report, engine, expected) {
   }
   if (passed !== report.numPassedTests)
     throw new Error('Vitest report must match its passing count');
-  requireLightboxSwipeEvidence(files, engine);
   return excluded;
 }
 

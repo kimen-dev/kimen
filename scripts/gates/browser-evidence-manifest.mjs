@@ -15,6 +15,12 @@ const chromiumSuites = [
 ];
 
 const requiredCases = {
+  'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts': [
+    'S4: a trusted mouse swipe advances the viewer by one image',
+  ],
+  'packages/elements/src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts': [
+    'S4: a trusted touch swipe advances the viewer by one image',
+  ],
   'packages/elements/src/components/ki-details/ki-details.browser.spec.ts': [
     'S10 reveals the matching ordinary answer during native text search',
     'S10 reveals the matching marked answer during native text search',

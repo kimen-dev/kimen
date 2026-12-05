@@ -762,7 +762,7 @@
     "reason": "The pinned Playwright Touchscreen can tap; trusted touch movement uses Chromium CDP.",
     "proof": "https://playwright.dev/docs/api/class-touchscreen",
     "scenarios": {
-      "packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts": [
+      "packages/elements/src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts": [
         "S4: a trusted touch swipe advances the viewer by one image"
       ]
     }

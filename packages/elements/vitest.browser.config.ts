@@ -65,6 +65,7 @@ const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
 type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
 const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
+const lightboxTouchSpec = 'src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -949,6 +950,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
             overlayArrowSpec,
+            lightboxTouchSpec,
             ...visualExcludes,
           ],
           // Files in one browser setup have isolated DOMs but share the
@@ -979,6 +981,16 @@ export default defineConfig({
           // restore the page's original hover capability, so it must not
           // share a project/page with ordinary hover behavior contracts.
           include: browser === 'chromium' ? inputDeviceSpecs : crossEngineInputDeviceSpecs,
+          fileParallelism: false,
+        },
+        {
+          browser,
+          name: `${browser}-lightbox-touch`,
+          include: [lightboxTouchSpec],
+          provider: playwright({
+            ...(launchOptions && { launchOptions }),
+            contextOptions: { hasTouch: true },
+          }),
           fileParallelism: false,
         },
         // Rasterize the seam at actual device scales in each release engine.

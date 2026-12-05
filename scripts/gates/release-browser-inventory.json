@@ -565,6 +565,9 @@
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.browser.spec.ts",
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.visual.browser.spec.ts"
       ],
+      "chromium-lightbox-touch": [
+        "packages/elements/src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts"
+      ],
       "chromium-overlay-arrow-1": [
         "packages/elements/browser-tests/overlay-arrow-seam.browser.spec.ts"
       ],
@@ -1446,6 +1449,9 @@
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.browser.spec.ts",
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.visual.browser.spec.ts"
       ],
+      "firefox-lightbox-touch": [
+        "packages/elements/src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts"
+      ],
       "firefox-overlay-arrow-1": [
         "packages/elements/browser-tests/overlay-arrow-seam.browser.spec.ts"
       ],
@@ -2190,6 +2196,9 @@
         "packages/elements/src/components/ki-workflow/ki-workflow.visual.browser.spec.ts",
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.browser.spec.ts",
         "packages/elements/src/components/ki-writing-assistant/ki-writing-assistant.visual.browser.spec.ts"
+      ],
+      "webkit-lightbox-touch": [
+        "packages/elements/src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts"
       ],
       "webkit-overlay-arrow-1": [
         "packages/elements/browser-tests/overlay-arrow-seam.browser.spec.ts"

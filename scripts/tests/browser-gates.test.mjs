@@ -225,6 +225,7 @@ test('S6 browser setups isolate shared input and page-level capability emulation
       'chromium-dark',
       'chromium-reduced-motion',
       'chromium-pointer-capability',
+      'chromium-lightbox-touch',
       'chromium-overlay-arrow-1',
       'chromium-overlay-arrow-1.25',
       'chromium-overlay-arrow-1.5',
@@ -362,16 +363,16 @@ test('235 S4 records the pinned trusted touch driver limit and a physical swipe 
 });
 
 test('235 S4 registers trusted mouse and touch swipe outcomes in the browser suite', async () => {
-  const source = await readFile(
-    new URL(
-      '../../packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts',
-      import.meta.url,
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [mouse, touch] = await Promise.all(
+    ['ki-lightbox.browser.spec.ts', 'ki-lightbox.touch.browser.spec.ts'].map((file) =>
+      readFile(new URL(file, lightbox), 'utf8'),
     ),
-    'utf8',
   );
-  assert.match(source, /^it\('S4: a trusted mouse swipe[\s\S]*?browser\.pressAndReleasePointer/imu);
-  assert.match(source, /^it\('S4: a trusted touch swipe[\s\S]*?markBrowserNotApplicable/imu);
-  assert.doesNotMatch(source, /navigator\.userAgent/u);
+  assert.match(mouse, /^it\('S4: a trusted mouse swipe[\s\S]*?browser\.pressAndReleasePointer/imu);
+  assert.match(touch, /^it\('S4: a trusted touch swipe[\s\S]*?markBrowserNotApplicable/imu);
+  assert.doesNotMatch(mouse, /emulateHoverCapability|swipeWithCoarsePointer/u);
+  assert.doesNotMatch(touch, /navigator\.userAgent|emulateHoverCapability/u);
 });
 
 test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repainting', async () => {
@@ -429,12 +430,16 @@ test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repai
   }
 });
 
-test('S6 pointer assertions are registered on every engine', () => {
+test('S6 pointer projects run each engine’s supported pointer assertions', () => {
   for (const engine of ['chromium', 'firefox', 'webkit']) {
     const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
     const pointer = instances.find(({ name }) => name === `${engine}-pointer-capability`);
     assert.ok(pointer.include.includes('browser-tests/pointer-capability.browser.spec.ts'));
-    assert.ok(pointer.include.some((pattern) => pattern.includes('*.pointer')));
+    assert.ok(pointer.include.includes('src/components/ki-icon/ki-icon.browser.spec.ts'));
+    assert.equal(
+      pointer.include.some((pattern) => pattern.includes('*.pointer')),
+      engine === 'chromium',
+    );
   }
 });
 
@@ -610,6 +615,8 @@ test('S6 the last browser shard also runs the Chromium-only suites, once', async
   assert.deepEqual(commands, [
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
+    'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --project=chromium-light ssr-',
+    'chromium|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'chromium|exec node scripts/gates/run-consumer-browser-fixtures.mjs',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
     'chromium|exec nx run @kimen/animation:test-browser --skipNxCache',
@@ -968,9 +975,11 @@ test('085 S10 searches ordinary and until-found answers in separate collapsed ru
 test('235 S4 checks one change against a shared three-image gallery', async () => {
   const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
   const [gallery, spec, story] = await Promise.all(
-    ['gallery.ts', 'ki-lightbox.browser.spec.ts', 'ki-lightbox.stories.tsx'].map((file) =>
-      readFile(new URL(file, lightbox), 'utf8'),
-    ),
+    [
+      'gallery.ts',
+      '../../../browser-tests/ki-lightbox-swipe.fixture.ts',
+      'ki-lightbox.stories.tsx',
+    ].map((file) => readFile(new URL(file, lightbox), 'utf8')),
   );
   const swipeImages = /export const swipeImages = \[([\s\S]*?)\] as const/u.exec(gallery);
   assert.ok(swipeImages);
@@ -979,4 +988,15 @@ test('235 S4 checks one change against a shared three-image gallery', async () =
   assert.match(spec, /addEventListener\('kiImageChange'/u);
   assert.match(spec, /expect\(changes\)\.toEqual\(\[1\]\)/u);
   assert.match(spec, /2 of 3/u);
+});
+
+test('235 S4 isolates the trusted touch case from the ordinary light page in each engine', () => {
+  const touchPath = 'src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts';
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
+    const isolated = instances.find(({ name }) => name === `${engine}-lightbox-touch`);
+    assert.deepEqual(isolated?.include, [touchPath]);
+    const ordinary = instances.find(({ name }) => name === `${engine}-light`);
+    assert.ok(ordinary?.exclude.includes(touchPath));
+  }
 });
