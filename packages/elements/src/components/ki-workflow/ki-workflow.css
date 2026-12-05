@@ -205,11 +205,17 @@
 }
 
 .selection-marker {
-  --_ki-workflow-list-marker-radius: var(--ki-workflow-list-step-radius, var(--ki-layout-spacing-xs));
+  --_ki-workflow-list-marker-radius: var(
+    --ki-workflow-list-step-radius,
+    var(--ki-layout-spacing-xs)
+  );
 
   position: absolute;
   inset-block: max(var(--ki-layout-spacing-xs), calc(var(--_ki-workflow-list-marker-radius) / 2));
-  inset-inline-start: max(var(--ki-layout-spacing-xs), calc(var(--_ki-workflow-list-marker-radius) / 4));
+  inset-inline-start: max(
+    var(--ki-layout-spacing-xs),
+    calc(var(--_ki-workflow-list-marker-radius) / 4)
+  );
   inline-size: var(--ki-workflow-edge-selected-width);
   background-color: var(--ki-workflow-node-selected-fg);
   pointer-events: none;
