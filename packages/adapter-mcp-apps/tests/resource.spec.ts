@@ -153,6 +153,8 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(SURFACE_DOCUMENT).not.toMatch(/<script[^>]+\bsrc\b/);
     expect(SURFACE_DOCUMENT).not.toContain('<link');
     expect(SURFACE_DOCUMENT).not.toMatch(/@import/);
+    expect(SURFACE_DOCUMENT.includes('frgua')).toBe(true);
+    expect(SURFACE_DOCUMENT.includes('ki-date-picker.subdivisions.json')).toBe(false);
     // No external network ORIGIN (scheme + real host) anywhere in the document.
     // A `scheme://host.tld` is a fetchable origin; bundled URL-parser input
     // templates inside the minified validator (e.g. `http://[<ip>]`) name no

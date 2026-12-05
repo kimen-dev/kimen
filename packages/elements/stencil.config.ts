@@ -13,6 +13,7 @@ import { glyphChunks } from './scripts/glyph-chunks';
 import { optionalComponentImports } from './scripts/optional-component-imports';
 import { shareShadowStyles } from './scripts/share-shadow-styles';
 import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
+import { subdivisionAsset } from './scripts/subdivision-asset';
 
 // Form controls re-dispatch native input/change events across the shadow
 // boundary. The component manifest selects the wrapper binding for its prop.
@@ -66,6 +67,7 @@ export const config: Config = {
       customElementsExportBehavior: 'single-export-module',
       externalRuntime: false,
     },
+    subdivisionAsset,
     { type: 'docs-json', file: 'generated/docs.json' },
     reactOutputTarget({
       outDir: '../react/src',

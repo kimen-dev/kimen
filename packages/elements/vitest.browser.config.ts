@@ -38,10 +38,11 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
-const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions(?:-[\w-]+)?\.json(?:\?|$)/u;
 interface SubdivisionChunkHold {
   requested: boolean;
   release?: () => void;
+  response?: Promise<void>;
 }
 const subdivisionChunkHolds = new WeakMap<Page, SubdivisionChunkHold>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
@@ -281,17 +282,18 @@ export default defineConfig({
           });
           subdivisionChunkHolds.set(page, hold);
           await page.route(subdivisionChunk, async (route) => {
+            hold.response = held.then(() => (reject ? route.abort() : route.continue()));
             hold.requested = true;
-            await held;
-            if (reject) await route.abort();
-            else await route.continue();
+            await hold.response;
           });
         }),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),
         releaseDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
-          subdivisionChunkHolds.get(page)?.release?.();
+          const hold = subdivisionChunkHolds.get(page);
+          hold?.release?.();
+          await hold?.response;
           subdivisionChunkHolds.delete(page);
           await page.unroute(subdivisionChunk);
         }),
