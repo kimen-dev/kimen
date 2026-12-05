@@ -284,7 +284,7 @@ for (const { name, markup } of fixtures) {
         assert.deepEqual(result.diagnostics, []);
         const output = createFragment(result.html);
         const both = createFragment(input);
-        const violations = checkFirstPaint(output);
+        const violations = checkFirstPaint(output, both);
         for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
         for (const check of [
           assertAuthoredErrors,
