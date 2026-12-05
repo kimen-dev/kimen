@@ -722,6 +722,13 @@ const SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS = {
   mcpServer: { raw: 652, gzip: 150 },
 };
 
+// The shared field-initialization guard adds 89 raw bytes to each embedded
+// runtime. Rebase both documents with 64 B above the bundled-zlib candidate.
+const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
+  mcpApps: { raw: 89 },
+  mcpServer: { raw: 89 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -791,6 +798,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
     SSR_INVARIANTS_SHARED_DELTAS,
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
+    STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
