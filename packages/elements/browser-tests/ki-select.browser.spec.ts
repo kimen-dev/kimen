@@ -24,7 +24,7 @@ type KiSelectElement = HTMLElement & {
   value: string;
   disabled: boolean;
   required: boolean;
-  readonly validationMessage: string;
+  readonly validationMessage?: string;
 };
 
 interface SelectAxNode {
