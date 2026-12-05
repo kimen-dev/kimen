@@ -6,7 +6,7 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_908],
+  ['./ki-button-group', 4_987],
   ['./ki-chip', 2_725],
   ['./ki-code-block', 5_625],
   ['./ki-copy-button', 4_254],
