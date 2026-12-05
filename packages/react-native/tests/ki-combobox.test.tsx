@@ -70,6 +70,27 @@ it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID',
   expect(onChange.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
+it('S1 S2 paints the authored caption in results and uses the label in the field', async () => {
+  await renderThemed(
+    <KiCombobox label="Company">
+      <KiOption value="company-001" label="Acme Europe">
+        <Text>Acme EU</Text>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Europe');
+  expect(within(screen.getByRole('option')).getByText('Acme EU')).toBeOnTheScreen();
+  expect(screen.queryByText('Europe')).toBeNull();
+  await fireEvent.changeText(editor(), 'Acme');
+  const row = screen.getByRole('option', { name: 'Acme Europe' });
+  const ink = tokens.select({ scheme: 'light', density: 'default' })['ki-combobox-match-fg'];
+  expect(within(row).getByText('Acme EU')).toBeOnTheScreen();
+  expect(within(row).getByText('Acme')).toHaveStyle({ color: ink });
+  await fireEvent.press(row);
+  expect(screen.getByRole('combobox')).toHaveProp('value', 'Acme Europe');
+});
+
 it('S1 S2 S8 filters by the option label, speaks its accessible label and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(

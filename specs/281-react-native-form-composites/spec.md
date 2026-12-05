@@ -325,7 +325,7 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Text input filters on the displayed option text, including text in passive native layout wrappers, or the explicit KiOption label. |
+| S1 | Applies | Text input filters on the displayed option text, including text in passive native layout wrappers, or the explicit KiOption label. Results retain the authored caption and highlight matching runs in plain text. |
 | S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label as the fallback. A controlled empty string clears the field. A controlled array with an empty first entry restores an explicitly empty choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |

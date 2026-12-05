@@ -1,4 +1,4 @@
-import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
+import { labelMatcher, normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
 import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
@@ -13,7 +13,7 @@ import { resolveKiComboboxProps } from './generated/ki-combobox.js';
 import type { KiComboboxProps } from './generated/ki-combobox.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
-import { isPlainCaption } from './inline-label.js';
+import { inlineLabel, isPlainCaption } from './inline-label.js';
 import { KiChip } from './ki-chip.js';
 import { KiOption } from './ki-option.js';
 import { optionContent } from './option-context.js';
@@ -34,7 +34,12 @@ interface ComboChoice {
   description?: string | undefined;
   leading?: ReactNode;
   match?: readonly [number, number];
-  option?: { name: string | undefined; content: ReactNode; hideCaption: boolean };
+  option?: {
+    name: string | undefined;
+    caption: string | undefined;
+    content: ReactNode;
+    hideCaption: boolean;
+  };
 }
 
 interface ChoiceLabel {
@@ -64,6 +69,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     if (value === undefined || unique.has(value)) return [];
     unique.add(value);
     const text = optionContent(option);
+    const plain = isPlainCaption(text.children);
     return [
       {
         id: value === 'custom' ? 'option:custom' : `option:${value}`,
@@ -72,7 +78,8 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         option: {
           name: text.label,
           hideCaption: text.hideCaption,
-          content: isPlainCaption(text.children) ? undefined : text.children,
+          caption: plain ? inlineLabel(text.children, true) : undefined,
+          content: plain ? undefined : text.children,
         },
         disabled: option.disabled,
         description: option.description,
@@ -93,6 +100,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.allowCustom ? options.addLabel : undefined,
     options.loading,
   );
+  const matchCaption = labelMatcher(query ?? '', options.filter);
   const presented = open && !options.disabled;
   const presentation = usePickerPresentation(presented);
   const count =
@@ -276,7 +284,10 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           </Text>
         )}
         {choices.map((choice) => {
-          const [start, end] = choice.match ?? [0, 0];
+          const caption = choice.option?.caption ?? choice.label;
+          const [start, end] = (caption === choice.label
+            ? choice.match
+            : matchCaption(caption)) ?? [0, 0];
           return (
             <ChoiceRow
               key={choice.id}
@@ -294,11 +305,11 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             >
               {choice.option?.content ?? (
                 <>
-                  {choice.label.slice(0, start)}
+                  {caption.slice(0, start)}
                   <Text style={{ color: tokens['ki-combobox-match-fg'] }}>
-                    {choice.label.slice(start, end)}
+                    {caption.slice(start, end)}
                   </Text>
-                  {choice.label.slice(end)}
+                  {caption.slice(end)}
                 </>
               )}
             </ChoiceRow>
