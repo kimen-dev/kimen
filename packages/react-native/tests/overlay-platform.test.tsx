@@ -260,7 +260,12 @@ it.each([
     });
 
     await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
-    expect(styles(area).paddingBottom).toBe(34);
+    expect(styles(area)).toMatchObject({
+      paddingTop: 0,
+      paddingBottom: 0,
+      paddingStart: 0,
+      paddingEnd: 0,
+    });
     await reportSystemInsets(width, height, { top: 21, bottom: 28, start: 5, end: 9 });
     expect(styles(area)).toMatchObject({
       paddingTop: 21,
@@ -271,6 +276,40 @@ it.each([
     expect(first(modal.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
   },
 );
+
+it('S9 refreshes conservative iOS clearance on rotation and accepts a zero layout on the same host', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+  const landscape = { ...portrait, width: 600, height: 320 };
+  const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  await act(() => {
+    Dimensions.set({ window: portrait, screen: portrait });
+  });
+  try {
+    await renderOverlay(<KiDrawer heading="Report" open placement="start" size="100%" />);
+    const root = modalContainer();
+    const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+    await reportSystemInsets(320, 600, { top: 24, bottom: 34, start: 0, end: 0 });
+    expect(styles(area).paddingStart).toBe(0);
+    await act(() => {
+      Dimensions.set({ window: landscape, screen: landscape });
+    });
+    expect(styles(area)).toMatchObject({ paddingStart: 64, paddingEnd: 64 });
+    await reportSystemInsets(600, 320, { top: 0, bottom: 0, start: 0, end: 0 });
+    expect(styles(area)).toMatchObject({
+      paddingTop: 0,
+      paddingBottom: 0,
+      paddingStart: 0,
+      paddingEnd: 0,
+    });
+    expect(first(root.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
+  } finally {
+    await act(() => {
+      Dimensions.set(previous);
+    });
+  }
+});
 
 it.each(['system', 'host'] as const)(
   'S11 keeps the edited iOS drawer mounted when its %s inset source changes',

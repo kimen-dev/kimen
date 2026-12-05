@@ -80,5 +80,5 @@ Feature: Native overlay primitives
   Scenario: An iOS drawer reserves clearance before its first safe-area measurement
     Given an iOS window without application insets
     When a bottom drawer opens before the system measurement is ready
-    Then it uses conservative clearance on the first frame
-    And it uses the measured padding when the system insets arrive
+    Then it uses conservative clearance until the current viewport is measured
+    And it applies the system layout report even when all insets are zero
