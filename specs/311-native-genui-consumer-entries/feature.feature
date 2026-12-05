@@ -67,3 +67,9 @@ Feature: App-owned components on native generative surfaces
       When the application bundles a surface that registers only delivery
       Then the bundle contains the delivery view
       And the bundle excludes the pickup view and the full Kimen registry
+
+    # S10
+    Scenario: A view with no declared events reports a named action on activation
+      Given the app maps the delivery card's implicit click activation
+      When the person activates the confirmation control bound to a named action
+      Then the surface reports that action

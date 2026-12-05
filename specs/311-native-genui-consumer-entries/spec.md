@@ -6,7 +6,8 @@ Native component in the surface registry. Every declared prop, slot and
 event has one explicit native target. A registration names its required
 provider groups, including an empty list when it uses semantic tokens alone.
 An incompatible entry or mapping stops the whole subtree before any native
-view runs. Literal slot text becomes themed native text.
+view runs. Literal slot text becomes themed native text. A catalog entry
+with no declared events can map implicit click for a binding by name.
 
 Full and streaming preflight apply the same registration checks. Streaming
 holds accepted content up to the first rejected subtree. Buffered content
@@ -114,4 +115,10 @@ Feature: App-owned components on native generative surfaces
       When the application bundles a surface that registers only delivery
       Then the bundle contains the delivery view
       And the bundle excludes the pickup view and the full Kimen registry
+
+    # S10
+    Scenario: A view with no declared events reports a named action on activation
+      Given the app maps the delivery card's implicit click activation
+      When the person activates the confirmation control bound to a named action
+      Then the surface reports that action
 ```

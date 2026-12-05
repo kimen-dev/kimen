@@ -4,6 +4,7 @@ import { getIcon } from '#kimen-shared/icon-registry';
 import {
   chipActivationFor,
   chipActivations,
+  DEFAULT_ACTIVATION_EVENT,
   declaredEvents,
   dialogActionEvent,
   dialogActivation,
@@ -74,7 +75,12 @@ function consumerMappingIssue(
     if (value === null || typeof value !== 'object' || Array.isArray(value))
       return `requires an explicit ${kind} mapping`;
     for (const [name, target] of Object.entries<unknown>(targets)) {
-      if (!Object.hasOwn(entry[kind], name)) return `maps undeclared ${kind} member "${name}"`;
+      const implicitClick =
+        kind === 'events' &&
+        name === DEFAULT_ACTIVATION_EVENT &&
+        declaredEvents(entry).length === 0;
+      if (!Object.hasOwn(entry[kind], name) && !implicitClick)
+        return `maps undeclared ${kind} member "${name}"`;
       if (
         typeof target !== 'string' ||
         target.trim().length === 0 ||
@@ -125,7 +131,7 @@ export function nativeBindings(
       return Object.fromEntries(PROMPT_INPUT_ACTIVATIONS.map((event) => [event, action]));
     if (dialogActionEvent(node.component, events)) return { [dialogActivation(authored)]: action };
   }
-  return { [entry.activationEvent ?? events[0] ?? 'click']: action };
+  return { [entry.activationEvent ?? events[0] ?? DEFAULT_ACTIVATION_EVENT]: action };
 }
 
 function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: ReadonlySet<string>) {
