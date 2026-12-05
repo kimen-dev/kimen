@@ -11,6 +11,7 @@ import { defineConfig } from 'vitest/config';
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
+import { holdBrowserRoute } from './scripts/held-browser-route.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
 import {
@@ -58,11 +59,8 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 
 const browser = configuredBrowser as SupportedBrowser;
 const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
-interface SubdivisionChunkHold {
-  requested: boolean;
-  release?: () => void;
-}
-const subdivisionChunkHolds = new WeakMap<Page, SubdivisionChunkHold>();
+type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
+const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
@@ -112,10 +110,7 @@ if (visualExcludes.length > 0) {
 // undo the emulation before the test could read it.
 const cdpSessions = new WeakMap<object, Promise<{ send: CdpSend }>>();
 const selectPositionImportPath = /\/ki-select-managed-position\.js(?:\?|$)/u;
-const heldSelectPositionImports = new WeakMap<
-  Page,
-  { started: Promise<string>; release: () => void }
->();
+const heldSelectPositionImports = new WeakMap<Page, HeldBrowserRoute>();
 type CdpSend = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
@@ -298,23 +293,9 @@ export default defineConfig({
       },
       commands: {
         holdSelectPositionImport: defineBrowserCommand(async ({ page }) => {
-          let markStarted: (url: string) => void = () => undefined;
-          let release: () => void = () => undefined;
-          const started = new Promise<string>((resolve) => {
-            markStarted = resolve;
-          });
-          const held = new Promise<void>((resolve) => {
-            release = resolve;
-          });
-          heldSelectPositionImports.set(page, { started, release });
-          await page.route(
-            selectPositionImportPath,
-            async (route) => {
-              markStarted(route.request().url());
-              await held;
-              await route.continue();
-            },
-            { times: 1 },
+          heldSelectPositionImports.set(
+            page,
+            await holdBrowserRoute(page, selectPositionImportPath),
           );
         }),
         waitForSelectPositionImport: defineBrowserCommand(async ({ page }) => {
@@ -323,9 +304,9 @@ export default defineConfig({
           return await hold.started;
         }),
         releaseSelectPositionImport: defineBrowserCommand(async ({ page }) => {
-          heldSelectPositionImports.get(page)?.release();
+          const hold = heldSelectPositionImports.get(page);
           heldSelectPositionImports.delete(page);
-          await page.unroute(selectPositionImportPath);
+          await hold?.release();
         }),
         auditDocExample,
         followDocPagination,
@@ -353,24 +334,15 @@ export default defineConfig({
           }
         }),
         holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
-          const hold: SubdivisionChunkHold = { requested: false };
-          const held = new Promise<void>((release) => {
-            hold.release = release;
-          });
-          subdivisionChunkHolds.set(page, hold);
-          await page.route(subdivisionChunk, async (route) => {
-            hold.requested = true;
-            await held;
-            await route.continue();
-          });
+          subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));
         }),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),
         releaseDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
-          subdivisionChunkHolds.get(page)?.release?.();
+          const hold = subdivisionChunkHolds.get(page);
           subdivisionChunkHolds.delete(page);
-          await page.unroute(subdivisionChunk);
+          await hold?.release();
         }),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
