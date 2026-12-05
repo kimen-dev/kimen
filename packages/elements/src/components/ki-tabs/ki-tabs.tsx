@@ -1,4 +1,5 @@
 import { Build, Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { rovingTabIndex } from '../../utils/roving-focus';
 import {
@@ -350,6 +351,7 @@ export class KiTabs {
    * physical, so they hold in either writing direction.
    */
   private revealTab(tab: HTMLElement): void {
+    if (isServer) return;
     const strip = this.tabStrip;
     // Nothing to do unless the strip measurably overflows (also covers
     // runtimes with no layout, where both sizes are absent).
