@@ -44,7 +44,7 @@ export function bundleNativeEntry(entry, options) {
   return bundleNativeConsumer(`export * from ${JSON.stringify(subpath)};`, options);
 }
 
-function staticOutputs(outputs, root) {
+export function staticOutputs(outputs, root) {
   const paths = new Set([root]);
   for (const path of paths) {
     const output = outputs[path];
