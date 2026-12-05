@@ -8204,7 +8204,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly minlength: {
           readonly type: "number";
-          readonly description: "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.";
+          readonly description: "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.";
           readonly minimum: 0;
           readonly maximum: 2147483647;
         };

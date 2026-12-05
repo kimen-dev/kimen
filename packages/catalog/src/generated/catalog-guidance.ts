@@ -2843,7 +2843,7 @@ export const catalogGuidance: CatalogGuidance = {
       "maxlength": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
       "maxlength-error-text": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
       "maxlength-mode": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
-      "minlength": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+      "minlength": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
       "name": "Form-data key used when the textarea submits with a form.\nWhen to use: provide for fields whose text must be included in FormData.\nWhen NOT to use: omit for display-only or client-only fields.",
       "placeholder": "Hint shown while the textarea is empty.\nWhen to use: add an example or short formatting hint. When NOT to use: do\nnot use placeholder as the accessible name or required instruction.",
       "readonly": "Makes the textarea focusable and selectable while rejecting edits.\nWhen to use: show submitted or policy text that should still be included\nin form data. When NOT to use: do not use readonly to remove a field from\nsubmission; use disabled.",

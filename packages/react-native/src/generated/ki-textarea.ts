@@ -104,7 +104,8 @@ export interface KiTextareaProps {
    */
   maxlengthMode?: "hard" | "soft" | undefined;
   /**
-   * Native minimum length in UTF-16 code units for a nonempty user edit.
+   * Minimum length in UTF-16 code units for nonempty normalized text,
+   * including values assigned by the host.
    * When to use: require a minimum number of characters in an answer.
    */
   minlength?: number | undefined;

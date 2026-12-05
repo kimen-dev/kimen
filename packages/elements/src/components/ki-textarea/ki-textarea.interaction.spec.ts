@@ -124,3 +124,24 @@ it('S6 computes minimum validity after a fitted edit and after a normalized host
     control,
   );
 });
+
+it('S6 preserves the browser minimum message and honors a localized host override', () => {
+  const { field, handlers, control, internals } = textareaFixture();
+  field.minlength = 3;
+  control.value = 'AB';
+  control.validity.tooShort = true;
+  control.validationMessage = 'Escribe al menos 3 caracteres.';
+  handlers.handleInput(trustedEvent);
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooShort: true }),
+    control.validationMessage,
+    control,
+  );
+  field.errorText = 'Añade más texto.';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooShort: true }),
+    field.errorText,
+    control,
+  );
+});

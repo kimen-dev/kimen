@@ -92,7 +92,7 @@
       "minlength": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+        "description": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"
@@ -1350,7 +1350,7 @@
       "minlength": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+        "description": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"

@@ -96,7 +96,8 @@ export class KiTextarea {
   @Prop({ reflect: true }) maxlengthMode?: 'soft' | 'hard' = 'soft';
 
   /**
-   * Native minimum length in UTF-16 code units for a nonempty user edit.
+   * Minimum length in UTF-16 code units for nonempty normalized text,
+   * including values assigned by the host.
    * When to use: require a minimum number of characters in an answer.
    *
    * @minimum 0
@@ -542,11 +543,10 @@ export class KiTextarea {
       length < minimum &&
       !this.effectiveDisabled &&
       !this.readonly;
+    const nativeMessage = this.textarea.validationMessage;
     const message = tooLong
       ? fieldText(this.maxlengthErrorText) || defaultMaxlengthErrorText
-      : tooShort
-        ? `Enter at least ${String(minimum)} characters.`
-        : this.textarea.validationMessage;
+      : nativeMessage || (tooShort ? `Enter at least ${String(minimum)} characters.` : '');
 
     this.internals.setValidity(
       { valueMissing, customError: hasCustomError, tooShort, tooLong },

@@ -62466,7 +62466,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+              "description": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
               "minimum": 0,
               "maximum": 2147483647
             },
@@ -62677,7 +62677,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+              "description": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
               "attribute": "minlength",
               "reflects": true,
               "minimum": 0,

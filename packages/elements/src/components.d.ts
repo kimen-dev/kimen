@@ -7702,7 +7702,7 @@ export namespace Components {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -20801,7 +20801,7 @@ declare namespace LocalJSX {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */
