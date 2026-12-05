@@ -1568,6 +1568,7 @@
           "^default",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
+          "{workspaceRoot}/specs/311-native-genui-consumer-entries/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",

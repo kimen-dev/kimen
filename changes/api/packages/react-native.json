@@ -81,6 +81,12 @@
           ],
           "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-color' | 'chart-period' | 'chart-statuses' | 'meter-thresholds' | 'chart-quantity' | 'chart-line' | 'chart-domain' | 'chart-axes' | 'chart-markers' | 'chart-nodes' | 'chart-links' | 'sparkline-values';"
         },
+        "GenUiConsumerMapping": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface GenUiConsumerMapping {\n    readonly catalogEntry: CatalogEntry;\n    readonly props: Readonly<Record<string, string>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n}"
+        },
         "GenUiOptions": {
           "kinds": [
             "type"
@@ -91,7 +97,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface GenUiRegistration {\n    readonly component: ComponentType<never>;\n    readonly themeGroups: readonly NativeComponentTag[];\n}"
+          "signature": "interface GenUiRegistration {\n    readonly component: ComponentType<never>;\n    readonly themeGroups: readonly NativeComponentTag[];\n    readonly consumer?: GenUiConsumerMapping;\n}"
         },
         "GenUiRegistry": {
           "kinds": [

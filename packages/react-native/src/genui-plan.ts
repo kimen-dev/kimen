@@ -1,5 +1,5 @@
 import { catalogStructure } from '#kimen-shared/catalog-structure';
-import { validatePlainData } from '#kimen-shared/catalog-validate';
+import { FORBIDDEN_KEYS, validatePlainData } from '#kimen-shared/catalog-validate';
 import { getIcon } from '#kimen-shared/icon-registry';
 import {
   chipActivationFor,
@@ -14,7 +14,7 @@ import {
 } from '#kimen-shared/catalog-prepare';
 import { canonicalSlotChildren, nativeSlotMode } from './genui-slots.js';
 import type { NativeComponentTag } from './generated/theme-types.js';
-import type { GenUiRegistry } from './genui-registry.js';
+import type { GenUiRegistration, GenUiRegistry } from './genui-registry.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { nativeGenUiMap } from './generated/genui-map.js';
 import type { Catalog, CatalogEntry, UiSpec, UiSpecNode } from '../../catalog/src/validate.js';
@@ -37,6 +37,59 @@ function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined
 
 export function nativeEntry(tag: string): NativeEntry | undefined {
   return own(nativeEntries, tag);
+}
+
+const reservedTargets = new Set([...FORBIDDEN_KEYS, 'key', 'ref', '__self', '__source']);
+
+function isReactView(component: unknown): boolean {
+  if (typeof component === 'function') return true;
+  if (typeof component !== 'object' || component === null) return false;
+  const kind: unknown = Reflect.get(component, '$$typeof');
+  return (
+    kind === Symbol.for('react.memo') ||
+    kind === Symbol.for('react.forward_ref') ||
+    kind === Symbol.for('react.lazy')
+  );
+}
+
+function consumerMappingIssue(
+  tag: string,
+  entry: CatalogEntry,
+  registration: GenUiRegistration,
+): string | undefined {
+  const { consumer, component, themeGroups } = registration;
+  if (consumer?.catalogEntry !== entry || entry.tag !== tag)
+    return 'must use the matching entry from the active catalog';
+  if (!isReactView(component)) return 'must supply a React component';
+  if (
+    !Array.isArray(themeGroups) ||
+    !themeGroups.every((group: unknown) => typeof group === 'string')
+  )
+    return 'must declare its required native theme groups';
+
+  const used = new Set<string>();
+  for (const kind of ['props', 'slots', 'events'] as const) {
+    const targets = consumer[kind];
+    const value: unknown = targets;
+    if (value === null || typeof value !== 'object' || Array.isArray(value))
+      return `requires an explicit ${kind} mapping`;
+    for (const [name, target] of Object.entries<unknown>(targets)) {
+      if (!Object.hasOwn(entry[kind], name)) return `maps undeclared ${kind} member "${name}"`;
+      if (
+        typeof target !== 'string' ||
+        target.trim().length === 0 ||
+        reservedTargets.has(target) ||
+        used.has(target)
+      )
+        return `requires a distinct native prop for ${kind} member "${name}"`;
+      used.add(target);
+    }
+    for (const name of Object.keys(entry[kind])) {
+      if (!Object.hasOwn(targets, name))
+        return `is missing a native target for ${kind} member "${name}"`;
+    }
+  }
+  return undefined;
 }
 
 export const controlledFields: Readonly<Record<string, 'value' | 'checked'>> = {
@@ -78,7 +131,10 @@ export function nativeBindings(
 function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: ReadonlySet<string>) {
   return (node: UiSpecNode, path: string, parent?: UiSpecNode): RenderDiagnostic[] => {
     const tag = node.component;
-    const native = nativeEntry(tag);
+    const canonical = nativeEntry(tag);
+    const registration = own(registry, tag);
+    const consumer = registration?.consumer;
+    const native = canonical ?? consumer;
     const entry = own(catalog.components, tag);
     const issues: RenderDiagnostic[] = [];
     function reject(rule: string, suffix: string, value: string) {
@@ -89,15 +145,36 @@ function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: Reado
         message: `${tag} has no native mapping for "${value}"`,
       });
     }
-    if (!native || !entry || !own(registry, tag)) {
+    if (!native || !entry || !registration) {
       reject('unsupported-native-tag', '.component', tag);
       return issues;
+    }
+    if (consumer !== undefined) {
+      const mismatch =
+        canonical || tag.startsWith('ki-') || Object.hasOwn(catalogStructure.components, tag)
+          ? 'must use the canonical Kimen mapping'
+          : consumerMappingIssue(tag, entry, registration);
+      if (mismatch) {
+        return [
+          {
+            rule: 'incompatible-native-registration',
+            path: `${path}.component`,
+            value: tag,
+            message: `${tag} ${mismatch}`,
+          },
+        ];
+      }
     }
     for (const [name, value] of Object.entries(node.props ?? {})) {
       if (!Object.hasOwn(native.props, name) || own(entry.props, name)?.format === 'idref') {
         reject('unsupported-native-prop', `.props.${name}`, name);
       }
-      if (name === 'icon' && typeof value === 'string' && (!icons.has(value) || !getIcon(value))) {
+      if (
+        canonical &&
+        name === 'icon' &&
+        typeof value === 'string' &&
+        (!icons.has(value) || !getIcon(value))
+      ) {
         issues.push({
           message: `${tag} requires an icon this surface offers`,
           path: `${path}.props.${name}`,
@@ -175,12 +252,21 @@ export function nativeSpecGuard(
   },
 ): (spec: UiSpec, path?: string) => RenderDiagnostic[] {
   const catalog = options?.catalog ?? catalogStructure;
+  // Keep the canonical definitions for every Kimen tag while preserving the
+  // app's entries for mixed trees. prepareUiSpec already checked the active catalog.
+  const canonicalCatalog =
+    catalog === catalogStructure
+      ? undefined
+      : {
+          ...catalogStructure,
+          components: { ...catalog.components, ...catalogStructure.components },
+        };
   const guard = nativeNodeGuard(catalog, options?.registry ?? {}, new Set(options?.icons));
   return (spec, path = 'root') => {
-    if (catalog !== catalogStructure) {
+    if (canonicalCatalog) {
       const canonical = validatePlainData(
         spec,
-        { ...options, catalog: catalogStructure },
+        { ...options, catalog: canonicalCatalog },
         undefined,
         {
           rootPath: path,
@@ -202,10 +288,21 @@ export function nativeThemeDiagnostics(
   loaded: NativeThemeGroups | undefined,
 ): RenderDiagnostic[] {
   return guardTree(root, path, (node, at) => {
+    const registration = own(registry, node.component);
     const required = new Set([
       ...(nativeEntry(node.component)?.themeGroups ?? []),
-      ...(own(registry, node.component)?.themeGroups ?? []),
+      ...(registration?.themeGroups ?? []),
     ]);
+    if (!loaded && required.size === 0 && registration?.consumer) {
+      return [
+        {
+          rule: 'missing-native-theme-provider',
+          path: `${at}.component`,
+          value: node.component,
+          message: `${node.component} requires KimenThemeProvider`,
+        },
+      ];
+    }
     return [...required]
       .filter((group) => !loaded?.has(group))
       .map((group) => ({

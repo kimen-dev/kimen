@@ -39,11 +39,12 @@ import {
 } from './genui-plan.js';
 import type { NativeThemeGroups } from './genui-plan.js';
 import type { GenUiRegistry } from './genui-registry.js';
+import { snapshotRegistry } from './genui-registry.js';
 import { nativeSlotMode } from './genui-slots.js';
 import { cancelNavigationFor } from './navigation.js';
 import { Theme, useThemeContext } from './theme-context.js';
 
-export type { GenUiRegistration, GenUiRegistry } from './genui-registry.js';
+export type { GenUiConsumerMapping, GenUiRegistration, GenUiRegistry } from './genui-registry.js';
 export type {
   ActionEvent,
   PreflightOptions,
@@ -158,7 +159,7 @@ export function createGenUiStream(
 ): KiGenUiStream {
   const listeners = new Set<() => void>();
   const surfaces = new Set<{ readonly groups: NativeThemeGroups | undefined }>();
-  const registry = { ...options.registry };
+  const registry = snapshotRegistry(options.registry);
   const guard = nativeSpecGuard({ ...options, registry });
   let snapshot: StreamSnapshot = { roots: [], diagnostic: undefined };
   const publish = () => {
@@ -339,11 +340,11 @@ function Surface({
     reactKey: string,
     parent?: UiSpecNode,
   ): ReactElement {
-    const native = nativeEntry(node.component);
     const entry = catalog.components[node.component];
     const registration = Object.hasOwn(options.registry, node.component)
       ? options.registry[node.component]
       : undefined;
+    const native = nativeEntry(node.component) ?? registration?.consumer;
     if (!native || !entry || !registration)
       throw new Error('Native GenUI requires a prepared node.');
     const props = node.props ?? {};
@@ -370,7 +371,8 @@ function Surface({
     for (const [slot, children] of Object.entries(node.slots ?? {})) {
       const name = native.slots[slot];
       if (name === undefined) continue;
-      const wrapText = nativeSlotMode(node.component, slot) === 'view-text';
+      const wrapText =
+        registration.consumer !== undefined || nativeSlotMode(node.component, slot) === 'view-text';
       const content = children.map((child, index): ReactNode => {
         if (typeof child === 'string')
           return wrapText ? <SlotText key={index}>{child}</SlotText> : child;
