@@ -270,28 +270,36 @@ it('S13 refuses a rebuilt narrowed registration even after another registration 
   expectUnverifiedCatalog(extension.catalog);
 });
 
-it('S13 validates an extended component map from one capture and grants it no root trust', () => {
-  const { catalogSchemaVersion, components } = narrowChip();
-  const readMap = vi.fn();
-  const base = new Proxy(
-    { catalogSchemaVersion, components: { ...components } },
-    {
-      getOwnPropertyDescriptor(target, key) {
-        if (key === 'components') readMap();
-        return Reflect.getOwnPropertyDescriptor(target, key);
+it.each(['component map', 'restriction marker'])(
+  'S13 ignores a late %s when registering against a captured base',
+  (late) => {
+    const { catalogSchemaVersion, components } = narrowChip();
+    const readMap = vi.fn();
+    const base = new Proxy(
+      { catalogSchemaVersion, components: { ...components } },
+      {
+        getOwnPropertyDescriptor(target, key) {
+          if (key === 'restricted' && late === 'restriction marker' && readMap.mock.calls.length) {
+            return { configurable: true, enumerable: true, value: true };
+          }
+          const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
+          if (key !== 'components' || !descriptor) return descriptor;
+          readMap();
+          return readMap.mock.calls.length > 1 && late === 'component map'
+            ? { ...descriptor, value: components }
+            : descriptor;
+        },
       },
-    },
-  );
-  const extension = createCatalog(
-    {
-      components: { 'host-note': { ...catalogData.components['ki-card'], tag: 'host-note' } },
-    },
-    { extend: base },
-  );
-  if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
-  expect(readMap).toHaveBeenCalledTimes(1);
-  expectUnverifiedCatalog(extension.catalog);
-});
+    );
+    const extension = createCatalog(
+      { components: { 'host-note': { ...catalogData.components['ki-card'], tag: 'host-note' } } },
+      { extend: base },
+    );
+    if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
+    expectUnverifiedCatalog(extension.catalog);
+    expect(readMap).toHaveBeenCalledTimes(1);
+  },
+);
 
 const copies = [
   ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
