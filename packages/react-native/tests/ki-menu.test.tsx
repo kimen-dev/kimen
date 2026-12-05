@@ -94,6 +94,32 @@ it('S14 uses a destination button as the menu action, with a development warning
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('destination'));
 });
 
+it('S14 gives menu state precedence over a destination’s standalone toggle and disclosure', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const select = jest.fn();
+  const speech = spoken();
+  const menu = (expanded: 'true' | 'false') => (
+    <KiMenu
+      anchor={
+        <KiButton href="/files" toggle expanded={expanded} onKiChange={select}>
+          Files
+        </KiButton>
+      }
+    >
+      {choices}
+    </KiMenu>
+  );
+  const view = await renderOverlay(menu('false'));
+  await view.rerender(overlayTheme(menu('true')));
+  expect(speech).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Files'));
+  expect(select).not.toHaveBeenCalled();
+  expect(action('Files').props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Files' },
+  ]);
+});
+
 it.each(['text', 'render prop', 'nested render prop'] as const)(
   'S14 follows the implicit name of a %s trigger on the open menu',
   async (kind) => {

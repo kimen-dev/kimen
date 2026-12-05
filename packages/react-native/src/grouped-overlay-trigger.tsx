@@ -6,6 +6,8 @@ import { isOverlayControl } from './overlay-control.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import type { OverlayTriggerProps, TriggerProps } from './overlay-trigger.js';
 
+const menuAction = { href: undefined, expanded: undefined, toggle: false };
+
 /** Give a canonical button's rendered Pressable the overlay activation and group paint. */
 export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
   const group = use(GroupedAnchorPresentation);
@@ -40,7 +42,7 @@ export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
             },
           }}
         >
-          {destination ? cloneElement(element, { href: undefined }) : element}
+          {destination ? cloneElement(element, menuAction) : element}
         </GroupedControl.Provider>
       )}
     />
