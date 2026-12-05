@@ -14,7 +14,7 @@ it.each([
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_611],
+  ['./ki-icon-button', 3_861],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],

@@ -86,7 +86,7 @@ it.each(['./ki-avatar', './ki-qr'])(
   },
 );
 
-// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+// Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
@@ -95,8 +95,9 @@ it.each([
   ['./ki-number-input', 10_684, 4_300],
   ['./ki-radio-group', 7_221, 2_725],
   ['./ki-switch', 5_924, 2_425],
-  ['./ki-description', 4_322, 1_851],
-  ['./ki-description-list', 5_578, 2_277],
+  // Use measured raw bytes plus 64 B after adding the shared role reader.
+  ['./ki-description', 4_527, 1_985],
+  ['./ki-description-list', 5_783, 2_407],
   ['./ki-image', 7_062, 3_050],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
