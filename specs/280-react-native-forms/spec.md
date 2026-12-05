@@ -234,7 +234,7 @@ Feature: Native form controls participate in mobile accessibility
 | S20 | Applies | Assigning the value programmatically replaces the displayed value. |
 | S21 | Applies | Submitting an empty required input reveals its invalid appearance and message. |
 | S7 | Adapted | Native hardware focus reaches the editor and enables its focus treatment. |
-| S8 | Applies | The editor action activates the first submit action or submits the form directly when there is no authored submit action. |
+| S8 | Applies | The editor action activates the first submit button in current tree order, is blocked if that button is disabled, or submits the form directly when there is no authored submit button. |
 | S22 | Adapted | Android presents the selectable value as native text eligible for Tab and D-pad focus. Kimen draws no focus ring. iOS disables the underlying noneditable UITextField, which has no editing focus stop or Kimen ring. Verify system focus reachability and highlights on device. |
 | S9 | Applies | The field is exposed as a labeled text entry. |
 | S10 | Adapted | The editor name includes the localized required instruction. |

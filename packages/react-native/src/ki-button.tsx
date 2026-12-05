@@ -58,6 +58,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
+      target={formAction?.target}
       variant={controlVariant(variant, 'ki-button', theme.theme)}
       tone={controlTone(tone)}
       size={resolvedSize}
@@ -81,7 +82,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
       onActivate={() => {
         if (!destination) selection.activate();
         else if (allowsNavigation(onClick)) navigateNative(destination, route);
-        if (formAction) formAction();
+        if (formAction) formAction.activate();
         else onClick?.();
       }}
     >

@@ -18,14 +18,16 @@ import { useAnnouncement } from './activity.js';
 import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import {
+  compareFormPosition,
   DisabledFormFieldset,
+  FormOrder,
   FormSubmitRequest,
   NativeForm,
   formEntries,
   submittedValues,
   useFormDisabled,
 } from './form-controller.js';
-import type { KiNativeFormEntry, KiNativeFormField } from './form-controller.js';
+import type { FormSubmitter, KiNativeFormEntry, KiNativeFormField } from './form-controller.js';
 import {
   sameSchemaValidation,
   schemaDefinition,
@@ -115,9 +117,9 @@ export function KiForm(props: KiFormProps): ReactElement {
   const { tokens, direction, typography } = useComponentTheme('ki-form');
   const root = useRef<ComponentRef<typeof View>>(null);
   const disabled = useFormDisabled();
-  const submitters = useRef(new Map<string, () => void>());
-  const registerSubmitter = useCallback((id: string, activate: () => void) => {
-    submitters.current.set(id, activate);
+  const submitters = useRef(new Map<string, () => FormSubmitter>());
+  const registerSubmitter = useCallback((id: string, read: () => FormSubmitter) => {
+    submitters.current.set(id, read);
     return () => {
       submitters.current.delete(id);
     };
@@ -375,6 +377,24 @@ export function KiForm(props: KiFormProps): ReactElement {
     );
   }
 
+  const body = options.schema ? [] : overlayTextRuns(options.children);
+  function authoredRuns(runs: ReturnType<typeof overlayTextRuns>, start: number, grid = false) {
+    return runs.map((run, index) => {
+      const content = typeof run === 'string' ? <Text>{run}</Text> : run.node;
+      return (
+        <FormOrder.Provider key={typeof run === 'string' ? index : run.key} value={start + index}>
+          {grid ? (
+            <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: tokens['ki-form-field-min'] }}>
+              {content}
+            </View>
+          ) : (
+            content
+          )}
+        </FormOrder.Provider>
+      );
+    });
+  }
+
   return (
     <NativeForm.Provider
       value={{
@@ -385,8 +405,10 @@ export function KiForm(props: KiFormProps): ReactElement {
         requiredFieldLabel: options.requiredFieldLabel,
         registerSubmitter,
         submitOnEditing: () => {
-          const first = submitters.current.values().next().value;
-          if (first) first();
+          const [first] = [...submitters.current.values()]
+            .map((read) => read())
+            .sort(compareFormPosition);
+          if (first) first.activate();
           else controller.submit();
         },
         submitFrom: (entry) => {
@@ -463,10 +485,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                     requiredLabel={options.requiredFieldLabel}
                     draft={schemaDraft(current, name, field)}
                     chooseLabel={options.chooseLabel}
-                    submitOnEnter={
-                      submitRequest !== undefined ||
-                      (options.showActions && options.actions == null)
-                    }
+                    submitOnEnter={submitRequest !== undefined || options.showActions}
                     onEdit={(value) => {
                       setDraft({ source: options.value, values: { ...current, [name]: value } });
                       setValidation(
@@ -482,29 +501,13 @@ export function KiForm(props: KiFormProps): ReactElement {
               ))}
             </Suspense>
           ) : (
-            overlayTextRuns(options.children).map((run, index) => {
-              const content = typeof run === 'string' ? <Text>{run}</Text> : run.node;
-              return options.fieldGrid ? (
-                <View
-                  key={typeof run === 'string' ? index : run.key}
-                  style={{ flexGrow: 1, flexShrink: 1, flexBasis: tokens['ki-form-field-min'] }}
-                >
-                  {content}
-                </View>
-              ) : typeof run === 'string' ? (
-                <Text key={index}>{run}</Text>
-              ) : (
-                run.node
-              );
-            })
+            authoredRuns(body, 0, options.fieldGrid)
           )}
         </View>
         {options.showActions && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-form-gap'] }}>
             {options.actions != null ? (
-              overlayTextRuns(options.actions).map((run, index) =>
-                typeof run === 'string' ? <Text key={index}>{run}</Text> : run.node,
-              )
+              authoredRuns(overlayTextRuns(options.actions), body.length)
             ) : (
               <>
                 {button('submit', options.submitLabel, controller.submit, true)}

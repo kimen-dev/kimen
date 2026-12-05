@@ -36,6 +36,28 @@ interface RegisteredField {
   readonly clearError: () => void;
 }
 
+type FormTarget = ComponentRef<typeof View>;
+
+interface FormPosition {
+  readonly slot: number;
+  readonly target?: FormTarget | null | undefined;
+}
+
+export interface FormSubmitter extends FormPosition {
+  activate(): void;
+}
+
+export function compareFormPosition(left: FormPosition, right: FormPosition): number {
+  if (left.slot !== right.slot) return left.slot - right.slot;
+  if (!left.target || !right.target) return 0;
+  // Fabric exposes the standard Node bitmask. Test renderers can omit the method.
+  const target: { compareDocumentPosition?: FormTarget['compareDocumentPosition'] } = left.target;
+  const position = target.compareDocumentPosition?.(right.target) ?? 0;
+  if (position & 1) return 0; // DOCUMENT_POSITION_DISCONNECTED
+  if (position & 4) return -1; // DOCUMENT_POSITION_FOLLOWING
+  return position & 2 ? 1 : 0; // DOCUMENT_POSITION_PRECEDING
+}
+
 interface NativeFormContext {
   readonly controller: KiNativeFormController;
   readonly errors: ReadonlyMap<string, string>;
@@ -43,12 +65,14 @@ interface NativeFormContext {
   readonly clearError: (id: string) => void;
   readonly submitFrom: (entry: KiNativeFormEntry | undefined) => void;
   readonly submitOnEditing: () => void;
-  readonly registerSubmitter: (id: string, activate: () => void) => () => void;
+  readonly registerSubmitter: (id: string, read: () => FormSubmitter) => () => void;
   readonly refreshLayout: () => void;
   readonly register: (id: string, read: () => KiNativeFormField) => () => void;
 }
 
 export const NativeForm = createContext<NativeFormContext | null>(null);
+/** The current index of a keyed field or actions slot child. */
+export const FormOrder = createContext(0);
 export const DisabledFormFieldset = createContext(false);
 
 export function useFormDisabled(disabled = false): boolean {
@@ -62,8 +86,10 @@ export function useFormAction(
   onClick: (() => void) | undefined,
   name?: string,
   value?: string,
-): (() => void) | undefined {
+): { activate: () => void; target: RefObject<FormTarget | null> } | undefined {
   const form = use(NativeForm);
+  const slot = use(FormOrder);
+  const target = useRef<FormTarget>(null);
   const register = type === 'submit' ? form?.registerSubmitter : undefined;
   const id = useId();
   function activate() {
@@ -72,18 +98,15 @@ export function useFormAction(
     if (type === 'reset') form.controller.reset();
     if (type === 'submit') form.submitFrom(name ? [name, value ?? ''] : undefined);
   }
-  const action = useRef(activate);
+  const action = useRef({ activate, slot });
   useInsertionEffect(() => {
-    action.current = activate;
+    action.current = { activate, slot };
   });
   useInsertionEffect(
-    () =>
-      register?.(id, () => {
-        action.current();
-      }),
+    () => register?.(id, () => ({ ...action.current, target: target.current })),
     [id, register],
   );
-  return form && (type === 'reset' || type === 'submit') ? activate : undefined;
+  return form && (type === 'reset' || type === 'submit') ? { activate, target } : undefined;
 }
 
 /** A composite can own submission for a specific form controller without changing validation. */

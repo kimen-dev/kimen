@@ -4,7 +4,8 @@
 import { KiButton } from '@kimen/react-native/ki-button';
 import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
+import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -16,7 +17,7 @@ import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-input';
 import { fields, renderFields } from './fields-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const editor = () => screen.getByLabelText('Email');
 
@@ -285,3 +286,41 @@ it('S28 validates absolute URLs with React Native’s URL installed', async () =
     if (original) Object.defineProperty(globalThis, 'URL', original);
   }
 });
+
+it.each([false, true])(
+  'S8 respects reordered keyed submit actions, first disabled is %s',
+  async (disabled) => {
+    const submit = jest.fn();
+    const draft = jest.fn();
+    const publish = jest.fn();
+    const groups = [tokens, formTokens, buttonTokens, spinnerTokens];
+    const actions = [
+      <KiButton key="draft" type="submit" name="action" value="draft" onClick={draft}>
+        Save draft
+      </KiButton>,
+      <KiButton
+        key="publish"
+        type="submit"
+        name="action"
+        value="publish"
+        onClick={publish}
+        disabled={disabled}
+      >
+        Publish
+      </KiButton>,
+    ];
+    const form = (moved: boolean) => (
+      <KiForm onKiSubmit={submit} actions={moved ? [...actions].reverse() : actions}>
+        <KiInput name="title" label="Title" value="Article" />
+      </KiForm>
+    );
+    const view = await renderThemed(form(false), { groups });
+    await view.rerender(themed(form(true), { groups }));
+    await fireEvent(screen.getByLabelText('Title'), 'submitEditing');
+    expect(draft).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledTimes(disabled ? 0 : 1);
+    expect(submit.mock.calls).toEqual(
+      disabled ? [] : [[{ values: { title: 'Article', action: 'publish' } }]],
+    );
+  },
+);

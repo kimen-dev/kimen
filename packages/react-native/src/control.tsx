@@ -1,5 +1,5 @@
 import { use, useEffect, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
@@ -62,6 +62,7 @@ interface ControlProps {
   readonly tone: Tone;
   readonly size: Size;
   readonly role: AccessibilityRole;
+  readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
   readonly state?: AccessibilityState;
@@ -86,6 +87,7 @@ export function Control({
   tone,
   size,
   role,
+  target,
   hint,
   label,
   state,
@@ -187,6 +189,7 @@ export function Control({
 
   const control = (
     <Pressable
+      ref={target}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
