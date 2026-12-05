@@ -25,7 +25,10 @@ export interface MenuSurfaceProps {
   initialFocus?: (() => void) | undefined;
   onSelect: KiMenuProps['onKiSelect'];
   header?: (closing: OverlayClosingRef) => ReactNode;
-  children: (entry: OverlayOpenerRef) => ReactNode;
+  children: (
+    entry: OverlayOpenerRef,
+    report: (detail: KiMenuSelectDetail, close: boolean) => void,
+  ) => ReactNode;
 }
 
 export function MenuSurface({
@@ -87,19 +90,18 @@ export function MenuSurface({
         padding: tokens['ki-menu-padding'],
       }}
     >
-      {(entry, closeSheet, closing) => (
-        <>
-          {header?.(closing)}
-          <MenuActions.Provider
-            value={(detail, close) => {
-              if (close) closeSheet();
-              setNotification(detail);
-            }}
-          >
-            {children(entry)}
-          </MenuActions.Provider>
-        </>
-      )}
+      {(entry, closeSheet, closing) => {
+        const report = (detail: KiMenuSelectDetail, close: boolean) => {
+          if (close) closeSheet();
+          setNotification(detail);
+        };
+        return (
+          <>
+            {header?.(closing)}
+            <MenuActions.Provider value={report}>{children(entry, report)}</MenuActions.Provider>
+          </>
+        );
+      }}
     </CompositeSheet>
   );
 }

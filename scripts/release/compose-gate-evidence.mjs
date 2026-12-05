@@ -12,15 +12,45 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { discoverMandatoryEvidenceIds } from '../gates/check-capabilities.mjs';
 
 // The engines the release browser matrix runs (spec 018 S6).
 export const RELEASE_BROWSER_ENGINES = Object.freeze(['chromium', 'firefox', 'webkit']);
 
 // The evidence ID gates-suite.sh gives the complete browser gate.
 export const BROWSER_GATE_EVIDENCE_ID = 'test-browser';
+const requiredCore = [
+  ...(await discoverMandatoryEvidenceIds()).filter(
+    (id) => !['core', BROWSER_GATE_EVIDENCE_ID].includes(id),
+  ),
+  'release-node-consumer',
+];
 
 // gates-browser.sh names the elements suite of a sharded run this way.
 const SHARD_ID = /^test-browser:([a-z]+):([1-9][0-9]*)\/([1-9][0-9]*)$/u;
+const VISUAL_SCOPES = ['elements', 'animation'];
+
+function visualEvidence(rows, label, last) {
+  const plans = new Map();
+  const specs = [];
+  for (const scope of VISUAL_SCOPES) {
+    const prefix = `release-visual-plan:${scope}:`;
+    const planned = rows.filter(({ id }) => id.startsWith(prefix));
+    if (planned.length !== 1 || !/^[1-9][0-9]*$/u.test(planned[0].id.slice(prefix.length))) {
+      fail(`${label} ${scope} visual comparison plan was not run or is invalid`);
+    }
+    plans.set(scope, Number(planned[0].id.slice(prefix.length)));
+  }
+  for (const { id } of rows.filter(({ id }) => id.startsWith('release-visual-spec:'))) {
+    const match = /^release-visual-spec:(elements|animation)\/([^:]+):([1-9][0-9]*)$/u.exec(id);
+    if (!match) fail(`${label} has an invalid visual comparison record ${id}`);
+    const [, scope, path, count] = match;
+    if (!last && scope === 'animation')
+      fail(`${label} records Animation visuals outside the final shard`);
+    specs.push({ scope, path, count: Number(count) });
+  }
+  return { plans, specs };
+}
 
 function fail(message) {
   throw new Error(`compose-gate-evidence: ${message}`);
@@ -41,6 +71,14 @@ function parseRows(source, label) {
   return rows;
 }
 
+function requireExecution(rows, id, label) {
+  const prefix = `executed:${id}:`;
+  const results = rows.filter((row) => row.id.startsWith(prefix));
+  if (results.length !== 1 || !/^[1-9][0-9]*$/u.test(results[0].id.slice(prefix.length))) {
+    fail(`${label} must record passing execution evidence for ${id}`);
+  }
+}
+
 function browserShard(rows, label) {
   const shardRows = rows.filter(({ id }) => SHARD_ID.test(id));
   if (shardRows.length !== 1) {
@@ -57,8 +95,15 @@ function browserShard(rows, label) {
   if (foreign) fail(`${label} has a ${foreign.origin} row; it must come from the browser gate`);
   const notGreen = rows.find(({ status }) => status !== 'green');
   if (notGreen) fail(`${label} records ${notGreen.id} as ${notGreen.status}, not green`);
-  if (!rows.some(({ id }) => id === `browser-executable:${engine}`)) {
+  if (rows.filter(({ id }) => id === `browser-executable:${engine}`).length !== 1) {
     fail(`${label} does not record the ${engine} executable it ran`);
+  }
+  if (rows.filter(({ id }) => id === 'config-typecheck').length !== 1) {
+    fail(`${label} configuration typecheck was not run or is duplicated`);
+  }
+  const visualRows = rows.filter(({ id }) => id.startsWith('release-visuals:'));
+  if (visualRows.length !== 1 || visualRows[0].id !== `release-visuals:${engine}`) {
+    fail(`${label} must record release-visuals:${engine}`);
   }
   const animationRows = rows.filter(({ id }) => id.startsWith('test-browser-animation:'));
   const last = Number(index) === Number(count);
@@ -69,6 +114,16 @@ function browserShard(rows, label) {
     fail(`${label} must record one Animation suite for ${engine}`);
   }
   if (!last && animationRows.length > 0) fail(`${label} records Animation outside the final shard`);
+  const ssrRows = rows.filter(({ id }) => id.startsWith('test-browser-ssr:'));
+  if (last && (ssrRows.length !== 1 || ssrRows[0].id !== `test-browser-ssr:${engine}`)) {
+    fail(`${label} must record one Elements SSR suite for ${engine}`);
+  }
+  if (!last && ssrRows.length > 0) fail(`${label} records Elements SSR outside the final shard`);
+  const nextRows = rows.filter(({ id }) => id.startsWith('test-next-browser:'));
+  if (last && (nextRows.length !== 1 || nextRows[0].id !== `test-next-browser:${engine}`)) {
+    fail(`${label} must record one Next SSR suite for ${engine}`);
+  }
+  if (!last && nextRows.length > 0) fail(`${label} records Next SSR outside the final shard`);
   const mcpRows = rows.filter(({ id }) => id.startsWith('test-browser-mcp-server:'));
   if (last && engine === 'chromium') {
     if (mcpRows.length !== 1 || mcpRows[0].id !== 'test-browser-mcp-server:chromium')
@@ -76,7 +131,46 @@ function browserShard(rows, label) {
   } else if (mcpRows.length > 0) {
     fail(`${label} records the MCP server suite outside the final Chromium shard`);
   }
-  return { count: Number(count), engine, index: Number(index) };
+  const consumerRows = rows.filter(({ id }) => id === 'consumer-contract-browser');
+  if (last && engine === 'chromium') {
+    if (consumerRows.length !== 1)
+      fail(`${label} must record exactly one Chromium consumer fixture suite`);
+  } else if (consumerRows.length > 0) {
+    fail(`${label} records consumer fixtures outside the final Chromium shard`);
+  }
+  for (const suite of ['wrapper:react', 'wrapper:vue', 'catalog', 'adapter-mcp-apps']) {
+    const entries = rows.filter(({ id }) => id.startsWith(`test-browser-${suite}:`));
+    if (engine === 'chromium' && last) {
+      if (entries.length !== 1 || entries[0].id !== `test-browser-${suite}:chromium`) {
+        fail(`${label} ${suite} suite was not run or is duplicated`);
+      }
+    } else if (entries.length) {
+      fail(`${label} records ${suite} outside the final Chromium shard`);
+    }
+  }
+  const packedRows = rows.filter(({ id }) => id.startsWith('packed-consumer:'));
+  if (
+    last
+      ? packedRows.length !== 1 || packedRows[0].id !== `packed-consumer:${engine}`
+      : packedRows.length !== 0
+  ) {
+    fail(`${label} must record the packed ${engine} consumer only in the final shard`);
+  }
+  for (const { id } of rows) {
+    if (
+      id.startsWith('test-browser:') ||
+      id.startsWith('test-browser-') ||
+      id === 'consumer-contract-browser'
+    ) {
+      requireExecution(rows, id, label);
+    }
+  }
+  return {
+    count: Number(count),
+    engine,
+    index: Number(index),
+    ...visualEvidence(rows, label, last),
+  };
 }
 
 // core: the validate-core evidence text. browser: one { label, source } per
@@ -88,15 +182,17 @@ export function composeReleaseGateEvidence({ core, browser }) {
   const browserRows = [];
   for (const { label, source } of browser) {
     const rows = parseRows(source, label);
-    const { count, engine, index } = browserShard(rows, label);
+    const shard = browserShard(rows, label);
+    const { engine, index } = shard;
     const engineShards = shards.get(engine);
     if (engineShards.has(index)) fail(`${engine} shard ${String(index)} is recorded twice`);
-    engineShards.set(index, count);
+    engineShards.set(index, shard);
     browserRows.push(...rows);
   }
+  const visualCounts = [];
   for (const [engine, engineShards] of shards) {
     if (engineShards.size === 0) fail(`no browser evidence for ${engine}`);
-    const counts = new Set(engineShards.values());
+    const counts = new Set([...engineShards.values()].map(({ count }) => count));
     if (counts.size !== 1) fail(`${engine} shards disagree on how many shards there are`);
     const [count] = counts;
     for (let index = 1; index <= count; index += 1) {
@@ -104,8 +200,39 @@ export function composeReleaseGateEvidence({ core, browser }) {
         fail(`${engine} shard ${String(index)}/${String(count)} has no evidence`);
       }
     }
+    for (const scope of VISUAL_SCOPES) {
+      const expected = new Set([...engineShards.values()].map(({ plans }) => plans.get(scope)));
+      if (expected.size !== 1)
+        fail(`${engine} shards disagree on the ${scope} visual comparison plan`);
+      const [total] = expected;
+      const seen = new Set();
+      let compared = 0;
+      for (const { specs } of engineShards.values()) {
+        for (const { scope: owner, path, count: comparisons } of specs) {
+          if (owner !== scope) continue;
+          if (seen.has(path)) fail(`${engine} ${scope} visual comparisons repeated for ${path}`);
+          seen.add(path);
+          compared += comparisons;
+        }
+      }
+      if (compared !== total) {
+        fail(
+          `${engine} ${scope} recorded ${String(compared)}/${String(total)} visual comparisons; the plan was not fully run`,
+        );
+      }
+      visualCounts.push(
+        `release\tvisual-comparisons:${engine}:${scope}:${String(compared)}/${String(total)}\tgreen`,
+      );
+    }
+  }
+  for (const id of requiredCore) {
+    const records = coreRows.filter((row) => row.id === id);
+    if (records.length !== 1 || records[0].origin !== 'core' || records[0].status !== 'green') {
+      fail(`${id} must record exactly one green core row`);
+    }
   }
   const lines = [...coreRows, ...browserRows].map(({ line }) => line);
+  lines.push(...visualCounts);
   lines.push(['release', BROWSER_GATE_EVIDENCE_ID, 'green'].join('\t'));
   return `${lines.join('\n')}\n`;
 }

@@ -6,10 +6,6 @@ import { AccessibilityInfo, Dimensions, Platform, Pressable, Text } from 'react-
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as tooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
 import {
   action,
   first,
@@ -21,10 +17,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [popover, popoverMaterial],
-  [tooltip, tooltipMaterial],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-popover', 'ki-tooltip');
 const trigger = <Pressable accessibilityRole="button" accessibilityLabel="Retention" />;
 const hint = 'Logs are kept for 30 days.';
 const tip = () => first(hosts('View').filter((node) => node.props.role === 'status'));

@@ -7,25 +7,17 @@ import { AccessibilityInfo, Animated, processColor, StyleSheet } from 'react-nat
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
-import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
-import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
-import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialButton } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as materialIcon } from '@kimen/react-native/theme/material3/ki-icon';
-import { tokens as materialIconButton } from '@kimen/react-native/theme/material3/ki-icon-button';
-import { tokens as materialSpinner } from '@kimen/react-native/theme/material3/ki-spinner';
-
-const onmarsGroups = [button, icon, iconButton, spinner];
-export const materialGroups = [materialButton, materialIcon, materialIconButton, materialSpinner];
+import { themeGroups } from './theme-support.js';
 
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
+  const { theme = selectNativeTheme, groups, ...props } = options;
   return (
     <KimenThemeProvider
-      theme={selectNativeTheme}
-      groups={options.theme === material ? materialGroups : onmarsGroups}
-      {...options}
+      {...props}
+      theme={theme}
+      groups={
+        groups ?? themeGroups(theme().theme, 'ki-button', 'ki-icon', 'ki-icon-button', 'ki-spinner')
+      }
     >
       {view}
     </KimenThemeProvider>

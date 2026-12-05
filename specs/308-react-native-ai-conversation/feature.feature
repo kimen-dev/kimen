@@ -26,3 +26,15 @@ Feature: Native conversation and composition
     When the host picker returns a 10-byte file and an 11-byte file
     Then only the 10-byte file is available to send
     And the composer reports that the 11-byte file exceeds the limit
+
+  # S5
+  Scenario: Reply completion announces localized Markdown task states
+    Given the host supplies localized labels for checked and unchecked Markdown tasks in a streaming reply
+    When the assistant reply completes
+    Then one announcement reads both tasks with their localized checked and unchecked labels
+
+  # S6
+  Scenario: A composed reply announces its host-supplied message
+    Given the host supplies an announcement for a streaming composed reply
+    When the assistant reply completes
+    Then the reader receives the supplied announcement once

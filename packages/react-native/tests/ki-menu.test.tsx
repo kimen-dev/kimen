@@ -8,8 +8,6 @@ import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
-import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
-import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import {
@@ -24,7 +22,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([menuBase, menuMd]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-menu');
 
 const row = (name: string) => screen.getByRole('menuitem', { name });
 const choices = (

@@ -88,6 +88,7 @@ export default tseslint.config(
       // Stencil output targets, drift-gated by wrappers-sync, never
       // hand-edited — the hand-written entry shells stay linted.
       'packages/react/src/components.ts',
+      'packages/react/src/next.ts',
       'packages/react/src/ki-*.ts',
       'packages/vue/src/index.ts',
       'packages/vue/src/ki-*.ts',
@@ -153,6 +154,16 @@ export default tseslint.config(
     },
   },
   {
+    // The negative type fixture has its own compiler project.
+    files: ['packages/react/tests/fixtures/bad-usage.tsx'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: 'packages/react/tests/fixtures/tsconfig.bad.json',
+      },
+    },
+  },
+  {
     // These copyable consumer examples exercise the published React entry points.
     files: ['packages/react/tests/examples/**/*.tsx'],
     rules: {
@@ -190,6 +201,59 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet))\\.mjs$',
           ],
+        },
+      ],
+    },
+  },
+  {
+    // Both size gates use the release pack checker gzip compressor.
+    files: [
+      'packages/react-native/scripts/size.mjs',
+      'packages/react-native/scripts/size-compressor.spec.mjs',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/packed-tarball-size\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The compiled Next acceptance uses the same workspace matrix as Elements.
+    // Both imports are test harnesses and are absent from published outputs.
+    files: ['packages/react/tests/next-in-process.test.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./elements/scripts/ssr-example-acceptance\\.mjs$',
+            '^\\./fixtures/next/in-process\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The copied App Router fixture is JavaScript and has no TS project.
+    files: ['packages/react/tests/fixtures/next/app/ssr-matrix/route.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { Response: 'readonly' } },
+    rules: {
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^@kimen/elements/hydrate$'],
         },
       ],
     },
@@ -277,8 +341,9 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
+            '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],
         },
       ],

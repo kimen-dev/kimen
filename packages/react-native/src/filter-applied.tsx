@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { ChipControl } from './chip-control.js';
 import { FieldGroupLabel } from './field-ui.js';
-import { chipLabel, chipPaint, ChipRemove } from './chip-parts.js';
+import { resolveKiChipProps } from './generated/ki-chip.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
@@ -26,12 +27,7 @@ export function FilterApplied({
   readonly opener: OverlayOpenerRef;
   readonly onRemove: (filter: AppliedFilter) => void;
 }): ReactElement {
-  const theme = useComponentTheme('ki-chip');
-  const { direction, tokens, typography } = theme;
-  const paint = {
-    ...chipPaint(theme, true, false, false),
-    backgroundColor: tokens['ki-chip-input-bg'],
-  };
+  const { tokens, typography } = useComponentTheme();
   return (
     <View>
       <FieldGroupLabel
@@ -50,21 +46,23 @@ export function FilterApplied({
         {applied.map((filter) => {
           const key = JSON.stringify([filter.key, filter.value]);
           return (
-            <View
+            <ChipControl
               key={key}
-              style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}
-            >
-              <View style={paint}>
-                {chipLabel(theme, true, tokens['ki-chip-input-fg'], filter.label)}
-              </View>
-              <ChipRemove
-                label={removeLabel.replaceAll('{label}', () => filter.label)}
-                onRemove={() => {
+              label={filter.label}
+              options={resolveKiChipProps({
+                value: key,
+                type: 'input',
+                size: 'sm',
+                removable: true,
+                children: filter.label,
+                removeAriaLabel: removeLabel.replaceAll('{label}', () => filter.label),
+                onKiRemove: () => {
                   onRemove(filter);
                   focusOverlayTarget(opener.current);
-                }}
-              />
-            </View>
+                  return false;
+                },
+              })}
+            />
           );
         })}
       </ScrollView>

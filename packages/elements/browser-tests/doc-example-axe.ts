@@ -7,7 +7,12 @@ import {
   reviewAxeFindings,
 } from './axe-known-findings';
 import { settleEntryMotion } from './axe-motion';
-import { exampleSvgTextMeasurements, isSceneSvgText, measureKeycapContrast } from './contracts';
+import {
+  exampleSvgTextMeasurements,
+  isSceneSvgText,
+  measureKeycapContrast,
+  verifiesHtmlTextContrast,
+} from './contracts';
 
 function axeCheckMessageKey(data: unknown): string {
   return typeof data === 'object' && data !== null && 'messageKey' in data
@@ -151,12 +156,17 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
         const svgContrast = measureSvg(id, element);
         return (checks.length ? checks : [undefined]).map((check) => {
           const key = axeFindingKey(id, axeCheckMessageKey(check?.data));
+          const htmlOverlap =
+            key === 'color-contrast/bgOverlap' ||
+            key === 'color-contrast/elmPartiallyObscured' ||
+            key === 'color-contrast/elmPartiallyObscuring';
           return {
             key,
             target,
             contrast:
               svgContrast ??
-              (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined),
+              (key === 'color-contrast/nonBmp' ? measureKeycapContrast(element) : undefined) ??
+              (htmlOverlap && verifiesHtmlTextContrast(element) ? true : undefined),
             diagnostic: `Unverified axe finding ${key} on ${JSON.stringify(target)}`,
           };
         });

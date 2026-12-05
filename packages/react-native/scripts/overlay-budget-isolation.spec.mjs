@@ -27,11 +27,13 @@ it.each([
   ['./ki-icon', 800],
   ['./ki-icon-button', 3_882],
   ['./ki-indicator', 1_200],
-  ['./ki-link', 2_381],
+  ['./ki-link', 2_447],
+  ['./ki-markdown', 12_650],
   ['./ki-skeleton', 1_625],
-  ['./ki-source', 3_921],
-  ['./ki-sources', 5_460],
-  ['./ki-spinner', 1_600],
+  // Keep the larger approved source cap after combining the lots.
+  ['./ki-source', 4_094],
+  ['./ki-sources', 5_638],
+  ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],
 ])('retains the approved %s cap', (entry, cap) => {

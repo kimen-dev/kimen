@@ -2,12 +2,13 @@ import '../../../icons/arrow-down.js';
 import '../../../icons/arrow-up.js';
 import '../../../icons/arrow-up-down.js';
 import {
+  Build,
+  Host,
   Component,
   Element,
   Event,
   type EventEmitter,
   h,
-  Host,
   Listen,
   Prop,
   Watch,
@@ -103,6 +104,7 @@ export class KiTable {
   private frameLabel: string | undefined;
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     // Adopt the component's static CSS into the native table's root. A
     // runtime-injected style element is blocked by hash-only policies.
     const root = this.host.getRootNode() as Document | ShadowRoot;
@@ -149,7 +151,25 @@ export class KiTable {
   protected sync(): void {
     if (!this.host.isConnected) return;
 
-    const table = this.host.querySelector<HTMLTableElement>(':scope > table');
+    const table =
+      [...this.host.children].find(
+        (child): child is HTMLTableElement => child.localName === 'table',
+      ) ?? null;
+    if (!Build.isBrowser) {
+      if (table && this.loading) {
+        table.setAttribute('data-ki-ssr-busy', table.getAttribute('aria-busy') ?? '');
+        table.setAttribute('aria-busy', 'true');
+      }
+      return;
+    }
+    const initialBusy = table?.getAttribute('data-ki-ssr-busy');
+    if (table && typeof initialBusy === 'string') {
+      table.removeAttribute('data-ki-ssr-busy');
+      if (table.getAttribute('aria-busy') === 'true') {
+        if (initialBusy) table.setAttribute('aria-busy', initialBusy);
+        else table.removeAttribute('aria-busy');
+      }
+    }
     if (this.table !== table) {
       this.removePlaceholder();
       this.selection.clear();
@@ -222,7 +242,9 @@ export class KiTable {
     for (const header of headers) {
       let control = this.sorts.get(header);
       if (!control) {
-        const authored = header.querySelector<HTMLButtonElement>(':scope > button');
+        const authored = [...header.children].find(
+          (child): child is HTMLButtonElement => child.localName === 'button',
+        );
         // Rich headings can supply their button explicitly, keeping authored nodes in place.
         if (!authored && header.childElementCount > 0) continue;
         const button = authored ?? document.createElement('button');

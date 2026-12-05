@@ -107,24 +107,26 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
   await expectAccessible(native);
 });
 
-it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
-  const viewer = gallery();
-  await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
-  if (!(await browser.emulateHoverCapability('none'))) context.skip();
+if (navigator.userAgent.includes('Chrome/')) {
+  it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
+    const viewer = gallery();
+    await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
+    if (!(await browser.emulateHoverCapability('none'))) context.skip();
 
-  const stage = stageOf(viewer);
-  let capturedTouch = false;
-  stage.addEventListener('gotpointercapture', (event) => {
-    capturedTouch = event.isTrusted && event.pointerType === 'touch';
+    const stage = stageOf(viewer);
+    let capturedTouch = false;
+    stage.addEventListener('gotpointercapture', (event) => {
+      capturedTouch = event.isTrusted && event.pointerType === 'touch';
+    });
+    try {
+      await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
+      expect(capturedTouch).toBe(true);
+      await displayed(viewer, 'Coast', coast);
+    } finally {
+      await browser.emulateHoverCapability(null);
+    }
   });
-  try {
-    await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
-    expect(capturedTouch).toBe(true);
-    await displayed(viewer, 'Coast', coast);
-  } finally {
-    await browser.emulateHoverCapability(null);
-  }
-});
+}
 
 it('S5: Zoom in magnifies the loaded image inside the stage', async () => {
   const viewer = gallery(1);

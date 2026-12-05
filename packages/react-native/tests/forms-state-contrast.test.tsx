@@ -20,28 +20,9 @@ import { KiSegmentedControl } from '@kimen/react-native/ki-segmented-control';
 import { KiSlider } from '@kimen/react-native/ki-slider';
 import { KiSelect } from '@kimen/react-native/ki-select';
 import type { NativeTokens } from '@kimen/react-native/theme';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as mdCombo } from '@kimen/react-native/theme/material3/ki-combobox';
-import { tokens as mdSearch } from '@kimen/react-native/theme/material3/ki-search';
-import { tokens as mdSegment } from '@kimen/react-native/theme/material3/ki-segmented-control';
-import { tokens as mdSelect } from '@kimen/react-native/theme/material3/ki-select';
-import { tokens as mdSlider } from '@kimen/react-native/theme/material3/ki-slider';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as combo } from '@kimen/react-native/theme/onmars/ki-combobox';
-import { tokens as search } from '@kimen/react-native/theme/onmars/ki-search';
-import { tokens as segment } from '@kimen/react-native/theme/onmars/ki-segmented-control';
-import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { tokens as slider } from '@kimen/react-native/theme/onmars/ki-slider';
 import { formContrast, formFillContrast } from '../src/form-contrast.js';
 import { hosts, paint, renderThemed, styles, themed } from './support.js';
-
-const profiles = [onmars, material].flatMap((theme) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => ({ theme, scheme, increasedContrast })),
-  ),
-);
-const baseGroups = [combo, search, segment, select, slider];
-const materialGroups = [mdCombo, mdSearch, mdSegment, mdSelect, mdSlider];
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const touch = {
   currentTarget: 1,
@@ -51,11 +32,20 @@ const touch = {
   nativeEvent: { pageX: 1, pageY: 1 },
 };
 
-it.each(profiles)(
-  '[005 S29] [095 S14] [099 S19] [082 S8] [102 S7] state boundaries and pressed fills in %o',
+it.each(themeProfiles)(
+  'S16 S29 S14 S19 S8 S7 state boundaries and pressed fills in $name $scheme contrast=$increasedContrast',
   async (profile) => {
-    const groups = profile.theme === material ? materialGroups : baseGroups;
-    const theme = () => profile.theme(profile);
+    const { name } = profile;
+    const groups = themeGroups(
+      name,
+      'ki-combobox',
+      'ki-search',
+      'ki-segmented-control',
+      'ki-select',
+      'ki-slider',
+    );
+    const select = themeSelector(name);
+    const theme = () => select(profile);
     const tokens = Object.assign(
       {},
       theme().tokens,
@@ -191,32 +181,18 @@ it.each(profiles)(
       ].map((surface) => formContrast(String(railEdge ?? rail?.backgroundColor), surface, page)),
     );
 
-    expect({
-      activeRatio: activeRatio >= 3,
-      selectMark: selectMark >= 3,
-      segmentMark: segmentMark >= 3,
-      railRatio: railRatio >= 3,
-      pressedRatio: pressedRatio > 1.005,
-      triggerRatio: triggerRatio > 1.005,
-      comboRatio: comboRatio > 1.005,
-      segmentRatio: segmentRatio > 1.005,
-      searchRatio: searchRatio > 1.005,
-      suggestionRatio: suggestionRatio > 1.005,
-    }).toEqual(
-      Object.fromEntries(
-        [
-          'activeRatio',
-          'selectMark',
-          'segmentMark',
-          'railRatio',
-          'pressedRatio',
-          'triggerRatio',
-          'comboRatio',
-          'segmentRatio',
-          'searchRatio',
-          'suggestionRatio',
-        ].map((key) => [key, true]),
-      ),
-    );
+    const pairs = [
+      ['ki-select selected option boundary/fill', activeRatio, 3],
+      ['ki-select selection mark/fill', selectMark, 3],
+      ['ki-segmented-control selection boundary/fill', segmentMark, 3],
+      ['ki-slider rail boundary/surrounding surface', railRatio, 3],
+      ['ki-select option pressed/rest fill', pressedRatio, 1.005],
+      ['ki-select trigger pressed/rest fill', triggerRatio, 1.005],
+      ['ki-combobox option pressed/rest fill', comboRatio, 1.005],
+      ['ki-segmented-control segment pressed/rest fill', segmentRatio, 1.005],
+      ['ki-search back pressed/rest fill', searchRatio, 1.005],
+      ['ki-search suggestion pressed/rest fill', suggestionRatio, 1.005],
+    ] as const;
+    expect(pairs.filter(([, ratio, minimum]) => ratio < minimum)).toEqual([]);
   },
 );

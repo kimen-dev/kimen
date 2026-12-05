@@ -22,13 +22,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "node": {
+        "import": "./dist/next.js"
+      }
+    },
     "./ki-*": {
       "types": "./dist/ki-*.d.ts",
       "import": "./dist/ki-*.js"
     }
   },
   "scripts": {
-    "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs",
+    "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs && node ../../scripts/lib/generated-source-maps.mjs",
+    "test-next-browser": "node scripts/test-next-browser.mjs",
+    "prepare-next-fixture": "node scripts/prepare-next-fixture.mjs",
     "test": "vitest run --project react-wrapper-node",
     "test-browser-wrapper": "tsc -p tests/tsconfig.guide.json --pretty false && vitest run --project react-wrapper-browser --project react-guide-cold-cache-browser"
   },
@@ -40,20 +48,30 @@
     "react-dom": "^18 || ^19"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitest/browser-playwright": "5.1.1",
+    "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.65.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "nx": {
     "tags": [
       "scope:wrapper"
     ],
     "targets": {
+      "test-browser-wrapper": {
+        "dependsOn": [
+          "build"
+        ]
+      },
+      "test-next-browser": {
+        "dependsOn": [
+          "build"
+        ]
+      },
       "build": {
         "dependsOn": [
           "^build"
@@ -64,11 +82,6 @@
         "outputs": [
           "{projectRoot}/dist",
           "{projectRoot}/tsconfig.tsbuildinfo"
-        ]
-      },
-      "test-browser-wrapper": {
-        "dependsOn": [
-          "build"
         ]
       }
     }

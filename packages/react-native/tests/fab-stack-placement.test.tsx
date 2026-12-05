@@ -6,20 +6,12 @@ import { expect, it } from '@jest/globals';
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
 import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
-import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
-import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
-import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, reportSystemInsets, styles } from './overlay-support.js';
 import { yogaNode } from './yoga-bounds.js';
 
-const { renderOverlay } = compositeTests(
-  [fabBase, fabMd],
-  [fabMenuBase, fabMenuMd],
-  [fabMenuItemBase, fabMenuItemMd],
-);
+const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
 const probe = process.env.KIMEN_NOTE_YOGA;
 const sizes = (['ltr', 'rtl'] as const).flatMap((direction) =>

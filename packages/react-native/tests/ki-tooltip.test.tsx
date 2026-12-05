@@ -1,7 +1,5 @@
 // @native:ki-tooltip
 // @spec:013-ki-tooltip
-import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { BackHandler, I18nManager, Platform, Pressable, Text, View } from 'react-native';
@@ -23,7 +21,7 @@ import {
 
 import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseTooltip, tooltipMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
 
 const trigger = (onPress?: () => void) => (
   <Pressable accessibilityRole="button" accessibilityLabel="Graph" onPress={onPress}>

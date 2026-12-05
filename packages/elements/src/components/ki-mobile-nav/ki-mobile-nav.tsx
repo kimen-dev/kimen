@@ -1,4 +1,5 @@
 import { Component, Element, Host, Prop, State, h } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { keyboardOccludesNavigation } from './ki-mobile-nav.keyboard';
 
 export type KiMobileNavVariant = 'fixed' | 'floating';
@@ -73,6 +74,7 @@ export class KiMobileNav {
   }
 
   private watchKeyboard(): void {
+    if (isServer) return;
     const document = this.host.ownerDocument;
     const view = document.defaultView;
     if (!view) return;
@@ -124,6 +126,7 @@ export class KiMobileNav {
   }
 
   private watchBar(): void {
+    if (isServer) return;
     if (!this.bar || this.observer || typeof ResizeObserver === 'undefined') return;
 
     this.observer = new ResizeObserver(([entry]) => {

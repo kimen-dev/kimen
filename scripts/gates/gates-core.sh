@@ -46,8 +46,8 @@ export NX_TUI=false
 export KNIP_DISABLE_RAW_TRANSFER=1
 
 EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
-KIMEN_GATE_EVIDENCE_FILE="$EVIDENCE_DIRECTORY/current-run.tsv"
-mkdir -p "$EVIDENCE_DIRECTORY" || {
+KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
+mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || {
   echo 'gates-core: current-run evidence directory could not be created' >&2
   exit 1
 }
@@ -179,9 +179,7 @@ if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-
   run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
   run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
 fi
-if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/animation,* ]]; then
-  run_core_gate animation-packaging node scripts/gates/check-packaging.mjs --animation
-fi
+run_core_gate packaging pnpm run packaging
 (
   kimen_use_worktree_nx_graph
   if [ "$SCOPE" = full ]; then
@@ -204,6 +202,7 @@ fi
 # gate composition, release invariants); capabilities keeps public status
 # claims in sync with docs/capabilities.json. Both are fast node checks.
 run_core_gate infra-tests pnpm run test:infra
+run_core_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
 run_core_gate capabilities pnpm run check:capabilities
 if [ "$SCOPE" = full ]; then
   run_core_gate test pnpm exec nx run-many -t test

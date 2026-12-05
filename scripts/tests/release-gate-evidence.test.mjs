@@ -36,8 +36,18 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', 'config-typecheck', 'green'],
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
+    ...(index === count
+      ? [
+          ['browser', `test-browser-ssr:${engine}`, 'green'],
+          ['browser', `test-next-browser:${engine}`, 'green'],
+        ]
+      : []),
     ...(engine === 'chromium' && index === count
-      ? [['browser', 'test-browser-wrappers:chromium', 'green']]
+      ? [
+          ['browser', 'consumer-contract-browser', 'green'],
+          ['browser', 'test-browser-wrapper:react:chromium', 'green'],
+          ['browser', 'test-browser-wrapper:vue:chromium', 'green'],
+        ]
       : []),
     ...(index === count ? [['browser', `test-browser-animation:${engine}`, 'green']] : []),
   ];
@@ -48,7 +58,22 @@ function shardEvidence(engine, index, count = SHARDS) {
       ['browser', 'test-browser-mcp-server:chromium', 'green'],
     );
   }
-  return tsv(rows);
+  rows.push(
+    ['browser', `release-visual-plan:elements:${String(count)}`, 'green'],
+    ['browser', 'release-visual-plan:animation:2', 'green'],
+    ['browser', `release-visual-spec:elements/fixture-${String(index)}:1`, 'green'],
+  );
+  if (index === count) rows.push(['browser', 'release-visual-spec:animation/scene:2', 'green']);
+  rows.push(['browser', `release-visuals:${engine}`, 'green']);
+  if (index === count) rows.push(['browser', `packed-consumer:${engine}`, 'green']);
+  return tsv(
+    rows.flatMap((row) => {
+      const [, id] = row;
+      return /^test-browser[:-]/u.test(id) || id === 'consumer-contract-browser'
+        ? [['browser', `executed:${id}:1`, 'green'], row]
+        : [row];
+    }),
+  );
 }
 
 function everyShard(count = SHARDS) {
@@ -64,11 +89,39 @@ function everyShard(count = SHARDS) {
 async function coreEvidence() {
   const ids = await discoverMandatoryEvidenceIds();
   return tsv(
-    ids
+    [...ids, 'release-node-consumer']
       .filter((id) => id !== BROWSER_GATE_EVIDENCE_ID && id !== 'core')
       .map((id) => ['core', id, 'green']),
   );
 }
+
+test('S13 release evidence refuses a missing or unexecuted mandatory core gate', async () => {
+  const core = await coreEvidence();
+  for (const replacement of ['', 'core\trelease-tarballs\tnot-run\n']) {
+    assert.throws(
+      () =>
+        composeReleaseGateEvidence({
+          core: core.replace('core\trelease-tarballs\tgreen\n', replacement),
+          browser: everyShard(),
+        }),
+      /release-tarballs.*must record exactly one green core row/u,
+    );
+  }
+});
+
+test('S13 an all-skipped Vue wrapper cannot hide behind otherwise green Chromium evidence', async () => {
+  const browser = everyShard();
+  const finalChromium = browser.find(({ label }) => label === 'chromium-4');
+  finalChromium.source = finalChromium.source.replace(
+    'executed:test-browser-wrapper:vue:chromium:1',
+    'executed:test-browser-wrapper:vue:chromium:0',
+  );
+  const core = await coreEvidence();
+  assert.throws(
+    () => composeReleaseGateEvidence({ core, browser }),
+    /execution evidence for test-browser-wrapper:vue/u,
+  );
+});
 
 test('@spec:018-project-integrity-hardening S13 the composed release evidence is the suite record with the browser gate green', async () => {
   const mandatory = await discoverMandatoryEvidenceIds();
@@ -109,8 +162,8 @@ test('@spec:018-project-integrity-hardening S13 the capability binding passes on
   await assert.rejects(bind(corePath), /test-browser evidence is missing/u);
 });
 
-test('@spec:018-project-integrity-hardening S6 no browser gate is green unless every engine reports every shard green', () => {
-  const core = tsv([['core', 'build', 'green']]);
+test('@spec:018-project-integrity-hardening S6 no browser gate is green unless every engine reports every shard green', async () => {
+  const core = await coreEvidence();
   const without = (engine, index) =>
     everyShard().filter(({ label }) => label !== `${engine}-${String(index)}`);
   const replacing = (engine, index, source) => [
@@ -142,13 +195,73 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       /test-browser-catalog:chromium as red/u,
     ],
     [
+      'no Next SSR evidence in the final WebKit shard',
+      replacing('webkit', 4, shardEvidence('webkit', 4).replace(/^.*test-next-browser.*\n/mu, '')),
+      /must record one Next SSR suite for webkit/u,
+    ],
+    [
+      'no Elements SSR evidence in the final WebKit shard',
+      replacing('webkit', 4, shardEvidence('webkit', 4).replace(/^.*test-browser-ssr.*\n/gmu, '')),
+      /must record one Elements SSR suite for webkit/u,
+    ],
+    [
+      'Elements SSR evidence before the final shard',
+      replacing(
+        'firefox',
+        1,
+        shardEvidence('firefox', 1) + tsv([['browser', 'test-browser-ssr:firefox', 'green']]),
+      ),
+      /records Elements SSR outside the final shard/u,
+    ],
+    [
+      'Next SSR evidence before the final shard',
+      replacing(
+        'firefox',
+        1,
+        shardEvidence('firefox', 1) + tsv([['browser', 'test-next-browser:firefox', 'green']]),
+      ),
+      /records Next SSR outside the final shard/u,
+    ],
+    [
+      'missing release visuals',
+      replacing('webkit', 3, shardEvidence('webkit', 3).replace(/^.*release-visuals.*\n/mu, '')),
+      /webkit-3.*release-visuals:webkit/u,
+    ],
+    [
       'no MCP browser evidence in the final Chromium shard',
       replacing(
         'chromium',
         4,
-        shardEvidence('chromium', 4).replace(/^.*test-browser-mcp-server.*\n/mu, ''),
+        shardEvidence('chromium', 4).replace(/^browser\ttest-browser-mcp-server.*\n/mu, ''),
       ),
       /must record one MCP server suite for Chromium/u,
+    ],
+    [
+      'no consumer fixtures in the final Chromium shard',
+      replacing(
+        'chromium',
+        4,
+        shardEvidence('chromium', 4).replace(/^browser\tconsumer-contract-browser\tgreen\n/mu, ''),
+      ),
+      /must record exactly one Chromium consumer fixture suite/u,
+    ],
+    [
+      'duplicate consumer fixture evidence',
+      replacing(
+        'chromium',
+        4,
+        shardEvidence('chromium', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+      ),
+      /must record exactly one Chromium consumer fixture suite/u,
+    ],
+    [
+      'consumer fixtures in a shard that does not own them',
+      replacing(
+        'firefox',
+        4,
+        shardEvidence('firefox', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+      ),
+      /records consumer fixtures outside the final Chromium shard/u,
     ],
     [
       'MCP browser evidence in the wrong shard',
@@ -209,8 +322,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     ['an empty shard', replacing('webkit', 4, ''), /webkit-4 is empty/u],
     [
       'a malformed shard',
-      replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line 5/u,
+      replacing('webkit', 4, 'browser\tconfig-typecheck\tgreen\nbrowser\tgreen\n'),
+      /webkit-4 has a malformed row at line 2/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
@@ -231,8 +344,62 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
   t.after(() => rm(root, { force: true, recursive: true }));
   const bin = join(root, 'bin');
   await mkdir(bin, { recursive: true });
-  await writeFile(join(bin, 'pnpm'), '#!/usr/bin/env bash\nexit 0\n');
+  const { discoverVisualComparisons } = await import('../gates/check-release-visual-evidence.mjs');
+  const comparisons = await discoverVisualComparisons(repositoryRoot);
+  assert.deepEqual(
+    comparisons.get('packages/elements/browser-tests/native-controls.visual.browser.spec.ts')
+      ?.names,
+    ['native-controls-onmars-light-gallery', 'native-controls-material3-light-gallery'],
+  );
+  assert.deepEqual(
+    comparisons.get('packages/elements/browser-tests/native-controls.visual.dark.browser.spec.ts')
+      ?.names,
+    ['native-controls-onmars-dark-gallery', 'native-controls-material3-dark-gallery'],
+  );
+  const inventory = [...comparisons];
+  const receiptFiles = [];
+  for (let shard = 1; shard <= SHARDS; shard += 1) {
+    const receipts = inventory.flatMap(([spec, { names, scope }], index) => {
+      const owner = scope === 'animation' ? SHARDS : (index % SHARDS) + 1;
+      return owner === shard
+        ? names.map((name) => JSON.stringify({ spec, name, status: 'passed' }))
+        : [];
+    });
+    const path = join(root, `receipts-${String(shard)}.jsonl`);
+    await writeFile(path, `${receipts.join('\n')}\n`);
+    receiptFiles.push(path);
+  }
+  await writeFile(
+    join(bin, 'pnpm'),
+    `#!/usr/bin/env bash
+if [[ " $* " == *" @kimen/elements:test-browser "* && " $* " != *" ssr- "* ]]; then
+  cat "$FIXTURE_VISUAL_RECEIPTS" >"$KIMEN_RELEASE_VISUAL_RECEIPTS"
+fi
+report=
+for arg in "$@"; do
+  case "$arg" in
+    --outputFile.json=*) report="\${arg#--outputFile.json=}" ;;
+  esac
+done
+if [[ " $* " == *" run-consumer-browser-fixtures.mjs "* || " $* " == *" scripts/gates/run-consumer-browser-fixtures.mjs "* ]]; then
+  report="\${@: -1}"
+fi
+if [ -n "$report" ]; then
+  if [[ "\${report##*/}" == *:* ]]; then echo "report path must be portable for artifact upload" >&2; exit 29; fi
+  if [[ " $* " == *" @kimen/vue:test-browser-wrapper "* ]] && [ "\${FIXTURE_SKIP_VUE:-}" = 1 ]; then
+    printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":0,"numFailedTests":0,"numPendingTests":1,"numTodoTests":0}' >"$report"
+  else
+    printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":1,"numFailedTests":0,"numPendingTests":0,"numTodoTests":0,"testResults":[{"status":"passed","assertionResults":[{"status":"passed"}]}]}' >"$report"
+  fi
+fi
+`,
+  );
+  await writeFile(
+    join(bin, 'uname'),
+    '#!/usr/bin/env bash\nprintf "%s\\n" "${FIXTURE_KERNEL:-Linux}"\n',
+  );
   await chmod(join(bin, 'pnpm'), 0o755);
+  await chmod(join(bin, 'uname'), 0o755);
 
   const browser = [];
   for (const engine of RELEASE_BROWSER_ENGINES) {
@@ -261,36 +428,75 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
     await chmod(resolved.stdout, 0o755);
 
     for (let shard = 1; shard <= SHARDS; shard += 1) {
-      const result = spawnSync('bash', [browserGate, engine], {
+      const options = {
         cwd: repositoryRoot,
         encoding: 'utf8',
         env: {
           CI: 'true',
+          FIXTURE_VISUAL_RECEIPTS: receiptFiles[shard - 1],
           HOME: home,
           KIMEN_BROWSER_SHARD: `${String(shard)}/${String(SHARDS)}`,
           KIMEN_CACHE_ROOT: cacheRoot,
+          KIMEN_REQUIRE_ANIMATION_BASELINES: '1',
+          KIMEN_REQUIRE_RELEASE_VISUALS: '1',
           PATH: `${bin}:${process.env.PATH}`,
           PLAYWRIGHT_BROWSERS_PATH: browsers,
         },
-      });
+      };
+      if (engine === 'webkit' && shard === 1) {
+        const blocked = spawnSync('bash', [browserGate, engine], {
+          ...options,
+          env: { ...options.env, FIXTURE_KERNEL: 'Darwin' },
+        });
+        assert.equal(blocked.status, 1, blocked.stdout);
+        assert.match(blocked.stderr, /visuals not verified/u);
+        assert.equal(
+          await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8'),
+          'browser\trelease-visuals:webkit\tnot-run\n',
+        );
+      }
+      if (engine === 'chromium' && shard === SHARDS) {
+        const skipped = spawnSync('bash', [browserGate, engine], {
+          ...options,
+          env: { ...options.env, FIXTURE_SKIP_VUE: '1' },
+        });
+        assert.equal(skipped.status, 1, skipped.stdout + skipped.stderr);
+        assert.match(skipped.stderr, /zero failed, skipped or pending tests/u);
+      }
+      const result = spawnSync('bash', [browserGate, engine], options);
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-      const source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
-      assert.equal(source, shardEvidence(engine, shard));
+      let source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
+      if (shard === SHARDS) source += `browser\tpacked-consumer:${engine}\tgreen\n`;
+      const withoutReceipts = (evidence) =>
+        evidence.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, '');
+      assert.equal(withoutReceipts(source), withoutReceipts(shardEvidence(engine, shard)));
       browser.push({ label: `${engine}-${String(shard)}`, source });
     }
   }
 
   const composed = composeReleaseGateEvidence({
     browser,
-    core: tsv([['core', 'build', 'green']]),
+    core: await coreEvidence(),
   });
+  for (const engine of RELEASE_BROWSER_ENGINES) {
+    for (const scope of ['elements', 'animation']) {
+      const total = inventory
+        .filter(([, plan]) => plan.scope === scope)
+        .reduce((sum, [, plan]) => sum + plan.names.length, 0);
+      assert.ok(
+        composed.includes(
+          `release\tvisual-comparisons:${engine}:${scope}:${String(total)}/${String(total)}\tgreen\n`,
+        ),
+      );
+    }
+  }
   assert.ok(composed.endsWith(`release\t${BROWSER_GATE_EVIDENCE_ID}\tgreen\n`));
 });
 
 test('@spec:018-project-integrity-hardening S13 the composer CLI writes the composed record from evidence files', async (t) => {
   const root = await mkdtemp(join(temporaryRoot, 'kimen-release-cli-'));
   t.after(() => rm(root, { force: true, recursive: true }));
-  const core = tsv([['core', 'build', 'green']]);
+  const core = await coreEvidence();
   await writeFile(join(root, 'core.tsv'), core);
   const files = [];
   for (const { label, source } of everyShard()) {
@@ -334,4 +540,62 @@ test('release evidence rejects the last engine shard without Animation', async (
     () => composeReleaseGateEvidence({ core, browser: sources }),
     /must record one Animation suite for webkit/u,
   );
+});
+
+test('S13 a green suite with no recorded visual comparisons cannot bind release capability evidence', async () => {
+  const browser = everyShard().map(({ label, source }) => ({
+    label,
+    source: source.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, ''),
+  }));
+  assert.throws(
+    () => composeReleaseGateEvidence({ core: 'core\tbuild\tgreen\n', browser }),
+    /visual comparison plan.*not run/u,
+  );
+});
+
+test('S6 deleting an entire Animation gallery baseline directory invalidates release comparisons', async (t) => {
+  const { discoverVisualComparisons, checkVisualComparisons } = await import(
+    '../gates/check-release-visual-evidence.mjs'
+  );
+  const root = await mkdtemp(join(temporaryRoot, 'kimen-missing-gallery-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const spec = 'packages/animation/browser-tests/ki-scene-demo.visual.browser.spec.ts';
+  const screenshotDirectory = join(
+    root,
+    'packages/animation/browser-tests/__screenshots__',
+    'ki-scene-demo.visual.browser.spec.ts',
+  );
+  await Promise.all([
+    mkdir(screenshotDirectory, { recursive: true }),
+    mkdir(join(root, 'packages/elements/browser-tests'), { recursive: true }),
+    mkdir(join(root, 'packages/elements/src/components'), { recursive: true }),
+  ]);
+  const elementsSpec = 'packages/elements/browser-tests/ki-demo.visual.browser.spec.ts';
+  await writeFile(
+    join(root, elementsSpec),
+    "runVisualSuite({ component: 'ki-demo', scheme: 'light' });\n",
+  );
+  await writeFile(
+    join(root, spec),
+    "runVisualSuite({ name: 'ki-scene-demo', scheme: 'light' });\n",
+  );
+  const inventory = await discoverVisualComparisons(root);
+  const receipts = [...inventory].flatMap(([specification, { names }]) =>
+    names.map((name) => ({ spec: specification, name, status: 'passed' })),
+  );
+  await Promise.all(
+    receipts.map(async ({ spec: specification, name }) => {
+      const { directory } = inventory.get(specification);
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, `${name}-webkit-linux.png`), 'baseline');
+    }),
+  );
+  const check = () =>
+    checkVisualComparisons({ inventory, receipts, engine: 'webkit', shard: '1/1' });
+  assert.match(await check(), /release-visual-spec:animation\/.*:2\tgreen/u);
+  receipts.find(({ spec: specification }) => specification === spec).status = 'not-run';
+  await assert.rejects(check(), /ki-scene-demo.*webkit comparison not run/u);
+  receipts.find(({ spec: specification }) => specification === spec).status = 'passed';
+  await rm(screenshotDirectory, { recursive: true });
+  await assert.rejects(check(), /ki-scene-demo.*webkit.*not run/u);
 });

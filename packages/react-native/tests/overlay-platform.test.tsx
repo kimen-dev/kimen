@@ -1,16 +1,4 @@
 // @spec:282-react-native-overlay-primitives
-import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as baseDrawer } from '@kimen/react-native/theme/onmars/ki-drawer';
-import { tokens as drawerMaterial } from '@kimen/react-native/theme/material3/ki-drawer';
-import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as baseToaster } from '@kimen/react-native/theme/onmars/ki-toaster';
-import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
-import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import {
@@ -50,12 +38,12 @@ import {
 import { measureYoga, yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = overlayTests(
-  [baseDialog, dialogMaterial],
-  [baseDrawer, drawerMaterial],
-  [basePopover, popoverMaterial],
-  [baseToast, toastMaterial],
-  [baseToaster, toasterMaterial],
-  [baseTooltip, tooltipMaterial],
+  'ki-dialog',
+  'ki-drawer',
+  'ki-popover',
+  'ki-toast',
+  'ki-toaster',
+  'ki-tooltip',
 );
 
 it('S1 presents Android Back and hardware Escape as one dismissal request and restores focus', async () => {
@@ -211,7 +199,7 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
 it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const dialog = <KiDialog heading="Archive report" open />;
-  const { overlayTheme } = overlayTests([baseDialog, dialogMaterial]);
+  const { overlayTheme } = overlayTests('ki-dialog');
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
@@ -324,7 +312,7 @@ it.each(['system', 'host'] as const)(
   'S11 keeps the edited iOS drawer mounted when its %s inset source changes',
   async (initial) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    const { overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+    const { overlayTheme } = overlayTests('ki-drawer');
     const focus = jest.fn();
     const blur = jest.fn();
     const hostInsets = { top: 10, bottom: 30, start: 5, end: 9 };
@@ -387,7 +375,7 @@ it.each(['fitted', 'edge-to-edge'] as const)(
       isEdgeToEdge: false,
     });
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+    const { overlayTheme } = overlayTests('ki-drawer');
     const focus = jest.fn();
     const blur = jest.fn();
     const drawer = (
@@ -597,7 +585,7 @@ if (probe) {
     async (source, placement) => {
       jest.replaceProperty(Platform, 'OS', 'ios');
       jest.replaceProperty(I18nManager, 'isRTL', false);
-      const { renderOverlay, overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
       const drawer = <KiDrawer heading="Archive report" open placement={placement} size="100%" />;
       const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
       const rotated = { ...portrait, width: 600, height: 320 };
@@ -667,7 +655,7 @@ if (probe) {
     async (placement) => {
       jest.replaceProperty(Platform, 'OS', 'ios');
       jest.replaceProperty(I18nManager, 'isRTL', false);
-      const { renderOverlay, overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
       const drawer = <KiDrawer heading="Report" open placement={placement} size="50%" />;
       const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
       const landscape = { ...portrait, width: 600, height: 320 };

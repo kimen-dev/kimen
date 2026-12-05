@@ -254,16 +254,16 @@ to measure and clamp to the resulting content area.
 | --- | --- | --- |
 | S1 | Applies | The indicator fills to the task's completed fraction. |
 | S2 | Applies | The circular shape presents the same progress as a ring. |
-| S3 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S3 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S4 | Applies | Out-of-range values clamp to the track's bounds. |
 | S5 | Applies | Unknown appearance values fall back to defaults. |
-| S6 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S6 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S13 | Applies | The indicator follows the task as it advances. |
 | S14 | Applies | Malformed numbers fall back to safe defaults. |
-| S15 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
-| S7 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S15 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
+| S7 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S8 | Applies | The progress exposes its name, role and current value. |
-| S9 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S9 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S10 | Applies | A second theme restyles the progress through tokens alone. |
 | S11 | Applies | The progress honors a forced dark scheme. |
 | S12 | Applies | The bar fills along the document's writing direction. |

@@ -7,6 +7,7 @@ const typesDirectory = fileURLToPath(new URL('../../elements/dist/types/', impor
 const builtins = new Set([
   'ReactNode',
   'AbortSignal',
+  'Blob',
   'Array',
   'ReadonlyArray',
   'Readonly',

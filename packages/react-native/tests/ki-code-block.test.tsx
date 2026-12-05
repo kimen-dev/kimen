@@ -3,12 +3,12 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
+import { themeGroups } from './theme-support.js';
 import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 import {
   announce,
   controlPaint,
   hosts,
-  materialGroups,
   paint,
   renderThemed,
   styles,
@@ -25,8 +25,6 @@ import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki
 import { tokens as KiCopyButtonTokens } from '@kimen/react-native/theme/onmars/ki-copy-button';
 
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as mdCodeBlock } from '@kimen/react-native/theme/material3/ki-code-block';
-import { tokens as mdCopyButton } from '@kimen/react-native/theme/material3/ki-copy-button';
 
 const options = {
   groups: [
@@ -203,7 +201,15 @@ it.each(['light', 'dark'] as const)(
     await renderThemed(<KiCodeBlock>const answer = 42;</KiCodeBlock>, {
       theme: material,
       scheme,
-      groups: [...materialGroups, mdCodeBlock, mdCopyButton],
+      groups: themeGroups(
+        'material3',
+        'ki-button',
+        'ki-icon',
+        'ki-icon-button',
+        'ki-spinner',
+        'ki-code-block',
+        'ki-copy-button',
+      ),
     });
     const copy = screen.getByRole('button', { name: 'Copy code' });
     expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });

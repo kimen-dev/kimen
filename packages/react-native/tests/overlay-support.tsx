@@ -1,9 +1,3 @@
-import { tokens as mdSpinner } from '@kimen/react-native/theme/material3/ki-spinner';
-import { tokens as mdIconButton } from '@kimen/react-native/theme/material3/ki-icon-button';
-import { tokens as mdButton } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
-import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { afterEach, beforeEach, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
@@ -12,15 +6,13 @@ import { AccessibilityInfo, AppState, View } from 'react-native';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type {
   KimenThemeProviderProps,
-  NativeTokenGroup,
+  NativeComponentTag,
   NativeSafeAreaInsets,
 } from '@kimen/react-native/theme';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as mdIcon } from '@kimen/react-native/theme/material3/ki-icon';
 
 import { first, state } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 export { first, hosts, paint, styles } from './support.js';
 export { material };
@@ -29,19 +21,21 @@ beforeEach(() => {
   AppState.currentState = 'active';
 });
 
-const baseGroups = [button, iconButton, spinner, icon];
-const mdGroups = [mdButton, mdIconButton, mdSpinner, mdIcon];
-
 type Settings = Partial<KimenThemeProviderProps> & { motion?: boolean };
 
-export function overlayTests(...pairs: readonly (readonly [NativeTokenGroup, NativeTokenGroup])[]) {
+export function overlayTests(...tags: readonly NativeComponentTag[]) {
   function overlayTheme(node: ReactElement, { motion = false, ...props }: Settings = {}) {
-    const selector = props.theme ?? onmars;
-    const materialTheme = selector === material;
-    const groups = [
-      ...(materialTheme ? mdGroups : baseGroups),
-      ...pairs.map(([base, md]) => (materialTheme ? md : base)),
-    ];
+    const selector = props.theme ?? themeSelector(first(nativeThemeNames));
+    const groups =
+      props.groups ??
+      themeGroups(
+        selector().theme,
+        'ki-button',
+        'ki-icon-button',
+        'ki-spinner',
+        'ki-icon',
+        ...tags,
+      );
     return (
       <KimenThemeProvider
         {...props}
@@ -145,7 +139,7 @@ export function mockScreenReaderTarget(label: string) {
   };
 }
 
-export function measureFrames(...frames: readonly [number, number, number, number][]) {
+export function measureFrames(...frames: readonly (readonly [number, number, number, number])[]) {
   const measure = jest.spyOn(viewMethods, 'measureInWindow');
   for (const frame of frames)
     measure.mockImplementationOnce((callback) => {

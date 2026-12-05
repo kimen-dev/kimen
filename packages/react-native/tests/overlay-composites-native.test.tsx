@@ -10,38 +10,20 @@ import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
 import { KiShowMore } from '@kimen/react-native/ki-show-more';
-import { tokens as menuBase } from '@kimen/react-native/theme/onmars/ki-menu';
-import { tokens as menuMd } from '@kimen/react-native/theme/material3/ki-menu';
-import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
-import { tokens as fabMd } from '@kimen/react-native/theme/material3/ki-fab';
-import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
-import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-menu';
-import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
-import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
-import { tokens as confirmationBase } from '@kimen/react-native/theme/onmars/ki-confirmation';
-import { tokens as confirmationMd } from '@kimen/react-native/theme/material3/ki-confirmation';
-import { tokens as checkboxBase } from '@kimen/react-native/theme/onmars/ki-checkbox';
-import { tokens as checkboxMd } from '@kimen/react-native/theme/material3/ki-checkbox';
-import { tokens as dialogBase } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMd } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as notificationCenterBase } from '@kimen/react-native/theme/onmars/ki-notification-center';
-import { tokens as notificationCenterMd } from '@kimen/react-native/theme/material3/ki-notification-center';
-import { tokens as showMoreBase } from '@kimen/react-native/theme/onmars/ki-show-more';
-import { tokens as showMoreMd } from '@kimen/react-native/theme/material3/ki-show-more';
 import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
-  [menuBase, menuMd],
-  [fabBase, fabMd],
-  [fabMenuBase, fabMenuMd],
-  [fabMenuItemBase, fabMenuItemMd],
-  [confirmationBase, confirmationMd],
-  [checkboxBase, checkboxMd],
-  [dialogBase, dialogMd],
-  [notificationCenterBase, notificationCenterMd],
-  [showMoreBase, showMoreMd],
+  'ki-menu',
+  'ki-fab',
+  'ki-fab-menu',
+  'ki-fab-menu-item',
+  'ki-confirmation',
+  'ki-checkbox',
+  'ki-dialog',
+  'ki-notification-center',
+  'ki-show-more',
 );
 
 it('S1 places a triggerless menu against the bottom of the safe viewport', async () => {

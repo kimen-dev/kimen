@@ -2,11 +2,11 @@
 // kinds and printed signature, read from the package's built declarations.
 // scripts/gates/check-package-api.mjs compares it with the committed snapshot.
 import { readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 import ts from 'typescript';
 
-import { canonicalJson } from './canonical-json.mjs';
+import { canonicalJson, sha256 } from './canonical-json.mjs';
 import { buildPublicModuleSurface } from './public-api-snapshot.mjs';
 
 // A data export is declared with the data itself as its type: the generated
@@ -175,6 +175,84 @@ export function buildPackageApiSnapshot({ name, packageRoot, packageJson, dataEx
     for (const entry of entries) entry.signature = `generated data: ${origin}`;
   }
   return { package: name, modules };
+}
+
+/** Capture the named declarations and effective props behind their compact aliases. */
+export function buildReactServerApi(declaration) {
+  const program = ts.createProgram([declaration], { ...compilerOptions, strict: true });
+  const checker = program.getTypeChecker();
+  const file = program.getSourceFile(declaration);
+  const module = file && checker.getSymbolAtLocation(file);
+  if (!module) throw new Error(`Cannot read React server declarations at ${declaration}`);
+  const flags = ts.TypeFormatFlags.NoTruncation;
+  const packageTypes = dirname(file.fileName);
+  const belongsToPackage = (symbol) =>
+    symbol?.declarations?.some((part) => {
+      const path = relative(packageTypes, part.getSourceFile().fileName);
+      return !isAbsolute(path) && !path.split(sep).includes('..');
+    });
+  const active = new Set();
+  function members(input) {
+    return Object.fromEntries(
+      checker.getPropertiesOfType(input).map((member) => [
+        member.getName(),
+        {
+          optional: Boolean(member.flags & ts.SymbolFlags.Optional),
+          type: describe(checker.getTypeOfSymbolAtLocation(member, file)),
+        },
+      ]),
+    );
+  }
+  function describe(input) {
+    const text = checker.typeToString(input, file, flags);
+    if (active.has(input)) return text;
+    active.add(input);
+    try {
+      if (input.isUnionOrIntersection()) {
+        const constituents = input.types.map(describe);
+        return constituents.every((part) => typeof part === 'string')
+          ? text
+          : { text, constituents };
+      }
+      if (belongsToPackage(input.getSymbol())) return { text, members: members(input) };
+      if (input.objectFlags & ts.ObjectFlags.Reference) {
+        const args = checker.getTypeArguments(input).map(describe);
+        if (args.some((part) => typeof part !== 'string')) return { text, arguments: args };
+      }
+      return text;
+    } finally {
+      active.delete(input);
+    }
+  }
+  return Object.fromEntries(
+    checker.getExportsOfModule(module).map((exported) => {
+      const symbol = resolveAlias(checker, exported);
+      const type = checker.getTypeOfSymbolAtLocation(symbol, file);
+      const signatures = type.getCallSignatures().map((signature) => {
+        const props = signature.getParameters().map((parameter) => {
+          const input = checker.getTypeOfSymbolAtLocation(parameter, file);
+          return {
+            index: checker
+              .getIndexInfosOfType(input)
+              .map(({ keyType, type }) => [
+                checker.typeToString(keyType, file, flags),
+                checker.typeToString(type, file, flags),
+              ]),
+            members: members(input),
+          };
+        });
+        return {
+          returns: checker.typeToString(checker.getReturnTypeOfSignature(signature), file, flags),
+          effectiveProps: sha256(canonicalJson(props)),
+        };
+      });
+      const declared = symbol.valueDeclaration?.type?.getText();
+      return [
+        exported.getName(),
+        { type: declared ?? checker.typeToString(type, file, flags), signatures },
+      ];
+    }),
+  );
 }
 
 /** What differs between two snapshots of the same package, one line per name. */

@@ -2,7 +2,7 @@ import { shouldRequestTreeChildren } from './ki-tree-item.loading';
 import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
-import { Component, Element, Event, Listen, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Event, Listen, Prop, State, Watch, h } from '@stencil/core';
 import {
   defaultSlotAnchor,
   isNativeAnchorCurrent,
@@ -90,8 +90,14 @@ export class KiTreeItem {
   @State() private nativeFocusVisible = false;
   private observer?: MutationObserver;
   private disabledAnchor: { element: HTMLAnchorElement; previous: string | null } | undefined;
+  private serverBranch = false;
 
   connectedCallback(): void {
+    if (Build.isServer) {
+      const children = itemChildren(this.host);
+      this.serverBranch = this.lazy || children.length > 0;
+      for (const child of children) child.setAttribute('slot', CHILDREN_SLOT);
+    }
     this.observer = watchDefaultSlotAnchor(this.host, (anchor) => {
       this.nativeLink = Boolean(anchor);
       this.nativeCurrent = isNativeAnchorCurrent(anchor);
@@ -179,12 +185,41 @@ export class KiTreeItem {
     );
   }
 
+  private serverLevel(): number {
+    let level = 1;
+    let parent = this.host.parentElement?.closest('ki-tree-item') ?? null;
+    while (parent) {
+      level += 1;
+      parent = parent.parentElement?.closest('ki-tree-item') ?? null;
+    }
+    return level;
+  }
+
   render() {
     const icon = this.iconName && <ki-icon class="item-icon" name={this.iconName} size="sm" />;
+    const open = this.serverBranch && this.expanded;
+    const authoredLabel = this.host.getAttribute('aria-label');
+    const serverAttributes = Build.isServer
+      ? {
+          role: 'treeitem',
+          'aria-label': authoredLabel,
+          'aria-labelledby': authoredLabel ? null : 'label',
+          'aria-level': this.host.getAttribute('aria-level') ?? this.serverLevel(),
+          'aria-expanded':
+            this.host.getAttribute('aria-expanded') ??
+            (this.serverBranch ? String(this.expanded) : null),
+          'aria-disabled':
+            this.host.getAttribute('aria-disabled') ?? (this.disabled ? 'true' : null),
+          'aria-owns': open ? 'children' : null,
+        }
+      : {};
     return [
       <div
         part="row"
         key="row"
+        {...Object.fromEntries(
+          Object.entries(serverAttributes).filter(([, value]) => value !== null),
+        )}
         class={{
           'native-current': this.nativeCurrent,
           'native-focus-visible': this.nativeFocusVisible,
@@ -223,7 +258,7 @@ export class KiTreeItem {
           </span>
         )}
       </div>,
-      <div id="children" part="group" role="group" key="group" hidden>
+      <div id="children" part="group" role="group" key="group" hidden={!open}>
         {this.loading && (
           <div
             class="loading"

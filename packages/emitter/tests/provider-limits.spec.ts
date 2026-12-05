@@ -12,6 +12,7 @@ import type { Catalog } from '@kimen/catalog';
 import { catalogData, createCatalog } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 import { uiSpecJsonSchema } from '../src/index.js';
+import { rootSchema } from '../src/schema.js';
 
 const OPENAI_STRICT = {
   // "up to 5000 object properties total, with up to 10 levels of nesting"
@@ -238,7 +239,7 @@ describe('openai-strict stays within the documented provider subset', () => {
     expect(stringLength(values)).toBeGreaterThan(OPENAI_STRICT.largeEnum.chars);
     expect(stringLength(values)).toBeLessThan(OPENAI_STRICT.maxNameAndValueChars);
 
-    const derivation = uiSpecJsonSchema(synthetic, { target: 'openai-strict' });
+    const derivation = rootSchema(synthetic, { target: 'openai-strict' });
     expect(derivation.ok).toBe(false);
     const issue = derivation.ok ? undefined : derivation.issues[0];
     expect(issue?.code).toBe('provider-limit');
@@ -246,6 +247,6 @@ describe('openai-strict stays within the documented provider subset', () => {
     expect(issue?.message).toContain('"mode"');
     expect(issue?.message).toContain(String(OPENAI_STRICT.largeEnum.chars));
     // The default dialect has no such limit.
-    expect(uiSpecJsonSchema(synthetic).ok).toBe(true);
+    expect(rootSchema(synthetic, {}).ok).toBe(true);
   });
 });

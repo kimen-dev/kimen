@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   Element,
@@ -204,6 +205,7 @@ export class KiCodeInput {
 
   @Watch('errorText')
   protected syncValidity(): void {
+    if (!Build.isBrowser) return;
     const input = this.input;
     if (!input || this.effectiveDisabled) {
       this.internals.setValidity({});
@@ -421,7 +423,14 @@ export class KiCodeInput {
 
   render() {
     const length = this.codeLength;
-    const messages = { help: fieldText(this.helpText), error: this.shownError };
+    const messages = {
+      help: fieldText(this.helpText),
+      error: Build.isBrowser
+        ? this.shownError
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
+    };
     const active = Math.min(this.selectionStart, length - 1);
 
     // Stable local keys keep this field independent of Stencil's build-wide JSX key counter.
@@ -435,7 +444,7 @@ export class KiCodeInput {
           part="field"
           dir="ltr"
           style={{ '--_length': String(length) }}
-          data-invalid={this.shownError ? 'true' : null}
+          data-invalid={messages.error ? 'true' : null}
         >
           <input
             key="input"

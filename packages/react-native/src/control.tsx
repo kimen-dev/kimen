@@ -81,7 +81,7 @@ interface ControlProps {
   readonly iconOnly?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
-  readonly children: (ink: string) => ReactNode;
+  readonly children: (ink: string, background: string) => ReactNode;
 }
 
 function alignment(value: string): ViewStyle['justifyContent'] {
@@ -141,9 +141,10 @@ export function Control({
       : outlineRest
         ? 'ki-button-outline-rest'
         : statePalette);
-  const ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
-  const backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
-  const borderColor = outlineRest
+  let ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
+  let backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
+  let outlineColor = tokens['ki-button-focus-ring-color'];
+  let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
@@ -197,6 +198,14 @@ export function Control({
         );
       }, undefined)
     : undefined;
+
+  if (group?.paintColors) {
+    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+      [ink, backgroundColor, borderColor, outlineColor],
+      !!selectedPaint,
+      overlay,
+    );
+  }
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -285,7 +294,7 @@ export function Control({
           elevation,
           ...(focused && !disabled
             ? {
-                outlineColor: tokens['ki-button-focus-ring-color'],
+                outlineColor,
                 outlineWidth: tokens['ki-button-focus-ring-width'],
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
@@ -332,7 +341,7 @@ export function Control({
               opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
             }}
           >
-            {children(ink)}
+            {children(ink, backgroundColor)}
           </View>
         </GlyphPresentationContext.Provider>
         {pending && (

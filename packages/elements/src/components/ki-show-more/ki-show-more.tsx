@@ -2,6 +2,7 @@ import '../../../icons/chevron-down.js';
 import '../../../icons/chevron-up.js';
 
 import { Component, Event, Prop, State, Watch, h, type EventEmitter } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 import {
   endKeyboardPress,
@@ -90,6 +91,7 @@ export class KiShowMore {
   }
 
   private observeBody(): void {
+    if (isServer) return;
     if (!this.body) return;
     this.observer ??= new ResizeObserver(this.measure);
     this.observer.observe(this.body);
@@ -110,6 +112,7 @@ export class KiShowMore {
   };
 
   private readonly measure = (): void => {
+    if (isServer) return;
     const body = this.body;
     if (!body) return;
     if (this.variant === 'code') {

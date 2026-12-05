@@ -7,7 +7,7 @@ import {
   todayDate,
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
-import { nativeFirstWeekday } from '#kimen-shared/ki-date-picker-week-data';
+import { firstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { useMemo, useState } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
@@ -154,7 +154,7 @@ export function DatePickerCalendar({
 }: DatePickerCalendarProps) {
   const { tokens, typography, direction } = useComponentTheme('ki-date-picker');
   const formats = useMemo(() => calendarFormats(locale), [locale]);
-  const first = nativeFirstWeekday(locale, localeSource, firstDayOfWeek);
+  const first = firstWeekday(locale, firstDayOfWeek, localeSource);
   const { rows } = calendarPeriod(active, 'month', first);
   const today = todayDate();
   const title = formats.month.format(fromIso(active));

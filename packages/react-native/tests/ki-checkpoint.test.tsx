@@ -3,8 +3,9 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
+import { themeGroups } from './theme-support.js';
 import { activateWithAndroidKeyboard } from './keyboard-support.js';
-import { controlPaint, materialGroups, renderThemed, styles } from './support.js';
+import { controlPaint, renderThemed, styles } from './support.js';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -13,7 +14,6 @@ import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-s
 import { tokens as KiCheckpointTokens } from '@kimen/react-native/theme/onmars/ki-checkpoint';
 
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as mdCheckpoint } from '@kimen/react-native/theme/material3/ki-checkpoint';
 
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiCheckpointTokens],
@@ -101,7 +101,14 @@ it('derives confirmation elevation from Material 3 shadows on API 27', async () 
   await renderThemed(<KiCheckpoint label="Before edits" checkpointId="c42" restorable />, {
     theme: material,
     scheme: 'dark',
-    groups: [...materialGroups, mdCheckpoint],
+    groups: themeGroups(
+      'material3',
+      'ki-button',
+      'ki-icon',
+      'ki-icon-button',
+      'ki-spinner',
+      'ki-checkpoint',
+    ),
     tokens: { 'ki-button-primary-rest-shadow': [shadow] },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Restore' }));
