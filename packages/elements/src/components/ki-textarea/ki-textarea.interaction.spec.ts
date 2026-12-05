@@ -146,17 +146,31 @@ function applyBrowserPaste(
   handlers.handleInput(editingEvent('insertFromPaste'));
 }
 
-it('S9 ignores an input dispatched by a script', () => {
-  const { field, handlers, host, control } = textareaFixture();
-  field.maxlength = 3;
-  field.maxlengthMode = 'hard';
-  control.value = 'ABCD';
-  handlers.handleInput(editingEvent('insertFromPaste', null, false));
-  expect(control.value).toBe('ABCD');
-  expect(field.value).toBe('');
-  handlers.handleBlur(trustedEvent);
-  expect(host.dispatchEvent).not.toHaveBeenCalled();
-});
+it.for([
+  [true, 'A\nBC', 'A\nBC', 0, 3, 'tooLong'],
+  [false, 'A\r\n', 'A\n', 3, 5, 'tooShort'],
+] as const)(
+  'S5 S6 validates a notified edit even with clear native length flags (trusted: %s)',
+  ([trusted, editorValue, value, minimum, maximum, flag]) => {
+    const { field, handlers, control, internals } = textareaFixture();
+    field.maxlengthMode = 'hard';
+    field.maxlength = 5;
+    control.value = editorValue;
+    handlers.handleInput(editingEvent('insertReplacementText', null, trusted));
+
+    field.minlength = minimum;
+    field.maxlength = maximum;
+    handlers.validityChanged();
+
+    expect(field.value).toBe(value);
+    expect(internals.setFormValue).toHaveBeenLastCalledWith(value);
+    expect(internals.setValidity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ [flag]: true }),
+      expect.any(String),
+      control,
+    );
+  },
+);
 
 it('S2 S6 preserves the custom error when a browser paste leaves the value unchanged', () => {
   const fixture = textareaFixture();
@@ -215,7 +229,7 @@ it('S13 S20 a same-value form reset leaves the next blur silent', () => {
   expect(host.dispatchEvent).not.toHaveBeenCalled();
 });
 
-it('S6 uses native minimum validity for an edit and counts normalized host writes', () => {
+it('S6 counts normalized host writes when native length flags are clear', () => {
   const { field, handlers, control, internals } = textareaFixture();
   field.minlength = 3;
   field.maxlength = 3;
@@ -227,6 +241,7 @@ it('S6 uses native minimum validity for an edit and counts normalized host write
     'Enter at least 3 characters.',
     control,
   );
+  control.validity.tooShort = false;
   field.value = 'A\r\nB';
   handlers.valueChanged();
   expect(field.value).toBe('A\nB');

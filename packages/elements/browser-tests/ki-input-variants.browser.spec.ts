@@ -462,6 +462,44 @@ it('S5 validates assigned textarea values in the same task, using native newline
   expect(form.checkValidity()).toBe(true);
 });
 
+it('S5 S6 blocks submission for a notified edit with clear native length flags', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="bio" label="Bio" maxlength="5" maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  const form = fixture.querySelector('form');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Bio' });
+  await expect.element(textbox).toBeVisible();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const submit = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
+  form.addEventListener('submit', submit);
+
+  control.value = 'A\r\nBC';
+  control.dispatchEvent(
+    new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertReplacementText' }),
+  );
+  host.maxlength = 3;
+  expect(control.validity.tooLong).toBe(false);
+  expect(host.validity.tooLong).toBe(true);
+  expect(new FormData(form).get('bio')).toBe('A\nBC');
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+
+  host.minlength = 3;
+  control.value = 'AB';
+  control.dispatchEvent(
+    new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertReplacementText' }),
+  );
+  expect(control.validity.tooShort).toBe(false);
+  expect(host.validity.tooShort).toBe(true);
+  expect(new FormData(form).get('bio')).toBe('AB');
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+});
+
 declare module 'vitest/browser' {
   interface BrowserCommands {
     prepareClipboardPaste(): Promise<void>;

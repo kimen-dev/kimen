@@ -29,9 +29,9 @@ Issue #348 is in the branch base at `3f8c864`.
 - The browser applies the hard limit to typing, paste and IME. It owns
   selection, `beforeinput` cancellation and undo. The field forwards native
   input events and uses the browser's LF-normalized textarea value.
-- The field checks assigned values in UTF-16 code units after newline
-  normalization. For browser edits it mirrors native validity and checks the
-  soft maximum separately. Validity and submission use the same value.
+- The field checks length in UTF-16 code units on every value change,
+  including autofill. It uses the same LF-normalized value for validity
+  and submission, and includes native validity for the matching editor text.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the

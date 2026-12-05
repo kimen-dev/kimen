@@ -203,7 +203,6 @@ export class KiTextarea {
     const next = normalizeKiTextareaNewlines(value);
     if (next === this.text) return;
     if (!this.updatingFromInput) {
-      this.valueFromInput = false;
       this.commitBaseline = next;
     }
     this.text = next;
@@ -325,7 +324,6 @@ export class KiTextarea {
   private textarea: HTMLTextAreaElement | undefined;
   private text = '';
   private updatingFromInput = false;
-  private valueFromInput = false;
   private commitBaseline = '';
 
   private get normalizedRows(): number {
@@ -454,7 +452,6 @@ export class KiTextarea {
 
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
-    this.valueFromInput = false;
     this.value = this.host.getAttribute('value') ?? '';
     this.commitBaseline = this.value;
     this.countAnnouncement = '';
@@ -477,11 +474,10 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (event: InputEvent): void => {
+  private readonly handleInput = (): void => {
     const control = this.textarea;
-    if (!event.isTrusted || !control) return;
-    this.valueFromInput = true;
-    const value = control.value;
+    if (!control) return;
+    const value = normalizeKiTextareaNewlines(control.value);
     const previous = this.value;
     if (value === previous) {
       this.syncValidity();
@@ -548,21 +544,23 @@ export class KiTextarea {
     const nativeValidity = this.textarea.validity;
     const value = this.value;
     const length = fieldTextLength(value);
-    // The editor can contain a provisional value before its input event.
-    // Its validity describes the form value only once we have adopted that edit.
-    const useNative = this.valueFromInput && this.textarea.value === value;
+    // A provisional editor value can precede its input event. Only merge
+    // native flags when they describe the same text we submit.
+    const nativeValueMatches = this.textarea.value === value;
     const validate = !this.effectiveDisabled && !this.readonly;
-    const valueMissing =
-      validate && (useNative ? nativeValidity.valueMissing : this.required && length === 0);
+    const valueMissing = validate && this.required && length === 0;
     const minimum = normalizeLengthLimit(this.minlength);
     const tooLong =
-      useNative && this.nativeMaximum !== undefined
-        ? validate && nativeValidity.tooLong
-        : this.isOverLimit(length);
+      this.isOverLimit(length) ||
+      (validate &&
+        nativeValueMatches &&
+        this.nativeMaximum !== undefined &&
+        nativeValidity.tooLong);
     const tooShort =
       minimum !== undefined &&
       validate &&
-      (useNative ? nativeValidity.tooShort : length > 0 && length < minimum);
+      length > 0 &&
+      (length < minimum || (nativeValueMatches && nativeValidity.tooShort));
     const nativeMessage = this.textarea.validationMessage;
     let message = nativeMessage;
     if (tooLong || tooShort || valueMissing) {
@@ -575,6 +573,7 @@ export class KiTextarea {
       } else if (
         language ||
         !nativeMessage ||
+        !nativeValueMatches ||
         !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing)
       ) {
         message = tooShort ? strings.tooShort(minimum) : strings.required;
@@ -645,10 +644,6 @@ export class KiTextarea {
     const minimum = normalizeLengthLimit(this.minlength);
     const maximum = this.nativeMaximum;
     const length = fieldTextLength(this.value);
-    const tooLong =
-      this.valueFromInput && maximum !== undefined
-        ? this.internals.validity.tooLong
-        : this.isOverLimit(length);
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
@@ -679,7 +674,7 @@ export class KiTextarea {
             readOnly={this.readonly}
             disabled={this.effectiveDisabled}
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
-            aria-invalid={tooLong ? 'true' : fieldInvalid(messages)}
+            aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}
