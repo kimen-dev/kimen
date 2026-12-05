@@ -1,7 +1,6 @@
 // @spec:018-project-integrity-hardening#S13
 import { readFile, readdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
 
 import { RELEASE_BROWSER_ENGINES } from '../release/compose-gate-evidence.mjs';
 import { countExecutedTests } from './check-browser-execution.mjs';
@@ -84,7 +83,7 @@ export async function checkReleaseBrowserEvidence(directory) {
   return results.map(({ value }) => value);
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
   try {
     const [, , action, input, engine] = process.argv;
     if (action === 'check' && input && !engine) {

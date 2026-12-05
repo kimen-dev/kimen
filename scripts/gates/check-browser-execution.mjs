@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import browserExclusions from '../../packages/elements/browser-tests/browser-exclusions.json' with {
   type: 'json',
@@ -201,7 +200,7 @@ export function countExecutedTests(report, runner, engine, expected) {
   return passed;
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
   try {
     const [, , runner, file, engine] = process.argv;
     const report = JSON.parse(await readFile(file, 'utf8'));

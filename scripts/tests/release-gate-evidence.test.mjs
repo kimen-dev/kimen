@@ -4,7 +4,16 @@
 // evidence into the record the capability binding reads.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -903,4 +912,22 @@ describe('Details', () => {
   report.numTotalTests += 1;
   report.testResults[copy].assertionResults[0] = chevron;
   assert.throws(verify, /firefox-hover.*missing assertion/u);
+});
+
+test('S13 evidence commands fail on missing input when invoked through symlinks', async (t) => {
+  const root = await mkdtemp(join(temporaryRoot, 'kimen-symlink-evidence-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  for (const [command, arguments_] of [
+    ['check-browser-execution.mjs', ['vitest', 'missing.json', 'chromium']],
+    ['browser-evidence-manifest.mjs', ['verify-report', 'missing.json', 'chromium']],
+  ]) {
+    const executable = join(root, command);
+    await symlink(join(repositoryRoot, 'scripts/gates', command), executable);
+    const result = spawnSync(process.execPath, [executable, ...arguments_], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 1, `${command}: ${result.stdout + result.stderr}`);
+    assert.match(result.stderr, /missing\.json/u);
+  }
 });
