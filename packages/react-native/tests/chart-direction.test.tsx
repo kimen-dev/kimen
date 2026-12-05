@@ -75,6 +75,17 @@ it('S9 S27 mirrors inward Sankey endpoint label bounds', async () => {
   expect(rtlResolved.right).toBeCloseTo(width - resolved.left);
 });
 
+it.each([
+  ['S26 radar', radar],
+  ['S28 Sankey', sankey],
+] as const)('%s paints labels above the plot marks', async (_name, props) => {
+  await renderData(<KiChart {...props} />, [chart]);
+  const paint = svgHost().queryAll(({ type }) => type === 'RNSVGPath' || type === 'RNSVGText');
+  const firstLabel = paint.findIndex(({ type }) => type === 'RNSVGText');
+  expect(firstLabel).toBeGreaterThan(0);
+  expect(paint.slice(firstLabel).every(({ type }) => type === 'RNSVGText')).toBe(true);
+});
+
 it('S9 mirrors the radar axis label bounds with its spoke', async () => {
   const direction = jest.replaceProperty(I18nManager, 'isRTL', false);
   const view = await renderData(<KiChart {...radar} />, [chart]);

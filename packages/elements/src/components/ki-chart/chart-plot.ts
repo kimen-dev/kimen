@@ -44,7 +44,6 @@ export interface ChartPlot {
   targets: PlotTarget[];
   grid?: SvgChild;
   crosshair?: SvgChild;
-  labels?: SvgChild;
 }
 
 export function plotHeight(

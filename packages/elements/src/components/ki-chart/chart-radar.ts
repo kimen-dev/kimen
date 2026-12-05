@@ -34,7 +34,6 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
           y,
           dy: '.32em',
           'text-anchor': 'middle',
-          'pointer-events': 'none',
         },
         yTick(max * share, max / 4),
       ),
@@ -67,7 +66,6 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
           y: ly,
           dy: '.32em',
           'text-anchor': anchor,
-          'pointer-events': 'none',
         },
         title.length > maxLength ? `${title.slice(0, maxLength - 1)}…` : title,
       ),
@@ -117,8 +115,17 @@ export function drawRadar(context: PlotContext, max: number, active: number): Ch
   return {
     width,
     grid: spokes.map(({ line }) => line),
-    marks: [items, rings.map(({ line }) => line), hitAreas],
-    labels: [...spokes.map(({ label }) => label), ...rings.map(({ label }) => label)],
+    marks: [
+      items,
+      rings.map(({ line }) => line),
+      hitAreas,
+      svg(
+        'g',
+        { class: 'plot-labels' },
+        spokes.map(({ label }) => label),
+        rings.map(({ label }) => label),
+      ),
+    ],
     targets,
   };
 }

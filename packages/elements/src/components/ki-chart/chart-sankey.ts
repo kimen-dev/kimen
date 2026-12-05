@@ -131,8 +131,12 @@ export function drawSankey(
       flows.map((item) => item.hit(indices.get(item) ?? -1)),
       flows.map((item) => item.draw(indices.get(item) ?? -1)),
       blocks.map((item) => item.draw(indices.get(item) ?? -1)),
+      svg(
+        'g',
+        { class: 'plot-labels' },
+        blocks.map((item) => item.label(indices.get(item) ?? -1)),
+      ),
     ],
-    labels: blocks.map((item) => item.label(indices.get(item) ?? -1)),
     targets: items.map(({ target }) => target),
   };
 }
