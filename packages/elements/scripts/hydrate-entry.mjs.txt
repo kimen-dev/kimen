@@ -14,6 +14,7 @@ function namespaceAnnotations(document) {
     const annotation = host.getAttribute('s-id');
     if (annotation) scopedIds.set(annotation, prefix);
     namespaceScopedElements(elements, prefix);
+    hideUnassignedContent(host, elements);
   }
   const hostId = (id) => scopedIds.get(id) ?? `${namespace}_${id}`;
   function annotate(parts, owner) {
@@ -43,6 +44,7 @@ function namespaceScopedElements(elements, prefix) {
   const ids = new Map();
   const references = [];
   for (const node of elements) {
+    if (node.nodeType !== 1) continue;
     if (node.id) {
       const id = `${prefix}_${node.id}`;
       ids.set(node.id, id);
@@ -62,6 +64,25 @@ function namespaceScopedElements(elements, prefix) {
       if (id) node.setAttribute(attribute, '#' + id);
     } else {
       node.setAttribute(attribute, value.replaceAll(/\S+/gu, (id) => ids.get(id) ?? id));
+    }
+  }
+}
+
+function hideUnassignedContent(host, nodes) {
+  const generated = new Set(nodes);
+  for (const child of Array.from(host.childNodes)) {
+    if (generated.has(child) || child['s-sh']) continue;
+    if (child.nodeType === 1) {
+      child.setAttribute('hidden', '');
+      child.setAttribute('data-ki-ssr-unassigned', '');
+    } else if (child.nodeType === 3 && child.textContent.trim()) {
+      // Native shadow projection omits unassigned source text. Preserve it for
+      // enhancement while keeping it out of the first paint in scoped output.
+      const source = host.ownerDocument.createElement('span');
+      source.setAttribute('hidden', '');
+      source.setAttribute('data-ki-ssr-unassigned', 'text');
+      host.insertBefore(source, child);
+      source.appendChild(child);
     }
   }
 }

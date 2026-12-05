@@ -1,4 +1,5 @@
 import { Build, Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
+import { authoredText } from '../../utils/authored-text';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay.js';
 import { measureCssAnchor } from '../../utils/anchored-overlay-layout.js';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position.js';
@@ -218,7 +219,12 @@ export class KiTooltip {
   @Watch('heading')
   private syncRichContent(): void {
     if (!this.isRich || !this.host.isConnected) return;
-    this.richText = readRichTooltipText(this.host.childNodes);
+    this.richText = readRichTooltipText(
+      Array.from(this.host.childNodes, (node) => ({
+        nodeName: '#text',
+        textContent: authoredText(node),
+      })),
+    );
     this.syncRichDescription();
     if (!this.richHeading) this.hideNow();
   }

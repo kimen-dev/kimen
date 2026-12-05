@@ -19,6 +19,19 @@ const tree = `<ki-tree label="Project files">
 </ki-tree>`;
 const mixed = { default: 'declarative-shadow-dom', scoped: ['ki-tree-item'] };
 
+test('S2: scoped markup hides unassigned source while preserving the original text for upgrade', async () => {
+  const source = 'const sample = load(3);';
+  const markup = `<ki-code-block language="js">${source}</ki-code-block>`;
+  const dsd = await render(markup, 'declarative-shadow-dom');
+  const scoped = await render(markup, 'scoped');
+  assert.equal(treeDifference(flattenedTree(dsd), flattenedTree(scoped)), undefined);
+  assert.equal(
+    scoped.querySelector('ki-code-block > [hidden][data-ki-ssr-unassigned="text"]')?.textContent,
+    source,
+  );
+  assert.equal(scoped.querySelector('ki-code-block code')?.textContent, source);
+});
+
 test('S2, S13: expanded branches expose the same labelled hierarchy in every shadow mode', async () => {
   const dsd = await render(tree, 'declarative-shadow-dom');
   const expected = flattenedTree(dsd);

@@ -1,4 +1,4 @@
-const shell = new Set(['style', 'script', 'link', 'meta', 'title', 'base']);
+const shell = new Set(['style', 'script', 'meta', 'base']);
 
 function hidden(node) {
   return (
@@ -37,6 +37,9 @@ export function flattenedTree(root) {
       }
       if (node.nodeType !== 1 || shell.has(node.localName)) continue;
       const tag = node.localName;
+      if (tag === 'link' && node.getAttribute('rel') === 'stylesheet') continue;
+      if (tag === 'title' && node.namespaceURI !== 'http://www.w3.org/2000/svg') continue;
+      if (node.hasAttribute('hidden') && node.hasAttribute('data-ki-ssr-unassigned')) continue;
       const nodeDisplayed = displayed && !hidden(node);
       const nodeInert = inert || node.hasAttribute('inert');
       if (tag === 'slot' && frame) {

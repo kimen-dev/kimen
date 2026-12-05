@@ -24,7 +24,7 @@ export const guardStencilHydrate = {
           if (!(ref?.$cmpMeta$.$flags$ & 128) || host.shadowRoot || !host.isConnected) continue;
           const elements = [];
           const visit = (vnode) => {
-            if (vnode.$elm$?.nodeType === 1) elements.push(vnode.$elm$);
+            if (vnode.$elm$) elements.push(vnode.$elm$);
             for (const child of vnode.$children$ || []) if (child) visit(child);
           };
           for (const child of ref.$vnode$?.$children$ || []) if (child) visit(child);
