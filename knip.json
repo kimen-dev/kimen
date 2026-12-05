@@ -84,7 +84,12 @@
       "project": ["**/*.js"]
     },
     "tools/react-native-gallery": {
-      "entry": ["generated/registry.ts", "tests/**/*.test.tsx", "*.config.cjs"],
+      "entry": [
+        "generated/registry.ts",
+        "tests/**/*.test.tsx",
+        "tests/fixtures/diagnostics.probe.tsx",
+        "*.config.cjs"
+      ],
       "project": ["**/*.{ts,tsx,mjs,cjs}"],
       "ignoreDependencies": ["babel-preset-expo"]
     },
