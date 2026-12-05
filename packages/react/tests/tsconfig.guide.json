@@ -1,4 +1,9 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["examples/**/*.ts", "examples/**/*.tsx", "*.browser.spec.tsx"]
+  "include": [
+    "examples/**/*.ts",
+    "examples/**/*.tsx",
+    "**/*.browser.spec.ts",
+    "**/*.browser.spec.tsx"
+  ]
 }
