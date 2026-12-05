@@ -245,6 +245,18 @@ test('S1 component-local specs join the appropriate suite without a shared regis
   assert.deepEqual(suitesFor('.logic.spec.ts'), ['elements-unit']);
 });
 
+test('S6 CDP touch specs are scheduled on Chromium and ordinary pointer contracts keep all engines', () => {
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
+    const pointer = instances.find(({ name }) => name === `${engine}-pointer-capability`);
+    assert.ok(pointer.include.includes('browser-tests/pointer-capability.browser.spec.ts'));
+    assert.equal(
+      pointer.include.some((pattern) => pattern.includes('*.pointer')),
+      engine === 'chromium',
+    );
+  }
+});
+
 test('S6 local non-Linux visual specs are counted and CI or opt-in preserves them', async () => {
   const configUrl = pathToFileURL(browserConfig).href;
   const specEntries = await Promise.all(

@@ -54,6 +54,11 @@ run_check() {
 
 if [ "$audit" = true ]; then
   export KIMEN_GATE_SCOPE=full KIMEN_RELEASE_AUDIT=1 KIMEN_LOCAL_BROWSER_AUDIT=1
+  if [ "$(uname -s)" = Linux ] && [ "$(cat packages/elements/browser-tests/visual/ARMED 2>/dev/null)" = true ]; then
+    export KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
+  else
+    printf '%s\n' 'Visual baseline comparisons: not run (blocked by armed Linux baseline environment)'
+  fi
   run_check 'Workspace build' "$candidate/build.log" pnpm exec nx run-many -t build || :
   run_check 'Packaging diagnostics' "$candidate/packaging.log" pnpm run packaging || :
 fi

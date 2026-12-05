@@ -155,6 +155,35 @@ run_browser_gate() {
   fi
 }
 
+require_execution=false
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ] || [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ]; then
+  require_execution=true
+fi
+
+confirmed_execution() {
+  local name="$1" runner="$2" report="$3" count
+  shift 3
+  rm -f -- "$report" || return 1
+  "$@" || return 1
+  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report")" || return 1
+  record_browser_evidence "executed:$name:$count" green
+}
+
+run_vitest_gate() {
+  local name="$1" target="$2" report
+  shift 2
+  if [ "$require_execution" = true ]; then
+    report="$KIMEN_GATE_EVIDENCE_FILE.${name//\//-}.json"
+    run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
+      pnpm exec nx run "$target" --skipNxCache -- "$@" \
+      --reporter=default --reporter=json "--outputFile.json=$report"
+  elif [ "$#" -gt 0 ]; then
+    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@"
+  else
+    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache
+  fi
+}
+
 # Nothing ran, so nothing is recorded: a suite without evidence is not green.
 if [ "${#SUITES[@]}" -eq 0 ]; then
   echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all}: no browser suite is affected"
@@ -219,14 +248,24 @@ record_browser_evidence "browser-executable:$ENGINE" green
 if ! selected elements; then
   record_browser_evidence "test-browser:$ENGINE${SHARD:+:$SHARD}" skipped
 elif [ -n "$SHARD" ]; then
-  run_browser_gate "test-browser:$ENGINE:$SHARD" pnpm exec nx run @kimen/elements:test-browser --skipNxCache -- "--shard=$SHARD"
+  run_vitest_gate "test-browser:$ENGINE:$SHARD" @kimen/elements:test-browser "--shard=$SHARD"
 else
-  run_browser_gate "test-browser:$ENGINE" pnpm exec nx run @kimen/elements:test-browser --skipNxCache
+  run_vitest_gate "test-browser:$ENGINE" @kimen/elements:test-browser
 fi
 if [ "$ENGINE" = chromium ] && [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && selected elements; then
-  run_browser_gate consumer-contract-browser pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs
+  if [ "$require_execution" = true ]; then
+    report="$KIMEN_GATE_EVIDENCE_FILE.consumer-contract.json"
+    run_browser_gate consumer-contract-browser confirmed_execution consumer-contract-browser node "$report" \
+      pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs "$report"
+  else
+    run_browser_gate consumer-contract-browser pnpm exec node scripts/gates/run-consumer-browser-fixtures.mjs
+  fi
 fi
-if [ "$SCOPE" = full ] && selected wrappers; then
+if [ "$require_execution" = true ] && selected wrappers; then
+  for project in "${AFFECTED_WRAPPERS[@]}"; do
+    run_vitest_gate "test-browser-wrapper:${project#@kimen/}:$ENGINE" "$project:test-browser-wrapper"
+  done
+elif [ "$SCOPE" = full ] && selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache
 elif selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache \
@@ -236,24 +275,29 @@ fi
 # native-control activation; like the wrapper glue it runs on the ordinary
 # PR engine — the controls themselves carry the three-engine matrix.
 if selected animation; then
-  run_browser_gate "test-browser-animation:$ENGINE" pnpm exec nx run @kimen/animation:test-browser --skipNxCache
+  run_vitest_gate "test-browser-animation:$ENGINE" @kimen/animation:test-browser
 fi
 if selected catalog; then
-  run_browser_gate "test-browser-catalog:$ENGINE" pnpm exec nx run @kimen/catalog:test-browser --skipNxCache
+  run_vitest_gate "test-browser-catalog:$ENGINE" @kimen/catalog:test-browser
 fi
 # The packaged MCP Apps surface document (spec 030 S16–S21) is only proven
 # where it runs: inside a sandboxed frame, driven by postMessage alone, under
 # its own content policy. Chromium-scoped for now — its content-policy probe
 # is verified on this engine only (packages/adapter-mcp-apps/COMPAT.md).
 if selected adapter-mcp-apps; then
-  run_browser_gate "test-browser-adapter-mcp-apps:$ENGINE" pnpm exec nx run @kimen/adapter-mcp-apps:test-browser --skipNxCache
+  run_vitest_gate "test-browser-adapter-mcp-apps:$ENGINE" @kimen/adapter-mcp-apps:test-browser
 fi
 if selected mcp-server; then
   # The dedicated Chromium config is outside Core's Node test collection.
   # Require the prepared executable here so a skipped browser cannot go green.
-  run_browser_gate "test-browser-mcp-server:$ENGINE" env \
+  if [ "$require_execution" = true ]; then
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
-    pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+      run_vitest_gate "test-browser-mcp-server:$ENGINE" @kimen/mcp-server:test-browser
+  else
+    run_browser_gate "test-browser-mcp-server:$ENGINE" env \
+      KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
+      pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+  fi
 fi
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
   if node scripts/gates/check-release-visual-evidence.mjs "$ENGINE" "${SHARD:-1/1}" \

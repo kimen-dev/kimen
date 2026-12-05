@@ -12,12 +12,19 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { discoverMandatoryEvidenceIds } from '../gates/check-capabilities.mjs';
 
 // The engines the release browser matrix runs (spec 018 S6).
 export const RELEASE_BROWSER_ENGINES = Object.freeze(['chromium', 'firefox', 'webkit']);
 
 // The evidence ID gates-suite.sh gives the complete browser gate.
 export const BROWSER_GATE_EVIDENCE_ID = 'test-browser';
+const requiredCore = [
+  ...(await discoverMandatoryEvidenceIds()).filter(
+    (id) => !['core', BROWSER_GATE_EVIDENCE_ID].includes(id),
+  ),
+  'release-node-consumer',
+];
 
 // gates-browser.sh names the elements suite of a sharded run this way.
 const SHARD_ID = /^test-browser:([a-z]+):([1-9][0-9]*)\/([1-9][0-9]*)$/u;
@@ -62,6 +69,14 @@ function parseRows(source, label) {
   }
   if (rows.length === 0) fail(`${label} is empty`);
   return rows;
+}
+
+function requireExecution(rows, id, label) {
+  const prefix = `executed:${id}:`;
+  const results = rows.filter((row) => row.id.startsWith(prefix));
+  if (results.length !== 1 || !/^[1-9][0-9]*$/u.test(results[0].id.slice(prefix.length))) {
+    fail(`${label} must record passing execution evidence for ${id}`);
+  }
 }
 
 function browserShard(rows, label) {
@@ -113,7 +128,7 @@ function browserShard(rows, label) {
   } else if (consumerRows.length > 0) {
     fail(`${label} records consumer fixtures outside the final Chromium shard`);
   }
-  for (const suite of ['wrappers', 'catalog', 'adapter-mcp-apps']) {
+  for (const suite of ['wrapper:react', 'wrapper:vue', 'catalog', 'adapter-mcp-apps']) {
     const entries = rows.filter(({ id }) => id.startsWith(`test-browser-${suite}:`));
     if (engine === 'chromium' && last) {
       if (entries.length !== 1 || entries[0].id !== `test-browser-${suite}:chromium`) {
@@ -121,6 +136,23 @@ function browserShard(rows, label) {
       }
     } else if (entries.length) {
       fail(`${label} records ${suite} outside the final Chromium shard`);
+    }
+  }
+  const packedRows = rows.filter(({ id }) => id.startsWith('packed-consumer:'));
+  if (
+    last
+      ? packedRows.length !== 1 || packedRows[0].id !== `packed-consumer:${engine}`
+      : packedRows.length !== 0
+  ) {
+    fail(`${label} must record the packed ${engine} consumer only in the final shard`);
+  }
+  for (const { id } of rows) {
+    if (
+      id.startsWith('test-browser:') ||
+      id.startsWith('test-browser-') ||
+      id === 'consumer-contract-browser'
+    ) {
+      requireExecution(rows, id, label);
     }
   }
   return {
@@ -181,6 +213,12 @@ export function composeReleaseGateEvidence({ core, browser }) {
       visualCounts.push(
         `release\tvisual-comparisons:${engine}:${scope}:${String(compared)}/${String(total)}\tgreen`,
       );
+    }
+  }
+  for (const id of requiredCore) {
+    const records = coreRows.filter((row) => row.id === id);
+    if (records.length !== 1 || records[0].origin !== 'core' || records[0].status !== 'green') {
+      fail(`${id} must record exactly one green core row`);
     }
   }
   const lines = [...coreRows, ...browserRows].map(({ line }) => line);

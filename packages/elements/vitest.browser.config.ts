@@ -52,9 +52,12 @@ const browserSpecPatterns = (suffix: string): string[] =>
 // fields (spec 050), and every component's `*.pointer` spec.
 // A component's own input-device spec is named `<tag>.pointer.browser.spec.ts`
 // and joins this setup by name, so new components never edit this list.
-const inputDeviceSpecs = [
+const crossEngineInputDeviceSpecs = [
   pointerCapabilitySpec,
   'src/components/ki-icon/ki-icon.browser.spec.ts',
+];
+const inputDeviceSpecs = [
+  ...crossEngineInputDeviceSpecs,
   'src/components/ki-segment/ki-segment.browser.spec.ts',
   'browser-tests/touch-field-text.browser.spec.ts',
   'browser-tests/touch-size-field-text.browser.spec.ts',
@@ -761,6 +764,7 @@ export default defineConfig({
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
             ...(!ssrPilotEnabled ? [ssrBadgeSpec] : []),
+            ...(browser === 'webkit' ? ['browser-tests/forced-colors.browser.spec.ts'] : []),
             overlayArrowSpec,
             ...visualExcludes,
           ],
@@ -791,7 +795,7 @@ export default defineConfig({
           // headless Linux, disabling touch emulation does not reliably
           // restore the page's original hover capability, so it must not
           // share a project/page with ordinary hover behavior contracts.
-          include: inputDeviceSpecs,
+          include: browser === 'chromium' ? inputDeviceSpecs : crossEngineInputDeviceSpecs,
           fileParallelism: false,
         },
         // Rasterize the seam at actual device scales in each release engine.

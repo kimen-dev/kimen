@@ -9,3 +9,4 @@
 - Verify each documented install in an isolated project, enforce published dependency ranges, and report package and browser audit failures together.
 - Verify candidates with Node alone. Check startup imports for eager button code and bind the local release audit to Linux visual and capability evidence.
 - Verify sandboxed Chromium at offline preflight and require complete visual comparison receipts for Elements and Animation in each release engine.
+- Use Linux release CI for candidate readiness and keep the local audit diagnostic. Require test reporter evidence before marking browser suites green.

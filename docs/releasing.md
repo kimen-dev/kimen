@@ -161,9 +161,12 @@ bash scripts/gates/gates-tarballs.sh --audit "$output" "$cache"
 ```
 
 The audit probes each browser with a minimal page and records launch failures
-as not run. Its summary is **local audit — not release evidence**. On Linux,
+as not run. Each failed probe blocks only that engine's suites and consumers.
+Packing and the Node consumers use the workspace output independently. Visual
+comparisons use the Linux baselines. Its summary is **local audit — not release evidence**. On Linux,
 the release workflow prepares a per-executable AppArmor profile for sandboxed
-Chromium. If the local probe reports a namespace restriction, use the workflow's
+Chromium. If the local probe reports a namespace restriction, set
+`PLAYWRIGHT_BROWSERS_PATH` to the installed cache and run the workflow's
 `bash scripts/gates/allow-chromium-userns.sh` preparation on the intended host.
 
 `bash scripts/gates/gates-suite.sh` runs the regular core, tarball checks and

@@ -1,4 +1,5 @@
 // @spec:102-ki-slider
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -257,27 +258,29 @@ describe('ki-slider', () => {
     expect(new FormData(required(fixture.querySelector('form'))).has('volume')).toBe(false);
   });
 
-  it('keeps the track, fill, and thumb edge visible in forced colors', async (context) => {
-    try {
-      await media.emulateForcedColors('active');
-      const paletteActive = () => matchMedia('(forced-colors: active)').matches;
-      if (navigator.userAgent.includes('Chrome/')) {
-        await expect.poll(paletteActive).toBe(true);
-      } else if (!paletteActive()) {
-        context.skip();
-        return;
+  if (browserCheckApplies('forced-colors')) {
+    it('keeps the track, fill, and thumb edge visible in forced colors', async (context) => {
+      try {
+        await media.emulateForcedColors('active');
+        const paletteActive = () => matchMedia('(forced-colors: active)').matches;
+        if (navigator.userAgent.includes('Chrome/')) {
+          await expect.poll(paletteActive).toBe(true);
+        } else if (!paletteActive()) {
+          context.skip();
+          return;
+        }
+        const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+        const track = getComputedStyle(part(host, 'track')).backgroundColor;
+        const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
+        const grip = getComputedStyle(part(host, 'thumb'), '::before');
+        expect(track).not.toBe('rgba(0, 0, 0, 0)');
+        expect(fill).not.toBe(track);
+        expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
+      } finally {
+        await media.emulateForcedColors(null);
       }
-      const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
-      const track = getComputedStyle(part(host, 'track')).backgroundColor;
-      const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
-      const grip = getComputedStyle(part(host, 'thumb'), '::before');
-      expect(track).not.toBe('rgba(0, 0, 0, 0)');
-      expect(fill).not.toBe(track);
-      expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
-    } finally {
-      await media.emulateForcedColors(null);
-    }
-  });
+    });
+  }
 
   it('changes position immediately with reduced motion', async () => {
     try {

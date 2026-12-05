@@ -39,7 +39,8 @@ function shardEvidence(engine, index, count = SHARDS) {
     ...(engine === 'chromium' && index === count
       ? [
           ['browser', 'consumer-contract-browser', 'green'],
-          ['browser', 'test-browser-wrappers:chromium', 'green'],
+          ['browser', 'test-browser-wrapper:react:chromium', 'green'],
+          ['browser', 'test-browser-wrapper:vue:chromium', 'green'],
         ]
       : []),
     ...(index === count ? [['browser', `test-browser-animation:${engine}`, 'green']] : []),
@@ -58,7 +59,15 @@ function shardEvidence(engine, index, count = SHARDS) {
   );
   if (index === count) rows.push(['browser', 'release-visual-spec:animation/scene:2', 'green']);
   rows.push(['browser', `release-visuals:${engine}`, 'green']);
-  return tsv(rows);
+  if (index === count) rows.push(['browser', `packed-consumer:${engine}`, 'green']);
+  return tsv(
+    rows.flatMap((row) => {
+      const [, id] = row;
+      return /^test-browser[:-]/u.test(id) || id === 'consumer-contract-browser'
+        ? [['browser', `executed:${id}:1`, 'green'], row]
+        : [row];
+    }),
+  );
 }
 
 function everyShard(count = SHARDS) {
@@ -74,11 +83,39 @@ function everyShard(count = SHARDS) {
 async function coreEvidence() {
   const ids = await discoverMandatoryEvidenceIds();
   return tsv(
-    ids
+    [...ids, 'release-node-consumer']
       .filter((id) => id !== BROWSER_GATE_EVIDENCE_ID && id !== 'core')
       .map((id) => ['core', id, 'green']),
   );
 }
+
+test('S13 release evidence refuses a missing or unexecuted mandatory core gate', async () => {
+  const core = await coreEvidence();
+  for (const replacement of ['', 'core\trelease-tarballs\tnot-run\n']) {
+    assert.throws(
+      () =>
+        composeReleaseGateEvidence({
+          core: core.replace('core\trelease-tarballs\tgreen\n', replacement),
+          browser: everyShard(),
+        }),
+      /release-tarballs.*must record exactly one green core row/u,
+    );
+  }
+});
+
+test('S13 an all-skipped Vue wrapper cannot hide behind otherwise green Chromium evidence', async () => {
+  const browser = everyShard();
+  const finalChromium = browser.find(({ label }) => label === 'chromium-4');
+  finalChromium.source = finalChromium.source.replace(
+    'executed:test-browser-wrapper:vue:chromium:1',
+    'executed:test-browser-wrapper:vue:chromium:0',
+  );
+  const core = await coreEvidence();
+  assert.throws(
+    () => composeReleaseGateEvidence({ core, browser }),
+    /execution evidence for test-browser-wrapper:vue/u,
+  );
+});
 
 test('@spec:018-project-integrity-hardening S13 the composed release evidence is the suite record with the browser gate green', async () => {
   const mandatory = await discoverMandatoryEvidenceIds();
@@ -119,8 +156,8 @@ test('@spec:018-project-integrity-hardening S13 the capability binding passes on
   await assert.rejects(bind(corePath), /test-browser evidence is missing/u);
 });
 
-test('@spec:018-project-integrity-hardening S6 no browser gate is green unless every engine reports every shard green', () => {
-  const core = tsv([['core', 'build', 'green']]);
+test('@spec:018-project-integrity-hardening S6 no browser gate is green unless every engine reports every shard green', async () => {
+  const core = await coreEvidence();
   const without = (engine, index) =>
     everyShard().filter(({ label }) => label !== `${engine}-${String(index)}`);
   const replacing = (engine, index, source) => [
@@ -161,7 +198,7 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       replacing(
         'chromium',
         4,
-        shardEvidence('chromium', 4).replace(/^.*test-browser-mcp-server.*\n/mu, ''),
+        shardEvidence('chromium', 4).replace(/^browser\ttest-browser-mcp-server.*\n/mu, ''),
       ),
       /must record one MCP server suite for Chromium/u,
     ],
@@ -293,6 +330,22 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
 if [[ " $* " == *" @kimen/elements:test-browser "* ]]; then
   cat "$FIXTURE_VISUAL_RECEIPTS" >"$KIMEN_RELEASE_VISUAL_RECEIPTS"
 fi
+report=
+for arg in "$@"; do
+  case "$arg" in
+    --outputFile.json=*) report="\${arg#--outputFile.json=}" ;;
+  esac
+done
+if [[ " $* " == *" run-consumer-browser-fixtures.mjs "* || " $* " == *" scripts/gates/run-consumer-browser-fixtures.mjs "* ]]; then
+  report="\${@: -1}"
+fi
+if [ -n "$report" ]; then
+  if [[ " $* " == *" @kimen/vue:test-browser-wrapper "* ]] && [ "\${FIXTURE_SKIP_VUE:-}" = 1 ]; then
+    printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":0,"numFailedTests":0,"numPendingTests":1,"numTodoTests":0}' >"$report"
+  else
+    printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":1,"numFailedTests":0,"numPendingTests":0,"numTodoTests":0,"testResults":[{"status":"passed","assertionResults":[{"status":"passed"}]}]}' >"$report"
+  fi
+fi
 `,
   );
   await writeFile(
@@ -356,9 +409,18 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
           'browser\trelease-visuals:webkit\tnot-run\n',
         );
       }
+      if (engine === 'chromium' && shard === SHARDS) {
+        const skipped = spawnSync('bash', [browserGate, engine], {
+          ...options,
+          env: { ...options.env, FIXTURE_SKIP_VUE: '1' },
+        });
+        assert.equal(skipped.status, 1, skipped.stdout + skipped.stderr);
+        assert.match(skipped.stderr, /zero failed, skipped or pending tests/u);
+      }
       const result = spawnSync('bash', [browserGate, engine], options);
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-      const source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
+      let source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
+      if (shard === SHARDS) source += `browser\tpacked-consumer:${engine}\tgreen\n`;
       const withoutReceipts = (evidence) =>
         evidence.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, '');
       assert.equal(withoutReceipts(source), withoutReceipts(shardEvidence(engine, shard)));
@@ -368,7 +430,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
 
   const composed = composeReleaseGateEvidence({
     browser,
-    core: tsv([['core', 'build', 'green']]),
+    core: await coreEvidence(),
   });
   for (const engine of RELEASE_BROWSER_ENGINES) {
     for (const scope of ['elements', 'animation']) {
@@ -388,7 +450,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
 test('@spec:018-project-integrity-hardening S13 the composer CLI writes the composed record from evidence files', async (t) => {
   const root = await mkdtemp(join(temporaryRoot, 'kimen-release-cli-'));
   t.after(() => rm(root, { force: true, recursive: true }));
-  const core = tsv([['core', 'build', 'green']]);
+  const core = await coreEvidence();
   await writeFile(join(root, 'core.tsv'), core);
   const files = [];
   for (const { label, source } of everyShard()) {
