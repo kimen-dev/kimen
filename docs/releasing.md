@@ -392,9 +392,10 @@ The inventory is produced separately with `vitest list --filesOnly`.
 Release also compares full assertion names with the collection and requires
 the named Details search and double-click cases and AI Label hover case.
 
-When intentionally adding or moving a browser spec or project, run
+After intentionally adding or moving a browser spec or project, build the
+workspace with its pinned dependencies. Then run
 `node scripts/gates/generate-browser-inventory.mjs --write` from the workspace
-with its pinned dependencies installed. Review and commit the inventory diff.
+root. Review and commit the inventory diff.
 Use `--check` to verify the configured discovery against the recorded list.
 
 Tests record platform exclusions by key from the
