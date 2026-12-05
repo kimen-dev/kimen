@@ -234,9 +234,20 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
   const doc = element.ownerDocument;
   const view = doc.defaultView;
   if (!view) return false;
-  const bounds = element.getBoundingClientRect();
+  const { scrollX, scrollY } = view;
   const restore: (() => void)[] = [];
   try {
+    let bounds = element.getBoundingClientRect();
+    if (bounds.top >= view.innerHeight || bounds.bottom <= 0) {
+      // Contract galleries run below the fold. Measure the reachable text by
+      // scrolling the page without opening any component's clipping boundary.
+      view.scrollTo({
+        left: scrollX,
+        top: scrollY + (bounds.top + bounds.bottom - view.innerHeight) / 2,
+        behavior: 'instant',
+      });
+      bounds = element.getBoundingClientRect();
+    }
     for (const candidate of deepElements(doc.body)) {
       if (getComputedStyle(candidate).pointerEvents !== 'none' || !isPainted(candidate)) continue;
       const box = candidate.getBoundingClientRect();
@@ -326,27 +337,38 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
     return measured;
   } finally {
     for (const restorePointerEvents of restore) restorePointerEvents();
+    if (view.scrollX !== scrollX || view.scrollY !== scrollY)
+      view.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
   }
 }
 
 function hasClearTextStack(stack: Element[], ancestors: ReadonlySet<Element>): boolean {
-  const [front] = stack;
-  if (!front || !ancestors.has(front)) return false;
+  let foundTextLayer = false;
   for (const layer of stack) {
     const style = getComputedStyle(layer);
     const alpha = alphaOf(style.backgroundColor) * Number(style.opacity);
     if (ancestors.has(layer)) {
+      foundTextLayer = true;
       if (alpha > OPAQUE) return true;
     } else if (
       alpha > 0 ||
       style.backgroundImage !== 'none' ||
-      layer.matches('svg, img, video, canvas')
+      style.boxShadow !== 'none' ||
+      style.borderStyle !== 'none' ||
+      style.outlineStyle !== 'none' ||
+      layer.matches('svg, img, video, canvas, iframe, object, input, select, textarea') ||
+      [...layer.childNodes].some((node) => node instanceof Text && node.data.trim()) ||
+      ['::before', '::after'].some((pseudo) => {
+        const content = getComputedStyle(layer, pseudo).content;
+        return content !== 'none' && content !== 'normal';
+      })
     ) {
-      // The ancestor contrast measurement cannot see paint from this sibling.
+      // Transparent layout boxes can be above the ink in the hit stack.
+      // Sibling paint on either side of the ink needs its own measurement.
       return false;
     }
   }
-  return true;
+  return foundTextLayer;
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */

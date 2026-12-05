@@ -185,6 +185,24 @@ it('S3: measures unobscured slotted ink and rejects low contrast or pointer-tran
   expect(verifiesHtmlTextContrast(link)).toBe(false);
 });
 
+it('S3: measures below-the-fold ink through a transparent layout box', () => {
+  const before = window.scrollY;
+  fixture.innerHTML = `
+    <div style="background:white;color:black;position:relative;margin-block-start:120vh">
+      <p>Workflow guidance</p>
+      <div style="position:absolute;inset:0;pointer-events:none"></div>
+    </div>`;
+  const label = fixture.querySelector('p');
+  const box = fixture.querySelector('div > div');
+  if (!label || !(box instanceof HTMLElement)) throw new Error('Missing workflow paint fixture');
+  expect(label.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
+  expect(verifiesHtmlTextContrast(label)).toBe(true);
+  expect(window.scrollY).toBe(before);
+  box.style.backgroundColor = 'black';
+  expect(verifiesHtmlTextContrast(label)).toBe(false);
+  expect(window.scrollY).toBe(before);
+});
+
 it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
   fixture.innerHTML = `<svg width="160" height="60" style="background: white">
     <defs>
