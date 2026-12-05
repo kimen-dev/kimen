@@ -4014,9 +4014,11 @@
     ["workflow-grid-color",9],
     ["workflow-grid-dot",10,"px"],
     ["workflow-grid-gap",10,"rem"],
+    ["workflow-list-step-radius",10,"px"],
     ["workflow-node-bg",9],
     ["workflow-node-border",9],
     ["workflow-node-fg",9],
+    ["workflow-node-icon-radius",10,"px"],
     ["workflow-node-port-color",9],
     ["workflow-node-port-ring",10,"rem"],
     ["workflow-node-port-size",10,"rem"],
@@ -6368,6 +6370,7 @@
       ["wizard-step-gap","var(--ki-layout-spacing-3xl)"],
       ["wizard-gap","var(--ki-layout-spacing-7xl)"],
       ["workflow-node-radius","var(--ki-radius-component-xl)"],
+      ["workflow-node-icon-radius","var(--ki-radius-component-xs)"],
       ["workflow-node-selected-marker-width","var(--ki-size-border-medium)"],
       ["workflow-node-port-ring","var(--ki-status-ring-width)"],
       ["workflow-node-port-size","var(--ki-space-lg)"],
@@ -6377,7 +6380,8 @@
       ["workflow-grid-dot","var(--ki-size-border-hairline)"],
       ["workflow-edge-width","var(--ki-size-border-thin)"],
       ["workflow-edge-selected-width","var(--ki-size-border-medium)"],
-      ["workflow-controls-radius","var(--ki-toolbar-radius)"]
+      ["workflow-controls-radius","var(--ki-toolbar-radius)"],
+      ["workflow-list-step-radius","var(--ki-radius-component-sm)"]
     ]
   }
 }

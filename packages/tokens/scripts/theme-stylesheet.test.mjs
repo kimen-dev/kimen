@@ -193,6 +193,24 @@ test('Workflow ports resolve to the same diameter in Onmars and Material 3', asy
   }
 });
 
+test('Workflow corners follow each theme’s container shapes', async () => {
+  for (const [scheme, config, radius, iconRadius] of [
+    ['Material 3 light', material3LightConfig, '12px', '4px'],
+    ['Material 3 dark', material3DarkConfig, '12px', '4px'],
+    ['Onmars light', lightConfig, '14px', '6px'],
+    ['Onmars dark', darkConfig, '14px', '6px'],
+  ]) {
+    const declarations = compositionDeclarations(
+      await new StyleDictionary({ ...config, log: { verbosity: 'silent' } }).getPlatformTokens(
+        'css',
+      ),
+    );
+    assert.equal(declarations.get('--ki-workflow-node-radius').resolved, radius, scheme);
+    assert.equal(declarations.get('--ki-workflow-node-icon-radius').resolved, iconRadius, scheme);
+    assert.equal(declarations.get('--ki-workflow-list-step-radius').resolved, '8px', scheme);
+  }
+});
+
 test('a token with the same expression in both schemes is emitted once, unchanged', () => {
   const light = composition({ ...primitives, '--ki-space-md': ['1rem'] });
   const dark = composition({ ...primitives, '--ki-space-md': ['1rem'] });

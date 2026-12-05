@@ -110,15 +110,40 @@ it('S1 uses the registered icon named by the icon-name attribute', async () => {
     .toBe('circle-check');
 });
 
-it('uses the flat card surface and the onmars card corner', async () => {
-  const node = mount('done');
-  await expect
-    .poll(() => {
-      const card = node.shadowRoot?.querySelector('[part="card"]');
-      return card && getComputedStyle(card).borderStartStartRadius;
-    })
-    .toBe('14px');
-  const card = node.shadowRoot?.querySelector('[part="card"]');
-  if (!card) throw new Error('Step card did not render');
-  expect(getComputedStyle(card).boxShadow).toBe('none');
-});
+it.each([
+  ['onmars', 'light', 14, 6],
+  ['onmars', 'dark', 14, 6],
+  ['material3', 'light', 12, 4],
+  ['material3', 'dark', 12, 4],
+] as const)(
+  'S3 keeps the selection inside the flat %s %s card',
+  async (theme, scheme, radius, iconRadius) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const node = mount('done');
+    node.selected = true;
+    await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+    const card = node.shadowRoot?.querySelector('[part="card"]');
+    const marker = card?.querySelector('.selection-marker');
+    const icon = card?.querySelector('.icon');
+    if (!card || !marker || !icon) throw new Error('Selected step card did not render');
+
+    const style = getComputedStyle(card);
+    expect(style.boxShadow).toBe('none');
+    expect(style.borderRadius).toBe(`${String(radius)}px`);
+    const cardBounds = card.getBoundingClientRect();
+    const barBounds = marker.getBoundingClientRect();
+    expect(radius).toBeLessThanOrEqual(cardBounds.height / 4);
+    expect(barBounds.width).toBeGreaterThan(0);
+    expect(barBounds.height).toBeGreaterThan(0);
+    expect(barBounds.left).toBeGreaterThanOrEqual(cardBounds.left + radius / 4);
+    expect(barBounds.right).toBeLessThan(cardBounds.right);
+    expect(barBounds.top).toBeGreaterThanOrEqual(cardBounds.top + radius / 2);
+    expect(barBounds.bottom).toBeLessThanOrEqual(cardBounds.bottom - radius / 2);
+    expect(getComputedStyle(icon).borderRadius).toBe(`${String(iconRadius)}px`);
+    node.style.setProperty('--ki-button-xs-radius', '3px');
+    expect(getComputedStyle(icon).borderRadius).toBe(`${String(iconRadius)}px`);
+    node.style.setProperty('--ki-workflow-node-icon-radius', 'initial');
+    expect(getComputedStyle(icon).borderRadius).toBe('3px');
+  },
+);

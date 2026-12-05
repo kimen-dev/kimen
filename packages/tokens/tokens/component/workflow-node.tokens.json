@@ -17,6 +17,10 @@
         "$value": "{ki.radius.component.xl}",
         "$description": "Step corner."
       },
+      "icon-radius": {
+        "$value": "{ki.radius.component.xs}",
+        "$description": "Corner of the step icon surface."
+      },
       "selected-bg": {
         "$value": "{ki.list.item.selected-bg}",
         "$description": "Selected step surface."

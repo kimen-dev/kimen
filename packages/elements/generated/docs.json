@@ -94284,10 +94284,15 @@
           "default": "var(--ki-space-3xl)"
         },
         {
+          "name": "--ki-workflow-list-step-radius",
+          "description": "Corner of a step in the accessible list.",
+          "default": "var(--ki-radius-component-sm)"
+        },
+        {
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",
@@ -94958,6 +94963,11 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-workflow-node-icon-radius",
+          "description": "Corner of the step icon surface.",
+          "default": "var(--ki-radius-component-xs)"
+        },
+        {
           "name": "--ki-workflow-node-port-color",
           "description": "Port ring ink.",
           "default": "var(--ki-outline-control)"
@@ -94976,7 +94986,7 @@
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",

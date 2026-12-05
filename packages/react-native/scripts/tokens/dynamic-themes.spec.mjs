@@ -235,9 +235,9 @@ it('S1 generates private immutable contrast endpoints from the DTCG primitives',
 
 function assertReferenceCss(directory) {
   for (const [file, referenceHash] of Object.entries(cssReference.sha256)) {
-    // Pin the three sheets with the intentional Workflow diameter correction
-    // against their reviewed bytes. Every other sheet uses the fixed reference.
-    const hash = cssReference.workflowPortDiameter[file] ?? referenceHash;
+    // Keep the reviewed Workflow shape and diameter corrections pinned.
+    const hash =
+      cssReference.workflowShape[file] ?? cssReference.workflowPortDiameter[file] ?? referenceHash;
     const actual = createHash('sha256')
       .update(readFileSync(join(directory, file)))
       .digest('hex');

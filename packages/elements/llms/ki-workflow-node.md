@@ -104,10 +104,11 @@ None.
 - `--ki-workflow-node-bg`: Step surface. Default: `var(--ki-card-bg)`.
 - `--ki-workflow-node-border`: Step outline. Default: onmars `var(--ki-card-outlined-border)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-workflow-node-fg`: Step text. Default: `var(--ki-text-high-em)`.
+- `--ki-workflow-node-icon-radius`: Corner of the step icon surface. Default: `var(--ki-radius-component-xs)`.
 - `--ki-workflow-node-port-color`: Port ring ink. Default: `var(--ki-outline-control)`.
 - `--ki-workflow-node-port-ring`: Port ring width. Default: `var(--ki-status-ring-width)`.
 - `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-space-lg)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-workflow-node-selected-marker-width`: Selection marker width. Default: `var(--ki-size-border-medium)`.
