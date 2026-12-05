@@ -137,6 +137,7 @@ export function SelectControl({
     <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
       <Text
         accessible={false}
+        accessibilityState={options.disabled ? { disabled: true } : undefined}
         importantForAccessibility="no"
         style={{
           fontFamily: tokens['ki-typography-family-base'],
