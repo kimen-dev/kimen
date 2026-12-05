@@ -29,13 +29,13 @@ Open **Device checklist** and mark a check only after observing the result on yo
 
 On iOS, Expo Go may open in LTR even when the phone uses an RTL language. Automatic direction depends on Expo Go's supported localizations. Use the explicit launch commands for device verification on iOS and Android. [Expo SDK 58 RTL guide](https://docs.expo.dev/guides/localization/#rtl-support)
 
-From the gallery directory, start Metro in RTL mode, scan the QR code, and open `ki-breadcrumb`. The items should begin on the right, with separators pointing left.
+From the gallery directory, start Metro in RTL mode, scan the QR code, and open `ki-breadcrumb` and advance to its third state, **Right-to-left path**. The items should begin on the right, with separators pointing left.
 
 ```sh
 KIMEN_GALLERY_DIRECTION=rtl npx expo start --go
 ```
 
-Leave the gallery in Expo Go and stop Metro. Launch again in LTR mode and scan the new QR code. The items should begin on the left, with separators pointing right. Record both directions on each platform.
+Leave the gallery in Expo Go and stop Metro. Launch again in LTR mode and scan the new QR code. The items should begin on the left, with separators pointing right. Return to the third state and verify that it asks for an RTL launch. Record both directions on each platform.
 
 ```sh
 KIMEN_GALLERY_DIRECTION=ltr npx expo start --go
@@ -59,4 +59,4 @@ rsvg-convert ../../packages/elements/src/components/ki-image/fixtures/hills.svg 
 
 `pnpm exec nx build @kimen/react-native-gallery` regenerates the index, fixtures, and import registry. Theme choices come from the native package's exported theme entries. Component pages use the native manifest and the existing per-component visual galleries. The generator projects portable states and slots onto their native contracts. It imports the existing chart data and projects fixture tables to `KiTableContent`. Browser setup steps such as simulated pointer hover and focus are exercised through native interaction where applicable.
 
-Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library suite, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The suite visits every state with every registered theme, scheme and density. It checks accessible names, contrast, edits after blur, authored content, rendered values, focus paint and 44 dp targets in the host tree. Each violation identifies the page, state and element. Inventory coverage is checked against the native manifest. Building the gallery runs each matrix checklist exercise by opening its linked example, performing its steps and asserting the outcome. Repeat the device instructions on the phone for native speech, system focus, text scaling and hit testing.
+Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library suite, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The suite visits every state with every registered theme, scheme and density. It checks accessible names, contrast, edits after blur, authored content, rendered values, focus paint and 44 dp targets in the host tree. Each violation identifies the page, state and element. Inventory coverage is checked against the native manifest. Building the gallery runs each matrix checklist exercise by opening its linked example, performing its steps and asserting the outcome. A recorded mutation must make the exercise fail. Repeat the device instructions on the phone for native speech, system focus, text scaling and hit testing.
