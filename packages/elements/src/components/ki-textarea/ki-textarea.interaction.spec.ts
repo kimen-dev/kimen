@@ -98,7 +98,7 @@ it('S2 S6 preserves the custom error when a fitted paste leaves the value unchan
 it.for([
   ['user paste', undefined, 1],
   ['host replacement', 'XYZ', 0],
-  ['host write of the current text', 'ABC', 0],
+  ['host write of the current text', 'ABC', 1],
 ] as const)('S20 blur commits against the baseline after %s', ([, assigned, commits]) => {
   const { field, handlers, host, control } = textareaFixture();
   vi.stubGlobal('InputEvent', Event);

@@ -545,7 +545,9 @@ it('S2 S6 a clipped paste of the same answer preserves the custom error and bloc
   const host = fixture.querySelector<TextField>('ki-textarea');
   if (!form || !host) throw new Error('Missing textarea form');
   const input = vi.fn();
-  const submit = vi.fn((event: Event) => { event.preventDefault(); });
+  const submit = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
   host.addEventListener('input', input);
   form.addEventListener('submit', submit);
   const textbox = page.getByRole('textbox', { name: 'Answer' });
@@ -638,7 +640,7 @@ it('S9 a script-dispatched paste leaves the value and callbacks unchanged', asyn
 it.for([
   ['user paste', undefined, 1],
   ['host replacement', 'XYZ', 0],
-  ['host write of the current text', 'ABC', 0],
+  ['host write of the current text', 'ABC', 1],
 ] as const)('S20 blur commits against the baseline after %s', async ([, assigned, commits]) => {
   const fixture = await mount(`
     <form><ki-textarea name="notes" label="Notes" maxlength="3" maxlength-mode="hard"></ki-textarea>

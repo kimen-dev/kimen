@@ -160,8 +160,12 @@ export class KiTextarea {
   }
 
   set value(value: string) {
+    if (value === this.text) return;
+    if (!this.updatingFromInput) {
+      const next = normalizeKiTextareaNewlines(value);
+      if (next !== normalizeKiTextareaNewlines(this.text)) this.commitBaseline = next;
+    }
     this.text = value;
-    if (!this.updatingFromInput) this.commitBaseline = normalizeKiTextareaNewlines(value);
   }
 
   /**

@@ -88,7 +88,7 @@ export function createComponent<
             listeners.current.delete(event);
           }
         } else {
-          properties[key] = value;
+          if (key !== 'value' || !Object.is(properties[key], value)) properties[key] = value;
           if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
         }
       }
