@@ -1,5 +1,7 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
@@ -45,6 +47,59 @@ test('S2: the returned scoped fragment contains its component stylesheet', async
   assert.match(
     fragment.querySelector('style[data-styles]')?.textContent ?? '',
     /\.sc-ki-badge-h\{display:inline-flex/u,
+  );
+});
+
+test('S2: upgrade retains both scoped fields and reconnects their accessible descriptions', async () => {
+  const fragments = [];
+  for (const name of ['Email', 'Phone']) {
+    const { html } = await renderToString(
+      `<ki-input label="${name}" custom-error="Correct ${name}"></ki-input>`,
+      { fullDocument: false, serializeShadowRoot: 'scoped' },
+    );
+    fragments.push(html);
+  }
+  const happyDom = createRequire(import.meta.resolve('vitest')).resolve('happy-dom');
+  const loader = new URL('../loader/index.js', import.meta.url).href;
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+    import assert from 'node:assert/strict';
+    import { Window } from ${JSON.stringify(happyDom)};
+    const window = new Window({ settings: { disableCSSFileLoading: true } });
+    window.HTMLElement.prototype.attachInternals = () => ({
+      states: new Set(),
+      setFormValue: () => undefined,
+      setValidity(_flags, message) { this.validationMessage = message ?? ''; },
+    });
+    for (const name of ['document', 'HTMLElement', 'HTMLInputElement', 'Node', 'CustomEvent', 'Event', 'MutationObserver', 'customElements', 'requestAnimationFrame', 'CSSStyleSheet']) {
+      Object.defineProperty(globalThis, name, { value: window[name], configurable: true });
+    }
+    globalThis.window = window;
+    document.body.innerHTML = ${JSON.stringify(fragments.join(''))};
+    const original = Array.from(document.querySelectorAll('ki-input input'));
+    try {
+      const { defineCustomElements } = await import(${JSON.stringify(loader)});
+      await defineCustomElements();
+      await window.happyDOM.whenAsyncComplete();
+      for (const [index, host] of Array.from(document.querySelectorAll('ki-input')).entries()) {
+        const root = host.shadowRoot;
+        const input = root.querySelector('input');
+        assert.ok(input === original[index], 'upgrade keeps each original native field');
+        assert.equal(root.querySelector('label').htmlFor, input.id);
+        const description = root.getElementById(input.getAttribute('aria-describedby'));
+        assert.equal(description?.textContent.trim(), index === 0 ? 'Correct Email' : 'Correct Phone');
+      }
+    } finally {
+      await window.happyDOM.close();
+    }
+  `,
+    ],
+    { timeout: 5_000, stdio: 'pipe' },
   );
 });
 

@@ -19,7 +19,7 @@ export const compactStencilHydration = {
   name: 'kimen-compact-stencil-hydration',
   transform(code, id) {
     if (!isStencilClientRuntime(id)) return null;
-    const loops = [
+    const patches = [
       [
         /let crIndex = 0;\s+const crLength = childRenderNodes\.length;\s+let childRenderNode;\s+for \(crIndex; crIndex < crLength; crIndex\+\+\) \{\s+childRenderNode = childRenderNodes\[crIndex\];/gu,
         'for (const childRenderNode of childRenderNodes) {',
@@ -32,8 +32,19 @@ export const compactStencilHydration = {
         /let rnIdex = 0;\s+const rnLen = shadowRootNodes\.length;\s+if \(rnLen\) \{\s+for \(rnIdex; rnIdex < rnLen; rnIdex\+\+\) \{\s+const node = shadowRootNodes\[rnIdex\];/gu,
         'if (shadowRootNodes.length) { for (const node of shadowRootNodes) {',
       ],
+      [
+        /^ {8}childVNode = createSimpleVNode\(\{/gmu,
+        // Scoped HTML namespaces generated IDs while the nodes share the
+        // document. Restore their local references as Stencil adopts them
+        // into a shadow root, including attributes absent from its VNode.
+        `if (shadowRootNodes) for (const attr of node.attributes) {
+          const prefix = hostId + "_";
+          if (attr.value.includes(prefix)) attr.value = attr.value.replaceAll(prefix, "");
+        }
+        childVNode = createSimpleVNode({`,
+      ],
     ];
-    for (const [pattern, replacement] of loops) {
+    for (const [pattern, replacement] of patches) {
       if (code.match(pattern)?.length !== 1) {
         throw new Error('Stencil changed the hydration walk; review the paired client build');
       }
