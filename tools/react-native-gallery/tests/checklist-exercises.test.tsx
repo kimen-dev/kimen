@@ -84,7 +84,7 @@ async function runStep(example: TestInstance, step: ExerciseStep) {
       : 'label' in target
         ? query.queryAllByLabelText(target.label)
         : 'text' in target
-          ? query.queryAllByText(target.text, { includeHiddenElements: step.op !== 'absent' })
+          ? query.queryAllByText(target.text, { includeHiddenElements: true }).filter(visible)
           : query.queryAllByTestId(target.testId);
   if (step.op === 'absent') {
     if (matches.length) throw new Error(`Still rendered: ${JSON.stringify(target)}`);
@@ -113,7 +113,7 @@ async function runStep(example: TestInstance, step: ExerciseStep) {
       await fireEvent(host, step.value);
       break;
     case 'visible':
-      expect(host).toBeVisible();
+      expect(visible(host)).toBe(true);
       return;
     case 'passive':
       expect(visible(host)).toBe(true);

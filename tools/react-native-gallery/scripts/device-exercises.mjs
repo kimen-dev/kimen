@@ -582,7 +582,7 @@ const exercises = {
     'state-2': [
       { op: 'longPress', target: button('Retention') },
       visible(text('Deleted projects stay restorable for 30 days.')),
-      event(button('Retention'), 'blur'),
+      event(button('Retention'), 'pressOut'),
       absent(text('Deleted projects stay restorable for 30 days.')),
     ],
   },
