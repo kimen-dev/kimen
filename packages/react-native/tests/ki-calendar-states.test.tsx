@@ -172,7 +172,9 @@ it.each(appearanceProfiles)(
     await fireEvent(day(), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
     await fireEvent(day(), 'blur');
     expect(styles(day()).outlineWidth).toBeUndefined();
-    await waitFor(() => { expect(innerBand() !== undefined).toBe(unfocusedBand); });
+    await waitFor(() => {
+      expect(innerBand() !== undefined).toBe(unfocusedBand);
+    });
   },
 );
 
@@ -483,7 +485,21 @@ const paletteSweep = calendarPalettes.flatMap((palette) =>
   ].map(({ name, ...values }) => ({ ...palette, ...values, label: `${palette.name}, ${name}` })),
 );
 
-it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
+type PaintNode = ReturnType<typeof screen.getByRole>;
+
+function visibleStroke(width: unknown, color: unknown): boolean {
+  return (
+    typeof width === 'number' &&
+    width > 0 &&
+    typeof color === 'string' &&
+    paintColor(color).opacity > 0
+  );
+}
+
+async function verifyCalendarPalette(
+  palette: (typeof paletteSweep)[number],
+  readStyle: (node: PaintNode) => ReturnType<typeof styles> = styles,
+): Promise<void> {
   const { scheme, background, base, ink, fill, mark, dark, light, host } = palette;
   const categories = ['D', 'A', 'B', 'Work'];
   const date = '2026-11-18';
@@ -553,25 +569,50 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
       checkRatio(pair, contrast(color, behind), minimum);
     }
     function paintedFill(node: ReturnType<typeof screen.getByRole>) {
-      const fill = styles(node).backgroundColor;
+      const fill = readStyle(node).backgroundColor;
       const behind = paintedBackdrop(node);
       return fill === undefined ? behind : painted(fill, behind);
     }
-    function checkTextAndBorders() {
+    function checkStroke(pair: string, width: unknown, color: unknown, behind: number[]) {
+      if (!visibleStroke(width, color)) throw new Error(`${pair} needs a visible stroke`);
+      check(pair, color, behind, 3);
+    }
+    function checkBorder(pair: string, node: PaintNode) {
+      const { borderWidth, borderColor } = readStyle(node);
+      checkStroke(pair, borderWidth, borderColor, paintedFill(node));
+    }
+    function checkOutline(pair: string, node: PaintNode) {
+      const { outlineWidth, outlineColor } = readStyle(node);
+      checkStroke(pair, outlineWidth, outlineColor, paintedBackdrop(node));
+    }
+    function checkBlur(node: PaintNode) {
+      const { outlineWidth, outlineColor } = readStyle(node);
+      expect(visibleStroke(outlineWidth, outlineColor)).toBe(false);
+    }
+    function checkText() {
       for (const node of hosts('Text')) {
         const label = node.children.filter((child) => typeof child === 'string').join('');
-        check(`text ${label}`, styles(node).color, paintedBackdrop(node), 4.5);
-      }
-      const borders = hosts('View').filter((view) => Number(styles(view).borderWidth) > 0);
-      expect(borders.length).toBeGreaterThan(7);
-      for (const node of borders) {
-        check('border', styles(node).borderColor, paintedFill(node), 3);
+        check(`text ${label}`, readStyle(node).color, paintedBackdrop(node), 4.5);
       }
     }
+    const frame = heading.parent;
+    if (!frame) throw new Error('Expected the Calendar frame');
+    checkBorder('Calendar frame border', frame);
+    const weeks = hosts('View')
+      .filter((node) => node.props.role === 'row')
+      .slice(1);
+    expect(weeks).toHaveLength(5);
+    for (const week of weeks) {
+      const slots = week.children.filter((node) => typeof node !== 'string');
+      expect(slots).toHaveLength(7);
+      for (const slot of slots) checkBorder('day slot border', slot);
+    }
     const button = (name: string) => screen.getByRole('button', { name });
+    const controlPaint = (name: string) =>
+      first(button(name).queryAll((node) => node.type.startsWith('View')));
     await fireEvent.press(button('+2 more'));
     expect(state(button('+2 more')).expanded).toBe(true);
-    checkTextAndBorders();
+    checkText();
     for (const name of [
       'Today',
       'Previous period',
@@ -583,29 +624,23 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
       ...categories.map((category) => `Review, All day, ${category}`),
     ]) {
       await fireEvent(button(name), 'focus');
-      const outlined = () =>
-        first(button(name).queryAll((node) => styles(node).outlineColor !== undefined));
       for (const phase of ['rest', 'pressed']) {
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
-        const control = outlined();
-        check(
-          `${name} ${phase} outline`,
-          styles(control).outlineColor,
-          paintedBackdrop(control),
-          3,
-        );
+        const control = controlPaint(name);
+        checkOutline(`${name} ${phase} outline`, control);
+        checkBorder(`${name} ${phase} border`, control);
         if (name === 'Month') {
-          expect(styles(control).backgroundColor).toBe(selectedViewFill);
+          expect(readStyle(control).backgroundColor).toBe(selectedViewFill);
           const needsCue = [unselectedViewFill, fill].some(
             (other) =>
               contrastRatio(painted(selectedViewFill, backing), painted(other, backing)) < 3,
           );
-          expect(styles(screen.getByText('Month')).textDecorationLine).toBe(
+          expect(readStyle(screen.getByText('Month')).textDecorationLine).toBe(
             needsCue ? 'underline' : undefined,
           );
         }
         if ((name === 'Week' || name === 'Day') && phase === 'rest') {
-          expect(styles(control).backgroundColor).toBe(unselectedViewFill);
+          expect(readStyle(control).backgroundColor).toBe(unselectedViewFill);
         }
         if (name.startsWith('Review')) {
           const paint = eventMarkPaint(button(name), size);
@@ -614,10 +649,11 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
             checkRatio(`${name} ${phase} mark boundary ${String(layer)}`, ratio, 3);
           }
         }
-        if (phase === 'pressed') checkTextAndBorders();
+        if (phase === 'pressed') checkText();
       }
       await fireEvent(button(name), 'pressOut');
       await fireEvent(button(name), 'blur');
+      checkBlur(controlPaint(name));
     }
     for (const [number, kind] of [
       [17, 'ordinary'],
@@ -625,6 +661,22 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
       [19, 'today'],
     ] as const) {
       const name = `November ${String(number)}, 2026${kind === 'today' ? ', Today' : ''}`;
+      const label = () => screen.getByText(String(number));
+      const restPaint = paintedBackdrop(label());
+      const band = (press: boolean) =>
+        first(
+          button(name).queryAll((node) => {
+            const style = readStyle(node);
+            return (
+              node.props.pointerEvents === 'none' &&
+              style.position === 'absolute' &&
+              (style.inset !== undefined) === press
+            );
+          }),
+        );
+      if (kind === 'selected' && contrastRatio(restPaint, backing) < 3) {
+        checkBorder('persistent day selection', band(false));
+      }
       await fireEvent(button(name), 'focus');
       for (const phase of ['rest', 'pressed']) {
         if (phase === 'pressed')
@@ -633,35 +685,53 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
             persist: jest.fn(),
           });
         const day = button(name);
-        check(`${kind} ${phase} outline`, styles(day).outlineColor, paintedBackdrop(day), 3);
-        if (kind !== 'ordinary') expect(styles(day).backgroundColor).toBe(ink);
+        checkOutline(`${kind} ${phase} outline`, day);
+        if (kind !== 'ordinary') expect(readStyle(day).backgroundColor).toBe(ink);
         if (kind === 'ordinary' && phase === 'pressed')
-          expect(styles(day).backgroundColor).toBe(fill);
+          expect(readStyle(day).backgroundColor).toBe(fill);
         if (kind === 'selected') {
-          const inner = first(
-            day.queryAll(
-              (node) =>
-                node.props.pointerEvents === 'none' &&
-                styles(node).inset === undefined &&
-                Number(styles(node).borderWidth) > 0,
-            ),
-          );
-          check(
-            `${kind} ${phase} inner band`,
-            styles(inner).borderColor,
-            paintedBackdrop(inner),
-            3,
-          );
+          checkBorder(`${kind} ${phase} inner band`, band(false));
         }
-        checkTextAndBorders();
+        if (phase === 'pressed' && contrastRatio(restPaint, paintedBackdrop(label())) < 3) {
+          checkBorder(`${kind} press cue`, band(true));
+        }
+        checkText();
       }
       await fireEvent(button(name), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
       await fireEvent(button(name), 'blur');
+      checkBlur(button(name));
     }
     expect(Object.fromEntries(failures)).toEqual({});
   } finally {
     jest.useRealTimers();
   }
+}
+
+it.each(paletteSweep)('S5 sweeps Calendar paint on $label', (palette) =>
+  verifyCalendarPalette(palette),
+);
+
+it.each([
+  { fault: 'zero-width outline', diagnostic: /Today rest outline.*visible/iu },
+  { fault: 'transparent outline', diagnostic: /Today rest outline.*visible/iu },
+  { fault: 'missing frame border', diagnostic: /calendar frame border.*visible/iu },
+])('S5 sweep rejects a $fault', async ({ fault, diagnostic }) => {
+  const corruptStroke = (node: PaintNode) => {
+    const paint = styles(node);
+    if (fault === 'zero-width outline' && paint.outlineColor !== undefined) {
+      return { ...paint, outlineWidth: 0 };
+    }
+    if (fault === 'transparent outline' && paint.outlineColor !== undefined) {
+      return { ...paint, outlineColor: 'transparent' };
+    }
+    if (fault === 'missing frame border' && node === screen.getByRole('header').parent) {
+      return { ...paint, borderWidth: undefined, borderColor: undefined };
+    }
+    return paint;
+  };
+  await expect(verifyCalendarPalette(first(paletteSweep), corruptStroke)).rejects.toThrow(
+    diagnostic,
+  );
 });
 
 it.each([
@@ -730,7 +800,9 @@ it.each([undefined, 'transparent'])(
       const mark = first(pressMarks());
       expect(contrast(styles(mark).borderColor, paintedBackdrop(mark))).toBeGreaterThanOrEqual(3);
       await fireEvent(today(), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
-      await waitFor(() => { expect(pressMarks()).toHaveLength(0); });
+      await waitFor(() => {
+        expect(pressMarks()).toHaveLength(0);
+      });
     } finally {
       jest.useRealTimers();
     }
