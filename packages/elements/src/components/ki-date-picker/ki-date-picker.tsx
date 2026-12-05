@@ -13,6 +13,7 @@ import {
 } from '@stencil/core';
 import '../../../icons/calendar.js';
 import '../../../icons/chevron-left.js';
+import { submitImplicitly } from '../../utils/implicit-submit';
 
 import {
   addMonths,
@@ -365,8 +366,13 @@ export class KiDatePicker {
       this.#closeCalendar(this.#input);
     }
     if (event.key === 'Enter' && this.#input?.matches(':focus')) {
-      event.preventDefault();
       this.#commitTyped();
+      const form = this.internals.form;
+      if (form && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        submitImplicitly(form, event);
+      } else {
+        event.preventDefault();
+      }
     }
   }
 

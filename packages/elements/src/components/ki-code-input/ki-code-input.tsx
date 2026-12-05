@@ -17,7 +17,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
-import { formControls } from '../ki-form/ki-form.owner';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { normalizeCode, normalizeCodeInputLength } from './ki-code-input.value';
 
 export type KiCodeInputType = 'numeric' | 'alphanumeric';
@@ -408,17 +408,8 @@ export class KiCodeInput {
     )
       return;
 
-    // The native input is in shadow DOM. Forward an explicit Enter to the
-    // outer form using its submitter, so its value and overrides are preserved.
-    event.preventDefault();
     this.acceptInput();
-    const submitter = Array.from(formControls(form)).find(
-      (element): element is HTMLButtonElement | HTMLInputElement =>
-        (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
-        element.type === 'submit',
-    );
-    if (!submitter?.matches(':disabled'))
-      HTMLFormElement.prototype.requestSubmit.call(form, submitter);
+    submitImplicitly(form, event);
   };
 
   render() {

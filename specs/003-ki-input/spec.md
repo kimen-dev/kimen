@@ -274,6 +274,7 @@ Feature: Input
       | no submit button and no other text-entry field | the form submits without a submitter |
       | no submit button and a second text-entry field | the form stays unsubmitted           |
       | no submit button and a Kimen number input      | the form stays unsubmitted           |
+      | no submit button and a Kimen time input        | the form stays unsubmitted           |
       | no submit button and a multiline text field    | the form submits without a submitter |
 
   # S22

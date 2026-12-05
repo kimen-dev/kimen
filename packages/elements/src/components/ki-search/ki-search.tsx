@@ -16,6 +16,7 @@ import {
   h,
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { scheduleSearchRequest } from './ki-search.request.js';
 import { highlightSegments } from './ki-search.text';
 
@@ -432,9 +433,12 @@ export class KiSearch {
     }
     const suggestions = this.suggestions;
     if (event.key === 'Enter') {
-      event.preventDefault();
+      const active = suggestions[this.activeIndex];
       this.openFromBar();
-      this.runSearch(suggestions[this.activeIndex]?.value ?? this.value);
+      this.runSearch(active?.value ?? this.value);
+      const form = this.internals.form;
+      if (active || !form) event.preventDefault();
+      else submitImplicitly(form, event);
     } else if (suggestions.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       this.openFromBar();

@@ -11,7 +11,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
-import { implicitSubmitHandlers } from '../../utils/implicit-submit';
+import { implicitSubmitHandlers, submitImplicitly } from '../../utils/implicit-submit';
 import { AuthoredForm, formControls, isFieldEnter } from './ki-form.owner';
 import {
   type KiFormContent,
@@ -122,7 +122,7 @@ export class KiForm {
     } else if (this.host.isConnected && !this.authoredForm) {
       this.authoredForm = new AuthoredForm(this.host);
       const form = this.authoredForm.element;
-      implicitSubmitHandlers.set(form, this.handleFieldEnter);
+      implicitSubmitHandlers.set(form, this.submitOnEnter);
       EventTarget.prototype.addEventListener.call(form, 'submit', this.submit);
       EventTarget.prototype.addEventListener.call(form, 'reset', this.clearFeedback);
     }
@@ -198,21 +198,18 @@ export class KiForm {
 
   @Listen('keydown')
   implicitSubmit(event: KeyboardEvent): void {
-    this.handleFieldEnter(event);
+    // When the author supplies actions, the browser owns implicit submission.
+    if (event.key !== 'Enter' || !this.hasBuiltInActions) return;
+    const form = this.form;
+    if (form && isFieldEnter(event, form)) submitImplicitly(form, event);
   }
 
-  private readonly handleFieldEnter = (event: KeyboardEvent): boolean => {
-    // When the author supplies actions, the browser owns implicit submission.
-    if (event.key !== 'Enter') return false;
-    const form = this.form;
-    if (
-      !form ||
-      !this.showActions ||
-      this.actions?.assignedElements().length ||
-      !isFieldEnter(event, form)
-    )
-      return false;
-    event.preventDefault();
+  private get hasBuiltInActions(): boolean {
+    return this.showActions && !this.actions?.assignedElements().length;
+  }
+
+  private readonly submitOnEnter = (form: HTMLFormElement): boolean => {
+    if (!this.hasBuiltInActions) return false;
     this.submitData(form);
     return true;
   };
@@ -347,7 +344,7 @@ export class KiForm {
             noValidate
             ref={(form) => {
               this.schemaForm = form;
-              if (form) implicitSubmitHandlers.set(form, this.handleFieldEnter);
+              if (form) implicitSubmitHandlers.set(form, this.submitOnEnter);
             }}
             onSubmit={this.submit}
             onReset={this.clearFeedback}

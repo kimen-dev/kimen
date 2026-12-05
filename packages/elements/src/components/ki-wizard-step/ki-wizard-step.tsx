@@ -1,4 +1,5 @@
 import { AttrDeserialize, Component, Element, Listen, Method, Prop, Watch, h } from '@stencil/core';
+import { implicitSubmitHandlers, submitImplicitly } from '../../utils/implicit-submit';
 import { type KiFormSchema, checkSchemaFields, renderSchemaField } from '../ki-form/ki-form.schema';
 import { AuthoredForm, isFieldEnter } from '../ki-form/ki-form.owner';
 import { focusInvalidFormField, invalidFormFields } from '../ki-form/ki-form.validation';
@@ -71,7 +72,9 @@ export class KiWizardStep {
       this.disconnectedCallback();
     } else if (this.host.isConnected && !this.authoredForm) {
       this.authoredForm = new AuthoredForm(this.host);
-      EventTarget.prototype.addEventListener.call(this.authoredForm.element, 'submit', this.submit);
+      const form = this.authoredForm.element;
+      implicitSubmitHandlers.set(form, this.submitOnEnter);
+      EventTarget.prototype.addEventListener.call(form, 'submit', this.submit);
     }
   }
 
@@ -86,10 +89,13 @@ export class KiWizardStep {
   implicitSubmit(event: KeyboardEvent): void {
     if (event.key !== 'Enter') return;
     const form = this.form;
-    if (!form || !isFieldEnter(event, form)) return;
-    event.preventDefault();
-    this.requestNext();
+    if (form && isFieldEnter(event, form)) submitImplicitly(form, event);
   }
+
+  private readonly submitOnEnter = (): boolean => {
+    this.requestNext();
+    return true;
+  };
 
   private requestNext(): void {
     this.host.dispatchEvent(new Event('ki-wizard-step-submit', { bubbles: true, composed: true }));
@@ -158,6 +164,7 @@ export class KiWizardStep {
             noValidate
             ref={(form) => {
               this.schemaForm = form;
+              if (form) implicitSubmitHandlers.set(form, this.submitOnEnter);
             }}
             onSubmit={this.submit}
           >

@@ -20,6 +20,7 @@ import {
   fieldText,
   fieldValidationMessage,
 } from '../../utils/field-message';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import {
   committedTime,
   createTimeLocale,
@@ -380,7 +381,13 @@ export class KiTimeInput {
   }
 
   #handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.isComposing || event.ctrlKey || event.metaKey || event.shiftKey) {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
       return;
     }
     switch (event.key) {
@@ -409,35 +416,20 @@ export class KiTimeInput {
         if (event.altKey) {
           return;
         }
-        event.preventDefault();
         const selection = this.expanded ? this.slots[this.activeIndex] : undefined;
         if (selection !== undefined) {
+          event.preventDefault();
           this.#selectSlot(selection);
         } else {
           this.#handleBlur();
-          this.#submitForm();
+          const form = this.internals.form;
+          if (form) submitImplicitly(form, event);
+          else event.preventDefault();
         }
         break;
       }
     }
   };
-
-  #submitForm(): void {
-    const form = this.internals.form;
-    if (!form) return;
-    const querySelector = Reflect.get<HTMLFormElement, 'querySelector'>(
-      HTMLFormElement.prototype,
-      'querySelector',
-    );
-    const submitter = querySelector.call(
-      form,
-      'button:not([type]), button[type="submit"], input[type="submit"]',
-    ) as HTMLButtonElement | HTMLInputElement | null;
-    HTMLFormElement.prototype.requestSubmit.call(
-      form,
-      submitter?.disabled === false ? submitter : undefined,
-    );
-  }
 
   #toggleSuggestions = (): void => {
     if (this.#effectiveDisabled) {

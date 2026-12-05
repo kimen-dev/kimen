@@ -14,6 +14,7 @@ import {
 import '../../../icons/x.js';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
 
 import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
@@ -443,6 +444,14 @@ export class KiCombobox {
       event.preventDefault();
       const active = this.choices.find((choice) => choice.id === this.activeId);
       if (active) this.choose(active);
+    } else if (
+      event.key === 'Enter' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
+      submitImplicitly(this.internals.form, event);
     } else if (event.key === 'Backspace' && this.multiple && !this.input?.value) {
       const selected = this.selected;
       if (selected.length) {

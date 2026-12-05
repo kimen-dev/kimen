@@ -726,6 +726,94 @@ describe('ki-input in a real browser', () => {
     },
   );
 
+  it.each(['text', 'time'])(
+    'S8 Enter from the %s field commits the time without submitting a mixed buttonless form',
+    async (source) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `
+        <ki-input label="Email" name="email"></ki-input>
+        <ki-time-input label="Start time" name="start" lang="en-GB"></ki-time-input>`;
+      document.body.append(form);
+      let submissions = 0;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions += 1;
+      });
+
+      await page.getByRole('combobox', { name: 'Start time' }).fill('9:17');
+      if (source === 'text') await page.getByRole('textbox', { name: 'Email' }).click();
+      await userEvent.keyboard('{Enter}');
+
+      await expect.poll(() => new FormData(form).get('start')).toBe('09:17');
+      expect(submissions).toBe(0);
+    },
+  );
+
+  it('S8 Enter in a mixed buttonless form commits the verification code without submitting', async () => {
+    cleanup();
+    const form = document.createElement('form');
+    form.innerHTML = `
+      <ki-input label="Email" name="email"></ki-input>
+      <ki-code-input label="Verification code" name="code"></ki-code-input>`;
+    document.body.append(form);
+    let submissions = 0;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions += 1;
+    });
+
+    await page.getByRole('textbox', { name: 'Verification code' }).fill('042911');
+    await userEvent.keyboard('{Enter}');
+
+    expect(new FormData(form).get('code')).toBe('042911');
+    expect(submissions).toBe(0);
+  });
+
+  it.each([
+    {
+      tag: 'ki-date-picker',
+      markup:
+        '<ki-date-picker label="Field" name="value" locale="en-GB" value="2026-11-12"></ki-date-picker>',
+      input: '18/11/2026',
+      value: '2026-11-18',
+    },
+    {
+      tag: 'ki-search',
+      markup: '<ki-search label="Field" name="value" mode="docked"></ki-search>',
+      input: 'Calendar',
+      value: 'Calendar',
+    },
+    {
+      tag: 'ki-combobox',
+      markup:
+        '<ki-combobox label="Field" name="value" value="a"><ki-option value="a">Alpha</ki-option></ki-combobox>',
+      input: '',
+      value: 'a',
+    },
+  ])(
+    'S8 Enter submits when $tag is the only blocking field',
+    async ({ tag, markup, input, value }) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = markup;
+      document.body.append(form);
+      const submissions: (FormDataEntryValue | null)[] = [];
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions.push(new FormData(form).get('value'));
+      });
+      const field = form.querySelector(tag);
+      await expect.poll(() => field?.shadowRoot?.querySelector('input')).toBeTruthy();
+      const editor = field?.shadowRoot?.querySelector('input');
+      editor?.focus();
+      if (input) editor?.select();
+      if (input) await userEvent.keyboard(input);
+      await userEvent.keyboard('{Enter}');
+      expect(submissions).toEqual([value]);
+    },
+  );
+
   it.each<{
     description: string;
     fields: [string, Record<string, string>][];

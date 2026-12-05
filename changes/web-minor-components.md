@@ -4,11 +4,11 @@
 ---
 
 - Date Picker and Calendar resolve fallback week starts from Unicode CLDR data, including locale overrides and inferred regions.
-- On the web, calendars follow the engine's week convention while subdivision data loads, resolve again on locale changes, and preserve the focused date or action when the week redraws.
+- On the web, calendars follow the engine's week convention while subdivision data loads, retry a failed load on the next interaction, and preserve the focused date or action when the week redraws.
 - Native apps can opt in to exact Calendar and Date Picker subdivision validation through `@kimen/react-native/locale-subdivisions`.
 - Slider uses the control outline tokens to distinguish the inactive rail in light and dark themes.
 - Number Input ships a smaller localized decimal parser.
 - The sidebar demo includes its visible account initials in the accessible name.
-- Input respects owned blocking fields for Enter submission without a submit button.
+- Single-line fields share Enter submission behavior, including the default submitter and the count of owned blocking fields.
 - Form submission and reset work when fields share names with native form methods.
 - Select dismisses its list before the surrounding overlay and honors Escape canceled by the host.
