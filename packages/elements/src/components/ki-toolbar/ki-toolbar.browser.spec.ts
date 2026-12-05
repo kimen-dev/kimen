@@ -373,7 +373,9 @@ it('S11: a composed toggle stays named and operable after the toolbar wraps', as
       '<span>Italicize</span></button>',
   );
   const italicize = rendered('Italicize');
-  italicize.addEventListener('click', () => { italicize.setAttribute('aria-pressed', 'true'); });
+  italicize.addEventListener('click', () => {
+    italicize.setAttribute('aria-pressed', 'true');
+  });
   expect(italicize.getBoundingClientRect().top).toBeGreaterThan(
     rendered('Bold').getBoundingClientRect().top,
   );
