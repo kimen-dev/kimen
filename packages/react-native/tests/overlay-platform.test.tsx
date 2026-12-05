@@ -237,24 +237,35 @@ it('keeps default iOS modal content inside the system safe area', async () => {
   expect(screen.getByText('Archive report')).toBeOnTheScreen();
 });
 
+const barSpacingOverrides = { 'ki-layout-spacing-7xl': 0, 'ki-layout-spacing-14xl': 0 };
+
 const probe = process.env.KIMEN_NOTE_YOGA;
 if (probe) {
   it.each(['fitted', 'edge-to-edge'] as const)(
     'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
     async (windowMode) => {
       jest.replaceProperty(Platform, 'OS', 'android');
-      const insets = { top: 24, bottom: 24, start: 5, end: 9 };
+      const insets = { top: 18, bottom: 24, start: 5, end: 9 };
       const edgeToEdge = windowMode === 'edge-to-edge';
       await renderOverlay(
         <KiDrawer heading="Archive report" open placement="bottom" />,
-        edgeToEdge ? { safeAreaInsets: insets } : undefined,
+        edgeToEdge ? { safeAreaInsets: insets, tokens: barSpacingOverrides } : undefined,
       );
       const modalArea = modalContainer();
       const area = first(modalArea.queryAll(({ props }) => props.pointerEvents === 'box-none'));
       const panel = first(modalArea.queryAll(({ props }) => props.role === 'dialog'));
       const container = first([panel.parent].filter((node) => node !== null));
 
-      expect(styles(area).paddingBottom).toBe(edgeToEdge ? 24 : undefined);
+      if (edgeToEdge) {
+        expect(styles(area)).toMatchObject({
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingStart: insets.start,
+          paddingEnd: insets.end,
+        });
+      } else {
+        expect(styles(area).paddingBottom).toBeUndefined();
+      }
       expect(Boolean(modal().props.navigationBarTranslucent)).toBe(edgeToEdge);
       expect(Boolean(modal().props.statusBarTranslucent)).toBe(edgeToEdge);
 
@@ -272,15 +283,15 @@ if (probe) {
   );
 
   it.each([
-    { width: 320, height: 600, windowHeight: 600, bottom: 48, inline: 0 },
-    { width: 320, height: 600, windowHeight: 528, bottom: 72, inline: 0 },
-    { width: 600, height: 320, windowHeight: 320, bottom: 48, inline: 48 },
+    { width: 320, height: 600, windowHeight: 600, top: 30, bottom: 48, inline: 0 },
+    { width: 320, height: 600, windowHeight: 528, top: 30, bottom: 72, inline: 0 },
+    { width: 600, height: 320, windowHeight: 320, top: 24, bottom: 48, inline: 48 },
   ])(
-    'S10 keeps a full Android drawer within fallback insets in a $width x $height window',
-    async ({ width, height, windowHeight, bottom, inline }) => {
+    'S10 keeps a full Android drawer within fallback insets with zero theme spacing in a $width x $height window',
+    async ({ width, height, windowHeight, top, bottom, inline }) => {
       jest.replaceProperty(Platform, 'OS', 'android');
       jest.replaceProperty(I18nManager, 'isRTL', false);
-      jest.replaceProperty(StatusBar, 'currentHeight', 30);
+      jest.replaceProperty(StatusBar, 'currentHeight', width > height ? 0 : top);
       const device = DeviceInfo.getConstants();
       jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({ ...device, isEdgeToEdge: true });
       const dimensions = { width, height, scale: 1, fontScale: 1 };
@@ -297,6 +308,7 @@ if (probe) {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
       await renderOverlay(
         <KiDrawer heading="Archive report" open placement="bottom" size="100%" />,
+        { tokens: barSpacingOverrides },
       );
       const root = modalContainer();
       const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
@@ -304,7 +316,7 @@ if (probe) {
       const container = first([panel.parent].filter((node) => node !== null));
 
       expect(styles(area)).toMatchObject({
-        paddingTop: 30,
+        paddingTop: top,
         paddingBottom: bottom,
         paddingStart: inline,
         paddingEnd: inline,
@@ -321,9 +333,9 @@ if (probe) {
       if (!drawer) throw new Error('Yoga did not report the drawer bounds');
       expect(drawer).toEqual({
         x: inline,
-        y: 30,
+        y: top,
         width: width - 2 * inline,
-        height: height - 30 - bottom,
+        height: height - top - bottom,
       });
     },
   );
