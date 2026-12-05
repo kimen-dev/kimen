@@ -445,7 +445,9 @@ export async function inspectEdits(
     const numeric = /numeric|number|decimal/u.test(keyboard);
     const maxLength = Number(input.props['maxLength'] ?? Infinity);
     const choices = [...fixtureNodes(fixture)].flatMap((node) =>
-      node.tag === 'ki-option' ? node.children.filter((child) => typeof child === 'string') : [],
+      node.tag === 'ki-option' && node.props['disabled'] !== true
+        ? node.children.filter((child) => typeof child === 'string')
+        : [],
     );
     const choice = combobox ? choices.find((label) => label !== original) : undefined;
     const custom = combobox && fixture.props['allowCustom'] === true;
@@ -464,20 +466,35 @@ export async function inspectEdits(
     await act(async () => {
       await jest.advanceTimersByTimeAsync(250);
     });
-    if (choice) {
-      const [option] = example.queryAll((host) => role(host) === 'option' && name(host) === choice);
+    if (choice || custom) {
+      const optionName =
+        choice ?? String(fixture.props['addLabel'] ?? 'Add “{text}”').replaceAll('{text}', sample);
+      const [option] = example.queryAll(
+        (host) => role(host) === 'option' && name(host) === optionName,
+      );
       if (option) await fireEvent.press(option);
-    } else if (custom) {
-      await fireEvent(editor, 'submitEditing', { nativeEvent: { text: sample } });
     }
     const blurred = example.queryAll((host) => host === editor)[0];
     if (blurred) await fireEvent(blurred, 'blur');
     const result = String(blurred?.props['value'] ?? '');
     const units = (value: string) => value.replaceAll(/[^\d.-]/gu, '');
-    const kept =
-      choice || custom
-        ? renderedText(example).includes(choice ?? sample)
-        : result === sample || ((numeric || time) && units(result) === units(sample));
+    let kept = result === sample || ((numeric || time) && units(result) === units(sample));
+    if (choice || custom) {
+      const selected = choice ?? sample;
+      const removalName = String(fixture.props['removeLabel'] ?? 'Remove {label}').replaceAll(
+        '{label}',
+        selected,
+      );
+      kept =
+        example.queryAll(
+          (host) =>
+            visible(host) &&
+            !isHiddenFromAccessibility(host) &&
+            (fixture.props['multiple'] === true
+              ? role(host) === 'button' && name(host) === removalName
+              : role(host) === 'combobox' && host.props['value'] === selected),
+        ).length > 0;
+    }
     if (!kept) violations.push(`edit: ${elementName(input)} lost “${sample}” on blur`);
   }
 }

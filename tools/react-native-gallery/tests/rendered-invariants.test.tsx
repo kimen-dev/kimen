@@ -48,3 +48,28 @@ it('S1 detects a missing name, invisible paint, dropped edits, missing text and 
     ]),
   );
 });
+
+it('S1 rejects a dropped edit when the unselected choice is still visible', async () => {
+  await render(
+    <View testID="example">
+      <TextInput
+        accessibilityLabel="Assignee"
+        accessibilityRole="combobox"
+        value="Ana"
+        onChangeText={() => undefined}
+      />
+      <Pressable accessibilityRole="option" onPress={() => undefined}>
+        <Text>Juan</Text>
+      </Pressable>
+    </View>,
+  );
+  const choices: FixtureNode = {
+    tag: 'ki-combobox',
+    props: {},
+    slots: {},
+    children: [{ tag: 'ki-option', props: { value: 'juan' }, slots: {}, children: ['Juan'] }],
+  };
+  const violations: string[] = [];
+  await inspectEdits(screen.getByTestId('example'), choices, [], violations);
+  expect(violations).toContain('edit: Assignee lost “Juan” on blur');
+});
