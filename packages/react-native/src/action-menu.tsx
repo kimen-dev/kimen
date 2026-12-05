@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { DeferredCompositeSheet } from './deferred-composite-sheet.js';
+import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { KiMenuGroup } from './ki-menu-group.js';
@@ -18,6 +19,7 @@ interface ActionMenuProps extends Pick<KiMenuProps, 'anchor' | 'label' | 'open' 
   closeLabel: string;
   placement: NonNullable<KiMenuProps['placement']>;
   header?: ReactNode;
+  loadingHeader?: readonly string[];
   actions: readonly (Action | Group)[];
 }
 
@@ -26,14 +28,14 @@ export function ActionMenu({
   actions,
   anchor,
   header,
+  loadingHeader = [],
   open: requested,
   onKiSelect,
   ...surface
 }: ActionMenuProps) {
   const [open, setOpen] = useOverlayValue(requested ?? false, requested !== undefined);
-  const first = actions
-    .flatMap((action) => ('items' in action ? action.items : [action]))
-    .find((item) => !item.props.disabled);
+  const items = actions.flatMap((action) => ('items' in action ? action.items : [action]));
+  const first = items.find((item) => !item.props.disabled);
 
   return useMenuSurface(
     {
@@ -43,6 +45,7 @@ export function ActionMenu({
       setOpen,
       firstAction: first !== undefined,
       onSelect: onKiSelect,
+      loading: [...loadingHeader, ...items.map(({ props }) => feedbackText(props.children))],
       header: () => header,
       children: (entry) => {
         const row = (item: Action, index: number) => (

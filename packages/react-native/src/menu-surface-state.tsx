@@ -12,6 +12,7 @@ import { useComponentTheme } from './theme-context.js';
 export interface MenuSurfaceProps {
   anchor: ReactNode;
   measuredAnchor?: SheetAnchor;
+  loading?: readonly string[] | undefined;
   label?: string | undefined;
   closeLabel: string;
   placement: NonNullable<KiMenuProps['placement']>;
@@ -28,6 +29,7 @@ export function useMenuSurface(
   {
     anchor,
     measuredAnchor,
+    loading,
     label,
     closeLabel,
     placement,
@@ -56,6 +58,7 @@ export function useMenuSurface(
       open={open}
       setOpen={setOpen}
       trigger={anchor}
+      {...(loading && { loading })}
       {...(measuredAnchor && { measuredAnchor })}
       role="menu"
       placement={placement}

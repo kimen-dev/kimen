@@ -120,6 +120,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
             {...(provided.open ? { open } : {})}
             placement="bottom-end"
             onKiSelect={report}
+            loadingHeader={[name, email].filter(Boolean)}
             anchor={
               <MenuAnchor
                 accessibilityLabel={initials ? `${triggerName}, ${initials}` : triggerName}

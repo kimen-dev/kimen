@@ -32,6 +32,7 @@ export function SimpleActionMenu({ actions, ...surface }: SimpleActionMenuProps)
       open,
       setOpen,
       firstAction: first !== -1,
+      loading: actions.map(({ label }) => label),
       children: (entry) => <MenuRows actions={actions} first={first} entry={entry} />,
     },
     DeferredCompositeSheet,
