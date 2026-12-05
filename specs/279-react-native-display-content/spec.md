@@ -79,9 +79,9 @@ Feature: Native display composites
   Scenario: Linked rows route taps according to the touched region
     Given a linked row with a passive badge and enabled, disabled and composed disabled trailing actions
     When the reader taps one of those regions or the row body
-    Then the row opens from its body or badge
-    And an enabled action activates independently
-    And a disabled action performs no navigation or activation
+    Then tapping the row body opens its destination
+    And tapping the trailing region never opens the destination
+    And only an enabled trailing action activates when tapped
 
   # S13
   Scenario: A wrapped trailing caption uses its supplied action name

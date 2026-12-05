@@ -361,7 +361,13 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           {captionLink ? semanticTarget(captionContent, { direction }) : captionContent}
         </View>
         {hasTextOrContent(trailing) && (
-          <OverlayContent style={secondaryStyle}>{trailing}</OverlayContent>
+          <View
+            accessible={false}
+            collapsable={destination ? false : undefined}
+            onStartShouldSetResponder={destination ? () => true : undefined}
+          >
+            <OverlayContent style={secondaryStyle}>{trailing}</OverlayContent>
+          </View>
         )}
       </View>
       {link && (

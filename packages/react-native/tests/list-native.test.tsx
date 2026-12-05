@@ -19,11 +19,11 @@ import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { renderThemed, state, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
-const { KiListItem, KiListItemAction } = listItem;
+const { KiListItem } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
 
 it.each(['button', 'link', 'switch', 'composed'] as const)(
-  'S12 routes passive touches and isolates enabled and disabled %s actions',
+  'S12 isolates passive trailing touches and enabled and disabled %s actions',
   async (kind) => {
     const remove = jest.fn();
     const disabledPress = jest.fn<() => void>();
@@ -36,16 +36,10 @@ it.each(['button', 'link', 'switch', 'composed'] as const)(
       );
     }
     function ComposedRemove() {
-      // The fallback exercises the original responder path on the reviewed build.
-      const action = (
+      return (
         <Pressable testID="blocked" disabled onPress={disabledPress} role="button">
           <Text>Disabled Remove</Text>
         </Pressable>
-      );
-      return Object.hasOwn(listItem, 'KiListItemAction') ? (
-        <KiListItemAction disabled>{action}</KiListItemAction>
-      ) : (
-        action
       );
     }
     const direct =
@@ -82,15 +76,15 @@ it.each(['button', 'link', 'switch', 'composed'] as const)(
       { ...theme, onNavigate },
     );
     const user = userEvent.setup();
-    await user.press(screen.getByTestId('passive-badge'));
-    expect(onNavigate.mock.calls).toEqual([['/north']]);
     await user.press(screen.getByTestId('row-body'));
-    expect(onNavigate.mock.calls).toEqual([['/north'], ['/north']]);
+    expect(onNavigate.mock.calls).toEqual([['/north']]);
     await user.press(screen.getByText('Remove'));
     expect(remove).toHaveBeenCalledTimes(1);
     await user.press(screen.getByTestId('blocked'));
     expect(disabledPress).not.toHaveBeenCalled();
-    expect(onNavigate).toHaveBeenCalledTimes(2);
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByTestId('passive-badge'));
+    expect(onNavigate.mock.calls).toEqual([['/north']]);
   },
 );
 
