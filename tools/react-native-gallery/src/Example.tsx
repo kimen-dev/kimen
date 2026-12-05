@@ -16,6 +16,7 @@ import { writeClipboard } from './clipboard';
 import { Action, GalleryText, useGalleryFocus } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
+import { fixtureNodes } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
 
@@ -388,8 +389,52 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function FilterPopover({ node }: { readonly node: FixtureNode }) {
+  const [committed, setCommitted] = useState(() =>
+    [...fixtureNodes(node)].flatMap(({ tag, props }) =>
+      tag === 'ki-checkbox' && props['checked'] === true ? [String(props['value'])] : [],
+    ),
+  );
+  const [draft, setDraft] = useState(committed);
+  const [open, setOpen] = useState(false);
+
+  function project(item: Fixture): Fixture {
+    if (typeof item === 'string') return item;
+    let props = item.props;
+    if (item.tag === 'ki-checkbox-group') {
+      props = {
+        ...props,
+        value: draft,
+        onKiChange: ({ value }: { value: string[] }) => setDraft(value),
+      };
+    } else if (item.tag === 'ki-button') {
+      if (item.children.includes('Clear')) props = { ...props, onClick: () => setDraft([]) };
+      if (item.children.includes('Apply'))
+        props = {
+          ...props,
+          onClick: () => {
+            setCommitted(draft);
+            setOpen(false);
+          },
+        };
+    }
+    return { ...item, props, children: item.children.map(project) };
+  }
+
+  return nativeExample({ ...node, children: node.children.map(project) }, 0, {
+    open,
+    onKiOpen: () => {
+      setDraft(committed);
+      setOpen(true);
+    },
+    onKiClose: () => setOpen(false),
+  });
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
+  if (node.tag === 'ki-popover' && node.props['label'] === 'Incident filters')
+    return <FilterPopover node={node} />;
   if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
     const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
     const props = { ...node.props };

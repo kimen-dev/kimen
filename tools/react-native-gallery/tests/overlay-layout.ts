@@ -1,0 +1,27 @@
+import { jest } from '@jest/globals';
+import { act, fireEvent } from '@testing-library/react-native';
+import { View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
+
+export function measureOverlays() {
+  const views = View as unknown as {
+    prototype: {
+      measureInWindow: (measure: (x: number, y: number, w: number, h: number) => void) => void;
+    };
+  };
+  jest.spyOn(views.prototype, 'measureInWindow').mockImplementation((measure) => {
+    measure(16, 32, 320, 600);
+  });
+}
+
+export async function layoutOverlay(example: TestInstance) {
+  const measuring = example.queryAll(({ props }) => typeof props['onLayout'] === 'function');
+  for (const host of measuring) {
+    await fireEvent(host, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 260, height: 180 } },
+    });
+  }
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+}

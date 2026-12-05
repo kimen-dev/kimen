@@ -22,6 +22,7 @@ import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
 import { authoredSvgShapes, expectFixture, expectSvgOutput } from './fixture-outcome';
+import { layoutOverlay, measureOverlays } from './overlay-layout';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -418,6 +419,31 @@ it('S1 shows and clears token-backed focus on the projected Filters trigger', as
   });
   await fireEvent(filters(), 'blur');
   expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
+});
+
+it('S1 clears draft filters and commits the selection when Apply closes the popover', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  const filters = () =>
+    screen.getByRole('button', { name: 'Filters', includeHiddenElements: true });
+  const checkbox = (name: string, checked: boolean) =>
+    screen.getByRole('checkbox', { name, checked, includeHiddenElements: true });
+  await fireEvent.press(filters());
+  await layoutOverlay(screen.getByTestId('example:ki-popover'));
+  expect(checkbox('Open incidents', true)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear', includeHiddenElements: true }));
+  expect(checkbox('Open incidents', false)).toBeOnTheScreen();
+  await fireEvent.press(checkbox('Assigned to me', false));
+  await fireEvent.press(screen.getByRole('button', { name: 'Apply', includeHiddenElements: true }));
+  expect(filters().props['accessibilityState']).toMatchObject({ expanded: false });
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  await fireEvent.press(filters());
+  await layoutOverlay(screen.getByTestId('example:ki-popover'));
+  expect(checkbox('Open incidents', false)).toBeOnTheScreen();
+  expect(checkbox('Assigned to me', true)).toBeOnTheScreen();
 });
 
 it('S1 paints the Rename pencil using the authored SVG stroke', async () => {

@@ -42,6 +42,14 @@ export interface FixtureSvgShape {
   readonly strokeWidth?: string;
 }
 
+export function* fixtureNodes(node: Fixture): IterableIterator<FixtureNode> {
+  if (typeof node === 'string') return;
+  yield node;
+  for (const child of node.children) yield* fixtureNodes(child);
+  for (const content of Object.values(node.slots))
+    for (const child of content) yield* fixtureNodes(child);
+}
+
 export interface Page {
   readonly tag: NativeComponentTag;
   readonly examples: readonly FixtureNode[];
