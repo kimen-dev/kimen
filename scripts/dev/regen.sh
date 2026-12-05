@@ -7,9 +7,9 @@ cd "$(git rev-parse --show-toplevel)"
 # Catalog generation consumes the freshly generated Custom Elements Manifest.
 pnpm --filter @kimen/tokens build
 pnpm --filter @kimen/elements build
-pnpm --filter @kimen/react-native build
 pnpm --filter @kimen/animation build
 pnpm --filter @kimen/catalog build
+pnpm --filter @kimen/react-native build
 pnpm --filter @kimen/adapter-a2ui build
 # The standalone binary embeds its package version and the compiled surface.
 pnpm --filter @kimen/emitter build

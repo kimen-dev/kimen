@@ -2,6 +2,7 @@ import { use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
+import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
 import { RadioOption } from './radio-option.js';
 import { FieldChoice } from './field-choice.js';
@@ -92,3 +93,5 @@ export function KiRadio(props: KiRadioProps): ReactElement {
 }
 
 markInteractive(KiRadio);
+
+canonicalGenUiViews.set(KiRadio, 'ki-radio');

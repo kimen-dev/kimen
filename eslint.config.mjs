@@ -152,6 +152,19 @@ export default tseslint.config(
     },
   },
   {
+    // These copyable consumer examples exercise the published React entry points.
+    files: ['packages/react/tests/examples/**/*.tsx'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [...moduleBoundaries.allow, '^@kimen/react/ki-[a-z0-9]+(?:-[a-z0-9]+)*$'],
+        },
+      ],
+    },
+  },
+  {
     // The native build admits only generated glyph geometry and binds its own registry.
     files: ['packages/react-native/src/**/*.{ts,tsx}'],
     rules: {
@@ -197,8 +210,9 @@ export default tseslint.config(
     },
   },
   {
-    // Exercise public package specifiers as a native app resolves them.
-    files: ['packages/react-native/tests/**/*.{ts,tsx}'],
+    // These private type references are emitted inside the native package.
+    // Runtime imports still resolve through the reviewed shared source boundary.
+    files: ['packages/react-native/src/genui.tsx', 'packages/react-native/src/genui-plan.ts'],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -206,7 +220,43 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^\\.\\./\\.\\./catalog/src/(?:action-detail|chart-props|prepare|validate)\\.js$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Generate the native map from the existing catalog artifact.
+    files: ['packages/react-native/scripts/genui-map.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./catalog/src/generated/catalog-structure\\.ts$',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Exercise public package specifiers as a native app resolves them.
+    files: [
+      'packages/react-native/tests/**/*.{ts,tsx}',
+      'packages/react-native/scripts/fixtures/genui-ten-tags.ts',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
           ],
         },
       ],

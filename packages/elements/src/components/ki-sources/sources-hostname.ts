@@ -94,7 +94,7 @@ function ipv4OrDomain(domain: string): string | undefined {
   return [24, 16, 8, 0].map((shift) => (address >>> shift) & 255).join('.');
 }
 
-function ipv6Hostname(address: string): string | undefined {
+export function ipv6Hostname(address: string): string | undefined {
   if (address.includes('.')) {
     const lastColon = address.lastIndexOf(':');
     const octets = address.slice(lastColon + 1).split('.');
@@ -259,7 +259,7 @@ function normalizeLabel(label: string): string | undefined {
     .normalize('NFC');
 }
 
-function domainHostname(host: string): string | undefined {
+export function domainHostname(host: string): string | undefined {
   let decoded: string;
   try {
     decoded = decodeURIComponent(host);

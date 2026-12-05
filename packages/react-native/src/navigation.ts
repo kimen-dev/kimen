@@ -1,6 +1,18 @@
 import { offendingScheme } from '#kimen-shared/url-scheme';
 import { Linking } from 'react-native';
 
+let guardedActivations: WeakSet<object> | undefined;
+
+/** Named click actions in a guarded spec consume the component's default navigation. */
+export function cancelNavigationFor(activation: () => void): void {
+  (guardedActivations ??= new WeakSet()).add(activation);
+}
+
+export function allowsNavigation(activation: (() => void) | undefined): boolean {
+  // WeakSet.has returns false for an absent callback.
+  return !guardedActivations?.has(activation as object);
+}
+
 /** Dispatch an already validated destination without interpreting it again. */
 export function dispatchNativeLink(
   destination: string,

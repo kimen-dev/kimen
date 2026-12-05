@@ -166,12 +166,6 @@ test('S5: Material 3 checks clean, errors and warnings', () => {
   assert.deepEqual(checkTheme(`${css}\n/* Theme notes */`, { file }), findings);
 });
 
-test('the Orbit stylesheet checks clean', () => {
-  const file = filePath('../dist/css/tokens.orbit.css');
-  const css = readFileSync(file, 'utf8');
-  assert.deepEqual(checkTheme(css, { file }), []);
-});
-
 test('S7: unused palette and primitive overrides and a component alias target produce no warnings', () => {
   assert.deepEqual(
     checkTheme(`:root {

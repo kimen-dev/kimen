@@ -9,7 +9,7 @@
  * discarded when its turn comes. The first hold is diagnosed once. Nothing is
  * scheduled while nothing is held.
  */
-import type { RenderBudgets, RenderDiagnostic } from './render.js';
+import type { RenderBudgets, RenderDiagnostic } from './prepare.js';
 
 /** The package default burst: a person's quickest bursts fit in it. */
 export const DEFAULT_ACTION_BURST = 10;
@@ -19,7 +19,7 @@ export const DEFAULT_ACTION_REFILL_MS = 500;
 /** One report a bound node offers to the host. */
 interface ActionReport {
   /** The bound element; with `action`, the binding a held report belongs to. */
-  readonly element: Element;
+  readonly element: object;
   /** The declared action the binding reports. */
   readonly action: string;
   /** The node's path when it reported, named by the diagnostic. */
@@ -47,7 +47,7 @@ export function createActionGate(
   const burst = budgets.maxActionBurst ?? DEFAULT_ACTION_BURST;
   const refill = budgets.actionRefillMs ?? DEFAULT_ACTION_REFILL_MS;
   const held = new Map<string, ActionReport>();
-  const bindingIds = new WeakMap<Element, number>();
+  const bindingIds = new WeakMap<object, number>();
   let nextBindingId = 0;
   let tokens = burst;
   let stamp = performance.now();

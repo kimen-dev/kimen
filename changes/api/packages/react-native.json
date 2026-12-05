@@ -1,5 +1,203 @@
 {
   "modules": {
+    "./genui": {
+      "declaration": "./dist/types/react-native/src/genui.d.ts",
+      "symbols": {
+        "ActionChannels": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ActionChannels {\n    readonly onAction?: (event: ActionEvent) => void;\n    readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;\n    readonly isLocalAction?: (event: ActionEvent) => boolean;\n}"
+        },
+        "ActionData": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionData = Readonly<Record<string, ActionScalarValue | Readonly<Record<string, ActionScalarValue>> | null>>;"
+        },
+        "ActionDetailField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionDetailField = ScalarDetailField | {\n    readonly type: 'filter-state';\n    readonly optional?: boolean;\n} | {\n    readonly type: 'object';\n    readonly optional?: boolean;\n    readonly nullable?: boolean;\n    readonly fields: Readonly<Record<string, ScalarDetailField>>;\n};"
+        },
+        "ActionDetails": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionDetails = Readonly<Record<string, Readonly<Record<string, ActionDetailField>>>>;"
+        },
+        "ActionEvent": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ActionEvent {\n    readonly action: string;\n    readonly id?: string | undefined;\n    readonly path: string;\n    readonly data: ActionData;\n    readonly detail?: ActionData;\n}"
+        },
+        "ActionScalar": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionScalar = boolean | number | string;"
+        },
+        "ActionScalarValue": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ActionScalarValue = ActionScalar | readonly ActionScalar[];"
+        },
+        "Catalog": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface Catalog {\n    readonly catalogSchemaVersion: string;\n    readonly components: Readonly<Record<string, CatalogEntry>>;\n    readonly restricted?: true;\n    readonly elementsVersion?: string | undefined;\n}"
+        },
+        "CatalogEntry": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogEntry {\n    readonly tag: string;\n    readonly description: string;\n    readonly whenToUse: string;\n    readonly whenNotToUse: string;\n    readonly propGuidance?: readonly CatalogPropGuidance[];\n    readonly guidanceProps?: readonly string[];\n    readonly props: Readonly<Record<string, CatalogPropConstraint>>;\n    readonly slots: Readonly<Record<string, string>>;\n    readonly events: Readonly<Record<string, string>>;\n    readonly activationEvent?: string;\n    readonly actionDetails?: ActionDetails;\n}"
+        },
+        "CatalogPropConstraint": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogPropConstraint {\n    readonly type: 'boolean' | 'enum' | 'number' | 'number-or-string' | 'string';\n    readonly structured?: ChartPropKind;\n    readonly scene?: CatalogSceneConstraint;\n    readonly values?: readonly string[];\n    readonly deprecatedValues?: readonly string[];\n    readonly documentedValues?: readonly string[];\n    readonly default?: boolean | number | string;\n    readonly required?: boolean;\n    readonly allowEmpty?: boolean;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly format?: 'idref' | 'text' | 'url';\n    readonly description: string;\n}"
+        },
+        "CatalogPropGuidance": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogPropGuidance {\n    readonly field: string;\n    readonly text: string;\n    readonly props: readonly string[];\n    readonly closedSafe?: boolean | undefined;\n    readonly plots?: readonly string[] | undefined;\n}"
+        },
+        "CatalogSceneConstraint": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface CatalogSceneConstraint {\n    readonly schema: Readonly<Record<string, unknown>>;\n    readonly issues: (value: string) => readonly {\n        readonly code: string;\n        readonly path: string;\n        readonly message: string;\n    }[];\n}"
+        },
+        "ChartPropKind": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-color' | 'chart-period' | 'chart-statuses' | 'meter-thresholds' | 'chart-quantity' | 'chart-line' | 'chart-domain' | 'chart-axes' | 'chart-markers' | 'chart-nodes' | 'chart-links' | 'sparkline-values';"
+        },
+        "GenUiOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface GenUiOptions extends PreflightOptions {\n    readonly registry: GenUiRegistry;\n    readonly icons?: readonly string[];\n}"
+        },
+        "GenUiRegistration": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface GenUiRegistration {\n    readonly component: ComponentType<never>;\n    readonly themeGroups: readonly NativeComponentTag[];\n}"
+        },
+        "GenUiRegistry": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type GenUiRegistry = Readonly<Partial<Record<string, GenUiRegistration>>>;"
+        },
+        "KiGenUiStream": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiGenUiStream {\n    readonly push: (node: unknown) => RenderResult;\n    readonly close: () => void;\n}"
+        },
+        "KiGenUiStreamView": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiGenUiStreamView({ stream, ...channels }: KiGenUiStreamViewProps): ReactElement;"
+        },
+        "KiGenUiStreamViewProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiGenUiStreamViewProps extends ActionChannels {\n    readonly stream: KiGenUiStream;\n}"
+        },
+        "KiGenUiView": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null;"
+        },
+        "KiGenUiViewProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiGenUiViewProps extends ActionChannels {\n    readonly spec: unknown;\n    readonly options: GenUiOptions;\n}"
+        },
+        "PreflightOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface PreflightOptions {\n    readonly resolveSource?: ValidationContext['resolveSource'];\n    readonly requireBlockIds?: boolean;\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly catalog?: Catalog;\n    readonly closedTree?: boolean;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly inlineTranscriptsOnly?: boolean;\n}"
+        },
+        "RenderBudgets": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface RenderBudgets {\n    readonly maxDepth: number;\n    readonly maxNodes: number;\n    readonly maxBytes: number;\n    readonly maxActionBurst?: number;\n    readonly actionRefillMs?: number;\n}"
+        },
+        "RenderDiagnostic": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface RenderDiagnostic {\n    readonly path: string;\n    readonly rule: string;\n    readonly message: string;\n    readonly value?: string | undefined;\n}"
+        },
+        "RenderResult": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface RenderResult {\n    readonly ok: boolean;\n    readonly diagnostics: readonly RenderDiagnostic[];\n}"
+        },
+        "ScalarDetailField": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ScalarDetailField {\n    readonly type: 'boolean' | 'number' | 'string' | 'scalar' | 'positive-integer' | 'nonnegative-integer';\n    readonly optional?: boolean;\n    readonly maxLength?: number;\n    readonly maxItems?: number;\n    readonly values?: readonly string[];\n}"
+        },
+        "ValidationContext": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface ValidationContext {\n    readonly resolveSource?: ((name: string) => unknown) | undefined;\n    readonly catalog?: Catalog | undefined;\n    readonly closedTree?: boolean | undefined;\n    readonly allowedUrlOrigins?: readonly string[] | undefined;\n    readonly inlineTranscriptsOnly?: boolean | undefined;\n}"
+        },
+        "createGenUiStream": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function createGenUiStream(options: GenUiOptions & {\n    readonly actions?: readonly string[];\n}): KiGenUiStream;"
+        }
+      },
+      "target": "./dist/genui.js"
+    },
+    "./genui-inventory": {
+      "declaration": "./dist/types/react-native/src/generated/genui-inventory.d.ts",
+      "symbols": {
+        "nativeGenUiTags": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const nativeGenUiTags: readonly [\n    \"ki-accordion\",\n    \"ki-ai-label\",\n    \"ki-alert\",\n    \"ki-avatar\",\n    \"ki-avatar-group\",\n    \"ki-badge\",\n    \"ki-breadcrumb\",\n    \"ki-breadcrumb-item\",\n    \"ki-button\",\n    \"ki-button-group\",\n    \"ki-calendar\",\n    \"ki-calendar-event\",\n    \"ki-card\",\n    \"ki-carousel\",\n    \"ki-carousel-item\",\n    \"ki-chart\",\n    \"ki-checkbox\",\n    \"ki-checkbox-group\",\n    \"ki-checkpoint\",\n    \"ki-chip\",\n    \"ki-chip-group\",\n    \"ki-citation\",\n    \"ki-code-block\",\n    \"ki-combobox\",\n    \"ki-confirmation\",\n    \"ki-context-meter\",\n    \"ki-conversation\",\n    \"ki-conversation-list\",\n    \"ki-copy-button\",\n    \"ki-counter\",\n    \"ki-date-picker\",\n    \"ki-description\",\n    \"ki-description-list\",\n    \"ki-details\",\n    \"ki-dialog\",\n    \"ki-divider\",\n    \"ki-drawer\",\n    \"ki-empty-state\",\n    \"ki-fab\",\n    \"ki-fab-menu\",\n    \"ki-fab-menu-item\",\n    \"ki-feature-icon\",\n    \"ki-file-card\",\n    \"ki-filter-bar\",\n    \"ki-form\",\n    \"ki-format-date\",\n    \"ki-format-number\",\n    \"ki-grid\",\n    \"ki-icon\",\n    \"ki-icon-button\",\n    \"ki-image\",\n    \"ki-indicator\",\n    \"ki-input\",\n    \"ki-link\",\n    \"ki-list\",\n    \"ki-list-item\",\n    \"ki-markdown\",\n    \"ki-menu\",\n    \"ki-menu-group\",\n    \"ki-menu-item\",\n    \"ki-message\",\n    \"ki-meter\",\n    \"ki-mobile-nav\",\n    \"ki-mobile-nav-item\",\n    \"ki-note\",\n    \"ki-notification\",\n    \"ki-notification-center\",\n    \"ki-number-input\",\n    \"ki-option\",\n    \"ki-page-header\",\n    \"ki-pagination\",\n    \"ki-plan\",\n    \"ki-plan-step\",\n    \"ki-popover\",\n    \"ki-progress\",\n    \"ki-prompt-input\",\n    \"ki-qr\",\n    \"ki-radio\",\n    \"ki-radio-group\",\n    \"ki-rating\",\n    \"ki-reasoning\",\n    \"ki-relative-time\",\n    \"ki-search\",\n    \"ki-search-suggestion\",\n    \"ki-segment\",\n    \"ki-segmented-control\",\n    \"ki-select\",\n    \"ki-show-more\",\n    \"ki-skeleton\",\n    \"ki-slider\",\n    \"ki-source\",\n    \"ki-sources\",\n    \"ki-sparkline\",\n    \"ki-spinner\",\n    \"ki-stack\",\n    \"ki-stat\",\n    \"ki-status\",\n    \"ki-step\",\n    \"ki-stepper\",\n    \"ki-suggestion\",\n    \"ki-suggestions\",\n    \"ki-switch\",\n    \"ki-tab\",\n    \"ki-tab-panel\",\n    \"ki-table\",\n    \"ki-tabs\",\n    \"ki-textarea\",\n    \"ki-time-input\",\n    \"ki-time-slot-picker\",\n    \"ki-timeline\",\n    \"ki-timeline-item\",\n    \"ki-toast\",\n    \"ki-toaster\",\n    \"ki-tool-call\",\n    \"ki-toolbar\",\n    \"ki-tooltip\",\n    \"ki-transcript\",\n    \"ki-tree\",\n    \"ki-tree-item\",\n    \"ki-user-menu\",\n    \"ki-wizard\",\n    \"ki-wizard-step\"\n];"
+        }
+      },
+      "target": "./dist/genui-inventory.js"
+    },
+    "./genui/all": {
+      "declaration": "./dist/types/react-native/src/generated/genui-all.d.ts",
+      "symbols": {
+        "nativeGenUiRegistry": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare const nativeGenUiRegistry: GenUiRegistry;"
+        }
+      },
+      "target": "./dist/genui/all.js"
+    },
     "./icons/*": {
       "declaration": "./dist/icons/_glyph.d.ts",
       "symbols": {},
@@ -162,7 +360,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiButtonProps {\n    current?: boolean;\n    disabled?: boolean;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    expanded?: \"false\" | \"true\" | undefined;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
         }
       },
       "target": "./dist/ki-button.js"
@@ -414,7 +612,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    controlled?: boolean | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-checkbox.js"
@@ -1824,7 +2022,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiRatingProps {\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n}"
+          "signature": "interface KiRatingProps {\n    controlled?: boolean | undefined;\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiActivate?: (detail: {\n        current: number;\n        proposed: number;\n    }) => void;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n}"
         }
       },
       "target": "./dist/ki-rating.js"
