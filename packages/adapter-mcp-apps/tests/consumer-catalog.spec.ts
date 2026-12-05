@@ -6,6 +6,19 @@ import { createSurfaceBridge } from '../src/bridge.js';
 import { initializeResult, toolResult } from './spec-messages.js';
 
 const tag = 'example-status';
+const attributeWrites = new WeakMap<Element, string[]>();
+
+class ExampleStatus extends HTMLElement {
+  static observedAttributes = ['destination', 'label'];
+
+  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {
+    const writes = attributeWrites.get(this) ?? [];
+    writes.push(`${name}=${value ?? ''}`);
+    attributeWrites.set(this, writes);
+  }
+}
+
+customElements.define(tag, ExampleStatus);
 const registered = createCatalog({
   components: {
     [tag]: {
@@ -105,6 +118,45 @@ describe('consumer MCP Apps catalog', () => {
     expect(surface.querySelector(tag)).toBe(previous);
     expect(previous?.getAttribute('label')).toBe('Shipped');
   });
+
+  it.each([
+    {
+      prop: 'destination',
+      invalid: 'https://outside.example/order',
+      valid: `${origin}/order`,
+      reason: 'url-origin',
+    },
+    { prop: 'label', invalid: 42, valid: 'Ready', reason: 'invalid-prop-type' },
+  ])(
+    'S4 never sends an invalid $prop to a component when a later write repairs it',
+    ({ prop, invalid, valid, reason }) => {
+      const { bridge, surface } = connect();
+      expect(bridge.receive(toolResult(status('Ready'))).ok).toBe(true);
+      const previous = surface.querySelector(tag);
+      if (!previous) throw new Error('Missing consumer status');
+
+      const observed = attributeWrites.get(previous);
+      expect(observed).toContain(`${prop}=${valid}`);
+      if (observed === undefined) throw new Error('Missing attribute callbacks');
+      observed.length = 0;
+      const answer = bridge.receive(
+        toolResult(status('Ready'), 'Ready', {
+          baseRevision: 1,
+          batch: {
+            ops: [
+              { id: 'status', op: 'set', props: { [prop]: invalid } },
+              { id: 'status', op: 'set', props: { [prop]: valid } },
+            ],
+          },
+        }),
+      );
+      expect(observed).toEqual([]);
+      expect(answer.ok).toBe(false);
+      expect(answer.refusals[0]?.reason).toBe(reason);
+      expect(surface.querySelector(tag)).toBe(previous);
+      expect(previous.getAttribute(prop)).toBe(valid);
+    },
+  );
 
   it('S4 copies origin policy and uses closed-tree policy on live inserts', () => {
     const origins = [origin];

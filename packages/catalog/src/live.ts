@@ -559,6 +559,7 @@ interface ApplyContext {
   } | null;
   readonly components: Readonly<Record<string, CatalogEntry>>;
   readonly allowUserStateOverride: boolean;
+  readonly checkWrite?: (node: MNode, at: string, props?: Readonly<Record<string, Scalar>>) => void;
 }
 
 /**
@@ -931,6 +932,11 @@ function applySet(
     } else {
       defineOwn(node.props, name, value);
     }
+    ctx.checkWrite?.(node, at);
+    const fallback = overriding && value === null ? constraint?.default : undefined;
+    if (fallback !== undefined) {
+      ctx.checkWrite?.(node, at, { ...node.props, [name]: fallback });
+    }
     const element = node.dom;
     if (ctx.dom === null || element === undefined) {
       continue;
@@ -1107,6 +1113,10 @@ function applyReset(
         'unsent-user-input',
         `"${name}" of node "${op.id}" holds input the user has not sent; reset it after an action delivers it`,
       );
+    }
+    const fallback = constraint.default;
+    if (fallback !== undefined && ownEntry(node.props, name) === undefined) {
+      ctx.checkWrite?.(node, at, { ...node.props, [name]: fallback });
     }
   }
   const element = node.dom;
@@ -1592,11 +1602,20 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 6. The ops applied to a copy of the state, then the RESULTING state
     // validated as a whole. Nothing has touched the DOM yet.
     const shadow = cloneState(live);
+    let writeFailure: RenderDiagnostic | undefined;
     const shadowFailure = applyOps(shadow, batch.ops, {
       allowUserStateOverride,
       components,
       dom: null,
       materialize: (index) => fromPlain(nodeAt(index), null, ''),
+      // A component can observe each attribute write synchronously. Check
+      // every state that the commit will replay on the real node.
+      checkWrite: (node, at, props) => {
+        if (writeFailure !== undefined) return;
+        const plain = toPlain(node);
+        writeFailure = validateNode(props === undefined ? plain : { ...plain, props }, at)
+          .diagnostics[0];
+      },
     });
     if (shadowFailure !== null) {
       return result([shadowFailure]);
@@ -1610,6 +1629,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     if (stateDiagnostics.length > 0) {
       return result(stateDiagnostics);
     }
+    if (writeFailure !== undefined) return result([writeFailure]);
     // 7. New subtrees built detached first: a component constructor that
     // throws rejects the batch before any attached node changes.
     // Target nodes of the resulting state (spec 152): every dialog, and
