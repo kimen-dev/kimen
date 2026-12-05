@@ -4,10 +4,10 @@ import type { ReactElement } from 'react';
 import { Platform, Text, View } from 'react-native';
 import Svg, { G, Line, Path, Rect } from 'react-native-svg';
 
-import '#kimen-glyph/circle-check';
-import '#kimen-glyph/circle-x';
-import '#kimen-glyph/info';
-import '#kimen-glyph/triangle-alert';
+import '../../elements/icons/circle-check.js';
+import '../../elements/icons/circle-x.js';
+import '../../elements/icons/info.js';
+import '../../elements/icons/triangle-alert.js';
 import { resolveKiMeterProps } from './generated/ki-meter.js';
 import type { KiMeterProps } from './generated/ki-meter.js';
 import { KiIcon } from './ki-icon.js';

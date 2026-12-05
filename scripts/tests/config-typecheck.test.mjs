@@ -122,12 +122,3 @@ test('@spec:018-project-integrity-hardening S6 configuration validation precedes
   assert.notEqual(browserIndex, -1, 'browser gate must execute a real browser command');
   assert.ok(typecheckIndex < browserIndex, 'config typecheck must fail before browser launch');
 });
-
-test('@spec:018-project-integrity-hardening S6 root typecheck includes the native gallery', async () => {
-  const packageJson = JSON.parse(await readFile(join(repositoryRoot, 'package.json'), 'utf8'));
-
-  assert.match(
-    packageJson.scripts.typecheck,
-    /pnpm --filter @kimen\/react-native-gallery run typecheck(?:\s|$)/u,
-  );
-});

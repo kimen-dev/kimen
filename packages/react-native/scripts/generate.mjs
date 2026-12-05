@@ -24,9 +24,7 @@ const paths = Object.fromEntries(
     [relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts'))],
   ]),
 );
-// The build resolves and verifies each glyph's JavaScript by name. Its shared
-// empty declaration is the type target for every side-effect registration.
-paths['#kimen-glyph/*'] = ['../../../elements/icons/_glyph.d.ts'];
+paths['#kimen-glyph/*'] = ['../../../elements/icons/*.js'];
 for (const subpath of nativeThemeEntries(Object.keys(manifest))) {
   paths[`@kimen/react-native/theme/${subpath}`] = [`./tokens/${subpath}.ts`];
 }

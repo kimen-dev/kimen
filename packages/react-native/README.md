@@ -2,8 +2,6 @@
 
 Native React components for Expo Go and bare React Native on the New Architecture. Each component has its own entry and uses the same generated contract and token sources as Kimen for web.
 
-Browse every native component and review its device checklist in the [Expo Go gallery](../../tools/react-native-gallery/README.md).
-
 Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
 
 ```tsx

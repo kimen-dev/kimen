@@ -1,31 +1,8 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
-
-it.each(['ki-checkbox', 'ki-meter', 'ki-pagination'])(
-  'resolves registered glyph imports in %s to their declaration in the native typecheck',
-  (tag) => {
-    const config = fileURLToPath(new URL('../tsconfig.json', import.meta.url));
-    const { options } = ts.getParsedCommandLineOfConfigFile(config, {}, ts.sys);
-    const importer = fileURLToPath(new URL(`../src/${tag}.tsx`, import.meta.url));
-    const imports = ts.preProcessFile(readFileSync(importer, 'utf8'), true).importedFiles;
-    const glyphs = imports.filter(({ fileName }) =>
-      /(?:^#kimen-glyph\/|\/elements\/icons\/)/u.test(fileName),
-    );
-
-    expect(glyphs.length).toBeGreaterThan(0);
-    for (const { fileName } of glyphs) {
-      const { resolvedModule } = ts.resolveModuleName(fileName, importer, options, ts.sys);
-      expect(resolvedModule?.resolvedFileName).toBe(
-        fileURLToPath(new URL('../../elements/icons/_glyph.d.ts', import.meta.url)),
-      );
-    }
-  },
-);
 
 const roots = [];
 afterEach(() => {

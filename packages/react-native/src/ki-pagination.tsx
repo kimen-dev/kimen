@@ -23,8 +23,8 @@ import type { ReactElement, ReactNode } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import type { AccessibilityRole, AccessibilityState } from 'react-native';
 
-import '#kimen-glyph/chevron-left';
-import '#kimen-glyph/chevron-right';
+import '../../elements/icons/chevron-left.js';
+import '../../elements/icons/chevron-right.js';
 import { useAnnouncement } from './activity.js';
 import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';

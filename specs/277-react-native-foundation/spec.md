@@ -107,7 +107,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
 | S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
-| S12 | Not applicable | The source scenario audits web captures. [Spec 295 S1](../295-react-native-expo-gallery/spec.md#gherkin) covers native gallery appearances for all four pilots, with device observations recorded on their checklists. |
+| S12 | Not applicable | The web gallery is outside the pilot. Native gallery evidence belongs to the gallery lot. |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |

@@ -84,16 +84,6 @@
       "entry": ["src/generators/*/generator.js"],
       "project": ["**/*.js"]
     },
-    "tools/react-native-gallery": {
-      "entry": [
-        "generated/registry.ts",
-        "tests/**/*.test.tsx",
-        "tests/fixtures/diagnostics.probe.tsx",
-        "*.config.cjs"
-      ],
-      "project": ["**/*.{ts,tsx,mjs,cjs}"],
-      "ignoreDependencies": ["babel-preset-expo"]
-    },
     "packages/animation": {
       "entry": [
         "src/index.ts",

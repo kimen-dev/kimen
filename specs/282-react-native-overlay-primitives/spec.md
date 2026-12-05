@@ -214,8 +214,8 @@ to measure and clamp to the resulting content area.
 | S2 | Applies | A drawer follows the selected edge and text direction. |
 | S3 | Applies | A non-modal drawer keeps the page usable. |
 | S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
-| S5 | Adapted | **Device check.** Swipe down from the handle. The bottom drawer closes. |
-| S6 | Adapted | **Device check.** Try a short or sideways gesture on the handle. The bottom drawer stays open. |
+| S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
+| S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S7 | Adapted | Use a native modal for isolation and restore screen-reader focus to the explicit opener. Android Back and Escape use the close guard. iOS uses the close action and VoiceOver escape. Hardware focus return remains platform-owned and is checked on device. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
@@ -225,10 +225,10 @@ to measure and clamp to the resulting content area.
 | S13 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S14 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
 | S15 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
-| S16 | Adapted | **Device check.** Start a press in the drawer and release it on the scrim. The drawer stays open. |
+| S16 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S17 | Adapted | Android Back or hardware Escape uses Modal dismissal. iOS hardware Escape is unavailable in the pure-JavaScript baseline. VoiceOver escape and the named action close it. Scrim dismissal respects the configured opt-in and the close veto. |
 | S18 | Applies | Clicking the page leaves a non-modal drawer open. |
-| S19 | Applies | **Device check.** Focus Next state with VoiceOver or TalkBack and activate it to show the initially open non-modal drawer. Focus stays on Next state, and Page action remains reachable and operable with the drawer open. |
+| S19 | Applies | An initially open non-modal drawer renders without moving screen-reader focus, so the page keeps its focus. |
 | S20 | Not applicable | Native views are never detached and reattached. A remount creates a new instance, which opens with entry focus as in S7. |
 | S21 | Not applicable | Native views cannot be moved while they open. Reparenting remounts the view, which opens with entry focus as in S7. |
 

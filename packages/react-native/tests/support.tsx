@@ -2,12 +2,11 @@ import { afterEach, beforeEach, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import type { AccessibilityState } from 'react-native';
-import { AccessibilityInfo, processColor, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, processColor, StyleSheet } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { mockAnimationLoops } from './animation-support.js';
 import { themeGroups } from './theme-support.js';
 
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
@@ -45,7 +44,14 @@ export const announce = () => {
   return spoken;
 };
 
-beforeEach(mockAnimationLoops);
+beforeEach(() => {
+  jest.spyOn(Animated, 'loop').mockImplementation((animation) => ({
+    ...animation,
+    start: jest.fn(),
+    stop: jest.fn(),
+    reset: jest.fn(),
+  }));
+});
 afterEach(() => {
   jest.restoreAllMocks();
 });
