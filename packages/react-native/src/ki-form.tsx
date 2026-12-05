@@ -27,7 +27,12 @@ import {
   submittedValues,
   useFormDisabled,
 } from './form-controller.js';
-import type { FormSubmitter, KiNativeFormEntry, KiNativeFormField } from './form-controller.js';
+import type {
+  FormFieldRegistration,
+  FormSubmitter,
+  KiNativeFormEntry,
+  KiNativeFormField,
+} from './form-controller.js';
 import {
   sameSchemaValidation,
   schemaDefinition,
@@ -127,7 +132,7 @@ export function KiForm(props: KiFormProps): ReactElement {
   const layoutVersion = useRef(0);
   const actionVersion = useRef(0);
   const submitVersion = useRef(0);
-  const fields = useRef(new Map<string, () => KiNativeFormField>());
+  const fields = useRef(new Map<string, () => FormFieldRegistration>());
   const [validation, setValidation] = useState<{ version: number; errors: FieldError[] }>();
   const errors = validation?.errors ?? [];
   const [status, setStatus] = useState<string>();
@@ -150,7 +155,7 @@ export function KiForm(props: KiFormProps): ReactElement {
       version: committed.current.version + 1,
     };
   });
-  const register = useCallback((id: string, read: () => KiNativeFormField) => {
+  const register = useCallback((id: string, read: () => FormFieldRegistration) => {
     fields.current.set(id, read);
     return () => {
       fields.current.delete(id);
@@ -197,14 +202,30 @@ export function KiForm(props: KiFormProps): ReactElement {
       const form = committed.current;
       const layout = layoutVersion.current;
       const registered = [...fields.current].map(([id, read]) => [id, read()] as const);
+      const grid = form.options.fieldGrid;
+      const ordered =
+        grid && !form.options.schema
+          ? registered.sort(([, left], [, right]) =>
+              compareFormPosition(
+                {
+                  slot: left.slot,
+                  target: (left.field.layoutTarget ?? left.field.target)?.current,
+                },
+                {
+                  slot: right.slot,
+                  target: (right.field.layoutTarget ?? right.field.target)?.current,
+                },
+              ),
+            )
+          : registered;
       const entries: FieldRow[] = form.options.schema
         ? schemaFields(
             form.options.schema,
             form.values,
             form.options,
-            (name) => fields.current.get(name)?.().target,
+            (name) => fields.current.get(name)?.().field.target,
           ).map((field) => [field.name, field])
-        : registered.map(([id, field]) => [id, field]);
+        : ordered.map(([id, { field }]) => [id, field]);
       const evaluated: FieldRow[] = entries.map(([id, field]) => {
         const { name, label, disabled, target, layoutTarget } = field;
         const value = operation === 'validate' ? undefined : field.value;
@@ -212,17 +233,18 @@ export function KiForm(props: KiFormProps): ReactElement {
         return [id, { name, label, disabled, target, layoutTarget, value, validate: () => error }];
       });
       const positions = await Promise.all(
-        entries.map(([, field]) => measureField(field, container)),
+        grid ? [] : entries.map(([, field]) => measureField(field, container)),
       );
       if (root.current !== container) return undefined;
       if (
         committed.current !== form ||
-        layoutVersion.current !== layout ||
+        (!grid && layoutVersion.current !== layout) ||
         registered.length !== fields.current.size ||
         registered.some(([id, field]) => fields.current.get(id)?.() !== field)
       )
         continue;
 
+      if (grid) return consume(form, evaluated);
       const measured = evaluated.flatMap((entry, index) => {
         const position = positions[index];
         return position ? [{ entry, ...position }] : [];
@@ -285,7 +307,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     const { options } = committed.current;
     pendingFocus.current = null;
     setDraft({ source: options.value, values: options.value ?? {} });
-    for (const read of fields.current.values()) read().reset?.();
+    for (const read of fields.current.values()) read().field.reset?.();
     setValidation(undefined);
     setStatus(undefined);
   }
@@ -453,7 +475,7 @@ export function KiForm(props: KiFormProps): ReactElement {
                 ? schemaDefinition(options.schema, id)?.title
                 : field.label;
               return button(id, `${label ?? field.name}: ${message}`, () => {
-                focusField(fields.current.get(id)?.());
+                focusField(fields.current.get(id)?.().field);
               });
             })}
           </View>

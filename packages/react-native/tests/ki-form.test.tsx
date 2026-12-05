@@ -2,12 +2,14 @@
 // @spec:217-ki-form
 // @spec:281-react-native-form-composites
 
+import { KiNumberInput } from '@kimen/react-native/ki-number-input';
+import { tokens as numberTokens } from '@kimen/react-native/theme/onmars/ki-number-input';
 import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, TextInput, View } from 'react-native';
+import { AccessibilityInfo, I18nManager, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
 import { KiForm, KiFormFieldset, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type {
@@ -954,5 +956,46 @@ it.each(['replacement', 'unmount'] as const)(
     expect(submitted.mock.calls).toEqual(
       change === 'unmount' ? [] : [[{ values: { route: 'South' } }]],
     );
+  },
+);
+
+it.each([false, true])(
+  'S1 S3 reads a reordered grid of mixed fields in authored order, RTL is %s',
+  async (rtl) => {
+    jest.replaceProperty(I18nManager, 'isRTL', rtl);
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const fields = [
+      <KiInput key="text" name="answer" label="Text" required errorText="Required question" />,
+      <KiNumberInput
+        key="number"
+        name="answer"
+        label="Number"
+        required
+        errorText="Required question"
+      />,
+    ];
+    const form = (move: boolean) => (
+      <KiForm fieldGrid formRef={controller} onKiSubmit={submit}>
+        {move ? [...fields].reverse() : fields}
+      </KiForm>
+    );
+    const theme = { groups: [...groups, inputTokens, numberTokens] };
+    const view = await renderThemed(form(false), theme);
+    await view.rerender(themed(form(true), theme));
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    expect(
+      screen
+        .getAllByRole('button', { name: /Required question/u })
+        .map((node) => node.props.accessibilityLabel),
+    ).toEqual(['Number: Required question', 'Text: Required question']);
+    await fireEvent.changeText(screen.getByRole('adjustable', { name: 'Number' }), '2');
+    await fireEvent.changeText(screen.getByLabelText(/^Text \(required\)$/u), 'North');
+    expect(await controller.current?.getFormData()).toEqual([
+      ['answer', 2],
+      ['answer', 'North'],
+    ]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    expect(submit).toHaveBeenCalledWith({ values: { answer: [2, 'North'] } });
   },
 );

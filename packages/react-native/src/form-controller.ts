@@ -47,6 +47,11 @@ export interface FormSubmitter extends FormPosition {
   activate(): void;
 }
 
+export interface FormFieldRegistration {
+  readonly field: KiNativeFormField;
+  readonly slot: number;
+}
+
 export function compareFormPosition(left: FormPosition, right: FormPosition): number {
   if (left.slot !== right.slot) return left.slot - right.slot;
   if (!left.target || !right.target) return 0;
@@ -67,7 +72,7 @@ interface NativeFormContext {
   readonly submitOnEditing: () => void;
   readonly registerSubmitter: (id: string, read: () => FormSubmitter) => () => void;
   readonly refreshLayout: () => void;
-  readonly register: (id: string, read: () => KiNativeFormField) => () => void;
+  readonly register: (id: string, read: () => FormFieldRegistration) => () => void;
 }
 
 export const NativeForm = createContext<NativeFormContext | null>(null);
@@ -131,19 +136,23 @@ export function useRegisteredField(
 ): RegisteredField {
   const context = use(NativeForm);
   const inheritedDisabled = useFormDisabled();
+  const slot = use(FormOrder);
   const register = participates ? context?.register : undefined;
-  const current = useRef(field);
+  const current = useRef<FormFieldRegistration>({ field, slot });
   useInsertionEffect(() => {
-    current.current = inheritedDisabled
-      ? {
-          name: field.name,
-          disabled: true,
-          reset: field.reset,
-          target: field.target,
-          layoutTarget: field.layoutTarget,
-        }
-      : field;
-  }, [field, inheritedDisabled]);
+    current.current = {
+      slot,
+      field: inheritedDisabled
+        ? {
+            name: field.name,
+            disabled: true,
+            reset: field.reset,
+            target: field.target,
+            layoutTarget: field.layoutTarget,
+          }
+        : field,
+    };
+  }, [field, inheritedDisabled, slot]);
   useInsertionEffect(() => register?.(id, () => current.current), [id, register]);
   return {
     error: context?.errors.get(id),

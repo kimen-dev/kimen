@@ -451,9 +451,9 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Native measures committed fields on each read and submission, orders them from top to bottom and logical start to end, and preserves repeated values and portable files. |
+| S1 | Applies | Native preserves repeated values and portable files. The field grid follows authored order across rows and within each row. In free-form layouts, native measures committed fields on each read and submission, ordering them from top to bottom and logical start to end. |
 | S2 | Adapted | Native keyboard field submission and button activation call the controller. |
-| S3 | Applies | The form announces errors in current visual order and focuses the first invalid field. |
+| S3 | Applies | The form announces errors in the same order used for submission and focuses the first invalid field. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
 | S6 | Adapted | A schema produces the same typed response with mounted or suspended editors. The model validates closed choices and formats before submission. Date fields use ISO date text. |
