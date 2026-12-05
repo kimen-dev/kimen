@@ -78,6 +78,10 @@ export interface KiSwitchProps {
    */
   onChange?: (detail: { checked: boolean }) => void;
   /**
+   * Called once with the new checked state immediately before onChange.
+   */
+  onInput?: (detail: { checked: boolean }) => void;
+  /**
    * Accessible name for the control.
    *
    * Supports a label for icon-only or custom React children, in place of the browser host aria-label.

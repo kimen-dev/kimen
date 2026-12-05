@@ -98,6 +98,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
           custom.withdraw();
           setMixedOverride(true);
           setTouched(true);
+          options.onInput?.({ checked: next });
           options.onChange?.({ checked: next });
           group?.onChange(next);
         }}

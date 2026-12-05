@@ -69,6 +69,7 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
             }}
             onActivate={() => {
               custom.withdraw();
+              options.onInput?.({ checked: !checked });
               options.onChange?.({ checked: !checked });
             }}
             indicator={(pressed, focused) => {

@@ -106,3 +106,33 @@ it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty vis
   expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Email notifications')).toBeNull();
 });
+
+it('S1 emits input once before change on each guarded activation', async () => {
+  const order: string[] = [];
+  const input = jest.fn(() => {
+    order.push('input');
+  });
+  const change = jest.fn(() => {
+    order.push('change');
+  });
+  const callbacks = { onInput: input, onChange: change };
+  await renderFields(
+    <>
+      <KiSwitch {...callbacks} checked={false}>
+        Alerts
+      </KiSwitch>
+      <KiSwitch {...callbacks} disabled>
+        Disabled alerts
+      </KiSwitch>
+    </>,
+    [tokens],
+  );
+  const field = screen.getByRole('switch', { name: 'Alerts' });
+  await fireEvent.press(field);
+  await fireEvent(field, 'accessibilityTap');
+  await fireEvent.press(screen.getByRole('switch', { name: 'Disabled alerts' }));
+  expect(input.mock.calls).toEqual([[{ checked: true }], [{ checked: true }]]);
+  expect(change.mock.calls).toEqual(input.mock.calls);
+
+  expect(order).toEqual(['input', 'change', 'input', 'change']);
+});

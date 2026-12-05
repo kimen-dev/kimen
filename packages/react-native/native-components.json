@@ -1470,6 +1470,13 @@
         "spec": "006-ki-checkbox"
       }
     ],
+    "standardEvents": {
+      "input": {
+        "type": "{ checked: boolean }",
+        "firesWhen": "Called once with the new checked state immediately before onChange.",
+        "reason": "Deliver the standard input notification through a React callback."
+      }
+    },
     "memberGuidance": {
       "prop:checked": {
         "text": "Current state. Store the value reported by onChange and pass it back.",
@@ -7131,6 +7138,13 @@
         "spec": "008-ki-switch"
       }
     ],
+    "standardEvents": {
+      "input": {
+        "type": "{ checked: boolean }",
+        "firesWhen": "Called once with the new checked state immediately before onChange.",
+        "reason": "Deliver the standard input notification through a React callback."
+      }
+    },
     "memberGuidance": {
       "prop:checked": {
         "text": "Current state. Store the value reported by onChange and pass it back.",

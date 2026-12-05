@@ -53,7 +53,7 @@ Feature: Native form controls participate in mobile accessibility
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Activation changes the checked state and reports onChange without a separate input event. |
+| S1 | Applies | An enabled activation reports the new checked state through onInput and then onChange. |
 | S2 | Applies | A disabled checkbox does not change. |
 | S3 | Applies | Selecting an unchecked partially selected checkbox resolves it to checked. |
 | S19 | Applies | Selecting a checked partially selected checkbox resolves it to unchecked. |
@@ -185,7 +185,7 @@ Feature: Native form controls participate in mobile accessibility
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Activation turns the switch on and reports onChange without a separate input event. |
+| S1 | Applies | An enabled activation reports the new checked state through onInput and then onChange. |
 | S2 | Applies | Toggling the switch again turns it off. |
 | S3 | Applies | A disabled switch does not toggle. |
 | S4 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |

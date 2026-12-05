@@ -114,3 +114,33 @@ it('S29 retains mixed state through a rejected request and an accepted retry', a
   ]);
   expect(change).not.toHaveBeenCalled();
 });
+
+it('S1 emits input once before change on each guarded activation', async () => {
+  const order: string[] = [];
+  const input = jest.fn(() => {
+    order.push('input');
+  });
+  const change = jest.fn(() => {
+    order.push('change');
+  });
+  const callbacks = { onInput: input, onChange: change };
+  await renderFields(
+    <>
+      <KiCheckbox {...callbacks} checked={false}>
+        Alerts
+      </KiCheckbox>
+      <KiCheckbox {...callbacks} disabled>
+        Disabled alerts
+      </KiCheckbox>
+    </>,
+    [tokens],
+  );
+  const field = screen.getByRole('checkbox', { name: 'Alerts' });
+  await fireEvent.press(field);
+  await fireEvent(field, 'accessibilityTap');
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Disabled alerts' }));
+  expect(input.mock.calls).toEqual([[{ checked: true }], [{ checked: true }]]);
+  expect(change.mock.calls).toEqual(input.mock.calls);
+
+  expect(order).toEqual(['input', 'change', 'input', 'change']);
+});
