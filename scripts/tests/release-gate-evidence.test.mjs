@@ -289,7 +289,18 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
   const bin = join(root, 'bin');
   await mkdir(bin, { recursive: true });
   const { discoverVisualComparisons } = await import('../gates/check-release-visual-evidence.mjs');
-  const inventory = [...(await discoverVisualComparisons(repositoryRoot))];
+  const comparisons = await discoverVisualComparisons(repositoryRoot);
+  assert.deepEqual(
+    comparisons.get('packages/elements/browser-tests/native-controls.visual.browser.spec.ts')
+      ?.names,
+    ['native-controls-onmars-light-gallery', 'native-controls-material3-light-gallery'],
+  );
+  assert.deepEqual(
+    comparisons.get('packages/elements/browser-tests/native-controls.visual.dark.browser.spec.ts')
+      ?.names,
+    ['native-controls-onmars-dark-gallery', 'native-controls-material3-dark-gallery'],
+  );
+  const inventory = [...comparisons];
   const receiptFiles = [];
   for (let shard = 1; shard <= SHARDS; shard += 1) {
     const receipts = inventory.flatMap(([spec, { names, scope }], index) => {

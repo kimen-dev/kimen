@@ -8,6 +8,10 @@ import { visualGalleryThemes } from '../../packages/elements/browser-tests/visua
 import { RELEASE_BROWSER_ENGINES } from '../release/compose-gate-evidence.mjs';
 
 const visualSpec = /^(.+)\.visual(?:\.dark)?\.browser\.spec\.ts$/u;
+const namedGalleryRunners = new Map([
+  ['runAnchorButtonGallery', 'anchor-button'],
+  ['runNativeControlGallery', 'native-controls'],
+]);
 
 function comparisonNames(path, source) {
   const defaultName = visualSpec.exec(basename(path))[1];
@@ -26,9 +30,12 @@ function comparisonNames(path, source) {
     }
   }
   function visit(node) {
-    if (ts.isCallExpression(node) && node.expression.getText(file) === 'runAnchorButtonGallery') {
-      const [scheme] = node.arguments;
-      addComparisons('anchor-button', scheme && ts.isStringLiteral(scheme) ? [scheme.text] : []);
+    if (ts.isCallExpression(node)) {
+      const name = namedGalleryRunners.get(node.expression.getText(file));
+      if (name) {
+        const [scheme] = node.arguments;
+        addComparisons(name, scheme && ts.isStringLiteral(scheme) ? [scheme.text] : []);
+      }
     }
     if (ts.isCallExpression(node) && node.expression.getText(file) === 'runVisualSuite') {
       const [options] = node.arguments;
