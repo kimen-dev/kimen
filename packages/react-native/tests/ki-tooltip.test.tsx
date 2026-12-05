@@ -6,6 +6,7 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { BackHandler, I18nManager, Platform, Pressable, Text } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
@@ -53,6 +54,17 @@ it('S1 S2 S7 S8 preserves tap, exposes the hint and hides the duplicate preview 
   await fireEvent(action('Graph'), 'blur');
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
+});
+
+it('S7 deduplicates a text button’s resolved name and preserves its authored hint', async () => {
+  await renderOverlay(
+    <KiTooltip label="Send report">
+      <KiButton accessibilityHint="Uploads immediately">
+        Send <Text>report</Text>
+      </KiButton>
+    </KiTooltip>,
+  );
+  expect(action('Send report').props.accessibilityHint).toBe('Uploads immediately');
 });
 
 it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android', async () => {

@@ -8,6 +8,7 @@ import { Control, controlSize, controlTone, controlVariant, useSelection } from 
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
+import { textContent } from './text-content.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -51,9 +52,10 @@ export function KiButton(props: KiButtonProps): ReactElement {
       size={resolvedSize}
       role={destination ? 'link' : interactiveToggle ? 'togglebutton' : 'button'}
       hint={accessibilityHint}
-      {...{
-        label: (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel,
-      }}
+      label={
+        (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel ??
+        (textContent(children) || undefined)
+      }
       state={
         destination
           ? { selected: current }
