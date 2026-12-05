@@ -354,7 +354,7 @@ export class KiSelect {
    * Sets an error of the application's own, such as a server-side or
    * cross-field rule. While `message` is not empty the control is invalid,
    * blocks its form and reports that message, and it keeps doing so through
-   * the user's edits. A form reset or `setCustomValidity('')` clears it.
+   * the user's edits and form resets until `setCustomValidity('')` clears it.
    * When NOT to use: do not use it for `required` or other constraints the
    * control already enforces.
    */
@@ -514,7 +514,6 @@ export class KiSelect {
     // A newer selection request supersedes the reset's value, while the
     // reset still withdraws the errors present when it was requested.
     this.customErrorWithdrawn = customError === (this.customError ?? null);
-    this.customValidity = '';
     this.userInvalid = false;
     if (sequence !== this.host[selectValueSequence]) {
       this.syncValidity();

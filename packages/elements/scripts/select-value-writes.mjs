@@ -89,7 +89,6 @@ export function recognizeSelectEmptyWrites(source) {
             ' ',
           ),
           'hostRef.$selectResetRequest$ = { value, order, customError: this.customError ?? null, emptyOption };',
-          'hostRef.$selectCustomValidity$ = void 0;',
           'return; }',
         ].join(' '),
       ),

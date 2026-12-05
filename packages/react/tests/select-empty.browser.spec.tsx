@@ -8,7 +8,7 @@ import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-// eslint-disable-next-line @nx/enforce-module-boundaries -- shared Select conformance data, not a package runtime import
+ 
 import {
   pendingReleaseCase,
   updateChoices,
@@ -741,7 +741,7 @@ it.each([
     await expect.poll(() => labels(fieldForm)).toEqual([label]);
     expect(new FormData(fieldForm).get('country')).toBe(value);
     expect(field.getAttribute('value')).toBe('es');
-    expect(field.matches(':valid')).toBe(true);
+    expect(field.matches(':invalid')).toBe(true);
     expect(changed).not.toHaveBeenCalled();
   },
 );

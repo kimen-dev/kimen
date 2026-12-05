@@ -232,3 +232,174 @@ it.each(Object.entries(entrypoints))(
     }
   },
 );
+
+type ValidatingSelect = Select &
+  Pick<HTMLSelectElement, 'setCustomValidity' | 'validity' | 'validationMessage'>;
+type Operation =
+  | { kind: 'value' | 'imperative' | 'declarative'; value: string }
+  | { kind: 'required'; value: boolean }
+  | { kind: 'reset' | 'add' | 'replace' | 'remove' };
+
+function requiredField<T extends Element>(field: T | null, tag: string): T {
+  if (!field) throw new Error(`missing ${tag} oracle field`);
+  return field;
+}
+
+const validationFlags = [
+  'badInput',
+  'customError',
+  'patternMismatch',
+  'rangeOverflow',
+  'rangeUnderflow',
+  'stepMismatch',
+  'tooLong',
+  'tooShort',
+  'typeMismatch',
+  'valid',
+  'valueMissing',
+] as const;
+
+it.each(Object.entries(entrypoints))(
+  'S5 S14 S15 S24 S25 S34 agrees with the native form lifecycle in %s',
+  async (_, entrypoint) => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    try {
+      const realm = frame.contentWindow as Realm;
+      await registerFreshDelivery(realm, entrypoint);
+      const doc = realm.document;
+      for (const timing of ['before render', 'after render'] as const) {
+        for (const requested of ['', 'fr']) {
+          const nativeForm = doc.createElement('form');
+          const kimenForm = doc.createElement('form');
+          nativeForm.innerHTML = `
+            <select name="country" required>
+              <option value="">All</option><option value="es" selected>Spain</option>
+              <option value="fr">France</option>
+            </select>`;
+          kimenForm.innerHTML = `
+            <ki-select name="country" label="Country" value="es" required>
+              <ki-option value="">All</ki-option><ki-option value="es">Spain</ki-option>
+              <ki-option value="fr">France</ki-option>
+            </ki-select>`;
+          const native = requiredField(nativeForm.querySelector('select'), 'select');
+          const kimen = requiredField(
+            kimenForm.querySelector<ValidatingSelect>('ki-select'),
+            'ki-select',
+          );
+          const events: string[] = [];
+          kimenForm.addEventListener('input', (event) => events.push(event.type));
+          kimenForm.addEventListener('change', (event) => events.push(event.type));
+          doc.body.append(nativeForm, kimenForm);
+          const rendered = () => kimen.shadowRoot?.querySelector('[part="value"]') != null;
+          if (timing === 'before render') expect(rendered()).toBe(false);
+          else await expect.poll(rendered).toBe(true);
+
+          // Native has one custom validity channel. The Kimen declarative
+          // overlay (005 S15, 036 FR-003) is adapted at the input, so it
+          // cannot mask a difference in the observed validity or message.
+          let imperative = '';
+          let declarative = '';
+          function apply(operation: Operation, index: number) {
+            switch (operation.kind) {
+              case 'value':
+                native.value = kimen.value = operation.value;
+                break;
+              case 'required':
+                native.required = operation.value;
+                kimen.toggleAttribute('required', operation.value);
+                break;
+              case 'imperative':
+                imperative = operation.value;
+                kimen.setCustomValidity(imperative);
+                break;
+              case 'declarative':
+                declarative = operation.value;
+                if (declarative) kimen.setAttribute('custom-error', declarative);
+                else kimen.removeAttribute('custom-error');
+                break;
+              case 'reset':
+                nativeForm.reset();
+                kimenForm.reset();
+                declarative = '';
+                break;
+              case 'add':
+              case 'replace':
+              case 'remove':
+                for (const [field, tag] of [
+                  [native, 'option'],
+                  [kimen, 'ki-option'],
+                ] as const) {
+                  const extra = field.querySelector('[value="pt"]');
+                  if (operation.kind === 'remove') extra?.remove();
+                  else {
+                    const option = doc.createElement(tag);
+                    option.setAttribute('value', 'pt');
+                    option.textContent = `Portugal ${String(index)}`;
+                    if (operation.kind === 'replace') extra?.replaceWith(option);
+                    else field.append(option);
+                  }
+                }
+                break;
+            }
+            native.setCustomValidity(declarative || imperative);
+          }
+
+          function snapshot(field: ValidatingSelect | HTMLSelectElement, form: HTMLFormElement) {
+            const selected =
+              field instanceof realm.HTMLSelectElement
+                ? field.selectedOptions[0]?.textContent
+                : field.shadowRoot?.querySelector('[role="option"][aria-selected="true"]')
+                    ?.textContent;
+            return {
+              value: field.value,
+              validity: validationFlags.map((flag) => field.validity[flag]),
+              validationMessage: field.validationMessage,
+              formData: [...new realm.FormData(form)],
+              selected: selected ?? null,
+            };
+          }
+          async function compare(step: string) {
+            await expect.poll(rendered).toBe(true);
+            await expect
+              .poll(() => snapshot(kimen, kimenForm), { message: step })
+              .toEqual(snapshot(native, nativeForm));
+            expect(events).toEqual([]);
+          }
+
+          const early: Operation[] = [
+            { kind: 'imperative', value: 'Application error' },
+            { kind: 'declarative', value: 'Server error' },
+            { kind: 'reset' },
+            { kind: 'value', value: requested },
+          ];
+          for (const [index, operation] of early.entries()) {
+            apply(operation, index);
+            if (timing === 'after render') await compare(`${timing}: ${operation.kind}`);
+          }
+          await compare(`${timing}: reset followed by ${JSON.stringify(requested)}`);
+
+          const live: Operation[] = [
+            { kind: 'declarative', value: 'Server error' },
+            { kind: 'declarative', value: '' },
+            { kind: 'imperative', value: '' },
+            { kind: 'required', value: false },
+            { kind: 'add' },
+            { kind: 'replace' },
+            { kind: 'remove' },
+            { kind: 'required', value: true },
+            { kind: 'reset' },
+          ];
+          for (const [index, operation] of live.entries()) {
+            apply(operation, index);
+            await compare(`live: ${operation.kind}`);
+          }
+          nativeForm.remove();
+          kimenForm.remove();
+        }
+      }
+    } finally {
+      frame.remove();
+    }
+  },
+);
