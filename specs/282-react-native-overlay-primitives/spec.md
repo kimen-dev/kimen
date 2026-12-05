@@ -381,7 +381,7 @@ to measure and clamp to the resulting content area.
 | S1 | Adapted | Mouse or pen entry reveals supplementary content on hosts that deliver pointer events. Android hardware focus, long press, and the accessibility hint support the native touch and focus paths. |
 | S2 | Adapted | Mouse or pen exit from the trigger and preview dismisses the hovered preview. Releasing a touch hold or moving Android hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Adapted | A mouse or pen can move from the trigger onto the preview within a 300 ms crossing window on hosts that deliver pointer events. The touch and focus previews stay passive. |
+| S12 | Adapted | On hosts that deliver pointer events, the trigger, gap, and preview form one continuous hover area for mouse and pen. The touch and focus previews stay passive. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |

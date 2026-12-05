@@ -13,6 +13,7 @@ import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
   action,
+  first,
   layout,
   material,
   measureFrames,
@@ -157,7 +158,9 @@ it.each([
     jest.useFakeTimers();
     enablePressabilityPointerHover();
     measureFrames([40, 200, 44, 44], [40, 200, 44, 44]);
-    await renderOverlay(tooltip(), { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } });
+    await renderOverlay(tooltip({ placement: 'top' }), {
+      safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
+    });
     const graph = action('Graph');
     await dispatchPointer(graph, 'pointerEnter', 'touch');
     expect(hasPreview()).toBeNull();
@@ -165,21 +168,35 @@ it.each([
     await dispatchPointer(graph, 'pointerEnter', pointerType);
     await fireEvent(preview(), 'layout', layout(60, 30));
     expect(styles(preview()).opacity).toBe(1);
-    await dispatchPointer(graph, 'pointerLeave', pointerType);
-    await act(() => jest.runOnlyPendingTimersAsync());
-    expect(hasPreview()).toBeNull();
-
-    await dispatchPointer(graph, 'pointerEnter', pointerType);
-    await fireEvent(preview(), 'layout', layout(60, 30));
-    expect(preview().props.pointerEvents).toBe('auto');
-    await dispatchPointer(graph, 'pointerLeave', pointerType);
-    await act(() => jest.advanceTimersByTimeAsync(270));
+    const bridge = screen.getByTestId('kimen-tooltip-hover-bridge', {
+      includeHiddenElements: true,
+    });
+    const region = first([bridge.parent].filter((node) => node !== null));
+    const leaveChild = async (target: typeof region) => {
+      await fireEvent(region, 'pointerLeaveCapture', {
+        target,
+        currentTarget: region,
+        nativeEvent: { pointerType },
+      });
+    };
+    await leaveChild(graph);
+    await act(() => jest.advanceTimersByTimeAsync(350));
     expect(styles(preview()).opacity).toBe(1);
+    expect(bridge.props.pointerEvents).toBe('box-only');
+    const gap = styles(bridge);
+    expect(Number(gap.height)).toBeGreaterThan(0);
+    expect(Number(gap.top) + Number(gap.height)).toBe(0);
+    expect(Number(gap.top)).toBe(Number(styles(preview()).top) + 30);
+    expect(Number(gap.start)).toBeLessThanOrEqual(0);
+    expect(Number(gap.start) + Number(gap.width)).toBeGreaterThanOrEqual(44);
+    // Fabric leaves and enters individual children, without leaving their common parent.
+    await dispatchPointer(bridge, 'pointerEnter', pointerType);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    await leaveChild(bridge);
     await dispatchPointer(preview(), 'pointerEnter', pointerType);
-    await act(() => jest.runOnlyPendingTimersAsync());
     expect(styles(preview()).opacity).toBe(1);
-    await dispatchPointer(preview(), 'pointerLeave', pointerType);
-    await act(() => jest.runOnlyPendingTimersAsync());
+    await leaveChild(preview());
+    await dispatchPointer(region, 'pointerLeave', pointerType);
     expect(hasPreview()).toBeNull();
   },
 );

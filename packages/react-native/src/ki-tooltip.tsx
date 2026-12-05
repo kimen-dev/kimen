@@ -21,6 +21,7 @@ import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
 import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.js';
 import { isDirectHoverPointer } from './hover-pointer.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import type { Frame } from './overlay-anchor.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { OverlayArrow } from './overlay-arrow.js';
@@ -44,6 +45,30 @@ function tooltipTriggerSlot(props: Pick<KiTooltipProps, 'for'>): 'children' | 'f
   return props.for == null ? 'children' : 'for';
 }
 
+function hoverBridge(
+  anchor: Pick<Frame, 'width' | 'height'>,
+  panel: Pick<Frame, 'width' | 'height'>,
+  { effectivePlacement, start, y }: ReturnType<typeof inlineAnchorPosition>,
+) {
+  const side = effectivePlacement.split('-')[0];
+  if (side === 'top' || side === 'bottom') {
+    const top = side === 'top' ? y + panel.height : anchor.height;
+    return {
+      start: Math.min(0, start),
+      top,
+      width: Math.max(anchor.width, start + panel.width) - Math.min(0, start),
+      height: Math.max(0, (side === 'top' ? 0 : y) - top),
+    };
+  }
+  const bridgeStart = side === 'start' ? start + panel.width : anchor.width;
+  return {
+    start: bridgeStart,
+    top: Math.min(0, y),
+    width: Math.max(0, (side === 'start' ? 0 : start) - bridgeStart),
+    height: Math.max(anchor.height, y + panel.height) - Math.min(0, y),
+  };
+}
+
 export function KiTooltip(props: KiTooltipProps) {
   const resolved = resolveKiTooltipProps(props);
   const { children, heading, label, placement } = resolved;
@@ -64,7 +89,6 @@ export function KiTooltip(props: KiTooltipProps) {
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const title = heading?.trim();
   const rich = slot === 'for';
   const text = rich
@@ -91,19 +115,12 @@ export function KiTooltip(props: KiTooltipProps) {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
   }, []);
-  const cancelHoverHide = useCallback(() => {
-    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
-    hoverTimer.current = null;
-  }, []);
   useLayoutEffect(() => {
     setHeld(false);
     setFocused(false);
     setHovered(false);
-    return () => {
-      cancelHide();
-      cancelHoverHide();
-    };
-  }, [triggerType, triggerKey, eligible, cancelHide, cancelHoverHide]);
+    return cancelHide;
+  }, [triggerType, triggerKey, eligible, cancelHide]);
 
   const open = eligible && (focused || held || hovered);
   const { present, opacity } = useOverlayMotion(
@@ -136,12 +153,15 @@ export function KiTooltip(props: KiTooltipProps) {
   );
   const maxHeight = (usable ?? available).height;
   const bg = tokens[rich ? 'ki-tooltip-rich-bg' : 'ki-tooltip-bg'];
+  const bridge =
+    hovered && position && anchor.frame && panel
+      ? hoverBridge(anchor.frame, panel, position)
+      : undefined;
 
   useEffect(() => {
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       cancelHide();
-      cancelHoverHide();
       setHeld(false);
       setFocused(false);
       setHovered(false);
@@ -150,22 +170,16 @@ export function KiTooltip(props: KiTooltipProps) {
     return () => {
       back.remove();
     };
-  }, [open, cancelHide, cancelHoverHide]);
+  }, [open, cancelHide]);
 
   const hideDelay = parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`);
   function enterHover(event: PointerEvent): void {
     if (!isDirectHoverPointer(event) || event.defaultPrevented === true) return;
-    cancelHoverHide();
     setHovered(true);
   }
 
-  function leaveHover(event: PointerEvent, delay = hideDelay): void {
-    if (!isDirectHoverPointer(event)) return;
-    cancelHoverHide();
-    hoverTimer.current = setTimeout(() => {
-      hoverTimer.current = null;
-      setHovered(false);
-    }, delay);
+  function leaveHover(event: PointerEvent): void {
+    if (isDirectHoverPointer(event)) setHovered(false);
   }
 
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
@@ -202,11 +216,6 @@ export function KiTooltip(props: KiTooltipProps) {
               original.onPointerEnterCapture?.(event);
               enterHover(event);
             },
-            onPointerLeaveCapture: (event: PointerEvent) => {
-              original.onPointerLeaveCapture?.(event);
-              // Keep the preview reachable while a pointer crosses the placement gap.
-              leaveHover(event, Math.max(hideDelay, 300));
-            },
             delayLongPress:
               original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
             onLongPress: (event: GestureResponderEvent) => {
@@ -231,12 +240,23 @@ export function KiTooltip(props: KiTooltipProps) {
   return (
     <View
       pointerEvents="box-none"
+      onPointerLeaveCapture={leaveHover}
       style={{
         direction,
         alignSelf: joined ? 'stretch' : 'flex-start',
         flexGrow: joined ? 1 : undefined,
       }}
     >
+      {bridge && (
+        <View
+          testID="kimen-tooltip-hover-bridge"
+          collapsable={false}
+          pointerEvents="box-only"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', ...bridge }}
+        />
+      )}
       <GroupedOverlayTrigger
         anchorRef={anchor.ref}
         onLayout={anchor.measure}
@@ -256,8 +276,6 @@ export function KiTooltip(props: KiTooltipProps) {
       {present && (
         <Animated.View
           pointerEvents={hovered && position ? 'auto' : 'none'}
-          onPointerEnterCapture={enterHover}
-          onPointerLeaveCapture={leaveHover}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           testID="kimen-tooltip-preview"
