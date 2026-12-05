@@ -180,8 +180,11 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         const overlap =
           key === 'color-contrast/bgOverlap' || key === 'color-contrast/elmPartiallyObscuring';
         if (overlap && node.element instanceof HTMLElement) {
-          const ink = sceneCaptionMeasurement(node.element);
-          if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+          if (key === 'color-contrast/elmPartiallyObscuring') {
+            const ink = sceneCaptionMeasurement(node.element);
+            if (ink)
+              return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+          }
           return { key, target: String(node.target), allowed: false, overlap: node.element };
         }
         const verified =
