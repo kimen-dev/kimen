@@ -184,11 +184,12 @@ export class KiTabs {
     if (this.pendingValue === '') {
       this.pendingValue = this.value;
     }
+    if (Build.isServer) this.reconcile();
   }
 
   componentDidLoad(): void {
     this.loaded = true;
-    this.reconcile();
+    if (Build.isBrowser) this.reconcile();
   }
 
   disconnectedCallback(): void {
