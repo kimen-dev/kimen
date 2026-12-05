@@ -33,14 +33,17 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp) {
     started,
     async release() {
       releaseRequests();
-      try {
-        for (const request of requests) {
-          const result = await request;
-          if (result && !page.isClosed()) throw result.error;
-        }
-      } finally {
-        await page.unroute(pattern, handler);
+      let failure: { error: unknown } | undefined;
+      for (const request of requests) {
+        const result = await request;
+        failure ??= result;
       }
+      try {
+        await page.unroute(pattern, handler);
+      } catch (error) {
+        if (!page.isClosed()) throw error;
+      }
+      if (failure && !page.isClosed()) throw failure.error;
     },
   };
 }

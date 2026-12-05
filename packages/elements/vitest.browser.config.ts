@@ -109,7 +109,8 @@ if (visualExcludes.length > 0) {
 // through a session when that session detaches, so a detach-per-call would
 // undo the emulation before the test could read it.
 const cdpSessions = new WeakMap<object, Promise<{ send: CdpSend }>>();
-const selectPositionImportPath = /\/ki-select-managed-position\.js(?:\?|$)/u;
+const selectPositionImportPath =
+  /\/(?:ki-select-managed-position|anchored-overlay-tracker)\.js(?:\?|$)/u;
 const heldSelectPositionImports = new WeakMap<Page, HeldBrowserRoute>();
 type CdpSend = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
@@ -298,6 +299,9 @@ export default defineConfig({
             await holdBrowserRoute(page, selectPositionImportPath),
           );
         }),
+        selectPositionImportRequested: defineBrowserCommand(
+          ({ page }) => heldSelectPositionImports.get(page)?.requested ?? false,
+        ),
         waitForSelectPositionImport: defineBrowserCommand(async ({ page }) => {
           const hold = heldSelectPositionImports.get(page);
           if (!hold) throw new Error('The Select positioning request is not held');

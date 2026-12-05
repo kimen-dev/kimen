@@ -7,17 +7,12 @@ import { defineCustomElement as defineKiSelect } from '../dist/components/ki-sel
 
 const browserCommands = commands as unknown as {
   holdSelectPositionImport: () => Promise<void>;
+  selectPositionImportRequested: () => Promise<boolean>;
   waitForSelectPositionImport: () => Promise<string>;
   releaseSelectPositionImport: () => Promise<void>;
 };
 
 it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async () => {
-  const requests = () =>
-    performance
-      .getEntriesByType('resource')
-      .filter(({ name }) =>
-        /\/(?:ki-select-managed-position|anchored-overlay-tracker)/u.test(new URL(name).pathname),
-      );
   defineKiSelect();
   defineKiOption();
   const style = document.createElement('style');
@@ -47,30 +42,31 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
         )
         .toBeLessThan(1);
     };
-    expect(requests()).toHaveLength(0);
-    if (
-      CSS.supports('inline-size', 'anchor-size(inline)') &&
-      CSS.supports('position-anchor', '--ki-select-trigger') &&
-      CSS.supports('position-area', 'block-end span-inline-end')
-    ) {
-      await open();
-      expect(list.hasAttribute('data-managed-position')).toBe(false);
-      expect(requests()).toHaveLength(0);
-      trigger.click();
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
-      await expect.poll(() => list.matches(':popover-open')).toBe(false);
-    }
-
-    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
-    await browserCommands.holdSelectPositionImport();
+    const supports = vi.spyOn(CSS, 'supports');
     try {
+      await browserCommands.holdSelectPositionImport();
+      if (
+        CSS.supports('inline-size', 'anchor-size(inline)') &&
+        CSS.supports('position-anchor', '--ki-select-trigger') &&
+        CSS.supports('position-area', 'block-end span-inline-end')
+      ) {
+        await open();
+        expect(list.hasAttribute('data-managed-position')).toBe(false);
+        expect(await browserCommands.selectPositionImportRequested()).toBe(false);
+        trigger.click();
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+        await expect.poll(() => list.matches(':popover-open')).toBe(false);
+      }
+
+      supports.mockReturnValue(false);
       const change = vi.fn();
       select?.addEventListener('input', change);
       select?.addEventListener('change', change);
       trigger.focus();
       await userEvent.keyboard('{ArrowDown}');
       const positionModule = await browserCommands.waitForSelectPositionImport();
+      expect(new URL(positionModule).pathname).toMatch(/\/ki-select-managed-position\.js$/u);
       expect.soft(trigger.getAttribute('aria-expanded')).toBe('false');
       expect.soft(trigger.hasAttribute('aria-activedescendant')).toBe(false);
       await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -84,7 +80,6 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       await browserCommands.releaseSelectPositionImport();
       await import(/* @vite-ignore */ positionModule);
-      await expect.poll(() => requests().length).toBeGreaterThan(0);
       await new Promise((resolve) => requestAnimationFrame(resolve));
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       expect(list.matches(':popover-open')).toBe(false);
@@ -102,8 +97,8 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       expect(new FormData(fixture).get('country')).toBe('fr');
       expect(change).toHaveBeenCalledTimes(2);
     } finally {
-      await browserCommands.releaseSelectPositionImport();
       supports.mockRestore();
+      await browserCommands.releaseSelectPositionImport();
     }
   } finally {
     fixture.remove();
