@@ -1,6 +1,6 @@
 ---
 title: Your components with Kimen
-description: Ship your own web component with Kimen tokens and offer it through your GenUI catalog.
+description: Offer your own web and native components through the same Kimen GenUI catalog.
 ---
 
 Keep the component, its styles and its GenUI definition in your app’s
@@ -251,3 +251,130 @@ in a closed-tree prompt.
 This path applies to web surfaces you render with `@kimen/catalog`. The
 [MCP Apps adapter](/docs/guides/mcp-apps/) uses the built-in catalog for its
 surfaces and bridge.
+
+## Offer the same component on React Native
+
+Move the catalog definition and its successful `createCatalog` result to
+a shared app module so web, native and the emitter use the same contract.
+The browser's custom element registration stays in the web entry. In the
+native entry, register your React Native view under the same tag on each
+surface that should offer it.
+
+Use the entry object from the catalog you pass to the surface. If you call
+`restrictCatalog`, use the resulting entry and map its remaining members.
+Map each prop, slot and event to a distinct React prop. Use `''` for the
+default slot and `{}` when the catalog declares no members of that kind.
+Slot props receive React nodes, with literal strings displayed as themed
+native text. An event prop receives a callback. Pass the event detail object
+directly to that callback so the renderer can project its declared fields.
+List the provider groups your view uses in `themeGroups`. Use `[]` for
+a view that reads only semantic tokens.
+
+You can map a guarded accessibility prop such as `aria-label` directly to
+`accessibilityLabel`. A catalog prop with `format: 'idref'` can point to
+an app-owned node within the same subtree. Forward the target's
+renderer-supplied `nativeID` to its native view and pass the mapped reference
+to `accessibilityLabelledBy` on Android. React Native exposes label
+references on Android. Use an explicit `accessibilityLabel` for names on
+both platforms. For entries with `events: {}`, a `click` mapping can handle
+an action bound by name.
+
+This example imports the standalone disclosure catalog from the shared app
+module. The view uses native `Pressable`, `Text` and `View` and exposes
+the open state to assistive technology.
+
+```tsx
+import { KiGenUiView } from '@kimen/react-native/genui';
+import type { GenUiRegistry } from '@kimen/react-native/genui';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { Children, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { allowedUrlOrigins, catalog, tag } from './disclosure-catalog';
+import { deliveryPolicyLabel, disclosureLabel } from './messages';
+
+function Disclosure({
+  accessibilityLabel,
+  children,
+  emphasis,
+  href,
+  label,
+}: {
+  accessibilityLabel?: string;
+  children?: ReactNode;
+  emphasis?: 'quiet' | 'strong';
+  href?: string;
+  label?: ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const { tokens } = useKimenTheme();
+  const name = accessibilityLabel?.trim() || disclosureLabel;
+  const target = tokens['ki-control-size-touch'];
+  const targetStyle = { minHeight: target, minWidth: target };
+  return (
+    <View
+      style={{
+        backgroundColor: emphasis === 'strong'
+          ? tokens['ki-surface-primary-low-em']
+          : tokens['ki-surface-s1'],
+        padding: tokens['ki-spacing-standard-inset'],
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        accessibilityState={{ expanded }}
+        style={targetStyle}
+        onPress={() => setExpanded(!expanded)}
+      >
+        {Children.count(label) ? label : <Text allowFontScaling>{name}</Text>}
+      </Pressable>
+      {expanded && <View>{children}</View>}
+      {expanded && href && (
+        <Pressable
+          accessibilityRole="link"
+          style={targetStyle}
+          onPress={() => void Linking.openURL(href).catch(() => undefined)}
+        >
+          <Text style={{ color: tokens['ki-text-high-em'] }}>{deliveryPolicyLabel}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const catalogEntry = catalog.components[tag];
+if (catalogEntry === undefined) throw new Error('Missing disclosure catalog entry.');
+
+const registry = {
+  [tag]: {
+    component: Disclosure,
+    themeGroups: [],
+    consumer: {
+      catalogEntry,
+      props: { emphasis: 'emphasis', destination: 'href', 'aria-label': 'accessibilityLabel' },
+      slots: { label: 'label', '': 'children' },
+      events: {},
+    },
+  },
+} satisfies GenUiRegistry;
+
+const options = { catalog, registry, allowedUrlOrigins, closedTree: true };
+
+export function DeliverySurface({ spec }: { spec: unknown }) {
+  return (
+    <KimenThemeProvider theme={selectNativeTheme} density="touch">
+      <KiGenUiView spec={spec} options={options} onDiagnostic={console.warn} />
+    </KimenThemeProvider>
+  );
+}
+```
+
+Supply the same options to `createGenUiStream` to validate progressive
+subtrees. Full and streaming surfaces reject an unregistered tag, a mismatched
+mapping or a missing provider group before its subtree mounts. Both apply
+the shared URL, action and budget rules. Give the emitter the same catalog
+and closed-tree setting. Import the core
+`@kimen/react-native/genui` entry and the views and token groups the
+surface uses so the app bundle includes just those implementations.

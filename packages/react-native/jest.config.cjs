@@ -10,8 +10,8 @@ const aliases = Object.fromEntries(
     `<rootDir>/src/generated/${path.replaceAll(/\.d\.mts$/gu, '.mjs')}`,
   ]),
 );
-const native =
-  '(?:(jest-)?react-native|@react-native(-community)?|@testing-library/react-native|test-renderer)';
+const transformedDependencies =
+  '(?:(jest-)?react-native|@react-native(-community)?|@testing-library/react-native|test-renderer|zod)';
 
 module.exports = {
   preset: '@react-native/jest-preset',
@@ -27,7 +27,7 @@ module.exports = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   transformIgnorePatterns: [
-    `node_modules/\\.pnpm/(?!(?:react-native(?:[-+@])|@react-native\\+|@testing-library\\+react-native@|test-renderer@))`,
-    `node_modules/(?!\\.pnpm/|${native}(?:/|$)|@react-native/)`,
+    `node_modules/\\.pnpm/(?!(?:react-native(?:[-+@])|@react-native\\+|@testing-library\\+react-native@|test-renderer@|zod@))`,
+    `node_modules/(?!\\.pnpm/|${transformedDependencies}(?:/|$)|@react-native/)`,
   ],
 };

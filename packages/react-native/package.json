@@ -1576,6 +1576,7 @@
           "{workspaceRoot}/scripts/lib/vendor/generated/fflate-gzip.mjs",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
+          "{workspaceRoot}/specs/311-native-genui-consumer-entries/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
           "{workspaceRoot}/packages/elements/browser-tests/fixtures/select-value-cases.ts",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",

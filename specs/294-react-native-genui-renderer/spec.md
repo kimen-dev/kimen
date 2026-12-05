@@ -42,20 +42,20 @@ against the provider before any buffered subtree is displayed.
 | S1 | Applies | Render the same catalog card, button and declared props using native components. |
 | S2 | Applies | Reject a tag missing from the catalog. |
 | S3 | Applies | Reject an undeclared prop. |
-| S4 | Adapted | Dispatch the declared action from the native control with the same data. |
+| S4 | Applies | Dispatch the declared action from the native control with the same data. |
 | S5 | Applies | Reject an undeclared event. |
-| S6 | Adapted | Native text renders markup verbatim. |
+| S6 | Applies | Native text renders markup verbatim. |
 | S7 | Applies | Reject executable URL values. |
 | S8 | Applies | Reject forbidden keys at the shared purity wall. |
 | S9 | Applies | Reject input exceeding depth, node or byte budgets. |
 | S10 | Applies | Return the same path, rule and offending value. |
-| S11 | Adapted | Show the first validated subtree through React while the stream remains open. |
-| S12 | Adapted | Halt an invalid native push and preserve validated subtrees. |
+| S11 | Applies | Show the first validated subtree through React while the stream remains open. |
+| S12 | Applies | Halt an invalid native push and preserve validated subtrees. |
 | S13 | Applies | Reject incompatible catalog schema versions. |
 | S14 | Applies | Render a supported spec exactly at the budgets. |
 | S15 | Applies | Halt the native stream at its accumulated byte budget. |
-| S16 | Adapted | A host displays diagnostic values in native text. |
-| S17 | Adapted | Native checkbox, switch and tabs report their live declared value. |
+| S16 | Applies | A host displays diagnostic values in native text. |
+| S17 | Applies | Native checkbox, switch and tabs report their live declared value. |
 | S18 | Applies | Activity inside a selected tab panel dispatches no tab action. |
 | S19 | Applies | Reject ambiguous activations. |
 | S20 | Applies | Inherited names never become declarations. |

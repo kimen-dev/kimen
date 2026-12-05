@@ -198,3 +198,22 @@ it('S8 checks buffered subtrees before mounting the first native view', async ()
   );
   expect(stream.push({ component: 'ki-badge' }).ok).toBe(false);
 });
+
+it('S7 identifies the rejected stream chunk and nested registry path', () => {
+  const stream = createGenUiStream({
+    registry: { 'ki-card': { component: KiCard, themeGroups: ['ki-card', 'ki-link'] } },
+  });
+  expect(stream.push({ component: 'ki-card' }).ok).toBe(true);
+  expect(
+    stream.push({ component: 'ki-card', slots: { '': [{ component: 'ki-badge' }] } }),
+  ).toMatchObject({
+    ok: false,
+    diagnostics: [
+      {
+        rule: 'unsupported-native-tag',
+        value: 'ki-badge',
+        path: 'stream[1].slots.[0].component',
+      },
+    ],
+  });
+});
