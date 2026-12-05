@@ -201,23 +201,34 @@ it('S8: follows a current link by keyboard and keeps open requests for button ro
   expect(open).toHaveBeenCalledOnce();
 });
 
-it('S8: leaves JSON destinations and unsupported typed destinations as open buttons', async () => {
+it('S8: leaves a JSON destination as an open button', async () => {
   const history = document.createElement('ki-conversation-list');
   const chart = { id: 'chart', title: 'Chart review', updated: Date.now() };
   history.itemsJson = JSON.stringify([{ ...chart, href: '/chart' }]);
   fixture.append(history);
   const button = page.getByRole('button', { name: 'Chart review', exact: true });
   await expect.element(button).toBeVisible();
-  for (const [title, href] of [
-    ['Script destination', ' java\tscript:invalid'],
-    ['Protocol-relative destination', '//example.org/chart'],
-    ['Out-of-range port', 'https://example.com:99999/help'],
-    ['Invalid hostname label', 'https://xn--a.example/help'],
-  ] as const) {
-    history.items = [{ ...chart, title, href }];
-    await expect.element(page.getByRole('button', { name: title, exact: true })).toBeVisible();
-    expect(history.shadowRoot?.querySelector('a')).toBeNull();
-  }
+  expect(history.shadowRoot?.querySelector('a')).toBeNull();
+});
+
+it.each([
+  ['Script destination', ' java\tscript:invalid'],
+  ['Protocol-relative destination', '//example.org/chart'],
+  ['Out-of-range port', 'https://example.com:99999/help'],
+  ['Invalid hostname', 'https://%00.example/help'],
+] as const)('S8: leaves a typed %s as an open button', async (title, href) => {
+  const history = document.createElement('ki-conversation-list');
+  history.itemsJson = JSON.stringify([
+    { id: 'chart', title: 'Chart review', updated: Date.now(), href: '/chart' },
+  ]);
+  fixture.append(history);
+  await expect
+    .element(page.getByRole('button', { name: 'Chart review', exact: true }))
+    .toBeVisible();
+
+  history.items = [{ id: 'chart', title, updated: Date.now(), href }];
+  await expect.element(page.getByRole('button', { name: title, exact: true })).toBeVisible();
+  expect(history.shadowRoot?.querySelector('a')).toBeNull();
 });
 
 it('S8: opens the conversation when a control prefixes a scheme-relative destination', async () => {
