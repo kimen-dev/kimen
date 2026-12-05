@@ -1579,6 +1579,23 @@ describe('ki-dialog in a real browser', () => {
     await tabTo(requireEl(el, '#cancel'), true);
   });
 
+  it('S7 S21 traverses the rendered body and footer when the footer comes first in markup', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      `<button id="save" slot="footer">Save</button>
+       <button id="review">Review</button>
+       <p id="summary" tabindex="-1">Summary</p>`,
+    );
+    await openDialog(el);
+    const summary = requireEl(el, '#summary');
+    summary.focus();
+    await tabTo(requireEl(el, '#save'));
+    summary.focus();
+    await tabTo(requireEl(el, '#review'), true);
+  });
+
   it('S21 wraps around the tabindex order in both directions', async () => {
     cleanup();
     const el = await mountDialog(

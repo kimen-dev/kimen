@@ -38,23 +38,23 @@ export function resolveFocusableTargets(dialog: HTMLDialogElement): FocusTarget[
   return focusScope(dialog.children, dialog);
 }
 
-/** A programmatic focus origin uses document order, even when Tab stops use tabindex. */
-export function hasStopInDirection(
+/** Find the next sequential stop on the given side of a programmatic focus origin. */
+export function findStopInDirection(
   active: Element,
-  targets: readonly Element[],
+  targets: readonly FocusTarget[],
   backward: boolean,
-): boolean {
+): FocusTarget | undefined {
   const direction = backward ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
-  return targets.some((target) => (documentPosition(active, target) & direction) !== 0);
+  const matches = (target: FocusTarget) => (composedPosition(active, target) & direction) !== 0;
+  return (backward ? [...targets].reverse() : targets).find(matches);
 }
 
-function documentPosition(active: Element, target: Element): number {
-  const position = active.compareDocumentPosition(target);
-  if (!(position & Node.DOCUMENT_POSITION_DISCONNECTED)) return position;
-
-  // Compare across open shadow trees at their insertion point in the dialog.
+function composedPosition(active: Element, target: Element): number {
+  // Compare rendered branches first, even if both endpoints share a light DOM tree.
   const activePath = orderPath(active);
-  const targetPath = orderPath(target);
+  const targetPath = orderPath(
+    target.localName === 'area' ? (imageForArea(target) ?? target) : target,
+  );
   while (activePath.length && activePath.at(-1) === targetPath.at(-1)) {
     activePath.pop();
     targetPath.pop();
