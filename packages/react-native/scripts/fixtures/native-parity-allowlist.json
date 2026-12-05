@@ -1523,6 +1523,22 @@
       "after": true,
       "scenario": "281/S10",
       "reason": "After an empty echo during refresh, reopen with the returned row selected."
+    },
+    {
+      "example": "Combobox custom caption with authored text",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme Corporation",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme Corporation",
+        "caption": [],
+        "spokenValue": "Acme Corporation"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the same authored caption as the spoken field value."
     }
   ]
 }

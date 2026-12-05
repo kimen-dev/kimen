@@ -161,6 +161,29 @@ it.each([
   },
 );
 
+it('S1 S8 S27 searches authored text through a custom caption and submits its value', async () => {
+  const change = jest.fn();
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Caption>Acme Corporation</Caption>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox');
+  await fireEvent.press(trigger());
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'Acme');
+  expect(screen.getByDisplayValue('Acme')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('option', { name: 'Acme Corporation' }));
+  expect(within(trigger()).getByText('Acme Corporation')).toBeOnTheScreen();
+  expect(trigger()).toHaveAccessibilityValue({ text: 'Acme Corporation' });
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S1 S8 S27 uses the visible option label for display and typeahead', async () => {
   const change = jest.fn();
   await renderThemed(

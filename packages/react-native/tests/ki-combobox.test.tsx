@@ -163,6 +163,26 @@ it('S2 S10 recovers an echoed empty choice after the roster reloads', async () =
   expect(change.mock.calls).toEqual([[{ value: '' }]]);
 });
 
+it('S1 S2 searches authored text through a custom caption and submits its value', async () => {
+  const change = jest.fn();
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  await renderThemed(
+    <KiCombobox label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <Caption>Acme Corporation</Caption>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  const field = () => screen.getByRole('combobox');
+  await fireEvent.changeText(field(), 'Acme');
+  await fireEvent.press(screen.getByRole('option', { name: 'Acme Corporation' }));
+  expect(field()).toHaveProp('value', 'Acme Corporation');
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S1 S2 indexes a caption inside a passive native wrapper and submits its ID', async () => {
   const onChange = jest.fn();
   await renderThemed(

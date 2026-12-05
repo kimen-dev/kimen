@@ -1,5 +1,5 @@
-import { isValidElement } from 'react';
-import type { ReactNode } from 'react';
+import { Children, isValidElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { authoredChildren } from './authored-children.js';
 
 type TextRun = string | { key: string; node: ReactNode };
@@ -20,13 +20,23 @@ export function overlayTextRuns(children: ReactNode): TextRun[] {
   return runs;
 }
 
-/** The authored text used for legacy option values. */
-export function plainSlotText(content: ReactNode): string {
-  return authoredChildren(content)
+type AuthoredTextElement = ReactElement<{ children?: ReactNode }>;
+
+/** The text of an authored slot. A caller may exclude branches or supply their labels. */
+export function plainSlotText(
+  content: ReactNode,
+  readChildren?: (child: AuthoredTextElement) => ReactNode,
+): string {
+  return Children.toArray(content)
     .map((child) => {
       if (isValidElement<{ children?: ReactNode }>(child))
-        return plainSlotText(child.props.children);
-      return typeof child === 'object' ? '' : String(child);
+        return plainSlotText(
+          readChildren ? readChildren(child) : child.props.children,
+          readChildren,
+        );
+      return typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint'
+        ? String(child)
+        : '';
     })
     .join('');
 }

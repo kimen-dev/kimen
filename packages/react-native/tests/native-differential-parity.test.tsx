@@ -255,6 +255,9 @@ function PassiveBadge() {
 function Label() {
   return <Text>Acme Corporation</Text>;
 }
+function Caption({ children }: { children: string }) {
+  return <Text>{children}</Text>;
+}
 function Textless() {
   return null;
 }
@@ -526,6 +529,14 @@ for (const Picker of [KiSelect, KiCombobox]) {
     ['conditional empty', 'acme', undefined, undefined, <Fragment>{false}</Fragment>, 'acme'],
     ['label-only', undefined, 'Acme', 'Acme headquarters', undefined, 'Acme'],
     ['custom caption', 'acme', 'Acme', 'Acme headquarters', <Label />, 'Acme'],
+    [
+      'custom caption with authored text',
+      'company-001',
+      undefined,
+      undefined,
+      <Caption>Acme Corporation</Caption>,
+      'Acme',
+    ],
     ['explicit empty', '', undefined, undefined, 'No company', 'No company'],
   ] as const) {
     example(`${component} ${kind}`, async () => {
