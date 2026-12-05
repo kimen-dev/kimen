@@ -91,8 +91,8 @@ it('S3 S4 measures compact UTF-8 bytes against one filtered 22-component catalog
         "bytes": 20973,
       },
       "full": {
-        "approximateTokens": 30936,
-        "bytes": 123743,
+        "approximateTokens": 30966,
+        "bytes": 123862,
       },
       "fullChartBranch": {
         "approximateTokens": 17644,
