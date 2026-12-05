@@ -158,7 +158,6 @@ Feature: Select
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
-  # Family: form participation
   # S33
   Scenario: An option keeps its language and text direction
     Given a Spanish select with an English option whose text direction is left to right
@@ -166,6 +165,7 @@ Feature: Select
     Then the option and its selected label expose English and left-to-right text
     And the field label remains Spanish
 
+  # Family: form participation
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"

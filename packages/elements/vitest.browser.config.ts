@@ -8,7 +8,6 @@ import type { Page } from 'playwright';
 import { browserLaunchOptions } from './scripts/browser-launch-options.mjs';
 import { defineConfig } from 'vitest/config';
 
-import { inspectSelectAccessibility } from './scripts/chromium-accessibility-browser-command.ts';
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
@@ -791,7 +790,6 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        inspectSelectAccessibility,
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>

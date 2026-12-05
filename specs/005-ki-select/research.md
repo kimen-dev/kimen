@@ -599,14 +599,12 @@ contract, style-level rule verified manually) and the highlight scroll is
 instant (D4); logical properties only, value leads / indicator trails in
 RTL (S19).
 
-S33 checks the open option, committed text and field label in Chromium's
-Blink and Linux accessibility trees. The Linux formatter exports language
-for ATK text runs. It can expose the accessible name separately from the
-text, so the test reads the character offsets of the matching text runs.
-It checks both trees after removing the language mirror to verify
-inheritance from the field's page language.
-[Linux formatter](https://chromium.googlesource.com/chromium/src/+/1537787b7a76faf5b79086230f2e788fc66f7390/ui/accessibility/platform/inspect/ax_tree_formatter_auralinux.cc)
-[Blink formatter](https://raw.githubusercontent.com/chromium/chromium/main/content/browser/accessibility/accessibility_tree_formatter_blink.cc)
+S33 uses CDP on every Chromium platform to locate the accessible option,
+committed text, and field label. CDP can omit the language field, so the test
+resolves the DOM sources of those Blink nodes and checks their effective
+language. The open and committed states each have an inheritance check after
+the corresponding language metadata is removed. Chromium owns the mappings
+to platform accessibility APIs.
 
 **Manual APG walkthrough: REQUIRED** — ki-select is the repo's first
 popup control and first combobox; the charter flags the select's listbox

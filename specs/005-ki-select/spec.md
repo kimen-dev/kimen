@@ -371,7 +371,6 @@ Feature: Select
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
-  # Family: form participation
   # S33
   Scenario: An option keeps its language and text direction
     Given a Spanish select with an English option whose text direction is left to right
@@ -379,6 +378,7 @@ Feature: Select
     Then the option and its selected label expose English and left-to-right text
     And the field label remains Spanish
 
+  # Family: form participation
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"
@@ -468,6 +468,13 @@ Feature: Select
 | Theming | S17, S18, S19, S29, S30, S31 | |
 
 ## Requirements *(mandatory)*
+
+S33 verifies the language Kimen supplies to the accessibility tree. On every
+Chromium platform, the browser test uses CDP to find the Blink nodes for the
+open option, inherited option language, committed text and field label, and
+the reset value. It checks the language of each node’s DOM source and the
+tree’s language field when CDP supplies one. Chromium owns the mappings to
+platform accessibility APIs such as ATK and NSAccessibility.
 
 ### Functional Requirements
 
