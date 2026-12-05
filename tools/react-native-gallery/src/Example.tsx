@@ -634,7 +634,7 @@ const valueEvents = {
   'ki-rating': 'onKiChange',
   'ki-segmented-control': 'onKiChange',
   'ki-select': 'onChange',
-  'ki-slider': 'onInput',
+  'ki-slider': 'onChange',
   'ki-textarea': 'onInput',
   'ki-time-input': 'onInput',
   'ki-time-slot-picker': 'onKiChange',

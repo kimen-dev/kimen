@@ -1118,3 +1118,42 @@ it.each(['2027-03-05T12:00:00Z', '2030-10-19T12:00:00Z'])(
       expect(screen.getByText(label)).toBeVisible();
   },
 );
+
+it('S1 rejects a slider rendered at the wrong authored position', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-slider');
+  const fixture = page?.examples[0];
+  const theme = themes[0];
+  if (!fixture || !theme) throw new Error('Missing slider fixture or theme');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={{ ...fixture, props: { ...fixture.props, value: 0 } }} />
+    </Presentation>,
+  );
+  const violations: string[] = [];
+  inspectFixtureValue(screen.container, fixture, violations);
+  expect(violations).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('Volume ki-slider accessible thumb value should be 60'),
+      expect.stringContaining('Volume ki-slider visible thumb should be at 60%'),
+      expect.stringContaining('Volume ki-slider visible fill should span 60%'),
+    ]),
+  );
+});
+
+it('S1 commits a slider adjustment and keeps both ends of a range independent', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-slider');
+  const adjust = async (label: string, actionName: string, next: number) => {
+    const thumb = screen.getByRole('adjustable', { name: label });
+    await fireEvent(thumb, 'accessibilityAction', { nativeEvent: { actionName } });
+    expect(thumb.props['accessibilityValue'].now).toBe(next);
+    expect(StyleSheet.flatten(thumb.props['style']).start).toBe(`${next}%`);
+  };
+  await adjust('Volume', 'increment', 61);
+  await advanceExamples(1);
+  await adjust('Price minimum', 'increment', 21);
+  await adjust('Price maximum', 'decrement', 79);
+  expect(
+    screen.getByRole('adjustable', { name: 'Price minimum' }).props['accessibilityValue'].now,
+  ).toBe(21);
+});

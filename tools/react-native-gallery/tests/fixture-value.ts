@@ -147,6 +147,76 @@ function verifyProgress(host: TestInstance, node: FixtureNode, report: Report) {
   }
 }
 
+function verifySlider(example: TestInstance, node: FixtureNode, report: Report) {
+  const { min, max } = range(node, 100);
+  const step = number(node.props, 'step', 1);
+  const ranged = node.props['range'] === true;
+  const vertical = node.props['orientation'] === 'vertical';
+  const [first, second] = String(node.props['value'] ?? min).split(',');
+  const snap = (raw: number) => {
+    const position = Math.max(min, Math.min(max, raw));
+    const stepped = min + Math.round((position - min) / step) * step;
+    return Math.min(max, Math.abs(max - position) <= Math.abs(stepped - position) ? max : stepped);
+  };
+  const ends = [snap(Number(first)), snap(Number(second ?? max))].sort((a, b) => a - b);
+  const values = ranged ? ends : [snap(Number(first))];
+  const fraction = (value: number) => (max === min ? 0 : (100 * (value - min)) / (max - min));
+  const label = String(node.props['label'] ?? 'Slider');
+  const thumbs = example.queryAll(
+    (host) =>
+      role(host) === 'adjustable' &&
+      visible(host) &&
+      (ranged
+        ? String(host.props['accessibilityLabel']).startsWith(`${label} `)
+        : host.props['accessibilityLabel'] === label),
+  );
+  if (thumbs.length !== values.length) report(`needs ${values.length} visible slider thumbs`);
+  const axis = vertical ? 'bottom' : 'start';
+  for (const [index, value] of values.entries()) {
+    const thumb = thumbs[index];
+    if (!thumb) continue;
+    const position = fraction(value);
+    const reading = thumb.props['accessibilityValue'];
+    const lower = index === 1 ? values[0] : min;
+    const upper = ranged && index === 0 ? values[1] : max;
+    const unit = (value: number | undefined) =>
+      value !== undefined &&
+      Platform.OS === 'android' &&
+      ![min, max, step, ...values].every(Number.isInteger)
+        ? value === max
+          ? Math.ceil((max - min) / step)
+          : Math.round((value - min) / step)
+        : value;
+    if (
+      reading?.now !== unit(value) ||
+      reading?.min !== unit(lower) ||
+      reading?.max !== unit(upper)
+    )
+      report(`accessible thumb value should be ${value} within ${lower}–${upper}`);
+    if (!close(Number.parseFloat(String(style(thumb)[axis])), position))
+      report(`visible thumb should be at ${position}%`);
+  }
+  const low = fraction(values[0] ?? min);
+  const high = fraction(values.at(-1) ?? min);
+  const centered = node.props['centered'] === true && !ranged;
+  const start = ranged ? low : centered && max !== min ? Math.min(low, 50) : 0;
+  const span = (centered && max !== min ? Math.max(high, 50) : high) - start;
+  const paintedFill = thumbs[0]?.parent?.queryAll((host) => {
+    const paint = style(host);
+    const size = paint[vertical ? 'height' : 'width'];
+    return (
+      paint.position === 'absolute' &&
+      typeof size === 'string' &&
+      size.endsWith('%') &&
+      close(Number.parseFloat(size), span) &&
+      close(Number.parseFloat(String(paint[axis])), start) &&
+      rgbaPaint(paint.backgroundColor) &&
+      (span === 0 || visible(host))
+    );
+  });
+  if (!paintedFill?.length) report(`visible fill should span ${span}% from ${start}%`);
+}
+
 function verifyMeter(host: TestInstance, node: FixtureNode, report: Report) {
   const expected = range(node, 100);
   const unit = String(node.props['unit'] ?? '');
@@ -227,7 +297,10 @@ export function inspectFixtureValue(
       violations.push(`value: ${label}${node.tag} ${part}`);
     };
     const label = node.props['label'];
-    if (node.tag === 'ki-indicator') {
+    if (node.tag === 'ki-slider') {
+      checks += node.props['range'] === true ? 2 : 1;
+      verifySlider(example, node, report);
+    } else if (node.tag === 'ki-indicator') {
       checks += 1;
       verifyIndicator(example, node, report);
     } else if (node.tag === 'ki-format-number' || node.tag === 'ki-format-date') {
