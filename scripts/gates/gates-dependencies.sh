@@ -5,8 +5,8 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
-[ "$#" -eq 2 ] || {
-  echo 'gates-dependencies: usage: gates-dependencies.sh <base-sha> <head-sha>' >&2
+{ [ "$#" -eq 2 ] || { [ "$#" -eq 3 ] && [ "$3" = --built ]; }; } || {
+  echo 'gates-dependencies: usage: gates-dependencies.sh <base-sha> <head-sha> [--built]' >&2
   exit 1
 }
 BASE_SHA="$1"
@@ -62,7 +62,12 @@ run_dependency_gate nx-graph nx_graph
 # each workspace package through its dist types, so a dependency update that
 # does not touch @kimen/catalog would otherwise lint its importers against a
 # missing dist. Affected tests and budgets reuse these builds through Nx.
-run_dependency_gate build pnpm exec nx run-many -t build
+if [ "${3:-}" = --built ]; then
+  # The workflow schedules this mode only on a successful build outcome.
+  printf 'dependency\tbuild\tgreen\n' >>"$KIMEN_GATE_EVIDENCE_FILE" || exit 1
+else
+  run_dependency_gate build pnpm exec nx run-many -t build
+fi
 run_dependency_gate packaging pnpm run packaging
 run_dependency_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_dependency_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces

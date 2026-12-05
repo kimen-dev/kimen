@@ -89,6 +89,10 @@ jobs:
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build workspace packages
+        id: build
+        run: pnpm exec nx run-many -t build
+
       # The Semgrep scan is a gate inside gates-core.sh (see ci.yml core). A
       # hosted runner has no semgrep on PATH, so the engine is installed here;
       # without it the core gate stops before anything this workflow exists
@@ -101,10 +105,11 @@ jobs:
       # The complete deterministic core, as ci.yml core runs it. The browser
       # gate of the suite runs in the browser shards below, in every engine.
       - name: Validate deterministic core
-        run: bash scripts/gates/gates-core.sh
+        run: bash scripts/gates/gates-core.sh --built
 
       - name: Build exact immutable candidate
         id: candidate
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -126,10 +131,12 @@ jobs:
           printf 'candidate-sha256=%s\nmode=%s\nsource-sha=%s\n' \
             "$candidate_sha" "$mode" "$GITHUB_SHA" >>"$GITHUB_OUTPUT"
 
+          mkdir -p "$KIMEN_CACHE_ROOT/gate-evidence"
           printf 'core\trelease-tarballs\tgreen\n' >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
 
       - name: Upload immutable candidate
         id: upload
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-candidate
@@ -145,6 +152,8 @@ jobs:
       # from the frozen workspace installation and lifecycle scripts off, and each package answers
       # one call in Node (scripts/release/consumer-smoke.mjs).
       - name: Smoke the candidate in a clean consumer
+        id: candidate-smoke
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         env:
           CANDIDATE_SHA256: ${{ steps.candidate.outputs.candidate-sha256 }}
         shell: bash

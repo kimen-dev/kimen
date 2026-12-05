@@ -17,7 +17,9 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   const step = workflow
     .split(/^ {6}- /mu)
     .find((part) => part.startsWith('name: Validate release tarballs\n'));
-  const command = /^ {8}run: (bash scripts\/gates\/gates-tarballs\.sh .+)$/mu.exec(step ?? '');
+  const command = /^ {10}(bash scripts\/gates\/gates-tarballs\.sh [^\n]+) >"\$result"$/mu.exec(
+    step ?? '',
+  );
   assert.ok(command, 'required CI must run the shared tarball gate');
 
   const gates = join(checkout, 'scripts/gates');

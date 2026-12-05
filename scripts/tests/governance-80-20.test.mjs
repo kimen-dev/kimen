@@ -48,8 +48,8 @@ test('the required result is green only when the core job and every browser shar
       'bash scripts/gates/gates-browser.sh chromium',
     ],
   );
-  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh$/mu);
-  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-tarballs\.sh /mu);
+  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh --built$/mu);
+  assert.match(job('core'), /^ {10}bash scripts\/gates\/gates-tarballs\.sh /mu);
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);

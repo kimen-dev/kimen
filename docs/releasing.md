@@ -347,11 +347,13 @@ of Actions. For the external steps, see the
 
 ## Immutable handoff and authority boundaries
 
-`validate-core` has `contents: read`. It runs the deterministic core and
-packaging checks, builds the candidate and uploads one immutable archive.
-It exports the artifact ID and digest and computes a separate SHA-256 for
-`candidate.tar`. It also runs the clean Node consumers and records the
-passing core evidence in a separate artifact.
+`validate-core` has `contents: read`. The workspace build supplies both
+the deterministic core checks and the tarball checks. A successful build
+lets the candidate checks run even when lint or packaging fails. The
+validated archive is uploaded before the clean Node consumers run, so a
+Node consumer failure leaves the packed browser jobs able to use it.
+The job exports the artifact ID and digest and the SHA-256 of
+`candidate.tar`. Passing core evidence goes into a separate artifact.
 
 The `browser` matrix checks out the same workflow revision and runs
 `scripts/gates/gates-browser.sh <engine>` for Chromium, Firefox and WebKit.

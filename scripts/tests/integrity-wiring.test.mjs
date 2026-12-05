@@ -31,22 +31,68 @@ test('consolidated suite adds Chromium exactly once', async () => {
   assert.doesNotMatch(suite, /mutation|containment|review-evidence|capabilities-current-run/iu);
 });
 
-test('every CI core scope validates the release tarballs after building publishable packages', async () => {
-  const workflow = await read('.github/workflows/ci.yml');
-  const core = workflow.split(/^ {2}browser:/mu)[0];
-  const steps = core.split(/^ {6}- /mu);
-  const validation = steps.find((step) => step.startsWith('name: Validate release tarballs\n'));
-  assert.ok(validation, 'the required core job must validate the release tarballs');
-  assert.doesNotMatch(validation, /^ {8}if:/mu);
-  assert.match(validation, /run: bash scripts\/gates\/gates-tarballs\.sh /u);
-  for (const name of [
-    'Core quality',
-    'Affected dependency quality',
-    'Build publishable packages',
+function workflowJob(source, id) {
+  const block = source.split(/^ {2}(?=[\w-]+:\n)/mu).find((part) => part.startsWith(`${id}:\n`));
+  assert.ok(block, `missing job ${id}`);
+  return block;
+}
+
+function workflowStep(job, id) {
+  const step = job.split(/^ {6}- /mu).find((part) => part.includes(`\n        id: ${id}\n`));
+  assert.ok(step, `missing step ${id}`);
+  return step;
+}
+
+test('S8 both workflows schedule each tarball step from its own input after unrelated failures', async () => {
+  for (const [file, coreId, uploadId, packedId, artifact] of [
+    ['ci', 'core', 'candidate-upload', 'packed-consumer', 'candidate-artifact-id'],
+    ['release', 'validate-core', 'upload', 'packed-browser', 'artifact-id'],
   ]) {
-    const build = steps.find((step) => step.startsWith(`name: ${name}\n`));
-    assert.ok(build, `${name} supplies the built artifacts`);
-    assert.ok(steps.indexOf(build) < steps.indexOf(validation), name);
+    const workflow = await read(`.github/workflows/${file}.yml`);
+    const core = workflowJob(workflow, coreId);
+    const build = workflowStep(core, 'build');
+    const candidate = workflowStep(core, 'candidate');
+    const smoke = workflowStep(core, 'candidate-smoke');
+    const upload = workflowStep(core, uploadId);
+    const packed = workflowJob(workflow, packedId);
+
+    assert.match(build, /pnpm exec nx run-many -t build/u);
+    assert.ok(core.indexOf(build) < core.indexOf(candidate));
+    assert.ok(core.indexOf(upload) < core.indexOf(smoke));
+
+    // The failed lint/publint case disables implicit success(). Require the
+    // status function and exactly one input dependency from YAML.
+    for (const [step, prerequisite] of [
+      [candidate, 'build'],
+      [upload, 'candidate'],
+      [smoke, 'candidate'],
+    ]) {
+      const condition = /^ {8}if: (.+)$/mu.exec(step)?.[1];
+      assert.equal(
+        condition,
+        '${{ !cancelled() && steps.' + prerequisite + ".outcome == 'success' }}",
+      );
+      const input = /steps\.(\w+)\.outcome/u.exec(condition)?.[1];
+      const shouldRun = (outcomes, cancelled = false) =>
+        !cancelled && outcomes[input] === 'success';
+      assert.equal(
+        shouldRun({ [prerequisite]: 'success', lint: 'failure', publint: 'failure' }),
+        true,
+      );
+      assert.equal(shouldRun({ [prerequisite]: 'failure' }), false);
+      assert.equal(shouldRun({ [prerequisite]: 'success' }, true), false);
+    }
+
+    assert.match(
+      core,
+      /candidate-sha256: \$\{\{ steps\.candidate\.outputs\.candidate-sha256 \}\}/u,
+    );
+    assert.ok(
+      packed.includes(
+        'if: ${{ !cancelled() && needs.' + coreId + '.outputs.' + artifact + " != '' }}",
+      ),
+    );
+    assert.match(workflow, /^ {4}needs: \[.*\b(?:packed-consumer|packed-browser)\b.*\]$/mu);
   }
 });
 
@@ -89,12 +135,12 @@ test('required CI smokes and publishes the core candidate for one packed Chromiu
   const packedJob = /^ {2}packed-consumer:\n([\s\S]+?)(?=^ {2}quality:)/mu.exec(workflow)?.[1];
   assert.ok(packedJob, 'a PR Chromium job must test the core tarballs');
   assert.match(packedJob, /^ {4}needs: core$/mu);
-  assert.doesNotMatch(packedJob, /^ {4}if:/mu);
+  assert.match(packedJob, /!cancelled\(\) && needs\.core\.outputs\.candidate-artifact-id/u);
   assert.match(packedJob, /artifact-ids: \$\{\{ needs\.core\.outputs\.candidate-artifact-id \}\}/u);
   assert.match(packedJob, /node scripts\/release\/packed-consumer\.mjs/u);
   assert.match(packedJob, /--sha256 "\$CANDIDATE_SHA256"/u);
   assert.doesNotMatch(packedJob, /nx run|npm pack|candidate-cli\.mjs build/u);
-  const core = workflow.split(/^ {2}browser:/mu)[0];
+  const core = workflowJob(workflow, 'core');
   assert.ok(core.indexOf('candidate-cli.mjs smoke') > core.indexOf('gates-tarballs.sh'));
   assert.match(core, /path: \$\{\{ runner\.temp \}\}\/release-candidate\/candidate\.tar/u);
   const upload = /\n {6}- name: Upload the checked tarballs\n([\s\S]+?)(?=\n {6}- |$)/u.exec(

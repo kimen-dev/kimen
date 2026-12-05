@@ -5,12 +5,15 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 [ "$#" -le 1 ] || {
-  echo 'gates-core: usage: gates-core.sh [specs/NNN-feature]' >&2
+  echo 'gates-core: usage: gates-core.sh [--built | specs/NNN-feature]' >&2
   exit 1
 }
-ONLY="${1:-}"
+ONLY=""
 FEATURE_ARG=()
-[ -n "$ONLY" ] && FEATURE_ARG+=("$ONLY")
+if [ "${1:-}" != --built ]; then
+  ONLY="${1:-}"
+  [ -n "$ONLY" ] && FEATURE_ARG+=("$ONLY")
+fi
 
 # Scope. Unset, the gate is complete: that is local readiness and release. CI
 # opts a change into the affected scope (scripts/gates/select-affected.mjs):
@@ -160,7 +163,12 @@ run_core_gate format pnpm run format:check
 # contract sync both consume fresh dist output on a clean checkout. It stays
 # whole in the affected scope too: generated sync, typecheck and the infra
 # tests read every package's build output (scripts/tests/gate-build-order).
-run_core_gate build pnpm exec nx run-many -t build
+if [ "${1:-}" = --built ]; then
+  # The workflow schedules this mode only on a successful build outcome.
+  record_core_evidence build green
+else
+  run_core_gate build pnpm exec nx run-many -t build
+fi
 run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
 run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
