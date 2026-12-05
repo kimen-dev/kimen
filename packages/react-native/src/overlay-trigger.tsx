@@ -26,6 +26,11 @@ export interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
   prepare?: (control: ReactElement<TriggerProps>, pilot: boolean) => ReactElement<TriggerProps>;
 }
 
+function assignRef(ref: Ref<OverlayFocusTarget> | undefined, target: OverlayFocusTarget | null) {
+  if (typeof ref === 'function') return ref(target);
+  if (ref) ref.current = target;
+}
+
 export function OverlayTrigger({
   anchorRef,
   children,
@@ -40,25 +45,17 @@ export function OverlayTrigger({
   const originalRef = element?.props.ref;
   const bindTrigger = useCallback(
     (target: OverlayFocusTarget | null) => {
-      const clear = typeof originalRef === 'function' ? originalRef(target) : undefined;
-      if (originalRef && typeof originalRef !== 'function') originalRef.current = target;
-      if (typeof triggerRef === 'function') triggerRef(target);
-      else if (triggerRef) triggerRef.current = target;
+      const clear = assignRef(originalRef, target);
+      assignRef(triggerRef, target);
       return () => {
         if (typeof clear === 'function') clear();
-        else if (typeof originalRef === 'function') originalRef(null);
-        else if (originalRef) originalRef.current = null;
-        if (typeof triggerRef === 'function') triggerRef(null);
-        else if (triggerRef) triggerRef.current = null;
+        else assignRef(originalRef, null);
+        assignRef(triggerRef, null);
       };
     },
     [originalRef, triggerRef],
   );
   if (!element) return null;
-  const anchorStyle = {
-    alignSelf: joined ? 'stretch' : 'flex-start',
-    flexGrow: joined ? 1 : undefined,
-  } as const;
   function enhance(trigger: ReactElement<TriggerProps>, pilot = false) {
     const element = prepare?.(trigger, pilot) ?? trigger;
     const original = element.props;
@@ -70,7 +67,12 @@ export function OverlayTrigger({
   }
 
   return (
-    <View collapsable={false} ref={anchorRef} onLayout={onLayout} style={anchorStyle}>
+    <View
+      collapsable={false}
+      ref={anchorRef}
+      onLayout={onLayout}
+      style={joined ? { alignSelf: 'stretch', flexGrow: 1 } : { alignSelf: 'flex-start' }}
+    >
       {decorate?.(element, enhance) ?? enhance(element)}
     </View>
   );

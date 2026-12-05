@@ -493,6 +493,13 @@ function generateComponent(tag, definition, stencil, entry) {
     ...[...defaults.keys()].map((key) => [key, `${name}Defaults.${key}`]),
     ...dependentDefaults,
   ]);
+  const compactDefaults = entry.compactDefaults;
+  if (
+    compactDefaults !== undefined &&
+    (typeof compactDefaults !== 'string' || !compactDefaults.trim())
+  )
+    throw new Error(`${tag}: compact defaults require a bundle-size rationale`);
+  const fallbackSource = compactDefaults ? [...dependentDefaults] : [...fallbackValues];
   for (const [field, reason] of Object.entries(entry.trackOmissions ?? {})) {
     if (!defaults.has(field) || typeof reason !== 'string' || !reason.trim()) {
       throw new Error(
@@ -526,6 +533,11 @@ function generateComponent(tag, definition, stencil, entry) {
   const requiredValue = required
     ? `    requiredInstruction: props.required ? props.labelHint?.trim() || ${JSON.stringify(required.fallback)} : undefined,\n`
     : '';
+  const returnType = `${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType}`;
+  const resolvedProps = `{\n    ...props,\n${fallbackSource.map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  }`;
+  const resolveBody = compactDefaults
+    ? `  const resolved = ${resolvedProps} as ${returnType};\n  for (const key of Object.keys(${name}Defaults) as (keyof typeof ${name}Defaults)[]) {\n    if (resolved[key] === undefined) Reflect.set(resolved, key, ${name}Defaults[key]);\n  }\n  return resolved;\n`
+    : `  return ${resolvedProps};\n`;
   const output =
     generated +
     imports +
@@ -540,7 +552,7 @@ function generateComponent(tag, definition, stencil, entry) {
     ]) +
     `\nexport interface ${name}Props {\n${result}\n}\n\n` +
     `const ${name}Defaults = {\n${[...defaults].map(([key, value]) => `  ${key}: ${value},\n`).join('')}} as const satisfies Partial<${name}Props>;\n\n` +
-    `export function resolve${name}Props(props: ${name}Props): ${name}Props & Required<Pick<${name}Props, ${defaultKeys}>>${trackedType}${requiredType} {\n  return {\n    ...props,\n${[...fallbackValues].map(([key, fallback]) => `    ${key}: props.${key} === undefined ? ${fallback} : props.${key},\n`).join('')}${trackedValue}${requiredValue}  };\n}\n`;
+    `export function resolve${name}Props(props: ${name}Props): ${returnType} {\n${resolveBody}}\n`;
   if (output.includes('@kimen/elements'))
     throw new Error(`${tag}: replace the web import in native documentation`);
   return output;

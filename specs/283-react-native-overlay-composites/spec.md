@@ -329,7 +329,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S6 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S7 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S8 | Applies | An authored notification supplies its title. |
-| S9 | Adapted | Use a native invoker element for an external bell. The sheet stays open when that element changes. |
+| S9 | Adapted | Use a native invoker element for an external bell. Its resolved name supplies the disclosure action label, including text from a Pressable render function. The sheet stays open when the invoker changes. |
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
 | S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |

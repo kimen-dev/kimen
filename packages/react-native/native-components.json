@@ -4859,6 +4859,7 @@
   },
   "ki-notification-center": {
     "status": "landed",
+    "compactDefaults": "Resolve the feed’s default labels from one table to stay within the native entry budget.",
     "exclusions": [
       {
         "members": [

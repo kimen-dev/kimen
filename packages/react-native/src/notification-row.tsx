@@ -9,7 +9,7 @@ import { useComponentTheme } from './theme-context.js';
 interface NotificationRowProps {
   item: KiNotificationItem;
   unread: boolean;
-  unreadLabel: (label: string) => string;
+  unreadLabel: string;
 }
 
 function notificationContent(
@@ -17,7 +17,7 @@ function notificationContent(
   tokens: ReturnType<typeof useComponentTheme>['tokens'],
 ) {
   const name = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
-  const label = unread ? unreadLabel(name) : name;
+  const label = unread ? unreadLabel.replaceAll('{title}', () => name) : name;
   const text = {
     color: tokens['ki-notification-center-panel-fg'],
     fontFamily: tokens['ki-typography-family-body'],
@@ -86,27 +86,27 @@ export function NotificationActionRow({
   const { label, text, body } = notificationContent(props, tokens);
   const { item } = props;
   const actions = item.actions ?? [];
-  const actionNameAt = (index: number) => `kimen.action.${String(index)}`;
+  const nativeActions = actions.map(({ label }, index) => ({
+    name: `kimen.action.${String(index)}`,
+    label,
+  }));
+  const paint = { fill: tokens['ki-notification-center-panel-bg'], ink: text.color };
   return (
     <View>
       <CompositeAction
         label={label}
         onActivate={onActivate}
-        accessibilityActions={actions.map(({ label }, index) => ({
-          name: actionNameAt(index),
-          label,
-        }))}
+        accessibilityActions={nativeActions}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
           if (actionName === 'activate') {
             onActivate();
             return;
           }
-          const action = actions.find((_, index) => actionNameAt(index) === actionName);
+          const action = actions[nativeActions.findIndex(({ name }) => name === actionName)];
           if (action) onAction(action.id);
         }}
         paint={{
-          fill: tokens['ki-notification-center-panel-bg'],
-          ink: text.color,
+          ...paint,
           pressedFill: tokens['ki-surface-s3'],
           pressedOverlay: null,
         }}
@@ -128,7 +128,7 @@ export function NotificationActionRow({
               onActivate={() => {
                 onAction(id);
               }}
-              paint={{ fill: tokens['ki-notification-center-panel-bg'], ink: text.color }}
+              paint={paint}
               style={{
                 borderWidth: tokens['ki-control-border-width'],
                 borderColor: text.color,

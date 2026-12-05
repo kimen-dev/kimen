@@ -15,6 +15,13 @@ export function isOverlayPressDisabled(props: OverlayPressProps): boolean {
   return readAccessibilityProp(props, nativeDisabled) === true;
 }
 
+function runPress(props: OverlayPressProps, activate: () => void, event?: GestureResponderEvent) {
+  if (!event?.nativeEvent && props.onPress) return;
+  if (isOverlayPressDisabled(props) || event?.defaultPrevented) return;
+  if (event) props.onPress?.(event);
+  if (!event?.defaultPrevented) activate();
+}
+
 export function overlayActivation(
   props: OverlayPressProps,
   activate: () => void,
@@ -22,27 +29,17 @@ export function overlayActivation(
   onPress: (event: GestureResponderEvent) => void;
   onAccessibilityTap?: (event?: Preventable) => void;
 } {
-  function run(action: () => void, event?: Preventable) {
-    const prevented = () => event?.defaultPrevented === true;
-    if (isOverlayPressDisabled(props) || prevented()) return;
-    action();
-    if (!prevented()) activate();
-  }
-
   return {
-    onPress: (event?: GestureResponderEvent) => {
-      if (props.onPress && !event?.nativeEvent) return;
-      run(() => {
-        if (event) props.onPress?.(event);
-      }, event);
+    onPress: (event) => {
+      runPress(props, activate, event);
     },
     // Let Pressability deliver native activation unless the author explicitly
     // supplies the platform's event-free accessibility callback.
     ...(props.onAccessibilityTap && {
       onAccessibilityTap: (event?: Preventable) => {
-        run(() => {
-          props.onAccessibilityTap?.();
-        }, event);
+        if (isOverlayPressDisabled(props) || event?.defaultPrevented) return;
+        props.onAccessibilityTap?.();
+        if (!event?.defaultPrevented) activate();
       },
     }),
   };
@@ -98,5 +95,5 @@ export function activateOverlayDisclosure(
   activate: () => void,
   event: AccessibilityActionEvent,
 ): void {
-  overlayActivation(props, activate).onPress(disclosurePressEvent(event));
+  runPress(props, activate, disclosurePressEvent(event));
 }

@@ -184,24 +184,12 @@ const KiNotificationCenterDefaults = {
 } as const satisfies Partial<KiNotificationCenterProps>;
 
 export function resolveKiNotificationCenterProps(props: KiNotificationCenterProps): KiNotificationCenterProps & Required<Pick<KiNotificationCenterProps, keyof typeof KiNotificationCenterDefaults>> & { provided: { open: boolean; filter: boolean } } {
-  return {
+  const resolved = {
     ...props,
-    allLabel: props.allLabel === undefined ? KiNotificationCenterDefaults.allLabel : props.allLabel,
-    emptyLabel: props.emptyLabel === undefined ? KiNotificationCenterDefaults.emptyLabel : props.emptyLabel,
-    filter: props.filter === undefined ? KiNotificationCenterDefaults.filter : props.filter,
-    filterLabel: props.filterLabel === undefined ? KiNotificationCenterDefaults.filterLabel : props.filterLabel,
-    heading: props.heading === undefined ? KiNotificationCenterDefaults.heading : props.heading,
-    markAllLabel: props.markAllLabel === undefined ? KiNotificationCenterDefaults.markAllLabel : props.markAllLabel,
-    markedLabel: props.markedLabel === undefined ? KiNotificationCenterDefaults.markedLabel : props.markedLabel,
-    mentionsLabel: props.mentionsLabel === undefined ? KiNotificationCenterDefaults.mentionsLabel : props.mentionsLabel,
-    open: props.open === undefined ? KiNotificationCenterDefaults.open : props.open,
-    settingsLabel: props.settingsLabel === undefined ? KiNotificationCenterDefaults.settingsLabel : props.settingsLabel,
-    triggerLabel: props.triggerLabel === undefined ? KiNotificationCenterDefaults.triggerLabel : props.triggerLabel,
-    unreadFilterLabel: props.unreadFilterLabel === undefined ? KiNotificationCenterDefaults.unreadFilterLabel : props.unreadFilterLabel,
-    unreadLabel: props.unreadLabel === undefined ? KiNotificationCenterDefaults.unreadLabel : props.unreadLabel,
-    value: props.value === undefined ? KiNotificationCenterDefaults.value : props.value,
-    viewAllLabel: props.viewAllLabel === undefined ? KiNotificationCenterDefaults.viewAllLabel : props.viewAllLabel,
-    closeLabel: props.closeLabel === undefined ? KiNotificationCenterDefaults.closeLabel : props.closeLabel,
     provided: { open: props.open !== undefined, filter: props.filter !== undefined },
-  };
+  } as KiNotificationCenterProps & Required<Pick<KiNotificationCenterProps, keyof typeof KiNotificationCenterDefaults>> & { provided: { open: boolean; filter: boolean } };
+  for (const key of Object.keys(KiNotificationCenterDefaults) as (keyof typeof KiNotificationCenterDefaults)[]) {
+    if (resolved[key] === undefined) Reflect.set(resolved, key, KiNotificationCenterDefaults[key]);
+  }
+  return resolved;
 }

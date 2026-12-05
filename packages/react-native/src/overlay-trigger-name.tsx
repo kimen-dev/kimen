@@ -1,5 +1,5 @@
-import { cloneElement, isValidElement, useCallback, useLayoutEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import { cloneElement, isValidElement, useLayoutEffect, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { PressableStateCallbackType } from 'react-native';
 
 import { readAccessibilityProp, nativeLabelledBy, nativeName } from './accessibility-props.js';
@@ -8,18 +8,24 @@ import type { TriggerProps } from './overlay-trigger.js';
 import { plainText } from './plain-text.js';
 
 type RenderTrigger = (state: PressableStateCallbackType) => ReactNode;
+interface NameSample {
+  render: RenderTrigger;
+  name: string | undefined;
+}
 
 function ObservedTriggerContent({
   children,
+  render,
   onName,
 }: {
   children: ReactNode;
-  onName: (name: string | undefined) => void;
+  render: RenderTrigger;
+  onName: Dispatch<SetStateAction<NameSample | undefined>>;
 }) {
   const name = plainText(children)?.trim();
   useLayoutEffect(() => {
-    onName(name);
-  }, [name, onName]);
+    onName({ render, name });
+  }, [name, onName, render]);
   return children;
 }
 
@@ -30,18 +36,7 @@ export function useNamedOverlayTrigger(trigger: ReactNode): {
 } {
   const element = isValidElement<TriggerProps & { label?: string }>(trigger) ? trigger : null;
   const content = element?.props.children;
-  const [sample, setSample] = useState<{ render: RenderTrigger; name: string | undefined }>();
-  const onName = useCallback(
-    (name: string | undefined) => {
-      if (typeof content !== 'function') return;
-      setSample((previous) =>
-        previous?.render === content && previous.name === name
-          ? previous
-          : { render: content, name },
-      );
-    },
-    [content],
-  );
+  const [sample, setSample] = useState<NameSample>();
 
   if (!element) return { node: trigger, name: undefined };
   const control = isOverlayControl(element.type);
@@ -50,22 +45,23 @@ export function useNamedOverlayTrigger(trigger: ReactNode): {
     nativeName,
     control ? element.props.label : undefined,
   )?.trim();
-  const explicit = label === '' ? undefined : label;
-  const labelledBy = readAccessibilityProp(element.props, nativeLabelledBy);
+  if (label || readAccessibilityProp(element.props, nativeLabelledBy)) {
+    return { node: element, name: label === '' ? undefined : label };
+  }
   if (typeof content !== 'function') {
     return {
       node: element,
-      name:
-        explicit ??
-        (labelledBy ? undefined : plainText(content, control ? 'text' : 'view')?.trim()),
+      name: plainText(content, control ? 'text' : 'view')?.trim(),
     };
   }
   return {
     node: cloneElement(element, {
       children: (state: PressableStateCallbackType) => (
-        <ObservedTriggerContent onName={onName}>{content(state)}</ObservedTriggerContent>
+        <ObservedTriggerContent render={content} onName={setSample}>
+          {content(state)}
+        </ObservedTriggerContent>
       ),
     }),
-    name: explicit ?? (!labelledBy && sample?.render === content ? sample.name : undefined),
+    name: sample?.render === content ? sample.name : undefined,
   };
 }

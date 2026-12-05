@@ -3,7 +3,7 @@ import {
   isNotificationUnread,
   reconcileNotificationReadState,
 } from '#kimen-shared/ki-notification-center-read';
-import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -20,7 +20,7 @@ import { resolveKiNotificationCenterProps } from './generated/ki-notification-ce
 import { notificationDeclarations } from './notification-declaration.js';
 import { NotificationActionRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import type { TriggerProps } from './overlay-trigger.js';
+import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -60,62 +60,49 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const [readIds, setReadIds] = useState(() => new Set<string>());
   const [selection, setSelection] = useState<KiNotificationSelectDetail>();
   const opener = useRef<OverlayFocusTarget>(null);
-  const declared = useMemo(
-    () =>
-      items ??
-      Children.toArray(children).flatMap((node) => {
-        if (!isValidElement<KiNotificationProps>(node) || typeof node.type !== 'function')
-          return [];
-        const describe = notificationDeclarations.get(node.type);
-        return describe ? [describe(node.props)] : [];
-      }),
-    [children, items],
-  );
+  const declared =
+    items ??
+    Children.toArray(children).flatMap((node) => {
+      if (!isValidElement<KiNotificationProps>(node) || typeof node.type !== 'function') return [];
+      return notificationDeclarations.get(node.type)?.(node.props) ?? [];
+    });
   const activeRead = reconcileNotificationReadState(declared, readIds);
+  const unread: KiNotificationItem[] = [];
+  const seen = new Set<string>();
+  const groups = new Map<string, KiNotificationItem[]>();
+  for (const item of declared) {
+    if (!item.id || !item.title || seen.has(item.id)) continue;
+    seen.add(item.id);
+    const isUnread = isNotificationUnread(item, activeRead);
+    if (isUnread) unread.push(item);
+    if ((filter === 'mentions' && !item.mention) || (filter === 'unread' && !isUnread)) continue;
+    const name = item.group ?? '';
+    const group = groups.get(name);
+    if (group) group.push(item);
+    else groups.set(name, [item]);
+  }
+
+  const previous = useRef(seen);
   useLayoutEffect(() => {
     if (activeRead !== readIds) setReadIds(activeRead);
-  }, [activeRead, readIds]);
-
-  useLayoutEffect(() => {
-    if (!selection) return;
-    setSelection(undefined);
-    onKiSelect?.(selection);
-    if (selection.value === 'mark-all-read' && selection.readIds) {
-      announceFeedback(markedLabel.replaceAll('{count}', String(selection.readIds.length)), false);
+    if (selection) {
+      setSelection(undefined);
+      onKiSelect?.(selection);
+      if (selection.value === 'mark-all-read' && selection.readIds) {
+        announceFeedback(
+          markedLabel.replaceAll('{count}', String(selection.readIds.length)),
+          false,
+        );
+      }
     }
-  }, [markedLabel, onKiSelect, selection]);
+    const known = previous.current;
+    previous.current = seen;
+    if (open) {
+      const added = unread.filter(({ id }) => !known.has(id));
+      if (added.length) announceFeedback(added.map(({ title }) => title).join(' '), false);
+    }
+  }, [activeRead, markedLabel, onKiSelect, open, readIds, seen, selection, unread]);
 
-  const seen = new Set<string>();
-  const source = declared.filter((item) => {
-    if (!item.id || !item.title || seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
-  const previousIds = useRef(new Set(source.map(({ id }) => id)));
-  useLayoutEffect(() => {
-    const known = previousIds.current;
-    previousIds.current = new Set(source.map(({ id }) => id));
-    if (!open) return;
-    const added = source.filter(
-      (item) => !known.has(item.id) && isNotificationUnread(item, activeRead),
-    );
-    if (added.length) announceFeedback(added.map(({ title }) => title).join(' '), false);
-  }, [activeRead, open, source]);
-
-  const unread = source.filter((item) => isNotificationUnread(item, activeRead));
-  const visible =
-    filter === 'mentions'
-      ? source.filter((item) => item.mention)
-      : filter === 'unread'
-        ? unread
-        : source;
-  const groups = new Map<string, KiNotificationItem[]>();
-  for (const item of visible) {
-    const name = item.group ?? '';
-    const group = groups.get(name) ?? [];
-    group.push(item);
-    groups.set(name, group);
-  }
   const count = String(unread.length);
   const ink = tokens['ki-notification-center-panel-fg'];
   const fill = tokens['ki-notification-center-panel-bg'];
@@ -123,27 +110,24 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const gap = tokens['ki-layout-spacing-md'];
   const paint = { fill, ink };
   const row = { flexDirection: 'row', flexWrap: 'wrap', gap } as const;
-  const external = isValidElement<TriggerProps>(trigger);
-  const content = external ? trigger.props.children : undefined;
-  const triggerText =
-    isValidElement<TriggerProps>(content) && content.type === Text
-      ? content.props.children
-      : content;
+  const external = isValidElement(trigger);
+  const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const name = unread.length
     ? triggerLabel.replaceAll('{heading}', () => heading).replaceAll('{count}', count)
     : heading;
   const filters = [
-    { value: 'all', label: allLabel },
-    { value: 'mentions', label: mentionsLabel },
-    { value: 'unread', label: unreadFilterLabel.replaceAll('{count}', count) },
+    ['all', allLabel],
+    ['mentions', mentionsLabel],
+    ['unread', unreadFilterLabel.replaceAll('{count}', count)],
   ] as const;
   function markRead(ids: string[]) {
     setReadIds((previous) => new Set([...previous, ...ids]));
   }
   function openItem(item: KiNotificationItem) {
-    const isUnread = isNotificationUnread(item, activeRead);
-    if (isUnread) markRead([item.id]);
-    setSelection({ value: item.id, id: item.id, ...(isUnread ? { readIds: [item.id] } : {}) });
+    const { id } = item;
+    const readIds = isNotificationUnread(item, activeRead) ? [id] : undefined;
+    if (readIds) markRead(readIds);
+    setSelection({ value: id, id, ...(readIds && { readIds }) });
   }
   function action(label: string, value: string, disabled = false) {
     return (
@@ -153,9 +137,9 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         paint={paint}
         onActivate={() => {
           if (value === 'mark-all-read') {
-            const ids = unread.map(({ id }) => id);
-            markRead(ids);
-            setSelection({ value, readIds: ids });
+            const readIds = unread.map(({ id }) => id);
+            markRead(readIds);
+            setSelection({ value, readIds });
           } else setSelection({ value });
         }}
       >
@@ -196,8 +180,8 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         label={heading}
         closeLabel={closeLabel}
         ink={ink}
-        trigger={trigger}
-        triggerName={typeof triggerText === 'string' ? triggerText : heading}
+        trigger={namedTrigger}
+        triggerName={triggerName}
         openerRef={external ? undefined : opener}
         placement="bottom-end"
         surface={{
@@ -220,7 +204,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
               {!!settingsLabel && action(settingsLabel, 'settings')}
             </View>
             <View accessibilityLabel={filterLabel} role="group" style={row}>
-              {filters.map(({ value, label }) => (
+              {filters.map(([value, label]) => (
                 <CompositeAction
                   key={value}
                   label={label}
@@ -246,7 +230,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                 </CompositeAction>
               ))}
             </View>
-            {!visible.length && <Text style={text}>{emptyLabel}</Text>}
+            {!groups.size && <Text style={text}>{emptyLabel}</Text>}
             {[...groups].map(([group, entries]) => (
               <View key={group} style={{ gap }}>
                 {!!group && (
@@ -259,7 +243,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                     key={item.id}
                     item={item}
                     unread={isNotificationUnread(item, activeRead)}
-                    unreadLabel={(title) => unreadLabel.replaceAll('{title}', () => title)}
+                    unreadLabel={unreadLabel}
                     onActivate={() => {
                       openItem(item);
                     }}

@@ -2,7 +2,7 @@
 // @spec:198-ki-notification-center
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Platform, Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { KiNotification } from '@kimen/react-native/ki-notification';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
@@ -189,23 +189,38 @@ it('S6 S7 S8 S9 accepts native declarations and replaces an external invoker wit
   expect(action('History')).toBeEnabled();
 });
 
-it('S9 names an Android disclosure for a plain or explicitly named external bell', async () => {
-  jest.replaceProperty(Platform, 'OS', 'android');
-  const plate = (accessibilityLabel?: string) => (
-    <KiNotificationCenter
-      for={
-        <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-          <Text>Activity</Text>
-        </Pressable>
-      }
-    />
-  );
-  const view = await renderOverlay(plate());
-  expect(action('Activity').props.accessibilityActions).toEqual([
-    { name: 'kimen-expand', label: 'Expand Activity' },
-  ]);
-  await view.rerender(overlayTheme(plate('History')));
-  expect(action('History').props.accessibilityActions).toEqual([
-    { name: 'kimen-expand', label: 'Expand History' },
-  ]);
-});
+it.each(['text', 'nested', 'render prop'] as const)(
+  'S9 names an Android disclosure for a %s external bell',
+  async (kind) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const plate = (accessibilityLabel?: string) => (
+      <KiNotificationCenter
+        for={
+          <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+            {kind === 'text' ? (
+              <Text>Activity</Text>
+            ) : kind === 'nested' ? (
+              <View>
+                <Text>Activity</Text>
+              </View>
+            ) : (
+              () => (
+                <View>
+                  <Text>Activity</Text>
+                </View>
+              )
+            )}
+          </Pressable>
+        }
+      />
+    );
+    const view = await renderOverlay(plate());
+    expect(action('Activity').props.accessibilityActions).toEqual([
+      { name: 'kimen-expand', label: 'Expand Activity' },
+    ]);
+    await view.rerender(overlayTheme(plate('History')));
+    expect(action('History').props.accessibilityActions).toEqual([
+      { name: 'kimen-expand', label: 'Expand History' },
+    ]);
+  },
+);

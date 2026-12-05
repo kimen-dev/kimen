@@ -13,13 +13,7 @@ export function KiNotification(props: KiNotificationProps) {
   const resolved = resolveKiNotificationProps(props);
   const item = notificationDeclaration(resolved);
   if (!item.id || !item.title) return null;
-  return (
-    <NotificationRow
-      item={item}
-      unread={!item.read}
-      unreadLabel={(title) => unreadLabel.replaceAll('{title}', () => title)}
-    />
-  );
+  return <NotificationRow item={item} unread={!item.read} unreadLabel={unreadLabel} />;
 }
 
 canonicalGenUiViews.set(KiNotification, 'ki-notification');

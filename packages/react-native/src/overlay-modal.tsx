@@ -127,7 +127,7 @@ export function OverlayModal({
             focusable={false}
             importantForAccessibility="no-hide-descendants"
             onPress={dismissFromScrim}
-            style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+            style={{ position: 'absolute', inset: zero }}
           />
         )}
         <OverlaySafeArea insets={modalInsets} pointerEvents="box-none" style={{ flex: 1 }}>

@@ -4,8 +4,6 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
-import { nativeName, readAccessibilityProp } from './accessibility-props.js';
-import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
@@ -17,13 +15,13 @@ import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
-import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
 interface CompositeSheetProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   role: 'menu' | 'dialog';
+  moveFocus?: boolean | undefined;
   label?: string | undefined;
   closeLabel: string;
   ink: string;
@@ -42,13 +40,19 @@ interface CompositeSheetProps {
     close: () => void,
     closing: OverlayClosingRef,
   ) => ReactNode;
-  surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
+  surface: ViewStyle & {
+    backgroundColor: string;
+    maxWidth: number;
+    minWidth?: number;
+    maxHeight?: number;
+  };
 }
 
 export function CompositeSheet({
   open,
   setOpen,
   role,
+  moveFocus = true,
   label,
   closeLabel,
   ink,
@@ -61,11 +65,10 @@ export function CompositeSheet({
   lightDismiss = true,
   onClosed,
   initialFocus,
-  childEntry = false,
+  childEntry,
   children,
   surface,
 }: CompositeSheetProps) {
-  const moveFocus = useSheetEntryFocus(open);
   const {
     value: { direction, reducedMotion, tokens },
     disclosureLabels,
@@ -77,17 +80,15 @@ export function CompositeSheet({
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const external = isValidElement<NativeAccessibilityProps>(trigger);
-  const ownRef = useRef<OverlayFocusTarget>(null);
+  const external = isValidElement(trigger);
+  const triggerRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
-  const awaitingAnchor = useRef(false);
+  const shown = useRef(false);
   const settleAnchor = useCallback(() => {
-    if (!awaitingAnchor.current) return;
-    awaitingAnchor.current = false;
-    setAnchorReady(true);
+    if (shown.current) setAnchorReady(true);
   }, []);
   const anchor = useMeasuredFrame(external && present, settleAnchor);
-  const measureTrigger = anchor.measure;
+  const { measure: measureTrigger, frame: anchorFrame } = anchor;
   useLayoutEffect(() => {
     measureTrigger();
   }, [measureTrigger, trigger]);
@@ -98,20 +99,13 @@ export function CompositeSheet({
     if (!present) {
       setSafeLayout(undefined);
       setAnchorReady(false);
-      awaitingAnchor.current = false;
+      shown.current = false;
     }
   }, [present]);
   function layoutViewport({ nativeEvent: { layout } }: LayoutChangeEvent) {
     const { x, y, width, height } = layout;
     if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0) return;
-    setSafeLayout((previous) =>
-      previous?.x === x &&
-      previous.y === y &&
-      previous.width === width &&
-      previous.height === height
-        ? previous
-        : layout,
-    );
+    setSafeLayout(layout);
     viewport.measure();
   }
   const { panel, onLayout } = usePanelLayout(external && present);
@@ -124,52 +118,37 @@ export function CompositeSheet({
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
   const effective =
-    anchor.frame &&
+    anchorFrame &&
     panel &&
     anchorPosition(
-      anchor.frame,
+      anchorFrame,
       { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
       usable,
       placement,
       direction,
       tokens['ki-anchored-surface-gap'],
     );
-  const sheet = !external;
   const closing = useOverlayClosing(open);
   const close = () => {
     if (closing.current) return;
     closing.current = true;
     setOpen(false);
   };
-  const requestOpen = (next: boolean) => {
-    if (next) setOpen(true);
-    else close();
+  const toggle = () => {
+    if (open) close();
+    else setOpen(true);
   };
-  const name =
-    label ??
-    triggerName ??
-    (external ? readAccessibilityProp(trigger.props, nativeName) : undefined);
-
   return (
     <>
       {external && (
         <Trigger
           anchorRef={anchor.ref}
-          triggerRef={ownRef}
-          onLayout={anchor.measure}
+          triggerRef={triggerRef}
+          onLayout={measureTrigger}
           prepare={(control, pilot) =>
-            prepareOverlayDisclosure(
-              control,
-              pilot,
-              open,
-              requestOpen,
-              disclosureLabels,
-              triggerName,
-            )
+            prepareOverlayDisclosure(control, pilot, open, toggle, disclosureLabels, triggerName)
           }
-          onActivate={() => {
-            requestOpen(!open);
-          }}
+          onActivate={toggle}
         >
           {trigger}
         </Trigger>
@@ -177,28 +156,53 @@ export function CompositeSheet({
       <OverlayModal
         present={present}
         interactive={open}
-        focusReady={open && (!external || (anchorReady && Boolean(effective)))}
+        focusReady={open && (!external || (anchorReady && !!effective))}
         moveFocus={moveFocus}
-        openerRef={openerRef ?? ownRef}
-        label={name}
+        openerRef={openerRef ?? triggerRef}
+        label={label}
         initialFocus={initialFocus}
         scrim={scrim}
         onScrim={lightDismiss ? close : undefined}
         onEscape={close}
         onShow={() => {
           if (!external) return;
-          awaitingAnchor.current = true;
+          shown.current = true;
           measureTrigger();
         }}
         onClosed={onClosed}
       >
         {(entry, panelRef) => {
-          const closeAction = (
-            <View style={{ alignSelf: 'flex-end' }}>
+          const panelView = present && (
+            <Animated.View
+              ref={panelRef}
+              onLayout={external ? onLayout : undefined}
+              collapsable={false}
+              role={role}
+              accessibilityLabel={label}
+              testID="kimen-composite-sheet"
+              style={{
+                ...surface,
+                opacity,
+                direction,
+                alignSelf: external ? 'stretch' : 'center',
+                position: external && !effective ? undefined : 'absolute',
+                bottom: external ? undefined : zero,
+                width: external ? undefined : fullUsableExtent,
+                start: effective?.start,
+                top: effective?.y,
+                maxWidth,
+                minWidth: Math.min(surface.minWidth ?? zero, maxWidth),
+                maxHeight,
+              }}
+            >
+              <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
+                {children(entry, close, closing)}
+              </ScrollView>
               <CompositeAction
                 controlRef={childEntry ? undefined : entry}
                 label={closeLabel}
                 paint={{ fill: surface.backgroundColor, ink }}
+                style={{ alignSelf: 'flex-end' }}
                 onActivate={close}
               >
                 {(color) => (
@@ -207,38 +211,6 @@ export function CompositeSheet({
                   </Text>
                 )}
               </CompositeAction>
-            </View>
-          );
-          const panelView = present && (
-            <Animated.View
-              ref={panelRef}
-              onLayout={external ? onLayout : undefined}
-              collapsable={false}
-              role={role}
-              accessibilityLabel={name}
-              testID="kimen-composite-sheet"
-              style={{
-                ...surface,
-                opacity,
-                direction,
-                alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
-                position: effective || sheet ? 'absolute' : undefined,
-                bottom: sheet ? zero : undefined,
-                width: sheet ? fullUsableExtent : undefined,
-                start: effective?.start,
-                top: effective?.y,
-                maxWidth,
-                minWidth: Math.min(
-                  typeof surface.minWidth === 'number' ? surface.minWidth : zero,
-                  maxWidth,
-                ),
-                maxHeight,
-              }}
-            >
-              <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-                {children(entry, close, closing)}
-              </ScrollView>
-              {closeAction}
             </Animated.View>
           );
           return (
