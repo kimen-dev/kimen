@@ -13,6 +13,10 @@ import {
   pendingReleaseCase,
   updateChoices,
 } from '../../elements/browser-tests/fixtures/select-value-cases.js';
+import {
+  selectFormSnapshot,
+  type ValidatingSelect,
+} from '../../elements/browser-tests/fixtures/select-native-oracle.js';
 import { KiOption } from '../src/ki-option';
 import type { KiSelectEvents } from '../src/ki-select';
 import { createComponent } from '../src/runtime';
@@ -700,7 +704,9 @@ it.each(Object.entries(selectDeliveryEntries))(
         const native = nativeForm.querySelector('select');
         if (!native) throw new Error('missing native release oracle');
         native.value = 'fr';
-        const renderField = (supplied: boolean) => { flushSync(() => { resetRoot.render(
+        const renderField = (supplied: boolean) => {
+          flushSync(() => {
+            resetRoot.render(
               <BeforeUpgradeSelect
                 label="Country"
                 name="country"
@@ -710,8 +716,9 @@ it.each(Object.entries(selectDeliveryEntries))(
                 {createElement('ki-option', { value: '' }, 'All')}
                 {createElement('ki-option', { value: 'fr' }, 'France')}
               </BeforeUpgradeSelect>,
-            ); },
-          ); };
+            );
+          });
+        };
 
         try {
           renderField(true);
@@ -727,7 +734,11 @@ it.each(Object.entries(selectDeliveryEntries))(
           await expect
             .poll(() => labels(resetForm))
             .toEqual([native.selectedOptions[0]?.textContent]);
-          expect([...new realm.FormData(resetForm)]).toEqual([...new realm.FormData(nativeForm)]);
+          const resetField = resetForm.querySelector<ValidatingSelect>('ki-select');
+          if (!resetField) throw new Error('missing released Select');
+          expect(selectFormSnapshot(resetField, resetForm, realm)).toEqual(
+            selectFormSnapshot(native, nativeForm, realm),
+          );
         } finally {
           resetRoot.unmount();
           resetForm.remove();

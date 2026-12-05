@@ -1,5 +1,6 @@
 // @spec:005-ki-select
 import { expect, it } from 'vitest';
+import { selectFormSnapshot, type ValidatingSelect } from './fixtures/select-native-oracle';
 
 type Realm = Window & typeof globalThis & { selectFixtureReady: () => void };
 type Select = HTMLElement & { value: string };
@@ -239,8 +240,6 @@ it.each(Object.entries(entrypoints))(
   },
 );
 
-type ValidatingSelect = Select &
-  Pick<HTMLSelectElement, 'setCustomValidity' | 'validity' | 'validationMessage'>;
 type Operation =
   | { kind: 'value' | 'imperative' | 'declarative'; value: string }
   | { kind: 'required'; value: boolean }
@@ -257,21 +256,12 @@ const allowedDifferences = {
     native: { value: '', selected: 'All', formData: [['country', '']] },
     kimen: { value: '', selected: null, formData: [] },
   },
+  removedSelection: {
+    spec: '005 S25: removal or replacement clears the selected option by identity',
+    native: { value: '', selected: 'All', formData: [['country', '']] },
+    kimen: { value: '', selected: null, formData: [] },
+  },
 } as const;
-
-const validationFlags = [
-  'badInput',
-  'customError',
-  'patternMismatch',
-  'rangeOverflow',
-  'rangeUnderflow',
-  'stepMismatch',
-  'tooLong',
-  'tooShort',
-  'typeMismatch',
-  'valid',
-  'valueMissing',
-] as const;
 
 it.each(Object.entries(entrypoints))(
   'S5 S14 S15 S24 S25 S34 agrees with the native form lifecycle in %s',
@@ -365,27 +355,15 @@ it.each(Object.entries(entrypoints))(
             }
           }
 
-          function snapshot(field: ValidatingSelect | HTMLSelectElement, form: HTMLFormElement) {
-            const selected =
-              field instanceof realm.HTMLSelectElement
-                ? field.selectedOptions[0]?.textContent
-                : field.shadowRoot?.querySelector('[role="option"][aria-selected="true"]')
-                    ?.textContent;
-            return {
-              value: field.value,
-              validity: validationFlags.map((flag) => field.validity[flag]),
-              validationMessage: field.validationMessage,
-              formData: [...new realm.FormData(form)],
-              selected: selected ?? null,
-            };
-          }
           async function compare(step: string, difference?: keyof typeof allowedDifferences) {
             await expect.poll(rendered).toBe(true);
-            const expected = snapshot(native, nativeForm);
+            const expected = selectFormSnapshot(native, nativeForm, realm);
             const allowed = difference && allowedDifferences[difference];
             if (allowed) expect(expected, allowed.spec).toMatchObject(allowed.native);
             await expect
-              .poll(() => snapshot(kimen, kimenForm), { message: allowed ? allowed.spec : step })
+              .poll(() => selectFormSnapshot(kimen, kimenForm, realm), {
+                message: allowed ? allowed.spec : step,
+              })
               .toEqual(allowed ? { ...expected, ...allowed.kimen } : expected);
             expect(events).toEqual([]);
           }
@@ -414,14 +392,21 @@ it.each(Object.entries(entrypoints))(
             { kind: 'imperative', value: '' },
             { kind: 'required', value: false },
             { kind: 'add' },
+            { kind: 'value', value: 'pt' },
             { kind: 'replace' },
+            { kind: 'value', value: 'pt' },
             { kind: 'remove' },
+            { kind: 'value', value: '' },
             { kind: 'required', value: true },
             { kind: 'reset' },
           ];
           for (const [index, operation] of live.entries()) {
             apply(operation, index);
-            await compare(`live: ${operation.kind}`);
+            const removedChoice = operation.kind === 'remove' || operation.kind === 'replace';
+            await compare(
+              `live: ${operation.kind}`,
+              removedChoice ? 'removedSelection' : undefined,
+            );
           }
           nativeForm.remove();
           kimenForm.remove();
