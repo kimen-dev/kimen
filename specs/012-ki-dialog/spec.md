@@ -387,8 +387,8 @@ Feature: Dialog
 
 - **FR-001**: The dialog MUST expose an `open` boolean attribute, reflected
   at all times. Presence requests presentation and absence requests dismissal.
-  The default is closed. A user dismissal clears the attribute at settlement
-  unless a newer instruction requests another opening.
+  The default is closed. Accepting a user dismissal clears the attribute
+  immediately unless a newer instruction requests another opening.
 - **FR-002**: The dialog MUST expose `show()` and `close()` methods with the
   same observable results as adding/removing `open`; redundant calls
   (`show()` while open, `close()` while closed) are no-ops.

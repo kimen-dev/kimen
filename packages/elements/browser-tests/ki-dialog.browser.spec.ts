@@ -929,7 +929,7 @@ describe('ki-dialog in a real browser', () => {
             void blocker.show();
           }
           el.heading = 'Reopened decision';
-          expect(el.open).toBe(true);
+          expect(el.open).toBe(false);
           if (request === 'method') void el.show();
           else el.open = true;
         },
@@ -1103,23 +1103,36 @@ describe('ki-dialog in a real browser', () => {
     expect(el.open).toBe(false);
   });
 
-  it('S15 S25 suppresses a native close interrupted by removal', async () => {
-    cleanup();
-    const el = await mountDialog();
-    const notices: CloseReason[] = [];
-    el.addEventListener('ki-close', (event) => {
-      notices.push((event as KiCloseEvent).detail.reason);
-    });
-    await openDialog(el);
+  it.each([false, true])(
+    'S8 S15 S19 S25 keeps Escape accepted across a move (newer show: %s)',
+    async (reopen) => {
+      cleanup();
+      const el = await mountDialog();
+      const opened = vi.fn<(event: Event) => void>();
+      const closed = vi.fn<(event: Event) => void>();
+      el.addEventListener('ki-open', opened);
+      el.addEventListener('ki-close', closed);
+      await openDialog(el);
+      const dialog = internalDialog(el);
 
-    internalDialog(el).close();
-    el.remove();
-
-    expect(el.open).toBe(true);
-    document.body.append(el);
-    await waitFor(() => internalDialog(el).matches(':modal'), 'requested presentation reconciled');
-    expect(notices).toEqual([]);
-  });
+      // Trigger native Escape synchronously so the move precedes the close
+      // event and the exit transition's settlement.
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      expect(el.open).toBe(false);
+      const next = reopen ? el.show() : undefined;
+      moveToNewParent(el);
+      await next;
+      await expect.poll(() => dialog.matches(':modal')).toBe(reopen);
+      await expect.poll(() => opened.mock.calls.length).toBe(reopen ? 2 : 1);
+      expect(el.open).toBe(reopen);
+      expect(opened.mock.calls.map(([event]) => (event as KiOpenEvent).detail.openingId)).toEqual(
+        reopen ? [1, 2] : [1],
+      );
+      expect(closed.mock.calls.map(([event]) => (event as KiCloseEvent).detail)).toEqual([
+        { reason: 'escape', phase: 'completion', openingId: 1 },
+      ]);
+    },
+  );
 
   it('S6 opening from the keyboard follows focus-entry priority with visible focus', async () => {
     cleanup();
@@ -1853,7 +1866,7 @@ describe('ki-dialog in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     const event = await closed;
 
-    expect(openOnCancel, 'the cancellation event does not reflect an unsettled state').toBe(true);
+    expect(openOnCancel, 'an accepted Escape clears desired visibility immediately').toBe(false);
     expect(el.open).toBe(false);
     expect(event.detail.reason).toBe('escape');
     expect(document.activeElement).toBe(opener);

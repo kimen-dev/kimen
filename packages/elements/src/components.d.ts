@@ -3155,7 +3155,7 @@ export namespace Components {
          */
         "heading": string;
         /**
-          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. A user dismissal clears it when the dialog finishes closing. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open": boolean;
@@ -16019,7 +16019,7 @@ declare namespace LocalJSX {
          */
         "onKi-open"?: (event: KiDialogCustomEvent<KiDialogOpenDetail>) => void;
         /**
-          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. A user dismissal clears it when the dialog finishes closing. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open"?: boolean;
