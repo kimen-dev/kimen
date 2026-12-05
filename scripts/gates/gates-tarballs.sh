@@ -44,13 +44,29 @@ fi
 mkdir -p "$candidate"
 export NPM_CONFIG_OFFLINE=true npm_config_offline=true pnpm_config_offline=true
 status=0
+evidence=''
+audit_step() {
+  if [ -n "$evidence" ]; then
+    printf 'release\t%s\t%s\n' "$1" "$2" >>"$evidence/audit.tsv"
+  fi
+}
+not_run() {
+  printf '%s: not run (%s)\n' "$1" "$2"
+  audit_step "$1" not-run
+  if [ "$status" = 0 ]; then status=1; fi
+}
 run_audit() {
-  local label="$1" log="$2" check_status=0
+  local label="$1" log="$2" outcome=green
   shift 2
+  check_status=0
   "$@" >"$log" 2>&1 || check_status=$?
   cat "$log"
   printf '%s exit %s (%s)\n' "$label" "$check_status" "$log"
-  if [ "$check_status" != 0 ]; then status="$check_status"; fi
+  if [ "$check_status" != 0 ]; then
+    status="$check_status"
+    outcome=red
+  fi
+  audit_step "$label" "$outcome"
 }
 
 record_release_verdict() {
@@ -64,11 +80,19 @@ record_release_verdict() {
 
 if [ "$release" = true ]; then
   export KIMEN_OFFLINE_RELEASE=1 COREPACK_ENABLE_NETWORK=0 UV_OFFLINE=1 PIP_NO_INDEX=1
-  export KIMEN_GATE_SCOPE=full KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
+  export KIMEN_GATE_SCOPE=full KIMEN_RELEASE_AUDIT=1 KIMEN_REQUIRE_ANIMATION_BASELINES=1 KIMEN_REQUIRE_RELEASE_VISUALS=1
   evidence="$(mktemp -d "$candidate/evidence.XXXXXX")"
   run_audit 'Offline release prerequisites' "$candidate/prerequisites.log" \
     bash scripts/gates/check-release-prerequisites.sh
   if [ "$status" != 0 ]; then
+    for label in 'Core suites' 'Candidate build' 'Independent candidate verification' 'Node consumer' \
+      'Compose release evidence' 'Capability evidence'; do
+      not_run "$label" 'offline prerequisites failed'
+    done
+    for engine in "${engines[@]}"; do
+      not_run "Browser suite $engine" 'offline prerequisites failed'
+      not_run "Packed consumer $engine" 'offline prerequisites failed'
+    done
     record_release_verdict
     exit "$status"
   fi
@@ -84,6 +108,7 @@ fi
 result="$candidate/candidate-result.json"
 digest=''
 if build_candidate >"$result"; then
+  audit_step 'Candidate build' green
   if [ "$release" = true ]; then
     printf 'core\trelease-tarballs\tgreen\n' >>"$evidence/core.tsv"
   fi
@@ -98,10 +123,13 @@ if build_candidate >"$result"; then
     --archive "$archive" --sha256 "$digest" --npm-cache "$cache/npm"
 else
   status=$?
+  audit_step 'Candidate build' red
   if [ "$release" = true ]; then
     printf 'core\trelease-tarballs\tred\n' >>"$evidence/core.tsv"
+    not_run 'Independent candidate verification' 'candidate build failed'
   fi
-  printf 'Candidate build exit %s. Packed consumers could not run.\n' "$status" >&2
+  not_run 'Node consumer' 'candidate build failed'
+  printf 'Candidate build exit %s.\n' "$status" >&2
 fi
 
 browser_evidence=()
@@ -117,16 +145,20 @@ for engine in "${engines[@]}"; do
     run_audit "Packed consumer $engine" "$candidate/consumer-$engine.log" \
       env KIMEN_BROWSER_ENGINE="$engine" node scripts/release/packed-consumer.mjs \
       --archive "$archive" --sha256 "$digest" --cache-dir "$cache"
+  else
+    not_run "Packed consumer $engine" 'candidate build failed'
   fi
 done
 if [ "$release" = true ]; then
   run_audit 'Compose release evidence' "$candidate/compose-evidence.log" \
     node scripts/release/compose-gate-evidence.mjs --core "$evidence/core.tsv" \
     --output "$evidence/release-gates.tsv" "${browser_evidence[@]}"
-  if [ "$status" = 0 ]; then
+  if [ "$check_status" = 0 ]; then
     run_audit 'Capability evidence' "$candidate/capability-evidence.log" \
       node scripts/gates/check-capabilities.mjs --write-evidence "$evidence/capabilities.json" \
       --gate-evidence "$evidence/release-gates.tsv"
+  else
+    not_run 'Capability evidence' 'release evidence could not be composed'
   fi
   record_release_verdict
 fi

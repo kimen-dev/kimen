@@ -67,6 +67,12 @@ async function browserFixture(t, { preparedEngine } = {}) {
     [
       '#!/usr/bin/env bash',
       'printf "%s|%s\\n" "${KIMEN_BROWSER_ENGINE:-unset}" "$*" >>"$KIMEN_TEST_COMMAND_LOG"',
+      'if [[ "${KIMEN_TEST_FAIL_BOTH:-}" == 1 ]]; then',
+      '  case "$*" in',
+      '    *"@kimen/elements:test-browser"*) echo "Elements probe failed"; exit 21 ;;',
+      '    *"@kimen/animation:test-browser"*) echo "Animation probe failed"; exit 22 ;;',
+      '  esac',
+      'fi',
       'if [[ "$*" == *"@kimen/mcp-server:test-browser"* ]]; then',
       '  [[ "$KIMEN_REQUIRE_ANIMATION_BROWSER" == 1 && "$KIMEN_SKIP_ANIMATION_BROWSER" == 0 ]] || exit 17',
       '  [[ -x "$KIMEN_CHROMIUM_PATH" && "$KIMEN_CHROMIUM_PATH" == "$PLAYWRIGHT_BROWSERS_PATH/"* ]] || exit 18',
@@ -640,6 +646,19 @@ test('the MCP browser suite runs in required mode with the exact prepared Chromi
     'chromium|exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1',
   );
   assert.equal(commands.length, 2);
+});
+
+test('S6 an audit records independent Elements and Animation browser failures', async (t) => {
+  const fixture = await browserFixture(t, { preparedEngine: 'firefox' });
+  const result = runBrowserGate(fixture, 'firefox', {
+    KIMEN_RELEASE_AUDIT: '1',
+    KIMEN_TEST_FAIL_BOTH: '1',
+  });
+  assert.equal(result.status, 1, diagnostic(result));
+  assert.match(result.stdout, /Elements probe failed[\s\S]*Animation probe failed/u);
+  const evidence = await readBrowserEvidence(fixture);
+  assert.match(evidence, /^browser\ttest-browser:firefox\tred$/mu);
+  assert.match(evidence, /^browser\ttest-browser-animation:firefox\tred$/mu);
 });
 
 test('S6 MCP export belongs to the Chromium target even when Core inherits an opt-in', async () => {

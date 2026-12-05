@@ -243,7 +243,8 @@ function fakePlaywrightBoundary() {
       return context;
     },
   };
-  const launch = async ({ headless }) => {
+  const launch = async ({ headless, channel }) => {
+    state.channel = channel;
     expect(headless).toBe(true);
     return browser;
   };
@@ -497,6 +498,7 @@ describe('packed consumer mutation boundary', () => {
     });
     expect(fake.state).toMatchObject({
       browserClosed: true,
+      channel: 'chromium',
       fulfilledModules: 1,
       scriptAdded: true,
       themeReadBeforeScript: true,
@@ -981,6 +983,7 @@ describe('packed consumer mutation boundary', () => {
     const runtime = consumerContractModule.consumerRuntime({ selectBrowserEngine: override });
     expect(Object.keys(runtime).sort()).toEqual([
       'assertImportsAreExported',
+      'audit',
       'bundleLoaderApplications',
       'compileSnippets',
       'installTarballs',

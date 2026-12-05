@@ -28,7 +28,11 @@ import {
   moduleSpecifiers,
   readPackedLlmsFromTarball,
 } from '../consumer-contract.mjs';
-import { loaderBundleEvidence } from '../consumer-loader-bundles.mjs';
+import {
+  bundleLoaderApplications,
+  LOADER_PROBE_APPLICATION,
+  loaderBundleEvidence,
+} from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -40,6 +44,119 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
+
+test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        bundleLoaderApplications: async () => [],
+        runLoaderBundleSmoke: async () => {
+          throw new Error('injected loader failure');
+        },
+      },
+    ),
+    /registration call[\s\S]*injected loader failure/u,
+  );
+});
+
+test('S8 an invalid Elements quickstart still reports a separate packed Animation failure', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  await assert.rejects(
+    executeConsumerContract({
+      'elements-tarball': fixture.elementsTarball,
+      'tokens-tarball': fixture.tokensTarball,
+      'animation-tarball': join(fixture.root, 'missing-animation.tgz'),
+      llms: fixture.llms,
+      'consumer-dir': fixture.consumer,
+      'cache-dir': join(fixture.root, 'cache'),
+      report: fixture.report,
+    }),
+    /registration call[\s\S]*Packed Animation:.*missing-animation\.tgz/iu,
+  );
+});
+
+test('S3 esbuild and Vite identify the implementation in a symlinked workspace package', async (t) => {
+  const consumerDirectory = await mkdtemp(join(tmpdir(), 'kimen-linked-loader-'));
+  t.after(() => rm(consumerDirectory, { force: true, recursive: true }));
+  const scope = join(consumerDirectory, 'node_modules/@kimen');
+  await mkdir(scope, { recursive: true });
+  await symlink(join(repositoryRoot, 'packages/elements'), join(scope, 'elements'));
+  const foreign = 'fixture/@kimen/elements/dist/ki-dialog.js';
+  await writeFixtureFile(consumerDirectory, foreign, 'globalThis.fixtureStarted = true;');
+  for (const bundle of await bundleLoaderApplications({
+    consumerDirectory,
+    source: `import "../${foreign}";\n${LOADER_PROBE_APPLICATION}`,
+  })) {
+    const requested = [...bundle.outputs]
+      .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+      .map(([file]) => file);
+    assert.equal(
+      loaderBundleEvidence({
+        ...bundle,
+        engine: 'chromium',
+        requested,
+        startupRequested: [],
+        blocked: [],
+        errors: [],
+        observation: { hydrated: true, shadowButtonRendered: true, startupPageEmpty: true },
+      }).componentChunkLoaded,
+      true,
+      bundle.bundler,
+    );
+  }
+});
+
+test('S3 both bundlers reject an implementation dynamically fetched before the button is mounted', async (t) => {
+  const fixture = await createConsumerFixture(t, { preloadButton: 'dynamic' });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  await assert.rejects(
+    runPackedConsumer(options, {
+      verify,
+      runContract: (inputs) =>
+        executeConsumerContract(inputs, {
+          runBrowserSmoke: async () => ({}),
+          async runLoaderBundleSmoke({ bundles, engine }) {
+            for (const bundle of bundles) {
+              const implementation = [...bundle.outputs]
+                .filter(([, chunk]) => chunk.buttonModules.includes('ki-button2'))
+                .map(([file]) => file);
+              assert.ok(implementation.length > 0, bundle.bundler);
+              assert.throws(
+                () =>
+                  loaderBundleEvidence({
+                    ...bundle,
+                    engine,
+                    startupRequested: implementation,
+                    requested: [...bundle.outputs.keys()],
+                    blocked: [],
+                    errors: [],
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
+                  }),
+                /"startupImplementation":\["[^"]+\.js"\]/u,
+                bundle.bundler,
+              );
+            }
+            throw new Error('dynamic startup import rejected by both bundlers');
+          },
+        }),
+    }),
+    /dynamic startup import rejected by both bundlers/u,
+  );
+});
 
 test('@spec:018-project-integrity-hardening S8 parses minified, re-exported, and dynamic ESM specifiers', () => {
   assert.deepEqual(
@@ -606,19 +723,23 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
       await executeConsumerContract(inputs, {
         runBrowserSmoke: async () => ({}),
         async runLoaderBundleSmoke({ bundles, engine }) {
-          for (const { bundler, directory, outputs } of bundles) {
-            const files = await readdir(directory, { recursive: true });
-            const main = files.find((path) => /(?:^|\/)(?:main|index[^/]*)\.js$/u.test(path));
-            const button = files.find((path) => /(?:^|\/)ki-button[.-][^/]*\.js$/u.test(path));
-            assert.ok(main && button, `${bundler}: ${files.join(', ')}`);
+          for (const { bundler, outputs } of bundles) {
+            const requested = [...outputs]
+              .filter(([, chunk]) => chunk.entry || chunk.buttonModules.length > 0)
+              .map(([file]) => file);
             assert.throws(
               () =>
                 loaderBundleEvidence({
                   bundler,
                   engine,
                   outputs,
-                  observation: { hydrated: true, shadowButtonRendered: true },
-                  requested: ['index.html', main, button],
+                  observation: {
+                    hydrated: true,
+                    shadowButtonRendered: true,
+                    startupPageEmpty: true,
+                  },
+                  requested,
+                  startupRequested: [],
                   blocked: [],
                   errors: [],
                 }),
@@ -648,20 +769,21 @@ test('S3 both bundlers reject a packed button implementation reached by startup 
           runBrowserSmoke: async () => ({}),
           async runLoaderBundleSmoke({ bundles, engine }) {
             for (const bundle of bundles) {
-              const requested = await readdir(bundle.directory, { recursive: true });
-              assert.ok(
-                requested.some((file) => /(?:^|\/)ki-button[.-].*\.js$/u.test(file)),
-                requested,
-              );
+              const requested = [...bundle.outputs.keys()];
               assert.throws(
                 () =>
                   loaderBundleEvidence({
                     ...bundle,
                     engine,
                     requested,
+                    startupRequested: [],
                     blocked: [],
                     errors: [],
-                    observation: { hydrated: true, shadowButtonRendered: true },
+                    observation: {
+                      hydrated: true,
+                      shadowButtonRendered: true,
+                      startupPageEmpty: true,
+                    },
                   }),
                 /"startupImplementation":\["[^"]+\.js"\]/u,
                 bundle.bundler,

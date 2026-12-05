@@ -1,12 +1,69 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
+
+test('S6 Linux release preflight probes the prepared Chromium with its sandbox enabled', async (t) => {
+  const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-sandbox-preflight-'));
+  t.after(() => rm(fixture, { force: true, recursive: true }));
+  const gates = join(fixture, 'scripts/gates');
+  const lib = join(fixture, 'scripts/lib');
+  const bin = join(fixture, 'bin');
+  const browsers = join(fixture, 'browsers');
+  await Promise.all([gates, lib, bin, browsers].map((path) => mkdir(path, { recursive: true })));
+  const chromium = join(browsers, 'chrome');
+  const launch = join(fixture, 'launch.json');
+  await Promise.all([
+    copyFile(
+      new URL('scripts/gates/check-release-prerequisites.sh', root),
+      join(gates, 'check-release-prerequisites.sh'),
+    ),
+    ...['cache-env.sh', 'check-release-toolchain.sh', 'semgrep-scan.sh'].map((name) =>
+      writeFile(join(gates, name), 'exit 0\n'),
+    ),
+    writeFile(join(fixture, 'package.json'), '{"packageManager":"pnpm@12.24.0"}\n'),
+    writeFile(join(bin, 'uname'), '#!/bin/sh\necho Linux\n', { mode: 0o755 }),
+    writeFile(join(bin, 'corepack'), '#!/bin/sh\necho 12.24.0\n', { mode: 0o755 }),
+    writeFile(chromium, '#!/bin/sh\nexit 0\n', { mode: 0o755 }),
+    writeFile(
+      join(lib, 'elements-playwright.mjs'),
+      `
+      import { writeFileSync } from 'node:fs';
+      export function loadElementsPlaywright() {
+        const stub = { executablePath: () => ${JSON.stringify(chromium)} };
+        return {
+          chromium: { ...stub, launch: (options) => {
+            writeFileSync(${JSON.stringify(launch)}, JSON.stringify(options));
+            throw new Error('fixture: sandboxed Chromium could not create a user namespace');
+          } },
+          firefox: stub,
+          webkit: stub,
+        };
+      }
+    `,
+    ),
+  ]);
+  const result = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
+    cwd: fixture,
+    env: {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH}`,
+      TMPDIR: fixture,
+      PLAYWRIGHT_BROWSERS_PATH: browsers,
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /fixture: sandboxed Chromium could not create a user namespace/u);
+  const options = JSON.parse(await readFile(launch, 'utf8'));
+  assert.equal(options.executablePath, await realpath(chromium));
+  assert.equal(options.chromiumSandbox, true);
+});
 
 test('the repository declares the Node floor required by the docs build', async () => {
   const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));

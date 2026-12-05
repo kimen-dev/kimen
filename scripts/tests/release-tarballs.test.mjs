@@ -148,6 +148,10 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
          if [ "$1" != webkit ] || [ "$FIXTURE_MISSING" != next ]; then
            printf 'browser\\ttest-next-browser:%s\\tgreen\\n' "$1"
          fi
+         printf 'browser\\trelease-visual-plan:elements:1\\tgreen\\n'
+         printf 'browser\\trelease-visual-plan:animation:1\\tgreen\\n'
+         printf 'browser\\trelease-visual-spec:elements/fixture:1\\tgreen\\n'
+         printf 'browser\\trelease-visual-spec:animation/scene:1\\tgreen\\n'
          if [ "$1" = webkit ] && [ "$FIXTURE_MISSING" = platform ] && [ "$KIMEN_REQUIRE_RELEASE_VISUALS" = 1 ]; then
            echo 'Linux visual baselines not verified' >&2
            printf 'browser\\trelease-visuals:webkit\\tred\\n'
@@ -243,5 +247,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
   assert.match(blocked.stdout, /Prepare a cross-device TMPDIR/u);
   assert.match(blocked.stdout, /Release audit not verified/u);
+  assert.match(blocked.stdout, /Browser suite firefox: not run/u);
+  assert.match(blocked.stdout, /Node consumer: not run/u);
   assert.equal(await readFile(calls, 'utf8'), '');
 });

@@ -127,15 +127,18 @@ record_browser_evidence() {
 }
 
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
-  if [ "$(uname -s)" != Linux ] ||
+  if [ "$SCOPE" != full ] || [ "$(uname -s)" != Linux ] ||
      [ "$(cat packages/elements/browser-tests/visual/ARMED)" != true ] ||
      [ "${KIMEN_REQUIRE_ANIMATION_BASELINES:-}" != 1 ]; then
-    record_browser_evidence "release-visuals:$ENGINE" red
-    fail 'Release visuals not verified. Use Linux with the armed Elements and Animation baselines.'
+    record_browser_evidence "release-visuals:$ENGINE" not-run
+    fail 'Release visuals not verified. Run the full suite on Linux with the armed Elements and Animation baselines.'
   fi
   export KIMEN_RUN_VISUALS=1
+  export KIMEN_RELEASE_VISUAL_RECEIPTS="$KIMEN_GATE_EVIDENCE_FILE.visual.jsonl"
+  : >"$KIMEN_RELEASE_VISUAL_RECEIPTS" || fail 'visual comparison receipts could not be initialized'
 fi
 
+browser_status=0
 run_browser_gate() {
   local name="$1"
   shift
@@ -146,7 +149,11 @@ run_browser_gate() {
   else
     record_browser_evidence "$name" red
     echo "── BROWSER[$ENGINE] $name: FAIL"
-    exit 1
+    if [ "$name" = config-typecheck ] ||
+       { [ "${KIMEN_RELEASE_AUDIT:-}" != 1 ] && [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" != 1 ]; }; then
+      exit 1
+    fi
+    browser_status=1
   fi
 }
 
@@ -252,6 +259,15 @@ if selected mcp-server; then
     pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
 fi
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then
-  record_browser_evidence "release-visuals:$ENGINE" green
+  if node scripts/gates/check-release-visual-evidence.mjs "$ENGINE" "${SHARD:-1/1}" \
+    "$KIMEN_RELEASE_VISUAL_RECEIPTS" >>"$KIMEN_GATE_EVIDENCE_FILE"; then
+    record_browser_evidence "release-visuals:$ENGINE" green
+  else
+    record_browser_evidence "release-visuals:$ENGINE" red
+    browser_status=1
+  fi
+fi
+if [ "$browser_status" != 0 ]; then
+  exit "$browser_status"
 fi
 echo "BROWSER GATE GREEN — engine=$ENGINE shard=${SHARD:-all} executable=$BROWSER_EXECUTABLE"
