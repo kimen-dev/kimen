@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import ts from 'typescript';
 
 test('S19: a direct element adopts its state when a bundler lowers fields to assignments', async () => {
-  const require = createRequire(import.meta.resolve('vitest'));
-  const { Window } = await import(require.resolve('happy-dom'));
+  const happyDom = createRequire(import.meta.resolve('vitest')).resolve('happy-dom');
+  const { Window } = await import(happyDom);
   const window = new Window({
     url: 'https://example.test/',
     settings: { disableCSSFileLoading: true },

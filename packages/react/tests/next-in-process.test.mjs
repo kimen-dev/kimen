@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assertSsrMatrix } from '../../elements/scripts/ssr-example-acceptance.mjs';
-import { inProcessNext } from './next-in-process.mjs';
+import { inProcessNext } from './fixtures/next/in-process.mjs';
 
 test('S18: the compiled App Router page renders the open sources and citation', async () => {
   const fixture = process.env.KIMEN_NEXT_FIXTURE;

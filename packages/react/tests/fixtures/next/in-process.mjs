@@ -1,11 +1,8 @@
 import { createServer, request } from 'node:http';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
 import { duplexPair } from 'node:stream';
+import next from 'next';
 
 export async function inProcessNext(fixture) {
-  const require = createRequire(join(fixture, 'package.json'));
-  const next = require('next');
   const app = next({ customServer: false, dev: false, dir: fixture });
   await app.prepare();
   const server = createServer(app.getRequestHandler());
