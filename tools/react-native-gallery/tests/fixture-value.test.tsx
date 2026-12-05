@@ -1,7 +1,11 @@
 // @spec:295-react-native-expo-gallery
+import { KiChart } from '@kimen/react-native/ki-chart';
+import type { KiChartProps } from '@kimen/react-native/ki-chart';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { expect, it } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { View } from 'react-native';
+import { themes } from '../generated/registry';
 import samples from '../generated/pages.json';
 import type { Page } from '../src/model';
 import { inspectFixtureValue } from './fixture-value';
@@ -57,3 +61,36 @@ it('S1 rejects an indicator with the right spoken position and the wrong active 
   inspectFixtureValue(screen.getByTestId('example'), fixture, violations);
   expect(violations).toEqual([expect.stringContaining('visible dot 3')]);
 });
+
+it.each([false, true])(
+  'S1 checks the funnel against its authored rows with empty-data mutation=%s',
+  async (empty) => {
+    const fixture = pages
+      .find(({ tag }) => tag === 'ki-chart')
+      ?.examples.find(({ props }) => props['heading'] === 'Workspace activation');
+    const theme = themes[0];
+    if (!fixture || !theme) throw new Error('Missing authored funnel fixture');
+    const authored = fixture.props as unknown as KiChartProps;
+    await render(
+      <KimenThemeProvider theme={theme.select} groups={theme.groups}>
+        <View testID="example">
+          <KiChart {...authored} {...(empty ? { data: { rows: [] } } : {})} />
+        </View>
+      </KimenThemeProvider>,
+    );
+    const viewData = screen.queryByRole('button', { name: 'View data' });
+    if (viewData) await fireEvent.press(viewData);
+    const violations: string[] = [];
+    inspectFixtureValue(screen.getByTestId('example'), fixture, violations);
+    expect(violations).toEqual(
+      empty
+        ? [
+            expect.stringContaining('Visits value 100'),
+            expect.stringContaining('Activated value 40'),
+            expect.stringContaining('Retained value 25'),
+            expect.stringContaining('painted funnel widths'),
+          ]
+        : [],
+    );
+  },
+);

@@ -1,8 +1,10 @@
+import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { Platform, StyleSheet, processColor } from 'react-native';
 import type { ColorValue, ViewStyle } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import type { FixtureNode } from '../src/model';
 import { fixtureNodes } from '../src/model';
+import { inspectChart } from './chart-output';
 import { renderedText, visible } from './rendered-invariants';
 
 const role = (host: TestInstance) => host.props['role'] ?? host.props['accessibilityRole'];
@@ -351,7 +353,9 @@ export function inspectFixtureValue(
     };
     const label = node.props['label'];
     const value = node.props['value'];
-    if (node.tag === 'ki-slider') {
+    if (node.tag === 'ki-chart') {
+      checks += inspectChart(example, node.props as unknown as KiChartProps, report);
+    } else if (node.tag === 'ki-slider') {
       checks += node.props['range'] === true ? 2 : 1;
       verifySlider(example, node, report);
     } else if (textFields.has(node.tag) && typeof value === 'string') {
