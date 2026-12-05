@@ -386,7 +386,7 @@ jobs:
         if: needs.validate-core.outputs.mode == 'dry-run'
         env:
           CANDIDATE_SHA256: ${{ needs.validate-core.outputs.candidate-sha256 }}
-        run: printf 'Release dry run passed for `%s` (candidate `%s`).\n' "$GITHUB_SHA" "$CANDIDATE_SHA256" >>"$GITHUB_STEP_SUMMARY"
+        run: printf 'Release dry run passed for source %s and candidate %s.\n' "$GITHUB_SHA" "$CANDIDATE_SHA256" >>"$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: [validate-core, verify-candidate, browser, capability-claims]
