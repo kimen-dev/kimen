@@ -22,14 +22,25 @@ it('S6 dismisses both cold history surfaces before their content resolves', asyn
   const onKiDelete = jest.fn();
   await renderNavigation(
     <KiConversationList
-      items={[{ id: 'release', title: 'Release notes', updated: Date.now() }]}
+      items={[
+        {
+          id: 'release',
+          title: 'Release notes',
+          updated: Date.now(),
+          metadata: '4 December',
+          running: true,
+        },
+      ]}
+      runningLabel="In progress"
       onKiDelete={onKiDelete}
     />,
     [history, menu, item],
     { theme: (settings) => selectNativeTheme({ ...settings, reducedMotion: true }) },
   );
   expect(screen.getByText('Release notes')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Release notes' })).toBeNull();
+  expect(screen.getByText('4 December')).toBeOnTheScreen();
+  expect(screen.getByText('In progress')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Release notes, 4 December' })).toBeNull();
   await act(releaseRows);
   const releaseMenu = holdLazyImports();
   const opener = () => action('Options for Release notes');

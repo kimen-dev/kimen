@@ -208,22 +208,22 @@ export function KiConversationList(props: KiConversationListProps) {
               {group.month ?? headings[group.key]}
             </Text>
             <Suspense
-              fallback={group.items.map((item) => (
-                <View key={item.id}>
-                  <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                    {item.title}
-                  </Text>
-                  <Text
-                    style={{
-                      color: tokens['ki-text-med-em'],
-                      fontSize: tokens['ki-typography-size-caption-2'],
-                    }}
-                  >
-                    {conversationMetadata(item)}
-                    {item.running ? runningLabel : undefined}
-                  </Text>
-                </View>
-              ))}
+              fallback={group.items.map((item) => {
+                const metadata = conversationMetadata(item);
+                const caption = {
+                  color: tokens['ki-text-med-em'],
+                  fontSize: tokens['ki-typography-size-caption-2'],
+                };
+                return (
+                  <View key={item.id}>
+                    <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+                      {item.title}
+                    </Text>
+                    {metadata && <Text style={caption}>{metadata}</Text>}
+                    {item.running && <Text style={caption}>{runningLabel}</Text>}
+                  </View>
+                );
+              })}
             >
               {group.items.map((item) => (
                 <HistoryRow
@@ -237,9 +237,15 @@ export function KiConversationList(props: KiConversationListProps) {
                     if (target) rowTargets.current.set(item.id, target);
                     else rowTargets.current.delete(item.id);
                   }}
-                  manage={(value) => { manage(value, item); }}
-                  setDraft={(draft) => { setEditing({ id: item.id, draft }); }}
-                  finishRename={(cancelled) => { finishRename(item, cancelled); }}
+                  manage={(value) => {
+                    manage(value, item);
+                  }}
+                  setDraft={(draft) => {
+                    setEditing({ id: item.id, draft });
+                  }}
+                  finishRename={(cancelled) => {
+                    finishRename(item, cancelled);
+                  }}
                 />
               ))}
             </Suspense>
