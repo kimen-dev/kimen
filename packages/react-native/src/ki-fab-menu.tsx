@@ -2,7 +2,16 @@ import '#kimen-glyph/plus';
 import '#kimen-glyph/x';
 import { FAB_MENU_MAX_ACTIONS, FAB_MENU_MIN_ACTIONS } from '#kimen-shared/ki-fab-menu-actions';
 import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 
 import { FabControl, FabPosition } from './fab-control.js';
 import { FabMenuSelection } from './fab-menu-selection.js';
@@ -10,6 +19,7 @@ import { surfaceOutlineInk } from './form-contrast.js';
 import type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
 import { resolveKiFabMenuProps } from './generated/ki-fab-menu.js';
 import { KiFabMenuItem } from './ki-fab-menu-item.js';
+import { useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -64,12 +74,54 @@ export function KiFabMenu(props: KiFabMenuProps) {
   );
   const [presented, setPresented] = useState(false);
   const wasOpen = useRef(open);
-  const openerRef = useRef<OverlayFocusTarget>(null);
+  const { ref: openerRef, frame: opener, measure: measureOpener } = useMeasuredFrame(present);
+  const { ref: stackRef, frame: viewport, measure: measureViewport } = useMeasuredFrame(present);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const [stackLayout, setStackLayout] = useState<{
+    width: number;
+    height: number;
+    windowWidth: number;
+    windowHeight: number;
+  }>();
+  const { panel, onLayout: measurePanel } = usePanelLayout(present);
+  const measureStack = () => {
+    measureOpener();
+    measureViewport();
+  };
+  const onStackLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    setStackLayout({ width: layout.width, height: layout.height, windowWidth, windowHeight });
+    measureStack();
+  };
   const closeRef = useRef<OverlayFocusTarget>(null);
   const closing = useOverlayClosing(open);
   const zero = tokens['ki-layout-spacing-zero'];
   const offset = tokens['ki-fab-offset'];
   const ios = Platform.OS === 'ios';
+  const inset = Math.max(zero, bottomInset ?? zero);
+  // The modal and window can report a resize in either order. The modal's own
+  // size drives placement, bounded by the new window during a pending shrink.
+  const width = Math.min(
+    stackLayout?.width ?? viewport?.width ?? windowWidth,
+    windowWidth < (stackLayout?.windowWidth ?? windowWidth) ? windowWidth : Infinity,
+  );
+  const height = Math.min(
+    stackLayout?.height ?? viewport?.height ?? windowHeight,
+    windowHeight < (stackLayout?.windowHeight ?? windowHeight) ? windowHeight : Infinity,
+  );
+  const anchored = opener !== undefined && viewport !== undefined;
+  const end = anchored
+    ? direction === 'rtl'
+      ? opener.x - viewport.x
+      : viewport.x + width - opener.x - opener.width
+    : offset;
+  const bottom = anchored ? viewport.y + height - opener.y - opener.height : inset;
+  const closeEnd = anchored ? Math.max(zero, Math.min(end, width - opener.width)) : zero;
+  // Keep the action list at its natural width. Shift it back inside the viewport if it would clip.
+  const panelEnd =
+    anchored && panel ? Math.min(closeEnd, Math.max(zero, width - panel.width)) : zero;
+  const paddingBottom = anchored
+    ? Math.min(Math.max(inset, bottom), Math.max(zero, height - opener.height))
+    : inset;
   // Decorations grow into spare space. Only the scrollport shrinks when actions need room.
   const spacing = { flexBasis: zero, flexGrow: 1 };
 
@@ -80,7 +132,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
   }
 
   useLayoutEffect(() => {
-    if (!present) setPresented(false);
+    if (!present) {
+      setPresented(false);
+      setStackLayout(undefined);
+    }
   }, [present]);
 
   useLayoutEffect(() => {
@@ -106,6 +161,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     <Theme.Provider value={modalTheme}>
       <FabPosition position={position} bottomInset={bottomInset}>
         <View
+          onLayout={measureOpener}
           pointerEvents={present ? 'none' : undefined}
           importantForAccessibility={present ? 'no-hide-descendants' : undefined}
           accessibilityElementsHidden={present}
@@ -141,6 +197,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
         focusReady={open}
         label={label}
         openerRef={openerRef}
+        presentation={{ supportedOrientations: ['portrait', 'portrait-upside-down', 'landscape'] }}
+        onShow={measureStack}
         initialFocus={() => {
           setPresented(true);
         }}
@@ -162,6 +220,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 />
               )}
               <Animated.View
+                ref={stackRef}
+                collapsable={false}
+                onLayout={onStackLayout}
                 pointerEvents="box-none"
                 style={{
                   flex: 1,
@@ -170,12 +231,14 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   alignItems: 'flex-end',
                   direction,
                   // The inner view carries host padding within the OS safe area.
-                  paddingHorizontal: offset,
-                  paddingBottom: Math.max(zero, bottomInset ?? zero),
+                  paddingStart: anchored ? zero : offset,
+                  paddingEnd: anchored ? zero : offset,
+                  paddingBottom,
                   opacity,
                 }}
               >
                 <ScrollView
+                  onLayout={measurePanel}
                   role="menu"
                   accessibilityLabel={label}
                   accessible={!ios}
@@ -185,6 +248,9 @@ export function KiFabMenu(props: KiFabMenuProps) {
                     flexGrow: 0,
                     flexShrink: 1,
                     maxWidth: tokens['ki-anchored-surface-max-width'],
+                    transform: anchored
+                      ? [{ translateX: direction === 'rtl' ? panelEnd : -panelEnd }]
+                      : undefined,
                     backgroundColor: tokens['ki-surface-s0'],
                     borderRadius: tokens['ki-corner-anchored-panel'],
                   }}
@@ -226,10 +292,11 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   size="md"
                   variant="primary"
                   expanded
+                  endInset={closeEnd}
                   outline={surfaceOutlineInk(tokens, scrim ? scrimColor : tokens['ki-surface-s0'])}
                   onActivate={close}
                 />
-                <View style={{ ...spacing, maxHeight: offset }} />
+                <View style={{ ...spacing, maxHeight: anchored ? zero : offset }} />
               </Animated.View>
             </OverlayClosing.Provider>
           )

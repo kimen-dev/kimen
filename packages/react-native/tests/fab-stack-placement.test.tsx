@@ -1,7 +1,9 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { execFileSync } from 'node:child_process';
-import { expect, it } from '@jest/globals';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
@@ -12,7 +14,7 @@ import { tokens as fabMenuMd } from '@kimen/react-native/theme/material3/ki-fab-
 import { tokens as fabMenuItemBase } from '@kimen/react-native/theme/onmars/ki-fab-menu-item';
 import { tokens as fabMenuItemMd } from '@kimen/react-native/theme/material3/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, styles } from './overlay-support.js';
+import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
 
 const { renderOverlay } = compositeTests(
   [fabBase, fabMd],
@@ -123,5 +125,67 @@ it.each(['ltr', 'rtl'] as const)(
     expect(styles(close).flexShrink ?? 0).toBe(0);
     expect(Number(styles(close).minWidth)).toBeGreaterThanOrEqual(56);
     expect(Number(styles(close).minHeight)).toBeGreaterThanOrEqual(56);
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 tracks an inline opener after the modal lays out again in %s',
+  async (direction) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const measure = measureFrames();
+    let opener = [120, 210, 56, 56];
+    let viewport = [10, 20, 320, 460];
+    measure.mockImplementation(function (
+      this: { props: { accessibilityLabel?: string } },
+      callback,
+    ) {
+      callback(...(this.props.accessibilityLabel === 'Actions' ? opener : viewport));
+    });
+    await renderOverlay(
+      <KiFabMenu label="Actions">
+        <KiFabMenuItem>New report</KiFabMenuItem>
+        <KiFabMenuItem>New folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction },
+    );
+    await fireEvent.press(action('Actions'));
+    expect(modal().props.supportedOrientations).toContain('landscape');
+    const stack = action('Close menu').parent;
+    if (!stack) throw new Error('Missing FAB stack');
+    await fireEvent(stack, 'layout', layout(320, 460));
+    const scrollport = first(hosts('RCTScrollView'));
+    await fireEvent(scrollport, 'layout', layout(140, 70));
+    const entry = first(
+      screen.container.queryAll(
+        (node) => node.props.role === 'menu' && node.props.accessible === true,
+      ),
+    );
+    // Native onLayout is direct. A layout on the name entry cannot measure the scrollport.
+    const entryLayout = entry.props.onLayout as
+      | ((event: ReturnType<typeof layout>) => void)
+      | undefined;
+    await act(() => entryLayout?.(layout(320, 16)));
+    expect(stack).toHaveStyle({ paddingBottom: 214 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: direction === 'ltr' ? 154 : 110 });
+    expect(scrollport).toHaveStyle({
+      transform: [{ translateX: direction === 'ltr' ? -154 : 110 }],
+    });
+
+    // The safe area can relayout before measureInWindow reports new frames.
+    const readFrame = measure.getMockImplementation();
+    measure.mockImplementation(() => undefined);
+    await fireEvent(stack, 'layout', layout(100, 100));
+    expect(stack).toHaveStyle({ paddingBottom: 0 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: direction === 'ltr' ? 0 : 44 });
+    if (readFrame) measure.mockImplementation(readFrame);
+
+    opener = direction === 'ltr' ? [21, 115, 56, 56] : [423, 115, 56, 56];
+    viewport = [20, 10, 460, 240];
+    await fireEvent(stack, 'layout', layout(460, 240));
+    expect(stack).toHaveStyle({ paddingBottom: 79 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: 403 });
+    expect(scrollport).toHaveStyle({
+      transform: [{ translateX: direction === 'ltr' ? -320 : 320 }],
+    });
   },
 );

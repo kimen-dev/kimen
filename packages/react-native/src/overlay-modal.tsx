@@ -2,7 +2,7 @@ import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
 import { useRef } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { Modal, Pressable, View } from 'react-native';
-import type { GestureResponderEvent } from 'react-native';
+import type { GestureResponderEvent, ModalProps } from 'react-native';
 
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
@@ -11,6 +11,7 @@ import { useThemeContext } from './theme-context.js';
 
 interface OverlayModalProps {
   present: boolean;
+  presentation?: Pick<ModalProps, 'supportedOrientations'>;
   interactive?: boolean;
   onEscape: () => void;
   onScrim?: (() => void) | undefined;
@@ -33,6 +34,7 @@ interface OverlayModalProps {
 /** Present on an OS modal window, with the scrim and safe content as siblings. */
 export function OverlayModal({
   present,
+  presentation,
   interactive = true,
   onEscape,
   onScrim,
@@ -77,6 +79,7 @@ export function OverlayModal({
 
   return (
     <Modal
+      {...presentation}
       visible={present}
       transparent
       animationType="none"

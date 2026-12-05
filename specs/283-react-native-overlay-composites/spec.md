@@ -239,7 +239,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The scroll surface has the menu role and name. On iOS a named VoiceOver element sits beside the individually traversable actions. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The decorative gap and bottom offset yield before the scrollport shrinks. The host inset and close target keep their size. Native placement does not anchor to an opener elsewhere on screen. |
+| S13 | Applies | The close control aligns with its measured opener and actions stack above the same logical edge. Layout and window changes remeasure the anchor and keep the stack inside the safe area. |
 | S14 | Adapted | The close control draws a themed resting outline against the modal backdrop. Actions draw a resting outline in increased contrast and on Android API 24–27. The two-stroke focus indicator follows the contrast preference. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
