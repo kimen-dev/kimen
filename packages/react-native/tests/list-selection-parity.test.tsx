@@ -127,3 +127,19 @@ it('S2 keeps an unkeyed value selected when its label changes and another value 
   expect(checked('Renamed')).toBe(true);
   expect(change).not.toHaveBeenCalled();
 });
+
+it('S2 never transfers a selected row to an ambiguous unkeyed duplicate', async () => {
+  const change = jest.fn();
+  const feed = (labels: string[]) => (
+    <KiList selection="single" value="a" onKiChange={change}>
+      {labels.map((label) => (
+        <KiListItem value="a">{label}</KiListItem>
+      ))}
+    </KiList>
+  );
+  const view = await renderThemed(feed(['Original']), theme);
+  expect(checked('Original')).toBe(true);
+  await view.rerender(themed(feed(['Arrival', 'Renamed']), theme));
+  expect([checked('Arrival'), checked('Renamed')]).toEqual([false, false]);
+  expect(change).not.toHaveBeenCalled();
+});

@@ -132,13 +132,19 @@ function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode
       ? undefined
       : listRowIdentity(child.props),
   );
-  const unused = new Set(committed.rows);
+  const unused = new Map<string, Set<InferredRowKey>>();
+  for (const row of committed.rows) {
+    const sameValue = unused.get(row.value) ?? new Set<InferredRowKey>();
+    sameValue.add(row);
+    unused.set(row.value, sameValue);
+  }
+  const unmatched = new Map<string, number>();
   const matches = identities.map((item) => {
     if (!item) return;
-    const exact = committed.rows.find(
-      (row) => unused.has(row) && row.value === item.value && row.label === item.label,
-    );
-    if (exact) unused.delete(exact);
+    const candidates = unused.get(item.value);
+    const exact = candidates && [...candidates].find((row) => row.label === item.label);
+    if (exact) candidates.delete(exact);
+    else unmatched.set(item.value, (unmatched.get(item.value) ?? 0) + 1);
     return exact;
   });
 
@@ -147,10 +153,13 @@ function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode
   const keys = elements.map((child, index) => {
     const item = identities[index];
     if (!item) return child.key;
-    // Match duplicate labels before pairing remaining rows by their option value.
+    // Carry a label edit forward only when one old and one new row share the value.
+    const candidates = unused.get(item.value);
     const reused =
-      matches[index] ?? committed.rows.find((row) => unused.has(row) && row.value === item.value);
-    if (reused) unused.delete(reused);
+      matches[index] ??
+      (candidates?.size === 1 && unmatched.get(item.value) === 1
+        ? candidates.values().next().value
+        : undefined);
     const key = reused?.key ?? `inferred:${String(next++)}`;
     rows.push({ ...item, key });
     return key;
