@@ -89,9 +89,14 @@ function Counter() {
   );
 }
 
-it('S7 hides the reasoning body and its host-owned window while retaining child state', async () => {
+it('S7 closes the details window and collapses reasoning while retaining child state', async () => {
   function Host() {
     const [open, setOpen] = useState(true);
+    const [details, setDetails] = useState(false);
+    function close() {
+      setDetails(false);
+      setOpen(false);
+    }
     return (
       <KiReasoning
         open={open}
@@ -100,8 +105,18 @@ it('S7 hides the reasoning body and its host-owned window while retaining child 
         }}
       >
         <Counter />
-        <Modal visible={open} testID="reasoning-modal">
-          <Text>More detail</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setDetails(true);
+          }}
+        >
+          <Text>Show details</Text>
+        </Pressable>
+        <Modal visible={open && details} onRequestClose={close} testID="reasoning-modal">
+          <Pressable accessibilityRole="button" onPress={close}>
+            <Text>Close details</Text>
+          </Pressable>
         </Modal>
       </KiReasoning>
     );
@@ -110,10 +125,12 @@ it('S7 hides the reasoning body and its host-owned window while retaining child 
   const summary = screen.getByRole('button', { name: 'Thinking…' });
   await fireEvent.press(screen.getByRole('button', { name: 'Increment' }));
   expect(screen.getByText('1')).toBeOnTheScreen();
-  await fireEvent.press(summary);
+  await fireEvent.press(screen.getByRole('button', { name: 'Show details' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close details' }));
   expect(screen.queryByTestId('reasoning-modal', { includeHiddenElements: true })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Increment' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Thinking…', expanded: false })).toBeOnTheScreen();
   await fireEvent.press(summary);
   expect(screen.getByText('1')).toBeVisible();
-  expect(screen.getByTestId('reasoning-modal')).toBeOnTheScreen();
+  expect(screen.queryByTestId('reasoning-modal', { includeHiddenElements: true })).toBeNull();
 });

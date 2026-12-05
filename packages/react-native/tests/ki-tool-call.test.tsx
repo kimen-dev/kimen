@@ -133,52 +133,61 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
 });
 
 it.each(['android', 'ios'] as const)(
-  'S3 S4 retains a consumer draft and dismisses its host-owned modal on %s',
+  'S3 S4 closes a consumer-owned window from the window and retains the draft on %s',
   async (platform) => {
     jest.replaceProperty(Platform, 'OS', platform);
-    const press = jest.fn();
-    function ConsumerBody({ open }: { open: boolean }) {
+    function ConsumerBody() {
       const [draft, setDraft] = useState('');
+      const [visible, setVisible] = useState(false);
+      function close() {
+        setVisible(false);
+      }
       return (
         <>
           <TextInput accessibilityLabel="Draft note" value={draft} onChangeText={setDraft} />
-          <Modal visible={open} testID="error-overlay">
-            <Pressable accessibilityRole="button" onPress={press}>
-              <Text>Inspect error</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setVisible(true);
+            }}
+          >
+            <Text>Inspect error</Text>
+          </Pressable>
+          <Modal visible={visible} onRequestClose={close} testID="error-overlay">
+            <Pressable accessibilityRole="button" onPress={close}>
+              <Text>Close error details</Text>
             </Pressable>
           </Modal>
         </>
       );
     }
-    function Host() {
-      const [open, setOpen] = useState(true);
-      return (
-        <KiToolCall
-          name="deploy"
-          status="failed"
-          open={open}
-          onKiToolToggle={({ open: next }) => {
-            setOpen(next);
-          }}
-          error={<ConsumerBody open={open} />}
-        />
+    const call = (open: boolean) => (
+      <KiToolCall name="deploy" status="failed" open={open} error={<ConsumerBody />} />
+    );
+    const view = await renderThemed(call(true), options);
+    await fireEvent.changeText(screen.getByLabelText('Draft note'), 'Retry after review');
+    await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
+
+    await view.rerender(themed(call(false), options));
+    expect(
+      screen.getByRole('button', { name: 'deploy Failed', expanded: false }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Draft note')).toBeNull();
+    const overlay = screen.getByTestId('error-overlay', { includeHiddenElements: true });
+    expect(overlay).toHaveProp('visible', true);
+    if (platform === 'android') {
+      await fireEvent(overlay, 'requestClose');
+    } else {
+      // Jest nests the modal under the hidden view. iOS presents it in front of that view.
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Close error details', includeHiddenElements: true }),
       );
     }
-    await renderThemed(<Host />, options);
-    const summary = screen.getByRole('button', { name: 'deploy Failed' });
-    expect(errorOverlay()).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
-    await fireEvent.changeText(screen.getByLabelText('Draft note'), 'Retry after review');
-
-    await fireEvent.press(summary);
     await expectErrorOverlayClosed();
-    expect(screen.queryByRole('button', { name: 'Inspect error' })).toBeNull();
-    expect(screen.queryByLabelText('Draft note')).toBeNull();
 
-    await fireEvent.press(summary);
-    expect(errorOverlay()).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
     expect(screen.getByLabelText('Draft note')).toHaveProp('value', 'Retry after review');
-    expect(press).toHaveBeenCalledTimes(1);
+    expect(errorOverlay()).toBeNull();
   },
 );
 

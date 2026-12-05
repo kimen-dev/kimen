@@ -167,11 +167,18 @@ focusable. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
 Disclosure bodies stay mounted and hidden on collapse, preserving inline
-drafts. For a nested React Native `Modal`, drive its `visible` prop and the
-disclosure's `open` prop from the same host state. Update that state from
-`onKiToolToggle` in `KiToolCall` or `onKiToggle` in `KiReasoning` when the
-summary sends `{ open }`. Initialization, changes to the `open` prop, and
-automatic expansion on failure are silent.
+drafts. A nested React Native `Modal` follows its owner's `visible` prop.
+Collapsing the disclosure leaves a window with independent visibility open
+until its owner dismisses it. Put a Close action inside the window and handle
+Android Back through `onRequestClose`. Both paths should set `visible` to
+`false`. [React Native Modal API](https://reactnative.dev/docs/modal)
+
+When the app owns both states, gate the window's visibility on the
+disclosure's `open` state and use the window's close handler to collapse the
+disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
+`onKiToggle` in `KiReasoning` when the summary sends `{ open }`.
+Initialization, changes to the `open` prop, and automatic expansion on
+failure are silent.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.

@@ -9,6 +9,18 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
 });
 
+it('records independent native modal visibility as a disclosure adaptation', () => {
+  const spec = readFileSync(
+    new URL('../../../specs/286-react-native-ai-leaves/spec.md', import.meta.url),
+    'utf8',
+  );
+  const [disclosures, ...components] = spec.split('## Native applicability\n')[1].split(/^### /mu);
+  const toolCall = components.find((section) => section.startsWith('ki-tool-call\n'));
+  expect(disclosures).toMatch(/^\| S7 \| Adapted \|/mu);
+  expect(toolCall).toMatch(/^\| S3 \| Adapted \|/mu);
+  expect(toolCall).toMatch(/^\| S4 \| Adapted \|/mu);
+});
+
 it('shares TypeScript test discovery between Jest and native traceability', async () => {
   const { nativeTestPaths } = await import('./native-traceability.mjs');
   const root = mkdtempSync(join(tmpdir(), 'kimen-rn-discovery-'));

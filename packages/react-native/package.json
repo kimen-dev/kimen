@@ -1583,6 +1583,7 @@
           "{workspaceRoot}/specs/284-react-native-navigation/**/*",
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
           "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
+          "{workspaceRoot}/specs/286-react-native-ai-leaves/spec.md",
           "{workspaceRoot}/specs/305-react-native-data-composites/**/*",
           "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*",
           "{workspaceRoot}/specs/306-react-native-navigation-workflows/**/*",

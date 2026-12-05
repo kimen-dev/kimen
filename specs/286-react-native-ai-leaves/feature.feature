@@ -40,8 +40,8 @@ Feature: Native AI views use application-owned capabilities
     And the supporting detail appears after the summary
 
   # S7
-  Scenario: Collapsing a disclosure dismisses its host-owned window and retains a draft
-    Given an expanded native disclosure with a draft and a details window that follows its open state
-    When the disclosure collapses
-    Then the details window is dismissed and its actions are unreachable
-    And the body retains the draft for reopening
+  Scenario: Closing a details window preserves the disclosure draft
+    Given a native disclosure with a draft and an open details window
+    When the reader closes the details window
+    Then the details window is dismissed and the disclosure is collapsed
+    And the draft is available when the disclosure is reopened
