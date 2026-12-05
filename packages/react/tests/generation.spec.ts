@@ -54,6 +54,7 @@ describe('wrapper generation', () => {
     ['ki-input', 'value'],
     ['ki-select', 'value'],
     ['ki-checkbox', 'checked'],
+    ['ki-option', undefined],
     ['ki-dialog', undefined],
   ])('S7 generates the form property for %s', (tag, formValue) => {
     const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');

@@ -346,3 +346,34 @@ it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, as
   await expect.poll(() => input()?.value).toBe('approved');
   expect(new FormData(fieldForm).get('entry')).toBe('approved');
 });
+
+it(`S25 releases a React ${version} option's explicit value when its prop is removed`, async () => {
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const render = (explicit: boolean) => {
+    flushSync(() =>
+      root?.render(
+        <KiSelect label="Country" name="country">
+          <KiOption {...(explicit ? { value: 'fr' } : {})}>
+            {explicit ? 'France' : 'Frankreich'}
+          </KiOption>
+        </KiSelect>,
+      ),
+    );
+  };
+  render(true);
+  const field = fieldForm.querySelector('ki-select');
+  const part = (name: string) => field?.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`);
+  await expect.poll(() => part('option')?.textContent.trim()).toBe('France');
+  part('trigger')?.click();
+  await expect.poll(() => part('trigger')?.getAttribute('aria-expanded')).toBe('true');
+  part('option')?.click();
+  expect(new FormData(fieldForm).get('country')).toBe('fr');
+
+  render(false);
+  await expect.poll(() => labels(fieldForm)).toEqual(['Frankreich']);
+  await expect.poll(() => new FormData(fieldForm).get('country')).toBe('Frankreich');
+});

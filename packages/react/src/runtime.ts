@@ -43,12 +43,13 @@ export function createComponent<
   formValue,
 }: {
   tagName: string;
-  elementClass: { prototype: I };
+  elementClass: { prototype: I; formAssociated?: boolean };
   events: E;
   defineCustomElement: () => void;
   formValue?: string;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
+  const formAssociated = elementClass.formAssociated === true;
   const eventNames: EventNames = events;
   const eventName = (key: string) => (Object.hasOwn(events, key) ? eventNames[key] : undefined);
 
@@ -91,7 +92,8 @@ export function createComponent<
             listeners.current.delete(event);
           }
         } else {
-          const controlled = key === 'value' || key === 'checked' || key === formValue;
+          const controlled =
+            key === formValue || (formAssociated && (key === 'value' || key === 'checked'));
           if (controlled) {
             // Select projects both an empty option and no selection as `''`.
             const live = properties[key];
