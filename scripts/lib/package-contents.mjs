@@ -44,9 +44,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
-    // Scoped slot styles and deferred actions measure 3,437,922 B packed and
-    // 14,962,699 B unpacked with bundled zlib.
-    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_962_763 }),
+    // Scoped slot styles and deferred actions measure 3,437,891 B packed and
+    // 14,962,524 B unpacked with bundled zlib.
+    budget: Object.freeze({ packed: 3_460_000, unpacked: 14_962_588 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -126,8 +126,7 @@ export const packageContentRules = Object.freeze({
     // Include the Stencil runtime update allowance of 92 B packed.
     // The merged spec 309 candidate unpacks to 5,580,857 B with bundled zlib.
     // The Stencil field initialization guard measures 1,377,360 / 5,581,954 B.
-    // The scoped styles candidate measures 1,377,356 / 5,582,019 B.
-    budget: Object.freeze({ packed: 1_377_403, unpacked: 5_582_083 }),
+    budget: Object.freeze({ packed: 1_377_403, unpacked: 5_582_018 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -192,8 +191,7 @@ export const packageContentRules = Object.freeze({
     // pack to 712,703 B and unpack to 2,939,048 B with bundled zlib.
     // Stencil 4.45.6 and the round-six fixes measure 712,957 / 2,939,663 B.
     // The Stencil field initialization guard measures 713,519 / 2,941,190 B.
-    // The scoped styles candidate measures 713,516 / 2,941,271 B.
-    budget: Object.freeze({ packed: 713_583, unpacked: 2_941_335 }),
+    budget: Object.freeze({ packed: 713_583, unpacked: 2_941_254 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

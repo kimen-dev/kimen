@@ -729,11 +729,10 @@ const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
   mcpServer: { raw: 89 },
 };
 
-// With the first-paint direction and slot styles, bundled-zlib release
-// documents measure 2,008,712 B raw for MCP Apps and 4,451,345 B for startup.
+// The first-paint direction and slot styles measure 763,020 B Brotli for
+// MCP startup with bundled zlib. Keep 64 B above the measured size.
 const SSR_FIRST_PAINT_STYLE_SHARED_DELTAS = {
-  mcpApps: { raw: 65 },
-  mcpServer: { raw: 65 },
+  mcpServer: { brotli: 152 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
