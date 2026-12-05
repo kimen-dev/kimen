@@ -7,7 +7,8 @@ it.each([
   ['./ki-form', 12_723],
   ['./ki-wizard', 16_138],
   ['./ki-wizard-step', 13_314],
-  ['./ki-calendar', 11_493],
+  // Compact month labels and full spoken names measure 11497 B gzip.
+  ['./ki-calendar', 11_561],
   ['./ki-date-picker', 13_996],
 ])('enforces the %s consumer cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
