@@ -12,16 +12,18 @@ function install() {
   const fired = vi.fn<(kind: string) => void>();
   const intervalDelay = vi.fn<(delay: number) => void>();
   const context = createContext({ Event, EventTarget, URL, location: url, performance, fired });
+  const handler = (callback: string | ((...args: unknown[]) => void)) =>
+    typeof callback === 'string' ? () => runInContext(callback, context) as unknown : callback;
   const window = {
     top: context,
     setTimeout: (
-      callback: (...args: unknown[]) => void,
+      callback: string | ((...args: unknown[]) => void),
       delay: number,
       ...args: unknown[]
-    ): number => Number(setTimeout(callback, delay, ...args)),
-    setInterval: (callback: () => void, delay: number): number => {
+    ): number => Number(setTimeout(handler(callback), delay, ...args)),
+    setInterval: (callback: string | (() => void), delay: number): number => {
       intervalDelay(delay);
-      return Number(setInterval(callback, delay));
+      return Number(setInterval(handler(callback), delay));
     },
     clearTimeout,
     clearInterval,
@@ -111,6 +113,19 @@ it('S4: invokes a timer callback with its own apply property', async () => {
   await vi.advanceTimersByTimeAsync(30);
   expect(startup.fired).toHaveBeenCalledExactlyOnceWith('callback ran');
   expect(await result).toEqual([]);
+});
+
+it.each([
+  `requestAnimationFrame(() => { throw new Error('first'); });
+   requestAnimationFrame(() => { throw new Error('second'); });`,
+  `setTimeout("throw new Error('first');", 5);
+   const timer = setInterval("clearInterval(timer); throw new Error('second');", 10);`,
+])('S4: collects each startup fault from frames and string timers', async (script) => {
+  const startup = install();
+  startup.run(script);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(60);
+  expect(await result).toEqual(['Page error: first', 'Page error: second']);
 });
 
 it('S4: drains example timers and ignores component-origin timers', async () => {

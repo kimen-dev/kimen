@@ -231,6 +231,25 @@ it('S4: preserves the receiver and reports two errors from one repeating interva
   ]);
 });
 
+it.each([
+  [
+    'frames',
+    `requestAnimationFrame(() => { throw new Error('first'); });
+   requestAnimationFrame(() => { throw new Error('second'); });`,
+  ],
+  [
+    'string timers',
+    `setTimeout("throw new Error('first');", 5);
+   const timer = setInterval("clearInterval(timer); throw new Error('second');", 10);`,
+  ],
+])('S4: reports both startup errors from %s', async (_path, script) => {
+  const issues = await commands.auditDocExample(`<p>Example content</p><script>${script}</script>`);
+  expect(issues.filter((issue) => issue.startsWith('Page error:'))).toEqual([
+    'Page error: first',
+    'Page error: second',
+  ]);
+});
+
 it('S4: reports the delay of startup work pending at the five-second cap', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>

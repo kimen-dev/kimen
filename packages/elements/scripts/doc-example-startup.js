@@ -9,6 +9,7 @@
   const nativeClearTimeout = window.clearTimeout.bind(window);
   const nativeClearInterval = window.clearInterval.bind(window);
   const nativeCancelFrame = window.cancelAnimationFrame.bind(window);
+  const evaluateScript = window.eval;
   const timers = new Map();
   const frames = new Set();
   const callbackIssues = [];
@@ -41,52 +42,47 @@
       : 'example';
   }
 
+  function observe(invoke, source) {
+    try {
+      invoke();
+    } catch (error) {
+      if (!tracking || !source) throw error;
+      const issue = `Page error: ${error instanceof Error ? error.message : String(error)}`;
+      const count = (occurrences.get(issue) ?? 0) + 1;
+      occurrences.set(issue, count);
+      callbackIssues.push(count === 1 ? issue : `${issue} (occurrence ${String(count)})`);
+    }
+  }
+
   function scheduleTimer(schedule, kind, callback, delay, args) {
     const source = timerSource();
     const timerDelay = Number(delay);
     const milliseconds = Number.isFinite(timerDelay) ? Math.max(0, Math.ceil(timerDelay)) : 0;
     // Playwright puts zero-delay recurrences back at the same instant.
     const scheduledDelay = kind === 'setInterval' ? Math.max(1, milliseconds) : milliseconds;
-    const invoke = (parameters) => {
-      try {
-        Reflect.apply(callback, window, parameters);
-      } catch (error) {
-        if (!tracking || !source) throw error;
-        const issue = `Page error: ${error instanceof Error ? error.message : String(error)}`;
-        const count = (occurrences.get(issue) ?? 0) + 1;
-        occurrences.set(issue, count);
-        callbackIssues.push(count === 1 ? issue : `${issue} (occurrence ${String(count)})`);
-      }
-    };
+    const invoke = (...parameters) =>
+      observe(() => {
+        if (typeof callback === 'function') Reflect.apply(callback, window, parameters);
+        else evaluateScript(String(callback));
+      }, source);
     if (!source || (source === 'component' && milliseconds > startupLimit))
-      return schedule(
-        typeof callback === 'function' ? (...parameters) => invoke(parameters) : callback,
-        scheduledDelay,
-        ...args,
-      );
+      return schedule(invoke, scheduledDelay, ...args);
     const work = { kind, delay: milliseconds, source, ticked: false };
-    const tick = () => {
-      work.ticked = true;
-      if (kind === 'setTimeout') timers.delete(id);
-    };
     const id = schedule(
-      typeof callback === 'function'
-        ? (...parameters) => {
-            tick();
-            invoke(parameters);
-          }
-        : callback,
+      (...parameters) => {
+        work.ticked = true;
+        if (kind === 'setTimeout') timers.delete(id);
+        invoke(...parameters);
+      },
       scheduledDelay,
       ...args,
     );
-    if (typeof callback !== 'function') work.completion = nativeTimeout(tick, scheduledDelay);
     timers.set(id, work);
     return id;
   }
 
   function clearTimer(clear, handle) {
     const id = Number(handle);
-    nativeClearTimeout(timers.get(id)?.completion);
     timers.delete(id);
     clear(handle);
   }
@@ -99,12 +95,13 @@
     clearTimeout: (handle) => clearTimer(nativeClearTimeout, handle),
     clearInterval: (handle) => clearTimer(nativeClearInterval, handle),
     requestAnimationFrame: (callback) => {
-      if (timerSource() !== 'example') return nativeFrame(callback);
+      const source = timerSource();
+      if (!source) return nativeFrame(callback);
       const id = nativeFrame((time) => {
         frames.delete(id);
-        callback(time);
+        observe(() => callback(time), source);
       });
-      frames.add(id);
+      if (source === 'example') frames.add(id);
       return id;
     },
     cancelAnimationFrame: (handle) => {
