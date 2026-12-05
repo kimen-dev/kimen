@@ -630,9 +630,12 @@ export class KiDialog {
     }
 
     const active = activeElementThroughShadow(dialog.ownerDocument);
-    const edge = targets.at(event.shiftKey ? 0 : -1);
+    const edgeIndex = event.shiftKey ? 0 : targets.length - 1;
+    const edge = targets[edgeIndex];
     const opposite = targets.at(event.shiftKey ? -1 : 0);
-    if (!active || !edge || !opposite || !isWithinOverlay(edge, active)) return;
+    if (!active || !edge || !opposite) return;
+    const activeIndex = targets.findIndex((target) => target === active);
+    if (activeIndex >= 0 ? activeIndex !== edgeIndex : !isWithinOverlay(edge, active)) return;
 
     if (isNativePlayer(edge) && active === edge) {
       // The browser retargets every private media control to the player. Keep

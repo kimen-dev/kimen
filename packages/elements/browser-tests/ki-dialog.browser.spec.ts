@@ -1351,6 +1351,24 @@ describe('ki-dialog in a real browser', () => {
     expect(prevented).toEqual([true, true]);
   });
 
+  it('S7 S21 traverses a sequentially focusable container and its own action', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<div id="group" tabindex="0"><button>Continue</button></div>',
+    );
+    await openDialog(el);
+    const group = requireEl(el, '#group');
+    const button = requireEl(group, 'button');
+
+    group.focus();
+    await tabTo(button);
+    await tabTo(group);
+    await tabTo(button, true);
+    await tabTo(group, true);
+  });
+
   it('S21 wraps backward when the focused container contains the first stop', async () => {
     cleanup();
     const el = await mountDialog(
