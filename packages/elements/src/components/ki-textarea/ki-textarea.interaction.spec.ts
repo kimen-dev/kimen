@@ -71,6 +71,7 @@ function pasteInto(
   fixture: ReturnType<typeof textareaFixture>,
   clipboard: string,
   nativeText: string,
+  nativeCaret?: number,
 ) {
   const { control, handlers } = fixture;
   handlers.handlePaste(pasteEvent(clipboard));
@@ -78,6 +79,7 @@ function pasteInto(
   handlers.handleBeforeInput(before);
   if (!before.defaultPrevented) {
     control.value = nativeText;
+    if (nativeCaret !== undefined) control.selectionStart = control.selectionEnd = nativeCaret;
     handlers.handleInput(editingEvent('input', 'insertFromPaste'));
   }
   return before;
@@ -109,7 +111,7 @@ it.for([
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
 
-  expect(pasteInto(fixture, 'ABCD', nativeText).defaultPrevented).toBe(false);
+  expect(pasteInto(fixture, 'ABCD', nativeText, nativeText.length).defaultPrevented).toBe(false);
 
   expect(control.value).toBe('ABC');
   expect(field.value).toBe('ABC');
@@ -197,7 +199,34 @@ it('S2 S6 preserves the custom error when a fitted paste leaves the value unchan
   expect(control.value).toBe('ABC');
   expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
   expect(internals.setFormValue).not.toHaveBeenCalled();
+  expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(3, 3);
 });
+
+it.for([false, true])(
+  'S9 S6 collapses an unchanged paste without input only if allowed (%s canceled)',
+  (cancelled) => {
+    vi.useFakeTimers();
+    try {
+      const { field, handlers, control } = textareaFixture();
+      field.maxlength = 3;
+      field.maxlengthMode = 'hard';
+      field.value = 'ABC';
+      handlers.valueChanged();
+      control.selectionEnd = 3;
+      handlers.handlePaste(pasteEvent('ABCD'));
+      const before = editingEvent('beforeinput', 'insertFromPaste');
+      handlers.handleBeforeInput(before);
+      if (cancelled) before.preventDefault();
+
+      vi.runAllTimers();
+
+      expect(control.value).toBe('ABC');
+      expect(control.setSelectionRange.mock.calls).toEqual(cancelled ? [] : [[3, 3]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
 
 it.for([
   ['user paste', undefined, 1],

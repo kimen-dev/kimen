@@ -537,7 +537,7 @@ it.for(['typing', 'pasting'] as const)(
   },
 );
 
-it('S2 S6 a clipped paste of the same answer preserves the custom error and blocks submission', async () => {
+it('S2 S6 S9 a clipped paste of the same answer collapses selection and keeps the custom error', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="answer" label="Answer" value="ABC" maxlength="3"
       maxlength-mode="hard" custom-error="Server rejected ABC"></ki-textarea></form>
@@ -557,6 +557,9 @@ it('S2 S6 a clipped paste of the same answer preserves the custom error and bloc
   control.select();
   await pasteText(fixture, control, 'ABCD');
 
+  await expect.element(textbox).toHaveValue('ABC');
+  await expect.poll(() => [control.selectionStart, control.selectionEnd]).toEqual([3, 3]);
+  await userEvent.keyboard('Z');
   await expect.element(textbox).toHaveValue('ABC');
   await expect.element(textbox).toHaveAccessibleDescription('Server rejected ABC');
   expect(host.validity.customError).toBe(true);
