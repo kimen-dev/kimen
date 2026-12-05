@@ -14,7 +14,7 @@ import {
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
-import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
+import { deriveBundleSizeBudgets, readBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtPackageOutputs } from '../release/stage-package.mjs';
@@ -26,6 +26,22 @@ const components = ['ki-alpha', 'ki-beta', 'ki-gamma'].map((tag) => ({
   budgetGroup: tag === 'ki-alpha' || tag === 'ki-beta' ? 'ki-alpha-beta' : 'default',
 }));
 const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+test('MCP bundle ceilings leave 64 bytes above the reviewed measurements', () => {
+  const budgets = readBundleSizeBudgets();
+  const measured = {
+    mcpServer: { raw: 4_442_790, gzip: 1_052_585, brotli: 760_163 },
+    mcpApps: { raw: 1_999_897, gzip: 479_909, brotli: 358_866 },
+    mcpAppsForm: { raw: 389_140, gzip: 88_845, brotli: 74_565 },
+  };
+  for (const [bundle, bytes] of Object.entries(measured)) {
+    assert.deepEqual(
+      budgets[bundle],
+      { raw: bytes.raw + 64, gzip: bytes.gzip + 64, brotli: bytes.brotli + 64 },
+      bundle,
+    );
+  }
+});
 
 test('ATTW component entrypoints are derived and sorted from inventory', () => {
   const plan = createAttwPlan(components);

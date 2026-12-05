@@ -588,30 +588,17 @@ const CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS = {
   genuiHost: { raw: 135 },
 };
 
-// Reserve 64 B above each overrun. Raw and Brotli matched on Node 26.5.0
-// and 24.23.0. Gzip uses the higher measurements from bundled zlib on 24.23.0.
-const TEXTAREA_BROWSER_DIFF_SHARED_DELTAS = {
-  // Full Apps embeds Textarea editing, Conversation List links, and File Card previews.
-  // The simplified bundle measures 2,000,487 B raw and 480,233 B gzip.
-  mcpApps: { raw: 733, gzip: 418 },
-  // Form includes the updated Textarea editor and validation guidance.
-  // It measures 389,965 B raw, 89,243 B gzip, and 74,916 B Brotli.
-  mcpAppsForm: { raw: 2984, gzip: 1256, brotli: 1094 },
-  // Startup embeds these Apps documents and the matching catalog contracts.
-  // It measures 4,443,380 B raw, 1,052,917 B gzip, and 760,568 B Brotli.
-  mcpServer: { raw: 412, gzip: 948, brotli: 390 },
-};
-
-// Selection-aware textarea fitting and IME handling ship in the full and Form
-// documents and in the server startup bundle. Raw and Brotli matched on Node
-// 26.5.0 and 24.23.0. Gzip uses bundled zlib on 24.23.0. Reserve 64 B each.
-const TEXTAREA_SELECTION_AND_IME_SHARED_DELTAS = {
-  // Full Apps: 2,001,849 B raw, 480,660 B gzip, 359,615 B Brotli.
-  mcpApps: { raw: 1362, gzip: 427, brotli: 445 },
-  // Form Apps: 391,324 B raw, 89,596 B gzip, 75,281 B Brotli.
-  mcpAppsForm: { raw: 1359, gzip: 353, brotli: 365 },
-  // Server startup: 4,444,742 B raw, 1,053,375 B gzip, 760,719 B Brotli.
-  mcpServer: { raw: 1362, gzip: 458, brotli: 151 },
+// Web Textarea delegates editing to the browser. Remeasure the documents and
+// startup bundle with normalized validity and live language updates.
+// Raw and Brotli matched on Node 26.5.0 and 24.23.0. Gzip uses bundled zlib
+// on 24.23.0. Reserve 64 B above each measurement.
+const TEXTAREA_PLATFORM_EDITING_SHARED_DELTAS = {
+  // Full Apps: 1,999,897 B raw, 479,909 B gzip, 358,866 B Brotli.
+  mcpApps: { raw: 143, gzip: 94, brotli: -304 },
+  // Form Apps: 389,140 B raw, 88,845 B gzip, 74,565 B Brotli.
+  mcpAppsForm: { raw: 2159, gzip: 858, brotli: 743 },
+  // Server startup: 4,442,790 B raw, 1,052,585 B gzip, 760,163 B Brotli.
+  mcpServer: { raw: -178, gzip: 616, brotli: -15 },
 };
 
 // Lot I8. Measured from the complete bundles with bundled zlib. Each
@@ -745,8 +732,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TOOL_CALL_FORMS_MERGE_SHARED_DELTAS,
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
-    TEXTAREA_BROWSER_DIFF_SHARED_DELTAS,
-    TEXTAREA_SELECTION_AND_IME_SHARED_DELTAS,
+    TEXTAREA_PLATFORM_EDITING_SHARED_DELTAS,
     CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_REVIEW_SHARED_DELTAS,
     CONTROL_STATE_BROWSER_SHARED_DELTAS,
