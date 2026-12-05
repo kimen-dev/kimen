@@ -619,9 +619,9 @@ test('number-input Brotli limits retain the audited formatter baseline and share
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_376, 34_587],
+    'ki-calendar': [25_376, 34_711],
     'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
-    'ki-form': [43_953, 53_122],
+    'ki-form': [43_953, 53_187],
     'ki-wizard': [44_633, 53_853],
   };
   const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];

@@ -16,16 +16,16 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // With spec 294 merged, the Catalog-bundled entries measure 72,763 B,
 // 72,305 B, and 59,152 B. The external entries keep their existing limits.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_888, 9_670] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_884, 9_670] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_424, 8_713],
+    limits: [72_421, 8_713],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_272, 5_743],
+    limits: [59_268, 5_743],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');
