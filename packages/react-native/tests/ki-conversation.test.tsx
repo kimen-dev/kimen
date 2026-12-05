@@ -16,10 +16,11 @@ function mockTranscriptFocus() {
   const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
   jest.spyOn(native, 'findNodeHandle', 'get').mockReturnValue((target: unknown) => {
     const node = target as
-      | { props?: { accessibilityRole?: string; accessibilityLabel?: string } }
+      | { props?: { role?: string; accessibilityRole?: string; accessibilityLabel?: string } }
       | undefined;
-    return node?.props?.accessibilityRole === 'header' &&
-      node.props.accessibilityLabel === 'Conversation'
+    const entry = node?.props;
+    return entry?.accessibilityLabel === 'Conversation' &&
+      (entry.role === 'log' || entry.accessibilityRole === 'text')
       ? nativeTag
       : null;
   });
@@ -67,7 +68,7 @@ it('S6 S9 keeps a passive transcript name and no jump action when following is d
   await fireEvent(viewport(), 'layout', layout(300, 100));
   await fireEvent.scroll(viewport(), scroll(40, 200));
   await fireEvent(viewport(), 'contentSizeChange', 300, 300);
-  expect(screen.getByRole('header', { name: 'Project chat' })).toBeOnTheScreen();
+  expect(screen.getByLabelText('Project chat')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(follow).not.toHaveBeenCalled();
 });

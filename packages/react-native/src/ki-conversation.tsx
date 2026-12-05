@@ -19,10 +19,9 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript, isConversationMessage } from './conversation-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -109,8 +108,9 @@ export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, stickToBottom } = resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const list = useRef<FlatList<TranscriptItem>>(null);
-  const heading = useRef<OverlayFocusTarget>(null);
-  const nameSize = tokens['ki-layout-spacing-xs'];
+  const entry = useRef<OverlayFocusTarget>(null);
+  const ios = Platform.OS === 'ios';
+  const entrySize = tokens['ki-layout-spacing-xs'];
   const zero = tokens['ki-layout-spacing-zero'];
   const position = useRef({
     offset: zero,
@@ -142,7 +142,7 @@ export function KiConversation(props: KiConversationProps) {
     current.followed = Math.max(zero, current.content - current.viewport);
     list.current?.scrollToEnd({ animated: false });
     updateAway(false);
-    if (restore) focusOverlayTarget(heading.current);
+    if (restore) focusOverlayTarget(ios ? entry.current : list.current?.getNativeScrollRef());
   }
 
   function followGrowth() {
@@ -202,19 +202,31 @@ export function KiConversation(props: KiConversationProps) {
     <View
       style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
     >
-      <View
-        ref={heading}
-        {...passiveAccessibility()}
-        accessibilityRole="header"
-        accessibilityLabel={label}
-        pointerEvents="none"
-        style={{ position: 'absolute', top: zero, start: zero, width: nameSize, height: nameSize }}
-      />
+      {ios && (
+        // A separate entry keeps the scrollport's messages reachable by VoiceOver.
+        <View
+          ref={entry}
+          accessible
+          focusable={false}
+          accessibilityRole="text"
+          accessibilityLabel={label}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: zero,
+            start: zero,
+            width: entrySize,
+            height: entrySize,
+          }}
+        />
+      )}
       <FlatList
         ref={list}
         accessible={false}
         focusable={false}
-        role="list"
+        role="log"
+        accessibilityLabel={ios ? undefined : label}
+        importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}
         testID="kimen-conversation-viewport"
         data={items}
         keyExtractor={itemKey}

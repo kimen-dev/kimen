@@ -63,7 +63,7 @@ Feature: Native conversation and composition
 | S6 | Applies | Turning following off preserves the offset and removes the jump control. |
 | S7 | Applies | Returning to the end resumes following. |
 | S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
-| S9 | Adapted | A separate accessible heading immediately before the native list carries the transcript name. The list preserves individual access to the messages and their controls. The composer is a sibling. |
+| S9 | Adapted | The named transcript scrollport carries the log role and contains independently traversable messages. Native accessibility does not expose the web log and article roles. On iOS a separate text entry preserves the name outside the ungrouped scrollport. Completed updates are announced politely, and the composer is a sibling. |
 | S10 | Adapted | The transcript queues the completed reply for screen readers even when its cell is offscreen. Each message renders its own streaming caret. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
