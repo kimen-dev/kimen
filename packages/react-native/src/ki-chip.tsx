@@ -1,13 +1,12 @@
 import '#kimen-glyph/check';
-import '#kimen-glyph/x';
 import '#kimen-glyph/grip-vertical';
 import { chipActivation, chipType } from '#kimen-shared/ki-chip-activation';
 import { use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
+import { chipLabel, chipPaint, ChipRemove } from './chip-parts.js';
 import { ChipGroupItemContext } from './chip-group-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
@@ -20,11 +19,12 @@ export type { KiChipProps } from './generated/ki-chip.js';
 
 export function KiChip(props: KiChipProps): ReactElement | null {
   const options = resolveKiChipProps(props);
-  const { tokens, direction, boldText } = useComponentTheme('ki-chip');
+  const theme = useComponentTheme('ki-chip');
+  const { tokens, direction } = theme;
   const group = use(ChipGroupItemContext);
   const [picked, setPicked] = useState(options.selected);
   const [removed, setRemoved] = useState(false);
-  const [focused, setFocused] = useState<'pill' | 'remove' | 'move'>();
+  const [focused, setFocused] = useState<'pill' | 'move'>();
   const kind = chipType(options.type ?? group?.type);
   const input = kind === 'input';
   const selected = kind === 'filter' && (options.provided.selected ? options.selected : picked);
@@ -94,44 +94,13 @@ export function KiChip(props: KiChipProps): ReactElement | null {
             )}
           </View>
         )}
-        <Text
-          style={{
-            color: ink,
-            flexShrink: 1,
-            fontFamily: tokens['ki-chip-font-family'],
-            fontSize: tokens[options.size === 'sm' ? 'ki-chip-font-size-sm' : 'ki-chip-font-size'],
-            lineHeight:
-              tokens[options.size === 'sm' ? 'ki-chip-line-height-sm' : 'ki-chip-line-height'],
-            fontWeight: boldText
-              ? tokens['ki-typography-weight-body-bold']
-              : tokens['ki-chip-font-weight'],
-          }}
-        >
-          {options.children}
-        </Text>
+        {chipLabel(theme, options.size === 'sm', ink, options.children)}
       </>
     );
   }
 
   if (removed) return null;
-  const paint: ViewStyle = {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-    gap: tokens['ki-chip-gap'],
-    paddingInline: tokens[options.size === 'sm' ? 'ki-chip-inset-sm' : 'ki-chip-inset'],
-    borderWidth: tokens['ki-chip-border-width'],
-    borderRadius: tokens[selected ? 'ki-chip-selected-radius' : 'ki-chip-radius'],
-    borderColor:
-      tokens[
-        disabled
-          ? 'ki-chip-disabled-border'
-          : selected
-            ? 'ki-chip-selected-border'
-            : 'ki-chip-border'
-      ],
-    minHeight: target,
-  };
+  const paint = chipPaint(theme, options.size === 'sm', selected, disabled);
   return (
     <View style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
       {actions.length > 0 && !disabled && (
@@ -212,49 +181,12 @@ export function KiChip(props: KiChipProps): ReactElement | null {
         </Pressable>
       )}
       {removable && (
-        <Pressable
-          ref={group?.actionRef}
-          accessible={Platform.OS !== 'android' || !disabled}
-          screenReaderFocusable={disabled && Platform.OS === 'android'}
-          importantForAccessibility="yes"
-          focusable={!disabled}
-          accessibilityRole="button"
-          accessibilityLabel={options.removeAriaLabel ?? `${options.removeLabel} ${label}`.trim()}
-          accessibilityState={{ disabled }}
+        <ChipRemove
+          actionRef={group?.actionRef}
+          label={options.removeAriaLabel ?? `${options.removeLabel} ${label}`.trim()}
           disabled={disabled}
-          onPress={remove}
-          onAccessibilityTap={remove}
-          onFocus={() => {
-            setFocused('remove');
-          }}
-          onBlur={() => {
-            setFocused(undefined);
-          }}
-          style={({ pressed }) => ({
-            minWidth: target,
-            minHeight: target,
-            borderRadius: tokens['ki-chip-radius'],
-            backgroundColor: tokens[pressed ? 'ki-chip-pressed-bg' : 'ki-chip-remove-bg'],
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}
-        >
-          {({ pressed }) => (
-            <>
-              {glyph(
-                'x',
-                tokens[
-                  disabled
-                    ? 'ki-chip-disabled-ink'
-                    : pressed
-                      ? 'ki-chip-pressed-fg'
-                      : 'ki-chip-remove-fg'
-                ],
-              )}
-              {focusRing('remove', tokens['ki-chip-radius'])}
-            </>
-          )}
-        </Pressable>
+          onRemove={remove}
+        />
       )}
     </View>
   );

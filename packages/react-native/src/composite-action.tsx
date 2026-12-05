@@ -82,6 +82,16 @@ export function CompositeAction({
     end: zero,
     borderRadius: corner,
   };
+  const innerStroke = (inset: number, borderWidth: number, borderColor: string) => ({
+    ...overlayStyle,
+    top: inset,
+    bottom: inset,
+    start: inset,
+    end: inset,
+    borderRadius: Math.max(zero, corner - inset),
+    borderWidth,
+    borderColor,
+  });
   return (
     <Pressable
       ref={controlRef}
@@ -146,16 +156,7 @@ export function CompositeAction({
               )}
               <View
                 pointerEvents="none"
-                style={{
-                  ...overlayStyle,
-                  top: pressInset,
-                  bottom: pressInset,
-                  start: pressInset,
-                  end: pressInset,
-                  borderRadius: Math.max(zero, corner - pressInset),
-                  borderWidth: tokens['ki-control-border-width'],
-                  borderColor: paint.ink,
-                }}
+                style={innerStroke(pressInset, tokens['ki-control-border-width'], paint.ink)}
               />
             </>
           )}
@@ -166,19 +167,7 @@ export function CompositeAction({
                 pointerEvents="none"
                 style={{ ...overlayStyle, borderWidth: ringWidth, borderColor: darkInk }}
               />
-              <View
-                pointerEvents="none"
-                style={{
-                  ...overlayStyle,
-                  top: ringWidth,
-                  bottom: ringWidth,
-                  start: ringWidth,
-                  end: ringWidth,
-                  borderRadius: Math.max(zero, corner - ringWidth),
-                  borderWidth: ringWidth,
-                  borderColor: lightInk,
-                }}
-              />
+              <View pointerEvents="none" style={innerStroke(ringWidth, ringWidth, lightInk)} />
             </>
           )}
         </>

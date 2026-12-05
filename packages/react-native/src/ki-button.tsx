@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { readAccessibilityProp, nativeName } from './accessibility-props.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
+import { buttonText } from './button-text.js';
 import { useStandaloneDisclosure } from './clearable-disclosure.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
@@ -45,7 +46,6 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const interactiveToggle = !destination && toggle;
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
-  const { tokens, boldText } = theme;
   const label = readAccessibilityProp(resolved, nativeName);
   function activate() {
     if (!destination) selection.activate();
@@ -89,20 +89,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
               {start}
             </View>
           )}
-          <Text
-            style={{
-              fontFamily: tokens['ki-button-font-family'],
-              fontSize: tokens[`ki-button-${resolvedSize}-font-size`],
-              fontWeight: boldText
-                ? tokens['ki-typography-weight-body-bold']
-                : tokens['ki-button-font-weight'],
-              lineHeight: tokens[`ki-button-${resolvedSize}-line-height`],
-              color: ink,
-              flexShrink: 1,
-            }}
-          >
-            {children}
-          </Text>
+          {buttonText(theme, resolvedSize, ink, children)}
           {end != null && (
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {end}

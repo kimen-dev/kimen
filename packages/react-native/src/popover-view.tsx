@@ -1,6 +1,6 @@
 import { normalizePopoverPlacement } from '#kimen-shared/ki-popover-placement';
 import { isValidElement, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, View } from 'react-native';
 
 import { feedbackText } from './feedback-announcement.js';
 import type { KiPopoverProps } from './generated/ki-popover.js';
@@ -12,10 +12,10 @@ import {
   usePanelLayout,
 } from './overlay-anchor.js';
 import { OverlayArrow } from './overlay-arrow.js';
-import { OverlayAction, OverlayContent } from './overlay-content.js';
+import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { insetWindow, useOverlayInsets } from './overlay-insets.js';
-import { OverlayModal } from './overlay-modal.js';
+import { AnchoredPopoverModal } from './anchored-popover-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { OverlayTrigger } from './overlay-trigger.js';
@@ -202,57 +202,26 @@ export function usePopoverView(
   return (
     <>
       {triggerElement}
-      <OverlayModal
+      <AnchoredPopoverModal
         present={present}
-        scrim={false}
-        onScrim={close}
-        onEscape={close}
+        usablePosition={Boolean(position)}
+        close={close}
+        closeLabel={closeLabel}
         label={label}
+        opener={opener}
         initialFocus={initialFocus}
-        openerRef={opener}
-        focusReady={Boolean(position)}
         onClosed={onClosed}
         onDismissed={onKiClose}
+        viewport={viewport}
+        onLayout={onLayout}
+        surfaceStyle={surfaceStyle}
+        paddingHorizontal={paddingHorizontal}
+        paddingVertical={paddingVertical}
+        ink={text.color}
+        arrow={arrowElement}
       >
-        {(entry, surface) => (
-          <View
-            ref={viewport.ref}
-            onLayout={viewport.measure}
-            collapsable={false}
-            pointerEvents="box-none"
-            style={{ flex: 1 }}
-          >
-            <Animated.View
-              ref={surface}
-              collapsable={false}
-              onLayout={onLayout}
-              pointerEvents={position ? 'auto' : 'none'}
-              accessibilityElementsHidden={!position}
-              importantForAccessibility={position ? 'auto' : 'no-hide-descendants'}
-              style={surfaceStyle}
-            >
-              {arrowElement}
-              <ScrollView
-                contentContainerStyle={{ paddingHorizontal, paddingVertical }}
-                keyboardShouldPersistTaps="handled"
-                style={{ flexShrink: 1 }}
-              >
-                <View role="dialog" accessibilityLabel={label}>
-                  <OverlayContent style={text}>{children}</OverlayContent>
-                </View>
-              </ScrollView>
-              <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
-                <OverlayAction
-                  controlRef={entry}
-                  label={closeLabel}
-                  color={text.color}
-                  onPress={close}
-                />
-              </View>
-            </Animated.View>
-          </View>
-        )}
-      </OverlayModal>
+        <OverlayContent style={text}>{children}</OverlayContent>
+      </AnchoredPopoverModal>
     </>
   );
 }

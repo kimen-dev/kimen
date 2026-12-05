@@ -11,18 +11,16 @@ import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import type { KiNotificationProps } from './generated/ki-notification.js';
-import { resolveKiNotificationProps } from './generated/ki-notification.js';
 import type {
   KiNotificationCenterProps,
   KiNotificationItem,
   KiNotificationSelectDetail,
 } from './generated/ki-notification-center.js';
 import { resolveKiNotificationCenterProps } from './generated/ki-notification-center.js';
-import { KiNotification } from './ki-notification.js';
-import { notificationDeclaration } from './notification-declaration.js';
-import { NotificationRow } from './notification-row.js';
+import { notificationDeclarations } from './notification-declaration.js';
+import { NotificationActionRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
+import type { TriggerProps } from './overlay-trigger.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -56,7 +54,6 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
     unreadLabel,
     viewAllLabel,
   } = resolveKiNotificationCenterProps(props);
-  const { node: namedTrigger, name: authoredName } = useNamedOverlayTrigger(trigger);
   const { tokens } = useComponentTheme('ki-notification-center');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [filter, setFilter] = useOverlayValue(requestedFilter, provided.filter);
@@ -66,11 +63,12 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const declared = useMemo(
     () =>
       items ??
-      Children.toArray(children).flatMap((node) =>
-        isValidElement<KiNotificationProps>(node) && node.type === KiNotification
-          ? [notificationDeclaration(resolveKiNotificationProps(node.props))]
-          : [],
-      ),
+      Children.toArray(children).flatMap((node) => {
+        if (!isValidElement<KiNotificationProps>(node) || typeof node.type !== 'function')
+          return [];
+        const describe = notificationDeclarations.get(node.type);
+        return describe ? [describe(node.props)] : [];
+      }),
     [children, items],
   );
   const activeRead = reconcileNotificationReadState(declared, readIds);
@@ -123,6 +121,14 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const fill = tokens['ki-notification-center-panel-bg'];
   const text = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const gap = tokens['ki-layout-spacing-md'];
+  const paint = { fill, ink };
+  const row = { flexDirection: 'row', flexWrap: 'wrap', gap } as const;
+  const external = isValidElement<TriggerProps>(trigger);
+  const content = external ? trigger.props.children : undefined;
+  const triggerText =
+    isValidElement<TriggerProps>(content) && content.type === Text
+      ? content.props.children
+      : content;
   const name = unread.length
     ? triggerLabel.replaceAll('{heading}', () => heading).replaceAll('{count}', count)
     : heading;
@@ -144,7 +150,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
       <CompositeAction
         label={label}
         disabled={disabled}
-        paint={{ fill, ink }}
+        paint={paint}
         onActivate={() => {
           if (value === 'mark-all-read') {
             const ids = unread.map(({ id }) => id);
@@ -159,12 +165,12 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   }
   return (
     <>
-      {!isValidElement(trigger) && (
+      {!external && (
         <CompositeAction
           controlRef={opener}
           label={name}
           accessibilityState={{ expanded: open }}
-          paint={{ fill, ink }}
+          paint={paint}
           onActivate={() => {
             setOpen(!open);
           }}
@@ -190,9 +196,9 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         label={heading}
         closeLabel={closeLabel}
         ink={ink}
-        trigger={namedTrigger}
-        triggerName={authoredName}
-        openerRef={isValidElement(trigger) ? undefined : opener}
+        trigger={trigger}
+        triggerName={typeof triggerText === 'string' ? triggerText : heading}
+        openerRef={external ? undefined : opener}
         placement="bottom-end"
         surface={{
           backgroundColor: fill,
@@ -209,15 +215,11 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
             >
               {heading}
             </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
+            <View style={row}>
               {action(markAllLabel, 'mark-all-read', !unread.length)}
               {!!settingsLabel && action(settingsLabel, 'settings')}
             </View>
-            <View
-              accessibilityLabel={filterLabel}
-              role="group"
-              style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
-            >
+            <View accessibilityLabel={filterLabel} role="group" style={row}>
               {filters.map(({ value, label }) => (
                 <CompositeAction
                   key={value}
@@ -237,7 +239,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                           fill: tokens['ki-surface-primary-med-em'],
                           ink: tokens['ki-text-primary-on-primary'],
                         }
-                      : { fill, ink }
+                      : paint
                   }
                 >
                   {(color) => <Text style={{ ...text, color }}>{label}</Text>}
@@ -253,7 +255,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                   </Text>
                 )}
                 {entries.map((item) => (
-                  <NotificationRow
+                  <NotificationActionRow
                     key={item.id}
                     item={item}
                     unread={isNotificationUnread(item, activeRead)}

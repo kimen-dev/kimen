@@ -1,6 +1,17 @@
+import { gzipSync } from 'node:zlib';
 import { expect, it } from 'vitest';
 
 import budgets from '../size-budgets.json' with { type: 'json' };
+
+import { bundleNativeEntry } from './size.mjs';
+
+it.each(['menu', 'confirmation', 'notification-center', 'filter-bar', 'citation'])(
+  'keeps the production %s consumer below 10,000 gzip bytes',
+  (name) => {
+    const { contents } = bundleNativeEntry(`./ki-${name}`).outputFiles[0];
+    expect(gzipSync(contents, { level: 9 }).length).toBeLessThan(10_000);
+  },
+);
 
 // Production consumer caps. Increases use the measured bundled-zlib size plus 64 B.
 it.each([

@@ -13,7 +13,6 @@ import {
 import { clearableDisclosureAction } from './clearable-disclosure.js';
 import { activateOverlayDisclosure, isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
-import { plainText } from './plain-text.js';
 import type { DisclosureLabels } from './theme-context.js';
 
 export function prepareOverlayDisclosure(
@@ -30,10 +29,7 @@ export function prepareOverlayDisclosure(
     readAccessibilityProp(original, nativeRole) === 'link' || Boolean(original.href?.trim());
   const disabled = isOverlayPressDisabled(original) && !loading;
   const android = Platform.OS === 'android';
-  const triggerLabel =
-    readAccessibilityProp(original, nativeName) ??
-    resolvedName ??
-    (typeof original.children === 'function' ? undefined : plainText(original.children));
+  const triggerLabel = readAccessibilityProp(original, nativeName) ?? resolvedName;
   const action =
     android && !loading && !link && !disabled
       ? clearableDisclosureAction(expanded, triggerLabel, disclosureLabels)

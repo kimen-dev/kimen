@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { FieldGroupLabel } from './field-ui.js';
-import { KiChip } from './ki-chip.js';
+import { chipLabel, chipPaint, ChipRemove } from './chip-parts.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
@@ -26,7 +26,12 @@ export function FilterApplied({
   readonly opener: OverlayOpenerRef;
   readonly onRemove: (filter: AppliedFilter) => void;
 }): ReactElement {
-  const { tokens, typography } = useComponentTheme();
+  const theme = useComponentTheme('ki-chip');
+  const { direction, tokens, typography } = theme;
+  const paint = {
+    ...chipPaint(theme, true, false, false),
+    backgroundColor: tokens['ki-chip-input-bg'],
+  };
   return (
     <View>
       <FieldGroupLabel
@@ -45,21 +50,21 @@ export function FilterApplied({
         {applied.map((filter) => {
           const key = JSON.stringify([filter.key, filter.value]);
           return (
-            <KiChip
+            <View
               key={key}
-              value={key}
-              type="input"
-              size="sm"
-              removable
-              removeAriaLabel={removeLabel.replaceAll('{label}', () => filter.label)}
-              onKiRemove={() => {
-                onRemove(filter);
-                focusOverlayTarget(opener.current);
-                return false;
-              }}
+              style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}
             >
-              {filter.label}
-            </KiChip>
+              <View style={paint}>
+                {chipLabel(theme, true, tokens['ki-chip-input-fg'], filter.label)}
+              </View>
+              <ChipRemove
+                label={removeLabel.replaceAll('{label}', () => filter.label)}
+                onRemove={() => {
+                  onRemove(filter);
+                  focusOverlayTarget(opener.current);
+                }}
+              />
+            </View>
           );
         })}
       </ScrollView>

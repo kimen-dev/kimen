@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
-import type { TextStyle } from 'react-native';
+import type { AccessibilityRole, TextStyle, ViewStyle } from 'react-native';
 
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -21,19 +21,25 @@ export function OverlayContent({ children, style }: { children: ReactNode; style
 
 interface OverlayActionProps {
   label: string;
+  role?: AccessibilityRole;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
   onPress: () => void;
   color: string;
   size?: number | undefined;
+  style?: ViewStyle;
+  pressOutline?: string;
   children?: ReactNode;
 }
 
 export function OverlayAction({
   label,
+  role = 'button',
   controlRef,
   onPress,
   color,
   size,
+  style,
+  pressOutline,
   children,
 }: OverlayActionProps) {
   const { tokens } = useThemeContext().value;
@@ -42,7 +48,7 @@ export function OverlayAction({
   return (
     <Pressable
       ref={controlRef}
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={label}
       onPress={onPress}
       onFocus={() => {
@@ -53,8 +59,12 @@ export function OverlayAction({
       }}
       onAccessibilityTap={onPress}
       style={({ pressed }) => ({
-        outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
-        outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
+        outlineColor: focused ? tokens['ki-focus-ring-color'] : pressed ? pressOutline : undefined,
+        outlineWidth: focused
+          ? tokens['ki-focus-ring-width']
+          : pressed && pressOutline
+            ? tokens['ki-outline-hairline-width']
+            : undefined,
         outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
         minWidth: target,
         minHeight: target,
@@ -63,6 +73,7 @@ export function OverlayAction({
         alignItems: 'center',
         backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
         borderRadius: tokens['ki-control-radius-item'],
+        ...style,
       })}
     >
       {children ?? (

@@ -1,6 +1,4 @@
-import { menuItemMatches, menuNavigationIndex } from '#kimen-shared/ki-menu-selection';
-import type { NavigationIntent } from '#kimen-shared/keyboard-intent';
-import { typeaheadIndex } from '#kimen-shared/typeahead';
+import { menuItemMatches } from '#kimen-shared/ki-menu-selection';
 import {
   Children,
   Fragment,
@@ -11,17 +9,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { AccessibilityInfo, Text, TextInput, View, findNodeHandle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import { feedbackText } from './feedback-announcement.js';
+import { canonicalGenUiViews } from './genui-registry.js';
 import type { KiMenuProps } from './generated/ki-menu.js';
 import { resolveKiMenuProps } from './generated/ki-menu.js';
 import type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
-import { KiMenuGroup } from './ki-menu-group.js';
-import { KiMenuItem } from './ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
 import { MenuRowOwner } from './menu-row-owner.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
@@ -38,7 +35,7 @@ function menuContent(
   render?: { entry: Ref<OverlayFocusTarget>; rows: ReadonlyMap<number, MenuRowState> },
   register?: RegisterMenuRow,
 ) {
-  const entries: { label: string; disabled?: boolean }[] = [];
+  const eligible: boolean[] = [];
   const matching = new Set<number>();
   const filtering = Boolean(query.trim());
   let index = 0;
@@ -46,12 +43,17 @@ function menuContent(
 
   function visit(content: ReactNode, parentGroup: number, first?: number): ReactNode {
     return Children.map(content, (node) => {
-      if (isValidElement<KiMenuItemProps>(node) && node.type === KiMenuItem) {
+      const tag =
+        isValidElement(node) && typeof node.type === 'function'
+          ? canonicalGenUiViews.get(node.type as ComponentType<never>)
+          : undefined;
+      if (isValidElement<KiMenuItemProps>(node) && tag === 'ki-menu-item') {
         const current = index++;
         if (first === undefined) {
           const label = feedbackText(node.props.children);
-          entries.push({ label, disabled: node.props.disabled ?? false });
-          if (menuItemMatches(label, query)) matching.add(current);
+          const matches = menuItemMatches(label, query);
+          eligible.push(matches && !node.props.disabled);
+          if (matches) matching.add(current);
           return register ? (
             <MenuRowOwner
               item={node.props}
@@ -87,12 +89,12 @@ function menuContent(
       }
       if (
         isValidElement<KiMenuGroupProps>(node) &&
-        (node.type === KiMenuGroup || node.type === Fragment)
+        (tag === 'ki-menu-group' || node.type === Fragment)
       ) {
         const before = index;
         const nested = visit(
           node.props.children,
-          node.type === KiMenuGroup ? ++groups : parentGroup,
+          tag === 'ki-menu-group' ? ++groups : parentGroup,
           first,
         );
         if (first === undefined) return <>{nested}</>;
@@ -113,14 +115,7 @@ function menuContent(
   }
 
   const owners = visit(children, 0);
-  const intent: NavigationIntent = 'first';
-  const edge = menuNavigationIndex(intent, -1, entries.length);
-  const first = typeaheadIndex(
-    entries,
-    '',
-    edge - 1,
-    (item) => !item.disabled && menuItemMatches(item.label, query),
-  );
+  const first = eligible.indexOf(true);
   index = 0;
   groups = 0;
   return {

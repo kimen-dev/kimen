@@ -2,7 +2,7 @@ import { canonicalGenUiViews } from './genui-registry.js';
 import type { KiNotificationProps } from './generated/ki-notification.js';
 import { resolveKiNotificationProps } from './generated/ki-notification.js';
 import { resolveKiNotificationCenterProps } from './generated/ki-notification-center.js';
-import { notificationDeclaration } from './notification-declaration.js';
+import { notificationDeclaration, notificationDeclarations } from './notification-declaration.js';
 import { NotificationRow } from './notification-row.js';
 
 export type { KiNotificationProps } from './generated/ki-notification.js';
@@ -23,3 +23,6 @@ export function KiNotification(props: KiNotificationProps) {
 }
 
 canonicalGenUiViews.set(KiNotification, 'ki-notification');
+notificationDeclarations.set(KiNotification, (props) =>
+  notificationDeclaration(resolveKiNotificationProps(props)),
+);

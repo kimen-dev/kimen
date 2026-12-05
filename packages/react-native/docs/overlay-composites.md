@@ -117,8 +117,11 @@ so the host can persist the change.
 </KiNotificationCenter>
 ```
 
-Supply a native `Pressable` to `for` to use an external bell. Use the built-in
-bell when the feed should manage the unread count in the invoker name.
+Supply a native `Pressable` to `for` to use an external bell. Set its
+`accessibilityLabel` when rendering custom content so the disclosure action
+can use the bell’s name. The feed heading provides the fallback action name.
+Use the built-in bell when the feed should manage the unread count in the
+invoker name.
 
 ## Show more
 
