@@ -866,9 +866,25 @@ function RevealableExample({ node }: { readonly node: FixtureNode }) {
 
 function ProgrammaticOpenExample({ node }: { readonly node: FixtureNode }) {
   const [open, setOpen] = useState(false);
+  const [requested, setRequested] = useState(false);
+  useLayoutEffect(() => {
+    if (requested) {
+      setOpen(true);
+      setRequested(false);
+    }
+  }, [requested]);
+
   return (
     <>
-      <Action label={copy.open} expanded={open} onPress={() => setOpen(true)} />
+      <Action
+        label={copy.open}
+        onPress={() => {
+          // Reset the host prop before requesting another open. Some overlays
+          // own their dismiss state and do not report the close to the host.
+          setOpen(false);
+          setRequested(true);
+        }}
+      />
       {nativeExample(node, 0, { open, onKiClose: () => setOpen(false) })}
     </>
   );

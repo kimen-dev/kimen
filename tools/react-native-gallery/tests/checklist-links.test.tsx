@@ -108,14 +108,16 @@ it('S4 reopens mounted notifications after each native dismissal', async () => {
   measureOverlays();
   await checklist('ki-notification-center');
   await fireEvent.press(
-    screen.getByRole('button', { name: '198-ki-notification-center S11. Open Open mounted notifications' }),
+    screen.getByRole('button', {
+      name: '198-ki-notification-center S11. Open Open mounted notifications',
+    }),
   );
   for (let cycle = 0; cycle < 2; cycle += 1) {
     await fireEvent.press(screen.getByRole('button', { name: copy.open }));
     await layoutOverlay(screen.getByTestId('example:ki-notification-center'));
-    expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
-    await fireEvent.press(screen.getByRole('button', { name: 'Close notifications' }));
+    expect(screen.getByText('Ana mentioned you')).toBeVisible();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     await layoutOverlay(screen.getByTestId('example:ki-notification-center'));
-    expect(screen.queryByRole('dialog', { name: 'Notifications' })).toBeNull();
+    expect(screen.queryByText('Ana mentioned you')).toBeNull();
   }
 });
