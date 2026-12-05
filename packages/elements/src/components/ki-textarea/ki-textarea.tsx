@@ -21,6 +21,7 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { changedRange } from '../ki-prompt-input/ki-prompt-input.mentions';
 import {
   defaultMaxlengthErrorText,
   fitKiTextareaReplacement,
@@ -35,9 +36,34 @@ export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 interface TextareaPaste {
   before: InputEvent;
   value: string;
-  start: number;
-  end: number;
   insertion: string;
+}
+
+function appliedPasteRange(
+  previous: string,
+  current: string,
+  caret: number,
+  clipboard: string,
+  data: string | null,
+): { start: number; end: number } | undefined {
+  // The text after the live caret is the suffix the browser did not replace.
+  const end = previous.length - (current.length - caret);
+  if (end < 0 || previous.slice(end) !== current.slice(caret)) return undefined;
+  const inserted = normalizeKiTextareaNewlines(data ?? clipboard);
+  const start = caret - inserted.length;
+  if (
+    start >= 0 &&
+    start <= end &&
+    current.slice(start, caret) === inserted &&
+    previous.slice(0, start) === current.slice(0, start)
+  ) {
+    return { start, end };
+  }
+  const change = changedRange(previous, current, Math.min(end, caret), end);
+  if (normalizeKiTextareaNewlines(clipboard).startsWith(current.slice(change.start, caret))) {
+    return { start: change.start, end };
+  }
+  return undefined;
 }
 
 function authoredValidationMessage(text?: string): string | undefined {
@@ -497,7 +523,7 @@ export class KiTextarea {
     this.clipboardPaste = undefined;
     const control = this.textarea;
     if (paste && control && event.inputType === 'insertFromPaste') {
-      this.finishPaste(control, paste, true);
+      this.finishPaste(control, paste, event);
     }
     if (!this.applyInput()) event.stopPropagation();
   };
@@ -556,52 +582,37 @@ export class KiTextarea {
       !insertion
     )
       return;
-    const { value, selectionStart, selectionEnd } = control;
-    const paste = {
-      before: event,
-      value,
-      start: selectionStart,
-      end: selectionEnd,
-      insertion,
-    };
+    const paste = { before: event, value: control.value, insertion };
     this.pendingPaste = paste;
     // An identical native replacement can leave no input event to handle.
     // Wait until the default action and every beforeinput listener have finished.
     setTimeout(() => {
       if (this.pendingPaste !== paste) return;
       this.pendingPaste = undefined;
-      if (
-        control.value === paste.value &&
-        control.selectionStart === paste.start &&
-        control.selectionEnd === paste.end &&
-        !control.disabled &&
-        !control.readOnly
-      ) {
-        this.finishPaste(control, paste, false);
+      if (control.value === paste.value && !control.disabled && !control.readOnly) {
+        this.finishPaste(control, paste);
       }
     }, 0);
   };
 
-  private finishPaste(
-    control: HTMLTextAreaElement,
-    paste: TextareaPaste,
-    nativeEdit: boolean,
-  ): void {
+  private finishPaste(control: HTMLTextAreaElement, paste: TextareaPaste, edit?: InputEvent): void {
     if (paste.before.defaultPrevented) return;
-    const { value, start, end, insertion } = paste;
+    const { value, insertion } = paste;
     const maximum = this.nativeMaximum;
-    let caret = control.selectionEnd;
-    if (maximum !== undefined || !nativeEdit) {
-      const fitted =
-        maximum === undefined
-          ? normalizeKiTextareaNewlines(insertion)
-          : fitKiTextareaReplacement(value, start, end, insertion, maximum);
-      const result =
-        fitted === undefined ? value : value.slice(0, start) + fitted + value.slice(end);
-      if (!nativeEdit && result !== value) return;
-      if (control.value !== result) control.value = result;
-      caret = fitted === undefined ? end : start + fitted.length;
-    }
+    if (edit && maximum === undefined) return;
+    const range = edit
+      ? appliedPasteRange(value, control.value, control.selectionEnd, insertion, edit.data)
+      : { start: control.selectionStart, end: control.selectionEnd };
+    if (!range) return;
+    const { start, end } = range;
+    const fitted =
+      maximum === undefined
+        ? normalizeKiTextareaNewlines(insertion)
+        : fitKiTextareaReplacement(value, start, end, insertion, maximum);
+    const result = fitted === undefined ? value : value.slice(0, start) + fitted + value.slice(end);
+    if (!edit && result !== value) return;
+    if (control.value !== result) control.value = result;
+    const caret = fitted === undefined ? end : start + fitted.length;
     if (control.selectionStart !== caret || control.selectionEnd !== caret) {
       control.setSelectionRange(caret, caret);
     }

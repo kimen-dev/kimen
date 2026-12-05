@@ -643,6 +643,37 @@ it.for([
   },
 );
 
+it('S9 uses the selection moved by the form during trusted beforeinput', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="ABCD" maxlength="4"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const before = vi.fn((event: InputEvent) => {
+    if (event.inputType === 'insertFromPaste') control.setSelectionRange(2, 4);
+  });
+  const inputs: string[] = [];
+  form.addEventListener('beforeinput', before);
+  host.addEventListener('input', () => {
+    inputs.push(host.value);
+  });
+  control.setSelectionRange(0, 2);
+  await pasteText(fixture, control, 'XYZZ');
+
+  expect(before).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  await expect.element(textbox).toHaveValue('ABXY');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([4, 4]);
+  expect(inputs).toEqual(['ABXY']);
+  expect(new FormData(form).get('draft')).toBe('ABXY');
+});
+
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`
     <form>
