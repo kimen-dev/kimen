@@ -29,7 +29,7 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  inspectChromiumAccessibility: (format: 'blink' | 'linux') => Promise<string[]>;
+  inspectSelectAccessibility: () => Promise<{ blink: string[]; linux: string[] }>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -151,24 +151,13 @@ function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
 }
 
 async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
-  const blink = await browserCommands.inspectChromiumAccessibility('blink');
-  const linux = await browserCommands.inspectChromiumAccessibility('linux');
+  const { blink, linux } = await browserCommands.inspectSelectAccessibility();
   const actual = runs.map(([role, text]) => ({
     blink: blinkLanguages(blink, role, text),
     linux: atkTextLanguages(linux, text),
   }));
-  // Headless Chromium can expose the test frame to CDP while the page-level
-  // inspector exposes only its outer runner. Keep the CDP checks in that case.
-  if (
-    actual.every((run) => run.blink.length === 0) &&
-    blink.some((line) => /\biframe\b.*\bchildTreeId=/u.test(line)) &&
-    linux.every((line) => line.trim() === '')
-  ) {
-    return false;
-  }
   const expected = runs.map(([, , language]) => ({ blink: [language], linux: [language] }));
   expect(actual).toEqual(expected);
-  return true;
 }
 
 describe('shared Select value model', () => {
@@ -1318,8 +1307,7 @@ describe('ki-select in a real browser', () => {
 
       const linuxChromium = navigator.userAgent.includes('Linux') && optionTree !== null;
       const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
-      const platformLanguages =
-        linuxChromium && (await expectChromiumLanguages([optionRun, 'All countries', 'en']));
+      if (linuxChromium) await expectChromiumLanguages([optionRun, 'All countries', 'en']);
       if (optionTree) {
         // Simulate removing the rendered language mirror while keeping the
         // accessible text and the authored option intact.
@@ -1330,7 +1318,7 @@ describe('ki-select in a real browser', () => {
         );
         expect(fallback?.domLanguage).toBe('es');
         expect([null, 'es']).toContain(fallback?.language);
-        if (platformLanguages) await expectChromiumLanguages([optionRun, 'All countries', 'es']);
+        if (linuxChromium) await expectChromiumLanguages([optionRun, 'All countries', 'es']);
         option.lang = 'en';
       }
 
@@ -1370,7 +1358,7 @@ describe('ki-select in a real browser', () => {
         );
       }
 
-      if (platformLanguages) {
+      if (linuxChromium) {
         await expectChromiumLanguages(
           [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
           [/^staticText$/u, 'All countries', 'en'],
@@ -1392,7 +1380,7 @@ describe('ki-select in a real browser', () => {
       expect(rowAt(el, 0).hasAttribute('lang')).toBe(false);
       expect(rowAt(el, 0).querySelector('span')?.hasAttribute('dir')).toBe(false);
       expect(el.value).toBe('all');
-      if (platformLanguages) {
+      if (linuxChromium) {
         await expectChromiumLanguages([/^staticText$/u, 'All countries', 'es']);
       }
     } finally {
