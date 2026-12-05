@@ -203,6 +203,22 @@ it('S3: measures below-the-fold ink through a transparent layout box', () => {
   expect(window.scrollY).toBe(before);
 });
 
+it('S3: reviews the visible ink of a partially obscured documentation line', async () => {
+  fixture.innerHTML = '<div style="background:white;color:black"><code>Example line</code></div>';
+  const line = fixture.querySelector('code');
+  if (!line) throw new Error('Missing documentation contrast fixture');
+  const runner: { run: () => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete'>> } = axe;
+  vi.spyOn(runner, 'run').mockResolvedValue({
+    violations: [],
+    incomplete: [contrastFinding(line, 'elmPartiallyObscured')],
+  });
+  expect(await auditExampleAccessibility(fixture)).toEqual([]);
+  line.style.color = 'lightgray';
+  expect(await auditExampleAccessibility(fixture)).toContain(
+    'Unverified axe finding color-contrast/elmPartiallyObscured on ["button"]',
+  );
+});
+
 it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
   fixture.innerHTML = `<svg width="160" height="60" style="background: white">
     <defs>

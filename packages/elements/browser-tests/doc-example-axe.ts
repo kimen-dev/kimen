@@ -157,7 +157,9 @@ function exampleFindings({ violations, incomplete }: axe.AxeResults): (AxeFindin
         return (checks.length ? checks : [undefined]).map((check) => {
           const key = axeFindingKey(id, axeCheckMessageKey(check?.data));
           const htmlOverlap =
-            key === 'color-contrast/bgOverlap' || key === 'color-contrast/elmPartiallyObscuring';
+            key === 'color-contrast/bgOverlap' ||
+            key === 'color-contrast/elmPartiallyObscured' ||
+            key === 'color-contrast/elmPartiallyObscuring';
           return {
             key,
             target,
