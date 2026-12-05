@@ -415,7 +415,7 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
       assert.ok(smokeStep > gateStep && keepStep > smokeStep, 'keep Node consumer evidence');
     }
     assert.match(steps[keepStep], /^ {8}uses: actions\/upload-artifact@[a-f0-9]{40} /mu);
-    assert.match(steps[keepStep], /^ {10}overwrite: false$/mu);
+    assert.match(steps[keepStep], /^ {10}overwrite: true$/mu);
     assert.doesNotMatch(steps[keepStep], /^ {8}if:/mu, 'evidence is kept only after a green gate');
   }
   const validateCore = readJob(releaseWorkflow, 'validate-core');
@@ -425,6 +425,14 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
   );
   assert.ok(
     validateCore.indexOf(tarballEvidence) < validateCore.indexOf('name: gate-evidence-core'),
+  );
+  assert.ok(
+    validateCore.includes('printf \'core\\trelease-candidate:%s\\tgreen\\n\' "$candidate_sha"'),
+  );
+  assert.ok(
+    readJob(releaseWorkflow, 'packed-browser').includes(
+      'printf \'packed-browser\\tpacked-consumer:%s:%s\\tgreen\\n\' "$KIMEN_BROWSER_ENGINE" "$CANDIDATE_SHA256"',
+    ),
   );
   // The core job runs the core gates only; the browser gate runs in shards.
   const coreCommands = readJob(releaseWorkflow, 'validate-core')

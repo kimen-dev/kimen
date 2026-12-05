@@ -162,6 +162,17 @@ function browserShard(rows, label) {
 // browser job. Returns the composed current-run evidence text.
 export function composeReleaseGateEvidence({ core, browser }) {
   const coreRows = parseRows(core, 'core evidence');
+  const candidates = coreRows.filter(({ id }) => id.startsWith('release-candidate:'));
+  const candidate = candidates[0];
+  const digest = /^release-candidate:([0-9a-f]{64})$/u.exec(candidate?.id)?.[1];
+  if (
+    candidates.length !== 1 ||
+    candidate.origin !== 'core' ||
+    candidate.status !== 'green' ||
+    !digest
+  ) {
+    fail('core evidence must record exactly one green candidate digest');
+  }
   if (!Array.isArray(browser) || browser.length === 0) fail('no browser evidence was given');
   const shards = new Map(RELEASE_BROWSER_ENGINES.map((engine) => [engine, new Map()]));
   const browserRows = [];
@@ -169,7 +180,7 @@ export function composeReleaseGateEvidence({ core, browser }) {
   for (const { label, source } of browser) {
     const rows = parseRows(source, label);
     if (rows[0].origin === 'packed-browser') {
-      const match = /^packed-consumer:([a-z]+)$/u.exec(rows[0].id);
+      const match = /^packed-consumer:([a-z]+)(?::(.*))?$/u.exec(rows[0].id);
       const engine = match?.[1];
       if (
         rows.length !== 1 ||
@@ -178,6 +189,7 @@ export function composeReleaseGateEvidence({ core, browser }) {
       ) {
         fail(`${label} must record exactly one green packed consumer result`);
       }
+      if (match[2] !== digest) fail(`${label} does not match the candidate digest ${digest}`);
       if (packed.has(engine)) fail(`${engine} packed consumer is recorded twice`);
       packed.add(engine);
       browserRows.push(rows[0]);

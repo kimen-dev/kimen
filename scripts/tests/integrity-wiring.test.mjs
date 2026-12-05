@@ -43,6 +43,36 @@ function workflowStep(job, id) {
   return step;
 }
 
+test('S8 rerunning a core job after Node smoke fails can upload a new candidate', async () => {
+  for (const [file, coreId, uploadId] of [
+    ['ci', 'core', 'candidate-upload'],
+    ['release', 'validate-core', 'upload'],
+  ]) {
+    const core = workflowJob(await read(`.github/workflows/${file}.yml`), coreId);
+    const upload = workflowStep(core, uploadId);
+    const smoke = workflowStep(core, 'candidate-smoke');
+    assert.ok(core.indexOf(upload) < core.indexOf(smoke));
+    const artifactName = /^ {10}name: (.+)$/mu.exec(upload)?.[1];
+    assert.ok(artifactName);
+    const retained = new Map();
+    for (const [attempt, smokeResult] of [
+      [1, 'failure'],
+      [2, 'success'],
+    ]) {
+      const name = artifactName.replaceAll('${{ github.run_attempt }}', String(attempt));
+      assert.ok(!retained.has(name), `${file} candidate upload collided on attempt ${attempt}`);
+      retained.set(name, { attempt, smokeResult });
+    }
+    assert.deepEqual(
+      [...retained.values()],
+      [
+        { attempt: 1, smokeResult: 'failure' },
+        { attempt: 2, smokeResult: 'success' },
+      ],
+    );
+  }
+});
+
 test('S8 both workflows schedule each tarball step from its own input after unrelated failures', async () => {
   for (const [file, coreId, uploadId, packedId, artifact] of [
     ['ci', 'core', 'candidate-upload', 'packed-consumer', 'candidate-artifact-id'],

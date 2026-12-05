@@ -28,6 +28,8 @@ const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const browserGate = join(repositoryRoot, 'scripts/gates/gates-browser.sh');
 const temporaryRoot = await realpath(tmpdir());
 const SHARDS = 4;
+const candidateDigest = 'a'.repeat(64);
+const earlierDigest = 'b'.repeat(64);
 
 const tsv = (rows) => rows.map((row) => `${row.join('\t')}\n`).join('');
 
@@ -86,7 +88,7 @@ function everyShard(count = SHARDS) {
 function packedEvidence() {
   return RELEASE_BROWSER_ENGINES.map((engine) => ({
     label: `packed-${engine}`,
-    source: tsv([['packed-browser', `packed-consumer:${engine}`, 'green']]),
+    source: tsv([['packed-browser', `packed-consumer:${engine}:${candidateDigest}`, 'green']]),
   }));
 }
 
@@ -147,13 +149,36 @@ test('S13 independent packed engine evidence is required exactly once', async ()
   }
 });
 
+test('S13 retry evidence cannot bind an earlier candidate to the new core result', async () => {
+  const core = await coreEvidence();
+  for (const id of ['packed-consumer:webkit', `packed-consumer:webkit:${earlierDigest}`]) {
+    const browser = everyShard().map((record) =>
+      record.label === 'packed-webkit'
+        ? { ...record, source: tsv([['packed-browser', id, 'green']]) }
+        : record,
+    );
+    assert.throws(() => composeReleaseGateEvidence({ core, browser }), /candidate digest/u);
+  }
+  assert.throws(
+    () =>
+      composeReleaseGateEvidence({
+        core: core.replaceAll(candidateDigest, 'invalid'),
+        browser: everyShard(),
+      }),
+    /core evidence must record exactly one green candidate digest/u,
+  );
+  assert.match(composeReleaseGateEvidence({ core, browser: everyShard() }), /test-browser\tgreen/u);
+});
+
 // Every mandatory gate but the browser one green, as gates-core.sh records it.
 async function coreEvidence() {
   const ids = await discoverMandatoryEvidenceIds();
-  return tsv(
-    [...ids, 'release-node-consumer']
-      .filter((id) => id !== BROWSER_GATE_EVIDENCE_ID && id !== 'core')
-      .map((id) => ['core', id, 'green']),
+  return (
+    tsv(
+      [...ids, 'release-node-consumer']
+        .filter((id) => id !== BROWSER_GATE_EVIDENCE_ID && id !== 'core')
+        .map((id) => ['core', id, 'green']),
+    ) + tsv([['core', `release-candidate:${candidateDigest}`, 'green']])
   );
 }
 
@@ -568,12 +593,13 @@ test('release evidence rejects the last engine shard without Animation', async (
 });
 
 test('S13 a green suite with no recorded visual comparisons cannot bind release capability evidence', async () => {
+  const core = await coreEvidence();
   const browser = everyShard().map(({ label, source }) => ({
     label,
     source: source.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, ''),
   }));
   assert.throws(
-    () => composeReleaseGateEvidence({ core: 'core\tbuild\tgreen\n', browser }),
+    () => composeReleaseGateEvidence({ core, browser }),
     /visual comparison plan.*not run/u,
   );
 });

@@ -133,13 +133,14 @@ jobs:
 
           mkdir -p "$KIMEN_CACHE_ROOT/gate-evidence"
           printf 'core\trelease-tarballs\tgreen\n' >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+          printf 'core\trelease-candidate:%s\tgreen\n' "$candidate_sha" >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
 
       - name: Upload immutable candidate
         id: upload
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-candidate
+          name: release-candidate-${{ github.run_attempt }}
           path: ${{ runner.temp }}/release-candidate/candidate.tar
           if-no-files-found: error
           compression-level: 0
@@ -172,7 +173,7 @@ jobs:
           name: gate-evidence-core
           path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
           if-no-files-found: error
-          overwrite: false
+          overwrite: true
           retention-days: 30
 
   # The browser gate in every engine, each split in four as ci.yml splits
@@ -266,7 +267,7 @@ jobs:
             ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
             ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv.*.json
           if-no-files-found: error
-          overwrite: false
+          overwrite: true
           retention-days: 30
 
   # These checks consume the candidate, independently of the ordinary suites.
@@ -365,7 +366,7 @@ jobs:
         if: ${{ steps.quickstart.outcome == 'success' && steps.loader.outcome == 'success' }}
         run: |
           mkdir -p "$KIMEN_CACHE_ROOT/gate-evidence"
-          printf 'packed-browser\tpacked-consumer:%s\tgreen\n' "$KIMEN_BROWSER_ENGINE" >"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+          printf 'packed-browser\tpacked-consumer:%s:%s\tgreen\n' "$KIMEN_BROWSER_ENGINE" "$CANDIDATE_SHA256" >"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
 
       - name: Keep packed consumer evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -373,7 +374,7 @@ jobs:
           name: gate-evidence-packed-${{ matrix.engine }}
           path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
           if-no-files-found: error
-          overwrite: false
+          overwrite: true
           retention-days: 30
 
   verify-candidate:

@@ -236,7 +236,8 @@ night blocks no pull request and no merge group.
 - When a run fails, GitHub notifies the user who last changed its `cron` line,
   according to that user's Actions notification settings.
 - The failing job names the failing part. `browser (webkit 3/4)` is the third
-  WebKit shard of the browser gate or its consumer check. `validate-core`
+  WebKit shard of the browser gate. `packed consumer (webkit)` covers the
+  packed quickstart and loader in WebKit. `validate-core`
   covers the core gates, packaging, the candidate build and its
   clean-consumer smoke. A failed browser
   shard skips `capability-claims`, because it needs every shard.
@@ -365,8 +366,11 @@ The `packed-browser` jobs use the artifact ID to download and verify
 the candidate. Each installs from that archive and runs the packed
 consumer contract in its engine. The browser setup and archive download
 feed two steps, one for the quickstart and one for the loader. Each reports
-its own result. The packed jobs continue when ordinary browser suites fail. The candidate and gate evidence are retained for 30 days
-so failed jobs can reuse them when retried.
+its own result. The packed jobs continue when ordinary browser suites fail.
+The candidate and gate evidence are retained for 30 days so failed jobs
+can reuse them when retried. Each candidate upload has an attempt-specific
+name. A successful evidence rerun replaces its own receipt. Capability
+binding checks that each packed browser receipt names the candidate SHA-256.
 
 `capability-claims` runs after core, all functional and packed browser
 jobs, and independent verification. `scripts/release/compose-gate-evidence.mjs`
