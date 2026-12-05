@@ -269,6 +269,10 @@ export function verifiesHtmlTextContrast(element: Element | undefined): boolean 
       });
     }
 
+    if (element instanceof HTMLSelectElement && element.matches('[data-ki-select][multiple]')) {
+      return verifiesNativeListboxInk(element, bounds, view);
+    }
+
     const range = doc.createRange();
     const pending: Node[] = [element];
     let measured = false;
@@ -346,6 +350,7 @@ function hasClearTextStack(stack: Element[], ancestors: ReadonlySet<Element>): b
   let foundTextLayer = false;
   for (const layer of stack) {
     const style = getComputedStyle(layer);
+    if (Number(style.opacity) === 0) continue;
     const alpha = alphaOf(style.backgroundColor) * Number(style.opacity);
     if (ancestors.has(layer)) {
       foundTextLayer = true;
@@ -369,6 +374,56 @@ function hasClearTextStack(stack: Element[], ancestors: ReadonlySet<Element>): b
     }
   }
   return foundTextLayer;
+}
+
+function verifiesNativeListboxInk(
+  listbox: HTMLSelectElement,
+  bounds: DOMRect,
+  view: Window,
+): boolean {
+  const options = [...listbox.options];
+  const active = options.filter((option) => option.label.trim() && !isInactive(option));
+  if (!active.length) return false;
+  const ancestors = new Set<Element>(options);
+  for (let node: Element | null = listbox; node; node = flatParent(node)) ancestors.add(node);
+  const left = Math.max(bounds.left, 0);
+  const top = Math.max(bounds.top, 0);
+  const right = Math.min(bounds.right, view.innerWidth);
+  const bottom = Math.min(bounds.bottom, view.innerHeight);
+  if (left >= right || top >= bottom) return false;
+  for (const x of [0.2, 0.5, 0.8]) {
+    for (const y of [0.2, 0.5, 0.8]) {
+      const stack = listbox.ownerDocument.elementsFromPoint(
+        left + x * (right - left),
+        top + y * (bottom - top),
+      );
+      if (!hasClearTextStack(stack, ancestors)) return false;
+    }
+  }
+  // The platform paints listbox options. DOM text ranges do not describe
+  // their glyph geometry, so measure each enabled row's computed paint.
+  return active.every((option) => {
+    const style = getComputedStyle(option);
+    const ink = style.getPropertyValue('-webkit-text-fill-color') || style.color;
+    const { ratio, required } = measure(option, ink, option.label, 'text');
+    return ratio >= required;
+  });
+}
+
+export function verifiesNativeSwitchMark(element: Element | undefined): boolean {
+  if (!(element instanceof HTMLLabelElement) || !element.matches('[data-ki-choice="switch"]'))
+    return false;
+  const mark = element.querySelector(
+    ':scope > input[type="checkbox"][role="switch"]:checked:enabled + [data-ki-indicator][aria-hidden="true"]',
+  );
+  if (!mark || !verifiesHtmlTextContrast(element)) return false;
+  const thumb = getComputedStyle(mark, '::before');
+  const glyph = getComputedStyle(mark, '::after');
+  return (
+    glyph.content === '""' &&
+    glyph.maskImage !== 'none' &&
+    paintContrast(glyph.backgroundColor, thumb.backgroundColor) >= 3
+  );
 }
 
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */

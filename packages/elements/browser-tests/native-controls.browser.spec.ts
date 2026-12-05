@@ -21,7 +21,13 @@ import { defineCustomElement as defineSwitch } from '../dist/components/ki-switc
 import { defineCustomElement as defineTextarea } from '../dist/components/ki-textarea.js';
 import type { nativeControlsWithoutJavaScript } from '../scripts/native-controls-browser-command';
 import { expectAccessible, parkPointer } from './axe';
-import { alphaOf, paintContrast, textMeasurements } from './contracts';
+import {
+  alphaOf,
+  paintContrast,
+  textMeasurements,
+  verifiesHtmlTextContrast,
+  verifiesNativeSwitchMark,
+} from './contracts';
 import {
   autofillForm,
   nativeControlCss,
@@ -669,6 +675,24 @@ it('S5 exposes native names, descriptions, states and error text and passes axe'
   expect(select(region, '#format')).toHaveRole('listbox');
   expect(await browserCommands.ariaSnapshot('#alerts')).toContain('switch "Avisos"');
   await expectAccessible(region);
+});
+
+it('S5 checks listbox option ink and the native switch mark when axe needs a paint review', () => {
+  const region = mount();
+  const listbox = select(region, '#format');
+  const selected = select(listbox, 'option:checked');
+  const label = select(region, 'label[data-ki-choice="switch"]');
+  const mark = select(label, '[data-ki-indicator]');
+  expect(verifiesHtmlTextContrast(listbox)).toBe(true);
+  expect(verifiesNativeSwitchMark(label)).toBe(true);
+
+  selected.style.setProperty('-webkit-text-fill-color', getComputedStyle(selected).backgroundColor);
+  label.style.setProperty(
+    '--ki-switch-glyph-checked',
+    getComputedStyle(mark, '::before').backgroundColor,
+  );
+  expect(verifiesHtmlTextContrast(listbox)).toBe(false);
+  expect(verifiesNativeSwitchMark(label)).toBe(false);
 });
 
 it('S6 S7 submits successful entries and resets authored defaults with scripts disabled', async () => {

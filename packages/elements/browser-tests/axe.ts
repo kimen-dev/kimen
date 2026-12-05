@@ -22,6 +22,7 @@ import {
   sceneSvgTextMeasurements,
   svgTextMeasurement,
   verifiesHtmlTextContrast,
+  verifiesNativeSwitchMark,
 } from './contracts';
 
 export { settleEntryMotion } from './axe-motion';
@@ -195,6 +196,7 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             overlap) &&
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && measureKeycapContrast(node.element) === true) ||
+          (key === 'color-contrast/pseudoContent' && verifiesNativeSwitchMark(node.element)) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
         return { key, target: String(node.target), allowed: verified || key in UNDECIDABLE };
       }),
