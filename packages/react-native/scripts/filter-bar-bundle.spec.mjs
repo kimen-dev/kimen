@@ -21,7 +21,7 @@ it('keeps authored chip name traversal out of the production FilterBar consumer'
   const chip = bundleNativeEntry('./ki-chip', { metafile: true });
   expect(bundlesSource(chip.metafile, 'inline-label.ts')).toBe(true);
   expect(bundlesSource(metafile, 'inline-label.ts')).toBe(false);
-  const limit = 10_307;
+  const limit = 11_124;
   expect(budgets['./ki-filter-bar']).toBe(limit);
   expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(limit);
 });

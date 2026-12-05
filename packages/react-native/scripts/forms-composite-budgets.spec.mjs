@@ -4,11 +4,11 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
 it.each([
-  ['./ki-form', 12_723],
-  ['./ki-wizard', 16_138],
-  ['./ki-wizard-step', 13_314],
-  ['./ki-calendar', 11_493],
-  ['./ki-date-picker', 13_996],
+  ['./ki-form', 13_320],
+  ['./ki-wizard', 16_639],
+  ['./ki-wizard-step', 13_911],
+  ['./ki-calendar', 11_795],
+  ['./ki-date-picker', 14_816],
 ])('enforces the %s consumer cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
 });

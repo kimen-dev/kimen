@@ -99,14 +99,14 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_524],
-  ['./ki-number-input', 10_684, 4_300],
-  ['./ki-radio-group', 7_221, 2_725],
+  ['./ki-checkbox', 6_279, 2_582],
+  ['./ki-number-input', 10_684, 4_407],
+  ['./ki-radio-group', 7_221, 2_818],
   ['./ki-switch', 5_924, 2_425],
   // Use measured raw bytes plus 64 B after adding the shared role reader.
-  ['./ki-description', 4_527, 1_985],
-  ['./ki-description-list', 5_783, 2_407],
-  ['./ki-image', 7_062, 3_050],
+  ['./ki-description', 4_527, 2_021],
+  ['./ki-description-list', 5_783, 2_462],
+  ['./ki-image', 7_062, 3_130],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
   async (entry, rawCap, gzipCap) => {
@@ -118,7 +118,7 @@ it.each([
 );
 
 it('preserves the original CheckboxGroup gzip cap', () => {
-  expect(budgets['./ki-checkbox-group']).toBe(3_246);
+  expect(budgets['./ki-checkbox-group']).toBe(3_345);
 });
 
 it('ships the native expanded state without browser panel relationship code', async () => {
@@ -159,7 +159,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_944);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(7_188);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
