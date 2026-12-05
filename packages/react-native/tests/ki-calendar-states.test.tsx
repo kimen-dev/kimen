@@ -719,10 +719,9 @@ function checkLayoutArea(
   let targetIndex = -1;
   function add(node: PaintNode, parent: number) {
     const style = readStyle(node);
-    // The day rings and event keylines are painted without taking layout space.
-    if (node !== label && style.position === 'absolute') return;
+    if (node !== target && style.position === 'absolute') return;
     const fields = Object.entries(style).flatMap(([name, value]) =>
-      /^(?:(?:min|max)?(?:Width|Height)|width|height|flex\w*|align\w*|justifyContent|direction|gap|(?:row|column)Gap|padding\w*|margin\w*)$/u.test(
+      /^(?:(?:min|max)?(?:Width|Height)|width|height|flex\w*|align\w*|justifyContent|direction|gap|(?:row|column)Gap|padding\w*|margin\w*|position|inset|top|bottom|start|end|left|right|borderWidth)$/u.test(
         name,
       ) &&
       (typeof value === 'string' || typeof value === 'number')
@@ -869,25 +868,33 @@ async function verifyCalendarPalette(
         failures.set(pair, { ratio, minimum });
       }
     }
-    function check(pair: string, color: unknown, behind: number[], minimum: number) {
-      checkRatio(pair, contrast(color, behind), minimum);
-    }
     function paintedFill(node: ReturnType<typeof screen.getByRole>) {
       const fill = readStyle(node).backgroundColor;
       const behind = paintedBackdrop(node);
       return fill === undefined ? behind : painted(fill, behind);
     }
-    function checkStroke(pair: string, width: unknown, color: unknown, behind: number[]) {
-      if (!visibleStroke(width, color)) throw new Error(`${pair} needs a visible stroke`);
-      check(pair, color, behind, 3);
+    function checkStroke(
+      pair: string,
+      node: PaintNode,
+      width: unknown,
+      color: unknown,
+      behind: number[],
+    ) {
+      const failure = `${pair} needs a visible stroke with positive area`;
+      if (!visibleStroke(width, color)) throw new Error(failure);
+      const opacity = visibleOpacity(node, readStyle, failure);
+      let root = node;
+      while (root.parent && textHosts(root).length === 0) root = root.parent;
+      checkLayoutArea(root, first(textHosts(root)), readStyle, failure, node);
+      checkRatio(pair, contrastRatio(painted(color, behind, opacity), behind), 3);
     }
     function checkBorder(pair: string, node: PaintNode) {
       const { borderWidth, borderColor } = readStyle(node);
-      checkStroke(pair, borderWidth, borderColor, paintedFill(node));
+      checkStroke(pair, node, borderWidth, borderColor, paintedFill(node));
     }
     function checkOutline(pair: string, node: PaintNode) {
       const { outlineWidth, outlineColor } = readStyle(node);
-      checkStroke(pair, outlineWidth, outlineColor, paintedBackdrop(node));
+      checkStroke(pair, node, outlineWidth, outlineColor, paintedBackdrop(node));
     }
     function checkBlur(node: PaintNode) {
       const { outlineWidth, outlineColor } = readStyle(node);
@@ -1161,6 +1168,21 @@ it('S5 sweep rejects a transparent Calendar title even when its header role rema
     /November 2026 heading.*visible label/u,
   );
 });
+
+it.each([{ opacity: 0 }, { width: 0 }])(
+  'S5 sweep rejects an invisible fallback press band with %j under reduced motion',
+  async (patch) => {
+    const hidePressBand = (node: PaintNode) => {
+      const paint = styles(node);
+      return node.props.pointerEvents === 'none' && paint.inset !== undefined
+        ? { ...paint, ...patch }
+        : paint;
+    };
+    await expect(verifyCalendarPalette(first(paletteSweep), hidePressBand)).rejects.toThrow(
+      /Today press cue.*visible stroke/u,
+    );
+  },
+);
 
 it.each([
   {

@@ -88,6 +88,10 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
   static const std::unordered_map<std::string, YGGutter> gaps{
     {"gap", YGGutterAll}, {"rowGap", YGGutterRow}, {"columnGap", YGGutterColumn},
   };
+  static const std::unordered_map<std::string, YGEdge> positions{
+    {"start", YGEdgeStart}, {"end", YGEdgeEnd}, {"top", YGEdgeTop}, {"bottom", YGEdgeBottom},
+    {"left", YGEdgeLeft}, {"right", YGEdgeRight}, {"inset", YGEdgeAll},
+  };
   static const std::unordered_map<std::string, YGEdge> edges{
     {"", YGEdgeAll}, {"Block", YGEdgeVertical}, {"Inline", YGEdgeHorizontal},
     {"Vertical", YGEdgeVertical}, {"Horizontal", YGEdgeHorizontal},
@@ -105,10 +109,8 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
   } else if (property == "position") {
     if (value == "absolute") YGNodeStyleSetPositionType(node, YGPositionTypeAbsolute);
-  } else if (property == "start" || property == "end" || property == "top" || property == "bottom") {
-    const auto edge = property == "start" ? YGEdgeStart : property == "end" ? YGEdgeEnd
-      : property == "top" ? YGEdgeTop : YGEdgeBottom;
-    YGNodeStyleSetPosition(node, edge, length(value));
+  } else if (const auto edge = positions.find(property); edge != positions.end()) {
+    YGNodeStyleSetPosition(node, edge->second, length(value));
   } else if (property == "alignItems") {
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {
