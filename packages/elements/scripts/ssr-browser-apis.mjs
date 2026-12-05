@@ -12,7 +12,7 @@ export function trackBrowserCalls(document, calls, restores) {
     Object.defineProperty(target, key, { configurable: true, [read ? 'get' : 'value']: intercept });
     restores.push(() => {
       if (descriptor) Object.defineProperty(target, key, descriptor);
-      else delete target[key];
+      else Reflect.deleteProperty(target, key);
     });
   };
   track(view, 'matchMedia');

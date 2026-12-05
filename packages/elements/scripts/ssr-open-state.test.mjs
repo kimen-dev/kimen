@@ -104,7 +104,7 @@ test('S16: an open FAB Menu uses a CSS inset before geometry is available', asyn
 
 test('S16: a carousel counts authored slides without measuring them on the server', async () => {
   const calls = new Set();
-  let restore = () => {};
+  let restore;
   const { html } = await renderToString(
     '<ki-carousel label="Highlights"><ki-carousel-item>First</ki-carousel-item><ki-carousel-item>Second</ki-carousel-item></ki-carousel>',
     {
@@ -136,7 +136,7 @@ test('S16: a carousel counts authored slides without measuring them on the serve
         };
       },
     },
-  ).finally(() => restore());
+  ).finally(() => restore?.());
   assert.deepEqual([...calls], []);
   assert.match(html, /aria-label="Slide position, 1 \/ 2"/u);
 });
