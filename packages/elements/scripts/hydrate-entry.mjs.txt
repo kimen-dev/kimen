@@ -84,13 +84,16 @@ function namespaceElementIds(elements, prefix, shouldNamespace = () => true) {
 const nativeFormControls = new Set(['button', 'fieldset', 'input', 'object', 'output', 'select', 'textarea']);
 
 function isolateScopedFormControls(nodes) {
-  const generated = new Set(nodes);
+  const forms = new Set(nodes.filter((node) => node.localName === 'form'));
+  const formIds = new Set([...forms].map((form) => form.id).filter(Boolean));
   for (const node of nodes) {
-    if (node.nodeType !== 1 || !nativeFormControls.has(node.localName) || node.hasAttribute('form')) continue;
-    const form = node.closest('form');
-    // A native shadow root blocks implied association with an outside form.
-    // Preserve that boundary when its controls become ordinary light DOM.
-    if (form && !generated.has(form)) node.setAttribute('form', '');
+    if (node.nodeType !== 1 || !nativeFormControls.has(node.localName)) continue;
+    const owner = node.getAttribute('form');
+    // Match the native shadow ownership even when a receiving form is only
+    // introduced after rendering this fragment.
+    if (owner === null ? !forms.has(node.closest('form')) : !formIds.has(owner)) {
+      node.setAttribute('form', '');
+    }
   }
 }
 

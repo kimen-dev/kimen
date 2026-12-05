@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
-import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { nativeFormValidity, receivingFormValidity } from './ssr-form-validity.mjs';
 
 async function render(markup, serializeShadowRoot) {
   const { html } = await renderToString(markup, { fullDocument: false, serializeShadowRoot });
@@ -156,6 +156,28 @@ test('S2: the scoped colour picker styles its generated value after ID rewriting
     const value = window.document.getElementById(valueId);
     assert.ok(value);
     assert.equal(window.getComputedStyle(value).flexGrow, '1');
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
+test('S2: a standalone scoped fragment cannot add fields to its receiving form', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window({ settings: { disableCSSFileLoading: true } });
+  try {
+    const source =
+      '<ki-input label="Draft" name="draft" required></ki-input>' +
+      '<ki-switch name="notify" checked>Notify</ki-switch>';
+    const expected = receivingFormValidity(window.document, '');
+    for (const mode of ['declarative-shadow-dom', 'scoped']) {
+      const { html } = await renderToString(source, {
+        fullDocument: false,
+        serializeShadowRoot: mode,
+      });
+      assert.deepEqual(receivingFormValidity(window.document, html), expected, mode);
+    }
   } finally {
     await window.happyDOM.close();
   }

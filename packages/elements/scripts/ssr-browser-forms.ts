@@ -17,6 +17,21 @@ const externalForm = {
 export const ssrNativeForms = defineBrowserCommand(async ({ page }) =>
   withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
     const documents = await firstPaintDocuments(fixture);
+    const { renderToString } = await import('../dist/hydrate/index.mjs');
+    const fragment = await renderToString(
+      '<ki-input label="Draft" name="draft" required></ki-input><ki-switch name="notify" checked>Notify</ki-switch>',
+      { fullDocument: false, serializeShadowRoot: 'scoped' },
+    );
+    await documents.load(
+      `<!doctype html><form data-ssr-source="receiver"><input name="existing" required value="Saved">${fragment.html}</form>`,
+    );
+    const receiver = (await fixture.evaluate(formSnapshot, undefined))[0];
+    assert.equal(receiver?.valid, true);
+    assert.deepEqual(
+      receiver?.controls.map(({ name }) => name),
+      ['existing'],
+    );
+    assert.deepEqual(receiver?.entries, [['existing', 'Saved']]);
     let checked = 0;
     for (const { name, markup } of [
       externalForm,

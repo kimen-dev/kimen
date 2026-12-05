@@ -9,7 +9,7 @@ import {
   exampleFixtures,
 } from './ssr-example-fixtures.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
-import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { nativeFormValidity, receivingFormValidity } from './ssr-form-validity.mjs';
 import { observeSsrBatch } from './ssr-observed-render.mjs';
 import {
   checkFirstPaint,
@@ -287,6 +287,7 @@ export async function assertSsrMatrix(renderBatch) {
   const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
   const fixtures = [...exampleFixtures, ...stateFixtures];
   let nativeFormsChecked = 0;
+  let receivingFormsChecked = 0;
   let renders = 0;
   try {
     for (const { name, markup } of fixtures) {
@@ -295,6 +296,7 @@ export async function assertSsrMatrix(renderBatch) {
       for (const tag of tags) seen.add(tag);
       const dsdTrees = new Map();
       const cases = renderCases(markup);
+      let receiverBaseline;
       const responses = await renderBatch(
         cases.map(({ input, renderOptions }) => ({ input, options: renderOptions })),
       );
@@ -320,6 +322,13 @@ export async function assertSsrMatrix(renderBatch) {
             } catch (error) {
               violations.push(error.message);
             }
+          }
+          if (!fullDocument) {
+            const document = formWindow.document;
+            receiverBaseline ??= receivingFormValidity(document, input);
+            const received = receivingFormValidity(document, result.html);
+            assert.deepEqual(received, receiverBaseline, 'A fragment changed its receiving form');
+            receivingFormsChecked += 1;
           }
           const tree = flattenedTree(output);
           const representation = `${fullDocument}:${annotations}`;
@@ -392,7 +401,7 @@ export async function assertSsrMatrix(renderBatch) {
     'Every catalog and published tag needs a real example',
   );
   if (failures.length) throw new Error(failures.join('\n'));
-  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`;
+  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms, ${String(receivingFormsChecked)} receiving forms)`;
 }
 
 if (import.meta.main) {

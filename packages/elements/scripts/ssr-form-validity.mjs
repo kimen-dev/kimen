@@ -85,3 +85,15 @@ export function nativeFormValidity(document, html) {
   document.body.innerHTML = html;
   return formSnapshot(document, true);
 }
+
+export function receivingFormValidity(document, html) {
+  document.body.innerHTML =
+    '<form data-ssr-source="receiver"><input name="existing" required value="Saved"></form>';
+  const receiver = document.body.firstElementChild;
+  const fragment = document.createElement('template');
+  fragment.innerHTML = html;
+  // Parse the fragment independently, then insert it. In particular this
+  // preserves any native forms inside the supplied fragment.
+  receiver.append(fragment.content);
+  return formSnapshot(document, true)[0];
+}
