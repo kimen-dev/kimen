@@ -1,18 +1,27 @@
-import { isValidElement, use } from 'react';
+import { cloneElement, isValidElement, use, useEffect } from 'react';
 
 import { GroupedAnchorPresentation } from './grouped-anchor.js';
 import { GroupedControl } from './grouped-control.js';
 import { isOverlayControl } from './overlay-control.js';
 import { OverlayTrigger } from './overlay-trigger.js';
-import type { OverlayTriggerProps } from './overlay-trigger.js';
+import type { OverlayTriggerProps, TriggerProps } from './overlay-trigger.js';
 
 /** Give a canonical button's rendered Pressable the overlay activation and group paint. */
 export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
   const group = use(GroupedAnchorPresentation);
   const inherited = use(GroupedControl);
-  const { children } = props;
+  const { children, onActivate } = props;
+  const control = isValidElement<TriggerProps>(children) && isOverlayControl(children.type);
+  const destination = onActivate && control ? children.props.href?.trim() : undefined;
+  useEffect(() => {
+    if (__DEV__ && destination) {
+      console.warn(
+        '[Kimen] A menu anchor with a destination opens the menu. Use a button without href.',
+      );
+    }
+  }, [destination]);
 
-  if (!isValidElement(children) || !isOverlayControl(children.type)) {
+  if (!control) {
     return <OverlayTrigger {...props} />;
   }
 
@@ -31,7 +40,7 @@ export function GroupedOverlayTrigger(props: OverlayTriggerProps) {
             },
           }}
         >
-          {element}
+          {destination ? cloneElement(element, { href: undefined }) : element}
         </GroupedControl.Provider>
       )}
     />

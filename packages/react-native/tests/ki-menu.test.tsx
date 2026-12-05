@@ -67,22 +67,31 @@ it('S23 names the menu independently of the invoker and updates the label while 
   );
 });
 
-it('omits disclosure actions when a menu wraps a native link', async () => {
+it('S14 uses a destination button as the menu action, with a development warning', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
+  const navigate = jest.fn();
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const click = jest.fn();
   await renderOverlay(
     <KiMenu
       anchor={
-        <KiButton href="/files" expanded="false">
+        <KiButton href="/files" expanded="false" onClick={click}>
           Files
         </KiButton>
       }
     >
       {choices}
     </KiMenu>,
+    { onNavigate: navigate },
   );
-  const link = screen.getByRole('link', { name: 'Files' });
-  expect(link.props.accessibilityActions).toEqual([]);
-  expect(state(link).expanded).toBeUndefined();
+  await fireEvent.press(screen.getByText('Files'));
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(navigate).not.toHaveBeenCalled();
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(action('Files').props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Files' },
+  ]);
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('destination'));
 });
 
 it.each(['text', 'render prop'] as const)(
