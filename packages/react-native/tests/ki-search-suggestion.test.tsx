@@ -39,12 +39,15 @@ it.each([View, Caption])(
   },
 );
 
-it('S11 keeps recent removal actions distinct when their captions are hidden', async () => {
+it('S2 S11 names search and removal actions when their captions are hidden', async () => {
+  const search = jest.fn();
   const remove = jest.fn();
   await renderThemed(
-    <KiSearch mode="docked" open onKiRemoveRecent={remove}>
+    <KiSearch mode="docked" open onKiSearch={search} onKiRemoveRecent={remove}>
       <KiSearchSuggestion recent>
-        <Text accessibilityElementsHidden>Paris</Text>
+        <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          Paris
+        </Text>
       </KiSearchSuggestion>
       <KiSearchSuggestion recent>
         <Text accessibilityElementsHidden>Rome</Text>
@@ -57,6 +60,10 @@ it('S11 keeps recent removal actions distinct when their captions are hidden', a
   );
   expect(screen.getByRole('button', { name: 'Remove Paris' })).toBeOnTheScreen();
   expect(screen.queryByText('Berlin')).toBeNull();
+  const paris = screen.getByRole('option', { name: 'Paris' });
+  expect(paris.props.accessibilityLabel).toBe('Paris');
+  await fireEvent.press(paris);
+  expect(search.mock.calls).toEqual([[{ value: 'Paris' }]]);
   await fireEvent.press(screen.getByRole('button', { name: 'Remove Rome' }));
   expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
   expect(screen.queryByRole('button', { name: 'Remove Rome' })).toBeNull();
