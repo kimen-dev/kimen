@@ -42,7 +42,7 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
     accessibilityLabel,
     label,
     children,
-    value: present ? undefined : value,
+    value: visible ? undefined : value,
   });
   return {
     label: name,

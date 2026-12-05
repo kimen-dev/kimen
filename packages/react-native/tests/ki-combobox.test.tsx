@@ -314,6 +314,26 @@ it('S7 S9 keeps replacement characters literal in a chip removal name', async ()
   expect(change.mock.calls).toEqual([[{ value: [] }]]);
 });
 
+it('S2 S8 displays and names the value when an undeclared caption renders nothing', async () => {
+  const change = jest.fn();
+  function ConditionalCaption() {
+    return null;
+  }
+  await renderThemed(
+    <KiCombobox label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <ConditionalCaption />
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  const row = screen.getByRole('option', { name: 'company-001' });
+  expect(within(row).getByText('company-001')).toBeOnTheScreen();
+  await fireEvent.press(row);
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const component = (loading: boolean) => (

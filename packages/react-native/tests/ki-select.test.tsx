@@ -13,6 +13,24 @@ import { hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
 
+it('S8 S12 uses the value to name a row with an undeclared empty caption', async () => {
+  const change = jest.fn();
+  function NullCaption() {
+    return null;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="company-001">
+        <NullCaption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  await fireEvent.press(screen.getByRole('option', { name: 'company-001' }));
+  expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
+});
+
 it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {
   const onChange = jest.fn();
   function CompanyCaption() {

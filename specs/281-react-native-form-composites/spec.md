@@ -340,7 +340,7 @@ Feature: Native form composites expose mobile actions
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
 | S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
-| S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence and use the explicit KiOption accessibilityLabel when provided. |
+| S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence and use the explicit KiOption accessibilityLabel when provided. A result without a declared caption uses its value as a visible and spoken fallback. Explicitly hidden captions stay out of the option name. |
 | S9 | Applies | Each selected value has a separately named remove action. |
 | S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
