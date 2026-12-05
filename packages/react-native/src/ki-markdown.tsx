@@ -87,13 +87,13 @@ function MarkdownImage({ uri, alt, size }: { uri: string; alt: string; size: num
 }
 
 export function KiMarkdown(props: KiMarkdownProps) {
-  const { allowImages, headingOffset, allowedOrigins, writeClipboard } =
-    resolveKiMarkdownProps(props);
+  const options = resolveKiMarkdownProps(props);
+  const { allowImages, headingOffset, allowedOrigins, writeClipboard } = options;
   const { direction, tokens, typography } = useComponentTheme('ki-markdown', 'ki-checkbox');
   const context = useThemeContext();
   const { route } = context;
   const window = useWindowDimensions();
-  const blocks = nativeMarkdownBlocks(props);
+  const blocks = nativeMarkdownBlocks(options);
   const ink = tokens['ki-markdown-fg'];
   const body = { ...typography['body-2'], color: ink };
   const semibold = tokens['ki-typography-weight-body-semibold'];
@@ -410,7 +410,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
                       backgroundColor: rowIndex === 0 ? mutedFill : undefined,
                     }}
                   >
-                    {Array.from({ length: block.header.length }, (_, column) => {
+                    {block.header.map((_, column) => {
                       const header = rowIndex === 0;
                       const runs = row[column] ?? [];
                       const title = columns[column] ?? '';

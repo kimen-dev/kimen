@@ -2396,6 +2396,9 @@
     "hostMembers": {
       "accessibilityLabel": "Explicit spoken name for the native copy action."
     },
+    "trackOmissions": {
+      "label": "A supplied label takes precedence while an omitted label is a fallback for a textless caption."
+    },
     "memberGuidance": {
       "prop:label": {
         "text": "Supply a localized accessible name. An explicit accessibilityLabel takes precedence.",

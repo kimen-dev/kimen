@@ -8,9 +8,9 @@ import type { KiMarkdownProps } from './generated/ki-markdown.js';
 export function nativeMarkdownBlocks({
   children,
   srcText,
-  streaming = false,
+  streaming,
 }: KiMarkdownProps): MarkdownBlock[] {
-  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming);
+  return parseMarkdown(markdownSource(srcText, plainText(children)), streaming === true);
 }
 
 export function markdownAnnouncement(props: KiMarkdownProps): string {

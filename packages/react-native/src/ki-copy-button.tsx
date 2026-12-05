@@ -20,7 +20,7 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
   );
   const label = resolveAccessibleName({
     accessibilityLabel: options.accessibilityLabel,
-    label: props.label,
+    label: options.provided.label ? options.label : undefined,
     children: options.children,
     wrapped: true,
     defaultName: defaults.label,

@@ -89,7 +89,7 @@ const KiCopyButtonDefaults = {
   variant: "quaternary",
 } as const satisfies Partial<KiCopyButtonProps>;
 
-export function resolveKiCopyButtonProps(props: KiCopyButtonProps): KiCopyButtonProps & Required<Pick<KiCopyButtonProps, keyof typeof KiCopyButtonDefaults>> {
+export function resolveKiCopyButtonProps(props: KiCopyButtonProps): KiCopyButtonProps & Required<Pick<KiCopyButtonProps, keyof typeof KiCopyButtonDefaults>> & { provided: { label: boolean } } {
   return {
     ...props,
     copiedLabel: props.copiedLabel === undefined ? KiCopyButtonDefaults.copiedLabel : props.copiedLabel,
@@ -98,5 +98,6 @@ export function resolveKiCopyButtonProps(props: KiCopyButtonProps): KiCopyButton
     label: props.label === undefined ? KiCopyButtonDefaults.label : props.label,
     size: props.size === undefined ? KiCopyButtonDefaults.size : props.size,
     variant: props.variant === undefined ? KiCopyButtonDefaults.variant : props.variant,
+    provided: { label: props.label !== undefined },
   };
 }
