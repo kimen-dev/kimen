@@ -427,7 +427,12 @@ export class KiTextarea {
 
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
-    this.value = this.host.getAttribute('value') ?? '';
+    const resetValue = this.host.getAttribute('value') ?? '';
+    this.value = resetValue;
+    this.commitBaseline = normalizeKiTextareaNewlines(resetValue);
+    this.clipboardPaste = undefined;
+    this.pendingPaste = undefined;
+    this.countAnnouncement = '';
     this.deleteUserInvalidState();
     this.syncTextareaValue();
     this.syncFormValue();

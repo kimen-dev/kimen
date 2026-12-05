@@ -26,7 +26,11 @@ function textareaFixture() {
     valueChanged(): void;
     customErrorChanged(): void;
   };
-  const host = { dispatchEvent: vi.fn(), matches: vi.fn<(selector: string) => boolean>() };
+  const host = {
+    dispatchEvent: vi.fn(),
+    getAttribute: vi.fn<(name: string) => string | null>(),
+    matches: vi.fn<(selector: string) => boolean>(),
+  };
   const control = {
     value: '',
     selectionStart: 0,
@@ -216,6 +220,22 @@ it.for([
   handlers.handleBlur(trustedEvent);
   handlers.handleBlur(trustedEvent);
   expect(host.dispatchEvent).toHaveBeenCalledTimes(commits);
+});
+
+it('S13 S20 a same-value form reset leaves the next blur silent', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  host.getAttribute.mockReturnValue('A');
+  field.value = 'B';
+  handlers.valueChanged();
+  control.value = 'A';
+  handlers.handleInput(editingEvent('input', 'insertText'));
+
+  field.formResetCallback();
+  handlers.handleBlur(trustedEvent);
+
+  expect(field.value).toBe('A');
+  expect(internals.setFormValue).toHaveBeenLastCalledWith('A');
+  expect(host.dispatchEvent).not.toHaveBeenCalled();
 });
 
 it('S6 computes minimum validity after a fitted edit and after a normalized host write', () => {

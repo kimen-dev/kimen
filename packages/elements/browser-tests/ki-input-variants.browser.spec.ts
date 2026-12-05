@@ -616,7 +616,7 @@ it.for([
     const host = fixture.querySelector<TextField>('ki-textarea');
     if (!form || !host) throw new Error('Missing textarea form');
     form.addEventListener('beforeinput', (event) => {
-      if ((event).inputType === 'insertFromPaste') {
+      if (event.inputType === 'insertFromPaste') {
         host.maxlength = maximum;
         host.minlength = maximum + 1;
       }
@@ -736,6 +736,32 @@ it.for([
   }
   await page.getByRole('button', { name: 'Done' }).click();
   expect(committed).toEqual(commits ? ['ABC'] : []);
+});
+
+it('S13 S20 a same-value form reset discards the pending blur commit', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A"></ki-textarea>
+      <button type="button">Done</button></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const change = vi.fn();
+  host.addEventListener('change', change);
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  host.value = 'B';
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.select();
+  await userEvent.keyboard('A');
+  await expect.element(textbox).toHaveValue('A');
+
+  form.reset();
+  await expect.element(textbox).toHaveFocus();
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  expect(new FormData(form).get('draft')).toBe('A');
+  expect(change).not.toHaveBeenCalled();
 });
 
 it('S10 lets the user shorten an assigned over-limit draft in hard mode', async () => {
