@@ -36,7 +36,9 @@ const consumerDependencies = (
 ).flat();
 
 function readJob(source, jobName) {
-  const heading = new RegExp(`^  ${jobName}:\\s*$`, 'm').exec(source);
+  const heading = [...source.matchAll(/^ {2}([\w-]+):[^\S\r\n]*$/gmu)].find(
+    (match) => match[1] === jobName,
+  );
   assert.ok(heading, `release workflow must declare jobs.${jobName}`);
 
   const bodyStart = heading.index + heading[0].length;
@@ -46,10 +48,12 @@ function readJob(source, jobName) {
 }
 
 function readYamlList(source, key) {
-  const keyMatch = new RegExp(`^(\\s*)${key}:\\s*(.*)$`, 'm').exec(source);
+  const keyMatch = [...source.matchAll(/^([ \t]*)([\w-]+):[ \t]*(.*)$/gmu)].find(
+    (match) => match[2] === key,
+  );
   assert.ok(keyMatch, `expected ${key} in YAML block`);
 
-  const inlineValue = keyMatch[2].trim();
+  const inlineValue = keyMatch[3].trim();
   if (inlineValue.startsWith('[') && inlineValue.endsWith(']')) {
     return inlineValue
       .slice(1, -1)
