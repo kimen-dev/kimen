@@ -95,12 +95,13 @@ function packedEvidence() {
 test('S13 release execution distinguishes an inapplicable platform assertion from a skip', () => {
   const inapplicable = {
     status: 'skipped',
+    title: '123 S14 repaints author paint under the palette',
     fullName: 'Forced colors › repaints author paint under the palette',
     meta: {
       browserApplicability: {
         status: 'not-applicable',
         engine: 'webkit',
-        scenario: '123 S14',
+        scenario: '123 S14 repaints author paint under the palette',
         reason: 'The engine activates forced-colors without repainting author backgrounds',
       },
     },
@@ -118,6 +119,16 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
   const report = makeReport([passed, inapplicable]);
   assert.equal(countExecutedTests(report, 'vitest', 'webkit'), 1);
   assert.throws(() => countExecutedTests(report, 'vitest', 'chromium'), /skip/u);
+  const mismatched = makeReport([
+    passed,
+    {
+      ...inapplicable,
+      meta: {
+        browserApplicability: { ...inapplicable.meta.browserApplicability, scenario: '235 S4' },
+      },
+    },
+  ]);
+  assert.throws(() => countExecutedTests(mismatched, 'vitest', 'webkit'), /skip/u);
   for (const field of ['reason', 'scenario', 'engine', 'status']) {
     const browserApplicability = Object.fromEntries(
       Object.entries(inapplicable.meta.browserApplicability).filter(([key]) => key !== field),
@@ -129,6 +140,194 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
     () => countExecutedTests(makeReport([inapplicable], 0), 'vitest', 'webkit'),
     /expected execution evidence/u,
   );
+});
+
+test('S13 a passing browser report cannot omit a planned file or scenario', () => {
+  const path = 'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts';
+  const control = {
+    name: join(repositoryRoot, 'packages/elements/browser-tests/forced-colors.browser.spec.ts'),
+    status: 'passed',
+    assertionResults: [{ status: 'passed', title: 'S1 a control' }],
+  };
+  const lightbox = {
+    name: join(repositoryRoot, path),
+    status: 'passed',
+    assertionResults: [
+      { status: 'passed', title: 'S4: a trusted mouse swipe advances the viewer by one image' },
+      { status: 'passed', title: 'S4: a trusted touch swipe advances the viewer by one image' },
+    ],
+  };
+  const plan = {
+    workspace: repositoryRoot,
+    specs: [
+      { path: control.name.slice(repositoryRoot.length), copies: 1, scenarios: ['S1'], cases: [] },
+      { path, copies: 1, scenarios: ['S4', 'S5'], cases: [] },
+    ],
+  };
+  const report = (files) => {
+    const count = files.reduce((total, file) => total + file.assertionResults.length, 0);
+    return {
+      success: true,
+      numTotalTests: count,
+      numPassedTests: count,
+      numFailedTests: 0,
+      numPendingTests: 0,
+      numTodoTests: 0,
+      testResults: files,
+    };
+  };
+  assert.throws(
+    () => countExecutedTests(report([control]), 'vitest', 'webkit', plan),
+    /missing.*ki-lightbox/u,
+  );
+  assert.throws(
+    () => countExecutedTests(report([control, lightbox]), 'vitest', 'webkit', plan),
+    /ki-lightbox.*S5/u,
+  );
+
+  const touch = lightbox.assertionResults[1];
+  const candidate = report([control, lightbox]);
+  touch.status = 'skipped';
+  touch.fullName = touch.title;
+  touch.meta = {
+    browserApplicability: {
+      status: 'not-applicable',
+      engine: 'webkit',
+      scenario: touch.title,
+      reason: 'Missing unrelated capability',
+    },
+  };
+  candidate.numPassedTests -= 1;
+  candidate.numPendingTests = 1;
+  const capabilityPlan = {
+    ...plan,
+    specs: [
+      plan.specs[0],
+      {
+        path,
+        copies: 1,
+        scenarios: ['S4'],
+        cases: [{ title: touch.title, reasons: ['Trusted touch movement is not available'] }],
+      },
+    ],
+  };
+  assert.throws(
+    () => countExecutedTests(candidate, 'vitest', 'webkit', capabilityPlan),
+    /undeclared capability exclusion/u,
+  );
+  touch.meta.browserApplicability.reason = 'Trusted touch movement is not available';
+  assert.equal(countExecutedTests(candidate, 'vitest', 'webkit', capabilityPlan), 2);
+});
+
+test('S13 source inventory requires each engine’s functional files across its shards', async (t) => {
+  const { checkReleaseBrowserEvidence, generateBrowserEvidenceManifest } = await import(
+    '../gates/browser-evidence-manifest.mjs'
+  );
+  const actual = await generateBrowserEvidenceManifest();
+  const elements = actual.suites.find(({ name }) => name === 'elements');
+  const lightbox = elements.specs.find(({ path }) => path.endsWith('/ki-lightbox.browser.spec.ts'));
+  assert.ok(lightbox.scenarios.includes('S4'));
+  assert.equal(lightbox.cases.filter(({ title }) => title.startsWith('S4:')).length, 2);
+  assert.ok(
+    lightbox.cases
+      .find(({ title }) => title.includes('trusted touch swipe'))
+      .reasons[0].includes('hasTouch'),
+  );
+  assert.equal(
+    elements.specs.find(({ path }) => path.endsWith('/overlay-arrow-seam.browser.spec.ts')).copies,
+    4,
+  );
+  assert.ok(
+    actual.suites
+      .find(({ name }) => name === 'catalog')
+      .specs.some(({ path }) => path.startsWith('packages/adapter-a2ui/')),
+  );
+  assert.ok(
+    actual.suites.every(({ specs }) => specs.every(({ path }) => !path.includes('.visual.'))),
+  );
+
+  const directory = await mkdtemp(join(temporaryRoot, 'kimen-browser-manifest-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const filePlan = (path) => ({ path, copies: 1, scenarios: ['S1'], cases: [] });
+  const manifest = {
+    ...actual,
+    suites: actual.suites.map((suite) => ({
+      ...suite,
+      specs:
+        suite.name === 'elements'
+          ? [filePlan('elements-a.ts'), filePlan('elements-b.ts')]
+          : [filePlan('other.ts')],
+    })),
+  };
+  const report = (path) => ({
+    success: true,
+    numTotalTests: 1,
+    numPassedTests: 1,
+    numFailedTests: 0,
+    numPendingTests: 0,
+    numTodoTests: 0,
+    testResults: [
+      {
+        name: join(manifest.workspace, path),
+        status: 'passed',
+        assertionResults: [{ status: 'passed', title: 'S1 a control' }],
+      },
+    ],
+  });
+  for (const engine of RELEASE_BROWSER_ENGINES) {
+    const first = join(directory, `gate-evidence-browser-${engine}-1`);
+    const last = join(directory, `gate-evidence-browser-${engine}-2`);
+    await mkdir(first);
+    await mkdir(last);
+    await writeFile(
+      join(first, `current-run.tsv.test-browser-${engine}-1-2.json`),
+      JSON.stringify(report('elements-a.ts')),
+    );
+    await writeFile(
+      join(last, `current-run.tsv.test-browser-${engine}-2-2.json`),
+      JSON.stringify(report('elements-b.ts')),
+    );
+    for (const suite of manifest.suites.filter(
+      ({ name, engines }) => name !== 'elements' && engines.includes(engine),
+    )) {
+      await writeFile(
+        join(
+          last,
+          `current-run.tsv.test-browser-${suite.name.replaceAll(':', '-')}-${engine}.json`,
+        ),
+        JSON.stringify(report('other.ts')),
+      );
+    }
+  }
+  const check = () => checkReleaseBrowserEvidence(manifest, directory);
+  assert.ok(
+    (await check()).includes('webkit elements: verified 2 spec files and 2 executed tests'),
+  );
+  await writeFile(
+    join(directory, 'gate-evidence-browser-webkit-2/current-run.tsv.test-browser-webkit-2-2.json'),
+    JSON.stringify(report('elements-a.ts')),
+  );
+  await assert.rejects(
+    check(),
+    /webkit elements:.*missing functional browser file elements-b\.ts/su,
+  );
+});
+
+test('S13 the manifest includes scenarios supplied by tables and suite helpers', async () => {
+  const { generateBrowserEvidenceManifest } = await import(
+    '../gates/browser-evidence-manifest.mjs'
+  );
+  const manifest = await generateBrowserEvidenceManifest();
+  const specs = manifest.suites.flatMap((suite) => suite.specs);
+  for (const [file, ids] of [
+    ['/anchor-child.browser.spec.ts', ['S11', 'S29']],
+    ['/react-guide-pagination.browser.spec.ts', ['S16', 'S20']],
+    ['/ki-scene-agents.browser.spec.ts', ['S22', 'S28']],
+  ]) {
+    const plan = specs.find(({ path }) => path.endsWith(file));
+    assert.ok(plan);
+    for (const id of ids) assert.ok(plan.scenarios.includes(id), `${file} is missing ${id}`);
+  }
 });
 
 test('235 S4 requires a trusted swipe outcome and records unavailable touch injection', () => {

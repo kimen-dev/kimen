@@ -400,7 +400,11 @@ name. A successful evidence rerun replaces its own receipt. Capability
 binding checks that each packed browser receipt names the candidate SHA-256.
 
 `capability-claims` runs after core, all functional and packed browser
-jobs, and independent verification. `scripts/release/compose-gate-evidence.mjs`
+jobs, and independent verification. It checks each engine’s combined reports
+against the expected functional files and scenario IDs generated from the
+browser suites. An exclusion must identify the test that reported it. A
+missing file or scenario fails the gate before capability binding begins.
+`scripts/release/compose-gate-evidence.mjs`
 joins the current-run evidence. It records `test-browser` as green when
 every functional shard and packed consumer passes. The capability gate
 binds each available claim to that record (018 S13).

@@ -178,11 +178,18 @@ jobs:
 
       # The core half of the current-run evidence the capability binding
       # reads; the browser shards add theirs (see capability-claims).
+      - name: Generate the expected browser evidence manifest
+        run: >-
+          node scripts/gates/browser-evidence-manifest.mjs generate
+          "$KIMEN_CACHE_ROOT/gate-evidence/browser-evidence-manifest.json"
+
       - name: Keep the core gate evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gate-evidence-core
-          path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+          path: |
+            ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
+            ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/browser-evidence-manifest.json
           if-no-files-found: error
           overwrite: true
           retention-days: 30
@@ -481,6 +488,8 @@ jobs:
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/gate-evidence"
+          node scripts/gates/browser-evidence-manifest.mjs check \
+            "$evidence/gate-evidence-core/browser-evidence-manifest.json" "$evidence"
           node scripts/release/compose-gate-evidence.mjs \
             --core "$evidence/gate-evidence-core/current-run.tsv" \
             --output "$RUNNER_TEMP/release-gate-evidence.tsv" \

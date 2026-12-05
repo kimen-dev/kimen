@@ -1,9 +1,61 @@
 import { readFile } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { basename, isAbsolute, matchesGlob, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browserEngines = new Set(['chromium', 'firefox', 'webkit']);
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
+export const scenarioIds = (title) => title.match(/\bS[1-9][0-9]*\b/gu) ?? [];
+
+export function checkExpectedBrowserFiles({ workspace, specs }, files) {
+  const expected = new Map(specs.map((spec) => [spec.path, spec]));
+  const seen = new Map();
+  const failures = [];
+  for (const { name, assertionResults } of files) {
+    if (!nonempty(name)) {
+      failures.push('browser file result is missing its path');
+      continue;
+    }
+    const path = relative(workspace, resolve(workspace, name));
+    if (path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) {
+      failures.push(`browser file is outside the planned workspace: ${name}`);
+      continue;
+    }
+    // Screenshot comparisons use their own expected-baseline inventory.
+    if (matchesGlob(path, '**/*.visual*.browser.spec.{ts,tsx}')) continue;
+    const plan = expected.get(path);
+    if (!plan) {
+      failures.push(`unplanned functional browser file ${path}`);
+      continue;
+    }
+    seen.set(path, (seen.get(path) ?? 0) + 1);
+    const titles = new Map(assertionResults.map((test) => [test.title, test]));
+    const scenarios = new Set(
+      assertionResults.flatMap((test) => scenarioIds(test.fullName ?? test.title ?? '')),
+    );
+    for (const scenario of plan.scenarios) {
+      if (!scenarios.has(scenario)) failures.push(`${path}: missing scenario ${scenario}`);
+    }
+    for (const { title, reasons } of plan.cases) {
+      const test = titles.get(title);
+      if (!test) failures.push(`${path}: missing assertion ${title}`);
+      else if (
+        test.status === 'skipped' &&
+        reasons &&
+        !reasons.includes(test.meta?.browserApplicability?.reason)
+      ) {
+        failures.push(`${path}: ${title} has an undeclared capability exclusion`);
+      }
+    }
+  }
+  for (const { path, copies } of specs) {
+    const actual = seen.get(path) ?? 0;
+    if (actual < copies)
+      failures.push(`missing functional browser file ${path} (${actual}/${copies})`);
+    else if (actual > copies)
+      failures.push(`duplicate functional browser file ${path} (${actual}/${copies})`);
+  }
+  if (failures.length) throw new Error(failures.join('\n'));
+}
 
 function requireLightboxSwipeEvidence(files, engine) {
   const lightbox = files.filter(
@@ -51,7 +103,8 @@ function explicitPlatformExclusions(report, engine) {
       applicability?.status === 'not-applicable' &&
       applicability.engine === engine &&
       nonempty(test.fullName) &&
-      nonempty(applicability.scenario) &&
+      nonempty(test.title) &&
+      applicability.scenario === test.title &&
       nonempty(applicability.reason)
     );
   }).length;
@@ -63,7 +116,7 @@ function explicitPlatformExclusions(report, engine) {
   return excluded;
 }
 
-export function countExecutedTests(report, runner, engine) {
+export function countExecutedTests(report, runner, engine, expected) {
   const {
     success,
     numTotalTests: total,
@@ -90,6 +143,7 @@ export function countExecutedTests(report, runner, engine) {
   if (total !== passed + excluded || pending !== excluded) {
     throw new Error('report counts do not match executed tests and declared platform exclusions');
   }
+  if (expected) checkExpectedBrowserFiles(expected, report.testResults);
   return passed;
 }
 
