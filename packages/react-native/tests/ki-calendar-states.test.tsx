@@ -1,5 +1,6 @@
 // @native:ki-calendar
 // @spec:234-ki-calendar
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
@@ -579,6 +580,65 @@ const paletteSweep = calendarPalettes.flatMap((palette) =>
 );
 
 type PaintNode = ReturnType<typeof screen.getByRole>;
+type ReadPaintStyle = (node: PaintNode) => ReturnType<typeof styles>;
+
+function textHosts(root: PaintNode) {
+  return root.queryAll((node) => node.type === 'Text');
+}
+
+function textContent(node: PaintNode) {
+  return node.children.filter((child) => typeof child === 'string').join('');
+}
+
+const measuredLabels = new Set<string>();
+
+function checkLabelArea(
+  root: PaintNode,
+  label: PaintNode,
+  readStyle: ReadPaintStyle,
+  failure: string,
+) {
+  const font = readStyle(label);
+  if (!(Number(font.fontSize) > 0 && Number(font.lineHeight) > 0)) throw new Error(failure);
+  const probe = process.env.KIMEN_NOTE_YOGA;
+  if (!probe) return;
+
+  const rows: string[] = [];
+  function add(node: PaintNode, parent: number) {
+    const style = readStyle(node);
+    // The day rings and event keylines are painted without taking layout space.
+    if (node !== label && style.position === 'absolute') return;
+    const fields = Object.entries(style).flatMap(([name, value]) =>
+      /^(?:(?:min|max)?(?:Width|Height)|width|height|flex\w*|align\w*|justifyContent|direction|gap|(?:row|column)Gap|padding\w*|margin\w*)$/u.test(
+        name,
+      ) &&
+      (typeof value === 'string' || typeof value === 'number')
+        ? [`${name} ${JSON.stringify(String(value))}`]
+        : [],
+    );
+    const index = rows.length;
+    rows.push([parent, node === label ? 'text' : 'view', fields.length, ...fields].join(' '));
+    if (node !== label) {
+      for (const child of node.children) if (typeof child !== 'string') add(child, index);
+    }
+  }
+  add(root, -1);
+  const width = root.parent?.props.role === 'cell' ? Number(readStyle(root.parent).minWidth) : 360;
+  const args = [textContent(label), width, font.fontSize, font.lineHeight].map(String);
+  const input = rows.join('\n');
+  const key = JSON.stringify([args, input]);
+  // The palette and press paint change independently of the layout.
+  if (measuredLabels.has(key)) return;
+  const [left = NaN, top = NaN, right = NaN, bottom = NaN] = execFileSync(probe, args, {
+    encoding: 'utf8',
+    input,
+  })
+    .trim()
+    .split(' ')
+    .map(Number);
+  if (!(right > left && bottom > top)) throw new Error(failure);
+  measuredLabels.add(key);
+}
 
 function pressCues(control: PaintNode) {
   return control.queryAll(
@@ -624,8 +684,9 @@ function visibleStroke(width: unknown, color: unknown): boolean {
 
 async function verifyCalendarPalette(
   palette: (typeof paletteSweep)[number],
-  readStyle: (node: PaintNode) => ReturnType<typeof styles> = styles,
+  readStyle: ReadPaintStyle = styles,
   readMarkParts = markParts,
+  readTextHosts = textHosts,
 ): Promise<void> {
   const { scheme, background, base, ink, fill, mark, dark, light, host } = palette;
   const categories = ['D', 'A', 'B', 'Work'];
@@ -719,10 +780,33 @@ async function verifyCalendarPalette(
       expect(visibleStroke(outlineWidth, outlineColor)).toBe(false);
     }
     function checkText() {
-      for (const node of hosts('Text')) {
-        const label = node.children.filter((child) => typeof child === 'string').join('');
+      for (const node of readTextHosts(screen.container)) {
+        const label = textContent(node);
         check(`text ${label}`, readStyle(node).color, paintedBackdrop(node), 4.5);
       }
+    }
+    function checkVisibleLabel(control: PaintNode, expected: string, phase: string) {
+      const failure = `${expected} ${phase} needs a visible label with positive area`;
+      const label = readTextHosts(control).find((node) => textContent(node).trim() === expected);
+      if (!label || expected.trim() === '') throw new Error(failure);
+      const color = readStyle(label).color;
+      if (paintColor(color).opacity <= 0) throw new Error(failure);
+      let opacity = 1;
+      for (let node: PaintNode | null = label; node; node = node.parent) {
+        const style = readStyle(node);
+        const dimensions = [style.width, style.height, style.maxWidth, style.maxHeight];
+        if (style.display === 'none' || dimensions.some((size) => size === 0 || size === '0%'))
+          throw new Error(failure);
+        if (typeof style.opacity === 'number') opacity *= style.opacity;
+      }
+      if (!(opacity > 0)) throw new Error(failure);
+      checkLabelArea(control, label, readStyle, failure);
+      const behind = paintedBackdrop(label);
+      const glyph = painted(color, behind).map((channel, index) => {
+        const base = behind[index] ?? 0;
+        return base + (channel - base) * opacity;
+      });
+      checkRatio(`${expected} ${phase} visible label`, contrastRatio(glyph, behind), 4.5);
     }
     const frame = heading.parent;
     if (!frame) throw new Error('Expected the Calendar frame');
@@ -767,6 +851,7 @@ async function verifyCalendarPalette(
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
         if (phase === 'released') await fireEvent(button(name), 'pressOut');
         const control = controlPaint(name);
+        checkVisibleLabel(button(name), name, phase);
         checkOutline(`${name} ${phase} outline`, control);
         checkBorder(`${name} ${phase} border`, control);
         expect(readStyle(control).transform).toBeUndefined();
@@ -807,10 +892,10 @@ async function verifyCalendarPalette(
       const name = `November ${String(number)}, 2026${today ? ', Today' : ''}`;
       const label = () => screen.getByText(String(number));
       const restPaint = paintedBackdrop(label());
-      const checkCues = () => {
+      const checkCues = (phase: string) => {
         expect(state(button(name)).selected).toBe(selected);
         expect(readStyle(label()).textDecorationLine).toBe(selected ? 'underline' : undefined);
-        check(`${name} day numeral`, readStyle(label()).color, paintedBackdrop(label()), 4.5);
+        checkVisibleLabel(button(name), String(number), phase);
         const marks = todayMarks(button(name));
         expect(marks).toHaveLength(today ? 1 : 0);
         for (const mark of marks) {
@@ -831,7 +916,7 @@ async function verifyCalendarPalette(
             );
           }),
         );
-      checkCues();
+      checkCues('rest');
       await fireEvent(button(name), 'focus');
       for (const phase of ['rest', 'pressed']) {
         if (phase === 'pressed')
@@ -850,7 +935,7 @@ async function verifyCalendarPalette(
         if (phase === 'pressed' && contrastRatio(restPaint, paintedBackdrop(label())) < 3) {
           checkBorder(`${name} press cue`, band(true));
         }
-        checkCues();
+        checkCues(phase);
         checkText();
       }
       await fireEvent(button(name), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
@@ -860,7 +945,7 @@ async function verifyCalendarPalette(
       });
       await fireEvent(button(name), 'blur');
       checkBlur(button(name));
-      checkCues();
+      checkCues('released');
     }
     await verifyDay(17, false, false);
     await verifyDay(18, true, false);
@@ -919,6 +1004,44 @@ it('S5 sweep rejects a missing keyline even when the center disk is visible', as
   await expect(
     verifyCalendarPalette(first(paletteSweep), styles, omitFirstKeyline),
   ).rejects.toThrow(/mark keylines/u);
+});
+
+it('S5 sweep rejects a missing Today label even when its accessible name is present', async () => {
+  const omitTodayLabel = (root: PaintNode) =>
+    textHosts(root).filter((node) => textContent(node) !== 'Today');
+  await expect(
+    verifyCalendarPalette(first(paletteSweep), styles, markParts, omitTodayLabel),
+  ).rejects.toThrow(/Today.*visible label/u);
+});
+
+it.each([
+  { fault: 'transparent', patch: { color: 'transparent' } },
+  { fault: 'hidden', patch: { opacity: 0 } },
+  { fault: 'zero-width', patch: { width: 0 } },
+])('S5 sweep rejects a $fault Today label', async ({ patch }) => {
+  const corruptText = (node: PaintNode) => {
+    const paint = styles(node);
+    return node.type === 'Text' && textContent(node) === 'Today' ? { ...paint, ...patch } : paint;
+  };
+  await expect(verifyCalendarPalette(first(paletteSweep), corruptText)).rejects.toThrow(
+    /Today rest.*visible label/u,
+  );
+});
+
+const yogaLabelTest = process.env.KIMEN_NOTE_YOGA ? it : it.skip;
+
+yogaLabelTest('S5 sweep rejects a label with no layout space inside its control', async () => {
+  const constrainTodayLabel = (node: PaintNode) => {
+    const paint = styles(node);
+    const wrapsToday = node.children.some(
+      (child) =>
+        typeof child !== 'string' && child.type === 'Text' && textContent(child) === 'Today',
+    );
+    return wrapsToday ? { ...paint, width: 2, paddingStart: 1, paddingEnd: 1 } : paint;
+  };
+  await expect(verifyCalendarPalette(first(paletteSweep), constrainTodayLabel)).rejects.toThrow(
+    /Today rest.*positive area/u,
+  );
 });
 
 it.each([

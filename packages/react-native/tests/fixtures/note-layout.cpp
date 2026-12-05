@@ -179,7 +179,8 @@ int main(int argc, char** argv) {
       YGNodeSetMeasureFunc(node, measureText);
     }
   }
-  if (!measureBounds && (note < 0 || body < 0 || glyph < 0 || text < 0)) return 2;
+  const bool textOnly = !measureBounds && note < 0 && body < 0 && glyph < 0;
+  if (!measureBounds && (text < 0 || (!textOnly && (note < 0 || body < 0 || glyph < 0)))) return 2;
 
   const auto root = nodes.front().node;
   YGNodeCalculateLayout(
@@ -194,6 +195,8 @@ int main(int argc, char** argv) {
   };
   if (measureBounds) {
     for (int index = 0; index < static_cast<int>(nodes.size()); ++index) printBounds(index);
+  } else if (textOnly) {
+    printBounds(text);
   } else {
     for (const int index : {note, body, glyph, text}) printBounds(index);
   }
