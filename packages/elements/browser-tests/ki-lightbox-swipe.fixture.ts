@@ -15,8 +15,8 @@ export function swipeGallery(fixture: HTMLElement): {
   const viewer = fixture.querySelector('ki-lightbox');
   if (!viewer) throw new Error('Missing swipe gallery');
   const changes: number[] = [];
-  viewer.addEventListener('kiImageChange', (event) => {
-    changes.push((event as CustomEvent<{ index: number }>).detail.index);
+  viewer.addEventListener('ki-image-change', (event) => {
+    changes.push(event.detail.index);
   });
   return { viewer, changes };
 }

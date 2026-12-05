@@ -985,7 +985,7 @@ test('235 S4 checks one change against a shared three-image gallery', async () =
   assert.ok(swipeImages);
   assert.equal([...swipeImages[1].matchAll(/alt:/gu)].length, 3);
   assert.match(story, /OpenGallery[\s\S]*swipeImages/u);
-  assert.match(spec, /addEventListener\('kiImageChange'/u);
+  assert.match(spec, /addEventListener\('ki-image-change'/u);
   assert.match(spec, /expect\(changes\)\.toEqual\(\[1\]\)/u);
   assert.match(spec, /2 of 3/u);
 });
