@@ -293,14 +293,15 @@ Feature: Search
     And each action offers a target of at least 44 by 44 pixels
 
   # S34
-  Scenario Outline: The host can handle a search without form submission
-    Given a search field in a form contains "Calendar" and the host <handling>
-    When the user presses Enter
-    Then one cancelable query event reports "Calendar"
-    And <outcome>
+  Scenario Outline: Search activation in a form runs one query
+    Given a search field is the only field in a form
+    When the user <activation>
+    Then one query event reports the active query
+    And the form stays unsubmitted
 
     Examples:
-      | handling                    | outcome                       |
-      | lets the event proceed      | the form submits the query    |
-      | cancels the query event     | the form stays unsubmitted    |
+      | activation                                |
+      | presses Enter with a typed query           |
+      | presses Enter on a highlighted suggestion |
+      | clicks a suggestion                       |
 ```

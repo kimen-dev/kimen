@@ -211,28 +211,31 @@ it('S8 submits the typed query with Enter when no suggestion is active', async (
   expect(listener.mock.calls[0]?.[0]).toEqual({ value: 'overlay' });
 });
 
-it.each([false, true])(
-  'S8 S34 Enter sends a cancelable query before its form default (canceled: %s)',
-  async (cancel) => {
+it.each(['typed Enter', 'suggestion Enter', 'suggestion click'] as const)(
+  'S7 S8 S34 %s runs one query without submitting its form',
+  async (activation) => {
     const form = document.createElement('form');
     fixture.append(form);
-    const search = await mount('mode="docked" name="q"', '', form);
-    const actions: string[] = [];
-    const query = vi.fn((event: CustomEvent<{ value: string }>) => {
-      actions.push(`query:${event.detail.value}`);
-      if (cancel) event.preventDefault();
-    });
-    search.addEventListener('ki-search', query);
-    form.addEventListener('submit', (event) => {
+    const search = await mount('mode="docked" name="q" value="Calendar"', suggestions, form);
+    const query = record(search, 'ki-search');
+    const submit = vi.fn((event: SubmitEvent) => {
       event.preventDefault();
-      const value = new FormData(form).get('q');
-      actions.push(typeof value === 'string' ? `submit:${value}` : 'submit');
     });
-    await searchbox().fill('Calendar');
-    await userEvent.keyboard('{Enter}');
-    expect(query).toHaveBeenCalledWith(expect.objectContaining({ cancelable: true }));
-    expect(actions).toEqual(cancel ? ['query:Calendar'] : ['query:Calendar', 'submit:Calendar']);
-    expect(new FormData(form).get('q')).toBe('Calendar');
+    form.addEventListener('submit', submit);
+    await searchbox().click();
+    if (activation === 'suggestion click') {
+      await page.getByRole('option', { name: /^Dialog/u }).click();
+    } else {
+      await userEvent.keyboard(
+        activation === 'suggestion Enter' ? '{ArrowDown}{Enter}' : '{Enter}',
+      );
+    }
+    const value = activation === 'typed Enter' ? 'Calendar' : 'ki-dialog';
+    expect(query).toHaveBeenCalledExactlyOnceWith({ value });
+    expect(submit).not.toHaveBeenCalled();
+    form.requestSubmit();
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(new FormData(form).get('q')).toBe(value);
   },
 );
 

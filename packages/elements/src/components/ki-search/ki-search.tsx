@@ -16,7 +16,6 @@ import {
   h,
 } from '@stencil/core';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
-import { submitImplicitly } from '../../utils/implicit-submit';
 import { scheduleSearchRequest } from './ki-search.request.js';
 import { highlightSegments } from './ki-search.text';
 
@@ -121,7 +120,7 @@ export class KiSearch {
   @Event({ eventName: 'ki-input', cancelable: false }) kiInput!: EventEmitter<KiSearchValueDetail>;
 
   /** The query to run, emitted on Enter or activation of a suggestion or recent search. */
-  @Event({ eventName: 'ki-search', cancelable: true })
+  @Event({ eventName: 'ki-search', cancelable: false })
   kiSearch!: EventEmitter<KiSearchValueDetail>;
 
   /** The user cleared the query with the clear control or with Escape. */
@@ -388,12 +387,12 @@ export class KiSearch {
     if (!event.isComposing) this.queueInput();
   };
 
-  private runSearch(value: string): CustomEvent<KiSearchValueDetail> {
+  private runSearch(value: string): void {
     this.cancelInput();
     this.value = value;
     this.activeIndex = -1;
     this.activeInput?.focus();
-    return this.kiSearch.emit({ value });
+    this.kiSearch.emit({ value });
   }
 
   private readonly clear = (): void => {
@@ -433,12 +432,9 @@ export class KiSearch {
     }
     const suggestions = this.suggestions;
     if (event.key === 'Enter') {
-      const active = suggestions[this.activeIndex];
+      event.preventDefault();
       this.openFromBar();
-      const search = this.runSearch(active?.value ?? this.value);
-      const form = this.internals.form;
-      if (search.defaultPrevented || !form) event.preventDefault();
-      else submitImplicitly(form, event);
+      this.runSearch(suggestions[this.activeIndex]?.value ?? this.value);
     } else if (suggestions.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       this.openFromBar();
