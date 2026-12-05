@@ -1,3 +1,17 @@
+export interface SelectAccessibilityTree {
+  blink: string[];
+  platform: string[];
+  focused: boolean;
+}
+
+export interface SelectAccessibilityInspection {
+  format: 'linux' | 'mac';
+  trees: Record<
+    'open' | 'inheritedOption' | 'committed' | 'inheritedValue',
+    SelectAccessibilityTree
+  >;
+}
+
 /** Read the platform text runs that intersect the named phrase in a Linux dump. */
 export function atkTextLanguages(tree: readonly string[], phrase: string): (string | null)[] {
   const languages = new Set<string | null>();

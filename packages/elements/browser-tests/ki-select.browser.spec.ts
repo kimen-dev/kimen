@@ -13,7 +13,11 @@ import { defineCustomElement as defineKiMenu } from '../dist/components/ki-menu.
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
-import { atkTextLanguages } from './chromium-atk-text';
+import {
+  atkTextLanguages,
+  type SelectAccessibilityInspection,
+  type SelectAccessibilityTree,
+} from './chromium-atk-text';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { selectValueCases, type Choice } from './fixtures/select-value-cases';
@@ -29,11 +33,7 @@ type KiSelectElement = HTMLElement & {
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
-  inspectSelectAccessibility: () => Promise<{
-    blink: string[];
-    platform: string[];
-    format: 'linux' | 'mac';
-  } | null>;
+  inspectSelectAccessibility: (css: string) => Promise<SelectAccessibilityInspection | null>;
   accessibilityTree: (languageNames: string[]) => Promise<
     | {
         role: string;
@@ -163,10 +163,13 @@ function macLanguages(tree: string[], text: string): (string | null)[] {
   return [...new Set(matches.map((line) => /\bAXLanguage='([^']+)'/u.exec(line)?.[1] ?? null))];
 }
 
-async function expectChromiumLanguages(...runs: [role: RegExp, text: string, language: string][]) {
-  const trees = await browserCommands.inspectSelectAccessibility();
-  if (!trees) return;
-  const { blink, platform, format } = trees;
+function expectChromiumLanguages(
+  tree: SelectAccessibilityTree,
+  format: SelectAccessibilityInspection['format'],
+  ...runs: [role: RegExp, text: string, language: string][]
+): void {
+  const { blink, platform, focused } = tree;
+  expect(focused).toBe(true);
   const actual = runs.map(([role, text]) => ({
     blink: blinkLanguages(blink, role, text),
     platform: format === 'linux' ? atkTextLanguages(platform, text) : macLanguages(platform, text),
@@ -1454,8 +1457,6 @@ describe('ki-select in a real browser', () => {
       }
 
       if (optionTree) {
-        const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
-        await expectChromiumLanguages([optionRun, 'All countries', 'en']);
         // Simulate removing the rendered language mirror while keeping the
         // accessible text and the authored option intact.
         option.removeAttribute('lang');
@@ -1464,7 +1465,6 @@ describe('ki-select in a real browser', () => {
             ({ role, name }) => role === 'option' && name === 'All countries',
           )?.domLanguage,
         ).toBe('es');
-        await expectChromiumLanguages([optionRun, 'All countries', 'es']);
         option.lang = 'en';
       }
 
@@ -1488,10 +1488,6 @@ describe('ki-select in a real browser', () => {
         expect(field?.value).toBe('All countries');
         expect(selectedText?.domLanguage).toBe('en');
         expect([null, 'en']).toContain(selectedText?.language);
-        await expectChromiumLanguages(
-          [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
-          [/^staticText$/u, 'All countries', 'en'],
-        );
       } else {
         console.info(
           'S33 language evidence uses DOM metadata and role/name snapshots on this engine',
@@ -1519,14 +1515,36 @@ describe('ki-select in a real browser', () => {
             ({ role, name }) => role === 'StaticText' && name === 'All countries',
           )?.domLanguage,
         ).toBe('es');
-        await expectChromiumLanguages([/^staticText$/u, 'All countries', 'es']);
+        const inspection = await browserCommands.inspectSelectAccessibility(tokensCss);
+        if (/Linux|Macintosh/u.test(navigator.userAgent)) expect(inspection).not.toBeNull();
+        if (inspection) {
+          const { trees, format } = inspection;
+          const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
+          expectChromiumLanguages(trees.open, format, [optionRun, 'All countries', 'en']);
+          expectChromiumLanguages(trees.inheritedOption, format, [
+            optionRun,
+            'All countries',
+            'es',
+          ]);
+          expectChromiumLanguages(
+            trees.committed,
+            format,
+            [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
+            [/^staticText$/u, 'All countries', 'en'],
+          );
+          expectChromiumLanguages(trees.inheritedValue, format, [
+            /^staticText$/u,
+            'All countries',
+            'es',
+          ]);
+        }
       }
     } finally {
       if (oldLanguage) root.lang = oldLanguage;
       else root.removeAttribute('lang');
       cleanup();
     }
-  });
+  }, 30_000);
 
   it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
     const el = await mountSelect(

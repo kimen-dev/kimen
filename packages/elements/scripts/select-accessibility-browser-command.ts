@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { Frame, FrameLocator, Page } from 'playwright';
+import type {
+  SelectAccessibilityInspection,
+  SelectAccessibilityTree,
+} from '../browser-tests/chromium-atk-text';
 
 export async function testerFrame(iframe: FrameLocator): Promise<Frame> {
   const owner = await iframe.owner().elementHandle({ timeout: 3000 });
@@ -47,47 +51,24 @@ async function dumpTree(
 export async function inspectSelectAccessibility(
   page: Page,
   iframe: FrameLocator,
-): Promise<{
-  blink: string[];
-  platform: string[];
-  format: 'linux' | 'mac';
-} | null> {
+  css: string,
+): Promise<SelectAccessibilityInspection | null> {
   if (process.platform !== 'linux' && process.platform !== 'darwin') return null;
   const format = process.platform === 'linux' ? 'linux' : 'mac';
   const tester = await testerFrame(iframe);
 
-  // chrome://accessibility dumps the root WebContents. Its Blink formatter
-  // stops at the iframe's childTreeId. Give that formatter the rendered
-  // tester content as the root, with the original shadow and light DOM,
-  // stylesheet rules, and language. This also keeps the negative control's
-  // removed language attribute from being re-rendered by the component.
-  const { markup, expanded } = await tester.locator('ki-select').evaluate((select) => {
-    const source = select.ownerDocument;
-    const root = select.shadowRoot;
-    if (!root) throw new Error('missing Select shadow root');
-    const detached = source.implementation.createHTMLDocument();
-    const shadow = detached.createElement('template');
-    shadow.setAttribute('shadowrootmode', 'open');
-    shadow.innerHTML = root.innerHTML;
-    for (const sheet of root.adoptedStyleSheets) {
-      const style = detached.createElement('style');
-      style.textContent = Array.from(sheet.cssRules, ({ cssText }) => cssText).join('\n');
-      shadow.content.prepend(style);
-    }
-    const host = detached.importNode(select, true);
-    host.prepend(shadow);
-    const html = detached.importNode(source.documentElement, false);
-    const head = detached.createElement('head');
-    const body = detached.createElement('body');
-    for (const style of source.querySelectorAll('style'))
-      head.append(detached.importNode(style, true));
-    body.append(host);
-    html.append(head, body);
-    return {
-      markup: `<!doctype html>${html.outerHTML}`,
-      expanded: root.querySelector('[part="listbox"]')?.matches(':popover-open') === true,
-    };
-  });
+  // The formatter starts at a tab's root. Mount the real built Select as the
+  // top-level tester so focus, the native popover, and its committed value all
+  // belong to the same live document that Chromium inspects.
+  const markup = `<!doctype html>
+    <html lang="es"><meta charset="utf-8"><style>${css}</style>
+    <ki-select label="País"><ki-option value="all" lang="en" dir="ltr">All countries</ki-option></ki-select>
+    <script type="module">
+      import { defineCustomElement as defineOption } from '/dist/components/ki-option.js';
+      import { defineCustomElement as defineSelect } from '/dist/components/ki-select.js';
+      defineOption();
+      defineSelect();
+    </script></html>`;
 
   const context = page.context();
   const pageSession = await context.newCDPSession(page);
@@ -119,14 +100,46 @@ export async function inspectSelectAccessibility(
       { times: 1 },
     );
     await probe.goto(url);
-    if (expanded) {
-      await probe.locator('[part="listbox"]').evaluate((popup: HTMLElement) => popup.showPopover());
-    }
     inspector = await newBackgroundPage();
     await inspector.goto('chrome://accessibility/');
-    const blink = await dumpTree(inspector, url, 'blink');
-    const platform = await dumpTree(inspector, url, format);
-    return { blink, platform, format };
+    const inspectorPage = inspector;
+    await probe.bringToFront();
+    const trigger = probe.locator('[part="trigger"]');
+    const capture = async (): Promise<SelectAccessibilityTree> => {
+      const blink = await dumpTree(inspectorPage, url, 'blink');
+      const platform = await dumpTree(inspectorPage, url, format);
+      const focused = await trigger.evaluate(
+        (control) => control.matches(':focus') && control.ownerDocument.hasFocus(),
+      );
+      return { blink, platform, focused };
+    };
+    await trigger.focus({ timeout: 3000 });
+    await trigger.press('ArrowDown');
+    const row = probe.getByRole('option', { name: 'All countries', exact: true });
+    await row.waitFor({ state: 'visible', timeout: 3000 });
+    const open = await capture();
+
+    await row.evaluate((option) => option.removeAttribute('lang'));
+    const inheritedOption = await capture();
+    await row.evaluate((option) => option.setAttribute('lang', 'en'));
+
+    await trigger.press('Enter');
+    await probe.waitForFunction(
+      () => {
+        const shadow = document.querySelector('ki-select')?.shadowRoot;
+        return (
+          shadow?.querySelector('[part="value"]')?.textContent === 'All countries' &&
+          shadow.querySelector('[part="trigger"]')?.getAttribute('aria-expanded') === 'false'
+        );
+      },
+      undefined,
+      { timeout: 3000 },
+    );
+    const committed = await capture();
+
+    await probe.locator('[part="value"]').evaluate((value) => value.removeAttribute('lang'));
+    const inheritedValue = await capture();
+    return { format, trees: { open, inheritedOption, committed, inheritedValue } };
   } finally {
     await Promise.all([inspector?.close(), probe?.close(), browserSession.detach()]);
   }

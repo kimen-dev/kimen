@@ -749,8 +749,8 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        inspectSelectAccessibility: defineBrowserCommand(async ({ page, iframe }) =>
-          browser === 'chromium' ? inspectSelectAccessibility(page, iframe) : null,
+        inspectSelectAccessibility: defineBrowserCommand(async ({ page, iframe }, css: string) =>
+          browser === 'chromium' ? inspectSelectAccessibility(page, iframe, css) : null,
         ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
