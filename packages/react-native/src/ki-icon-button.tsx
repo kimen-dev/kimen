@@ -69,7 +69,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
       counter={counter}
       onActivate={() => {
         selection.activate();
-        if (formAction) formAction.activate();
+        if (formAction) void formAction.activate();
         else onClick?.();
       }}
     >

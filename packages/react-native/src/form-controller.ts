@@ -32,7 +32,7 @@ interface RegisteredField {
   readonly error: string | undefined;
   readonly submit: (() => void) | undefined;
   readonly onLayout: (() => void) | undefined;
-  readonly submitOnEditing: (() => void) | undefined;
+  readonly submitOnEditing: (() => Promise<void> | undefined) | undefined;
   readonly clearError: () => void;
 }
 
@@ -44,7 +44,7 @@ interface FormPosition {
 }
 
 export interface FormSubmitter extends FormPosition {
-  activate(): void;
+  activate(): Promise<void> | undefined;
 }
 
 export interface FormFieldRegistration {
@@ -68,8 +68,8 @@ interface NativeFormContext {
   readonly errors: ReadonlyMap<string, string>;
   readonly requiredFieldLabel: string;
   readonly clearError: (id: string) => void;
-  readonly submitFrom: (entry: KiNativeFormEntry | undefined) => void;
-  readonly submitOnEditing: () => void;
+  readonly submitFrom: (entry: KiNativeFormEntry | undefined) => Promise<void>;
+  readonly submitOnEditing: () => Promise<void> | undefined;
   readonly registerSubmitter: (id: string, read: () => FormSubmitter) => () => void;
   readonly refreshLayout: () => void;
   readonly register: (id: string, read: () => FormFieldRegistration) => () => void;
@@ -91,7 +91,7 @@ export function useFormAction(
   onClick: (() => void) | undefined,
   name?: string,
   value?: string,
-): { activate: () => void; target: RefObject<FormTarget | null> } | undefined {
+): { activate: FormSubmitter['activate']; target: RefObject<FormTarget | null> } | undefined {
   const form = use(NativeForm);
   const slot = use(FormOrder);
   const target = useRef<FormTarget>(null);
@@ -101,7 +101,7 @@ export function useFormAction(
     if (!form || blocked) return;
     onClick?.();
     if (type === 'reset') form.controller.reset();
-    if (type === 'submit') form.submitFrom(name ? [name, value ?? ''] : undefined);
+    if (type === 'submit') return form.submitFrom(name ? [name, value ?? ''] : undefined);
   }
   const action = useRef({ activate, slot });
   useInsertionEffect(() => {
@@ -117,7 +117,7 @@ export function useFormAction(
 /** A composite can own submission for a specific form controller without changing validation. */
 export const FormSubmitRequest = createContext<{
   readonly target: NonNullable<KiFormProps['formRef']>;
-  readonly submit: () => void;
+  readonly submit: () => Promise<void>;
 } | null>(null);
 
 /** Register an authored native field, including file descriptors from a host picker. */

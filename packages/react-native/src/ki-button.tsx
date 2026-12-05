@@ -82,7 +82,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
       onActivate={() => {
         if (!destination) selection.activate();
         else if (allowsNavigation(onClick)) navigateNative(destination, route);
-        if (formAction) formAction.activate();
+        if (formAction) void formAction.activate();
         else onClick?.();
       }}
     >

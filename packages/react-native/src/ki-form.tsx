@@ -277,10 +277,7 @@ export function KiForm(props: KiFormProps): ReactElement {
 
   async function submit(submitter?: KiNativeFormEntry) {
     const submitRequest = committed.current.submitRequest;
-    if (submitRequest) {
-      submitRequest();
-      return;
-    }
+    if (submitRequest) return submitRequest();
     const action = actionVersion.current;
     const submission = ++submitVersion.current;
     await measureCommittedFields((form, rows) => {
@@ -430,12 +427,9 @@ export function KiForm(props: KiFormProps): ReactElement {
           const [first] = [...submitters.current.values()]
             .map((read) => read())
             .sort(compareFormPosition);
-          if (first) first.activate();
-          else controller.submit();
+          return first ? first.activate() : submit();
         },
-        submitFrom: (entry) => {
-          void submit(entry);
-        },
+        submitFrom: submit,
         clearError: (id) => {
           setValidation((result) => {
             if (!result?.errors.some((error) => error.id === id)) return result;

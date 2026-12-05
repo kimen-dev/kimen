@@ -4,7 +4,7 @@ import {
   fieldTextLength,
   normalizeLengthLimit,
 } from '#kimen-shared/field-count';
-import { useRef, useState } from 'react';
+import { useInsertionEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import type { TextInputProps, TextStyle } from 'react-native';
@@ -113,6 +113,10 @@ export function TextField(options: TextFieldProps): ReactElement {
   const [previous, setPrevious] = useState(controlled);
   const [local, setLocal] = useState(initial.current);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
+  const committedEdit = useRef<{
+    session: NonNullable<typeof editSession>;
+    submitting: boolean;
+  }>(undefined);
   const [focused, setFocused] = useState(false);
   const androidReadonly = Platform.OS === 'android' && options.readonly;
   const [touched, setTouched] = useState(false);
@@ -130,6 +134,13 @@ export function TextField(options: TextFieldProps): ReactElement {
   const draft = editSession?.text ?? settled;
   useAnnouncement(announcement);
   const editable = !disabled && !options.readonly;
+  useInsertionEffect(() => {
+    committedEdit.current =
+      editable && editSession ? { session: editSession, submitting: false } : undefined;
+    return () => {
+      committedEdit.current = undefined;
+    };
+  }, [editable, editSession]);
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
   const length = fieldTextLength(draft);
@@ -154,6 +165,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     value: draft,
     invalid: editable ? (custom.error ?? constraint(draft)) : false,
     reset: () => {
+      committedEdit.current = undefined;
       if (controlled === undefined) setLocal(initial.current);
       setEditSession(undefined);
       setTouched(false);
@@ -242,10 +254,27 @@ export function TextField(options: TextFieldProps): ReactElement {
     if (blur) setFocused(false);
     if (!editable) return;
     setTouched(true);
-    if (!editSession) return;
+    const edit = committedEdit.current;
+    if (!edit || edit.submitting) return;
+    const { start, text } = edit.session;
+    committedEdit.current = undefined;
     setEditSession(undefined);
-    if (controlled === undefined) setLocal(draft);
-    if (draft !== editSession.start) options.onChange?.({ value: draft });
+    if (controlled === undefined) setLocal(text);
+    if (text !== start) options.onChange?.({ value: text });
+  }
+
+  async function submitEditing(): Promise<void> {
+    const edit = committedEdit.current;
+    if (edit?.submitting) return;
+    if (edit) edit.submitting = true;
+    try {
+      await field.submitOnEditing?.();
+    } finally {
+      if (edit === committedEdit.current) {
+        if (edit) edit.submitting = false;
+        commit(false);
+      }
+    }
   }
 
   return (
@@ -340,8 +369,7 @@ export function TextField(options: TextFieldProps): ReactElement {
             onSubmitEditing={
               !multiline && editable && field.submitOnEditing
                 ? () => {
-                    commit(false);
-                    field.submitOnEditing?.();
+                    void submitEditing();
                   }
                 : undefined
             }

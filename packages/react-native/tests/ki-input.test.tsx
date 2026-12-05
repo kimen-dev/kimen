@@ -261,6 +261,32 @@ it('S12 submits the text that remains visible before the host echoes it', async 
   expect(await form.entries()).toEqual([['email', 'pending']]);
 });
 
+it.each([false, true])(
+  'S8 S12 submits the controlled draft on Enter before the host echoes it (authored action: %s)',
+  async (authoredAction) => {
+    const change = jest.fn();
+    const form = await renderAuthoredForm(
+      <KiInput name="route" label="Route" value="North" onChange={change} />,
+      [tokens, buttonTokens, spinnerTokens],
+      authoredAction ? (
+        <KiButton name="action" value="save" type="submit">
+          Save
+        </KiButton>
+      ) : undefined,
+    );
+    const input = screen.getByLabelText('Route');
+    await fireEvent.changeText(input, 'South');
+    expect(input).toHaveProp('value', 'South');
+    await fireEvent(input, 'submitEditing', { nativeEvent: { text: 'South' } });
+    expect(form.submitted.mock.calls).toEqual([
+      [{ values: authoredAction ? { route: 'South', action: 'save' } : { route: 'South' } }],
+    ]);
+    await fireEvent(input, 'blur');
+    expect(change.mock.calls).toEqual([[{ value: 'South' }]]);
+    expect(input).toHaveProp('value', 'North');
+  },
+);
+
 it('S28 validates absolute URLs with React Native’s URL installed', async () => {
   const rn = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
   const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');

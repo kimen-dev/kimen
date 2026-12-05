@@ -123,7 +123,13 @@ export function FormSchemaField({
           onBlur={() => {
             setFocused(false);
           }}
-          onSubmitEditing={submitOnEnter ? submitOnEditing : undefined}
+          onSubmitEditing={
+            submitOnEnter && submitOnEditing
+              ? () => {
+                  void submitOnEditing();
+                }
+              : undefined
+          }
           multiline={field.type === 'string' && !field.format && (field.maxLength ?? 0) > 120}
           style={{
             ...typography['body-1'],

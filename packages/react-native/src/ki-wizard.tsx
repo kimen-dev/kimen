@@ -193,13 +193,6 @@ export function KiWizard(props: KiWizardProps) {
     [move],
   );
 
-  const submit = useCallback(
-    (identity: string) => {
-      void goForward(identity);
-    },
-    [goForward],
-  );
-
   function footerAction(label: string, activate: () => void, primary: boolean, disabled = false) {
     const fill = primary ? tokens['ki-surface-primary-high-em'] : paint;
     const pressedFill = primary ? tokens['ki-surface-primary-med-em'] : tokens['ki-surface-s2'];
@@ -284,7 +277,7 @@ export function KiWizard(props: KiWizardProps) {
       {authored.map(({ key, node }, order) => (
         <WizardPosition.Provider
           key={key}
-          value={{ order, register, submit, selection: active?.identity }}
+          value={{ order, register, submit: goForward, selection: active?.identity }}
         >
           {node}
         </WizardPosition.Provider>
