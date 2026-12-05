@@ -5,11 +5,11 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 // Production consumer caps, including toolbar overflow and GenUI child identity.
 it.each([
   ['./ki-avatar', 1_675],
-  ['./ki-badge', 875],
+  ['./ki-badge', 967], // Native caption marker. 903 B gzip + 64 B.
   ['./ki-button-group', 4_908],
-  ['./ki-chip', 3_014], // Explicit and inline chip labels. 2,950 B gzip + 64 B.
+  ['./ki-chip', 3_148], // Shared name precedence. 3,084 B gzip + 64 B.
   ['./ki-code-block', 6_079], // Includes CopyButton. 6,015 B gzip + 64 B.
-  ['./ki-copy-button', 4_235], // Native naming for wrapped labels. 4,171 B gzip + 64 B.
+  ['./ki-copy-button', 4_675], // Explicit labels and native caption fallback. 4,611 B gzip + 64 B.
   ['./ki-counter', 1_150],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
