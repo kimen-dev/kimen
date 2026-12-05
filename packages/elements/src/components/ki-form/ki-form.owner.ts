@@ -31,7 +31,7 @@ export class AuthoredForm {
     form.hidden = true;
     form.noValidate = true;
     this.element = form;
-    host.append(form);
+    host.prepend(form);
     this.sync();
     this.observer.observe(host, {
       childList: true,

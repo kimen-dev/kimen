@@ -14,8 +14,13 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 Use named native or Kimen fields in the default slot. Use fieldsets with legends
 to group related controls. Set `field-grid` to arrange direct fields in columns.
 Built-in Submit validates the fields and emits a submission on click or Enter
-from a single-line field. Reset restores native field defaults. To supply your
-own native submit or reset controls, place them in the `actions` slot.
+from a single-line field. Its native submitter precedes the authored fields.
+Enter uses the first associated submit button in document order. If that
+button is disabled, Enter leaves the form unsubmitted. Reset restores native
+field defaults. To supply your own native submit or reset controls, place
+them in the `actions` slot.
+
+[HTML implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
 
 An invalid submission announces a summary and focuses the first invalid field.
 A valid `ki-submit` supplies `event.detail.formData`, including repeated field

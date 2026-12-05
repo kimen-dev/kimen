@@ -11,7 +11,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
-import { implicitSubmitHandlers, submitImplicitly } from '../../utils/implicit-submit';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { AuthoredForm, formControls, isFieldEnter } from './ki-form.owner';
 import {
   type KiFormContent,
@@ -122,7 +122,6 @@ export class KiForm {
     } else if (this.host.isConnected && !this.authoredForm) {
       this.authoredForm = new AuthoredForm(this.host);
       const form = this.authoredForm.element;
-      implicitSubmitHandlers.set(form, this.submitOnEnter);
       EventTarget.prototype.addEventListener.call(form, 'submit', this.submit);
       EventTarget.prototype.addEventListener.call(form, 'reset', this.clearFeedback);
     }
@@ -136,6 +135,10 @@ export class KiForm {
 
   componentDidLoad(): void {
     this.syncContent();
+  }
+
+  componentDidRender(): void {
+    this.syncDefaultSubmitter();
   }
 
   @Watch('value')
@@ -208,10 +211,28 @@ export class KiForm {
     return this.showActions && !this.actions?.assignedElements().length;
   }
 
-  private readonly submitOnEnter = (form: HTMLFormElement): boolean => {
-    if (!this.hasBuiltInActions) return false;
-    this.submitData(form);
-    return true;
+  private defaultSubmitter: HTMLButtonElement | undefined;
+  private readonly syncDefaultSubmitter = (): void => {
+    const form = this.form;
+    if (!form || !this.hasBuiltInActions) {
+      this.defaultSubmitter?.remove();
+      return;
+    }
+    if (!this.defaultSubmitter) {
+      const button = this.host.ownerDocument.createElement('button');
+      button.type = 'submit';
+      button.hidden = true;
+      // The visible footer lives in the shadow tree. Its native submitter
+      // also activates the built-in action in frames that block form submission.
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        this.submitBuiltIn();
+      });
+      this.defaultSubmitter = button;
+    }
+    if (this.defaultSubmitter.parentNode !== form) {
+      globalThis.Element.prototype.prepend.call(form, this.defaultSubmitter);
+    }
   };
 
   private actions: HTMLSlotElement | undefined;
@@ -261,6 +282,7 @@ export class KiForm {
       <div class="form-actions">
         <slot
           name="actions"
+          onSlotchange={this.syncDefaultSubmitter}
           ref={(slot) => {
             this.actions = slot;
           }}
@@ -344,7 +366,6 @@ export class KiForm {
             noValidate
             ref={(form) => {
               this.schemaForm = form;
-              if (form) implicitSubmitHandlers.set(form, this.submitOnEnter);
             }}
             onSubmit={this.submit}
             onReset={this.clearFeedback}
