@@ -19,7 +19,6 @@ import {
   propSchema,
   pruneUndefined,
   schemaDocument,
-  structuredPropSchema,
 } from './schema.js';
 
 import { toolDefinition, type UiSpecTool } from './tool.js';
@@ -34,12 +33,15 @@ function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
   const anyOf = chartPlotContracts(entry.props).map(([type, plot]) => {
     const properties: Record<string, unknown> = { type: { const: type } };
     for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
-      if (!Object.hasOwn(entry.props, name)) continue;
-      profiles[profile] ??=
-        profile === 'chart-data' || profile === 'chart-statuses'
-          ? structuredPropSchema(profile, false)
-          : chartPlotProfile(profile);
-      properties[name] = { $ref: `#/$defs/ki-chart/properties/props/$defs/${profile}` };
+      const constraint = entry.props[name];
+      if (!constraint) continue;
+      const shape = chartPlotProfile(profile, constraint);
+      const key =
+        JSON.stringify(shape) === JSON.stringify(chartPlotProfile(profile))
+          ? profile
+          : `${profile}-${name}`;
+      profiles[key] ??= shape;
+      properties[name] = { $ref: `#/$defs/ki-chart/properties/props/$defs/${key}` };
     }
     return { properties, required: ['type', ...Object.keys(plot.required)] };
   });
@@ -196,20 +198,7 @@ export function uiSpecJsonSchema(
     options,
     resolveHostEntries(catalog, options),
     (entries) => hostBlocks(entries, options),
-    (entry, strict) =>
-      chartProps(
-        entry,
-        strict,
-        chartPlotContracts(entry.props).map(([type, { required, optional }]) => [
-          type,
-          {
-            required,
-            optional: Object.fromEntries(
-              Object.entries(optional).filter(([name]) => Object.hasOwn(entry.props, name)),
-            ),
-          },
-        ]),
-      ),
+    chartProps,
   );
 }
 

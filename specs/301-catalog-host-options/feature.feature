@@ -95,3 +95,9 @@ Feature: Catalog options for an MCP host
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
     And extending the catalog through registration does not remove the diagnostic
+
+  # S14
+  Scenario: Publish the constraints of a registered chart
+    Given a registered chart declares narrower limits for a plot option
+    When the host derives a schema for the chart
+    Then the schema and the catalog agree on the accepted values for that option

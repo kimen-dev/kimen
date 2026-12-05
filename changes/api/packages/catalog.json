@@ -361,7 +361,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape;"
+          "signature": "export declare function chartPlotProfile(profile: ChartPlotProfile): ChartPropShape;\nexport declare function chartPlotProfile(profile: ChartPlotProfile, constraint: CatalogPropConstraint): ChartPropShape | false;"
         },
         "chartPropSchema": {
           "kinds": [

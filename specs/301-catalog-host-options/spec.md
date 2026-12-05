@@ -13,7 +13,7 @@ Desktop integration feedback on Kimen 0.9.0, points 2, 8 and 10. The host select
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13 | Covers prompt and catalog contracts at the host boundary. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14 | Covers prompt and catalog contracts at the host boundary. |
 | Keyboard path | | N/A. These options add no keyboard interaction. |
 | Assistive-tech outcome | | N/A. These options add no accessible control or state. |
 | Form participation | | N/A. These options add no form control. |
@@ -119,4 +119,10 @@ Feature: Catalog options for an MCP host
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
     And extending the catalog through registration does not remove the diagnostic
+
+  # S14
+  Scenario: Publish the constraints of a registered chart
+    Given a registered chart declares narrower limits for a plot option
+    When the host derives a schema for the chart
+    Then the schema and the catalog agree on the accepted values for that option
 ```
