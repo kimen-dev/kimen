@@ -1,4 +1,5 @@
 // @spec:309-web-ssr-progressive-enhancement
+// @spec:122-ki-tree
 import { commands } from 'vitest/browser';
 import { expect, it } from 'vitest';
 
@@ -128,6 +129,7 @@ declare module 'vitest/browser' {
     ssrOpenDialog: (mode: 'disabled' | 'delayed', name?: string) => Promise<string[]>;
     ssrDisabledCheckboxGroup: (mode: 'disabled' | 'delayed') => Promise<string[]>;
     ssrDateInvokers: (name: string) => Promise<unknown>;
+    ssrExpandedTree: (name: string) => Promise<unknown>;
     ssrScopedSelectValidity: () => Promise<unknown>;
     ssrVisibleInitialStates: (name: string, shown: string[], hidden: string[]) => Promise<string[]>;
   }
@@ -372,6 +374,17 @@ it.each(['date-invokers-scoped', 'date-invokers-mixed'])(
     expect(await commands.ssrDateInvokers(name)).toEqual({
       before: [true, true],
       after: [true, true],
+      errors: [],
+    });
+  },
+);
+
+it.each(['expanded-tree-dsd', 'expanded-tree-scoped', 'expanded-tree-mixed'])(
+  'S13: the open branch exposes its named row and child links without scripts in %s',
+  async (name) => {
+    expect(await commands.ssrExpandedTree(name)).toEqual({
+      expanded: 'true',
+      ownsGroup: true,
       errors: [],
     });
   },

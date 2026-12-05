@@ -1,10 +1,13 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs';
 import { trackBrowserCalls } from './ssr-browser-apis.mjs';
+import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
+import { nativeFormValidity } from './ssr-form-validity.mjs';
 import {
   checkFirstPaint,
   composeExample,
@@ -15,6 +18,10 @@ import {
 // Load the generated inventory at test runtime. The catalog build depends on Elements.
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
 const { catalogStructure } = await import(catalogSource.href);
+const { Window } = await import(createRequire(import.meta.resolve('vitest')).resolve('happy-dom'));
+const formWindow = new Window({
+  settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
+});
 const inventory = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url)));
 const shadowTags = new Set(
   inventory.components
@@ -43,6 +50,7 @@ const seen = new Set();
 const failures = [];
 const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
 const fixtures = [...exampleFixtures, ...stateFixtures];
+let nativeFormsChecked = 0;
 let fetchAttempts = 0;
 globalThis.fetch = () => {
   fetchAttempts += 1;
@@ -268,6 +276,7 @@ for (const { name, markup } of fixtures) {
   const authored = createFragment(markup);
   const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
   for (const tag of tags) seen.add(tag);
+  const dsdTrees = new Map();
   for (const [mode, serializeShadowRoot] of modes) {
     for (const fullDocument of [true, false]) {
       for (const [annotations, annotationOptions] of annotationModes) {
@@ -290,6 +299,26 @@ for (const { name, markup } of fixtures) {
           const output = createFragment(result.html);
           const both = createFragment(input);
           const violations = checkFirstPaint(output, both);
+          if (tags.has('form')) {
+            try {
+              const document = formWindow.document;
+              const expected = nativeFormValidity(document, input);
+              const received = nativeFormValidity(document, result.html);
+              assert.deepEqual(received, expected, 'Native form validity changed at first paint');
+              nativeFormsChecked += received.length;
+            } catch (error) {
+              violations.push(error.message);
+            }
+          }
+          const tree = flattenedTree(output);
+          const representation = `${fullDocument}:${annotations}`;
+          if (mode === 'dsd') {
+            dsdTrees.set(representation, tree);
+          } else {
+            const dsd = dsdTrees.get(representation);
+            const difference = dsd ? treeDifference(dsd, tree) : 'no DSD reference';
+            if (difference) violations.push(`composed tree ${difference}`);
+          }
           for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
           for (const check of [
             assertAuthoredErrors,
@@ -337,6 +366,7 @@ for (const { name, markup } of fixtures) {
     }
   }
 }
+await formWindow.happyDOM.close();
 
 const required = [
   ...new Set([
@@ -351,5 +381,5 @@ assert.deepEqual(
 );
 if (failures.length) throw new Error(failures.join('\n'));
 console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * annotationModes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
+  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * annotationModes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`,
 );

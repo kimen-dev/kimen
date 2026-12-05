@@ -60,9 +60,13 @@ contract extends [172](../172-anchor-button-classes/spec.md) for native navigati
 - Render every documented HTML example for catalog tags and published Elements
   with boolean states and enumerated values derived from the component metadata.
   Render two instances together as a document and a fragment in DSD, scoped and
-  mixed shadow modes. Check ID uniqueness and local label, description and
-  control references, authored validation, initial field values, visible open
-  surfaces, effective disabled states and valid attribute and CSS values.
+  mixed shadow modes, with annotations, without annotations and with static
+  components. Require scoped and mixed output to match the composed DSD tree
+  in hierarchy, order, text and declarative visibility, hidden and inert
+  states. Check unique IDs and HTML and ARIA ID references in their own tree,
+  authored validation and native form validity, initial field values, visible
+  open surfaces, effective disabled states and generated attribute and CSS
+  values against their authored source.
   Defer network requests, layout and top-layer work until browser enhancement.
   Reject any render diagnostics even if HTML is returned.
   Treat framework hydration recovery, browser errors and loss of user state as

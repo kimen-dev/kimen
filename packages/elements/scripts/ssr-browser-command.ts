@@ -575,6 +575,22 @@ export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: strin
   }),
 );
 
+export const ssrExpandedTree = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'disabled', name, async ({ fixture, errors }) => {
+    const tree = fixture.getByRole('tree', { name: 'Project files' });
+    const branch = tree.getByRole('treeitem', { name: 'Project', exact: true });
+    const group = tree.getByRole('group');
+    await branch.waitFor({ state: 'visible' });
+    await group.getByRole('link', { name: 'Overview' }).waitFor({ state: 'visible' });
+    await group.getByRole('link', { name: 'Settings' }).waitFor({ state: 'visible' });
+    return {
+      expanded: await branch.getAttribute('aria-expanded'),
+      ownsGroup: (await branch.getAttribute('aria-owns')) === (await group.getAttribute('id')),
+      errors,
+    };
+  }),
+);
+
 type SelectValidityHost = HTMLElement & { value: string; validity: ValidityState };
 
 export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
