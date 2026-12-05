@@ -1,6 +1,6 @@
 // @spec:129-ki-tool-call
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
@@ -272,33 +272,51 @@ it('S9 keeps the status and keyboard focus visible in forced colors', async (con
   await expect.element(badge()).toHaveTextContent('Running');
 });
 
-it('S10 stops the decorative activity indicator under reduced motion', async () => {
-  const host = await mount('name="run_tests" status="running"');
-  await browser.emulateReducedMotion('no-preference');
-  const spinner = host.shadowRoot?.querySelector('ki-spinner');
-  if (!spinner) throw new Error('Missing decorative spinner');
-  const animation = () =>
-    spinner.shadowRoot?.querySelector('[part="ring"]')?.getAnimations().length;
-  await expect.poll(animation).toBe(1);
+it.each(['disclosure', 'passive'])(
+  'S10 keeps Running visible and stops the activity animation in the %s row',
+  async (mode) => {
+    fixture.innerHTML = `<ki-tool-call name="run_tests" status="running" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+    expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
+    await browser.emulateReducedMotion('no-preference');
+    const spinner = host.shadowRoot?.querySelector('ki-spinner');
+    if (!spinner) throw new Error('Missing decorative spinner');
+    const ring = () => spinner.shadowRoot?.querySelector('[part="ring"]');
+    await expect.poll(() => ring()?.getAnimations().length).toBe(1);
 
-  await browser.emulateReducedMotion('reduce');
+    await browser.emulateReducedMotion('reduce');
 
-  await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-  await expect.poll(animation).toBe(0);
-  await expect.poll(statusHasVisibleBox).toBe(true);
-  await expect.element(badge()).toHaveTextContent('Running');
-});
+    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    await expect.poll(() => ring()?.getAnimations().length).toBe(0);
+    await expect.poll(() => hasVisibleBox(ring())).toBe(true);
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Running');
+  },
+);
 
-it('S11 lays out summary content in right-to-left reading order', async () => {
-  fixture.dir = 'rtl';
-  const host = await mount('name="search_docs" status="done"');
-  const identity = part(host, 'name');
-  const status = part(host, 'status');
-  expect(getComputedStyle(part(host, 'summary')).direction).toBe('rtl');
-  expect(identity.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-    status.getBoundingClientRect().right - 0.5,
-  );
-});
+it.each(['disclosure', 'passive'])(
+  'S11 mirrors the identity and status in the %s row',
+  async (mode) => {
+    fixture.innerHTML = `<ki-tool-call name="search_docs" status="done" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+    expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
+    const identity = part(host, 'name');
+    const status = part(host, 'status');
+    expect(identity.getBoundingClientRect().right).toBeLessThanOrEqual(
+      status.getBoundingClientRect().left + 0.5,
+    );
+
+    fixture.dir = 'rtl';
+
+    expect(getComputedStyle(summary()).direction).toBe('rtl');
+    expect(identity.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      status.getBoundingClientRect().right - 0.5,
+    );
+    await expect.poll(statusHasVisibleBox).toBe(true);
+  },
+);
 
 it('S13 displays the approval badge without a duration', async () => {
   const host = await mount('name="publish_preview" status="approval" duration="3000"');
@@ -581,8 +599,32 @@ it('S19 discloses a slotted error only when a passive call fails', async () => {
   await expect.element(page.getByText('Unavailable')).toBeVisible();
 });
 
-it('S20 discloses Retry when it is the only content of a failed passive call', async () => {
-  await mount('name="search_docs" status="failed" passive retryable');
-  await expect.poll(() => disclosure().open).toBe(true);
-  await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+it('S20 opens a static row when failure makes Retry its only action', async () => {
+  fixture.innerHTML =
+    '<ki-tool-call name="search_docs" status="running" passive retryable></ki-tool-call>';
+  const host = tool();
+  const retried = vi.fn();
+  const toggled = vi.fn();
+  host.addEventListener('ki-tool-retry', retried);
+  host.addEventListener('ki-tool-toggle', toggled);
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  expect(host.shadowRoot?.querySelector('details')).toBeNull();
+  await expect.element(retry).not.toBeInTheDocument();
+
+  host.status = 'failed';
+
+  await expect.element(retry).toBeVisible();
+  expect(disclosure().open).toBe(true);
+  await expect.element(part(host, 'input')).not.toBeVisible();
+  await expect.element(part(host, 'output')).not.toBeVisible();
+  await expect.element(part(host, 'error')).not.toBeVisible();
+  expect(toggled).not.toHaveBeenCalled();
+
+  await retry.click();
+
+  expect(retried).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ detail: { name: 'search_docs' } }),
+  );
+  expect(toggled).not.toHaveBeenCalled();
 });

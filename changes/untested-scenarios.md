@@ -1,0 +1,9 @@
+---
+'@kimen/elements': patch
+'@kimen/react': patch
+'@kimen/react-native': patch
+---
+
+- Expand coverage for field geometry, overlay interaction and focus, and passive tool calls.
+- Verify that React clipboard writers receive exact values after hydration and after the writer changes.
+- Assert native chart geometry, layout direction, contrast, donut totals and histogram counts.
