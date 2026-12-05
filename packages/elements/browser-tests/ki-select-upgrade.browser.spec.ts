@@ -349,6 +349,11 @@ it.each(Object.entries(entrypoints))(
                 break;
             }
             native.setCustomValidity(declarative || imperative);
+            if (operation.kind === 'imperative') {
+              expect(kimen.validity.customError).toBe(native.validity.customError);
+              expect(kimen.validationMessage).toBe(native.validationMessage);
+              expect(kimenForm.checkValidity()).toBe(nativeForm.checkValidity());
+            }
           }
 
           function snapshot(field: ValidatingSelect | HTMLSelectElement, form: HTMLFormElement) {

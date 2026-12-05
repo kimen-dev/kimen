@@ -32,7 +32,9 @@ registered", a cross-field rule). Code written for native fields that walks
 - **D2** Consequence of D1: the members exist in the custom-elements build
   (`@kimen/elements/ki-*`, `@kimen/elements/components`, and the framework
   wrappers), not on hosts created by the lazy loader (`@kimen/elements/loader`).
-  This is documented on each control.
+  The site's lazy Select also supports synchronous `setCustomValidity()`,
+  `validity`, and `validationMessage`. It keeps the application's message
+  in ElementInternals while the Select loads and revalidates as options resolve.
 
 ## User Scenarios & Testing *(mandatory)*
 

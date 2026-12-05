@@ -936,7 +936,13 @@ export class KiSelect {
 
   private syncValidity(): void {
     if (!Build.isBrowser) return;
-    const submittedValue = selectFormValue(this.selectedOption);
+    const pending = this.selection;
+    const pendingValue =
+      pending && ('pending' in pending ? pending.pending : childValue(pending.identity));
+    const submittedValue =
+      !this.listboxElement && pendingValue != null && this.resetOption(pendingValue)
+        ? pendingValue
+        : selectFormValue(this.selectedOption);
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
     // (codex review).
