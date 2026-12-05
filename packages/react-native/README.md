@@ -69,9 +69,9 @@ that estimate until the current core probe reports nonzero padding or
 measures zero after the native SafeAreaView reports layout. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
 
 On Android, a modal mounted with host insets requests edge-to-edge presentation.
-The modal keeps its initial window mode when the host updates the snapshot.
-A fitted window applies any later host insets as additional padding inside its
-system-fitted bounds. Use insets relative to the full window. When Android enforces edge-to-edge and the
+Its window mode stays fixed when the host updates the snapshot. Edge-to-edge
+modals apply full-window insets. Fitted modals use the system-fitted bounds.
+When Android enforces edge-to-edge and the
 host omits insets, Kimen reserves the measured status-bar height with a 24 dp
 floor at the top and 48 dp at the bottom. Landscape windows also reserve 48 dp
 on each inline edge. Estimates use the app window’s orientation, so a portrait

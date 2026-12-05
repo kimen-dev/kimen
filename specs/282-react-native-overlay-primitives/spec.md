@@ -98,8 +98,8 @@ Feature: Native overlay primitives
   Scenario: An open Android modal keeps its window when host insets change
     Given a focused edited input in an open Android drawer
     When the application changes its inset snapshot
-    Then the modal keeps its initial window mode
-    And the content updates its clearance without losing the input draft or focus
+    Then the modal keeps its initial window mode and the input keeps its draft and focus
+    And only an edge-to-edge window applies the host snapshot
 ```
 
 ## Scenario Family Coverage
@@ -132,7 +132,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 Modal and fixed overlays use a complete window snapshot from the host’s theme
 provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
 insets at mount, Android modals extend behind the system bars and inset their content.
-A fitted modal that receives insets later applies them inside its existing bounds.
+A fitted modal keeps the system-fitted bounds when a host snapshot arrives.
 The window mode stays fixed throughout the presentation. Enforced edge-to-edge windows reserve the status bar and bottom navigation bar. Landscape estimates also reserve both side edges because the system can place the navigation bar on either side. Anchored panels continue
 to measure and clamp to the resulting content area.
 

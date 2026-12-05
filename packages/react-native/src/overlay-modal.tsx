@@ -52,7 +52,13 @@ export function OverlayModal({
   // Changing either prop recreates the native dialog on fitted Android hosts.
   const [translucent] = useState(() => Platform.OS === 'android' && insets !== undefined);
   const needsEstimate = translucent && !insets;
-  const modalInsets = needsEstimate ? estimateAndroidInsets(window) : insets;
+  // Fitted modals already receive system clearance in their own window.
+  const modalInsets =
+    Platform.OS === 'android' && !translucent
+      ? null
+      : needsEstimate
+        ? estimateAndroidInsets(window)
+        : insets;
   useEffect(() => {
     if (__DEV__ && present && (estimated || needsEstimate)) {
       console.warn(

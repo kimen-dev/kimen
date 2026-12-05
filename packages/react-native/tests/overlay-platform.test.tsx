@@ -410,12 +410,10 @@ it.each(['fitted', 'edge-to-edge'] as const)(
     const area = first(
       modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'),
     );
-    expect(styles(area)).toMatchObject({
-      paddingTop: nextInsets.top,
-      paddingBottom: nextInsets.bottom,
-      paddingStart: nextInsets.start,
-      paddingEnd: nextInsets.end,
-    });
+    expect(styles(area).paddingTop).toBe(translucent ? nextInsets.top : undefined);
+    expect(styles(area).paddingBottom).toBe(translucent ? nextInsets.bottom : undefined);
+    expect(styles(area).paddingStart).toBe(translucent ? nextInsets.start : undefined);
+    expect(styles(area).paddingEnd).toBe(translucent ? nextInsets.end : undefined);
 
     await view.rerender(overlayTheme(drawer));
     expect(nativeModal.props).toMatchObject({
@@ -433,6 +431,50 @@ const barSpacingOverrides = { 'ki-layout-spacing-7xl': 0, 'ki-layout-spacing-14x
 
 const probe = process.env.KIMEN_NOTE_YOGA;
 if (probe) {
+  it.each(['before', 'during'] as const)(
+    'S13 preserves the fitted drawer bounds when host insets arrive %s presentation',
+    async (timing) => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+        ...DeviceInfo.getConstants(),
+        isEdgeToEdge: false,
+      });
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
+      const drawer = (open: boolean) => (
+        <KiDrawer heading="Report" open={open} placement="bottom">
+          <TextInput accessibilityLabel="Draft" defaultValue="Original" />
+        </KiDrawer>
+      );
+      const fittedHeight = 528;
+      const settings = { safeAreaInsets: { top: 24, bottom: 48, start: 0, end: 0 } };
+      const view = await renderOverlay(drawer(timing === 'during'));
+      if (timing === 'before') {
+        await view.rerender(overlayTheme(drawer(false), settings));
+        await view.rerender(overlayTheme(drawer(true), settings));
+      } else {
+        const editor = screen.getByLabelText('Draft');
+        await fireEvent(editor, 'focus');
+        await fireEvent.changeText(editor, 'Draft in progress');
+        await view.rerender(overlayTheme(drawer(true), settings));
+        expect(screen.getByDisplayValue('Draft in progress')).toBe(editor);
+      }
+      const root = modalContainer();
+      const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+      const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+      const container = first([panel.parent].filter((node) => node !== null));
+      const [, , bounds] = measureYoga(probe, 320, fittedHeight, [
+        yogaNode(-1, styles(area)),
+        yogaNode(0, styles(container)),
+        yogaNode(1, { ...styles(panel), minHeight: 100 }),
+      ]);
+      if (!bounds) throw new Error('Yoga did not report the drawer bounds');
+      expect(bounds.y + bounds.height).toBe(fittedHeight);
+      expect(bounds.width).toBe(320);
+      expect(modal().props.navigationBarTranslucent).toBe(false);
+      expect(modal().props.statusBarTranslucent).toBe(false);
+    },
+  );
+
   it.each(['fitted', 'edge-to-edge'] as const)(
     'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
     async (windowMode) => {

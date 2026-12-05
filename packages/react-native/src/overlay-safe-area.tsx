@@ -88,12 +88,15 @@ export function OverlaySafeArea({
   children,
   style,
   ...props
-}: ViewProps & { insets?: NativeSafeAreaInsets | undefined; bottomInset?: number | undefined }) {
+}: ViewProps & {
+  insets?: NativeSafeAreaInsets | null | undefined;
+  bottomInset?: number | undefined;
+}) {
   const {
     safeAreaInsets,
     value: { direction },
   } = useThemeContext();
-  const supplied = overrideInsets ?? safeAreaInsets;
+  const supplied = overrideInsets === undefined ? safeAreaInsets : overrideInsets;
   const ios = Platform.OS === 'ios';
   const { width, height } = useWindowDimensions();
   const viewport = `${String(width)}:${String(height)}:${direction}`;
