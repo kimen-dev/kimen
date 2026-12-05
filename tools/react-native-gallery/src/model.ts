@@ -24,11 +24,21 @@ export interface Appearance {
 export interface DeviceCheck {
   readonly id: string;
   readonly outcome: string;
+  readonly states?: readonly string[];
+}
+
+interface FixtureState {
+  readonly id: string;
+  readonly title: string;
+  readonly demo?: 'loading' | 'routing';
 }
 
 export type Fixture = string | FixtureNode;
 export interface FixtureNode {
   readonly tag: string;
+  readonly state?: FixtureState;
+  readonly clockOffset?: number;
+  readonly expectedText?: readonly string[];
   readonly props: Readonly<Record<string, unknown>>;
   readonly children: readonly Fixture[];
   readonly slots: Readonly<Record<string, readonly Fixture[]>>;
@@ -42,9 +52,18 @@ export interface FixtureSvgShape {
   readonly strokeWidth?: string;
 }
 
+export function* fixtureNodes(node: Fixture): IterableIterator<FixtureNode> {
+  if (typeof node === 'string') return;
+  yield node;
+  for (const child of node.children) yield* fixtureNodes(child);
+  for (const content of Object.values(node.slots))
+    for (const child of content) yield* fixtureNodes(child);
+}
+
 export interface Page {
   readonly tag: NativeComponentTag;
   readonly examples: readonly FixtureNode[];
+  readonly states: readonly FixtureState[];
   readonly checks: readonly DeviceCheck[];
 }
 

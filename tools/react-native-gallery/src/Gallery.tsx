@@ -5,7 +5,7 @@ import generatedPages from '../generated/pages.json';
 import { themes } from '../generated/registry';
 import { Example } from './Example';
 import { Presentation } from './Presentation';
-import { Action, AppearanceControls, GalleryText } from './controls';
+import { Action, AppearanceControls, GalleryText, useGalleryFocus } from './controls';
 import { baselineChecks, copy } from './copy';
 import type { Appearance, Page } from './model';
 import { initialAppearance, visiblePages } from './model';
@@ -66,10 +66,12 @@ function DeviceChecklist({
   page,
   done,
   toggle,
+  openState,
 }: {
   readonly page: Page;
   readonly done: ReadonlySet<string>;
   readonly toggle: (id: string) => void;
+  readonly openState: (index: number) => void;
 }) {
   const { tokens } = useKimenTheme();
   const checks = checksFor(page);
@@ -79,14 +81,24 @@ function DeviceChecklist({
       <GalleryText heading>{copy.checklist}</GalleryText>
       <GalleryText>{copy.checkDescription}</GalleryText>
       <GalleryText>{copy.completion(done.size, checks.length)}</GalleryText>
-      {checks.map(({ id, outcome }) => (
-        <Action
-          key={id}
-          role="checkbox"
-          label={id.includes(' ') ? `${id}. ${outcome}` : outcome}
-          checked={done.has(id)}
-          onPress={() => toggle(id)}
-        />
+      {checks.map(({ id, outcome, states }) => (
+        <View key={id} style={{ gap: tokens['ki-layout-spacing-sm'] }}>
+          <Action
+            role="checkbox"
+            label={id.includes(' ') ? `${id}. ${outcome}` : outcome}
+            checked={done.has(id)}
+            onPress={() => toggle(id)}
+          />
+          {page.states.map(({ id: state, title }, index) =>
+            states?.includes(state) ? (
+              <Action
+                key={state}
+                label={copy.openCheckState(id, title)}
+                onPress={() => openState(index)}
+              />
+            ) : null,
+          )}
+        </View>
       ))}
     </View>
   );
@@ -121,6 +133,7 @@ function GalleryRoutes({
   readonly update: (next: Partial<Appearance>) => void;
 }) {
   const { direction, tokens, typography } = useKimenTheme();
+  const searchFocus = useGalleryFocus();
   const [query, setQuery] = useState('');
   const [route, setRoute] = useState<{ page: Page; active: number }>();
   const page = route?.page;
@@ -208,7 +221,15 @@ function GalleryRoutes({
           }}
           renderItem={({ item }) =>
             checklist ? (
-              <DeviceChecklist page={item} done={done} toggle={toggle} />
+              <DeviceChecklist
+                page={item}
+                done={done}
+                toggle={toggle}
+                openState={(active) => {
+                  setRoute({ page: item, active });
+                  setChecklist(false);
+                }}
+              />
             ) : (
               <ComponentPage
                 page={item}
@@ -239,6 +260,8 @@ function GalleryRoutes({
                 autoCapitalize="none"
                 autoCorrect={false}
                 onChangeText={setQuery}
+                onFocus={searchFocus.focus}
+                onBlur={searchFocus.blur}
                 placeholder={copy.search}
                 placeholderTextColor={tokens['ki-text-med-em']}
                 style={{
@@ -252,6 +275,7 @@ function GalleryRoutes({
                   fontSize,
                   fontWeight,
                   lineHeight,
+                  ...searchFocus.outline,
                 }}
                 value={query}
               />

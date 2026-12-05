@@ -23,7 +23,7 @@ This private Nx project lives in `tools/`, the workspace location for internal t
 
 Open **Appearance** to change theme, light or dark scheme, density, text size, reduced motion and more contrast. It also shows the current layout direction. Use **Previous state** and **Next state** to browse the examples for a component. The 200% preview enlarges the gallery's theme typography. Use system text scaling for device verification, including where the platform uses nonlinear scaling or a component reads the actual system scale.
 
-Open **Device checklist** and mark a check only after observing the result on your phone. The checklist includes the platform screen reader, hardware keyboard and 200% text. Scenario references come from the component's native applicability matrix. Marks stay in memory while navigating and clear on reload. Record both iOS and Android observations in the review.
+Open **Device checklist** and mark a check only after observing the result on your phone. The checklist includes the platform screen reader, hardware keyboard and 200% text. Each scenario from the native applicability matrix links to the example states that exercise it. Marks stay in memory while navigating and clear on reload. Record both iOS and Android observations in the review.
 
 ## Review right-to-left layout
 
@@ -59,4 +59,4 @@ rsvg-convert ../../packages/elements/src/components/ki-image/fixtures/hills.svg 
 
 `pnpm exec nx build @kimen/react-native-gallery` regenerates the index, fixtures, and import registry. Theme choices come from the native package's exported theme entries. Component pages use the native manifest and the existing per-component visual galleries. The generator projects portable states and slots onto their native contracts. It imports the existing chart data and projects fixture tables to `KiTableContent`. Browser setup steps such as simulated pointer hover and focus are exercised through native interaction where applicable.
 
-Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library smoke tests, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The smoke tests visit every state with every registered theme and both schemes, verify the mounted example against its generated fixture data, and check inventory coverage against the native manifest.
+Run `pnpm exec nx test @kimen/react-native-gallery` for the Jest and React Native Testing Library suite, and `pnpm exec nx typecheck @kimen/react-native-gallery` for the standalone typecheck. The suite visits every state with every registered theme and both schemes. It checks accessible names, contrast, edits after blur, authored content and focus paint in the rendered host tree. Each violation identifies the page, state and element. Inventory coverage is checked against the native manifest.

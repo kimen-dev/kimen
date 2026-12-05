@@ -23,6 +23,10 @@ const buttonSlotGlyphs = new Map([
   ['+', 'plus'],
   ['>', 'chevron-right'],
 ]);
+const controlGlyphs = new Map([
+  ['M9 3h2v6h6v2h-6v6H9v-6H3V9h6z', 'plus'],
+  ['M6 3h12v18l-6-4-6 4z', 'bookmark'],
+]);
 const headingTag = /^h[1-6]$/u;
 const svgGeometry = new Map([
   ['path', ['d']],
@@ -66,7 +70,7 @@ function portableContracts(tags, native) {
   );
 }
 
-function literal(type, value) {
+function literal(type, value, parsers) {
   if (!type) return undefined;
   if (ts.isUnionTypeNode(type)) {
     // Prefer a concrete type to a string escape hatch (e.g. number | string).
@@ -75,12 +79,14 @@ function literal(type, value) {
         Number(a.kind === ts.SyntaxKind.StringKeyword) -
         Number(b.kind === ts.SyntaxKind.StringKeyword),
     )) {
-      const match = literal(item, value);
+      const match = literal(item, value, parsers);
       if (match !== undefined) return match;
     }
   }
   if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal) && type.literal.text === value)
     return value;
+  if (ts.isTypeReferenceNode(type) && type.typeName.getText() === 'Intl.NumberFormatOptions')
+    return parsers.readNumberFormat(value);
   if (ts.isArrayTypeNode(type) && type.elementType.kind === ts.SyntaxKind.StringKeyword) {
     try {
       const items = JSON.parse(value);
@@ -92,8 +98,7 @@ function literal(type, value) {
   if (type.kind === ts.SyntaxKind.StringKeyword) return value;
   if (type.kind === ts.SyntaxKind.BooleanKeyword && ['', 'true', 'false'].includes(value))
     return value !== 'false';
-  if (type.kind === ts.SyntaxKind.NumberKeyword && value.trim() && Number.isFinite(Number(value)))
-    return Number(value);
+  if (type.kind === ts.SyntaxKind.NumberKeyword) return parsers.readNumberAttribute(value);
   return undefined;
 }
 
@@ -128,6 +133,29 @@ function tableData(table) {
     rows: rows('tbody'),
     footer: rows('tfoot'),
   };
+}
+
+function markdownText(blocks, plainText) {
+  return blocks.flatMap((block) => {
+    switch (block.type) {
+      case 'code':
+        return block.text.split('\n').filter((line) => line.trim());
+      case 'literal':
+        return [block.raw];
+      case 'note':
+      case 'blockquote':
+        return markdownText(block.tokens, plainText);
+      case 'list':
+        return block.items.flatMap(({ tokens }) => markdownText(tokens, plainText));
+      case 'table':
+        return [block.header, ...block.rows].flatMap((row) => row.map(plainText));
+      case 'heading':
+      case 'paragraph':
+        return block.tokens.map((token) => plainText([token])).filter((text) => text.trim());
+      default:
+        return [];
+    }
+  });
 }
 
 function compileFragment(html, subject, contracts, manifest, chartData) {
@@ -235,10 +263,10 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const props = {};
     for (const [name, value] of Object.entries(attributes)) {
       const prop =
-        name === 'aria-label' && contract.has('accessibilityLabel')
-          ? 'accessibilityLabel'
+        name === 'aria-label'
+          ? ['accessibilityLabel', 'accessibleLabel', 'label'].find((key) => contract.has(key))
           : camel(name);
-      const parsed = literal(contract.get(prop)?.type, value);
+      const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
     if (deprecatedVariants.has(tag) && props.variant === 'tertiary') props.variant = 'secondary';
@@ -279,14 +307,22 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const slots = {};
     const content = [];
     for (const child of children(node)) {
-      const entry =
+      let entry =
         tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
+      const controlIcon = tag === 'ki-icon-button' || (tag === 'ki-fab' && slot === 'icon');
+      if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
+        const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
+        if (glyph) entry = { ...entry, props: { ...entry.props, nativeGlyph: glyph } };
+      }
       if (!slot) content.push(entry);
       else {
-        const prop = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
-        if (contract.get(prop)?.type?.getText() !== 'ReactNode') continue;
+        const name = manifest[tag].slotNames?.[slot]?.name ?? camel(slot);
+        const prop = [name, `${name}Slot`].find(
+          (key) => contract.get(key)?.type?.getText() === 'ReactNode',
+        );
+        if (!prop) continue;
         const glyph =
           tag === 'ki-button' && (prop === 'start' || prop === 'end')
             ? buttonSlotGlyphs.get(entry)
@@ -296,16 +332,34 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         );
       }
     }
+    if (tag === 'ki-list-item' && slots.end?.length === 1) {
+      const [action] = slots.end;
+      if (action.tag === 'ki-switch' && !action.props.accessibilityLabel) {
+        const label = content.filter((child) => typeof child === 'string').join(' ');
+        if (label) action.props.accessibilityLabel = label;
+      }
+    }
     if (tag === 'ki-menu' && anchors.has(attributes.anchor))
       slots.anchor = [trigger(anchors.get(attributes.anchor))];
     if ((tag === 'ki-tooltip' || tag === 'ki-popover') && anchors.has(attributes.for))
       slots.for = [trigger(anchors.get(attributes.for))];
-    if (tag === 'ki-tooltip' && !slots.for && content.length) {
-      content.splice(0, content.length, trigger(textOf(node)));
-    }
     if (tag === 'ki-icon-button' && !content.length)
       content.push({ tag: 'ki-icon', props: { name: 'plus' }, children: [], slots: {} });
-    return { tag, props, slots, children: contract.has('children') ? content : [] };
+    const clockOffset =
+      tag === 'ki-relative-time' ? chartData.fixtureDateOffsets.get(props.date) : undefined;
+    if (clockOffset !== undefined) delete props.date;
+    const expectedText =
+      tag === 'ki-markdown' && typeof props.srcText === 'string'
+        ? markdownText(chartData.parseMarkdown(props.srcText, false), chartData.inlinePlainText)
+        : undefined;
+    return {
+      tag,
+      props,
+      slots,
+      children: contract.has('children') ? content : [],
+      ...(clockOffset === undefined ? {} : { clockOffset }),
+      ...(expectedText === undefined ? {} : { expectedText }),
+    };
   }
 
   function visit(node) {
@@ -319,7 +373,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
   return cases;
 }
 
-export async function collectFixtures(manifest, native, elements) {
+export async function collectFixtures(
+  manifest,
+  native,
+  elements,
+  referenceTime = Date.UTC(2026, 10, 20, 12),
+) {
   const hillsSvg = join(elements, 'src/components/ki-image/fixtures/hills.svg');
   const tags = Object.keys(manifest);
   const contracts = portableContracts(tags, native);
@@ -335,6 +394,8 @@ export async function collectFixtures(manifest, native, elements) {
           (file, index) => `import * as fixture${index} from ${JSON.stringify(file)};`,
         ),
         `export * from ${JSON.stringify(join(elements, 'src/components/ki-chart/chart-example.ts'))};`,
+        `export { readNumberAttribute, readNumberFormat } from ${JSON.stringify(join(elements, 'src/components/ki-number-input/ki-number-input.numeric.ts'))};`,
+        `export { parseMarkdown, inlinePlainText } from ${JSON.stringify(join(elements, 'src/components/ki-markdown/ki-markdown.behavior.ts'))};`,
         `export const fixtures = [${sources.map((_, index) => `fixture${index}`).join(', ')}];`,
       ].join('\n'),
       resolveDir: elements,
@@ -343,6 +404,26 @@ export async function collectFixtures(manifest, native, elements) {
     platform: 'node',
     format: 'esm',
     write: false,
+    define: { Date: 'GalleryFixtureDate' },
+    banner: {
+      js: `
+const fixtureDateOffsets = new Map();
+class GalleryFixtureDate extends Date {
+  constructor(...parts) {
+    super(...(parts.length ? parts : [${referenceTime}]));
+  }
+  static now() {
+    return ${referenceTime};
+  }
+  toISOString() {
+    const value = super.toISOString();
+    fixtureDateOffsets.set(value, this.getTime() - ${referenceTime});
+    return value;
+  }
+}
+export { fixtureDateOffsets };
+`,
+    },
     plugins: [
       {
         name: 'fixture-build-only',

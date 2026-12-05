@@ -1,3 +1,5 @@
+import { KiIcon } from '@kimen/react-native/ki-icon';
+import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
@@ -12,11 +14,13 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
-import { Action, GalleryText } from './controls';
+import { Action, GalleryText, useGalleryFocus } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
+import { fixtureNodes } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
+const inlineTextViews = new Set(['ki-format-date', 'ki-format-number', 'ki-relative-time']);
 
 function metroImageUri() {
   const uri = Image.resolveAssetSource(hills)?.uri;
@@ -28,6 +32,16 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
   const slots = Object.fromEntries(
     Object.entries(node.slots).map(([name, content]) => {
+      const icon = content[0];
+      if (
+        node.tag === 'ki-fab' &&
+        name === 'icon' &&
+        content.length === 1 &&
+        typeof icon !== 'string' &&
+        typeof icon?.props['nativeGlyph'] === 'string'
+      ) {
+        return ['iconName', icon.props['nativeGlyph']];
+      }
       const rendered = content.map((item, index) => paint(item, index));
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
@@ -38,20 +52,33 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       : node.props;
   const clipboard =
     node.tag === 'ki-copy-button' || node.tag === 'ki-code-block' ? { writeClipboard } : undefined;
-  return createElement(
+  const pressed = props['pressed'];
+  const toggle: Pick<KiIconButtonProps, 'toggle' | 'selected'> | undefined =
+    node.tag === 'ki-icon-button' && typeof pressed === 'boolean' && props['toggle'] !== true
+      ? { toggle: true, selected: pressed }
+      : undefined;
+  const example = createElement(
     Component,
-    { key, ...props, ...slots, ...clipboard, ...overrides },
-    ...node.children.map((child, index) =>
+    { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
+    ...node.children.map((child, index) => {
+      if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
+        return <GalleryText key={index}>{child}</GalleryText>;
+      }
       // The checkbox group identifies members by their native component type.
-      node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'
+      return node.tag === 'ki-checkbox-group' &&
+        typeof child !== 'string' &&
+        child.tag === 'ki-checkbox'
         ? nativeExample(child, index)
-        : paint(child, index),
-    ),
+        : paint(child, index);
+    }),
   );
+  return inlineTextViews.has(node.tag) ? <GalleryText key={key}>{example}</GalleryText> : example;
 }
 
 function paint(node: Fixture, key: number): ReactNode {
   if (typeof node === 'string') return node;
+  if (node.clockOffset !== undefined)
+    return <ClockedExample key={key} node={node} offset={node.clockOffset} />;
   switch (node.tag) {
     case 'ki-checkbox':
     case 'ki-switch':
@@ -84,23 +111,28 @@ function paint(node: Fixture, key: number): ReactNode {
         </View>
       );
     default:
-      if (
-        hasValueEvent(node.tag) &&
-        (Object.hasOwn(node.props, 'value') || node.tag === 'ki-radio-group')
-      )
+      if (hasValueEvent(node.tag))
         return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
       return nativeExample(node, key);
   }
 }
 
+function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
+  const [date] = useState(() => new Date(Date.now() + offset).toISOString());
+  return nativeExample(node, 0, { date });
+}
+
 function FixtureTrigger({
   label,
+  onFocus,
+  onBlur,
   ...pressable
 }: PressableProps & {
   readonly label: string;
   readonly ref?: Ref<ComponentRef<typeof Pressable>>;
 }) {
   const { tokens } = useKimenTheme();
+  const { focus, blur, outline } = useGalleryFocus();
   const target = tokens['ki-layout-touch-target'];
   return (
     <Pressable
@@ -108,7 +140,15 @@ function FixtureTrigger({
       accessibilityRole="button"
       accessibilityLabel={label}
       focusable
-      style={{ minWidth: target, minHeight: target, justifyContent: 'center' }}
+      onFocus={(event) => {
+        focus();
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        blur();
+        onBlur?.(event);
+      }}
+      style={{ minWidth: target, minHeight: target, justifyContent: 'center', ...outline }}
     >
       <GalleryText>{label}</GalleryText>
     </Pressable>
@@ -149,6 +189,8 @@ const svgShapes = { circle: Circle, path: Path, rect: Rect };
 function Media({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  const nativeGlyph = node.props['nativeGlyph'];
+  if (typeof nativeGlyph === 'string') return <KiIcon name={nativeGlyph} />;
   if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
     return (
       <Image
@@ -195,7 +237,7 @@ function Media({ node }: { readonly node: FixtureNode }) {
   );
 }
 
-type ValueEvent = 'onChange' | 'onInput' | 'onKiChange';
+type ValueEvent = 'onChange' | 'onInput' | 'onKiChange' | 'onKiInput';
 type ValueEvents = {
   [Tag in keyof typeof components]?: Extract<
     keyof ComponentProps<(typeof components)[Tag]>,
@@ -213,6 +255,7 @@ const valueEvents = {
   'ki-prompt-input': 'onInput',
   'ki-radio-group': 'onChange',
   'ki-rating': 'onKiChange',
+  'ki-search': 'onKiInput',
   'ki-segmented-control': 'onKiChange',
   'ki-select': 'onChange',
   'ki-slider': 'onInput',
@@ -296,6 +339,7 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
       {nativeExample(node, 0, {
         value,
         [event]: (detail: { readonly value: FixtureValue }) => setValue(detail.value),
+        ...(node.tag === 'ki-search' ? { onKiClear: () => setValue('') } : {}),
       })}
     </>
   );
@@ -375,8 +419,95 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function FilterPopover({ node }: { readonly node: FixtureNode }) {
+  const [committed, setCommitted] = useState(() =>
+    [...fixtureNodes(node)].flatMap(({ tag, props }) =>
+      tag === 'ki-checkbox' && props['checked'] === true ? [String(props['value'])] : [],
+    ),
+  );
+  const [draft, setDraft] = useState(committed);
+  const [open, setOpen] = useState(false);
+
+  function project(item: Fixture): Fixture {
+    if (typeof item === 'string') return item;
+    let props = item.props;
+    if (item.tag === 'ki-checkbox-group') {
+      props = {
+        ...props,
+        value: draft,
+        onKiChange: ({ value }: { value: string[] }) => setDraft(value),
+      };
+    } else if (item.tag === 'ki-button') {
+      if (item.children.includes('Clear')) props = { ...props, onClick: () => setDraft([]) };
+      if (item.children.includes('Apply'))
+        props = {
+          ...props,
+          onClick: () => {
+            setCommitted(draft);
+            setOpen(false);
+          },
+        };
+    }
+    return { ...item, props, children: item.children.map(project) };
+  }
+
+  return nativeExample({ ...node, children: node.children.map(project) }, 0, {
+    open,
+    onKiOpen: () => {
+      setDraft(committed);
+      setOpen(true);
+    },
+    onKiClose: () => setOpen(false),
+  });
+}
+
+function LoadingExample({ node }: { readonly node: FixtureNode }) {
+  const [loading, setLoading] = useState(false);
+  return (
+    <>
+      {nativeExample(node, 0, { loading, onClick: () => setLoading(true) })}
+      <Action label={copy.stopLoading} disabled={!loading} onPress={() => setLoading(false)} />
+    </>
+  );
+}
+
+function RoutingExample({ node }: { readonly node: FixtureNode }) {
+  const theme = useKimenTheme();
+  const [destination, setDestination] = useState<string>();
+  return (
+    <KimenThemeProvider theme={() => theme} onNavigate={setDestination}>
+      {nativeExample(node, 0)}
+      {destination && <GalleryText>{copy.openedRoute(destination)}</GalleryText>}
+    </KimenThemeProvider>
+  );
+}
+
+function RevealableExample({ node }: { readonly node: FixtureNode }) {
+  const [revealed, setRevealed] = useState(false);
+  const props = node.tag === 'ki-wizard-step' ? { active: revealed } : { disabled: !revealed };
+  return (
+    <>
+      <Action
+        label={revealed ? copy.hideContent : copy.showContent}
+        expanded={revealed}
+        onPress={() => setRevealed((previous) => !previous)}
+      />
+      {paint({ ...node, props: { ...node.props, ...props } }, 0)}
+    </>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
+  if (
+    (node.tag === 'ki-wizard-step' && node.props['active'] === false) ||
+    (node.tag === 'ki-select' && node.props['disabled'] === true)
+  )
+    return <RevealableExample node={node} />;
+  if (node.state?.demo === 'loading') return <LoadingExample node={node} />;
+  if (node.state?.demo === 'routing') return <RoutingExample node={node} />;
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
+  if (node.tag === 'ki-popover' && node.props['label'] === 'Incident filters')
+    return <FilterPopover node={node} />;
   if (node.tag === 'ki-popover' || node.tag === 'ki-menu') {
     const slot = node.tag === 'ki-menu' ? 'anchor' : 'for';
     const props = { ...node.props };

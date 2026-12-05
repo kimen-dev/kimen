@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectFixtures, componentName } from './fixtures.mjs';
 import { deviceChecks } from './checklists.mjs';
+import { declareDeviceStates, deviceStates } from './device-states.mjs';
 import { textMetrics } from './text-metrics.mjs';
 
 const gallery = fileURLToPath(new URL('../', import.meta.url));
@@ -32,11 +33,18 @@ drawerExamples.splice(editDrawerIndex, 0, {
   ...editDrawer,
   props: { ...editDrawer.props, heading: 'Non-modal drawer', modal: false, open: true },
 });
-const pages = tags.map((tag) => ({
-  tag,
-  examples: examples[tag],
-  checks: deviceChecks(tag, manifest[tag].traceability, workspace),
-}));
+declareDeviceStates(examples);
+const pages = tags.map((tag) => {
+  const states = examples[tag].map(
+    ({ state }, index) => state ?? { id: `state-${index + 1}`, title: `State ${index + 1}` },
+  );
+  return {
+    tag,
+    examples: examples[tag],
+    states,
+    checks: deviceChecks(tag, manifest[tag].traceability, workspace, states, deviceStates[tag]),
+  };
+});
 const imports = new Set();
 const components = tags.map((tag) => {
   const component = componentName(tag);
@@ -66,7 +74,8 @@ function collectIcons(node) {
   if (typeof node === 'string') return;
   for (const [name, value] of Object.entries(node.props)) {
     if (
-      (name === 'icon' ||
+      (name === 'nativeGlyph' ||
+        name === 'icon' ||
         name.endsWith('Icon') ||
         name.endsWith('IconName') ||
         name === 'iconName' ||
@@ -103,6 +112,22 @@ writeFileSync(
   ].join('\n'),
 );
 writeFileSync(join(output, 'pages.json'), `${JSON.stringify(pages, null, 2)}\n`);
+const glyphWitnesses = Object.fromEntries(
+  [...iconNames].sort().map((name) => {
+    const shape = /<(?:path|circle|rect|line|polyline|polygon|ellipse)\b([^>]+)>/u.exec(
+      glyphs[name],
+    );
+    const geometry = Object.fromEntries(
+      [
+        ...(shape?.[1] ?? '').matchAll(
+          /\b(d|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|points)="([^"]+)"/gu,
+        ),
+      ].map(([, key, value]) => [key, value]),
+    );
+    return [name, geometry];
+  }),
+);
+writeFileSync(join(output, 'glyph-witnesses.json'), `${JSON.stringify(glyphWitnesses, null, 2)}\n`);
 console.log(
   `Generated ${tags.length} component pages, ${pages.reduce((total, page) => total + page.examples.length, 0)} example states and ${themes.length} themes.`,
 );
