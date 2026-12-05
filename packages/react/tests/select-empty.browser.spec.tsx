@@ -1,4 +1,5 @@
 // @spec:005-ki-select
+// @spec:034-framework-wrappers
 import type { Components } from '@kimen/elements/components';
 import { KiSelect as SelectElement } from '@kimen/elements/components/ki-select.js';
 import { createElement, useLayoutEffect, useRef, version } from 'react';
