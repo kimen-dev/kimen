@@ -973,6 +973,7 @@ describe('packed consumer mutation boundary', () => {
       'report',
       'tokens-tarball',
     ]);
+    expect(parseArguments([...argv, '--check', 'loader']).check).toBe('loader');
     expect(() => parseArguments(argv.slice(0, -2))).toThrow(/invalid arguments/iu);
     expect(() => parseArguments([...argv, '--report', 'again'])).toThrow(/invalid arguments/iu);
     expect(() => parseArguments(['--unknown', 'x'])).toThrow(/invalid arguments/iu);
@@ -983,7 +984,6 @@ describe('packed consumer mutation boundary', () => {
     const runtime = consumerContractModule.consumerRuntime({ selectBrowserEngine: override });
     expect(Object.keys(runtime).sort()).toEqual([
       'assertImportsAreExported',
-      'audit',
       'bundleLoaderApplications',
       'compileSnippets',
       'installTarballs',

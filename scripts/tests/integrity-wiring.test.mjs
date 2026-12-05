@@ -96,6 +96,33 @@ test('S8 both workflows schedule each tarball step from its own input after unre
   }
 });
 
+test('S8 the packed quickstart and loader run independently in PR and release CI', async () => {
+  for (const [file, jobId] of [
+    ['ci', 'packed-consumer'],
+    ['release', 'packed-browser'],
+  ]) {
+    const job = workflowJob(await read(`.github/workflows/${file}.yml`), jobId);
+    const install = workflowStep(job, 'browser-install');
+    const download = workflowStep(job, 'candidate-download');
+    assert.match(install, /playwright install --with-deps/u);
+    assert.match(download, /uses: actions\/download-artifact@/u);
+    for (const check of ['quickstart', 'loader']) {
+      const step = workflowStep(job, check);
+      assert.match(step, new RegExp(`--check ${check}(?:\\s|$)`, 'u'));
+      assert.equal(
+        /^ {8}if: (.+)$/mu.exec(step)?.[1],
+        "${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}",
+      );
+    }
+    if (file === 'release') {
+      assert.match(
+        workflowStep(job, 'consumer-evidence'),
+        /if: \$\{\{ steps\.quickstart\.outcome == 'success' && steps\.loader\.outcome == 'success' \}\}/u,
+      );
+    }
+  }
+});
+
 test('consumer contract fixtures run in core and in the last Chromium shard', async () => {
   const core = await read('scripts/gates/gates-core.sh');
   const dependencies = await read('scripts/gates/gates-dependencies.sh');

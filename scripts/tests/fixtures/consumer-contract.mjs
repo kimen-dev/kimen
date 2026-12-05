@@ -387,11 +387,13 @@ export async function packConsumerCandidate(fixture) {
   };
 }
 
-export function runConsumerContract(fixture, environment = {}) {
+export function runConsumerContract(fixture, environment = {}, check = 'all') {
   return spawnSync(
     process.execPath,
     [
       consumerContract,
+      '--check',
+      check,
       '--elements-tarball',
       fixture.elementsTarball,
       '--tokens-tarball',

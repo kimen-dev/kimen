@@ -602,29 +602,29 @@ test('@spec:018-project-integrity-hardening S6 publication reaches the registry 
   );
 });
 
-test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the immutable digest exactly once', () => {
-  const digestArgument = '--sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}"';
-
-  assert.equal(occurrenceCount(readJob(releaseWorkflow, 'packed-browser'), digestArgument), 1);
-  assert.equal(occurrenceCount(readJob(releaseWorkflow, 'verify-candidate'), digestArgument), 1);
+test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the immutable digest', () => {
+  const packed = readJob(releaseWorkflow, 'packed-browser');
+  assert.match(
+    packed,
+    /^ {6}CANDIDATE_SHA256: \$\{\{ needs\.validate-core\.outputs\.candidate-sha256 \}\}$/mu,
+  );
+  assert.equal(occurrenceCount(packed, '--sha256 "$CANDIDATE_SHA256"'), 2);
+  assert.equal(
+    occurrenceCount(
+      readJob(releaseWorkflow, 'verify-candidate'),
+      '--sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}"',
+    ),
+    1,
+  );
 });
 
 test('@spec:018-project-integrity-hardening S8 PR and release use the same packed consumer fence', async () => {
   const ci = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
   for (const job of [readJob(ci, 'packed-consumer'), readJob(releaseWorkflow, 'packed-browser')]) {
-    assert.match(job, /node scripts\/release\/packed-consumer\.mjs/u);
+    assert.equal(occurrenceCount(job, 'node scripts/release/packed-consumer.mjs'), 2);
     assert.doesNotMatch(job, /node scripts\/consumer-contract\.mjs/u);
+    assert.equal(occurrenceCount(job, '--cache-dir "$RUNNER_TEMP/consumer-cache"'), 2);
   }
-});
-
-test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives an isolated cache and explicit offline mode', () => {
-  const browserJob = readJob(releaseWorkflow, 'packed-browser');
-
-  assert.match(
-    browserJob,
-    /NPM_CONFIG_OFFLINE=true npm_config_offline=true\s+node scripts\/release\/packed-consumer\.mjs/u,
-  );
-  assert.match(browserJob, /--cache-dir "\$consumer_cache"/u);
 });
 
 test('S7 each release fence expects its canonical packages and checks the installed MCP server', async () => {

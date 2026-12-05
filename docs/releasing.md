@@ -363,8 +363,9 @@ own evidence. The matrix continues after a shard failure.
 
 The `packed-browser` jobs use the artifact ID to download and verify
 the candidate. Each installs from that archive and runs the packed
-consumer contract in its engine. The packed jobs continue when ordinary
-browser suites fail. The candidate and gate evidence are retained for 30 days
+consumer contract in its engine. The browser setup and archive download
+feed two steps, one for the quickstart and one for the loader. Each reports
+its own result. The packed jobs continue when ordinary browser suites fail. The candidate and gate evidence are retained for 30 days
 so failed jobs can reuse them when retried.
 
 `capability-claims` runs after core, all functional and packed browser

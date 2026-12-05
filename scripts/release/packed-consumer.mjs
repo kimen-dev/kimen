@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 import {
+  CONSUMER_CHECKS,
   CONSUMER_INSTALL_MANAGERS,
   executeConsumerContract,
   selectedBrowserEngine,
@@ -37,7 +38,7 @@ function requireRecords(records, schemas, check) {
     throw new Error(`incomplete packed ${check} evidence`);
 }
 
-function validatePackedConsumerReport(report, engine, hasAnimation) {
+function validatePackedConsumerReport(report, engine, hasAnimation, check) {
   const { installationExamples, installationRuns, packages, snippets, browser, animation, loader } =
     report;
   if (
@@ -58,74 +59,81 @@ function validatePackedConsumerReport(report, engine, hasAnimation) {
   requireRecords(installationRuns, installSchemas, 'installation');
   requireRecords(
     packages,
-    ['@kimen/elements', '@kimen/tokens'].map((name) => ({
-      name,
-      source: 'tarball',
-      workspaceLinked: false,
-    })),
+    (check === 'loader' ? ['@kimen/elements'] : ['@kimen/elements', '@kimen/tokens']).map(
+      (name) => ({
+        name,
+        source: 'tarball',
+        workspaceLinked: false,
+      }),
+    ),
     'package',
   );
 
-  if (!Array.isArray(snippets) || !snippets.length)
-    throw new Error('incomplete packed snippet evidence');
-  requireRecords(
-    snippets,
-    snippets.map((_, index) => ({
-      index: index + 1,
-      language: (value) => ['js', 'ts'].includes(value),
-      status: 'passed',
-    })),
-    'snippet',
-  );
-  if (
-    !matchesRecord(browser, {
-      engine,
-      tagName: 'ki-button',
-      executedSnippetCount: snippets.length,
-      networkPolicyScope: ['http(s)-requests', 'websocket'],
-      customElementDefined: true,
-      shadowButtonRendered: true,
-      httpRequestPolicyEnforced: true,
-      themeCustomPropertiesResolved: true,
-      themeResolved: true,
-      themeTokenOverrideResolved: true,
-      webSocketPolicyEnforced: true,
-    })
-  )
-    throw new Error(`incomplete packed browser evidence: ${JSON.stringify(browser)}`);
+  if (check !== 'loader') {
+    if (!Array.isArray(snippets) || !snippets.length)
+      throw new Error('incomplete packed snippet evidence');
+    requireRecords(
+      snippets,
+      snippets.map((_, index) => ({
+        index: index + 1,
+        language: (value) => ['js', 'ts'].includes(value),
+        status: 'passed',
+      })),
+      'snippet',
+    );
+    if (
+      !matchesRecord(browser, {
+        engine,
+        tagName: 'ki-button',
+        executedSnippetCount: snippets.length,
+        networkPolicyScope: ['http(s)-requests', 'websocket'],
+        customElementDefined: true,
+        shadowButtonRendered: true,
+        httpRequestPolicyEnforced: true,
+        themeCustomPropertiesResolved: true,
+        themeResolved: true,
+        themeTokenOverrideResolved: true,
+        webSocketPolicyEnforced: true,
+      })
+    )
+      throw new Error(`incomplete packed browser evidence: ${JSON.stringify(browser)}`);
 
-  requireRecords(
-    loader,
-    LOADER_BUNDLERS.map((bundler) => ({
-      bundler,
-      engine,
-      componentChunkLoaded: true,
-      shadowButtonRendered: true,
-      hydrated: true,
-      startupPageEmpty: true,
-      startupImplementationRequested: false,
-      blockedRequests: [],
-      pageErrors: [],
-    })),
-    'loader',
-  );
-  if (
-    hasAnimation &&
-    !matchesRecord(animation, {
-      engine,
-      source: 'tarball',
-      compiled: true,
-      direct: true,
-      loader: true,
-    })
-  )
-    throw new Error('missing packed Animation consumer evidence');
+    if (
+      hasAnimation &&
+      !matchesRecord(animation, {
+        engine,
+        source: 'tarball',
+        compiled: true,
+        direct: true,
+        loader: true,
+      })
+    )
+      throw new Error('missing packed Animation consumer evidence');
+  }
+  if (check !== 'quickstart') {
+    requireRecords(
+      loader,
+      LOADER_BUNDLERS.map((bundler) => ({
+        bundler,
+        engine,
+        componentChunkLoaded: true,
+        shadowButtonRendered: true,
+        hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
+        blockedRequests: [],
+        pageErrors: [],
+      })),
+      'loader',
+    );
+  }
 }
 
 export function runPackedConsumer(
-  { archivePath, expectedSha256, cacheDirectory },
+  { archivePath, expectedSha256, cacheDirectory, check = 'all' },
   { verify, runContract = executeConsumerContract } = {},
 ) {
+  if (!CONSUMER_CHECKS.includes(check)) throw new Error(`unknown consumer check: ${check}`);
   return withCandidateTarballs(
     { archivePath, expectedSha256, verify },
     async ({ tarballs, content }) => {
@@ -134,6 +142,7 @@ export function runPackedConsumer(
       if (!elements || !tokens)
         throw new Error('packed consumer requires Elements and Tokens tarballs');
       const report = await runContract({
+        check,
         'elements-tarball': elements,
         'tokens-tarball': tokens,
         'animation-tarball': tarballs.get('@kimen/animation'),
@@ -145,6 +154,7 @@ export function runPackedConsumer(
         report,
         selectedBrowserEngine(),
         tarballs.has('@kimen/animation'),
+        check,
       );
       return report;
     },
@@ -152,17 +162,18 @@ export function runPackedConsumer(
 }
 
 async function main() {
-  const flags = new Set(['--archive', '--sha256', '--cache-dir']);
-  const options = parseCandidateOptions(process.argv.slice(2), flags);
-  if ([...flags].some((flag) => !options.get(flag))) {
+  const required = ['--archive', '--sha256', '--cache-dir'];
+  const options = parseCandidateOptions(process.argv.slice(2), new Set([...required, '--check']));
+  if (required.some((flag) => !options.get(flag))) {
     throw new Error(
-      'usage: packed-consumer.mjs --archive <file> --sha256 <digest> --cache-dir <path>',
+      'usage: packed-consumer.mjs --archive <file> --sha256 <digest> --cache-dir <path> [--check all|quickstart|loader]',
     );
   }
   const report = await runPackedConsumer({
     archivePath: resolve(options.get('--archive')),
     expectedSha256: options.get('--sha256'),
     cacheDirectory: resolve(options.get('--cache-dir')),
+    check: options.get('--check'),
   });
   process.stdout.write(`${JSON.stringify(report)}\n`);
 }

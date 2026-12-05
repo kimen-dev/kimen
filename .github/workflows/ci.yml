@@ -392,6 +392,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
+      KIMEN_BROWSER_ENGINE: chromium
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -450,26 +453,35 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
 
       - name: Install Chromium
+        id: browser-install
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
 
       - name: Download the checked tarballs
+        id: candidate-download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.core.outputs.candidate-artifact-id }}
           path: ${{ runner.temp }}/downloaded-candidate
 
-      - name: Run the packed Chromium consumer contract
-        env:
-          CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
-          KIMEN_BROWSER_ENGINE: chromium
-        shell: bash
-        run: |
-          set -euo pipefail
-          cache="$RUNNER_TEMP/consumer-cache"
-          node scripts/release/packed-consumer.mjs \
-            --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar" \
-            --sha256 "$CANDIDATE_SHA256" \
-            --cache-dir "$cache"
+      - name: Run the packed quickstart
+        id: quickstart
+        if: ${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}
+        run: >-
+          node scripts/release/packed-consumer.mjs
+          --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar"
+          --sha256 "$CANDIDATE_SHA256"
+          --cache-dir "$RUNNER_TEMP/consumer-cache"
+          --check quickstart
+
+      - name: Run the packed loader
+        id: loader
+        if: ${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}
+        run: >-
+          node scripts/release/packed-consumer.mjs
+          --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar"
+          --sha256 "$CANDIDATE_SHA256"
+          --cache-dir "$RUNNER_TEMP/consumer-cache"
+          --check loader
 
   # The one required result. It waits for every part and is green only when
   # each of them is; a part that was cancelled or skipped is not a pass. A
