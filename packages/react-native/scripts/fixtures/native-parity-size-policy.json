@@ -1,111 +1,228 @@
 {
   "./genui/all": {
-    "main": 187514,
-    "measured": 190092,
-    "cause": "The registry includes the lot’s explicit message speech, Markdown policy and slot presence. Its native views retain independent row responders, authored captions and localized removal names."
+    "main": 200379
   },
   "genui:ten-tag-app": {
-    "main": 113529,
-    "measured": 113675,
-    "cause": "Registered Select retains authored row content, independent spoken captions and value-backed names for empty captions."
+    "main": 119152
   },
   "./ki-badge": {
     "main": 875
   },
   "./ki-code-block": {
-    "main": 5542
+    "main": 6287
   },
   "./ki-copy-button": {
-    "main": 4160,
-    "measured": 4435,
-    "cause": "Resolves explicit and inline caption names with the localized Copy fallback."
+    "main": 4907
   },
   "./ki-fab": {
-    "main": 3566,
-    "measured": 3783,
-    "cause": "Resolves the action name while retaining the authored visible caption."
+    "main": 3731,
+    "measured": 3983,
+    "cause": "Names the FAB from accessible authored text while keeping the legacy painted caption.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-fab-menu": {
-    "main": 6460,
-    "measured": 6679,
-    "cause": "Includes the FAB caption and authored item name resolvers."
+    "main": 6909,
+    "measured": 7007,
+    "cause": "Includes spoken-label filtering for the FAB and menu actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-fab-menu-item": {
-    "main": 2891,
-    "measured": 3102,
-    "cause": "Keeps hidden text out of the action name independently of its submitted value."
+    "main": 2983,
+    "measured": 3145,
+    "cause": "Filters hidden text from the spoken menu label and preserves its authored submitted value.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-menu": {
-    "main": 8869
+    "main": 9999,
+    "measured": 10109,
+    "cause": "Names authored menu rows without their hidden caption text.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-menu-item": {
-    "main": 2957,
-    "measured": 3192,
-    "cause": "Resolves a spoken caption independently of the submitted value."
+    "main": 3056,
+    "measured": 3147,
+    "cause": "Filters hidden authored caption text from the menu action name.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-chip": {
-    "main": 2725,
-    "measured": 3030,
-    "cause": "Supports explicit and visible fallback names for removal when authored captions are hidden."
+    "main": 3132
   },
   "./ki-chip-group": {
-    "main": 4400,
-    "measured": 4648,
-    "cause": "Includes native chips with separate named activation and removal controls."
+    "main": 4756
   },
   "./ki-select": {
-    "main": 6500,
-    "measured": 6935,
-    "cause": "Uses authored captions for typeahead and the trigger. Separate spoken labels and value fallbacks preserve unnamed and intentionally hidden option content."
+    "main": 7498,
+    "measured": 7907,
+    "cause": "Preserves a custom caption while measuring empty text and keeps selection values and typeahead independent.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "composeRefs",
+        "minifiedBytes": 241
+      }
+    ]
   },
   "./ki-combobox": {
-    "main": 8200,
-    "measured": 8897,
-    "cause": "Tracks controlled empty selections across delayed echoes and roster reloads. Results preserve authored rendering and use their values for empty captions, and removal labels distinguish hidden captions."
+    "main": 8846,
+    "measured": 9518,
+    "cause": "Keeps custom options visible, restores controlled empty choices through reloads and distinguishes removal actions.",
+    "functions": [
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "KiCombobox",
+        "minifiedBytes": 5571
+      }
+    ]
   },
   "./ki-search": {
-    "main": 7175,
-    "measured": 7464,
-    "cause": "Includes the recent suggestion’s independent spoken caption and value-backed removal action."
+    "main": 7563,
+    "measured": 7701,
+    "cause": "Includes the suggestion caption reader and supplied-value fallback for search and removal actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-search-suggestion": {
     "main": 3225,
-    "measured": 3446,
-    "cause": "Preserves distinct removal labels while suppressing spoken option captions explicitly marked hidden."
+    "measured": 3464,
+    "cause": "Resolves authored suggestion labels and remains actionable when a caption is hidden.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
   },
   "./ki-card": {
-    "main": 4292
+    "main": 4501
   },
   "./ki-list": {
-    "main": 7174
+    "main": 7882
   },
   "./ki-list-item": {
-    "main": 5521
+    "main": 6178
   },
   "./ki-pagination": {
-    "main": 6042,
-    "measured": 6376,
-    "cause": "Implements explicit per-child presence and Fragment normalization without polling."
+    "main": 6586
   },
   "./ki-timeline-item": {
-    "main": 5326,
-    "measured": 5344,
-    "cause": "Reads native announcements through host and portal boundaries and preserves paragraph separators. View and Text summaries share the host lifecycle."
+    "main": 5691
   },
   "./ki-mobile-nav-item": {
-    "main": 2782,
-    "measured": 2864,
-    "cause": "Retains visible tab names through native accessibility wrappers."
+    "main": 2912
   },
   "./ki-message": {
-    "main": 4455
+    "main": 5843
   },
   "./ki-prompt-input": {
-    "main": 7748,
-    "measured": 7812,
-    "cause": "Uses intrinsic height in columns and reserves token-backed editor width in wrapping rows. The shared consumer output also changed after the caption helper was consolidated."
+    "main": 7937
   },
   "./ki-filter-bar": {
-    "main": 9950
+    "main": 10307
+  },
+  "./ki-form": {
+    "main": 12723,
+    "measured": 12800,
+    "cause": "The country picker uses Select and keeps opaque captions while providing a fallback after empty layout.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      }
+    ]
+  },
+  "./ki-toolbar": {
+    "main": 13095,
+    "measured": 13189,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-user-menu": {
+    "main": 12271,
+    "measured": 12374,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-wizard": {
+    "main": 16138,
+    "measured": 16266,
+    "cause": "The bundled form picker preserves custom captions and uses the supplied value for an empty caption.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      }
+    ]
+  },
+  "./ki-wizard-step": {
+    "main": 13314,
+    "measured": 13396,
+    "cause": "The bundled form picker preserves custom captions and uses the supplied value for an empty caption.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      }
+    ]
   }
 }

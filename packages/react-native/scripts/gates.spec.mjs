@@ -118,11 +118,9 @@ it.each([
 );
 
 it('keeps the production Badge import within the main-branch gzip cap', async () => {
-  const { bundleNativeEntry } = await import('./size.mjs');
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
   const { contents } = bundleNativeEntry('./ki-badge').outputFiles[0];
-  expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(
-    paritySize['./ki-badge'].main,
-  );
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(paritySize['./ki-badge'].main);
 });
 
 it('ships the native expanded state without browser panel relationship code', async () => {

@@ -1152,10 +1152,10 @@ it('S7 detaches callback refs with React 19 cleanup semantics', async () => {
   const mounted = await renderData(
     <KiTimeline>
       <KiTimelineItem>
-        <View ref={assignment}>
+        <View ref={assignment} style={{ overflow: 'hidden' }}>
           <Text>Assigned</Text>
         </View>
-        <View ref={attach}>
+        <View ref={attach} style={{ overflow: 'hidden' }}>
           <Text>Cleanup</Text>
         </View>
       </KiTimelineItem>

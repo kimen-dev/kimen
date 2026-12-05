@@ -11,13 +11,11 @@ export type { KiChipProps } from './generated/ki-chip.js';
 export function KiChip(props: KiChipProps): ReactElement | null {
   const options = resolveKiChipProps(props);
   const label = resolveAccessibleName(options) ?? '';
-  return (
-    <ChipControl
-      options={options}
-      label={label}
-      removeName={label || inlineLabel(options.children, true).trim()}
-    />
-  );
+  if (options.removeAriaLabel === undefined && !label) {
+    const caption = inlineLabel(options.children, true).trim();
+    options.removeAriaLabel = `${options.removeLabel} ${caption}`.trim();
+  }
+  return <ChipControl options={options} label={label} />;
 }
 
 canonicalGenUiViews.set(KiChip, 'ki-chip');

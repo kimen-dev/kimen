@@ -66,15 +66,15 @@ function useClippingHost(
   const clips = style?.overflow === 'hidden' && style.display !== 'contents';
   return useMemo(
     () =>
-      clips || ref
+      clips
         ? composeRefs((host) => {
-            if (!host || !clips) return;
+            if (!host) return;
             clippingViews.add(host);
             return () => {
               clippingViews.delete(host);
             };
           }, ref)
-        : undefined,
+        : ref,
     [clips, ref],
   );
 }

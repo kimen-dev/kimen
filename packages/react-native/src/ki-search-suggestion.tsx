@@ -12,7 +12,7 @@ import { formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
 import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
-import { resolveAccessibleName } from './inline-label.js';
+import { inlineLabel } from './inline-label.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
@@ -29,8 +29,8 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const title = plainSlotText(options.children).trim();
   const value = options.value ?? title;
   const label = title || value;
-  const captionName = resolveAccessibleName({ children: options.children });
-  const name = captionName ?? label;
+  const captionName = inlineLabel(options.children).trim();
+  const name = captionName || label;
   if (!owner || !label || (options.recent && value === removed)) return null;
 
   const surface = tokens[owner.fullscreen ? 'ki-search-modal-bg' : 'ki-search-view-bg'];

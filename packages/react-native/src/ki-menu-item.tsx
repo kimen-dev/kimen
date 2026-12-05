@@ -8,7 +8,7 @@ import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
-import { resolveAccessibleName } from './inline-label.js';
+import { inlineLabel } from './inline-label.js';
 import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
 import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
@@ -51,7 +51,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const presentation = menuItemPresentation(tokens, tone);
   return (
     <CompositeAction
-      label={resolveAccessibleName({ children, value }) ?? ''}
+      label={inlineLabel(children).trim() || value}
       controlRef={entry}
       accessibilityRole={role}
       accessibilityState={checkable ? { checked: selected } : undefined}

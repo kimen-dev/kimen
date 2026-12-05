@@ -17,11 +17,9 @@ import { useComponentTheme } from './theme-context.js';
 export function ChipControl({
   options,
   label,
-  removeName = label,
 }: {
   options: ReturnType<typeof resolveKiChipProps>;
   label: string;
-  removeName?: string;
 }): ReactElement | null {
   const { tokens, direction, boldText } = useComponentTheme('ki-chip');
   const group = use(ChipGroupItemContext);
@@ -221,9 +219,7 @@ export function ChipControl({
           importantForAccessibility="yes"
           focusable={!disabled}
           accessibilityRole="button"
-          accessibilityLabel={
-            options.removeAriaLabel ?? `${options.removeLabel} ${removeName}`.trim()
-          }
+          accessibilityLabel={options.removeAriaLabel ?? `${options.removeLabel} ${label}`.trim()}
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={remove}
