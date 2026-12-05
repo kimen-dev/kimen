@@ -1,19 +1,28 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
-import type { TextProps } from 'react-native';
+import type { HostInstance, TextProps } from 'react-native';
 
 export function OptionCaption({ fallback, children, ...props }: TextProps & { fallback: string }) {
-  const [empty, setEmpty] = useState(false);
-  // The host can render a caption without authored text in its JSX props.
+  // A trailing word joiner keeps iOS from substituting a measured I.
+  const wordJoiner = '\u2060';
+  const source = useRef<HostInstance>(null);
+  const [empty, setEmpty] = useState(true);
+  function readCaption() {
+    const text = source.current?.textContent;
+    if (text !== undefined) setEmpty(text.slice(0, -1).trim() === '');
+  }
+  useLayoutEffect(readCaption);
+
   return (
     <>
       <Text
         {...props}
-        onTextLayout={({ nativeEvent }) => {
-          setEmpty(nativeEvent.lines.every(({ text }) => text.trim() === ''));
-        }}
+        ref={source}
+        style={[props.style, empty && { position: 'absolute' }]}
+        onTextLayout={readCaption}
       >
         {children}
+        {wordJoiner}
       </Text>
       {empty && <Text {...props}>{fallback}</Text>}
     </>

@@ -41,9 +41,7 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   const visible = inlineLabel(content, true).trim();
   const display = label ?? (visible || (present ? '' : (value ?? '')));
   const captionFallback =
-    present && visible === '' && label === undefined && accessibilityLabel === undefined
-      ? value
-      : undefined;
+    present && visible === '' && accessibilityLabel === undefined ? (label ?? value) : undefined;
   const name = resolveAccessibleName({
     accessibilityLabel,
     label,

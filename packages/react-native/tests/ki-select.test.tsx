@@ -3,8 +3,9 @@
 // @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { computeAriaValue } from '@testing-library/react-native/dist/helpers/accessibility';
+import { useSyncExternalStore } from 'react';
 import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
@@ -16,38 +17,93 @@ import {
 } from '../../elements/browser-tests/fixtures/select-value-cases.js';
 import { action, measurePanel, modal, modalContainer, scrim } from './overlay-support.js';
 import { hosts, renderThemed, state, styles, themed } from './support.js';
+import type * as MockNativeHost from './timeline-host-mock.js';
+
+jest.mock('react-native/Libraries/Text/Text', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('Text'),
+}));
 
 const groups = [tokens];
 
-it('S8 S12 S27 uses the value for display and typeahead when a caption renders nothing', async () => {
+it.each([
+  { name: 'null', result: null },
+  { name: 'an empty string', result: '' },
+  { name: 'false', result: false },
+])('S8 S12 S27 uses the option value when a custom caption returns $name', async ({ result }) => {
   const change = jest.fn();
-  function NullCaption() {
-    return null;
+  let visible = false;
+  const listeners = new Set<() => void>();
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  const updateCaption = (show: boolean) =>
+    act(() => {
+      visible = show;
+      for (const listener of listeners) listener();
+    });
+  function Caption() {
+    return useSyncExternalStore(subscribe, () => visible) ? <Text>I</Text> : result;
   }
   await renderThemed(
     <KiSelect label="Company" onChange={change}>
       <KiOption value="company-001">
-        <NullCaption />
+        <Caption />
       </KiOption>
     </KiSelect>,
     { groups },
   );
-  await fireEvent.press(screen.getByRole('combobox'));
-  const row = screen.getByRole('option', { name: 'company-001' });
-  const layout = async (target: ReturnType<typeof screen.getByRole>) => {
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  const row = () => screen.getByRole('option', { name: 'company-001' });
+  async function reportIOSLine(target: ReturnType<typeof row>) {
     const [caption] = target.queryAll((node) => typeof node.props.onTextLayout === 'function');
     if (!caption) throw new Error('Missing native caption layout target');
-    await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [] } });
-  };
-  await layout(row);
-  expect(within(row).getByText('company-001')).toBeOnTheScreen();
+    await fireEvent(caption, 'textLayout', { nativeEvent: { lines: [{ text: 'I' }] } });
+  }
+  // UIKit may report an I for an empty paragraph.
+  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
+  await reportIOSLine(row());
+  expect(within(row()).getByText('company-001')).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'company');
   expect(screen.getByDisplayValue('company')).toBeOnTheScreen();
-  await fireEvent.press(row);
+  await fireEvent.press(row());
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
-  const trigger = screen.getByRole('combobox');
-  await layout(trigger);
-  expect(within(trigger).getByText('company-001')).toBeOnTheScreen();
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+
+  await updateCaption(true);
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('I')).toBeOnTheScreen();
+  expect(within(trigger()).queryByText('company-001')).toBeNull();
+
+  await updateCaption(false);
+  await reportIOSLine(trigger());
+  expect(within(trigger()).getByText('company-001')).toBeOnTheScreen();
+});
+
+it('S8 displays the declared label when a custom option renders nothing', async () => {
+  function EmptyCaption() {
+    return null;
+  }
+  await renderThemed(
+    <KiSelect label="Company" value="company-001">
+      <KiOption value="company-001" label="Acme">
+        <EmptyCaption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = screen.getByRole('combobox', { name: 'Company' });
+  expect(within(trigger).getByText('Acme')).toBeOnTheScreen();
+  await fireEvent.press(trigger);
+  expect(within(screen.getByRole('option', { name: 'Acme' })).getByText('Acme')).toBeOnTheScreen();
 });
 
 it('S8 keeps a hidden-caption choice actionable without speaking the caption', async () => {

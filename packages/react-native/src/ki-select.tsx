@@ -33,13 +33,14 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       accessibleLabel: text.label,
       content: text.children,
       hideCaption: text.hideCaption,
-      renderCaption: fallback
-        ? (captionProps) => (
-            <OptionCaption key={child.key} {...captionProps} fallback={fallback}>
-              {text.children}
-            </OptionCaption>
-          )
-        : undefined,
+      renderCaption:
+        fallback && !option.label
+          ? (captionProps) => (
+              <OptionCaption key={child.key} {...captionProps} fallback={fallback}>
+                {text.children}
+              </OptionCaption>
+            )
+          : undefined,
       render: (presentation) => (
         <NativeOption.Provider
           key={child.key}

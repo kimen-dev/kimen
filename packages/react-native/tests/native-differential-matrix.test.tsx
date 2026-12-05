@@ -32,6 +32,14 @@ import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 
 import { display, exposedName, reading } from './native-parity-observation.js';
 import { reducedMotionTheme, renderThemed, themed } from './support.js';
+import type * as MockNativeHost from './timeline-host-mock.js';
+
+jest.mock('react-native/Libraries/Text/Text', () => ({
+  __esModule: true,
+  default: jest
+    .requireActual<typeof MockNativeHost>('./timeline-host-mock.js')
+    .mockFabricHost('Text'),
+}));
 
 const settings = {
   groups: [
@@ -370,19 +378,16 @@ async function observePicker(
   if (changing) await mounted.rerender(themed(picker(true), settings));
   const row = () => screen.queryByRole('option');
   const current = row();
-  const settleEmptyCaption = async (target: typeof current) => {
-    if (kind !== 'null' || !target) return;
-    for (const host of target.queryAll((node) => typeof node.props.onTextLayout === 'function')) {
-      await fireEvent(host, 'textLayout', { nativeEvent: { lines: [] } });
-    }
-  };
-  await settleEmptyCaption(current);
+  const paintedCaption = (target: NonNullable<typeof current>) =>
+    display(target)
+      .map((text) => (text.endsWith('\u2060') ? text.slice(0, -1) : text))
+      .filter(Boolean);
   const statePreservation = changing
     ? { edited, after: stateful.revision(), sameTarget: original === current }
     : null;
   const readingTargets = reading(undefined, exposedName);
   const accessibleName = current ? exposedName(current) : null;
-  const displayedOpen = current ? display(current) : null;
+  const displayedOpen = current ? paintedCaption(current) : null;
   const search =
     (kind === 'null' || kind === 'opaque') && kindValue === 'present' ? 'company' : 'Ac';
   const editor = () =>
@@ -400,10 +405,9 @@ async function observePicker(
   const close = screen.queryByRole('button', { name: 'Close' });
   if (close) await fireEvent.press(close);
   const collapsed = field();
-  await settleEmptyCaption(collapsed ?? null);
   const displayedClosed = collapsed
     ? {
-        caption: display(collapsed),
+        caption: paintedCaption(collapsed),
         input: collapsed.props.value ?? null,
         spokenValue: computeAriaValue(collapsed).text ?? null,
       }
