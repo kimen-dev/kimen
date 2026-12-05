@@ -1,6 +1,11 @@
 // @native:ki-input
 // @spec:003-ki-input
 
+import { KiButton } from '@kimen/react-native/ki-button';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -168,4 +173,89 @@ it('S10 announces the localized required instruction and the AI affix independen
   );
   expect(screen.getByLabelText('Destino (obligatorio)')).toBeOnTheScreen();
   expect(screen.getByLabelText('Sugerido por IA')).toHaveProp('accessible', true);
+});
+
+it('S8 S12 S13 S14 S21 S26 S27 S28 validates the editor action and submits readonly text', async () => {
+  const email = { name: 'email', defaultValue: '' };
+  const readonly = { name: 'reference' };
+  const empty = { name: 'empty' };
+  const form = await renderAuthoredForm(
+    <>
+      <KiInput {...email} label="Email" type="email" required errorText="Enter a valid email" />
+      <KiInput {...readonly} label="Reference" readonly value="A7" />
+      <KiInput {...empty} label="Empty reference" required readonly />
+    </>,
+    [tokens],
+  );
+  const editor = () => screen.getByLabelText('Email (required)');
+  expect(screen.queryByText('Enter a valid email')).toBeNull();
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Email: Enter a valid email' })).toBeTruthy();
+  await fireEvent.changeText(editor(), 'wrong');
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).not.toHaveBeenCalled();
+  await fireEvent.changeText(editor(), 'person@example.test');
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).toHaveBeenCalledWith({
+    values: { email: 'person@example.test', reference: 'A7', empty: '' },
+  });
+  await form.reset();
+  expect(editor().props.value).toBe('');
+  expect(screen.queryByText('Enter a valid email')).toBeNull();
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiInput {...{ name: 'choice' }} label="Choice" value="north" required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it.each([false, true])(
+  'S8 respects the first explicit submit action when disabled is %s',
+  async (disabled) => {
+    const firstAction = jest.fn();
+    const secondAction = jest.fn();
+    const form = await renderAuthoredForm(
+      <KiInput label="Field" name="answer" defaultValue="North" />,
+      [tokens, buttonTokens, spinnerTokens],
+      <>
+        <KiButton
+          type="submit"
+          disabled={disabled}
+          onClick={firstAction}
+          name="route"
+          value="first"
+        >
+          First
+        </KiButton>
+        <KiButton type="submit" onClick={secondAction}>
+          Second
+        </KiButton>
+      </>,
+    );
+    await fireEvent(screen.getByLabelText('Field'), 'submitEditing');
+    expect(firstAction).toHaveBeenCalledTimes(disabled ? 0 : 1);
+    expect(secondAction).not.toHaveBeenCalled();
+    expect(form.submitted.mock.calls).toEqual(
+      disabled ? [] : [[{ values: { answer: 'North', route: 'first' } }]],
+    );
+  },
+);
+
+it('S14 validates the committed value when the host leaves a controlled field empty', async () => {
+  const form = await renderAuthoredForm(
+    <KiInput name="email" label="Email" required value="" onInput={jest.fn()} />,
+    [tokens],
+  );
+  await fireEvent.changeText(screen.getByLabelText('Email (required)'), 'pending');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(await form.entries()).toEqual([['email', '']]);
 });

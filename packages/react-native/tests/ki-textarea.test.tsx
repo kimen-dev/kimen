@@ -1,6 +1,8 @@
 // @native:ki-textarea
 // @spec:004-ki-textarea
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -113,4 +115,47 @@ it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling i
   expect(styles(shell()).borderBottomWidth).toBeGreaterThan(
     Number(styles(shell()).borderStartWidth),
   );
+});
+
+it('S12 S13 S14 S16 S23 submits multiline and readonly text, validates and resets', async () => {
+  const form = await renderAuthoredForm(
+    <>
+      <KiTextarea
+        {...{ name: 'note', defaultValue: 'initial' }}
+        label="Note"
+        required
+        errorText="Write a note"
+      />
+      <KiTextarea {...{ name: 'readonly' }} label="Readonly" readonly value="kept" />
+      <KiTextarea {...{ name: 'disabled' }} label="Disabled" disabled value="ignored" />
+    </>,
+    [tokens],
+  );
+  const editor = screen.getByLabelText('Note', { exact: false });
+  await fireEvent.changeText(editor, '');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Note: Write a note' })).toBeTruthy();
+  await fireEvent.changeText(editor, 'First\nSecond');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({
+    values: { note: 'First\nSecond', readonly: 'kept' },
+  });
+  await form.reset();
+  expect(await form.entries()).toEqual([
+    ['note', 'initial'],
+    ['readonly', 'kept'],
+  ]);
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiTextarea {...{ name: 'choice' }} label="Choice" value="north" required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

@@ -1,3 +1,4 @@
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import '#kimen-glyph/search';
 import '#kimen-glyph/x';
 import { createSearchRequests, dismissSearch } from '#kimen-shared/ki-search-request';
@@ -52,9 +53,11 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const fullscreen =
     options.mode === 'fullscreen' ||
     (options.mode === 'auto' && width < tokens['ki-layout-grid-fixed-breakpoint']);
+  const disabled = useFormDisabled();
+  const initial = useRef(options.defaultValue ?? '');
   const [query, setQuery] = useState({
     source: options.provided.value ? options.value : undefined,
-    value: options.value,
+    value: options.provided.value ? options.value : initial.current,
   });
   const [expanded, setExpanded] = useState({
     source: options.provided.open ? options.open : undefined,
@@ -92,9 +95,22 @@ export function KiSearch(props: KiSearchProps): ReactElement {
 
   const valueSource = options.provided.value ? options.value : undefined;
   const openSource = options.provided.open ? options.open : undefined;
-  const open = expanded.source === openSource ? expanded.open : options.open;
+  const open = !disabled && (expanded.source === openSource ? expanded.open : options.open);
   const presentation = usePickerPresentation(open && (fullscreen ? 'fullscreen' : 'docked'));
   const value = query.source === valueSource ? query.value : options.value;
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target: opener,
+    value: valueSource ?? value,
+    reset: () => {
+      requests.cancel();
+      lastEdit.current = null;
+      setRequestId(undefined);
+      if (valueSource === undefined) setValue(initial.current);
+    },
+  });
   useLayoutEffect(() => {
     if (query.source === valueSource) return;
     if (lastEdit.current?.value !== options.value) {
@@ -222,8 +238,9 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={handler}
-        onAccessibilityTap={handler}
+        disabled={disabled}
+        onPress={disabled ? undefined : handler}
+        onAccessibilityTap={disabled ? undefined : handler}
         onFocus={() => {
           setFocusedAction(id);
         }}
@@ -300,13 +317,16 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         )}
         <TextInput
           ref={modal ? inputRef : opener}
+          onLayout={modal ? undefined : field.onLayout}
+          editable={!disabled}
+          focusable={!disabled}
           role="searchbox"
           accessibilityLabel={options.label}
-          accessibilityState={{ expanded: open, busy: options.loading }}
+          accessibilityState={{ disabled, expanded: open, busy: options.loading }}
           accessibilityHint={open ? count : undefined}
           autoFocus={modal}
           onFocus={() => {
-            if (modal && !presentation.active()) return;
+            if (disabled || (modal && !presentation.active())) return;
             setFocused(true);
             if (!didClose.current) setOpen(true);
             didClose.current = false;
@@ -316,10 +336,11 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             setFocused(false);
           }}
           onChangeText={(text) => {
-            if (!modal || presentation.active()) edit(text);
+            if (!disabled && (!modal || presentation.active())) edit(text);
           }}
           onSubmitEditing={() => {
-            if (!modal || presentation.active()) run(value);
+            if (disabled || (modal && !presentation.active())) return;
+            run(value);
           }}
           returnKeyType="search"
           placeholder={options.placeholder}

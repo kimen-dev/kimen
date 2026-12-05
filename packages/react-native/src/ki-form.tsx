@@ -11,14 +11,21 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ComponentRef, ReactElement } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
-import { FormSubmitRequest, NativeForm, formEntries, submittedValues } from './form-controller.js';
-import type { KiNativeFormField } from './form-controller.js';
+import {
+  DisabledFormFieldset,
+  FormSubmitRequest,
+  NativeForm,
+  formEntries,
+  submittedValues,
+  useFormDisabled,
+} from './form-controller.js';
+import type { KiNativeFormEntry, KiNativeFormField } from './form-controller.js';
 import {
   sameSchemaValidation,
   schemaDefinition,
@@ -49,6 +56,19 @@ export type {
   KiFormSchema,
   Scalar,
 } from './generated/ki-form.js';
+
+export interface KiFormFieldsetProps {
+  readonly children?: ReactNode;
+  readonly disabled?: boolean;
+}
+
+/** Inherit a disabled state across the native fields and actions in this group. */
+export function KiFormFieldset({ children, disabled }: KiFormFieldsetProps): ReactElement {
+  const inherited = useFormDisabled(disabled);
+  return (
+    <DisabledFormFieldset.Provider value={inherited}>{children}</DisabledFormFieldset.Provider>
+  );
+}
 
 const SchemaField = lazy(async () => ({
   default: (await import('./form-schema-field.js')).FormSchemaField,
@@ -94,6 +114,14 @@ export function KiForm(props: KiFormProps): ReactElement {
   const submitRequest = request?.target === options.formRef ? request?.submit : undefined;
   const { tokens, direction, typography } = useComponentTheme('ki-form');
   const root = useRef<ComponentRef<typeof View>>(null);
+  const disabled = useFormDisabled();
+  const submitters = useRef(new Map<string, () => void>());
+  const registerSubmitter = useCallback((id: string, activate: () => void) => {
+    submitters.current.set(id, activate);
+    return () => {
+      submitters.current.delete(id);
+    };
+  }, []);
   const layoutVersion = useRef(0);
   const actionVersion = useRef(0);
   const submitVersion = useRef(0);
@@ -223,7 +251,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     return formEntries(rows.map(([, field]) => field));
   }
 
-  async function submit() {
+  async function submit(submitter?: KiNativeFormEntry) {
     const submitRequest = committed.current.submitRequest;
     if (submitRequest) {
       submitRequest();
@@ -237,7 +265,7 @@ export function KiForm(props: KiFormProps): ReactElement {
       setStatus(undefined);
       if (!validateFields(form, true, rows)) return;
       const entries = snapshot(rows);
-      const values = submittedValues(entries);
+      const values = submittedValues(submitter ? [...entries, submitter] : entries);
       options.onKiSubmit?.({ values });
       if (options.schema) {
         const byName = new Map(entries);
@@ -294,8 +322,9 @@ export function KiForm(props: KiFormProps): ReactElement {
         key={key}
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={action}
-        onAccessibilityTap={action}
+        disabled={disabled}
+        onPress={disabled ? undefined : action}
+        onAccessibilityTap={disabled ? undefined : action}
         onFocus={() => {
           setFocused(key);
         }}
@@ -347,7 +376,30 @@ export function KiForm(props: KiFormProps): ReactElement {
   }
 
   return (
-    <NativeForm.Provider value={{ controller, register, refreshLayout, errors: errorMap }}>
+    <NativeForm.Provider
+      value={{
+        controller,
+        register,
+        refreshLayout,
+        errors: errorMap,
+        requiredFieldLabel: options.requiredFieldLabel,
+        registerSubmitter,
+        submitOnEditing: () => {
+          const first = submitters.current.values().next().value;
+          if (first) first();
+          else controller.submit();
+        },
+        submitFrom: (entry) => {
+          void submit(entry);
+        },
+        clearError: (id) => {
+          setValidation((result) => {
+            if (!result?.errors.some((error) => error.id === id)) return result;
+            return { ...result, errors: result.errors.filter((error) => error.id !== id) };
+          });
+        },
+      }}
+    >
       <View
         ref={root}
         collapsable={false}

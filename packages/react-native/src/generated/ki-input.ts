@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  *
  * When to use: Edit a single line of text, optionally with inline adornments.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiInputProps {
   /**
@@ -104,6 +104,11 @@ export interface KiInputProps {
    */
   minlength?: number | undefined;
   /**
+   * Form-data key for the submitted value.
+   * When NOT to use: omit when the field must not contribute named form data.
+   */
+  name?: string | undefined;
+  /**
    * Hint shown when the field is empty.
    * When NOT to use: do not use placeholder as the accessible name.
    */
@@ -177,6 +182,12 @@ export interface KiInputProps {
    * On each user edit.
    */
   onInput?: (detail: { value: string }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string;
 }
 
 const KiInputDefaults = {

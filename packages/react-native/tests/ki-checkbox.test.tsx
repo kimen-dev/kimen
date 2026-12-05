@@ -1,6 +1,8 @@
 // @native:ki-checkbox
 // @spec:006-ki-checkbox
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -143,4 +145,37 @@ it('S1 emits input once before change on each guarded activation', async () => {
   expect(change.mock.calls).toEqual(input.mock.calls);
 
   expect(order).toEqual(['input', 'change', 'input', 'change']);
+});
+
+it('S10 S11 S12 S13 S14 validates and resets an authored checkbox independently of its mixed presentation', async () => {
+  const named = { name: 'consent', defaultChecked: true };
+  const form = await renderAuthoredForm(
+    <KiCheckbox {...named} required value="agreed" indeterminate errorText="Consent required">
+      Consent
+    </KiCheckbox>,
+    [tokens],
+  );
+  expect(await form.entries()).toEqual([['consent', 'agreed']]);
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Consent' }));
+  expect(await form.entries()).toEqual([]);
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Consent: Consent required' })).toBeTruthy();
+  await form.reset();
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { consent: 'agreed' } });
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiCheckbox {...{ name: 'choice' }} checked required>
+        Choice
+      </KiCheckbox>
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('checkbox', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

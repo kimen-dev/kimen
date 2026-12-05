@@ -111,6 +111,12 @@ export interface KiSliderProps {
    */
   onInput?: (detail: { value: number | string }) => void;
   /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: number | string;
+  /**
    * Explicit locale for formatting and editing.
    *
    * Native locale for its value announcement.

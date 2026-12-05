@@ -9,7 +9,7 @@
  *
  * When to use: Edit multiline text, optionally with a character count.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiTextareaProps {
   /**
@@ -104,6 +104,12 @@ export interface KiTextareaProps {
    */
   minlength?: number | undefined;
   /**
+   * Form-data key used when the textarea submits with a form.
+   * When to use: provide for fields whose text must be included in FormData.
+   * When NOT to use: omit for display-only or client-only fields.
+   */
+  name?: string | undefined;
+  /**
    * Hint shown while the textarea is empty.
    * When to use: add an example or short formatting hint. When NOT to use: do
    * not use placeholder as the accessible name or required instruction.
@@ -168,6 +174,12 @@ export interface KiTextareaProps {
    * On each user edit.
    */
   onInput?: (detail: { value: string }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string;
 }
 
 const KiTextareaDefaults = {

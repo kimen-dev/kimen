@@ -1,3 +1,4 @@
+import { useFormAction, useFormDisabled } from './form-controller.js';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
@@ -26,7 +27,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
     accessibilityHint,
     controlled,
     current,
-    disabled,
+    disabled: ownDisabled,
     expanded,
     loading,
     loadingLabel,
@@ -35,11 +36,22 @@ export function KiButton(props: KiButtonProps): ReactElement {
     variant,
     size,
     tone,
+    type,
+    name,
+    value,
   } = resolved;
+  const disabled = useFormDisabled(ownDisabled);
   const theme = useComponentTheme('ki-button', 'ki-spinner');
   const { route } = useThemeContext();
   const destination = href?.trim();
   const interactiveToggle = !destination && toggle;
+  const formAction = useFormAction(
+    destination || interactiveToggle ? undefined : type,
+    disabled || loading,
+    onClick,
+    name,
+    value,
+  );
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
@@ -69,7 +81,8 @@ export function KiButton(props: KiButtonProps): ReactElement {
       onActivate={() => {
         if (!destination) selection.activate();
         else if (allowsNavigation(onClick)) navigateNative(destination, route);
-        onClick?.();
+        if (formAction) formAction();
+        else onClick?.();
       }}
     >
       {(ink) => (

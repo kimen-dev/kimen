@@ -138,12 +138,12 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S4 | Adapted | Hardware or accessibility activation uses the press path. |
 | S5 | Applies | Expose a named button. |
 | S6 | Applies | Expose unavailable state. |
-| S7 | Not applicable | Native views have no associated HTML form. |
+| S7 | Applies | Activating an explicit submit action validates and submits KiForm with the named submitter value. |
 | S8 | Not applicable | Native views have no implicit form submission. |
 | S9 | Adapted | A second native theme changes paint. |
 | S10 | Adapted | Explicit dark scheme changes paint. |
 | S11 | Applies | Unknown appearance falls back to defaults. |
-| S12 | Not applicable | Native views have no browser form reset. |
+| S12 | Applies | Activating a reset action restores uncontrolled field defaults. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
 | S40 | Adapted | Pass the app’s expanded value to native accessibility state. HTML IDREF relations and panel lifecycle are web-only. |
@@ -221,8 +221,8 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
 | S7 | Adapted | Block hardware and accessibility activation during loading while retaining focus. |
 | S8 | Adapted | Remain in native hardware focus order where supported and keep the focus indicator during loading. |
-| S9 | Not applicable | Native does not serialize HTML form submissions. |
-| S10 | Not applicable | Native does not perform HTML form resets. |
+| S9 | Applies | A loading submit action retains focus and cannot submit the form. |
+| S10 | Applies | A loading reset action retains focus and cannot reset the fields. |
 | S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus. Guard activation on both platforms. |
 | S12 | Adapted | Announce the default label once at the loading transition while retaining focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
@@ -247,8 +247,8 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
 | S7 | Adapted | Block hardware and accessibility activation during loading while retaining focus. |
 | S8 | Adapted | Remain in native hardware focus order where supported and keep the focus indicator during loading. |
-| S9 | Not applicable | Native does not serialize HTML form submissions. |
-| S10 | Not applicable | Native does not perform HTML form resets. |
+| S9 | Applies | A loading submit action retains focus and cannot submit the form. |
+| S10 | Applies | A loading reset action retains focus and cannot reset the fields. |
 | S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus. Guard activation on both platforms. |
 | S12 | Adapted | Announce the default label once at the loading transition while retaining focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |

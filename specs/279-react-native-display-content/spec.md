@@ -223,9 +223,9 @@ behind the default-off imperative-focus flag.
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | A passive list label names the group. Enabled rows expose radio or checkbox roles and checked state. Disabled rows remain readable outside interactive traversal. |
 | S9 | Not applicable | The item owns settings content. |
-| S10 | Not applicable | Native views have no form submission. |
-| S11 | Not applicable | Native views have no browser validity. |
-| S12 | Not applicable | The host resets selection through value. |
+| S10 | Applies | Multiple selected rows contribute repeated entries in reading order. |
+| S11 | Applies | A required list with no selected enabled row blocks submission. |
+| S12 | Applies | Reset restores the original authored selection. |
 | S13 | Applies | The active theme paints selection. |
 | S14 | Adapted | Increased contrast uses native tokens. iOS Full Keyboard Access provides visible focus. |
 | S15 | Not applicable | The item owns the chevron. |

@@ -1,6 +1,8 @@
+import { isSchemaEmail } from '#kimen-shared/ki-form-email';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import { countText, fieldCountAnnouncement, normalizeLengthLimit } from '#kimen-shared/field-count';
-import { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { useRef, useState } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 import type { TextInputProps, TextStyle } from 'react-native';
 
@@ -54,8 +56,21 @@ function autocomplete(value: string | undefined): Autocomplete | undefined {
   return candidate && autocompleteOptions.has(candidate) ? candidate : undefined;
 }
 
+function isAbsoluteUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 interface TextFieldProps {
   readonly tag: FieldTag;
+  readonly type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
+  readonly name?: string | undefined;
+  readonly defaultValue?: string;
+
   readonly label: string;
   readonly labelHidden?: boolean;
   readonly labelHint?: string | undefined;
@@ -88,12 +103,16 @@ interface TextFieldProps {
 }
 
 export function TextField(options: TextFieldProps): ReactElement {
-  const { tag, value, disabled } = options;
+  const { tag, value } = options;
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue ?? value);
+  const target = useRef<ComponentRef<typeof TextInput>>(null);
+  const layoutTarget = useRef<ComponentRef<typeof View>>(null);
   const theme = useComponentTheme(tag);
   const { tokens, direction, boldText } = theme;
   const controlled = options.valueProvided ? value : undefined;
   const [previous, setPrevious] = useState(controlled);
-  const [local, setLocal] = useState(value);
+  const [local, setLocal] = useState(initial.current);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
   const [focused, setFocused] = useState(false);
   const androidReadonly = Platform.OS === 'android' && options.readonly;
@@ -115,17 +134,38 @@ export function TextField(options: TextFieldProps): ReactElement {
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
   const min = normalizeLengthLimit(options.minlength);
-  const over = max !== undefined && draft.length > max;
-  const missing = options.required && draft.length === 0;
-  const short = min !== undefined && draft.length > 0 && draft.length < min;
-  const validation = editable
-    ? over
-      ? (fieldHint(options.maxlengthErrorText) ?? options.errorText)
-      : touched && (missing || short)
-        ? options.errorText
-        : undefined
-    : undefined;
-  const error = disabled ? undefined : (custom.error ?? validation?.trim());
+  const tooLong = (text: string) => max !== undefined && text.length > max;
+  function constraint(text: string): string | boolean {
+    if (tooLong(text)) return fieldHint(options.maxlengthErrorText) ?? options.errorText ?? true;
+    if (text.length === 0) return options.required && (options.errorText ?? true);
+    const invalid =
+      (min !== undefined && text.length < min) ||
+      (options.type === 'email' && !isSchemaEmail(text)) ||
+      (options.type === 'url' && !isAbsoluteUrl(text));
+    return invalid && (options.errorText ?? true);
+  }
+  const over = tooLong(draft);
+  const submitted = controlled ?? draft;
+  const draftConstraint = (over || touched) && constraint(draft);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target,
+    layoutTarget,
+    value: submitted,
+    invalid: editable ? (custom.error ?? constraint(submitted)) : false,
+    reset: () => {
+      if (controlled === undefined) setLocal(initial.current);
+      setEditSession(undefined);
+      setTouched(false);
+      setAnnouncement(undefined);
+      custom.withdraw();
+    },
+  });
+  const validation =
+    editable && typeof draftConstraint === 'string' ? draftConstraint.trim() : undefined;
+  const error = disabled ? undefined : (custom.error ?? field.error ?? validation);
   const state = disabled
     ? 'disabled'
     : error
@@ -190,6 +230,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   function edit(next: string): void {
     if (!editable || next === draft) return;
     custom.withdraw();
+    field.clearError();
     setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
       const update = fieldCountAnnouncement(draft.length, next.length, max);
@@ -198,8 +239,8 @@ export function TextField(options: TextFieldProps): ReactElement {
     options.onInput?.({ value: next });
   }
 
-  function commit(): void {
-    setFocused(false);
+  function commit(blur = true): void {
+    if (blur) setFocused(false);
     if (!editable) return;
     setTouched(true);
     if (!editSession) return;
@@ -209,7 +250,11 @@ export function TextField(options: TextFieldProps): ReactElement {
   }
 
   return (
-    <View style={{ direction, gap: tokens[`${tag}-label-gap`] }}>
+    <View
+      ref={layoutTarget}
+      onLayout={field.onLayout}
+      style={{ direction, gap: tokens[`${tag}-label-gap`] }}
+    >
       {!options.labelHidden && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens[`${tag}-label-hint-gap`] }}
@@ -264,6 +309,7 @@ export function TextField(options: TextFieldProps): ReactElement {
           </Text>
         ) : (
           <TextInput
+            ref={target}
             {...accessibility}
             accessibilityRole={options.search ? 'search' : undefined}
             autoComplete={autocomplete(options.autocomplete)}
@@ -275,12 +321,24 @@ export function TextField(options: TextFieldProps): ReactElement {
             placeholderTextColor={paint.placeholder}
             maxLength={max}
             multiline={multiline}
-            submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
+            submitBehavior={
+              multiline ? 'newline' : field.submitOnEditing ? 'submit' : 'blurAndSubmit'
+            }
             onChangeText={edit}
             onFocus={() => {
               setFocused(true);
             }}
-            onBlur={commit}
+            onBlur={() => {
+              commit();
+            }}
+            onSubmitEditing={
+              !multiline && editable && field.submitOnEditing
+                ? () => {
+                    commit(false);
+                    field.submitOnEditing?.();
+                  }
+                : undefined
+            }
             value={draft}
             style={editorStyle}
           />

@@ -115,6 +115,12 @@ export interface KiRatingProps {
    * Fires once when a person changes the selection. The detail contains the numeric value.
    */
   onKiChange?: (detail: { value: number }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: number;
 }
 
 const KiRatingDefaults = {

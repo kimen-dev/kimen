@@ -24,6 +24,7 @@ export function KiInput(props: KiInputProps): ReactElement {
       {...field}
       valueProvided={provided.value}
       tag="ki-input"
+      type={type}
       showCount={showCount === true}
       keyboardType={keyboardType}
       secureTextEntry={type === 'password'}

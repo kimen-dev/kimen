@@ -1,5 +1,7 @@
 // @native:ki-prompt-input
 // @spec:116-ki-prompt-input
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
@@ -333,4 +335,16 @@ it('S25 uses the large onmars button corner for the composer and its editor heig
   expect(styles(field()).height).toBe(button.minHeight);
   await fireEvent(field(), 'focus');
   expect(styles(composer()).boxShadow).toHaveLength(1);
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiPromptInput name="choice" label="Choice" defaultValue="Ready" />
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByLabelText('Choice')).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

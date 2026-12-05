@@ -1,3 +1,4 @@
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import '#kimen-glyph/chevron-down';
 import { openHighlight } from '#kimen-shared/ki-select-keyboard';
 import {
@@ -38,6 +39,8 @@ interface OptionRow {
 export function KiSelect(props: KiSelectProps): ReactElement {
   const options = resolveKiSelectProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue ?? '');
   const opener = useRef<ComponentRef<typeof View>>(null);
   const externalOpener = options.openerRef;
   const bindOpener = useCallback(
@@ -50,6 +53,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
   const [picked, setPicked] = useState<string>();
+  const [useDefault, setUseDefault] = useState(true);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
@@ -75,15 +79,36 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const selected =
     options.provided.value && retained?.value !== options.value
       ? resolveSelection(roster, options.value)
-      : retained;
+      : (retained ??
+        (useDefault && !options.provided.value
+          ? resolveSelection(roster, initial.current)
+          : undefined));
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
   const highlight = match < 0 ? first : match;
-  const presented = open && !options.disabled;
+  const presented = open && !disabled;
   const presentation = usePickerPresentation(presented);
   const text = selected?.label ?? options.placeholder;
-  const error = options.disabled ? undefined : custom.error;
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target: opener,
+    value: selected?.value,
+    invalid:
+      custom.error ?? (options.required && !selected?.value ? (options.errorText ?? true) : false),
+    reset: () => {
+      dismiss();
+      pending.current = null;
+      if (!options.provided.value) {
+        setPicked(undefined);
+        setUseDefault(true);
+      }
+      custom.withdraw();
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
   const name = fieldName(
     options.label,
     options.requiredInstruction ?? fieldHint(options.labelHint),
@@ -96,12 +121,12 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   );
 
   useLayoutEffect(() => {
-    if (options.disabled && open) {
+    if (disabled && open) {
       setOpen(false);
       setTyped('');
       setActiveRow(undefined);
     }
-  }, [open, options.disabled]);
+  }, [open, disabled]);
 
   useLayoutEffect(() => {
     if (picked !== undefined && (!retained || selected !== retained)) {
@@ -126,18 +151,20 @@ export function KiSelect(props: KiSelectProps): ReactElement {
 
   function commit(index: number) {
     const choice = committableOption(roster, index);
-    if (!presentation.active() || !choice || options.disabled) return;
+    if (!presentation.active() || !choice || disabled) return;
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
+    field.clearError();
     setPicked(choice.identity);
+    setUseDefault(false);
     const detail = { value: choice.value };
     pending.current = detail;
     options.onInput?.(detail);
   }
 
   function activate() {
-    if (!options.disabled) setOpen(true);
+    if (!disabled) setOpen(true);
   }
 
   return (
@@ -154,7 +181,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             : tokens['ki-select-label-font-weight'],
           color:
             tokens[
-              options.disabled
+              disabled
                 ? 'ki-select-disabled-label-fg'
                 : focused
                   ? 'ki-select-focus-label-fg'
@@ -169,14 +196,15 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       </Text>
       <Pressable
         ref={bindOpener}
-        accessible={Platform.OS !== 'android' || !options.disabled}
-        screenReaderFocusable={options.disabled && Platform.OS === 'android'}
+        onLayout={field.onLayout}
+        accessible={Platform.OS !== 'android' || !disabled}
+        screenReaderFocusable={disabled && Platform.OS === 'android'}
         importantForAccessibility="yes"
-        focusable={!options.disabled}
+        focusable={!disabled}
         accessibilityRole="combobox"
         accessibilityLabel={name}
         accessibilityHint={fieldHint(error ?? options.helpText)}
-        accessibilityState={{ disabled: options.disabled, expanded: presented }}
+        accessibilityState={{ disabled: disabled, expanded: presented }}
         accessibilityValue={{ text }}
         onFocus={() => {
           setFocused(true);
@@ -184,11 +212,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         onBlur={() => {
           setFocused(false);
         }}
-        disabled={options.disabled}
+        disabled={disabled}
         onPress={activate}
         onAccessibilityTap={activate}
         style={({ pressed }) => {
-          const state = options.disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
+          const state = disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
           return {
             minHeight: target,
             minWidth: tokens['ki-select-min-inline-size'],
@@ -201,7 +229,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             paddingStart: tokens[`${size}-padding-inline`],
             paddingEnd: tokens[`${size}-padding-inline`],
             backgroundColor:
-              pressed && !options.disabled
+              pressed && !disabled
                 ? formPressed(
                     tokens,
                     tokens[`ki-select-${state}-bg`],
@@ -213,12 +241,9 @@ export function KiSelect(props: KiSelectProps): ReactElement {
               ? tokens['ki-text-danger-high-em']
               : tokens[`ki-select-${state}-border`],
             borderWidth: tokens['ki-select-border-width'],
-            outlineColor:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-color'] : undefined,
-            outlineWidth:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-width'] : undefined,
-            outlineOffset:
-              focused && !options.disabled ? tokens['ki-select-focus-ring-offset'] : undefined,
+            outlineColor: focused && !disabled ? tokens['ki-select-focus-ring-color'] : undefined,
+            outlineWidth: focused && !disabled ? tokens['ki-select-focus-ring-width'] : undefined,
+            outlineOffset: focused && !disabled ? tokens['ki-select-focus-ring-offset'] : undefined,
           };
         }}
       >
@@ -233,7 +258,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
               : tokens['ki-select-font-weight'],
             color:
               tokens[
-                options.disabled
+                disabled
                   ? 'ki-select-disabled-fg'
                   : !selected
                     ? 'ki-select-placeholder-fg'
@@ -248,7 +273,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         <DecorativeGlyph
           name="chevron-down"
           size={tokens['ki-select-indicator-glyph-size']}
-          ink={tokens[options.disabled ? 'ki-select-disabled-fg' : 'ki-select-rest-fg']}
+          ink={tokens[disabled ? 'ki-select-disabled-fg' : 'ki-select-rest-fg']}
           strokeWidth={tokens['ki-control-border-width']}
         />
       </Pressable>

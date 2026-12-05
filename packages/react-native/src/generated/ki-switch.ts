@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  *
  * When to use: Turn a setting on or off.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiSwitchProps {
   /**
@@ -53,6 +53,12 @@ export interface KiSwitchProps {
    */
   helpText?: string | undefined;
   /**
+   * Form-data key contributed while the switch is on.
+   * When to use: include the immediate setting in native form data when on.
+   * When NOT to use: omit when no form entry should be submitted.
+   */
+  name?: string | undefined;
+  /**
    * Token-backed size: the track is 32 x 18, 40 x 22, 48 x 26 or 56 x 32px in
    * onmars (`xl` is the design's mobile size), with its thumb. `sm` also takes
    * the smaller label (13/20, 8px away). An unrecognized value matches no
@@ -65,6 +71,14 @@ export interface KiSwitchProps {
    * @defaultValue 'md'
    */
   size?: "lg" | "md" | "sm" | "xl";
+  /**
+   * Form-data value submitted while on. Omit for native checkbox parity: the
+   * submitted value defaults to `on`.
+   * When to use: submit a domain-specific value instead of the default `on`.
+   * When NOT to use: do not set a value to represent off; off contributes
+   * nothing.
+   */
+  value?: string | undefined;
   /**
    * Visible label and accessible name. The label collapses when empty.
    */
@@ -82,6 +96,12 @@ export interface KiSwitchProps {
    */
   onInput?: (detail: { checked: boolean }) => void;
   /**
+   * Initial and reset checked state for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultChecked?: boolean;
+  /**
    * Accessible name for the control.
    *
    * Supports a label for icon-only or custom React children, in place of the browser host aria-label.
@@ -95,11 +115,12 @@ const KiSwitchDefaults = {
   size: "md",
 } as const satisfies Partial<KiSwitchProps>;
 
-export function resolveKiSwitchProps(props: KiSwitchProps): KiSwitchProps & Required<Pick<KiSwitchProps, keyof typeof KiSwitchDefaults>> {
+export function resolveKiSwitchProps(props: KiSwitchProps): KiSwitchProps & Required<Pick<KiSwitchProps, keyof typeof KiSwitchDefaults>> & { provided: { checked: boolean } } {
   return {
     ...props,
     checked: props.checked === undefined ? KiSwitchDefaults.checked : props.checked,
     disabled: props.disabled === undefined ? KiSwitchDefaults.disabled : props.disabled,
     size: props.size === undefined ? KiSwitchDefaults.size : props.size,
+    provided: { checked: props.checked !== undefined },
   };
 }

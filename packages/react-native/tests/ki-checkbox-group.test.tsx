@@ -1,6 +1,7 @@
 // @native:ki-checkbox-group
 // @spec:077-ki-checkbox-group
 
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -134,4 +135,34 @@ it('S11 accepts a controlled child proposal through the explicit group value', a
   await view.rerender(fields(example([], false), groups));
   expect(state(europe()).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S5 S6 S8 registers a single ordered group and restores its starting selection', async () => {
+  const named = { name: 'region' };
+  const childName = { name: 'ignored-child' };
+  const form = await renderAuthoredForm(
+    <KiCheckboxGroup {...named} label="Regions" min={1} errorText="Choose a region">
+      <KiCheckbox {...childName} checked value="eu">
+        Europe
+      </KiCheckbox>
+      <KiCheckbox {...childName} value="am">
+        Americas
+      </KiCheckbox>
+      <KiCheckbox {...childName} checked value="ap" disabled>
+        Asia Pacific
+      </KiCheckbox>
+    </KiCheckboxGroup>,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Americas' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { region: ['eu', 'am'] } });
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Europe' }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Americas' }));
+  form.submitted.mockClear();
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Regions: Choose a region' })).toBeTruthy();
+  await form.reset();
+  expect(await form.entries()).toEqual([['region', 'eu']]);
 });

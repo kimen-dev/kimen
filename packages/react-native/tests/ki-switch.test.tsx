@@ -1,6 +1,8 @@
 // @native:ki-switch
 // @spec:008-ki-switch
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -135,4 +137,37 @@ it('S1 emits input once before change on each guarded activation', async () => {
   expect(change.mock.calls).toEqual(input.mock.calls);
 
   expect(order).toEqual(['input', 'change', 'input', 'change']);
+});
+
+it('S10 S11 S12 S18 S21 submits enabled switch values and restores both defaults', async () => {
+  const alerts = { name: 'alerts', defaultChecked: true, value: 'yes' };
+  const weekly = { name: 'weekly' };
+  const form = await renderAuthoredForm(
+    <>
+      <KiSwitch {...alerts}>Alerts</KiSwitch>
+      <KiSwitch {...weekly}>Weekly</KiSwitch>
+    </>,
+    [tokens],
+  );
+  expect(await form.entries()).toEqual([['alerts', 'yes']]);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Alerts' }));
+  await fireEvent.press(screen.getByRole('switch', { name: 'Weekly' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenLastCalledWith({ values: { weekly: 'on' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([['alerts', 'yes']]);
+});
+
+it('S13 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiSwitch {...{ name: 'choice' }} checked>
+        Choice
+      </KiSwitch>
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('switch', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

@@ -416,7 +416,21 @@ function generateComponent(tag, definition, stencil, entry) {
       '(options: { accept: string; maxFiles?: number | undefined; maxSize?: number | undefined }) => readonly { uri: string; name: string; type?: string; size?: number }[] | Promise<readonly { uri: string; name: string; type?: string; size?: number }[]>',
       'Open the host picker and return portable file descriptors. Return an empty array when the person cancels.',
     ],
-    defaultValue: ['string', 'Initial and reset text for an uncontrolled native composer.'],
+    defaultValue: [
+      {
+        'ki-checkbox-group': 'string[]',
+        'ki-combobox': 'string | string[]',
+        'ki-number-input': 'number',
+        'ki-rating': 'number',
+        'ki-slider': 'number | string',
+      }[tag] ?? 'string',
+      'Initial and reset value for an uncontrolled native field.',
+    ],
+    defaultChecked: [
+      'boolean',
+      'Initial and reset checked state for an uncontrolled native field.',
+    ],
+    type: ['"button" | "submit" | "reset"', 'Native form action. Omit for an ordinary button.'],
     announcementText: ['string', 'Explicit spoken text for an authored message body.'],
     showActionsLabel: [
       'string',

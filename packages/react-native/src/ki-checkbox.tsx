@@ -1,7 +1,10 @@
+import { useAuthoredField, useFormDisabled, useKiForm } from './form-controller.js';
+import { plainSlotText } from './overlay-text.js';
+import type { ComponentRef } from 'react';
 import '#kimen-glyph/check';
 import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
-import { use, useState } from 'react';
+import { use, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
@@ -31,12 +34,37 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
     setMixedOverride(false);
   }
 
-  const checked = group?.checked ?? options.checked;
+  const target = useRef<ComponentRef<typeof View>>(null);
+  const initial = useRef(options.defaultChecked ?? false);
+  const [picked, setPicked] = useState(initial.current);
+  const form = useKiForm();
+  const hostOwned =
+    options.provided.checked ||
+    options.controlled === true ||
+    (!form && options.defaultChecked === undefined);
+  const checked = group?.checked ?? (hostOwned ? options.checked : picked);
   const mixed = options.indeterminate && (options.controlled === true || !mixedOverride);
-  const disabled = options.disabled || Boolean(group?.disabled);
+  const disabled = useFormDisabled(options.disabled || Boolean(group?.disabled));
   const invalidMessage =
     touched && options.required && !group && !checked ? options.errorText : undefined;
-  const error = disabled ? undefined : (custom.error ?? invalidMessage);
+  const field = useAuthoredField(
+    {
+      name: options.name,
+      label: options.accessibilityLabel ?? plainSlotText(options.children),
+      target,
+      value: checked ? (options.value ?? 'on') : undefined,
+      disabled,
+      invalid: custom.error ?? (options.required && !checked ? (options.errorText ?? true) : false),
+      reset: () => {
+        if (!hostOwned) setPicked(initial.current);
+        custom.withdraw();
+        setTouched(false);
+        setMixedOverride(false);
+      },
+    },
+    !group,
+  );
+  const error = disabled ? undefined : (custom.error ?? field.error ?? invalidMessage);
   const size = options.size;
   const dimension =
     size === 'sm'
@@ -56,6 +84,8 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
   return (
     <View style={{ direction, alignSelf: 'flex-start', flexShrink: 1 }}>
       <FieldChoice
+        target={target}
+        onLayout={field.onLayout}
         role="checkbox"
         label={options.accessibilityLabel}
         hint={fieldHint(labelHint, error ?? options.helpText)}
@@ -96,6 +126,8 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
           options.onKiActivate?.({ current: checked, proposed: next });
           if (options.controlled) return;
           custom.withdraw();
+          field.clearError();
+          if (!group && !hostOwned) setPicked(next);
           setMixedOverride(true);
           setTouched(true);
           options.onInput?.({ checked: next });

@@ -1,6 +1,8 @@
 // @native:ki-rating
 // @spec:120-ki-rating
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -9,7 +11,7 @@ import { selectNativeTheme as material } from '@kimen/react-native/theme/materia
 import { tokens as materialRating } from '@kimen/react-native/theme/material3/ki-rating';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-rating';
-import { hosts, paint, renderThemed, styles, themed } from './support.js';
+import { hosts, paint, renderThemed, styles, themed, state } from './support.js';
 
 it('S4 S5 S6 S9 S16 announces one adjustable score and performs bounded steps', async () => {
   const change = jest.fn();
@@ -199,4 +201,31 @@ it.each([
   expect(rating.props.accessibilityValue).toMatchObject({ now: value });
   expect(activate).not.toHaveBeenCalled();
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S10 S11 S12 requires a rating, submits the chosen score and resets to no rating', async () => {
+  const form = await renderAuthoredForm(<KiRating name="quality" label="Quality" required />, [
+    tokens,
+  ]);
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  await fireEvent(screen.getByRole('adjustable', { name: /Quality/u }), 'accessibilityAction', {
+    nativeEvent: { actionName: 'increment' },
+  });
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { quality: 1 } });
+  await form.reset();
+  expect(await form.entries()).toEqual([]);
+});
+
+it('S13 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiRating name="choice" label="Choice" value={3} required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('adjustable', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

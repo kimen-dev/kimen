@@ -98,6 +98,12 @@ export interface KiIconButtonProps {
    */
   selectedSlot?: ReactNode;
   /**
+   * Native form action. Omit for an ordinary button.
+   *
+   * Native form actions are opt-in for icon buttons.
+   */
+  type?: "button" | "submit" | "reset";
+  /**
    * Called once when the app or assistive technology activates the control.
    *
    * Preserve React activation without a DOM click event.

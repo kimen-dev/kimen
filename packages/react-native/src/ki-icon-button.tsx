@@ -1,3 +1,4 @@
+import { useFormAction, useFormDisabled } from './form-controller.js';
 import type { ReactElement } from 'react';
 import { Platform, View } from 'react-native';
 
@@ -23,7 +24,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     accessibilityHint,
     onClick,
     onKiChange,
-    disabled,
+    disabled: ownDisabled,
     loading,
     loadingLabel,
     selected,
@@ -31,10 +32,17 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     variant,
     size,
     tone,
+    type,
   } = resolveKiIconButtonProps(props);
+  const disabled = useFormDisabled(ownDisabled);
   const theme = useComponentTheme('ki-icon-button');
   const selection = useSelection(selected, toggle, onKiChange);
   const checked = toggle ? selection.selected : pressed;
+  const formAction = useFormAction(
+    checked === undefined ? type : undefined,
+    disabled || loading,
+    onClick,
+  );
   const android = Platform.OS === 'android';
   const reportedExpanded = android && disabled ? undefined : expanded;
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
@@ -60,7 +68,8 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
       counter={counter}
       onActivate={() => {
         selection.activate();
-        onClick?.();
+        if (formAction) formAction();
+        else onClick?.();
       }}
     >
       {() => (

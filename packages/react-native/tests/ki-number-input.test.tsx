@@ -1,6 +1,8 @@
 // @native:ki-number-input
 // @spec:091-ki-number-input
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -157,4 +159,52 @@ it('S3 step actions do not create a pending edit when the host declines the valu
   expect(edit.mock.calls).toEqual([[{ value: 4 }]]);
   expect(change.mock.calls).toEqual([[{ value: 4 }]]);
   expect(editor()).toHaveProp('value', '3');
+});
+
+it('S7 S8 blocks an empty required number and resets its uncontrolled value', async () => {
+  const named = { name: 'quantity', defaultValue: 3 };
+  const form = await renderAuthoredForm(
+    <KiNumberInput {...named} label="Quantity" required errorText="Enter a quantity" />,
+    [tokens],
+  );
+  const input = screen.getByLabelText('Quantity', { exact: false });
+  expect(await form.entries()).toEqual([['quantity', 3]]);
+  await fireEvent.changeText(input, '');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Quantity: Enter a quantity' })).toBeTruthy();
+  await form.reset();
+  expect(await form.entries()).toEqual([['quantity', 3]]);
+});
+
+it('S9 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiNumberInput {...{ name: 'choice' }} label="Choice" value={3} required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S7 respects an explicitly empty controlled number when the host declines a step', async () => {
+  const change = jest.fn();
+  const form = await renderAuthoredForm(
+    <KiNumberInput
+      name="seats"
+      label="Seats"
+      value={undefined}
+      required
+      steppers
+      onChange={change}
+    />,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Increase Seats' }));
+  expect(change).toHaveBeenCalledWith({ value: 1 });
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(await form.entries()).toEqual([]);
 });

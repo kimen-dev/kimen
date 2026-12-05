@@ -28,14 +28,63 @@ export interface KiNativeFormField {
   readonly reset?: (() => void) | undefined;
 }
 
+interface RegisteredField {
+  readonly error: string | undefined;
+  readonly submit: (() => void) | undefined;
+  readonly onLayout: (() => void) | undefined;
+  readonly submitOnEditing: (() => void) | undefined;
+  readonly clearError: () => void;
+}
+
 interface NativeFormContext {
   readonly controller: KiNativeFormController;
   readonly errors: ReadonlyMap<string, string>;
+  readonly requiredFieldLabel: string;
+  readonly clearError: (id: string) => void;
+  readonly submitFrom: (entry: KiNativeFormEntry | undefined) => void;
+  readonly submitOnEditing: () => void;
+  readonly registerSubmitter: (id: string, activate: () => void) => () => void;
   readonly refreshLayout: () => void;
   readonly register: (id: string, read: () => KiNativeFormField) => () => void;
 }
 
 export const NativeForm = createContext<NativeFormContext | null>(null);
+export const DisabledFormFieldset = createContext(false);
+
+export function useFormDisabled(disabled = false): boolean {
+  const inherited = use(DisabledFormFieldset);
+  return disabled || inherited;
+}
+
+export function useFormAction(
+  type: 'button' | 'submit' | 'reset' | undefined,
+  blocked: boolean,
+  onClick: (() => void) | undefined,
+  name?: string,
+  value?: string,
+): (() => void) | undefined {
+  const form = use(NativeForm);
+  const register = type === 'submit' ? form?.registerSubmitter : undefined;
+  const id = useId();
+  function activate() {
+    if (!form || blocked) return;
+    onClick?.();
+    if (type === 'reset') form.controller.reset();
+    if (type === 'submit') form.submitFrom(name ? [name, value ?? ''] : undefined);
+  }
+  const action = useRef(activate);
+  useInsertionEffect(() => {
+    action.current = activate;
+  });
+  useInsertionEffect(
+    () =>
+      register?.(id, () => {
+        action.current();
+      }),
+    [id, register],
+  );
+  return form && (type === 'reset' || type === 'submit') ? activate : undefined;
+}
 
 /** A composite can own submission for a specific form controller without changing validation. */
 export const FormSubmitRequest = createContext<{
@@ -55,23 +104,58 @@ export function useKiFormField(field: KiNativeFormField): {
 export function useRegisteredField(
   id: string,
   field: KiNativeFormField,
-): {
-  error: string | undefined;
-  submit: (() => void) | undefined;
-  onLayout: (() => void) | undefined;
-} {
+  participates = true,
+): RegisteredField {
   const context = use(NativeForm);
-  const register = context?.register;
+  const inheritedDisabled = useFormDisabled();
+  const register = participates ? context?.register : undefined;
   const current = useRef(field);
   useInsertionEffect(() => {
-    current.current = field;
-  }, [field]);
+    current.current = inheritedDisabled
+      ? {
+          name: field.name,
+          disabled: true,
+          reset: field.reset,
+          target: field.target,
+          layoutTarget: field.layoutTarget,
+        }
+      : field;
+  }, [field, inheritedDisabled]);
   useInsertionEffect(() => register?.(id, () => current.current), [id, register]);
   return {
     error: context?.errors.get(id),
     submit: context?.controller.submit,
-    onLayout: context?.refreshLayout,
+    onLayout: register ? context?.refreshLayout : undefined,
+    submitOnEditing: context?.submitOnEditing,
+    clearError: () => {
+      context?.clearError(id);
+    },
   };
+}
+
+export function useAuthoredField(
+  field: Omit<KiNativeFormField, 'name' | 'validate'> & {
+    name: string | undefined;
+    invalid?: boolean | string | undefined;
+  },
+  participates = true,
+): RegisteredField {
+  const context = use(NativeForm);
+  const { invalid, name, ...entry } = field;
+  return useRegisteredField(
+    useId(),
+    {
+      ...entry,
+      name: name ?? '',
+      validate: () =>
+        typeof invalid === 'string'
+          ? invalid.trim() || context?.requiredFieldLabel
+          : invalid
+            ? context?.requiredFieldLabel
+            : undefined,
+    },
+    participates,
+  );
 }
 
 /** Access actions from within the native form or its actions slot. */

@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  *
  * When to use: Choose a single value from individually focusable KiRadio options.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiRadioGroupProps {
   /**
@@ -95,6 +95,13 @@ export interface KiRadioGroupProps {
    */
   labelHint?: string | undefined;
   /**
+   * Form-data key for the selected option's value. Omit when the group should
+   * not contribute a form entry.
+   * When NOT to use: do not put `name` on `ki-radio` options; their internal
+   * native inputs are intentionally unnamed.
+   */
+  name?: string | undefined;
+  /**
    * Adds the localized labelHint to the accessible name. The English fallback is “(required)”.
    *
    * @defaultValue false
@@ -131,6 +138,12 @@ export interface KiRadioGroupProps {
    * After the user selects a different available option.
    */
   onChange?: (detail: { value: string }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string;
 }
 
 const KiRadioGroupDefaults = {
@@ -141,7 +154,7 @@ const KiRadioGroupDefaults = {
   value: "",
 } as const satisfies Partial<KiRadioGroupProps>;
 
-export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroupProps & Required<Pick<KiRadioGroupProps, keyof typeof KiRadioGroupDefaults>> & { requiredInstruction: string | undefined } {
+export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroupProps & Required<Pick<KiRadioGroupProps, keyof typeof KiRadioGroupDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...props,
     disabled: props.disabled === undefined ? KiRadioGroupDefaults.disabled : props.disabled,
@@ -149,6 +162,7 @@ export function resolveKiRadioGroupProps(props: KiRadioGroupProps): KiRadioGroup
     required: props.required === undefined ? KiRadioGroupDefaults.required : props.required,
     size: props.size === undefined ? KiRadioGroupDefaults.size : props.size,
     value: props.value === undefined ? KiRadioGroupDefaults.value : props.value,
+    provided: { value: props.value !== undefined },
     requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

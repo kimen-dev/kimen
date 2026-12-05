@@ -1,6 +1,7 @@
 // @native:ki-combobox
 // @spec:095-ki-combobox
 
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -178,4 +179,25 @@ it('S7 Backspace removes only the last chip from an empty query and keeps the ed
   expect(change.mock.calls).toEqual([[{ value: ['ro'] }]]);
   expect(editor()).toBe(input);
   expect(state(editor()).expanded).toBe(true);
+});
+
+it('S10 S11 S12 submits committed choices under one name and resets without accepting the query', async () => {
+  const form = await renderAuthoredForm(
+    <KiCombobox name="city" label="Cities" multiple required errorText="Choose a city">
+      {options}
+    </KiCombobox>,
+    groups,
+  );
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Uncommitted');
+  await fireEvent(modal(), 'requestClose');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'Rome' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
+  await fireEvent(modal(), 'requestClose');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { city: ['ro', 'pa'] } });
+  await form.reset();
+  expect(await form.entries()).toEqual([]);
 });

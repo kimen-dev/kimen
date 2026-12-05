@@ -44,6 +44,12 @@ Feature: Native form composites expose mobile actions
     When the user submits the form
     Then the response preserves both files' names, MIME types, byte sizes and URIs
     And the repeated name retains both its text and file values
+
+  # S7
+  Scenario: A disabled native fieldset takes precedence over a nested fieldset
+    Given a disabled native fieldset contains an enabled fieldset with a named editor
+    When the outer fieldset becomes enabled
+    Then the editor becomes available and contributes its preserved value
 ```
 
 ## Scenario Family Coverage
@@ -53,7 +59,7 @@ Feature: Native form composites expose mobile actions
 | Core behavior | S1, S3, S4, S5 | Native reorder, adjustment, and dismissal. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5 | Native focus and actions expose equivalent outcomes. |
-| Form participation | S6 | Portable file descriptors survive collection and submission. |
+| Form participation | S6, S7 | Portable entries survive collection and disabled groups preserve their fields. |
 | Theming | | Existing web theme scenarios apply through the generated native theme. |
 
 ## Derived from
@@ -179,10 +185,10 @@ Feature: Native form composites expose mobile actions
 | S7 | Adapted | Hit positions follow logical direction and accessibility steps retain numeric order. |
 | S8 | Applies | A read-only score exposes one image. |
 | S9 | Adapted | The adjustable element exposes its name, bounds and score. |
-| S10 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S11 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S12 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S13 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S10 | Applies | A named rating contributes its selected numeric score. |
+| S11 | Applies | A required rating with no choice blocks submission. |
+| S12 | Applies | Reset restores the uncontrolled starting rating. |
+| S13 | Applies | A disabled KiFormFieldset makes the rating unavailable and excludes its entry. |
 | S14 | Adapted | The generated theme supplies fill and stroke. |
 | S15 | Adapted | Increased contrast and distinct shapes adapt forced colours. |
 | S16 | Adapted | Adjustment is immediate with no animation. |
@@ -209,14 +215,14 @@ Feature: Native form composites expose mobile actions
 | S2 | Applies | The range endpoints cannot cross. |
 | S3 | Adapted | Native increment and decrement actions replace the web key handler. |
 | S4 | Adapted | Each thumb has a separate name and formatted value. Android reports fractional values in integer step units. |
-| S5 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
-| S6 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S5 | Applies | A named slider contributes a number for one thumb and a comma-separated pair for a range. |
+| S6 | Applies | Reset restores the uncontrolled starting selection. |
 | S7 | Adapted | A token-backed boundary distinguishes the unfilled track from adjoining surfaces when needed. |
 | S8 | Adapted | An RTL centered track fills toward the logical minimum. |
 | S9 | Applies | An upward drag increases a vertical value. |
 | S10 | Adapted | Each actual thumb responder is at least 44 dp. |
 | S11 | Not applicable | The native A2UI renderer belongs to a later lot. |
-| S12 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S12 | Applies | A disabled KiFormFieldset makes the slider unavailable and excludes its entry. |
 | S13 | Not applicable | React boolean props replace markup attribute coercion. |
 | S14 | Adapted | The generated native theme styles each grip independently of the track. |
 | S15 | Adapted | The theme supplies disabled thumb paint. |
@@ -246,11 +252,11 @@ Feature: Native form composites expose mobile actions
 | S27 | Adapted | A native text editor uses the shared prefix match to locate options. |
 | S11 | Applies | The native trigger exposes its name, role and current value. |
 | S12 | Adapted | A named native list exposes individually named option rows and their selected state. |
-| S13 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S14 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S15 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S16 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S24 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S13 | Applies | The selected value submits under the field name. |
+| S14 | Applies | A required empty select blocks submission. |
+| S15 | Applies | Reset restores the uncontrolled starting selection. |
+| S16 | Applies | A disabled KiFormFieldset makes the select inert and excludes its entry. |
+| S24 | Applies | A select with no committed selection contributes no entry. |
 | S17 | Adapted | The generated native theme supplies all styling. |
 | S18 | Adapted | The host selects a dark theme profile. |
 | S19 | Adapted | The native direction follows the platform. |
@@ -310,9 +316,9 @@ Feature: Native form composites expose mobile actions
 | S7 | Applies | Backspace removes the last choice from an empty query without closing or moving focus from the editor. |
 | S8 | Adapted | The field exposes its name, current text and announced result count. |
 | S9 | Applies | Each selected value has a separately named remove action. |
-| S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
-| S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
-| S12 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
+| S10 | Applies | Committed selections submit as repeated entries under the control name. |
+| S11 | Applies | A required combobox needs a committed selection before submission. |
+| S12 | Applies | Reset restores the uncontrolled starting selection and discards the query. |
 | S13 | Adapted | The generated theme supplies field and row tokens. |
 | S14 | Adapted | Native contrast preference adapts forced colours. |
 | S15 | Adapted | Pending text is static under reduced motion. |
@@ -341,8 +347,8 @@ Feature: Native form composites expose mobile actions
 | S12 | Adapted | The native search box and region carry the authored name. |
 | S13 | Adapted | The native input describes and announces suggestion counts. |
 | S14 | Adapted | A native Back action dismisses the modal and returns screen-reader focus. Android Back and Escape and iOS accessibility escape reach the native dismissal path. |
-| S15 | Not applicable | Browser form association is replaced by host-owned values. |
-| S16 | Not applicable | Browser reset is replaced by host-owned values. |
+| S15 | Applies | The named search submits the current query. |
+| S16 | Applies | Reset restores the uncontrolled initial query. |
 | S17 | Adapted | The generated native theme supplies bar and surface styling. |
 | S18 | Adapted | Native logical row layout follows platform direction. |
 | S19 | Adapted | Native increased contrast supplies focus treatment. |

@@ -1,6 +1,7 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
@@ -722,4 +723,27 @@ it('S9 names and activates a trailing button whose labelled KiIcon has no regist
   );
   await fireEvent.press(screen.getByRole('button', { name: 'North' }));
   expect(remove).toHaveBeenCalledTimes(1);
+});
+
+it('S10 S11 S12 submits selected list values in reading order and restores initial selection', async () => {
+  const named = { name: 'route', required: true };
+  const form = await renderAuthoredForm(
+    <KiList {...named} label="Route" selection="multiple">
+      <KiListItem value="north" selected>
+        North
+      </KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(option('South'));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { route: ['north', 'south'] } });
+  await fireEvent.press(option('North'));
+  await fireEvent.press(option('South'));
+  form.submitted.mockClear();
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  await form.reset();
+  expect(await form.entries()).toEqual([['route', 'north']]);
 });

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceProps {
+  readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
+  readonly onLayout?: (() => void) | undefined;
   readonly role: 'checkbox' | 'radio' | 'switch';
   readonly label?: string | undefined;
   readonly hint?: string | undefined;
@@ -22,6 +24,8 @@ interface ChoiceProps {
 }
 
 export function FieldChoice({
+  target,
+  onLayout,
   role,
   label,
   hint,
@@ -38,7 +42,7 @@ export function FieldChoice({
 }: ChoiceProps): ReactElement {
   const { tokens, direction } = useComponentTheme();
   const [focused, setFocused] = useState(false);
-  const target = Math.max(tokens['ki-control-size-touch'], minTarget);
+  const touchSize = Math.max(tokens['ki-control-size-touch'], minTarget);
   const labelText =
     children != null && children !== '' && children !== false ? (
       <Text style={labelStyle}>{children}</Text>
@@ -50,6 +54,8 @@ export function FieldChoice({
 
   return (
     <Pressable
+      ref={target}
+      onLayout={onLayout}
       accessible
       accessibilityRole={role}
       accessibilityLabel={label}
@@ -68,8 +74,8 @@ export function FieldChoice({
       style={{
         direction,
         alignSelf: 'flex-start',
-        minWidth: target,
-        minHeight: target,
+        minWidth: touchSize,
+        minHeight: touchSize,
         flexShrink: 1,
         flexDirection: 'row',
         alignItems: 'center',

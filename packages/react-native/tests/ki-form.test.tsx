@@ -2,12 +2,14 @@
 // @spec:217-ki-form
 // @spec:281-react-native-form-composites
 
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
-import { KiForm, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type {
   KiFormContent,
   KiFormField,
@@ -906,6 +908,25 @@ it.each(prototypeNames)(
     });
   },
 );
+
+it('S7 reenables a nested field with its authored value after the outer fieldset becomes enabled', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const form = (disabled: boolean) => (
+    <KiForm formRef={controller}>
+      <KiFormFieldset disabled={disabled}>
+        <KiFormFieldset disabled={false}>
+          <KiInput name="route" label="Route" defaultValue="North" />
+        </KiFormFieldset>
+      </KiFormFieldset>
+    </KiForm>
+  );
+  const view = await renderThemed(form(true), { groups: [...groups, inputTokens] });
+  expect(screen.getByLabelText('Route').props.editable).toBe(false);
+  expect(await controller.current?.getFormData()).toEqual([]);
+  await view.rerender(themed(form(false), { groups: [...groups, inputTokens] }));
+  expect(screen.getByLabelText('Route').props.editable).toBe(true);
+  expect(await controller.current?.getFormData()).toEqual([['route', 'North']]);
+});
 
 it.each(['replacement', 'unmount'] as const)(
   'S1 S3 discards the pre-commit submission snapshot on %s',

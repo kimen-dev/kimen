@@ -32,6 +32,10 @@ import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 
 ## Submitting authored fields
 
+Give a built-in field a `name` to include it in `KiForm` data. A Checkbox or Switch submits its authored value (default `"on"`) when checked. A checkbox group, list or multiple Combobox contributes repeated entries in selection or reading order as defined by the control. Required fields and custom errors block submission. Readonly text remains in the payload. Wrap a group in `KiFormFieldset disabled` to disable its fields and actions while preserving their values.
+
+Set an uncontrolled field's `defaultValue` or `defaultChecked` to seed it and restore it on reset. Controlled fields preserve the values passed in by the app. Use `type="submit"` or `type="reset"` for authored `KiButton` and `KiIconButton` actions. The default editor action activates the first authored submit button, or submits directly through the controller. An explicit `KiButton` submitter can contribute its own `name` and `value`.
+
 Register an authored field in a child of `KiForm` with `useKiFormField`. The app owns field values, validators, reset callbacks, and any file picker. Pass the picker descriptor's `name`, MIME `type`, byte `size`, and `uri`. Repeated field names become arrays in `onKiSubmit`. Use `layoutTarget` when the measured view differs from the field’s focus target.
 
 Await `formRef.current?.getFormData()` for ordered entries and `formRef.current?.validate()` for validity. KiForm measures the committed native fields before reading, validating or submitting them. Fields with measurements follow visual reading order, from top to bottom and logical start to end. Fields without measurements keep their registration slot, and registration order breaks ties.

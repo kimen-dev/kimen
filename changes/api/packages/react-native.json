@@ -360,7 +360,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    expanded?: \"false\" | \"true\" | undefined;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+          "signature": "interface KiButtonProps {\n    controlled?: boolean | undefined;\n    current?: boolean;\n    disabled?: boolean;\n    expanded?: \"false\" | \"true\" | undefined;\n    href?: string | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    name?: string | undefined;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    type?: \"button\" | \"reset\" | \"submit\";\n    value?: string | undefined;\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
         }
       },
       "target": "./dist/ki-button.js"
@@ -612,7 +612,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    controlled?: boolean | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    onInput?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiCheckboxProps {\n    checked?: boolean;\n    controlled?: boolean | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    indeterminate?: boolean;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\";\n    value?: string | undefined;\n    onKiActivate?: (detail: {\n        current: boolean;\n        proposed: boolean;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    onInput?: (detail: {\n        checked: boolean;\n    }) => void;\n    defaultChecked?: boolean;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-checkbox.js"
@@ -636,7 +636,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiCheckboxGroupProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    max?: number | undefined;\n    min?: number | undefined;\n    orientation?: \"horizontal\" | \"vertical\";\n    value?: string[];\n    onKiChange?: (detail: KiCheckboxGroupChangeDetail) => void;\n    children?: ReactNode;\n}"
+          "signature": "interface KiCheckboxGroupProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    max?: number | undefined;\n    min?: number | undefined;\n    name?: string | undefined;\n    orientation?: \"horizontal\" | \"vertical\";\n    value?: string[];\n    onKiChange?: (detail: KiCheckboxGroupChangeDetail) => void;\n    children?: ReactNode;\n    defaultValue?: string[];\n}"
         }
       },
       "target": "./dist/ki-checkbox-group.js"
@@ -750,7 +750,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiComboboxProps {\n    addLabel?: string;\n    allowCustom?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    emptyLabel?: string;\n    errorText?: string | undefined;\n    filter?: \"contains\" | \"none\" | \"starts-with\";\n    helpText?: string | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    multiple?: boolean;\n    name?: string | undefined;\n    placeholder?: string;\n    removeLabel?: string;\n    required?: boolean;\n    resultCountLabel?: string;\n    resultOneLabel?: string;\n    value?: string | string[];\n    onKiInput?: (detail: {\n        value: string;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string | string[];\n    }) => void;\n    closeLabel?: string;\n}"
+          "signature": "interface KiComboboxProps {\n    addLabel?: string;\n    allowCustom?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    emptyLabel?: string;\n    errorText?: string | undefined;\n    filter?: \"contains\" | \"none\" | \"starts-with\";\n    helpText?: string | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    multiple?: boolean;\n    name?: string | undefined;\n    placeholder?: string;\n    removeLabel?: string;\n    required?: boolean;\n    resultCountLabel?: string;\n    resultOneLabel?: string;\n    value?: string | string[];\n    onKiInput?: (detail: {\n        value: string;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string | string[];\n    }) => void;\n    defaultValue?: string | string[];\n    closeLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-combobox.js"
@@ -1232,6 +1232,18 @@
           ],
           "signature": "interface KiFormField {\n    readonly type: 'string' | 'number' | 'integer' | 'boolean';\n    readonly title?: string;\n    readonly description?: string;\n    readonly format?: 'email' | 'uri' | 'date';\n    readonly enum?: readonly string[];\n    readonly enumNames?: readonly string[];\n    readonly oneOf?: readonly {\n        const: string;\n        title?: string;\n    }[];\n    readonly default?: Scalar;\n    readonly minLength?: number;\n    readonly maxLength?: number;\n    readonly minimum?: number;\n    readonly maximum?: number;\n    readonly examples?: readonly string[];\n}"
         },
+        "KiFormFieldset": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function KiFormFieldset({ children, disabled }: KiFormFieldsetProps): ReactElement;"
+        },
+        "KiFormFieldsetProps": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiFormFieldsetProps {\n    readonly children?: ReactNode;\n    readonly disabled?: boolean;\n}"
+        },
         "KiFormProps": {
           "kinds": [
             "type"
@@ -1398,7 +1410,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiIconButtonProps {\n    disabled?: boolean;\n    expanded?: boolean | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    pressed?: boolean | undefined;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    counter?: ReactNode;\n    selectedSlot?: ReactNode;\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
+          "signature": "interface KiIconButtonProps {\n    disabled?: boolean;\n    expanded?: boolean | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    pressed?: boolean | undefined;\n    selected?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    toggle?: boolean;\n    tone?: \"danger\" | \"neutral\" | \"success\";\n    variant?: \"ghost\" | \"outline\" | \"primary\" | \"quaternary\" | \"secondary\" | \"tertiary\";\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    children?: ReactNode;\n    counter?: ReactNode;\n    selectedSlot?: ReactNode;\n    type?: \"button\" | \"submit\" | \"reset\";\n    onClick?: () => void;\n    accessibilityHint?: string;\n}"
         }
       },
       "target": "./dist/ki-icon-button.js"
@@ -1452,7 +1464,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiInputProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    minlength?: number | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    type?: \"email\" | \"password\" | \"search\" | \"tel\" | \"text\" | \"url\";\n    value?: string;\n    action?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n}"
+          "signature": "interface KiInputProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    minlength?: number | undefined;\n    name?: string | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    type?: \"email\" | \"password\" | \"search\" | \"tel\" | \"text\" | \"url\";\n    value?: string;\n    action?: ReactNode;\n    end?: ReactNode;\n    start?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n}"
         }
       },
       "target": "./dist/ki-input.js"
@@ -1494,7 +1506,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiListProps {\n    label?: string | undefined;\n    selection?: \"multiple\" | \"none\" | \"single\";\n    value?: null | string & {} | string[];\n    onKiChange?: (detail: KiListChangeDetail) => void;\n    children?: ReactNode;\n}"
+          "signature": "interface KiListProps {\n    label?: string | undefined;\n    name?: string | undefined;\n    required?: boolean;\n    selection?: \"multiple\" | \"none\" | \"single\";\n    value?: null | string & {} | string[];\n    onKiChange?: (detail: KiListChangeDetail) => void;\n    children?: ReactNode;\n}"
         },
         "KiListValue": {
           "kinds": [
@@ -1764,7 +1776,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiNumberInputProps {\n    customError?: string | undefined;\n    decreaseLabel?: string;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    format?: Intl.NumberFormatOptions | undefined;\n    helpText?: string | undefined;\n    increaseLabel?: string;\n    invalidNumberMessage?: string;\n    label: string;\n    max?: number | undefined;\n    maximumMessage?: string;\n    min?: number | undefined;\n    minimumMessage?: string;\n    required?: boolean;\n    step?: number;\n    steppers?: boolean;\n    unit?: string | undefined;\n    value?: number | undefined;\n    onChange?: (detail: {\n        value: number | undefined;\n    }) => void;\n    onInput?: (detail: {\n        value: number | undefined;\n    }) => void;\n    lang?: string;\n}"
+          "signature": "interface KiNumberInputProps {\n    customError?: string | undefined;\n    decreaseLabel?: string;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    format?: Intl.NumberFormatOptions | undefined;\n    helpText?: string | undefined;\n    increaseLabel?: string;\n    invalidNumberMessage?: string;\n    label: string;\n    max?: number | undefined;\n    maximumMessage?: string;\n    min?: number | undefined;\n    minimumMessage?: string;\n    name?: string | undefined;\n    required?: boolean;\n    step?: number;\n    steppers?: boolean;\n    unit?: string | undefined;\n    value?: number | undefined;\n    onChange?: (detail: {\n        value: number | undefined;\n    }) => void;\n    onInput?: (detail: {\n        value: number | undefined;\n    }) => void;\n    defaultValue?: number;\n    lang?: string;\n}"
         }
       },
       "target": "./dist/ki-number-input.js"
@@ -2004,7 +2016,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiRadioGroupProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    labelHint?: string | undefined;\n    required?: boolean;\n    size?: \"md\" | \"sm\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n}"
+          "signature": "interface KiRadioGroupProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    required?: boolean;\n    size?: \"md\" | \"sm\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n}"
         }
       },
       "target": "./dist/ki-radio-group.js"
@@ -2022,7 +2034,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiRatingProps {\n    controlled?: boolean | undefined;\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiActivate?: (detail: {\n        current: number;\n        proposed: number;\n    }) => void;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n}"
+          "signature": "interface KiRatingProps {\n    controlled?: boolean | undefined;\n    disabled?: boolean;\n    iconName?: string;\n    label: string;\n    max?: number;\n    name?: string | undefined;\n    optionLabel?: string;\n    optionSingularLabel?: string;\n    precision?: number;\n    ratedLabel?: string;\n    readonly?: boolean;\n    required?: boolean;\n    requiredMessage?: string;\n    scoreLabel?: string;\n    tone?: \"neutral\" | \"primary\";\n    value?: number;\n    onKiActivate?: (detail: {\n        current: number;\n        proposed: number;\n    }) => void;\n    onKiChange?: (detail: {\n        value: number;\n    }) => void;\n    defaultValue?: number;\n}"
         }
       },
       "target": "./dist/ki-rating.js"
@@ -2082,7 +2094,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiSearchProps {\n    backLabel?: string;\n    clearLabel?: string;\n    highlight?: boolean;\n    label?: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    mode?: \"auto\" | \"docked\" | \"fullscreen\";\n    name?: string | undefined;\n    open?: boolean;\n    placeholder?: string;\n    recentLabel?: string;\n    removeRecentLabel?: string;\n    suggestionCountPlural?: string;\n    suggestionCountSingular?: string;\n    suggestionsLabel?: string;\n    value?: string;\n    onKiClear?: () => void;\n    onKiInput?: (detail: KiSearchValueDetail & {\n        requestId: number;\n    }) => void;\n    onKiRemoveRecent?: (detail: KiSearchValueDetail) => void;\n    onKiSearch?: (detail: KiSearchValueDetail) => void;\n    children?: ReactNode;\n    leading?: ReactNode;\n    results?: ReactNode;\n    trailing?: ReactNode;\n    suggestionsRequestId?: number;\n}"
+          "signature": "interface KiSearchProps {\n    backLabel?: string;\n    clearLabel?: string;\n    highlight?: boolean;\n    label?: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    mode?: \"auto\" | \"docked\" | \"fullscreen\";\n    name?: string | undefined;\n    open?: boolean;\n    placeholder?: string;\n    recentLabel?: string;\n    removeRecentLabel?: string;\n    suggestionCountPlural?: string;\n    suggestionCountSingular?: string;\n    suggestionsLabel?: string;\n    value?: string;\n    onKiClear?: () => void;\n    onKiInput?: (detail: KiSearchValueDetail & {\n        requestId: number;\n    }) => void;\n    onKiRemoveRecent?: (detail: KiSearchValueDetail) => void;\n    onKiSearch?: (detail: KiSearchValueDetail) => void;\n    children?: ReactNode;\n    leading?: ReactNode;\n    results?: ReactNode;\n    trailing?: ReactNode;\n    defaultValue?: string;\n    suggestionsRequestId?: number;\n}"
         },
         "KiSearchValueDetail": {
           "kinds": [
@@ -2160,7 +2172,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiSelectProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    placeholder?: string;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    closeLabel?: string;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
+          "signature": "interface KiSelectProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    placeholder?: string;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n    closeLabel?: string;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
         }
       },
       "target": "./dist/ki-select.js"
@@ -2220,7 +2232,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiSliderProps {\n    centered?: boolean;\n    currency?: string;\n    disabled?: boolean;\n    format?: \"currency\" | \"number\" | \"percent\";\n    helpText?: string | undefined;\n    label?: string | undefined;\n    marks?: number;\n    max?: number;\n    maximumLabel?: string | undefined;\n    min?: number;\n    minimumLabel?: string | undefined;\n    name?: string | undefined;\n    orientation?: \"horizontal\" | \"vertical\";\n    range?: boolean;\n    step?: number;\n    value?: number | string | undefined;\n    onChange?: (detail: {\n        value: number | string;\n    }) => void;\n    onInput?: (detail: {\n        value: number | string;\n    }) => void;\n    lang?: string;\n}"
+          "signature": "interface KiSliderProps {\n    centered?: boolean;\n    currency?: string;\n    disabled?: boolean;\n    format?: \"currency\" | \"number\" | \"percent\";\n    helpText?: string | undefined;\n    label?: string | undefined;\n    marks?: number;\n    max?: number;\n    maximumLabel?: string | undefined;\n    min?: number;\n    minimumLabel?: string | undefined;\n    name?: string | undefined;\n    orientation?: \"horizontal\" | \"vertical\";\n    range?: boolean;\n    step?: number;\n    value?: number | string | undefined;\n    onChange?: (detail: {\n        value: number | string;\n    }) => void;\n    onInput?: (detail: {\n        value: number | string;\n    }) => void;\n    defaultValue?: number | string;\n    lang?: string;\n}"
         }
       },
       "target": "./dist/ki-slider.js"
@@ -2442,7 +2454,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiSwitchProps {\n    checked?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    helpText?: string | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\";\n    children?: ReactNode;\n    end?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    onInput?: (detail: {\n        checked: boolean;\n    }) => void;\n    accessibilityLabel?: string;\n}"
+          "signature": "interface KiSwitchProps {\n    checked?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    helpText?: string | undefined;\n    name?: string | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\";\n    value?: string | undefined;\n    children?: ReactNode;\n    end?: ReactNode;\n    onChange?: (detail: {\n        checked: boolean;\n    }) => void;\n    onInput?: (detail: {\n        checked: boolean;\n    }) => void;\n    defaultChecked?: boolean;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-switch.js"
@@ -2574,7 +2586,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTextareaProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    maxlengthErrorText?: string | undefined;\n    minlength?: number | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    rows?: number;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n}"
+          "signature": "interface KiTextareaProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    maxlengthErrorText?: string | undefined;\n    minlength?: number | undefined;\n    name?: string | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    rows?: number;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n}"
         }
       },
       "target": "./dist/ki-textarea.js"

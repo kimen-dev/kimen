@@ -805,29 +805,23 @@
         "reason": "Browser-controlled downloads require host ownership on native."
       },
       {
-        "members": ["prop:name"],
-        "reason": "There is no browser form serialization."
-      },
-      {
         "members": ["prop:rel"],
         "reason": "Browser link relation flags have no native equivalent."
       },
       {
         "members": ["prop:target"],
         "reason": "Native links do not select a browser browsing context."
-      },
-      {
-        "members": ["prop:type"],
-        "reason": "Native buttons do not submit or reset an HTML form."
-      },
-      {
-        "members": ["prop:value"],
-        "reason": "There is no browser form serialization."
       }
     ],
     "hostMembers": {
       "onClick": "Preserve React activation without a DOM click event.",
       "accessibilityHint": "Adapt the React host accessibility description to native accessibility."
+    },
+    "preserveOmitted": {
+      "type": {
+        "source": "'submit'",
+        "reason": "Native buttons without an explicit action continue to behave as ordinary buttons, including inside composite controls."
+      }
     },
     "traceability": [
       {
@@ -1444,13 +1438,10 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -1459,9 +1450,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "trackOmissions": {
+      "checked": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -1507,10 +1501,6 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "dependentDefaults": {
@@ -1527,9 +1517,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {
@@ -1879,6 +1872,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "closeLabel": "Names the native suggestions dismissal action."
     },
     "trackOmissions": {
@@ -3698,6 +3692,7 @@
       }
     ],
     "hostMembers": {
+      "type": "Native form actions are opt-in for icon buttons.",
       "onClick": "Preserve React activation without a DOM click event.",
       "accessibilityHint": "Adapt the React host accessibility description to native accessibility."
     },
@@ -4042,10 +4037,6 @@
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       },
       {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
-      },
-      {
         "members": ["prop:aiSuggestionText"],
         "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes carry their own accessible name for provenance."
       }
@@ -4056,9 +4047,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {
@@ -4215,10 +4209,6 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."
-      },
-      {
-        "members": ["prop:name", "prop:required"],
-        "reason": "Native lists have no ElementInternals, browser form submission or validity."
       }
     ],
     "traceability": [
@@ -5024,13 +5014,10 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "lang": "Supplies the same explicit locale as a web field lang attribute. By default the native device locale is used."
     },
     "guidance": {
@@ -5039,8 +5026,8 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
     },
     "traceability": [
@@ -5722,10 +5709,6 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "guidance": {
@@ -5734,9 +5717,15 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
+    },
+    "trackOmissions": {
+      "value": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -5799,6 +5788,9 @@
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
     ],
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
+    },
     "traceability": [
       {
         "matrix": "281-react-native-form-composites",
@@ -5983,6 +5975,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "suggestionsRequestId": "Associates async suggestion children with their native request so late batches can be discarded."
     },
     "nativeTypes": {
@@ -6254,6 +6247,7 @@
       "value": "An explicit empty value can identify an authored empty option. An omitted value opens with no selection."
     },
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "closeLabel": "Labels the explicit iOS and Android modal dismissal action.",
       "openerRef": "References the actual select trigger for a native form error summary."
     },
@@ -6453,6 +6447,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "lang": "Native locale for its value announcement."
     }
   },
@@ -7112,13 +7107,10 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name", "prop:value"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -7127,9 +7119,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "trackOmissions": {
+      "checked": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -7565,10 +7560,6 @@
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "guidance": {
@@ -7577,9 +7568,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {

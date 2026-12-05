@@ -1,3 +1,5 @@
+import { useAuthoredField, useFormDisabled, useKiForm } from './form-controller.js';
+import type { ComponentRef } from 'react';
 import '#kimen-glyph/minus';
 import '#kimen-glyph/plus';
 import { getIcon } from '#kimen-shared/icon-registry';
@@ -8,7 +10,7 @@ import {
   numberBounds,
   stepNumber,
 } from '#kimen-shared/number-input-numeric';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import type { AccessibilityActionInfo } from 'react-native';
@@ -32,7 +34,13 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     () => createNumberCodec(options.lang, options.format),
     [options.lang, options.format],
   );
-  const value = finiteNumber(options.value);
+  const initial = useRef(finiteNumber(options.defaultValue));
+  const formTarget = useRef<ComponentRef<typeof TextInput>>(null);
+  const [picked, setPicked] = useState(initial.current);
+  const form = useKiForm();
+  const hostOwned =
+    Object.hasOwn(options, 'value') || (!form && options.defaultValue === undefined);
+  const value = hostOwned ? finiteNumber(options.value) : picked;
   const [external, setExternal] = useState(value);
   const [draft, setDraft] = useState<string>();
   const [focused, setFocused] = useState(false);
@@ -49,7 +57,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     }
   }
   useAnnouncement(adjustment);
-  const disabled = options.disabled;
+  const disabled = useFormDisabled(options.disabled);
   const [min, max] = numberBounds(options.min, options.max);
   const invalid = candidate === undefined && Boolean(draft?.trim());
   const message =
@@ -58,7 +66,30 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       : touched && options.required && candidate === undefined
         ? options.errorText?.trim()
         : undefined;
-  const error = disabled ? undefined : (custom.error ?? message);
+  const submitted = hostOwned ? value : clampNumber(candidate, min, max);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target: formTarget,
+    value: submitted,
+    invalid:
+      custom.error ??
+      (invalid
+        ? (options.errorText ?? options.invalidNumberMessage)
+        : options.required && submitted === undefined
+          ? (options.errorText ?? true)
+          : false),
+    reset: () => {
+      if (!hostOwned) setPicked(initial.current);
+      setDraft(undefined);
+      setEditStart(undefined);
+      setTouched(false);
+      setAdjustment(undefined);
+      custom.withdraw();
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error ?? message);
   const display = candidate === undefined ? undefined : codec.display(candidate);
   const text =
     draft ?? (value === undefined ? '' : focused ? codec.edit(value) : codec.display(value));
@@ -80,6 +111,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   function edit(next: string): void {
     if (disabled || next === text) return;
     custom.withdraw();
+    field.clearError();
     setDraft(next);
     setEditStart((start) => start ?? { value });
     setAdjustment(undefined);
@@ -100,6 +132,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       setAdjustment(template.replaceAll('{value}', () => adjusted));
       options.onInput?.({ value: clamped });
     }
+    if (!hostOwned && !invalid) setPicked(clamped);
     if (clamped !== editStart.value) options.onChange?.({ value: clamped });
   }
 
@@ -107,8 +140,10 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     if (!available) return;
     setEditStart(undefined);
     custom.withdraw();
+    field.clearError();
     setDraft(undefined);
     setAdjustment(undefined);
+    if (!hostOwned) setPicked(next);
     options.onInput?.({ value: next });
     options.onChange?.({ value: next });
   }
@@ -224,6 +259,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       >
         {options.steppers && stepper(false)}
         <TextInput
+          ref={formTarget}
+          onLayout={field.onLayout}
           accessibilityLabel={options.label}
           accessibilityRole="adjustable"
           accessibilityHint={fieldHint(error ?? options.helpText)}

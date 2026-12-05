@@ -1,6 +1,8 @@
 // @native:ki-select
 // @spec:005-ki-select
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -283,4 +285,37 @@ it('S1 S25 resolves a controlled duplicate whose live value no longer matches', 
     text: 'First route',
   });
   expect(change.mock.calls).toEqual([[{ value: 'x' }]]);
+});
+
+it('S13 S14 S15 S24 omits an empty select, requires a choice and restores the initial choice', async () => {
+  const form = await renderAuthoredForm(
+    <KiSelect name="region" label="Region" required errorText="Choose a region">
+      {options}
+    </KiSelect>,
+    groups,
+  );
+  expect(await form.entries()).toEqual([]);
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Region: Choose a region' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Region Required' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { region: 'eu' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([]);
+});
+
+it('S16 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiSelect name="choice" label="Choice" value="eu" required>
+        {options}
+      </KiSelect>
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByRole('combobox', { name: 'Choice Required' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

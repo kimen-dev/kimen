@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  *
  * When to use: Choose an independent option, including a mixed selection.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiCheckboxProps {
   /**
@@ -90,6 +90,11 @@ export interface KiCheckboxProps {
    */
   labelHint?: string | undefined;
   /**
+   * Form-data key contributed when the checkbox is checked.
+   * When NOT to use: omit when the checkbox should not submit a value.
+   */
+  name?: string | undefined;
+  /**
    * Requires the checkbox to be checked before form submission can proceed.
    * The invalid appearance appears after a blocked submission attempt or an
    * invalidating user toggle, never on initial render.
@@ -139,6 +144,12 @@ export interface KiCheckboxProps {
    */
   onInput?: (detail: { checked: boolean }) => void;
   /**
+   * Initial and reset checked state for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultChecked?: boolean;
+  /**
    * Accessible name for the control.
    *
    * Supports a label for icon-only or custom React children, in place of the browser host aria-label.
@@ -155,7 +166,7 @@ const KiCheckboxDefaults = {
   size: "md",
 } as const satisfies Partial<KiCheckboxProps>;
 
-export function resolveKiCheckboxProps(props: KiCheckboxProps): KiCheckboxProps & Required<Pick<KiCheckboxProps, keyof typeof KiCheckboxDefaults>> {
+export function resolveKiCheckboxProps(props: KiCheckboxProps): KiCheckboxProps & Required<Pick<KiCheckboxProps, keyof typeof KiCheckboxDefaults>> & { provided: { checked: boolean } } {
   return {
     ...props,
     checked: props.checked === undefined ? KiCheckboxDefaults.checked : props.checked,
@@ -164,5 +175,6 @@ export function resolveKiCheckboxProps(props: KiCheckboxProps): KiCheckboxProps 
     indeterminate: props.indeterminate === undefined ? KiCheckboxDefaults.indeterminate : props.indeterminate,
     required: props.required === undefined ? KiCheckboxDefaults.required : props.required,
     size: props.size === undefined ? KiCheckboxDefaults.size : props.size,
+    provided: { checked: props.checked !== undefined },
   };
 }

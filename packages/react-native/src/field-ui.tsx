@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
 import { Platform, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
@@ -61,6 +61,7 @@ export function FieldMessage({
 }
 
 export function FieldGroupLabel({
+  target,
   role,
   label,
   accessibilityLabel = label,
@@ -72,6 +73,7 @@ export function FieldGroupLabel({
   style,
 }: {
   readonly accessibilityLabel?: string;
+  readonly target?: RefObject<ComponentRef<typeof View> | null>;
   readonly role: 'group' | 'radiogroup';
   readonly label: string;
   readonly hidden: boolean;
@@ -85,6 +87,7 @@ export function FieldGroupLabel({
   // heading in TalkBack with an explicit importance instead.
   return (
     <View
+      ref={target}
       accessible={Platform.OS !== 'android'}
       importantForAccessibility="yes"
       role={role}

@@ -39,3 +39,9 @@ Feature: Native form composites expose mobile actions
     When the user submits the form
     Then the response preserves both files' names, MIME types, byte sizes and URIs
     And the repeated name retains both its text and file values
+
+  # S7
+  Scenario: A disabled native fieldset takes precedence over a nested fieldset
+    Given a disabled native fieldset contains an enabled fieldset with a named editor
+    When the outer fieldset becomes enabled
+    Then the editor becomes available and contributes its preserved value

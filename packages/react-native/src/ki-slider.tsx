@@ -1,3 +1,5 @@
+import type { ComponentRef } from 'react';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import {
   formatSlider,
   moveBySteps,
@@ -43,7 +45,10 @@ const defaults = resolveKiSliderProps({});
 export function KiSlider(props: KiSliderProps): ReactElement {
   const options = resolveKiSliderProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-slider');
-  const [picked, setPicked] = useState(options.value);
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue);
+  const formTarget = useRef<ComponentRef<typeof View>>(null);
+  const [picked, setPicked] = useState(initial.current);
   const [draft, setDraft] = useState<Drag>();
   const [focused, setFocused] = useState<SliderThumb>();
   const length = useRef(0);
@@ -58,7 +63,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     (options.value !== undefined && !sliderChanged(authored, active.current));
   const selection = draft && followsGesture(draft) ? draft.current : authored;
   useLayoutEffect(() => {
-    if (drag.current && (options.disabled || !followsGesture(drag.current))) {
+    if (drag.current && (disabled || !followsGesture(drag.current))) {
       drag.current = null;
       setDraft(undefined);
     }
@@ -103,6 +108,19 @@ export function KiSlider(props: KiSliderProps): ReactElement {
   }
 
   const pending = useRef<{ value: ReturnType<typeof serializeSlider> }>(null);
+  const field = useAuthoredField({
+    name: options.name,
+    label,
+    target: formTarget,
+    disabled,
+    value: serializeSlider(authored, options.range),
+    reset: () => {
+      pending.current = null;
+      drag.current = null;
+      setDraft(undefined);
+      if (options.value === undefined) setPicked(initial.current);
+    },
+  });
   useLayoutEffect(() => {
     const detail = pending.current;
     pending.current = null;
@@ -140,7 +158,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
   }
 
   function grant(event: GestureResponderEvent, thumb?: SliderThumb) {
-    if (options.disabled || length.current <= 0 || drag.current) return;
+    if (disabled || length.current <= 0 || drag.current) return;
     const local = vertical ? event.nativeEvent.locationY : event.nativeEvent.locationX;
     const ratio = local / length.current;
     const position =
@@ -165,7 +183,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
   function move(event: GestureResponderEvent) {
     const active = drag.current;
-    if (!active || !followsGesture(active) || options.disabled || length.current <= 0) return;
+    if (!active || !followsGesture(active) || disabled || length.current <= 0) return;
     const distance = (page(event) - active.origin) / length.current;
     preview(active, active.position + (backwards ? -distance : distance));
   }
@@ -176,12 +194,12 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     setDraft(undefined);
     if (active === null || !followsGesture(active) || !sliderChanged(active.start, active.current))
       return;
-    if (cancelled || options.disabled) emitInput(active.start);
+    if (cancelled || disabled) emitInput(active.start);
     else commit(active.current);
   }
 
   function adjust(thumb: SliderThumb, steps: number) {
-    if (options.disabled || drag.current) return;
+    if (disabled || drag.current) return;
     const next = updateSliderThumb(
       selection,
       thumb,
@@ -196,7 +214,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
   function responder(thumb?: SliderThumb) {
     return {
-      onStartShouldSetResponder: () => !options.disabled,
+      onStartShouldSetResponder: () => !disabled,
       onResponderGrant: (event: GestureResponderEvent) => {
         grant(event, thumb);
       },
@@ -219,13 +237,9 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     const pressed = draft?.thumb === index;
     const grip =
       tokens[
-        options.disabled
-          ? 'ki-slider-thumb-disabled-bg'
-          : pressed
-            ? 'ki-surface-s2'
-            : 'ki-slider-thumb-bg'
+        disabled ? 'ki-slider-thumb-disabled-bg' : pressed ? 'ki-surface-s2' : 'ki-slider-thumb-bg'
       ];
-    const border = options.disabled
+    const border = disabled
       ? tokens['ki-slider-thumb-disabled-border']
       : formInk(tokens, tokens['ki-slider-thumb-border'], grip);
 
@@ -236,15 +250,17 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
     return (
       <View
+        ref={index === 0 ? formTarget : undefined}
+        onLayout={index === 0 ? field.onLayout : undefined}
         {...responder(index)}
-        accessible={Platform.OS !== 'android' || !options.disabled}
-        screenReaderFocusable={options.disabled && Platform.OS === 'android'}
+        accessible={Platform.OS !== 'android' || !disabled}
+        screenReaderFocusable={disabled && Platform.OS === 'android'}
         importantForAccessibility="yes"
-        focusable={!options.disabled}
+        focusable={!disabled}
         accessibilityRole="adjustable"
         accessibilityLabel={options.range ? `${label} ${suffix}` : label}
         accessibilityHint={options.helpText}
-        accessibilityState={{ disabled: options.disabled }}
+        accessibilityState={{ disabled: disabled }}
         accessibilityValue={adjustableValue(
           {
             min: index === 1 ? selection[0] : scale.min,
@@ -254,9 +270,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
           },
           scale,
         )}
-        accessibilityActions={
-          options.disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]
-        }
+        accessibilityActions={disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
           if (actionName === 'increment') adjust(index, 1);
           if (actionName === 'decrement') adjust(index, -1);
@@ -293,7 +307,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
                 : [...tokens['ki-slider-thumb-shadow']],
           }}
         >
-          {focused === index && !options.disabled && (
+          {focused === index && !disabled && (
             <FormFocusRing tokens={tokens} radius={tokens['ki-slider-thumb-radius']} />
           )}
         </View>
