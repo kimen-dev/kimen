@@ -164,10 +164,39 @@ test('@spec:018-project-integrity-hardening S6 prerelease runs the full browser 
   assert.equal(gateStep.exec(browserJob)?.[1], browserGate);
   assert.doesNotMatch(browserJob, /KIMEN_GATE_SCOPE|KIMEN_AFFECTED|--plan/u);
   assert.ok(browserJob.indexOf(browserGate) > browserJob.indexOf(installEngine));
-  assert.ok(browserJob.indexOf(browserGate) < browserJob.indexOf(candidateConsumer));
+  assert.ok(!browserJob.includes(candidateConsumer));
 });
 
-test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation and candidate verification', () => {
+test('S6 and S8 a failed ordinary WebKit shard cannot block the packed WebKit check', () => {
+  const ordinary = readJob(releaseWorkflow, 'browser');
+  const packed = readJob(releaseWorkflow, 'packed-browser');
+  const claims = readJob(releaseWorkflow, 'capability-claims');
+  const publish = readJob(releaseWorkflow, 'publish');
+
+  assert.doesNotMatch(ordinary, /^ {4}needs:/mu);
+  assert.match(ordinary, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/mu);
+  assert.deepEqual(readYamlList(packed, 'needs'), ['validate-core']);
+  assert.deepEqual(readYamlList(packed, 'engine'), ['chromium', 'firefox', 'webkit']);
+  assert.equal(readNestedYamlScalar(packed, 'strategy', 'fail-fast'), 'false');
+  assert.match(packed, /artifact-ids: \$\{\{ needs\.validate-core\.outputs\.artifact-id \}\}/u);
+  assert.doesNotMatch(packed, /gates-browser\.sh|allow-chromium-userns\.sh/u);
+  assert.match(packed, /node scripts\/release\/packed-consumer\.mjs/u);
+
+  // The failed ordinary shard cannot suppress the packed job. Either failure
+  // still stops capability binding and publication.
+  const conclusions = {
+    'validate-core': 'success',
+    browser: 'failure',
+    'packed-browser': 'failure',
+  };
+  const eligible = (job) =>
+    readYamlList(job, 'needs').every((need) => conclusions[need] === 'success');
+  assert.equal(eligible(packed), true);
+  assert.equal(eligible(claims), false);
+  assert.equal(eligible(publish), false);
+});
+
+test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation', () => {
   assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
 });
 
@@ -220,10 +249,20 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
 // Only the browser jobs install a browser, so only they reach the hosts it
 // comes from.
 test('@spec:018-project-integrity-hardening S6 prerelease permits the runner apt sources required by Playwright where it installs a browser', () => {
-  for (const jobName of ['validate-core', 'browser', 'verify-candidate', 'capability-claims']) {
+  for (const jobName of [
+    'validate-core',
+    'browser',
+    'packed-browser',
+    'verify-candidate',
+    'capability-claims',
+  ]) {
     const job = readJob(releaseWorkflow, jobName);
     const installsBrowser = job.includes('playwright install');
-    assert.equal(installsBrowser, jobName === 'browser', `${jobName} browser install`);
+    assert.equal(
+      installsBrowser,
+      ['browser', 'packed-browser'].includes(jobName),
+      `${jobName} browser install`,
+    );
     for (const endpoint of [
       /^ {12}azure\.archive\.ubuntu\.com:80$/m,
       /^ {12}dl\.google\.com:443$/m,
@@ -335,6 +374,11 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
       'run: bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"',
       'name: gate-evidence-browser-${{ matrix.engine }}-${{ matrix.shard }}',
     ],
+    [
+      'packed-browser',
+      'node scripts/release/packed-consumer.mjs',
+      'name: gate-evidence-packed-${{ matrix.engine }}',
+    ],
   ];
   for (const [jobName, gate, artifact] of kept) {
     const steps = readJob(releaseWorkflow, jobName).split(/^ {6}- /mu);
@@ -346,10 +390,9 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
     const smokeStep = steps.findIndex((step) =>
       /candidate-cli\.mjs smoke|node scripts\/release\/packed-consumer\.mjs/u.test(step),
     );
-    assert.ok(
-      smokeStep > gateStep && keepStep > smokeStep,
-      `${jobName} must bind evidence after validating the packed consumer`,
-    );
+    if (jobName === 'validate-core') {
+      assert.ok(smokeStep > gateStep && keepStep > smokeStep, 'keep Node consumer evidence');
+    }
     assert.match(steps[keepStep], /^ {8}uses: actions\/upload-artifact@[a-f0-9]{40} /mu);
     assert.match(steps[keepStep], /^ {10}overwrite: false$/mu);
     assert.doesNotMatch(steps[keepStep], /^ {8}if:/mu, 'evidence is kept only after a green gate');
@@ -376,7 +419,12 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   const binding = 'node scripts/gates/check-capabilities.mjs';
 
   // It runs once every core and browser gate has run at the candidate SHA...
-  assert.deepEqual(readYamlList(claims, 'needs'), ['validate-core', 'browser', 'verify-candidate']);
+  assert.deepEqual(readYamlList(claims, 'needs'), [
+    'validate-core',
+    'browser',
+    'packed-browser',
+    'verify-candidate',
+  ]);
   assert.match(claims, /ref: \$\{\{ needs\.validate-core\.outputs\.source-sha \}\}/u);
   assert.match(claims, /^ {10}pattern: gate-evidence-\*$/mu);
   assert.match(claims, /^ {4}permissions:\n {6}contents: read$/mu);
@@ -384,7 +432,8 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   assert.equal(occurrenceCount(claims, compose), 1);
   assert.match(claims, /--core "\$evidence\/gate-evidence-core\/current-run\.tsv"/u);
   assert.match(claims, /--output "\$RUNNER_TEMP\/release-gate-evidence\.tsv"/u);
-  assert.match(claims, /^ {12}"\$evidence"\/gate-evidence-browser-\*\/current-run\.tsv$/mu);
+  assert.match(claims, /^ {12}"\$evidence"\/gate-evidence-browser-\*\/current-run\.tsv /mu);
+  assert.match(claims, /^ {12}"\$evidence"\/gate-evidence-packed-\*\/current-run\.tsv$/mu);
   // ...and binds the claims to that composed record, failing on any error.
   assert.equal(occurrenceCount(claims, binding), 1);
   assert.equal(occurrenceCount(claims, '--write-evidence'), 1);
@@ -394,8 +443,10 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   assert.match(claims, /^ {10}set -euo pipefail$/mu);
 });
 
-test('@spec:018-project-integrity-hardening S6 browsers and independent verification consume validate-core output', () => {
-  assert.deepEqual(readYamlList(readJob(releaseWorkflow, 'browser'), 'needs'), ['validate-core']);
+test('@spec:018-project-integrity-hardening S6 packed consumers and independent verification consume validate-core output', () => {
+  assert.deepEqual(readYamlList(readJob(releaseWorkflow, 'packed-browser'), 'needs'), [
+    'validate-core',
+  ]);
   assert.deepEqual(readYamlList(readJob(releaseWorkflow, 'verify-candidate'), 'needs'), [
     'validate-core',
   ]);
@@ -431,6 +482,7 @@ test('@spec:018-project-integrity-hardening S6 publication needs the complete pr
     'validate-core',
     'verify-candidate',
     'browser',
+    'packed-browser',
     'capability-claims',
   ]);
   assert.doesNotMatch(publish, /always\(\)|failure\(\)|cancelled\(\)|continue-on-error/u);
@@ -479,13 +531,20 @@ test('@spec:018-project-integrity-hardening S7 the nightly release dry run valid
     /^ {4}if: github\.event_name == 'push' && github\.ref_type == 'tag' && needs\.validate-core\.outputs\.mode == 'release'$/mu,
   );
   assert.match(publish, /^ {4}environment:\n {6}name: npm$/mu);
-  // ...while every validation job runs unconditionally, outside the npm
-  // environment and without an OIDC token.
-  for (const jobName of ['validate-core', 'browser', 'verify-candidate', 'capability-claims']) {
-    assert.doesNotMatch(
+  // Every validation job stays outside the npm environment and has no OIDC token.
+  for (const jobName of [
+    'validate-core',
+    'browser',
+    'packed-browser',
+    'verify-candidate',
+    'capability-claims',
+  ]) {
+    assert.doesNotMatch(readJob(releaseWorkflow, jobName), /^ {4}environment:|id-token/mu, jobName);
+  }
+  for (const jobName of ['packed-browser', 'verify-candidate']) {
+    assert.match(
       readJob(releaseWorkflow, jobName),
-      /^ {4}(?:if|environment):|id-token/mu,
-      jobName,
+      /!cancelled\(\) && needs\.validate-core\.outputs\.artifact-id != ''/u,
     );
   }
   assert.doesNotMatch(releaseWorkflow, /\$\{\{\s*secrets\./u, 'release reads no secret');
@@ -525,20 +584,20 @@ test('@spec:018-project-integrity-hardening S6 publication reaches the registry 
 test('@spec:018-project-integrity-hardening S6 each candidate verifier binds the immutable digest exactly once', () => {
   const digestArgument = '--sha256 "${{ needs.validate-core.outputs.candidate-sha256 }}"';
 
-  assert.equal(occurrenceCount(readJob(releaseWorkflow, 'browser'), digestArgument), 1);
+  assert.equal(occurrenceCount(readJob(releaseWorkflow, 'packed-browser'), digestArgument), 1);
   assert.equal(occurrenceCount(readJob(releaseWorkflow, 'verify-candidate'), digestArgument), 1);
 });
 
 test('@spec:018-project-integrity-hardening S8 PR and release use the same packed consumer fence', async () => {
   const ci = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  for (const job of [readJob(ci, 'packed-consumer'), readJob(releaseWorkflow, 'browser')]) {
+  for (const job of [readJob(ci, 'packed-consumer'), readJob(releaseWorkflow, 'packed-browser')]) {
     assert.match(job, /node scripts\/release\/packed-consumer\.mjs/u);
     assert.doesNotMatch(job, /node scripts\/consumer-contract\.mjs/u);
   }
 });
 
 test('@spec:018-project-integrity-hardening S8 exact candidate consumer receives an isolated cache and explicit offline mode', () => {
-  const browserJob = readJob(releaseWorkflow, 'browser');
+  const browserJob = readJob(releaseWorkflow, 'packed-browser');
 
   assert.match(
     browserJob,
@@ -573,18 +632,17 @@ test('S7 the publisher refuses a packed manifest whose runtime dependencies carr
   assert.doesNotMatch(publish, /actions\/checkout|pnpm install|npm (?:ci|install)/u);
 });
 
-// The clean-consumer smoke runs in validate-core, on the candidate it just
-// built and by its digest, before the candidate is uploaded; that job already
-// reaches the registry its third-party dependencies come from.
-test('S7 validate-core smokes the exact candidate in a clean consumer before uploading it', () => {
+// A Node consumer failure blocks publication through validate-core, but
+// does not take the already validated archive away from the packed browsers.
+test('S7 validate-core smokes the immutable candidate used by the independent jobs', () => {
   const validateCore = readJob(releaseWorkflow, 'validate-core');
   const build = 'node scripts/release/candidate-cli.mjs build';
   const smoke = 'node scripts/release/candidate-cli.mjs smoke';
   const upload = 'name: Upload immutable candidate';
 
   assert.equal(occurrenceCount(validateCore, smoke), 1);
-  assert.ok(validateCore.indexOf(build) < validateCore.indexOf(smoke));
-  assert.ok(validateCore.indexOf(smoke) < validateCore.indexOf(upload));
+  assert.ok(validateCore.indexOf(build) < validateCore.indexOf(upload));
+  assert.ok(validateCore.indexOf(upload) < validateCore.indexOf(smoke));
   assert.match(
     validateCore,
     /^ {10}CANDIDATE_SHA256: \$\{\{ steps\.candidate\.outputs\.candidate-sha256 \}\}$/mu,

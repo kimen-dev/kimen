@@ -234,6 +234,7 @@ jobs:
   # finishes at once, green; the maintenance scopes skip it.
   browser:
     name: browser (chromium ${{ matrix.shard }}/4)
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:

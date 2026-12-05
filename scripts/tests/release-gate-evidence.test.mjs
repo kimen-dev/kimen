@@ -59,7 +59,6 @@ function shardEvidence(engine, index, count = SHARDS) {
   );
   if (index === count) rows.push(['browser', 'release-visual-spec:animation/scene:2', 'green']);
   rows.push(['browser', `release-visuals:${engine}`, 'green']);
-  if (index === count) rows.push(['browser', `packed-consumer:${engine}`, 'green']);
   return tsv(
     rows.flatMap((row) => {
       const [, id] = row;
@@ -71,13 +70,41 @@ function shardEvidence(engine, index, count = SHARDS) {
 }
 
 function everyShard(count = SHARDS) {
-  return RELEASE_BROWSER_ENGINES.flatMap((engine) =>
-    Array.from({ length: count }, (_, index) => ({
-      label: `${engine}-${String(index + 1)}`,
-      source: shardEvidence(engine, index + 1, count),
-    })),
-  );
+  return [
+    ...RELEASE_BROWSER_ENGINES.flatMap((engine) =>
+      Array.from({ length: count }, (_, index) => ({
+        label: `${engine}-${String(index + 1)}`,
+        source: shardEvidence(engine, index + 1, count),
+      })),
+    ),
+    ...packedEvidence(),
+  ];
 }
+
+function packedEvidence() {
+  return RELEASE_BROWSER_ENGINES.map((engine) => ({
+    label: `packed-${engine}`,
+    source: tsv([['packed-browser', `packed-consumer:${engine}`, 'green']]),
+  }));
+}
+
+test('S13 independent packed engine evidence is required exactly once', async () => {
+  const core = await coreEvidence();
+  const complete = everyShard();
+  const webkit = complete.find(({ label }) => label === 'packed-webkit');
+  for (const [browser, error] of [
+    [complete.filter((record) => record !== webkit), /no packed consumer evidence for webkit/u],
+    [[...complete, webkit], /webkit packed consumer is recorded twice/u],
+    [
+      complete.map((record) =>
+        record === webkit ? { ...record, source: record.source.replace('green', 'red') } : record,
+      ),
+      /packed-webkit must record exactly one green packed consumer result/u,
+    ],
+  ]) {
+    assert.throws(() => composeReleaseGateEvidence({ core, browser }), error);
+  }
+});
 
 // Every mandatory gate but the browser one green, as gates-core.sh records it.
 async function coreEvidence() {
@@ -420,8 +447,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
       }
       const result = spawnSync('bash', [browserGate, engine], options);
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-      let source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
-      if (shard === SHARDS) source += `browser\tpacked-consumer:${engine}\tgreen\n`;
+      const source = await readFile(join(cacheRoot, 'gate-evidence/current-run.tsv'), 'utf8');
       const withoutReceipts = (evidence) =>
         evidence.replace(/^browser\trelease-visual-(?:plan|spec):.*\n/gmu, '');
       assert.equal(withoutReceipts(source), withoutReceipts(shardEvidence(engine, shard)));
@@ -430,7 +456,7 @@ process.stdout.write(engines[process.argv[1]].executablePath());`,
   }
 
   const composed = composeReleaseGateEvidence({
-    browser,
+    browser: [...browser, ...packedEvidence()],
     core: await coreEvidence(),
   });
   for (const engine of RELEASE_BROWSER_ENGINES) {
@@ -469,7 +495,10 @@ test('@spec:018-project-integrity-hardening S13 the composer CLI writes the comp
   });
 
   assert.equal(await readFile(output, 'utf8'), composed);
-  assert.match(printed, /12 browser shards across chromium, firefox, webkit; test-browser green/u);
+  assert.match(
+    printed,
+    /chromium, firefox, webkit browser shards and packed consumers verified; test-browser green/u,
+  );
   for (const arguments_ of [
     ['--output', output, ...files],
     ['--core', join(root, 'core.tsv'), ...files],
