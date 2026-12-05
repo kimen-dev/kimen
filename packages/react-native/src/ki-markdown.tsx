@@ -22,6 +22,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
+import { markdownBlockText } from './markdown-block-text.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
@@ -314,7 +315,19 @@ export function KiMarkdown(props: KiMarkdownProps) {
       case 'code': {
         const { language, text } = markdownCodeContent(block);
         return (
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <Text
+                style={{
+                  ...body,
+                  fontFamily: tokens['ki-typography-family-mono'],
+                  backgroundColor: mutedFill,
+                }}
+              >
+                {text}
+              </Text>
+            }
+          >
             <MarkdownCode language={language} source={text} writeClipboard={writeClipboard} />
           </Suspense>
         );
@@ -354,7 +367,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
         );
       case 'note':
         return (
-          <Suspense fallback={null}>
+          <Suspense fallback={<Text style={body}>{markdownBlockText(block)}</Text>}>
             <MarkdownNote tone={block.tone}>
               <View style={{ gap }}>{renderBlocks(block.tokens)}</View>
             </MarkdownNote>
