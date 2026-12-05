@@ -20,11 +20,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import {
-  consumeRepeatedEnter,
-  getVerticalKeyboardIntent,
-  isCompositionKey,
-} from '../../utils/keyboard-intent';
+import { getVerticalKeyboardIntent, isCompositionKey } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import {
   changedRange,
@@ -672,7 +668,8 @@ export class KiPromptInput {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (isCompositionKey(event) || this.compositionStart) return;
-    if (consumeRepeatedEnter(event)) return;
+    // Let the textarea handle repeated newlines while suppressing repeated actions.
+    if (event.key === 'Enter' && event.repeat) return;
     const field = this.textarea;
     const key = event.key.toLowerCase();
     if (

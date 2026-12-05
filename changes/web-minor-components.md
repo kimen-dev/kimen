@@ -14,6 +14,7 @@
 - Single-line fields share Enter submission behavior, including the default submitter and the count of owned blocking fields. Combobox keeps the edited query while results are pending and waits for a new Enter.
 - Combobox resolves typed Enter against the displayed results, with an exact label taking precedence over a value match.
 - Enter-driven component actions ignore repeats from a single held press.
+- Prompt Input preserves native newline repetition in both submit modes.
 - Wizard advances from field Enter through its own step action.
 - Form submission and reset work when fields share names with native form methods.
 - Select dismisses its list before the surrounding overlay and honors Escape canceled by the host.
