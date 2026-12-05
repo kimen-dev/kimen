@@ -235,7 +235,10 @@ jobs:
   browser:
     name: browser (chromium ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # The fourth shard also runs the compiled Next SSR sweep (22,896 renders);
+    # it took about 31 minutes on a PR run and was cancelled at 35 in the merge
+    # queue. Sixty minutes matches the release workflow's browser job.
+    timeout-minutes: 60
     permissions:
       contents: read
     strategy:
