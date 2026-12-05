@@ -91,11 +91,13 @@ function bars() {
     const matrix = path.parent?.props.matrix as number[] | undefined;
     if (!matrix) throw new Error('Expected the bar placement matrix');
     const [a, b, c, dScale, x, y] = matrix;
+    const length = -Math.min(...coordinates(d));
     return {
       axes: [a, b, c, dScale],
       x: Number(x),
       y: Number(y),
-      length: -Math.min(...coordinates(d)),
+      length,
+      horizontalLength: Math.abs(Number(c)) * length,
     };
   });
 }
@@ -142,6 +144,14 @@ it('S1 positions single, grouped, stacked and horizontal bars on common baseline
   expect(horizontal.map(({ axes }) => axes)).toEqual(Array(4).fill([0, 1, -1, 0]));
   expect(new Set(horizontal.map(({ x }) => x)).size).toBe(1);
   expect(horizontal.map(({ y }) => y)).toEqual(horizontal.map(({ y }) => y).sort((a, b) => a - b));
+  const unit = first(horizontal).horizontalLength;
+  expect(unit).toBeGreaterThan(0);
+  expect(horizontal.map(({ horizontalLength }) => horizontalLength / unit)).toEqual([
+    expect.closeTo(1),
+    expect.closeTo(2),
+    expect.closeTo(3),
+    expect.closeTo(1),
+  ]);
 });
 
 const trend: KiChartProps = {
