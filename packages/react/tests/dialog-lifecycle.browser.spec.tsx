@@ -253,3 +253,43 @@ it.each([true, false])(
     expect(closed).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S25 accepts a fullscreen close when the host rerenders inside the request', async () => {
+  const ref = createRef<ComponentRef<typeof KiDialog>>();
+  const opened = vi.fn();
+  const onKiClose = vi.fn(() => {
+    flushSync(() => {
+      render('Updated heading');
+    });
+  });
+  function render(heading: string) {
+    root.render(
+      <KiDialog
+        ref={ref}
+        heading={heading}
+        open
+        fullscreen="always"
+        onKiOpen={opened}
+        onKiClose={onKiClose}
+      />,
+    );
+  }
+  flushSync(() => {
+    render('Review decision');
+  });
+  await expect.poll(() => opened.mock.calls.length).toBe(1);
+  const dialog = ref.current;
+  const panel = dialog?.shadowRoot?.querySelector('dialog');
+  if (!dialog || !panel) throw new Error('Missing native dialog');
+  const closed = new Promise((resolve) => {
+    panel.addEventListener('close', resolve, { once: true });
+  });
+
+  panel.dispatchEvent(new Event('cancel', { cancelable: true }));
+  expect(dialog.heading).toBe('Updated heading');
+  expect(dialog.open).toBe(false);
+  await closed;
+  expect(panel.matches(':modal')).toBe(false);
+  expect(onKiClose).toHaveBeenCalledTimes(1);
+  expect(opened).toHaveBeenCalledTimes(1);
+});
