@@ -130,6 +130,25 @@ it('S7 keeps an unkeyed disclosure when the single row becomes an array', async 
   expect(spoken.mock.calls).toEqual([['Arrival', { queue: true }]]);
 });
 
+it.each([false, true])(
+  'S7 keeps a keyed row mounted when its fragment grows (sibling %s)',
+  async (sibling) => {
+    const spoken = announce();
+    const review = item('Review', 'review');
+    const arrival = item('Arrival', 'arrival');
+    const feed = (add: boolean) => {
+      const group = <Fragment key="activity">{add ? [arrival, review] : review}</Fragment>;
+      return <KiTimeline>{sibling ? [group, item('Other', 'other')] : group}</KiTimeline>;
+    };
+    const view = await renderData(feed(false), [timeline]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Review' }));
+    await view.rerender(dataView(feed(true), [timeline]));
+    await advanceWindow();
+    expect(screen.getByText('Review details')).toBeOnTheScreen();
+    expect(spoken.mock.calls).toEqual([['Arrival', { queue: true }]]);
+  },
+);
+
 it('S6 S7 keeps a named list and announces incoming rows together', async () => {
   const spoken = announce();
   const failure = (

@@ -59,8 +59,10 @@ Feature: Timeline presents a chronological activity history
   # S7
   Scenario: Announce a batch of incoming events once
     Given Activity is showing its initial history without a live announcement
+    And Review's details are open
     When two new events arrive together
     Then a polite live region announces the two new event summaries in one update
+    And Review's details remain open
 
   # S8
   Scenario: Restyle the marker, connector and timestamp through tokens

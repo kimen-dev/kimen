@@ -51,6 +51,20 @@ function rowIn(node: ReactNode): ReactElement<KiTimelineItemProps> | undefined {
   return node.type === Fragment ? rowIn(node.props.children) : undefined;
 }
 
+function fragmentRows(element: ReactElement): readonly ReactNode[] | undefined {
+  if (
+    !isValidElement<{ children?: ReactNode; ref?: unknown }>(element) ||
+    element.type !== Fragment ||
+    element.props.ref != null
+  )
+    return undefined;
+  const { children } = element.props;
+  if (Array.isArray(children)) return children as readonly ReactNode[];
+  const row = rowIn(children);
+  // Give an explicit row key its group scope before the group grows.
+  return row && authoredChildKey(row.key) !== undefined ? [children] : undefined;
+}
+
 function collectRows(
   children: readonly ReactNode[],
   scope: readonly string[],
@@ -59,16 +73,10 @@ function collectRows(
     if (Array.isArray(child)) {
       return collectRows(child as readonly ReactNode[], [...scope, String(index)]);
     }
-    if (
-      isValidElement<{ children?: ReactNode; ref?: unknown }>(child) &&
-      child.type === Fragment &&
-      child.props.ref == null &&
-      Array.isArray(child.props.children)
-    ) {
-      return collectRows(child.props.children as readonly ReactNode[], [
-        ...scope,
-        authoredChildKey(child.key) ?? String(index),
-      ]);
+    if (isValidElement(child)) {
+      const nested = fragmentRows(child);
+      if (nested)
+        return collectRows(nested, [...scope, authoredChildKey(child.key) ?? String(index)]);
     }
     return [{ child, scope }];
   });
