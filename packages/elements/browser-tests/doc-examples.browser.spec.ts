@@ -163,7 +163,7 @@ it('S4: reports the listener error when an unavailable tour ends during startup'
   expectSingleTimerError(issues, 'tour end listener failed');
 });
 
-it.each(['0', '', 'Infinity'])(
+it.each(['0', '', 'Infinity', 'Number.EPSILON'])(
   'S4: a recurring interval with delay %j lets a later timeout run',
   async (delay) => {
     expect(

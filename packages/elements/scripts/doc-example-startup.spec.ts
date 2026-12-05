@@ -54,7 +54,7 @@ function install() {
 
 afterEach(() => vi.useRealTimers());
 
-it.each(['0', '', '-1', 'Infinity', 'NaN'])(
+it.each(['0', '', '-1', 'Infinity', 'NaN', 'Number.EPSILON'])(
   'S4: advances the clock between interval ticks with delay %j',
   (delay) => {
     const startup = install();
