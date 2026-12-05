@@ -6,7 +6,11 @@ import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineTooltip } from '../dist/components/ki-tooltip.js';
 import { expectAccessible, parkPointer } from './axe';
-import { exampleSvgTextMeasurements, sceneSvgTextMeasurements } from './contracts';
+import {
+  exampleSvgTextMeasurements,
+  sceneSvgTextMeasurements,
+  verifiesHtmlTextContrast,
+} from './contracts';
 import { auditExampleAccessibility } from './doc-example-axe';
 
 const fixture = document.createElement('main');
@@ -152,6 +156,28 @@ it.each(['plain button', 'tooltip trigger'])(
     );
   },
 );
+
+it('S3: measures unobscured slotted ink and rejects low contrast or pointer-transparent paint', () => {
+  fixture.innerHTML = '<div><span>Review changes</span></div>';
+  const host = fixture.firstElementChild;
+  if (!host) throw new Error('Missing slotted contrast fixture');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `
+    <div style="background:white;color:black;position:relative;display:inline-block">
+      <a href="#review" style="color:inherit"><slot></slot></a>
+      <div hidden style="position:absolute;inset:0;pointer-events:none;background:black"></div>
+    </div>`;
+  const link = shadow.querySelector('a');
+  const cover = shadow.querySelector<HTMLElement>('[hidden]');
+  if (!link || !cover) throw new Error('Missing link or contrast overlay');
+  expect(verifiesHtmlTextContrast(link)).toBe(true);
+  link.style.color = 'lightgray';
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
+  link.style.color = 'black';
+  cover.hidden = false;
+  expect(verifiesHtmlTextContrast(link)).toBe(false);
+  expect(cover.style.pointerEvents).toBe('none');
+});
 
 it('S3: measures large example text and leaves unsupported SVG paint unresolved', () => {
   fixture.innerHTML = `<svg width="160" height="60" style="background: white">

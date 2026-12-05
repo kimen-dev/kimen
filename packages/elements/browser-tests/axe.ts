@@ -21,6 +21,7 @@ import {
   sceneCaptionMeasurement,
   sceneSvgTextMeasurements,
   svgTextMeasurement,
+  verifiesHtmlTextContrast,
 } from './contracts';
 
 export { settleEntryMotion } from './axe-motion';
@@ -43,7 +44,7 @@ interface IncompleteDetail {
   key: string;
   target: string;
   allowed: boolean;
-  trigger?: HTMLButtonElement;
+  overlap?: HTMLElement;
 }
 
 async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<boolean> {
@@ -159,9 +160,6 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             ? String((check.data as { messageKey?: unknown }).messageKey)
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
-        if (key === 'color-contrast/bgOverlap' && node.element instanceof HTMLButtonElement) {
-          return { key, target: String(node.target), allowed: false, trigger: node.element };
-        }
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
@@ -179,14 +177,19 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
           const { ratio, required } = measure(node.element);
           return { key, target: String(node.target), allowed: ratio >= required };
         }
-        if (key === 'color-contrast/elmPartiallyObscuring' && node.element instanceof HTMLElement) {
+        const overlap =
+          key === 'color-contrast/bgOverlap' || key === 'color-contrast/elmPartiallyObscuring';
+        if (overlap && node.element instanceof HTMLElement) {
           const ink = sceneCaptionMeasurement(node.element);
           if (ink) return { key, target: String(node.target), allowed: ink.ratio >= ink.required };
+          return { key, target: String(node.target), allowed: false, overlap: node.element };
         }
         const verified =
           (key === 'aria-valid-attr-value/controlsWithinPopup' &&
             hasVerifiedMenuPopup(node.element)) ||
-          ((key === 'color-contrast/imgNode' || key === 'color-contrast/shortTextContent') &&
+          ((key === 'color-contrast/imgNode' ||
+            key === 'color-contrast/shortTextContent' ||
+            overlap) &&
             hasVerifiedSvgTextContrast(node.element)) ||
           (key === 'color-contrast/nonBmp' && measureKeycapContrast(node.element) === true) ||
           (key === 'frame-tested/unspecified' && isNamedArtifactPreview(node.element));
@@ -327,8 +330,12 @@ export async function expectAccessible(
   expect(results.violations).toEqual([]);
 
   const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
-  for (const { allowed, key, target, trigger } of detailsOf(results)) {
-    if (!allowed && !(trigger && (await hasVerifiedTooltipOverlap(trigger)))) {
+  for (const { allowed, key, target, overlap } of detailsOf(results)) {
+    if (
+      !allowed &&
+      !(overlap instanceof HTMLButtonElement && (await hasVerifiedTooltipOverlap(overlap))) &&
+      !verifiesHtmlTextContrast(overlap)
+    ) {
       untriaged.push({ key, target });
     }
   }

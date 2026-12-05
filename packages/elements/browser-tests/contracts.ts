@@ -226,6 +226,90 @@ function measure(
   };
 }
 
+/** Confirm that the reported HTML text has a clear line of sight to its paint. */
+export function verifiesHtmlTextContrast(element: Element | undefined): boolean {
+  if (!(element instanceof HTMLElement) || !isPainted(element) || isInactive(element)) {
+    return false;
+  }
+  const doc = element.ownerDocument;
+  const view = doc.defaultView;
+  if (!view) return false;
+  const bounds = element.getBoundingClientRect();
+  const restore: (() => void)[] = [];
+  try {
+    for (const candidate of deepElements(doc.body)) {
+      if (getComputedStyle(candidate).pointerEvents !== 'none' || !isPainted(candidate)) continue;
+      const box = candidate.getBoundingClientRect();
+      if (
+        box.right <= bounds.left ||
+        box.left >= bounds.right ||
+        box.bottom <= bounds.top ||
+        box.top >= bounds.bottom
+      ) {
+        continue;
+      }
+      // Hit testing normally omits pointer-transparent paint, including an
+      // opaque overlay. Include it without changing layout or paint order.
+      const value = candidate.style.getPropertyValue('pointer-events');
+      const priority = candidate.style.getPropertyPriority('pointer-events');
+      candidate.style.setProperty('pointer-events', 'auto', 'important');
+      restore.push(() => { candidate.style.setProperty('pointer-events', value, priority); });
+    }
+
+    const range = doc.createRange();
+    const pending: Node[] = [element];
+    let measured = false;
+    for (const node of pending) {
+      if (node instanceof Element) {
+        if (node instanceof SVGElement) continue;
+        const children = node instanceof HTMLSlotElement ? node.assignedNodes() : [];
+        pending.push(...(children.length ? children : (node.shadowRoot ?? node).childNodes));
+        continue;
+      }
+      if (!(node instanceof Text) || !node.data.trim()) continue;
+      const styled = node.assignedSlot ?? node.parentElement;
+      if (!styled || isInactive(styled)) continue;
+      const ancestors = new Set<Element>();
+      const roots = new Set<Document | ShadowRoot>([doc]);
+      for (let parent: Element | null = styled; parent; parent = flatParent(parent)) {
+        ancestors.add(parent);
+        const root = parent.getRootNode();
+        if (root instanceof ShadowRoot) roots.add(root);
+      }
+      if (!ancestors.has(element)) continue;
+      if (!(styled instanceof HTMLSlotElement) && !isPainted(styled)) continue;
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()];
+      for (const line of lines) {
+        const left = Math.max(0, bounds.left, line.left);
+        const top = Math.max(0, bounds.top, line.top);
+        const right = Math.min(view.innerWidth, bounds.right, line.right);
+        const bottom = Math.min(view.innerHeight, bounds.bottom, line.bottom);
+        if (left >= right || top >= bottom) continue;
+        const y = top + (bottom - top) / 2;
+        for (const fraction of [0.2, 0.5, 0.8]) {
+          const x = left + fraction * (right - left);
+          for (const root of roots) {
+            const hit = root.elementFromPoint(x, y);
+            if (!hit || !ancestors.has(hit)) return false;
+          }
+        }
+        const { ratio, required } = measure(
+          styled,
+          getComputedStyle(styled).color,
+          node.data,
+          'text',
+        );
+        if (ratio < required) return false;
+        measured = true;
+      }
+    }
+    return measured;
+  } finally {
+    for (const restorePointerEvents of restore) restorePointerEvents();
+  }
+}
+
 /** Scene text is painted inside the shadow stage, including the Explainer's stages. */
 export function isSceneSvgText(element: Element): boolean {
   if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
@@ -670,6 +754,15 @@ export function svgTextMeasurement(element: SVGTextContentElement, canvas?: Rgba
   const style = getComputedStyle(element);
   let ground: string | undefined;
   const root = element.getRootNode();
+  if (
+    root instanceof ShadowRoot &&
+    root.host.localName === 'ki-chart' &&
+    element.matches('.chart-halo, .cell-status, .cell-step') &&
+    style.paintOrder.startsWith('stroke') &&
+    Number.parseFloat(style.strokeWidth) > 0
+  ) {
+    ground = style.stroke;
+  }
   if (root instanceof ShadowRoot && root.host.localName === 'ki-diagram') {
     const shape = element.parentElement?.querySelector(':scope > :is(rect, polygon, circle)');
     if (element.matches('.node-label') && shape) ground = getComputedStyle(shape).fill;
