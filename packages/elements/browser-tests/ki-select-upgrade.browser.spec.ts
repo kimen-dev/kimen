@@ -374,6 +374,9 @@ it.each(Object.entries(entrypoints))(
             { kind: 'declarative', value: 'Server error' },
             { kind: 'reset' },
             { kind: 'value', value: requested },
+            { kind: 'add' },
+            { kind: 'replace' },
+            { kind: 'remove' },
           ];
           for (const [index, operation] of early.entries()) {
             apply(operation, index);

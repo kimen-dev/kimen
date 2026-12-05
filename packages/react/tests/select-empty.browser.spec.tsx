@@ -697,6 +697,8 @@ it.each(Object.entries(selectDeliveryEntries))(
       for (const resetFirst of [true, false]) {
         const resetForm = realm.document.createElement('form');
         const nativeForm = realm.document.createElement('form');
+        resetForm.addEventListener('input', changed);
+        resetForm.addEventListener('change', changed);
         nativeForm.innerHTML =
           '<select name="country"><option value="">All</option><option value="fr">France</option></select>';
         realm.document.body.append(resetForm, nativeForm);
@@ -739,6 +741,7 @@ it.each(Object.entries(selectDeliveryEntries))(
           expect(selectFormSnapshot(resetField, resetForm, realm)).toEqual(
             selectFormSnapshot(native, nativeForm, realm),
           );
+          expect(changed).not.toHaveBeenCalled();
         } finally {
           resetRoot.unmount();
           resetForm.remove();
