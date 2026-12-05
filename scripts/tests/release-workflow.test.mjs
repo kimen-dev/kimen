@@ -184,16 +184,12 @@ test('S6 and S8 a failed ordinary WebKit shard cannot block the packed WebKit ch
 
   // The failed ordinary shard cannot suppress the packed job. Either failure
   // still stops capability binding and publication.
-  const conclusions = {
-    'validate-core': 'success',
-    browser: 'failure',
-    'packed-browser': 'failure',
-  };
-  const eligible = (job) =>
-    readYamlList(job, 'needs').every((need) => conclusions[need] === 'success');
-  assert.equal(eligible(packed), true);
-  assert.equal(eligible(claims), false);
-  assert.equal(eligible(publish), false);
+  const eligible = (job, failedJob) => !readYamlList(job, 'needs').includes(failedJob);
+  assert.equal(eligible(packed, 'browser'), true);
+  for (const failedJob of ['browser', 'packed-browser']) {
+    assert.equal(eligible(claims, failedJob), false);
+    assert.equal(eligible(publish, failedJob), false);
+  }
 });
 
 test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation', () => {

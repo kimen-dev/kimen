@@ -103,35 +103,28 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
       },
     },
   };
-  const report = {
+  const passed = { status: 'passed', fullName: '123 S14 uses forced-colors CSS' };
+  const makeReport = (assertionResults, numPassedTests = 1) => ({
     success: true,
-    numTotalTests: 2,
-    numPassedTests: 1,
+    numTotalTests: assertionResults.length,
+    numPassedTests,
     numFailedTests: 0,
     numPendingTests: 1,
     numTodoTests: 0,
-    testResults: [
-      {
-        status: 'passed',
-        assertionResults: [
-          { status: 'passed', fullName: '123 S14 uses forced-colors CSS' },
-          inapplicable,
-        ],
-      },
-    ],
-  };
+    testResults: [{ status: 'passed', assertionResults }],
+  });
+  const report = makeReport([passed, inapplicable]);
   assert.equal(countExecutedTests(report, 'vitest', 'webkit'), 1);
   assert.throws(() => countExecutedTests(report, 'vitest', 'chromium'), /skip/u);
   for (const field of ['reason', 'scenario', 'engine', 'status']) {
-    const invalid = structuredClone(report);
-    delete invalid.testResults[0].assertionResults[1].meta.browserApplicability[field];
+    const browserApplicability = Object.fromEntries(
+      Object.entries(inapplicable.meta.browserApplicability).filter(([key]) => key !== field),
+    );
+    const invalid = makeReport([passed, { ...inapplicable, meta: { browserApplicability } }]);
     assert.throws(() => countExecutedTests(invalid, 'vitest', 'webkit'), /skip/u);
   }
-  report.numPassedTests = 0;
-  report.numTotalTests = 1;
-  report.testResults[0].assertionResults.shift();
   assert.throws(
-    () => countExecutedTests(report, 'vitest', 'webkit'),
+    () => countExecutedTests(makeReport([inapplicable], 0), 'vitest', 'webkit'),
     /expected execution evidence/u,
   );
 });
