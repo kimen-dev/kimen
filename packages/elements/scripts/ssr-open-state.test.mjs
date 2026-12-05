@@ -157,3 +157,17 @@ test('S19: a disabled select has a disabled native validity control before upgra
     assert.equal(field.hasAttribute('disabled'), true);
   }
 });
+
+test('S16: Tool Call exposes its authored payload in an initially expanded disclosure', async () => {
+  for (const mode of modes) {
+    for (const state of ['open', 'status="failed"']) {
+      const page = await firstPaint(
+        `<ki-tool-call name="verify" ${state}><p slot="output">Verification result</p></ki-tool-call>`,
+        mode,
+      );
+      const disclosure = surface(page.querySelector('ki-tool-call')).querySelector('details');
+      assert.ok(disclosure.hasAttribute('open'), `${mode} ${state}`);
+      visible(disclosure.querySelector('[part="output"]'));
+    }
+  }
+});
