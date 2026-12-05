@@ -1288,36 +1288,40 @@ describe('ki-select in a real browser', () => {
         .toBeLessThan(1);
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
+      const duration = 10_000;
+      let animation: Animation | undefined;
       if (motion === 'during a sibling animation') {
-        const animation = sibling.animate(
+        animation = sibling.animate(
           { inlineSize: ['20px', '32px'] },
-          { duration: 240, fill: 'forwards' },
+          { duration, fill: 'forwards' },
         );
+      } else if (motion === 'during a scripted animation') {
+        animation = el.animate(
+          { transform: ['translateX(0px)', 'translateX(12px)'] },
+          { duration, fill: 'forwards' },
+        );
+      } else {
+        if (motion === 'during a transition') {
+          el.style.transition = `inset-inline-start ${String(duration)}ms linear`;
+        }
+        el.style.insetInlineStart = '12px';
+        if (motion === 'during a transition') {
+          await expect.poll(() => el.getAnimations().length).toBe(1);
+          [animation] = el.getAnimations();
+        }
+      }
+      if (motion !== 'immediately') {
+        if (!animation) throw new Error('missing clipped trigger animation');
         animation.pause();
         await animation.ready;
-        animation.currentTime = 120;
+        animation.currentTime = duration / 2;
         expect(control.getBoundingClientRect().left - initial.left).toBeCloseTo(6);
         expect(visibleRatio()).toBeCloseTo(0.7);
         await expect
           .poll(() => Math.abs(popup.getBoundingClientRect().left - initial.left - 6))
           .toBeLessThan(1);
         animation.finish();
-      } else if (motion === 'during a scripted animation') {
-        const animation = el.animate(
-          { transform: ['translateX(0px)', 'translateX(12px)'] },
-          { duration: 240, fill: 'forwards' },
-        );
         await animation.finished;
-      } else {
-        const finished =
-          motion === 'during a transition'
-            ? new Promise((resolve) => {
-                el.style.transition = 'inset-inline-start 240ms linear';
-                el.addEventListener('transitionend', resolve, { once: true });
-              })
-            : undefined;
-        el.style.insetInlineStart = '12px';
-        await finished;
       }
       const moved = control.getBoundingClientRect();
       expect(moved.left - initial.left).toBeCloseTo(12);
