@@ -2,9 +2,11 @@
 // @spec:122-ki-tree
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
+import { nativeFormValidity } from './ssr-form-validity.mjs';
 
 async function render(markup, serializeShadowRoot) {
   const { html } = await renderToString(markup, { fullDocument: false, serializeShadowRoot });
@@ -18,6 +20,26 @@ const tree = `<ki-tree label="Project files">
   </ki-tree-item>
 </ki-tree>`;
 const mixed = { default: 'declarative-shadow-dom', scoped: ['ki-tree-item'] };
+
+test('S2: generated scoped editors do not add invalidity to an authored form', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window();
+  try {
+    const markup =
+      '<form data-ssr-source="form"><input name="name" required value="A"><ki-input label="Draft" required></ki-input></form>';
+    const scoped = await render(markup, 'scoped');
+    assert.equal(scoped.querySelector('ki-input input').getAttribute('form'), '');
+    const [form] = nativeFormValidity(window.document, scoped.innerHTML);
+    assert.equal(form.valid, true);
+    assert.equal(form.controls.length, 1);
+    const draft = window.document.querySelector('input[form=""]');
+    assert.equal(draft.validity.valueMissing, true);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
 
 test('S2: scoped markup hides unassigned source while preserving the original text for upgrade', async () => {
   const source = 'const sample = load(3);';
