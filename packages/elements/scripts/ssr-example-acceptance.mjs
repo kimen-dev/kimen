@@ -216,8 +216,8 @@ const openSurfaces = {
   'ki-menu': '[part="popup"]:not([popover])',
   'ki-popover': '[part="surface"]:not([popover])',
   'ki-tour': '[part="panel"]:not([popover])',
-  'ki-command-palette': 'ki-dialog[open]',
-  'ki-lightbox': 'ki-dialog[open]',
+  'ki-command-palette': 'ki-dialog',
+  'ki-lightbox': 'ki-dialog',
   'ki-show-more': '[part="content"]:not(.clamped)',
   'ki-tool-call': 'details[open]',
   'ki-search': '[part="view"]:not([popover])',
@@ -234,17 +234,18 @@ function assertOpenStates(authored, output) {
     if (tag === 'details' || tag === 'dialog') continue;
     const part = openSurfaces[tag];
     assert.ok(part, `Documented open ${tag} needs a first-paint assertion`);
-    const surface = renderedPart(host, part);
+    const rendered = renderedPart(host, part);
+    const nestedDialog = tag === 'ki-command-palette' || tag === 'ki-lightbox';
+    // The Dialog's public property carries the nested opening request.
+    // Check the section delivered to the reader before browser enhancement.
+    const surface = nestedDialog ? renderedPart(rendered, '[data-ssr-fallback]') : rendered;
     assert.ok(
-      firstPaintVisible(surface) && firstPaintVisible(host),
+      firstPaintVisible(surface) && firstPaintVisible(rendered) && firstPaintVisible(host),
       `${tag} must expose its initial open surface`,
     );
     assert.notEqual(surface.getAttribute('aria-modal'), 'true', tag);
     if (tag === 'ki-sources')
       assert.ok(surface.querySelector('ol li'), 'Sources must show a citation');
-    if (tag === 'ki-command-palette' || tag === 'ki-lightbox') {
-      assert.ok(renderedPart(surface, '[data-ssr-fallback]'), tag);
-    }
     if (tag === 'ki-tour') {
       const steps = control.querySelectorAll('ki-tour-step');
       const firstStep = steps[Number(control.getAttribute('current') ?? 0)] ?? steps[0];
