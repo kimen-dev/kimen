@@ -17,3 +17,4 @@
 - Retain empty-valued picker choices, use wrapped suggestion captions for speech, and let React Native name custom tab captions.
 - Preserve delayed empty-choice echoes and focused list targets across slot changes. Keep blank picker choices and separate Card title paragraphs in the spoken name.
 - Keep an echoed empty Combobox choice through option reloads and preserve the linked row’s 44 dp target across caption wrapper changes.
+- Keep linked captions mounted across secondary actions and retain named picker results and removal actions when captions are empty or hidden.

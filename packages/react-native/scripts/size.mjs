@@ -37,7 +37,7 @@ export function bundleNativeEntry(entry, options) {
   return bundleNativeConsumer(`export * from ${JSON.stringify(subpath)};`, options);
 }
 
-function measureSizes() {
+export function measureSizes() {
   const sizes = Object.fromEntries(
     entries
       .filter((entry) => entry !== './icons/*')

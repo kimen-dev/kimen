@@ -13,7 +13,7 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
-const defaults = resolveKiCopyButtonProps({});
+export const copyDefaultLabel = resolveKiCopyButtonProps({}).label;
 
 /** Copy presentation shared by consumers that already know the action name. */
 export function CopyControl({
@@ -121,5 +121,5 @@ export function CopyControl({
 
 export function NamedCopyButton(props: KiCopyButtonProps): ReactElement {
   const options = resolveKiCopyButtonProps(props);
-  return <CopyControl options={options} label={options.label.trim() || defaults.label} />;
+  return <CopyControl options={options} label={options.label.trim() || copyDefaultLabel} />;
 }

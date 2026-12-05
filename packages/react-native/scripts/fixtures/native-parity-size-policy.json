@@ -1,13 +1,13 @@
 {
   "./genui/all": {
     "main": 187514,
-    "measured": 190027,
-    "cause": "The registry bundles explicit message speech and Markdown policy, slot presence, native row responders and authored picker labels from the lot."
+    "measured": 190092,
+    "cause": "The registry includes the lot’s explicit message speech, Markdown policy and slot presence. Its native views retain independent row responders, authored captions and localized removal names."
   },
   "genui:ten-tag-app": {
     "main": 113529,
-    "measured": 113624,
-    "cause": "Registered Select retains authored result content, independent option labels and the submitted value."
+    "measured": 113675,
+    "cause": "Registered Select retains authored row content, independent spoken captions and value-backed names for empty captions."
   },
   "./ki-badge": {
     "main": 875
@@ -17,22 +17,22 @@
   },
   "./ki-copy-button": {
     "main": 4160,
-    "measured": 4546,
+    "measured": 4435,
     "cause": "Resolves explicit and inline caption names with the localized Copy fallback."
   },
   "./ki-fab": {
     "main": 3566,
-    "measured": 3863,
+    "measured": 3783,
     "cause": "Resolves the action name while retaining the authored visible caption."
   },
   "./ki-fab-menu": {
     "main": 6460,
-    "measured": 6751,
+    "measured": 6679,
     "cause": "Includes the FAB caption and authored item name resolvers."
   },
   "./ki-fab-menu-item": {
     "main": 2891,
-    "measured": 3176,
+    "measured": 3102,
     "cause": "Keeps hidden text out of the action name independently of its submitted value."
   },
   "./ki-menu": {
@@ -45,33 +45,33 @@
   },
   "./ki-chip": {
     "main": 2725,
-    "measured": 3004,
-    "cause": "Supports explicit and plain inline names for the chip and its removal action."
+    "measured": 3030,
+    "cause": "Supports explicit and visible fallback names for removal when authored captions are hidden."
   },
   "./ki-chip-group": {
     "main": 4400,
-    "measured": 4612,
-    "cause": "Includes named chip activation and removal controls."
+    "measured": 4648,
+    "cause": "Includes native chips with separate named activation and removal controls."
   },
   "./ki-select": {
     "main": 6500,
     "measured": 6935,
-    "cause": "Uses authored captions for typeahead and the trigger while preserving the original row, independent speech and submitted values."
+    "cause": "Uses authored captions for typeahead and the trigger. Separate spoken labels and value fallbacks preserve unnamed and intentionally hidden option content."
   },
   "./ki-combobox": {
     "main": 8200,
-    "measured": 8875,
-    "cause": "Tracks controlled empty selections across delayed echoes and roster reloads. Shares authored captions while retaining matched text highlighting and separate visual and spoken labels."
+    "measured": 8897,
+    "cause": "Tracks controlled empty selections across delayed echoes and roster reloads. Results preserve authored rendering and use their values for empty captions, and removal labels distinguish hidden captions."
   },
   "./ki-search": {
     "main": 7175,
-    "measured": 7466,
-    "cause": "Includes the recent suggestion’s independent spoken caption and removal action."
+    "measured": 7464,
+    "cause": "Includes the recent suggestion’s independent spoken caption and value-backed removal action."
   },
   "./ki-search-suggestion": {
     "main": 3225,
     "measured": 3446,
-    "cause": "Reads the authored caption for speech while preserving explicit visibility, the displayed title and the independent action value."
+    "cause": "Preserves distinct removal labels while suppressing spoken option captions explicitly marked hidden."
   },
   "./ki-card": {
     "main": 4292
@@ -84,17 +84,17 @@
   },
   "./ki-pagination": {
     "main": 6042,
-    "measured": 6384,
+    "measured": 6376,
     "cause": "Implements explicit per-child presence and Fragment normalization without polling."
   },
   "./ki-timeline-item": {
     "main": 5326,
-    "measured": 5349,
-    "cause": "Reads native announcements through host and portal boundaries and preserves paragraph separators. The shared consumer output also changed after the caption helper was consolidated."
+    "measured": 5344,
+    "cause": "Reads native announcements through host and portal boundaries and preserves paragraph separators. View and Text summaries share the host lifecycle."
   },
   "./ki-mobile-nav-item": {
     "main": 2782,
-    "measured": 3063,
+    "measured": 2864,
     "cause": "Retains visible tab names through native accessibility wrappers."
   },
   "./ki-message": {
@@ -104,5 +104,8 @@
     "main": 7748,
     "measured": 7812,
     "cause": "Uses intrinsic height in columns and reserves token-backed editor width in wrapping rows. The shared consumer output also changed after the caption helper was consolidated."
+  },
+  "./ki-filter-bar": {
+    "main": 9950
   }
 }

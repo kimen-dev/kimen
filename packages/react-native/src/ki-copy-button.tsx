@@ -1,30 +1,24 @@
 import type { ReactElement } from 'react';
 
-import { contentItems } from './ai-content.js';
-import { CopyControl } from './copy-control.js';
+import { authoredChildren } from './authored-children.js';
+import { CopyControl, copyDefaultLabel } from './copy-control.js';
 import { resolveKiCopyButtonProps } from './generated/ki-copy-button.js';
 import type { KiCopyButtonProps } from './generated/ki-copy-button.js';
-import { resolveAccessibleName } from './inline-label.js';
+import { inlineLabel } from './inline-label.js';
 
 export type { KiCopyButtonProps } from './generated/ki-copy-button.js';
 
-const defaults = resolveKiCopyButtonProps({});
-
 export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
   const options = resolveKiCopyButtonProps(props);
-  const items = contentItems(options.children);
-  const visible = items.some((child) => typeof child === 'object' || String(child).trim() !== '');
-  const label = resolveAccessibleName({
-    accessibilityLabel: options.accessibilityLabel,
-    label: options.provided.label ? options.label : undefined,
-    children: options.children,
-    defaultName: defaults.label,
-  });
+  const visible = authoredChildren(options.children).some(
+    (child) => typeof child === 'object' || String(child).trim() !== '',
+  );
+  const spoken = options.accessibilityLabel?.trim();
+  const configured = options.provided.label ? options.label.trim() : '';
+  const label = spoken?.length
+    ? spoken
+    : configured || inlineLabel(options.children).trim() || copyDefaultLabel;
   return (
-    <CopyControl
-      options={options}
-      label={label ?? defaults.label}
-      caption={visible ? options.children : undefined}
-    />
+    <CopyControl options={options} label={label} caption={visible ? options.children : undefined} />
   );
 }

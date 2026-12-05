@@ -9,7 +9,6 @@ import { readAccessibleContent } from './accessible-name.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
-import { resolveAccessibleName } from './inline-label.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
@@ -48,13 +47,14 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
       captionSource.opaque = true;
     },
   });
-  const name = resolveAccessibleName({
-    accessibilityLabel,
-    text: captionSource.opaque ? undefined : text,
-    defaultName: captionSource.opaque
+  const spoken = accessibilityLabel?.trim();
+  const name = spoken?.length
+    ? spoken
+    : captionSource.opaque
       ? undefined
-      : fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? ''),
-  });
+      : (
+          text || fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '')
+        ).trim() || undefined;
   const badge = formatCount(count);
   const full = formatCount(count, Number.MAX_VALUE);
   const caption: TextStyle = {
