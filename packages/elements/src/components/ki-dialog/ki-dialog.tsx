@@ -214,6 +214,7 @@ export class KiDialog {
   private desiredOpen = false;
   private revision = 0;
   private reflectingOpen = false;
+  private dispatchingLifecycle = false;
   private invoker: HTMLElement | undefined;
   private closeReason: KiDialogCloseReason = 'method';
   private requestingFullscreenClose = false;
@@ -439,16 +440,31 @@ export class KiDialog {
     this.withOpening(() => this.kiConfirm.emit());
   };
 
+  private emitLifecycle<T>(event: EventEmitter<T>, detail: T): CustomEvent<T> {
+    this.dispatchingLifecycle = true;
+    try {
+      return event.emit(detail);
+    } finally {
+      this.dispatchingLifecycle = false;
+    }
+  }
+
   private withOpening(action: (opening: Opening) => void): void {
     const attempt = this.presentationAttempt;
     const opening = this.opening;
     const run = () => {
       const confirmed = opening ?? attempt?.opening;
-      if (confirmed && this.opening === confirmed && this.desiredOpen && this.dialog?.open) {
+      if (
+        confirmed &&
+        this.opening === confirmed &&
+        this.actual === 'open' &&
+        this.desiredOpen &&
+        this.dialog?.open
+      ) {
         action(confirmed);
       }
     };
-    if (attempt) queueMicrotask(run);
+    if (attempt || this.dispatchingLifecycle) queueMicrotask(run);
     else run();
   }
 
@@ -458,7 +474,8 @@ export class KiDialog {
       this.requestingFullscreenClose = true;
       const revision = this.revision;
       try {
-        const accepted = !this.kiClose.emit({ reason, openingId: opening.id }).defaultPrevented;
+        const accepted = !this.emitLifecycle(this.kiClose, { reason, openingId: opening.id })
+          .defaultPrevented;
         if (accepted) this.beginDismissal(reason, { reported: true, revision });
       } finally {
         this.requestingFullscreenClose = false;
@@ -536,7 +553,7 @@ export class KiDialog {
       if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
       else this.moveHostFallbackFocusToBody();
     }
-    if (!reported) this.kiClose.emit({ reason, openingId: opening.id });
+    if (!reported) this.emitLifecycle(this.kiClose, { reason, openingId: opening.id });
     this.scheduleReconciliation();
   }
 
@@ -698,8 +715,12 @@ export class KiDialog {
 
   private reconcile(): void {
     const dialog = this.dialog;
-    const transition = nextDialogTransition(this.actual, this.desiredOpen);
-    if (this.actual === 'opening' || this.actual === 'closing') return;
+    const transition = nextDialogTransition(
+      this.actual,
+      this.desiredOpen,
+      this.dispatchingLifecycle,
+    );
+    if (this.dispatchingLifecycle || this.actual === 'opening' || this.actual === 'closing') return;
     if (transition === 'closing') {
       this.beginDismissal(this.closeReason);
       return;
@@ -762,7 +783,7 @@ export class KiDialog {
 
     const opening = this.opening;
     if (opening && this.releaseModal) this.observeBody();
-    if (attempt?.opening) this.kiOpen.emit({ openingId: attempt.opening.id });
+    if (attempt?.opening) this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
     if (opening && this.desiredOpen && this.releaseModal) this.assistFocusEntry(opening);
   }
 
