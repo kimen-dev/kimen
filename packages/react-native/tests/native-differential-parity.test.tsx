@@ -485,6 +485,31 @@ for (const Picker of [KiSelect, KiCombobox]) {
     });
   }
 }
+example('Select custom caption with omitted value', async () => {
+  const change = jest.fn();
+  await mount(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption>
+        <Label />
+      </KiOption>
+    </KiSelect>,
+  );
+  const field = () => screen.getByRole('combobox');
+  await fireEvent.press(field());
+  const row = screen.queryByRole('option');
+  const displayedOpen = row && display(row);
+  const accessibleName = row && computeAccessibleName(row);
+  const readingTargets = reading();
+  if (row) await fireEvent.press(row);
+  return {
+    submittedValue: change.mock.calls,
+    accessibleName,
+    displayedOpen,
+    displayedClosed: display(field()),
+    readingTargets,
+  };
+});
+
 example('Combobox controlled clear and empty choice restoration', async () => {
   const view = (value: string | string[]) => (
     <KiCombobox label="Company" value={value}>

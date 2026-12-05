@@ -12,6 +12,28 @@ import { action, measurePanel, modal, modalContainer, scrim } from './overlay-su
 import { hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
+
+it('S1 S8 S11 S12 keeps the legacy empty value for an authored custom caption without a value', async () => {
+  const onChange = jest.fn();
+  function CompanyCaption() {
+    return <Text>Acme Corporation</Text>;
+  }
+  await renderThemed(
+    <KiSelect label="Company" onChange={onChange}>
+      <KiOption>
+        <CompanyCaption />
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  const option = screen.getByRole('option', { name: 'Acme Corporation' });
+  expect(within(option).getByText('Acme Corporation')).toBeOnTheScreen();
+  await fireEvent.press(option);
+  expect(onChange.mock.calls).toEqual([[{ value: '' }]]);
+  expect(within(screen.getByRole('combobox')).getByText('Acme Corporation')).toBeOnTheScreen();
+});
+
 const options = [
   <KiOption key="e" value="eu">
     Europe

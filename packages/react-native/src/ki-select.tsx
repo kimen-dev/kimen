@@ -24,8 +24,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       continue;
     const option = resolveKiOptionProps(child.props);
     const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
-    if (value === undefined) continue;
     const text = optionContent(option);
+    if (value === undefined && text.children === '') continue;
     roster.push({
       identity: child.key,
       label: text.display,
@@ -37,7 +37,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           {child}
         </NativeOption.Provider>
       ),
-      value,
+      value: value ?? '',
       disabled: option.disabled,
     });
   }
