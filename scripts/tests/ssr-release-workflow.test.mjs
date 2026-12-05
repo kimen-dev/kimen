@@ -8,8 +8,6 @@ test('S15: the release workflow runs the paired SSR measurements', async () => {
     new URL('../../.github/workflows/release.yml', import.meta.url),
     'utf8',
   );
-  assert.match(
-    release,
-    /--test-name-pattern 'paired release measurements' packages\/elements\/scripts\/ssr-probe\.test\.mjs/u,
-  );
+  assert.match(release, /run: node packages\/elements\/scripts\/ssr-probe\.mjs --release\s*$/mu);
+  assert.doesNotMatch(release, /--test-name-pattern[^\n]*paired release/u);
 });
