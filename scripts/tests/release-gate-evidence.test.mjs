@@ -142,192 +142,103 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
   );
 });
 
-test('S13 a passing browser report cannot omit a planned file or scenario', () => {
-  const path = 'packages/elements/src/components/ki-lightbox/ki-lightbox.browser.spec.ts';
-  const control = {
-    name: join(repositoryRoot, 'packages/elements/browser-tests/forced-colors.browser.spec.ts'),
-    status: 'passed',
-    assertionResults: [{ status: 'passed', title: 'S1 a control' }],
-  };
-  const lightbox = {
-    name: join(repositoryRoot, path),
-    status: 'passed',
-    assertionResults: [
-      { status: 'passed', title: 'S4: a trusted mouse swipe advances the viewer by one image' },
-      { status: 'passed', title: 'S4: a trusted touch swipe advances the viewer by one image' },
-    ],
-  };
-  const plan = {
-    workspace: repositoryRoot,
-    specs: [
-      { path: control.name.slice(repositoryRoot.length), copies: 1, scenarios: ['S1'], cases: [] },
-      { path, copies: 1, scenarios: ['S4', 'S5'], cases: [] },
-    ],
-  };
-  const report = (files) => {
-    const count = files.reduce((total, file) => total + file.assertionResults.length, 0);
-    return {
-      success: true,
-      numTotalTests: count,
-      numPassedTests: count,
-      numFailedTests: 0,
-      numPendingTests: 0,
-      numTodoTests: 0,
-      testResults: files,
-    };
-  };
-  assert.throws(
-    () => countExecutedTests(report([control]), 'vitest', 'webkit', plan),
-    /missing.*ki-lightbox/u,
-  );
-  assert.throws(
-    () => countExecutedTests(report([control, lightbox]), 'vitest', 'webkit', plan),
-    /ki-lightbox.*S5/u,
-  );
+const registeredFile = (file, project) => ({ path: file, project });
 
-  const touch = lightbox.assertionResults[1];
-  const candidate = report([control, lightbox]);
-  touch.status = 'skipped';
-  touch.fullName = touch.title;
-  touch.meta = {
-    browserApplicability: {
-      status: 'not-applicable',
-      engine: 'webkit',
-      scenario: touch.title,
-      reason: 'Missing unrelated capability',
-    },
-  };
-  candidate.numPassedTests -= 1;
-  candidate.numPendingTests = 1;
-  const capabilityPlan = {
-    ...plan,
-    specs: [
-      plan.specs[0],
-      {
-        path,
-        copies: 1,
-        scenarios: ['S4'],
-        cases: [{ title: touch.title, reasons: ['Trusted touch movement is not available'] }],
-      },
-    ],
-  };
-  assert.throws(
-    () => countExecutedTests(candidate, 'vitest', 'webkit', capabilityPlan),
-    /undeclared capability exclusion/u,
-  );
-  touch.meta.browserApplicability.reason = 'Trusted touch movement is not available';
-  assert.equal(countExecutedTests(candidate, 'vitest', 'webkit', capabilityPlan), 2);
-});
-
-test('S13 source inventory requires each engine’s functional files across its shards', async (t) => {
-  const { checkReleaseBrowserEvidence, generateBrowserEvidenceManifest } = await import(
-    '../gates/browser-evidence-manifest.mjs'
-  );
-  const actual = await generateBrowserEvidenceManifest();
-  const elements = actual.suites.find(({ name }) => name === 'elements');
-  const lightbox = elements.specs.find(({ path }) => path.endsWith('/ki-lightbox.browser.spec.ts'));
-  assert.ok(lightbox.scenarios.includes('S4'));
-  assert.equal(lightbox.cases.filter(({ title }) => title.startsWith('S4:')).length, 2);
-  assert.ok(
-    lightbox.cases
-      .find(({ title }) => title.includes('trusted touch swipe'))
-      .reasons[0].includes('hasTouch'),
-  );
-  assert.equal(
-    elements.specs.find(({ path }) => path.endsWith('/overlay-arrow-seam.browser.spec.ts')).copies,
-    4,
-  );
-  assert.ok(
-    actual.suites
-      .find(({ name }) => name === 'catalog')
-      .specs.some(({ path }) => path.startsWith('packages/adapter-a2ui/')),
-  );
-  assert.ok(
-    actual.suites.every(({ specs }) => specs.every(({ path }) => !path.includes('.visual.'))),
-  );
-
-  const directory = await mkdtemp(join(temporaryRoot, 'kimen-browser-manifest-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const filePlan = (path) => ({ path, copies: 1, scenarios: ['S1'], cases: [] });
+function browserResults(files, engine, paths = files.map(({ path }) => path)) {
+  const identities = files.map(({ path, project }) => registeredFile(path, project));
   const manifest = {
-    ...actual,
-    suites: actual.suites.map((suite) => ({
-      ...suite,
-      specs:
-        suite.name === 'elements'
-          ? [filePlan('elements-a.ts'), filePlan('elements-b.ts')]
-          : [filePlan('other.ts')],
-    })),
+    schemaVersion: 2,
+    workspace: repositoryRoot,
+    engine,
+    planned: identities,
+    specs: [...files],
+    reported: identities.filter(({ path }) => paths.includes(path)),
   };
-  const report = (path) => ({
+  const report = {
     success: true,
-    numTotalTests: 1,
-    numPassedTests: 1,
+    numTotalTests: 0,
+    numPassedTests: 0,
     numFailedTests: 0,
     numPendingTests: 0,
     numTodoTests: 0,
-    testResults: [
-      {
-        name: join(manifest.workspace, path),
-        status: 'passed',
-        assertionResults: [{ status: 'passed', title: 'S1 a control' }],
-      },
-    ],
-  });
-  for (const engine of RELEASE_BROWSER_ENGINES) {
-    const first = join(directory, `gate-evidence-browser-${engine}-1`);
-    const last = join(directory, `gate-evidence-browser-${engine}-2`);
-    await mkdir(first);
-    await mkdir(last);
-    await writeFile(
-      join(first, `current-run.tsv.test-browser-${engine}-1-2.json`),
-      JSON.stringify(report('elements-a.ts')),
+    testResults: manifest.reported.map(({ project, path }) => ({
+      name: join(manifest.workspace, path),
+      status: 'passed',
+      assertionResults: files
+        .find((file) => file.path === path && file.project === project)
+        .cases.map((title) => ({ status: 'passed', title, ancestorTitles: [] })),
+    })),
+  };
+  report.numTotalTests = report.testResults.flatMap(
+    ({ assertionResults }) => assertionResults,
+  ).length;
+  report.numPassedTests = report.numTotalTests;
+  return { manifest, report, engine };
+}
+
+test('S13 a passing browser report cannot omit a scheduled file or collected assertion', async () => {
+  const { verifyBrowserSuite } = await import('../gates/browser-evidence-manifest.mjs');
+  const files = [
+    { ...registeredFile('a.spec.ts', 'webkit-light'), cases: ['control'] },
+    { ...registeredFile('b.spec.ts', 'webkit-light'), cases: ['S4 ABC', 'S4 XYZ'] },
+  ];
+  assert.throws(
+    () => verifyBrowserSuite(browserResults(files, 'webkit', ['a.spec.ts'])),
+    /missing reported browser file webkit-light b\.spec\.ts/u,
+  );
+  const data = browserResults(files, 'webkit');
+  data.manifest.specs.pop();
+  assert.throws(() => verifyBrowserSuite(data), /missing collected browser file/u);
+  const filtered = browserResults(files, 'webkit');
+  filtered.report.testResults[1].assertionResults.pop();
+  filtered.report.numTotalTests -= 1;
+  filtered.report.numPassedTests -= 1;
+  assert.throws(() => verifyBrowserSuite(filtered), /missing assertion S4 XYZ/u);
+});
+
+test('S13 release checks each browser shard’s actual collection and execution artifacts', async (t) => {
+  const { checkReleaseBrowserEvidence } = await import('../gates/browser-evidence-manifest.mjs');
+  const directory = await mkdtemp(join(temporaryRoot, 'kimen-browser-manifest-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  async function fixture(engine, shard, suite, path) {
+    const { manifest, report } = browserResults(
+      [{ ...registeredFile(path, `${engine}-light`), cases: ['S1 a control'] }],
+      engine,
     );
-    await writeFile(
-      join(last, `current-run.tsv.test-browser-${engine}-2-2.json`),
-      JSON.stringify(report('elements-b.ts')),
+    const target = join(
+      directory,
+      `gate-evidence-browser-${engine}-${shard}`,
+      `current-run.tsv.${suite}.json`,
     );
-    for (const suite of manifest.suites.filter(
-      ({ name, engines }) => name !== 'elements' && engines.includes(engine),
-    )) {
-      await writeFile(
-        join(
-          last,
-          `current-run.tsv.test-browser-${suite.name.replaceAll(':', '-')}-${engine}.json`,
-        ),
-        JSON.stringify(report('other.ts')),
-      );
-    }
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, JSON.stringify(report));
+    await writeFile(`${target}.expected.json`, JSON.stringify(manifest));
+    return target;
   }
-  const check = () => checkReleaseBrowserEvidence(manifest, directory);
+  for (const engine of RELEASE_BROWSER_ENGINES) {
+    await fixture(engine, 1, `test-browser-${engine}-1-2`, 'elements-a.ts');
+    await fixture(engine, 2, `test-browser-${engine}-2-2`, 'elements-b.ts');
+    await fixture(engine, 2, `test-browser-animation-${engine}`, 'animation.ts');
+  }
+  for (const suite of [
+    'wrapper-react',
+    'wrapper-vue',
+    'catalog',
+    'adapter-mcp-apps',
+    'mcp-server',
+  ]) {
+    await fixture('chromium', 2, `test-browser-${suite}-chromium`, 'other.ts');
+  }
+
+  const check = () => checkReleaseBrowserEvidence(directory);
   assert.ok(
     (await check()).includes('webkit elements: verified 2 spec files and 2 executed tests'),
   );
-  await writeFile(
-    join(directory, 'gate-evidence-browser-webkit-2/current-run.tsv.test-browser-webkit-2-2.json'),
-    JSON.stringify(report('elements-a.ts')),
-  );
-  await assert.rejects(
-    check(),
-    /webkit elements:.*missing functional browser file elements-b\.ts/su,
-  );
-});
-
-test('S13 the manifest includes scenarios supplied by tables and suite helpers', async () => {
-  const { generateBrowserEvidenceManifest } = await import(
-    '../gates/browser-evidence-manifest.mjs'
-  );
-  const manifest = await generateBrowserEvidenceManifest();
-  const specs = manifest.suites.flatMap((suite) => suite.specs);
-  for (const [file, ids] of [
-    ['/anchor-child.browser.spec.ts', ['S11', 'S29']],
-    ['/react-guide-pagination.browser.spec.ts', ['S16', 'S20']],
-    ['/ki-scene-agents.browser.spec.ts', ['S22', 'S28']],
-  ]) {
-    const plan = specs.find(({ path }) => path.endsWith(file));
-    assert.ok(plan);
-    for (const id of ids) assert.ok(plan.scenarios.includes(id), `${file} is missing ${id}`);
-  }
+  await fixture('webkit', 2, 'test-browser-webkit-2-2', 'elements-a.ts');
+  await assert.rejects(check(), /webkit elements:.*duplicate functional browser file/u);
+  const file = await fixture('webkit', 2, 'test-browser-webkit-2-2', 'elements-b.ts');
+  await rm(`${file}.expected.json`);
+  await assert.rejects(check(), /webkit elements:.*expected.json/u);
 });
 
 test('235 S4 requires a trusted swipe outcome and records unavailable touch injection', () => {
@@ -680,10 +591,24 @@ if [[ " $* " == *" run-consumer-browser-fixtures.mjs "* || " $* " == *" scripts/
 fi
 if [ -n "$report" ]; then
   if [[ "\${report##*/}" == *:* ]]; then echo "report path must be portable for artifact upload" >&2; exit 29; fi
+    node --input-type=module - "$report" <<'JS'
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+const path = 'browser.test.ts';
+const title = 'S1 a control';
+const workspace = process.cwd();
+const identity = { path, project: process.env.KIMEN_BROWSER_ENGINE + '-fixture' };
+const report = { success: true, numTotalTests: 1, numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, numTodoTests: 0, testResults: [{ name: join(workspace, path), status: 'passed', assertionResults: [{ status: 'passed', title, ancestorTitles: [] }] }] };
+writeFileSync(process.argv[2], JSON.stringify(report));
+if (process.env.KIMEN_BROWSER_COLLECTION) {
+  writeFileSync(process.env.KIMEN_BROWSER_COLLECTION, JSON.stringify({
+    schemaVersion: 2, workspace, engine: process.env.KIMEN_BROWSER_ENGINE,
+    planned: [identity], reported: [identity], specs: [{ ...identity, cases: [title] }],
+  }));
+}
+JS
   if [[ " $* " == *" @kimen/vue:test-browser-wrapper "* ]] && [ "\${FIXTURE_SKIP_VUE:-}" = 1 ]; then
     printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":0,"numFailedTests":0,"numPendingTests":1,"numTodoTests":0}' >"$report"
-  else
-    printf '%s\n' '{"success":true,"numTotalTests":1,"numPassedTests":1,"numFailedTests":0,"numPendingTests":0,"numTodoTests":0,"testResults":[{"status":"passed","assertionResults":[{"status":"passed"}]}]}' >"$report"
   fi
 fi
 `,
@@ -895,4 +820,72 @@ test('S6 deleting an entire Animation gallery baseline directory invalidates rel
   receipts.find(({ spec: specification }) => specification === spec).status = 'passed';
   await rm(screenshotDirectory, { recursive: true });
   await assert.rejects(check(), /ki-scene-demo.*webkit.*not run/u);
+});
+
+test('S13 Vitest collection keeps every S17 parameter and each project capability profile', async (t) => {
+  const root = await mkdtemp(join(temporaryRoot, 'kimen-registered-browser-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const vitest = join(repositoryRoot, 'node_modules/vitest');
+  await writeFile(
+    join(root, 'disclosure.test.mjs'),
+    `import { describe, it } from ${JSON.stringify(join(vitest, 'dist/index.js'))};
+describe('Details', () => {
+  it.each(['text', 'chevron'])('S17 closes from the %s', () => {});
+  if (process.env.FIXTURE_HOVER === 'none') it('no-hover toolbar stays visible', () => {});
+});`,
+  );
+  await writeFile(
+    join(root, 'vitest.config.mjs'),
+    `export default { test: { projects: ['hover', 'none'].map((profile) => ({
+  test: { name: 'firefox-' + profile, env: { FIXTURE_HOVER: profile }, include: ['disclosure.test.mjs'] },
+})) } };`,
+  );
+  const collectionPath = join(root, 'expected.json');
+  const reportPath = join(root, 'report.json');
+  const result = spawnSync(
+    process.execPath,
+    [
+      join(vitest, 'vitest.mjs'),
+      'run',
+      '--reporter=json',
+      `--outputFile.json=${reportPath}`,
+      `--reporter=${join(repositoryRoot, 'scripts/gates/vitest-browser-collection.mjs')}`,
+    ],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        KIMEN_BROWSER_COLLECTION: collectionPath,
+        KIMEN_BROWSER_ENGINE: 'firefox',
+        KIMEN_BROWSER_WORKSPACE: root,
+      },
+    },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const manifest = JSON.parse(await readFile(collectionPath, 'utf8'));
+  const report = JSON.parse(await readFile(reportPath, 'utf8'));
+  const { verifyBrowserSuite } = await import('../gates/browser-evidence-manifest.mjs');
+  const verify = () => verifyBrowserSuite({ manifest, engine: 'firefox', report });
+  const byProject = new Map(manifest.specs.map(({ project, cases }) => [project, cases]));
+  assert.deepEqual(byProject.get('firefox-hover').sort(), [
+    'Details > S17 closes from the chevron',
+    'Details > S17 closes from the text',
+  ]);
+  assert.ok(byProject.get('firefox-none').includes('Details > no-hover toolbar stays visible'));
+  assert.equal(verify().passed, 5);
+  const copy = manifest.reported.findIndex(({ project }) => project === 'firefox-hover');
+  const assertions = report.testResults[copy].assertionResults;
+  const [chevron] = assertions.splice(
+    assertions.findIndex(({ title }) => title.endsWith('chevron')),
+    1,
+  );
+  report.numPassedTests -= 1;
+  report.numTotalTests -= 1;
+  assert.throws(verify, /firefox-hover.*missing assertion.*S17 closes from the chevron/u);
+  assertions.push(chevron);
+  report.numPassedTests += 1;
+  report.numTotalTests += 1;
+  report.testResults[copy].assertionResults[0] = chevron;
+  assert.throws(verify, /firefox-hover.*missing assertion/u);
 });

@@ -480,7 +480,7 @@ test('@spec:018-project-integrity-hardening S13 every release gate keeps its own
 
 test('@spec:018-project-integrity-hardening S13 release binds available capability claims to green gate evidence', () => {
   const claims = readJob(releaseWorkflow, 'capability-claims');
-  const core = readJob(releaseWorkflow, 'validate-core');
+  const browser = readJob(releaseWorkflow, 'browser');
   const manifestCheck = 'node scripts/gates/browser-evidence-manifest.mjs check';
   const compose = 'node scripts/release/compose-gate-evidence.mjs';
   const binding = 'node scripts/gates/check-capabilities.mjs';
@@ -495,8 +495,8 @@ test('@spec:018-project-integrity-hardening S13 release binds available capabili
   assert.match(claims, /ref: \$\{\{ needs\.validate-core\.outputs\.source-sha \}\}/u);
   assert.match(claims, /^ {10}pattern: gate-evidence-\*$/mu);
   assert.match(claims, /^ {4}permissions:\n {6}contents: read$/mu);
-  assert.match(core, /browser-evidence-manifest\.mjs generate/u);
-  assert.match(core, /gate-evidence\/browser-evidence-manifest\.json/u);
+  assert.match(browser, /current-run\.tsv\.\*\.json/u);
+  assert.ok(claims.includes('browser-evidence-manifest.mjs check "$evidence"'));
   assert.ok(
     claims.indexOf(manifestCheck) >= 0 && claims.indexOf(manifestCheck) < claims.indexOf(compose),
   );

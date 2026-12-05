@@ -169,15 +169,27 @@ confirmed_execution() {
   record_browser_evidence "executed:$name:$count" green
 }
 
+confirmed_vitest_execution() {
+  local name="$1" report="$2" count
+  shift 2
+  rm -f -- "$report" "$report.expected.json" || return 1
+  KIMEN_BROWSER_COLLECTION="$report.expected.json" KIMEN_BROWSER_WORKSPACE="$PWD" \
+    "$@" || return 1
+  count="$(node scripts/gates/browser-evidence-manifest.mjs verify-report "$report" "$ENGINE")" ||
+    return 1
+  record_browser_evidence "executed:$name:$count" green
+}
+
 run_vitest_gate() {
   local name="$1" target="$2" report report_key
   shift 2
   if [ "$require_execution" = true ]; then
     report_key="${name//:/-}"
     report="$KIMEN_GATE_EVIDENCE_FILE.${report_key//\//-}.json"
-    run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
+    run_browser_gate "$name" confirmed_vitest_execution "$name" "$report" \
       pnpm exec nx run "$target" --skipNxCache -- "$@" \
-      --reporter=default --reporter=json "--outputFile.json=$report"
+      --reporter=default --reporter=json "--outputFile.json=$report" \
+      "--reporter=$PWD/scripts/gates/vitest-browser-collection.mjs"
   elif [ "$#" -gt 0 ]; then
     run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@"
   else

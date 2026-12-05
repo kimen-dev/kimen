@@ -115,7 +115,7 @@ test('@spec:018-project-integrity-hardening S6 configuration validation precedes
     /(?:pnpm run typecheck|tsc\b.*packages\/elements\/scripts)/.test(line),
   );
   const browserIndex = executableLines.findIndex((line) =>
-    /(?:test-browser|vitest\b.*browser)/.test(line),
+    /^run_(?:vitest|browser)_gate "?test-browser/.test(line),
   );
 
   assert.notEqual(typecheckIndex, -1, 'browser gate must execute the config typecheck');

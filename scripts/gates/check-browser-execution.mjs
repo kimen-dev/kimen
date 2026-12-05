@@ -1,58 +1,84 @@
 import { readFile } from 'node:fs/promises';
-import { basename, isAbsolute, matchesGlob, relative, resolve, sep } from 'node:path';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const browserEngines = new Set(['chromium', 'firefox', 'webkit']);
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
-export const scenarioIds = (title) => title.match(/\bS[1-9][0-9]*\b/gu) ?? [];
+const keyFor = ({ project, path }) => JSON.stringify([project, path]);
+const labelFor = ({ project, path }) => `${project} ${path}`;
 
-export function checkExpectedBrowserFiles({ workspace, specs }, files) {
-  const expected = new Map(specs.map((spec) => [spec.path, spec]));
-  const seen = new Map();
-  const failures = [];
-  for (const { name, assertionResults } of files) {
-    if (!nonempty(name)) {
-      failures.push('browser file result is missing its path');
-      continue;
-    }
-    const path = relative(workspace, resolve(workspace, name));
-    if (path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) {
-      failures.push(`browser file is outside the planned workspace: ${name}`);
-      continue;
-    }
-    // Screenshot comparisons use their own expected-baseline inventory.
-    if (matchesGlob(path, '**/*.visual*.browser.spec.{ts,tsx}')) continue;
-    const plan = expected.get(path);
-    if (!plan) {
-      failures.push(`unplanned functional browser file ${path}`);
-      continue;
-    }
-    seen.set(path, (seen.get(path) ?? 0) + 1);
-    const titles = new Map(assertionResults.map((test) => [test.title, test]));
-    const scenarios = new Set(
-      assertionResults.flatMap((test) => scenarioIds(test.fullName ?? test.title ?? '')),
-    );
-    for (const scenario of plan.scenarios) {
-      if (!scenarios.has(scenario)) failures.push(`${path}: missing scenario ${scenario}`);
-    }
-    for (const { title, reasons } of plan.cases) {
-      const test = titles.get(title);
-      if (!test) failures.push(`${path}: missing assertion ${title}`);
-      else if (
-        test.status === 'skipped' &&
-        reasons &&
-        !reasons.includes(test.meta?.browserApplicability?.reason)
-      ) {
-        failures.push(`${path}: ${title} has an undeclared capability exclusion`);
-      }
-    }
+function indexSpecs(entries, label) {
+  const index = new Map();
+  for (const entry of entries) {
+    if (
+      !nonempty(entry.project) ||
+      !nonempty(entry.path) ||
+      isAbsolute(entry.path) ||
+      entry.path === '..' ||
+      entry.path.startsWith(`..${sep}`)
+    )
+      throw new Error(`invalid ${label} browser file identity`);
+    const key = keyFor(entry);
+    if (index.has(key)) throw new Error(`duplicate ${label} browser file ${labelFor(entry)}`);
+    index.set(key, entry);
   }
-  for (const { path, copies } of specs) {
-    const actual = seen.get(path) ?? 0;
-    if (actual < copies)
-      failures.push(`missing functional browser file ${path} (${actual}/${copies})`);
-    else if (actual > copies)
-      failures.push(`duplicate functional browser file ${path} (${actual}/${copies})`);
+  return index;
+}
+
+function checkCaseNames(spec, assertions, failures) {
+  const actual = new Map();
+  for (const { ancestorTitles, title } of assertions) {
+    if (!Array.isArray(ancestorTitles) || !nonempty(title)) {
+      failures.push(`${labelFor(spec)}: browser assertion is missing its full name`);
+      continue;
+    }
+    const name = [...ancestorTitles, title].join(' > ');
+    actual.set(name, (actual.get(name) ?? 0) + 1);
+  }
+  for (const name of spec.cases) {
+    const copies = actual.get(name) ?? 0;
+    if (!copies) failures.push(`${labelFor(spec)}: missing assertion ${name}`);
+    else actual.set(name, copies - 1);
+  }
+  for (const [name, copies] of actual) {
+    if (copies) failures.push(`${labelFor(spec)}: unplanned or duplicate assertion ${name}`);
+  }
+}
+
+export function checkExpectedBrowserFiles({ workspace, planned, specs, reported }, files) {
+  if (
+    !isAbsolute(workspace ?? '') ||
+    ![planned, specs, reported].every((entries) => Array.isArray(entries) && entries.length) ||
+    !Array.isArray(files) ||
+    reported.length !== files.length
+  )
+    throw new Error('incomplete browser collection or execution evidence');
+
+  const schedule = indexSpecs(planned, 'scheduled');
+  const collected = indexSpecs(specs, 'collected');
+  const run = indexSpecs(reported, 'reported');
+  const failures = [];
+  for (const [key, spec] of schedule) {
+    if (!collected.has(key)) failures.push(`missing collected browser file ${labelFor(spec)}`);
+    if (!run.has(key)) failures.push(`missing reported browser file ${labelFor(spec)}`);
+  }
+  for (const [key, spec] of collected) {
+    if (!schedule.has(key)) failures.push(`unplanned collected browser file ${labelFor(spec)}`);
+    if (!Array.isArray(spec.cases) || !spec.cases.length || !spec.cases.every(nonempty))
+      failures.push(`${labelFor(spec)}: missing collected assertions`);
+  }
+  for (const [index, identity] of reported.entries()) {
+    const { name, assertionResults } = files[index];
+    const spec = collected.get(keyFor(identity));
+    if (
+      !spec ||
+      !nonempty(name) ||
+      relative(workspace, resolve(workspace, name)) !== identity.path
+    ) {
+      failures.push(`unplanned or mismatched reported browser file ${labelFor(identity)}`);
+      continue;
+    }
+    if (Array.isArray(spec.cases)) checkCaseNames(spec, assertionResults, failures);
   }
   if (failures.length) throw new Error(failures.join('\n'));
 }
