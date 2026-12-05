@@ -67,6 +67,25 @@ it('S7 deduplicates a text button’s resolved name and preserves its authored h
   expect(action('Send report').props.accessibilityHint).toBe('Uploads immediately');
 });
 
+it('S7 retains a hint equal to visible text when an authored name takes precedence', async () => {
+  const render = (label: string) => (
+    <KiTooltip label="Deploy">
+      <Pressable
+        accessibilityRole="button"
+        aria-label={label}
+        accessibilityLabel="Deploy"
+        accessibilityHint="Proceed with care."
+      >
+        <Text>Deploy</Text>
+      </Pressable>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Run deployment'));
+  expect(action('Run deployment').props.accessibilityHint).toBe('Proceed with care. Deploy');
+  await view.rerender(overlayTheme(render('Deploy')));
+  expect(action('Deploy').props.accessibilityHint).toBe('Proceed with care.');
+});
+
 it('S7 leaves a composed button name to native and keeps its tooltip hint', async () => {
   function Filename() {
     return <Text>budget.csv</Text>;

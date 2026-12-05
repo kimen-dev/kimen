@@ -129,12 +129,11 @@ export function KiTooltip(props: KiTooltipProps) {
     const original = trigger.props;
     const disabled =
       isOverlayPressDisabled(original) || (pilot && resolveAccessibilityProps(original).state.busy);
-    const repeatsName = [
-      original.accessibilityLabel,
-      authored?.label,
-      authored?.['aria-label'],
-      triggerText,
-    ].some((name) => name?.trim() === hint);
+    const triggerName = authored
+      ? resolveAccessibilityProps(authored, authored.label ?? triggerText)
+      : undefined;
+    const { name, labelledBy } = resolveAccessibilityProps(original, triggerName?.name);
+    const repeatsName = !(labelledBy ?? triggerName?.labelledBy) && name?.trim() === hint;
     return cloneElement(trigger, {
       onBlur: (event) => {
         original.onBlur?.(event);
