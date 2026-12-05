@@ -575,6 +575,8 @@ export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: strin
   }),
 );
 
+type SelectValidityHost = HTMLElement & { value: string; validity: ValidityState };
+
 export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
   withSsrFixture(
     page,
@@ -593,14 +595,14 @@ export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
         return node && new FormData(node).get('region') === 'eu';
       });
       const after = await form.evaluate((node: HTMLFormElement) => {
-        const field = node.querySelector('ki-select');
+        const field = node.querySelector<SelectValidityHost>('ki-select');
         return { form: node.checkValidity(), select: field?.validity.valid };
       });
-      await fixture.locator('ki-select').evaluate((field: HTMLKiSelectElement) => {
+      await fixture.locator('ki-select').evaluate((field: SelectValidityHost) => {
         field.value = '';
       });
       await fixture.waitForFunction(
-        () => document.querySelector('ki-select')?.validity.valueMissing,
+        () => document.querySelector<SelectValidityHost>('ki-select')?.validity.valueMissing,
       );
       const cleared = await form.evaluate((node: HTMLFormElement) => node.checkValidity());
       return { before, after, cleared, errors };
