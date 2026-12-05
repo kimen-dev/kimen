@@ -18,12 +18,21 @@ Issue #348 is in the branch base at `3f8c864`.
 
 - Agent's choice, pending founder confirmation. `ki-input` forwards both
   native length bounds. `ki-textarea` forwards `minlength` and enforces
-  `maxlength` through form validity by default. Hosts opt into native editing
-  constraints with `maxlength-mode="hard"`. Assigned drafts are preserved
+  `maxlength` through form validity by default. On the web,
+  `maxlength-mode="hard"` sets the inner textarea's native `maxlength`.
+  Assigned drafts are preserved
   and checked for excess length in both modes. The limit applies with the
   counter off. Existing `error-text` and `setCustomValidity` still
-  override validation copy. `maxlength-error-text` localizes the default
-  soft-limit message when no general error text is supplied.
+  override validation copy. A nonblank `maxlength-error-text` supplies the
+  author's exact wording in both modes. An omitted or blank override uses
+  the localized default. The visible error follows changes to the field's
+  local or inherited HTML language with no edit required.
+- The browser applies the hard limit to typing, paste and IME. It owns
+  selection, `beforeinput` cancellation and undo. The field forwards native
+  input events and uses the browser's LF-normalized textarea value.
+- The field checks length in UTF-16 code units on every value change,
+  including autofill. It uses the same LF-normalized value for validity
+  and submission, and includes native validity for the matching editor text.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the

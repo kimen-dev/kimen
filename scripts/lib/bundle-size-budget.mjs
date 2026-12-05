@@ -1221,6 +1221,14 @@ const SELECT_NATIVE_ORACLE_SHARED_DELTAS = {
   mcpServer: { raw: 164 },
 };
 
+// Textarea validation and edit adoption, measured together on the train.
+// Give the exceeded bundled-zlib metrics 64 B above the merged measurements.
+const TEXTAREA_TRAIN_MERGE_SHARED_DELTAS = {
+  mcpApps: { raw: 2817, gzip: 835, brotli: 699 },
+  mcpAppsForm: { raw: 2784, gzip: 905, brotli: 548 },
+  mcpServer: { raw: 2973, brotli: 118 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1347,6 +1355,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS,
     SELECT_RESET_SEQUENCE_SHARED_DELTAS,
     SELECT_NATIVE_ORACLE_SHARED_DELTAS,
+    TEXTAREA_TRAIN_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

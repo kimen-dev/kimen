@@ -1,5 +1,6 @@
 // @spec:034-framework-wrappers
 // @spec:193-ki-split-panel
+// @spec:004-ki-textarea
 // React wrapper behavior in a real browser: typed rendering (S1), ki-*
 // custom events as callback props (S2), controlled form usage over the
 // native composed input event (S7), and per-component lazy
@@ -9,7 +10,7 @@ import { type ComponentRef, createRef, StrictMode, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 // S11 requires direct imports that leave ki-dialog unregistered.
 import { KiAlert } from '../src/ki-alert';
 import { KiButton } from '../src/ki-button';
@@ -24,6 +25,7 @@ import { KiSuggestions } from '../src/ki-suggestions';
 import { KiTab } from '../src/ki-tab';
 import { KiTabPanel } from '../src/ki-tab-panel';
 import { KiTabs } from '../src/ki-tabs';
+import { KiTextarea } from '../src/ki-textarea';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -63,6 +65,54 @@ afterEach(async () => {
 });
 
 describe('react wrapper', () => {
+  it('S7 S20 echoes controlled textarea edits without rewriting the live value and commits on blur', async () => {
+    function ControlledTextarea() {
+      const [value, setValue] = useState('');
+      return (
+        <>
+          <KiTextarea
+            label="Draft"
+            value={value}
+            onInput={(event) => {
+              setValue(event.currentTarget.value);
+            }}
+          />
+          <output>{value}</output>
+          <button type="button">Done</button>
+        </>
+      );
+    }
+
+    const surface = mountOnce(<ControlledTextarea />);
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await expect.element(textbox).toBeVisible();
+    const textarea = surface.querySelector('ki-textarea');
+    assert.exists(textarea);
+    const setter = Object.getOwnPropertyDescriptor(
+      Reflect.getPrototypeOf(textarea) ?? {},
+      'value',
+    )?.set?.bind(textarea);
+    assert.exists(setter);
+    const redundantWrites: string[] = [];
+    const valueSetter = vi.spyOn(textarea, 'value', 'set').mockImplementation((next) => {
+      if (textarea.value === next) redundantWrites.push(next);
+      setter(next);
+    });
+    const commits: string[] = [];
+    textarea.addEventListener('change', () => commits.push(textarea.value));
+    try {
+      await textbox.click();
+      await userEvent.keyboard('Save me');
+      await expect.poll(() => surface.querySelector('output')?.textContent).toBe('Save me');
+      expect(commits).toEqual([]);
+      await page.getByRole('button', { name: 'Done' }).click();
+      expect(commits).toEqual(['Save me']);
+      expect(redundantWrites).toEqual([]);
+    } finally {
+      valueSetter.mockRestore();
+    }
+  });
+
   it('S1 renders the underlying element with typed props', async () => {
     const surface = mount(<KiButton variant="primary">Save</KiButton>);
     await flush();

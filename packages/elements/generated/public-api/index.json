@@ -264,7 +264,7 @@
                   "type",
                   "value"
                 ],
-                "signature": "export declare class KiTextarea {\n    appearance?: 'default' | 'outlined' | 'filled';\n    maxlength?: number;\n    maxlengthMode?: 'soft' | 'hard';\n    minlength?: number;\n    showCount?: boolean;\n    maxlengthErrorText?: string;\n    label: string;\n    labelHint?: string;\n    placeholder?: string;\n    value: string;\n    name?: string;\n    rows: number;\n    size: KiTextareaSize;\n    required: boolean;\n    readonly: boolean;\n    disabled: boolean;\n    autocomplete?: string;\n    helpText?: string;\n    errorText?: string;\n    customError?: string;\n    protected valueChanged(value?: string, previous?: string): void;\n    protected countSettingsChanged(): void;\n    protected validityChanged(): void;\n    protected customErrorChanged(): void;\n    get validity(): ValidityState;\n    get validationMessage(): string;\n    get willValidate(): boolean;\n    checkValidity(): boolean;\n    reportValidity(): boolean;\n    setCustomValidity(message: string): void;\n    componentDidLoad(): void;\n    componentDidRender(): void;\n    formResetCallback(): void;\n    formDisabledCallback(disabled: boolean): void;\n    protected handleInvalid(): void;\n    render(): any;\n}"
+                "signature": "export declare class KiTextarea {\n    appearance?: 'default' | 'outlined' | 'filled';\n    maxlength?: number;\n    maxlengthMode?: 'soft' | 'hard';\n    minlength?: number;\n    showCount?: boolean;\n    maxlengthErrorText?: string;\n    label: string;\n    labelHint?: string;\n    placeholder?: string;\n    get value(): string;\n    set value(value: string);\n    name?: string;\n    rows: number;\n    size: KiTextareaSize;\n    required: boolean;\n    readonly: boolean;\n    disabled: boolean;\n    autocomplete?: string;\n    helpText?: string;\n    errorText?: string;\n    customError?: string;\n    protected valueChanged(value?: string, previous?: string): void;\n    protected countSettingsChanged(): void;\n    protected validityChanged(): void;\n    protected customErrorChanged(): void;\n    get validity(): ValidityState;\n    get validationMessage(): string;\n    get willValidate(): boolean;\n    checkValidity(): boolean;\n    reportValidity(): boolean;\n    setCustomValidity(message: string): void;\n    componentDidLoad(): void;\n    componentDidRender(): void;\n    formResetCallback(): void;\n    formDisabledCallback(disabled: boolean): void;\n    protected handleInvalid(): void;\n    render(): any;\n}"
               },
               "KiTooltip": {
                 "kinds": [
@@ -144090,5 +144090,5 @@
       }
     }
   },
-  "surfaceSha256": "7bff4257e56b9442cab1be483fda697a09cc827f1c8868c0daa9d03183480fdf"
+  "surfaceSha256": "fb9e8f5f1332312697998bbc2ad40dc864ba57889c048133c1c4dba299bf9f56"
 }

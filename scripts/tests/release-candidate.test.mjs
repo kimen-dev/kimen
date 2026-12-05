@@ -22,11 +22,10 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { gunzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
-import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtManifest, embeddedSourceMap, writeBuiltPackage } from './fixtures/built-package.mjs';
 import { candidateArchive, packageRecord as packedRecord } from './fixtures/candidate-archive.mjs';
@@ -1054,7 +1053,7 @@ test('S7 dry run reports caps and contents alongside malformed, missing, and uns
   }
 });
 
-test('measurement uses the pinned compressor for the same tarball verified by the candidate', async (t) => {
+test('measurement uses the actual gzip bytes verified by the candidate', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const built = await buildFixture(t, fixture);
   const { directory } = await extractCandidate(t, built.archivePath);
@@ -1065,9 +1064,47 @@ test('measurement uses the pinned compressor for the same tarball verified by th
   });
 
   for (const { name, packed } of report.packages) {
-    const tar = gunzipSync(await readFile(join(directory, fileOf(name))));
-    assert.equal(packed, packedTarballSize(tar), name);
+    const tarball = await readFile(join(directory, fileOf(name)));
+    assert.equal(packed, tarball.length, name);
   }
+});
+
+test('S7 independent verification rejects an MCP archive above the measured packed cap', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { packed, unpacked } = packageContentRules[mcpName].budget;
+  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(packed + 1024));
+  const built = await buildFixture(t, fixture);
+  const { directory } = await extractCandidate(t, built.archivePath);
+  const files = new Map(
+    await Promise.all(
+      built.manifest.packages.map(async ({ file }) => [
+        file,
+        await readFile(join(directory, file)),
+      ]),
+    ),
+  );
+  const mcpFile = fileOf(mcpName);
+  const original = files.get(mcpFile);
+  const tar = gunzipSync(original);
+  const larger = gzipSync(tar, { level: 0 });
+  assert.ok(original.length <= packed);
+  assert.ok(tar.length <= unpacked);
+  assert.ok(larger.length > packed);
+  files.set(mcpFile, larger);
+  const manifest = {
+    ...built.manifest,
+    packages: built.manifest.packages.map(({ name, file }) =>
+      packedRecord(name, file, files.get(file)),
+    ),
+  };
+  const { archive, sha256 } = candidateArchive(manifest, files);
+  const archivePath = join(directory, 'oversize-mcp-candidate.tar');
+  await writeFile(archivePath, archive);
+  const { verifyCandidate } = await loadSubject();
+
+  await assert.rejects(verifyCandidate({ archivePath, expectedSha256: sha256, environment: {} }), {
+    message: `${mcpName} tarball is ${larger.length} B, over its ${packed} B budget; raising it needs the founder's approval`,
+  });
 });
 
 test('S7 independent verification refuses a candidate whose tarball ships a file nothing reaches', async (t) => {

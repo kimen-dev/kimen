@@ -80245,7 +80245,7 @@
           "mutable": false,
           "attr": "error-text",
           "reflectToAttr": true,
-          "docs": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`. Say how to\nfix the answer. Without it the browser's own message shows, in the\nbrowser's language. An error set with `custom-error` or\n`setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
+          "docs": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
           "docsTags": [],
           "values": [
             {
@@ -80374,7 +80374,7 @@
           "name": "maxlengthErrorText",
           "type": "string | undefined",
           "complexType": {
-            "original": "string",
+            "original": "string | undefined",
             "resolved": "string | undefined",
             "references": {}
           },
@@ -80384,11 +80384,14 @@
           "docs": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
           "docsTags": [
             {
+              "name": "attributeReflects",
+              "text": "Supplied values"
+            },
+            {
               "name": "default",
               "text": "'Shorten the text to fit the character limit.'"
             }
           ],
-          "default": "'Shorten the text to fit the character limit.'",
           "values": [
             {
               "type": "string"
@@ -80399,8 +80402,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'Shorten the text to fit the character limit.'"
         },
         {
           "name": "maxlengthMode",
@@ -80450,7 +80454,7 @@
           "mutable": false,
           "attr": "minlength",
           "reflectToAttr": true,
-          "docs": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+          "docs": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
           "docsTags": [
             {
               "name": "minimum",
@@ -80723,8 +80727,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         }
       ],
       "methods": [],

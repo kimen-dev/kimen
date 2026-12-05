@@ -7677,7 +7677,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -7700,6 +7700,7 @@ export namespace Components {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
@@ -7709,7 +7710,7 @@ export namespace Components {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -20786,7 +20787,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -20813,6 +20814,7 @@ declare namespace LocalJSX {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
@@ -20822,7 +20824,7 @@ declare namespace LocalJSX {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */

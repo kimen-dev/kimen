@@ -59,12 +59,18 @@ Supply the form token group. In schema mode, the controller validates and reads 
 ## Multiline character limits
 
 `KiTextarea` uses the same soft default on web and native. On native, set
-`maxlengthMode="hard"` to cap typing and pasting. Both modes preserve a
-host-supplied draft and expose a length error when it exceeds the maximum.
-The length error uses nonblank `errorText`, then nonblank
-`maxlengthErrorText`, then the shared default message.
-Kimen receives the full edit from TextInput and normalizes CRLF and CR to LF
-before applying the UTF-16 limit.
-In hard mode, the user can delete text from an over-limit draft. Text typed
-or pasted into a selection fits within the space left by the unselected text.
-The app owns submission.
+`maxlengthMode="hard"` to cap typing and pasting. Both modes validate
+host-supplied drafts and expose a length error when the draft exceeds the maximum.
+The maximum length error uses nonblank `errorText`, then nonblank
+`maxlengthErrorText`, then the shared default message. Default validation
+messages use the device language in English and Spanish. Supply `errorText`
+for other languages or application-specific wording.
+In hard mode, `TextInput.maxLength` handles typing, paste, selection, and IME.
+Kimen normalizes CRLF and CR to LF when it receives the edit. The platform can
+count the CR before normalization, so a three-unit limit can leave `A\n`
+after pasting `A\r\nB`, one character earlier than on the web. The displayed
+count and validation use the normalized value. An over-limit host draft stays
+visible in full and reports an error. The temporary ceiling is the draft's
+current length, so users can delete text or replace it with text of the same
+length. The configured limit resumes as soon as the draft fits. The app owns
+submission.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeKiTextareaRows } from './ki-textarea.form';
+import { normalizeKiTextareaNewlines, normalizeKiTextareaRows } from './ki-textarea.form';
 
 // @spec:004-ki-textarea
 describe('normalizeKiTextareaRows', () => {
@@ -17,4 +17,9 @@ describe('normalizeKiTextareaRows', () => {
     expect(normalizeKiTextareaRows(0)).toBe(2);
     expect(normalizeKiTextareaRows(-1)).toBe(2);
   });
+});
+
+// @spec:112-input-variants
+it('S9 S10 normalizes both CR and CRLF while preserving retained line breaks', () => {
+  expect(normalizeKiTextareaNewlines('AX\r\nB\rC\r\n\nD')).toBe('AX\nB\nC\n\nD');
 });

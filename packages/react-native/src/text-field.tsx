@@ -77,12 +77,14 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
-  readonly limitEdit?: ((draft: string, input: string) => string) | undefined;
-  readonly rememberSelection?:
-    | ((text: string, range: { start: number; end: number }) => void)
-    | undefined;
+  readonly softMaxlength?: boolean;
+  readonly normalizeEdit?: (input: string) => string;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
+  readonly validationMessages?: {
+    readonly required: string;
+    readonly tooShort: (minimum: number) => string;
+  };
   readonly showCount: boolean;
   readonly rows?: number;
   readonly autocomplete?: string | undefined;
@@ -124,6 +126,8 @@ export function TextField(options: TextFieldProps): ReactElement {
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
   const length = fieldTextLength(draft);
+  // An over-limit textarea stays intact while the platform permits corrections.
+  const nativeMax = tag === 'ki-textarea' && max !== undefined ? Math.max(max, length) : max;
   const min = normalizeLengthLimit(options.minlength);
   const over = max !== undefined && length > max;
   const missing = options.required && length === 0;
@@ -132,7 +136,10 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? over
       ? (fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText))
       : touched && (missing || short)
-        ? options.errorText
+        ? (fieldHint(options.errorText) ??
+          (short
+            ? options.validationMessages?.tooShort(min)
+            : options.validationMessages?.required))
         : undefined
     : undefined;
   const error = disabled ? undefined : (custom.error ?? validation?.trim());
@@ -198,8 +205,9 @@ export function TextField(options: TextFieldProps): ReactElement {
     androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
   function edit(input: string): void {
-    const next = options.limitEdit?.(draft, input) ?? input;
-    if (!editable || next === draft) return;
+    if (!editable) return;
+    const next = options.normalizeEdit?.(input) ?? input;
+    if (next === draft) return;
     custom.withdraw();
     setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
@@ -284,17 +292,10 @@ export function TextField(options: TextFieldProps): ReactElement {
             secureTextEntry={options.secureTextEntry}
             placeholder={options.placeholder}
             placeholderTextColor={paint.placeholder}
-            // The textarea fits edits after newline normalization in onChangeText.
-            maxLength={tag === 'ki-textarea' ? undefined : max}
+            maxLength={options.softMaxlength ? undefined : nativeMax}
             multiline={multiline}
             submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
             onChangeText={edit}
-            onSelectionChange={
-              options.rememberSelection &&
-              (({ nativeEvent }) => {
-                options.rememberSelection?.(draft, nativeEvent.selection);
-              })
-            }
             onFocus={() => {
               setFocused(true);
             }}

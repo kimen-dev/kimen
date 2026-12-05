@@ -8174,7 +8174,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "error-text": {
           readonly type: "string";
-          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`. Say how to\nfix the answer. Without it the browser's own message shows, in the\nbrowser's language. An error set with `custom-error` or\n`setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
+          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
         };
         readonly "help-text": {
           readonly type: "string";
@@ -8208,7 +8208,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly minlength: {
           readonly type: "number";
-          readonly description: "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.";
+          readonly description: "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.";
           readonly minimum: 0;
           readonly maximum: 2147483647;
         };

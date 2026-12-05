@@ -1,15 +1,42 @@
 // @native:ki-textarea
 // @spec:112-input-variants
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { KiTextarea } from '@kimen/react-native/ki-textarea';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { Platform } from 'react-native';
 import { announce } from './support.js';
 import { fields, renderFields } from './fields-support.js';
 
+it('S8 S9 delegates paste after a batched text edit and caret movement', async () => {
+  const onInput = jest.fn();
+  await renderFields(
+    <KiTextarea label="Notes" value="BAB" maxlength={5} maxlengthMode="hard" onInput={onInput} />,
+    [tokens],
+  );
+  const editor = () => screen.getByLabelText('Notes');
+  await fireEvent(editor(), 'selectionChange', {
+    nativeEvent: { selection: { start: 0, end: 0 } },
+  });
+  await act(async () => {
+    await fireEvent.changeText(editor(), 'ABAB');
+    await fireEvent(editor(), 'selectionChange', {
+      nativeEvent: { selection: { start: 1, end: 1 } },
+    });
+  });
+
+  const limit: unknown = editor().props.maxLength;
+  const clipboard = 'BAX';
+  const inserted = typeof limit === 'number' ? clipboard.slice(0, limit - 4) : clipboard;
+  await fireEvent.changeText(editor(), `A${inserted}BAB`);
+
+  expect(editor()).toHaveProp('value', 'ABBAB');
+  expect(onInput.mock.calls).toEqual([[{ value: 'ABAB' }], [{ value: 'ABBAB' }]]);
+  expect(limit).toBe(5);
+});
+
 it.each(['android', 'ios'] as const)(
-  'S5 S8 S9 defaults to soft editing and fits hard-mode edits on %s',
+  'S5 S8 defaults to soft editing and uses the platform limit in hard mode on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
@@ -23,29 +50,73 @@ it.each(['android', 'ios'] as const)(
     );
 
     await view.rerender(
-      fields(<KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />, [tokens]),
+      fields(
+        <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" helpText="Keep it short" />,
+        [tokens],
+      ),
     );
-    expect(editor().props.maxLength).toBeUndefined();
+    expect(editor()).toHaveProp('maxLength', 4);
     expect(editor()).toHaveProp('value', 'ABCD');
-    await fireEvent.changeText(editor(), 'AB');
-    await fireEvent.changeText(editor(), 'ABCDE');
+    await fireEvent.changeText(editor(), 'ABC');
     expect(editor()).toHaveProp('value', 'ABC');
-    expect(editor().props.maxLength).toBeUndefined();
+    expect(editor()).toHaveProp('maxLength', 3);
+    expect(editor()).toHaveProp('accessibilityHint', 'Keep it short');
   },
 );
 
-it('S2 S10 preserves an over-limit host draft on Android', async () => {
+it('S2 S10 passes an over-limit host draft to TextInput and reports the error on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderFields(
     <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" showCount value="ABCD" />,
     [tokens],
   );
   const editor = screen.getByLabelText('Notes');
-  expect(editor.props.maxLength).toBeUndefined();
+  expect(editor).toHaveProp('maxLength', 4);
   expect(screen.getByText('4 / 3')).toBeOnTheScreen();
   expect(editor).toHaveProp('value', 'ABCD');
   expect(editor).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
 });
+
+it.each(['android', 'ios'] as const)(
+  'S10 displays and lets the user shorten a host draft on %s',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const onInput = jest.fn();
+    const field = (value: string) => (
+      <KiTextarea
+        label="Notes"
+        value={value}
+        maxlength={3}
+        maxlengthMode="hard"
+        showCount
+        onInput={onInput}
+      />
+    );
+    const view = await renderFields(field('AB'), [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    await view.rerender(fields(field('ABCD'), [tokens]));
+
+    const draft = editor().props.value as string;
+    const ceiling = editor().props.maxLength as number;
+    const displayed = os === 'android' ? draft.slice(0, ceiling) : draft;
+    expect(displayed).toBe('ABCD');
+    expect(screen.getByText('4 / 3')).toBeOnTheScreen();
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Shorten the text to fit the character limit.',
+    );
+    const backspaceCapacity = ceiling - displayed.length + 1;
+    if (os === 'android' || backspaceCapacity > 0) {
+      await fireEvent.changeText(editor(), displayed.slice(0, -1));
+    }
+
+    expect(editor()).toHaveProp('value', 'ABC');
+    expect(editor()).toHaveProp('maxLength', 3);
+    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
+    expect(editor().props.accessibilityHint).toBeUndefined();
+    expect(onInput.mock.calls).toEqual([[{ value: 'ABC' }]]);
+  },
+);
 
 it('S5 shows and announces the host error for a soft edit beyond the maximum', async () => {
   const message = 'Reduce el texto a tres caracteres.';
@@ -80,8 +151,41 @@ it('S5 shows and announces the default length error for a blank override', async
   expect(speak).toHaveBeenCalledWith(message, { queue: true });
 });
 
+it('S5 S6 uses the device language for default maximum and minimum error messages', async () => {
+  const defaults = new Intl.DateTimeFormat().resolvedOptions();
+  const locale = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+    ...defaults,
+    locale: 'es-MX',
+  });
+  try {
+    const view = await renderFields(<KiTextarea label="Notes" maxlength={3} minlength={3} />, [
+      tokens,
+    ]);
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent.changeText(editor(), 'ABCD');
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Acorta el texto para ajustarte al límite de caracteres.',
+    );
+    await fireEvent.changeText(editor(), 'AB');
+    await fireEvent(editor(), 'blur');
+    expect(editor()).toHaveProp('accessibilityHint', 'Escribe al menos 3 caracteres.');
+
+    const customMessage = 'Shorten the text to fit the character limit.';
+    await view.rerender(
+      fields(
+        <KiTextarea label="Notes" maxlength={3} maxlengthErrorText={customMessage} value="ABCD" />,
+        [tokens],
+      ),
+    );
+    expect(editor()).toHaveProp('accessibilityHint', customMessage);
+  } finally {
+    locale.mockRestore();
+  }
+});
+
 it.each(['android', 'ios'] as const)(
-  'S8 S9 pastes CRLF before applying the hard length limit on %s',
+  'S9 S10 normalizes CRLF after the platform applies the hard limit on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const onInput = jest.fn();
@@ -95,149 +199,34 @@ it.each(['android', 'ios'] as const)(
     // Model a raw length filter running before the native change callback.
     const input = typeof platformLimit === 'number' ? clipboard.slice(0, platformLimit) : clipboard;
     await fireEvent.changeText(editor(), input);
-    expect(editor()).toHaveProp('value', 'A\nB');
-    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
-    expect(onInput).toHaveBeenCalledTimes(1);
-    expect(onInput).toHaveBeenCalledWith({ value: 'A\nB' });
-    expect(platformLimit).toBeUndefined();
+    expect(editor()).toHaveProp('value', 'A\n');
+    expect(screen.getByText('2 / 3')).toBeOnTheScreen();
+    expect(onInput.mock.calls).toEqual([[{ value: 'A\n' }]]);
+    expect(platformLimit).toBe(3);
   },
 );
 
-it.each(['android', 'ios'] as const)(
-  'S10 counts CRLF as one unit and fits a replacement at the limit on %s',
-  async (os) => {
-    jest.replaceProperty(Platform, 'OS', os);
-    const onInput = jest.fn();
-    await renderFields(
-      <KiTextarea
-        label="Notes"
-        maxlength={3}
-        maxlengthMode="hard"
-        showCount
-        value={'A\r\nB'}
-        onInput={onInput}
-      />,
-      [tokens],
-    );
-    const editor = () => screen.getByLabelText('Notes');
-    expect(editor()).toHaveProp('value', 'A\nB');
-    expect(editor().props.maxLength).toBeUndefined();
-    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
-    expect(editor().props.accessibilityHint).toBeUndefined();
-    expect(screen.queryByText('Shorten the text to fit the character limit.')).toBeNull();
-
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 2, end: 3 } },
-    });
-    await fireEvent.changeText(editor(), 'A\r\nCD');
-    expect(editor()).toHaveProp('value', 'A\nC');
-    expect(screen.getByText('3 / 3')).toBeOnTheScreen();
-    expect(onInput).toHaveBeenCalledTimes(1);
-    expect(onInput).toHaveBeenCalledWith({ value: 'A\nC' });
-  },
-);
-
-it.each(['android', 'ios'] as const)(
-  'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
-  async (os) => {
-    jest.replaceProperty(Platform, 'OS', os);
-    const onInput = jest.fn();
-    const textarea = (value: string) => (
-      <KiTextarea
-        label="Notes"
-        maxlength={3}
-        maxlengthMode="hard"
-        value={value}
-        onInput={onInput}
-      />
-    );
-    const view = await renderFields(textarea('AB'), [tokens]);
-    await view.rerender(fields(textarea('ABCDE'), [tokens]));
-    const editor = () => screen.getByLabelText('Notes');
-    expect(editor()).toHaveProp('value', 'ABCDE');
-
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 4, end: 5 } },
-    });
-    await fireEvent.changeText(editor(), 'ABCDX');
-    expect(editor()).toHaveProp('value', 'ABCDE');
-    expect(onInput).not.toHaveBeenCalled();
-
-    await fireEvent.changeText(editor(), 'ABCD');
-    expect(editor()).toHaveProp('value', 'ABCD');
-    expect(onInput).toHaveBeenLastCalledWith({ value: 'ABCD' });
-
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 3, end: 4 } },
-    });
-    await fireEvent.changeText(editor(), 'ABC😀');
-    expect(editor()).toHaveProp('value', 'ABCD');
-    expect(onInput).toHaveBeenCalledTimes(1);
-
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 1, end: 4 } },
-    });
-    await fireEvent.changeText(editor(), 'A😀B');
-    expect(editor()).toHaveProp('value', 'A😀');
-    expect(onInput.mock.calls).toEqual([[{ value: 'ABCD' }], [{ value: 'A😀' }]]);
-
-    await view.rerender(fields(textarea('ABCDEF'), [tokens]));
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 0, end: 5 } },
-    });
-    await fireEvent.changeText(editor(), 'ABCZTF');
-    expect(editor()).toHaveProp('value', 'ABF');
-    expect(onInput).toHaveBeenLastCalledWith({ value: 'ABF' });
-  },
-);
-
-it.each(['android', 'ios'] as const)(
-  'S9 uses the current selection after switching length modes on %s',
-  async (os) => {
-    jest.replaceProperty(Platform, 'OS', os);
-    const onInput = jest.fn();
-    const textarea = (maxlengthMode: 'soft' | 'hard') => (
-      <KiTextarea
-        label="Notes"
-        value="ABCDEF"
-        maxlength={3}
-        maxlengthMode={maxlengthMode}
-        onInput={onInput}
-      />
-    );
-    const view = await renderFields(textarea('hard'), [tokens]);
-    const editor = () => screen.getByLabelText('Notes');
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 0, end: 5 } },
-    });
-    await view.rerender(fields(textarea('soft'), [tokens]));
-    await fireEvent(editor(), 'selectionChange', {
-      nativeEvent: { selection: { start: 3, end: 5 } },
-    });
-    await view.rerender(fields(textarea('hard'), [tokens]));
-    await fireEvent.changeText(editor(), 'ABCZTF');
-    expect(editor()).toHaveProp('value', 'ABCDEF');
-    expect(onInput).not.toHaveBeenCalled();
-  },
-);
-
-it('S9 does not split a shared surrogate when native selection is unavailable', async () => {
+it.each([
+  ['AX\r\nB', 'AX\nB'],
+  ['AX\r\n\nB', 'AX\n\nB'],
+] as const)('S9 S10 keeps the complete soft edit while normalizing %j', async (input, value) => {
   const onInput = jest.fn();
   await renderFields(
     <KiTextarea
       label="Notes"
-      maxlength={4}
-      maxlengthMode="hard"
-      value="ABC😀Z"
+      value={'A\nB'}
+      maxlength={3}
+      maxlengthMode="soft"
       onInput={onInput}
     />,
     [tokens],
   );
-  // The two supplementary characters share a low surrogate, so comparing
-  // the strings alone identifies a suffix beginning inside a character.
-  await fireEvent.changeText(screen.getByLabelText('Notes'), 'A123\u{1FA00}Z');
-  expect(screen.getByLabelText('Notes')).toHaveProp('value', 'A12Z');
-  expect(onInput).toHaveBeenCalledWith({ value: 'A12Z' });
+  const editor = () => screen.getByLabelText('Notes');
+  await fireEvent.changeText(editor(), input);
+
+  expect(editor()).toHaveProp('value', value);
+  expect(onInput).toHaveBeenCalledTimes(1);
+  expect(onInput).toHaveBeenCalledWith({ value });
 });
 
 it('S4 exposes help and announces when a native edit reaches the limit', async () => {

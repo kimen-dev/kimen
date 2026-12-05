@@ -33,8 +33,9 @@ it('documents length enforcement for user edits and host drafts in native textar
   );
   const help = generated.match(/\/\*\*\s*\* ([^\n]+)\s*\*\/\s+maxlength\?:/u)?.[1] ?? '';
   expect(help).toMatch(/soft mode keeps longer user edits/iu);
-  expect(help).toMatch(/hard mode caps user edits/iu);
-  expect(help).toMatch(/both modes keep host-supplied drafts/iu);
+  expect(help).toMatch(/hard mode uses the platform limit/iu);
+  expect(help).toMatch(/can count CRLF before line endings are normalized/iu);
+  expect(help).toMatch(/both modes validate host-supplied drafts/iu);
 });
 
 it('documents cached form order after an idle move in the guide and the S1 matrix row', () => {

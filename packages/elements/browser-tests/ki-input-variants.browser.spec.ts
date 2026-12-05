@@ -1,8 +1,8 @@
 // @spec:112-input-variants
 // @spec:003-ki-input
 // @spec:004-ki-textarea
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
 import {
   contrast,
@@ -22,11 +22,14 @@ import {
 import { resolvedColorToken } from './resolved-token';
 
 type TextField = HTMLElement & {
+  reportValidity(): boolean;
   maxlength: number | undefined;
+  maxlengthErrorText: string | undefined;
   minlength: number | undefined;
   readonly: boolean;
   showCount: boolean;
   validity: ValidityState;
+  readonly validationMessage: string;
   value: string;
 };
 
@@ -507,6 +510,7 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     prepareClipboardPaste(): Promise<boolean>;
     pasteChromiumClipboard(): Promise<void>;
+    textareaComposition(text: string, commit?: boolean): Promise<void>;
   }
 }
 
@@ -638,6 +642,586 @@ it('S10 lets the user shorten an assigned over-limit draft in hard mode', async 
   await userEvent.keyboard('D');
   await expect.element(textbox).toHaveValue('ABCD');
   expect(host.validity.tooLong).toBe(true);
+});
+
+it('S5 S6 blocks submission for a notified edit with clear native length flags', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="bio" label="Bio" maxlength="5" maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  const form = fixture.querySelector('form');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Bio' });
+  await expect.element(textbox).toBeVisible();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const submit = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
+  form.addEventListener('submit', submit);
+
+  control.value = 'A\r\nBC';
+  control.dispatchEvent(
+    new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertReplacementText' }),
+  );
+  host.maxlength = 3;
+  expect(control.validity.tooLong).toBe(false);
+  expect(host.validity.tooLong).toBe(true);
+  expect(new FormData(form).get('bio')).toBe('A\nBC');
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+
+  host.minlength = 3;
+  control.value = 'AB';
+  control.dispatchEvent(
+    new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertReplacementText' }),
+  );
+  expect(control.validity.tooShort).toBe(false);
+  expect(host.validity.tooShort).toBe(true);
+  expect(new FormData(form).get('bio')).toBe('AB');
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+});
+
+it('S2 S6 S9 a native paste of the same answer keeps the error and collapses the caret', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="answer" label="Answer" value="ABC" maxlength="3"
+      maxlength-mode="hard" custom-error="Server rejected ABC"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const input = vi.fn();
+  const submit = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
+  host.addEventListener('input', input);
+  form.addEventListener('submit', submit);
+  const textbox = page.getByRole('textbox', { name: 'Answer' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const nativeInput = vi.fn();
+  control.addEventListener('input', nativeInput);
+  control.select();
+  await pasteText(fixture, control, 'ABCD');
+
+  await expect.element(textbox).toHaveValue('ABC');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([3, 3]);
+  expect(new FormData(form).get('answer')).toBe('ABC');
+  await expect.element(textbox).toHaveAccessibleDescription('Server rejected ABC');
+  expect(host.validity.customError).toBe(true);
+  expect(input.mock.calls).toEqual(nativeInput.mock.calls);
+  form.requestSubmit();
+  expect(submit).not.toHaveBeenCalled();
+
+  await userEvent.keyboard('{Backspace}');
+  await expect.element(textbox).toHaveValue('AB');
+  expect(new FormData(form).get('answer')).toBe('AB');
+  expect(host.validity.customError).toBe(false);
+  expect(input.mock.calls).toEqual(nativeInput.mock.calls);
+});
+
+it('S8 S9 lets an ancestor cancel a clipped paste and keeps undo for an accepted paste', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A" maxlength="3"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  const before = vi.fn((event: Event) => {
+    if ((event as InputEvent).inputType === 'insertFromPaste') event.preventDefault();
+  });
+  const input = vi.fn();
+  form.addEventListener('beforeinput', before);
+  host.addEventListener('input', input);
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 1);
+  await pasteText(fixture, control, 'BCDE');
+  expect(before).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  expect(input).not.toHaveBeenCalled();
+  await expect.element(textbox).toHaveValue('A');
+
+  form.removeEventListener('beforeinput', before);
+  await pasteText(fixture, control, 'BCDE');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(input).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  const modifier = navigator.platform.includes('Mac') ? 'Meta' : 'Control';
+  await userEvent.keyboard(`{${modifier}>}z{/${modifier}}`);
+  await expect.element(textbox).toHaveValue('A');
+  expect(new FormData(form).get('draft')).toBe('A');
+  expect(input).toHaveBeenLastCalledWith(
+    expect.objectContaining({ inputType: 'historyUndo', isTrusted: true }),
+  );
+});
+
+it.for([
+  [5, 3, 'ABC'],
+  [3, 5, 'ABCDE'],
+] as const)(
+  'S8 S9 a trusted paste uses the maximum changed during paste from %i to %i',
+  async ([initial, maximum, result]) => {
+    const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A" maxlength="${String(initial)}"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+    const form = fixture.querySelector('form');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!form || !host) throw new Error('Missing textarea form');
+    // WebKit can prepare the replacement before dispatching beforeinput.
+    form.addEventListener(
+      'paste',
+      (event) => {
+        if (event.isTrusted) {
+          host.maxlength = maximum;
+          host.minlength = maximum + 1;
+        }
+      },
+      { once: true },
+    );
+    const inputs: string[] = [];
+    host.addEventListener('input', () => {
+      inputs.push(host.value);
+    });
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    control.setSelectionRange(1, 1);
+    await pasteText(fixture, control, 'BCDE');
+
+    await expect.element(textbox).toHaveValue(result);
+    expect([control.selectionStart, control.selectionEnd]).toEqual([result.length, result.length]);
+    expect(inputs).toEqual([result]);
+    expect(new FormData(form).get('draft')).toBe(result);
+    expect(host.validity.tooShort).toBe(true);
+    expect(host.validity.tooLong).toBe(false);
+  },
+);
+
+it('S9 uses the selection moved by the form during paste even when beforeinput stops bubbling', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="ABCD" maxlength="4"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  form.addEventListener(
+    'paste',
+    (event) => {
+      if (event.isTrusted) control.setSelectionRange(2, 4);
+    },
+    { once: true },
+  );
+  const before = vi.fn((event: InputEvent) => {
+    if (event.inputType === 'insertFromPaste') event.stopPropagation();
+  });
+  const inputs: string[] = [];
+  form.addEventListener('beforeinput', before);
+  host.addEventListener('input', () => {
+    inputs.push(host.value);
+  });
+  control.setSelectionRange(0, 2);
+  await pasteText(fixture, control, 'XYZZ');
+
+  expect(before).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  await expect.element(textbox).toHaveValue('ABXY');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([4, 4]);
+  expect(inputs).toEqual(['ABXY']);
+  expect(new FormData(form).get('draft')).toBe('ABXY');
+});
+
+it('S9 S10 keeps the clipped correction of an assigned draft sharing the paste prefix', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="ABCD" maxlength="3"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const inputs: string[] = [];
+  host.addEventListener('input', () => {
+    inputs.push(host.value);
+  });
+  control.select();
+  await pasteText(fixture, control, 'ABCXY');
+
+  await expect.element(textbox).toHaveValue('ABC');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([3, 3]);
+  expect(inputs).toEqual(['ABC']);
+  expect(new FormData(form).get('draft')).toBe('ABC');
+});
+
+it('S9 preserves a repeated suffix when the browser limits a trusted paste', async () => {
+  const fixture = await mount(
+    `<form><ki-textarea name="draft" label="Draft" value="ABAB" maxlength="5"
+       maxlength-mode="hard"></ki-textarea></form>`,
+  );
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await expect.element(textbox).toHaveAttribute('maxlength', '5');
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(0, 0);
+  const inputs = vi.fn();
+  host.addEventListener('input', inputs);
+
+  await pasteText(fixture, control, 'ABX');
+
+  await expect.element(textbox).toHaveValue('AABAB');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([1, 1]);
+  expect(inputs).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  expect(host.value).toBe('AABAB');
+  expect(new FormData(form).get('draft')).toBe('AABAB');
+});
+
+it.skipIf(server.browser !== 'chromium')(
+  'S14 cannot submit an empty form value while the editor holds an unreported IME update',
+  async () => {
+    const fixture = await mount(`
+      <form><ki-textarea required name="draft" label="Draft"
+        maxlength="3" maxlength-mode="hard"></ki-textarea></form>
+    `);
+    const form = fixture.querySelector('form');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!form || !host) throw new Error('Missing textarea form');
+    const submit = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    form.addEventListener('submit', submit);
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    const pending = vi.fn();
+    control.addEventListener(
+      'input',
+      (event) => {
+        host.maxlength = 2;
+        pending(event, control.value, new FormData(form).get('draft'), host.validity.valueMissing);
+        form.requestSubmit();
+      },
+      { capture: true, once: true },
+    );
+
+    await commands.textareaComposition('k');
+
+    expect(pending).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ isTrusted: true, isComposing: true }),
+      'k',
+      '',
+      true,
+    );
+    expect(submit).not.toHaveBeenCalled();
+
+    await commands.textareaComposition('か', true);
+    await expect.element(textbox).toHaveValue('か');
+    expect(new FormData(form).get('draft')).toBe('か');
+    form.requestSubmit();
+    expect(submit).toHaveBeenCalledOnce();
+  },
+);
+
+it.skipIf(server.browser !== 'chromium')(
+  'S1 forwards the native composing InputEvent and live value in default mode',
+  async () => {
+    const fixture = await mount('<ki-textarea label="Draft"></ki-textarea>');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!host) throw new Error('Missing textarea');
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    const editorInputs = vi.fn<(event: Event) => void>();
+    const hostInputs = vi.fn<(event: Event, value: string) => void>();
+    control.addEventListener('input', editorInputs);
+    host.addEventListener('input', (event) => {
+      hostInputs(event, host.value);
+    });
+
+    await commands.textareaComposition('k');
+
+    expect(editorInputs).toHaveBeenCalledOnce();
+    const event = editorInputs.mock.calls[0]?.[0];
+    expect(event).toBeInstanceOf(InputEvent);
+    expect(event).toMatchObject({
+      isTrusted: true,
+      isComposing: true,
+      inputType: 'insertCompositionText',
+    });
+    expect(hostInputs).toHaveBeenCalledExactlyOnceWith(event, 'k');
+
+    await commands.textareaComposition('か', true);
+    await expect.element(textbox).toHaveValue('か');
+    expect(host.value).toBe('か');
+    expect(hostInputs.mock.calls.map(([input]) => input)).toEqual(
+      editorInputs.mock.calls.map(([input]) => input),
+    );
+  },
+);
+
+it.skipIf(server.browser !== 'chromium')(
+  'S13 S20 keeps the reset default when an active native composition finishes late',
+  async () => {
+    const fixture = await mount(`
+      <form><ki-textarea name="draft" label="Draft" value="R" maxlength="3"
+        maxlength-mode="hard"></ki-textarea>
+        <button type="button">Done</button></form>
+    `);
+    const form = fixture.querySelector('form');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!form || !host) throw new Error('Missing textarea form');
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await expect.element(textbox).toHaveValue('R');
+    host.value = 'A';
+    await expect.element(textbox).toHaveValue('A');
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    control.setSelectionRange(1, 1);
+    const editorInputs = vi.fn<(event: Event) => void>();
+    const editorDrafts: string[] = [];
+    const hostInputs = vi.fn<(event: Event) => void>();
+    const ended = vi.fn();
+    const committed: string[] = [];
+    control.addEventListener(
+      'input',
+      (event) => {
+        editorInputs(event);
+        editorDrafts.push(control.value);
+      },
+      { capture: true },
+    );
+    control.addEventListener('compositionend', ended);
+    host.addEventListener('input', hostInputs);
+    host.addEventListener('change', () => committed.push(host.value));
+
+    await commands.textareaComposition('k');
+    await expect.element(textbox).toHaveValue('Ak');
+    expect(editorInputs).toHaveBeenCalledOnce();
+    expect(hostInputs).toHaveBeenCalledOnce();
+    const reset = vi.fn();
+    // Reset after the native commit starts but before its pending input is applied.
+    control.addEventListener(
+      'beforeinput',
+      (event) => {
+        if (!event.isComposing || event.data !== 'か') return;
+        expect(control.value).toBe('Ak');
+        expect(ended).not.toHaveBeenCalled();
+        form.reset();
+        reset(event.isTrusted, control.value, new FormData(form).get('draft'));
+      },
+      { once: true },
+    );
+
+    await commands.textareaComposition('か', true);
+
+    expect(editorInputs).toHaveBeenCalledTimes(2);
+    expect(editorInputs).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ isTrusted: true, inputType: 'insertCompositionText' }),
+    );
+    expect(editorDrafts[1]).toContain('か');
+    expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
+    expect(ended).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ data: 'か', isTrusted: true }),
+    );
+    await expect.element(textbox).toHaveValue('R');
+    expect(new FormData(form).get('draft')).toBe('R');
+    expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
+    await page.getByRole('button', { name: 'Done' }).click();
+    expect(committed).toEqual([]);
+
+    await textbox.click();
+    control.setSelectionRange(1, 1);
+    const inputsBeforeTyping = hostInputs.mock.calls.length;
+    await userEvent.keyboard('Z');
+    await expect.element(textbox).toHaveValue('RZ');
+    expect(new FormData(form).get('draft')).toBe('RZ');
+    expect(hostInputs).toHaveBeenCalledTimes(inputsBeforeTyping + 1);
+    await page.getByRole('button', { name: 'Done' }).click();
+    expect(committed).toEqual(['RZ']);
+  },
+);
+
+it('S9 a script-dispatched paste leaves the value and callbacks unchanged', async () => {
+  const fixture = await mount(`
+    <ki-textarea label="Notes" value="A" maxlength="3" maxlength-mode="hard"></ki-textarea>
+    <button type="button">Done</button>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Notes' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 1);
+  const clipboard = new DataTransfer();
+  clipboard.setData('text/plain', 'BCDE');
+  const events: string[] = [];
+  host.addEventListener('input', () => events.push('input'));
+  host.addEventListener('change', () => events.push('change'));
+  control.dispatchEvent(
+    new ClipboardEvent('paste', {
+      clipboardData: clipboard,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    }),
+  );
+  await expect.element(textbox).toHaveValue('A');
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(host.value).toBe('A');
+  expect(events).toEqual([]);
+});
+
+it.for([
+  ['user paste', undefined, 1],
+  ['host replacement', 'XYZ', 0],
+  ['host write of the current text', 'ABC', 1],
+] as const)('S20 blur commits against the baseline after %s', async ([, assigned, commits]) => {
+  const fixture = await mount(`
+    <form><ki-textarea name="notes" label="Notes" maxlength="3" maxlength-mode="hard"></ki-textarea>
+      <button type="button">Done</button></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Notes' });
+  const committed: string[] = [];
+  host.addEventListener('change', () => committed.push(host.value));
+  await textbox.click();
+  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'ABCD');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(committed).toEqual([]);
+  if (assigned !== undefined) {
+    host.value = assigned;
+    await expect.element(textbox).toHaveValue(assigned);
+  }
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(committed).toEqual(commits ? ['ABC'] : []);
+});
+
+it('S13 S20 a same-value form reset discards the pending blur commit', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A"></ki-textarea>
+      <button type="button">Done</button></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const change = vi.fn();
+  host.addEventListener('change', change);
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  host.value = 'B';
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.select();
+  await userEvent.keyboard('A');
+  await expect.element(textbox).toHaveValue('A');
+
+  form.reset();
+  await expect.element(textbox).toHaveFocus();
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  expect(new FormData(form).get('draft')).toBe('A');
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S5 refreshes the visible length error when an inherited or local language changes', async () => {
+  const english = 'Shorten the text to fit the character limit.';
+  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
+  const fixture = await mount(`
+    <section lang="en"><form>
+      <ki-textarea label="Code" maxlength="3" value="ABCD" name="code"></ki-textarea>
+    </form></section>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  const form = fixture.querySelector('form');
+  if (!host || !form) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await expect.element(textbox).toBeVisible();
+  form.requestSubmit();
+  await expect.element(textbox).toHaveAccessibleDescription(english);
+
+  form.lang = 'es-MX';
+  expect(host.reportValidity()).toBe(false);
+  expect(host.validationMessage).toBe(spanish);
+  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+
+  host.lang = 'en';
+  expect(host.validationMessage).toBe(english);
+  await expect.element(textbox).toHaveAccessibleDescription(english);
+
+  host.removeAttribute('lang');
+  expect(form.reportValidity()).toBe(false);
+  expect(host.validationMessage).toBe(spanish);
+  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+  expect(new FormData(form).get('code')).toBe('ABCD');
+});
+
+it('S5 uses an explicit maximum error verbatim when it matches the English default', async () => {
+  const english = 'Shorten the text to fit the character limit.';
+  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
+  const fixture = await mount(`
+    <form lang="es-MX"><ki-textarea label="Code" maxlength="3" value="ABCD"
+      maxlength-error-text="${english}"></ki-textarea></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  expect(host.validationMessage).toBe(english);
+
+  host.removeAttribute('maxlength-error-text');
+  await expect.poll(() => host.validationMessage).toBe(spanish);
+  expect(host.maxlengthErrorText).toBe(english);
+  host.maxlengthErrorText = english;
+  expect(host.validationMessage).toBe(english);
+  expect(host.getAttribute('maxlength-error-text')).toBe(english);
+  host.setAttribute('error-text', '  Reduce el texto.  ');
+  expect(host.validationMessage).toBe('  Reduce el texto.  ');
+});
+
+it('S6 blocks submission and localizes the error when a native paste leaves fewer units than the minimum', async () => {
+  const fixture = await mount(`
+    <form lang="es-MX"><ki-textarea label="Code" name="code" minlength="3" maxlength="3"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  let submissions = 0;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submissions++;
+  });
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await textbox.click();
+  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'AB😀');
+  await expect.element(textbox).toHaveValue('AB');
+  expect(host.validity.tooShort).toBe(true);
+  expect(host.validationMessage).toBe('Escribe al menos 3 caracteres.');
+  expect(form.checkValidity()).toBe(false);
+  form.requestSubmit();
+  expect(submissions).toBe(0);
+  await expect.element(textbox).toHaveAccessibleDescription('Escribe al menos 3 caracteres.');
+
+  host.value = 'A\r\nB';
+  await expect.element(textbox).toHaveValue('A\nB');
+  expect(host.validity.valid).toBe(true);
+  form.requestSubmit();
+  expect(submissions).toBe(1);
 });
 
 it.for(tags)('S6 forwards the native minimum length on %s', async (tag) => {

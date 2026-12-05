@@ -156,11 +156,11 @@ describe('host guidance', () => {
     for (const [result, hash] of [
       [
         catalogPrompt(catalogData),
-        '788a3ea06508e6f764238fae4edbdab457d04232d75a997cda76a62ac32a7e30',
+        '2c576c3e4599d56c27c5d8230c4b2971d1c9ccbe31c85132cca73c217011e0ba',
       ],
       [
         catalogPrompt(catalogData, { verbosity: 'compact' }),
-        '60e38b627be5dc49d13edb05a52f1f1cf35b2e56b0f6da542b64a5cc6f83fe1a',
+        'd42e51ebc90cf6be8c37236a0d72a0fb22421f47ac2cb1fdecb0a96ec9af692b',
       ],
     ] as const) {
       expect(result.ok && createHash('sha256').update(result.artifact).digest('hex')).toBe(hash);

@@ -374,6 +374,24 @@ export default defineConfig({
             await session.detach();
           }
         }),
+        textareaComposition: defineBrowserCommand(
+          async ({ page }, text: string, commit = false) => {
+            const session = await page.context().newCDPSession(page);
+            try {
+              if (commit) {
+                await session.send('Input.insertText', { text });
+              } else {
+                await session.send('Input.imeSetComposition', {
+                  text,
+                  selectionStart: text.length,
+                  selectionEnd: text.length,
+                });
+              }
+            } finally {
+              await session.detach();
+            }
+          },
+        ),
         holdDatePickerSubdivisionChunk: defineBrowserCommand(
           async ({ page }, reject = false, retry = false) => {
             const pattern = retry ? subdivisionRetryChunk : subdivisionChunk;
