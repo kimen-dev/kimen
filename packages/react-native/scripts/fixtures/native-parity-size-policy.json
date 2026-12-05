@@ -1,0 +1,110 @@
+{
+  "./genui/all": {
+    "main": 187514,
+    "measured": 189934,
+    "cause": "Includes authored control names, picker labels, slot presence and reply routing across the registered native views."
+  },
+  "genui:ten-tag-app": {
+    "main": 113529,
+    "measured": 113762,
+    "cause": "Includes distinct picker captions, accessible labels and submitted values in the registered Select consumer."
+  },
+  "./ki-badge": {
+    "main": 875,
+    "measured": 916,
+    "cause": "Marks Badge as an authored caption so the native action can keep its own visible name."
+  },
+  "./ki-code-block": {
+    "main": 5542
+  },
+  "./ki-copy-button": {
+    "main": 4160,
+    "measured": 4567,
+    "cause": "Resolves explicit and inline caption names with the localized Copy fallback."
+  },
+  "./ki-fab": {
+    "main": 3566,
+    "measured": 3875,
+    "cause": "Resolves the action name while retaining the authored visible caption."
+  },
+  "./ki-fab-menu": {
+    "main": 6460,
+    "measured": 6766,
+    "cause": "Includes the FAB caption and authored item name resolvers."
+  },
+  "./ki-fab-menu-item": {
+    "main": 2891,
+    "measured": 3184,
+    "cause": "Keeps hidden text out of the action name independently of its submitted value."
+  },
+  "./ki-menu": {
+    "main": 8869
+  },
+  "./ki-menu-item": {
+    "main": 2957,
+    "measured": 3206,
+    "cause": "Resolves a spoken caption independently of the submitted value."
+  },
+  "./ki-chip": {
+    "main": 2725,
+    "measured": 3014,
+    "cause": "Supports explicit and plain inline names for the chip and its removal action."
+  },
+  "./ki-chip-group": {
+    "main": 4400,
+    "measured": 4624,
+    "cause": "Includes named chip activation and removal controls."
+  },
+  "./ki-select": {
+    "main": 6500,
+    "measured": 6997,
+    "cause": "Separates the authored row, the collapsed caption, the accessible name and the submitted value."
+  },
+  "./ki-combobox": {
+    "main": 8200,
+    "measured": 8872,
+    "cause": "Preserves wrapper search, authored match highlighting, separate picker labels and explicit empty-choice restoration."
+  },
+  "./ki-search": {
+    "main": 7175,
+    "measured": 7511,
+    "cause": "Includes the authored suggestion name and independent recent-removal name."
+  },
+  "./ki-search-suggestion": {
+    "main": 3225,
+    "measured": 3477,
+    "cause": "Keeps the option and removal name independent of the visible suggestion caption and value."
+  },
+  "./ki-card": {
+    "main": 4292
+  },
+  "./ki-list": {
+    "main": 7174
+  },
+  "./ki-list-item": {
+    "main": 5521
+  },
+  "./ki-pagination": {
+    "main": 6042,
+    "measured": 6384,
+    "cause": "Implements explicit per-child presence and Fragment normalization without polling."
+  },
+  "./ki-timeline-item": {
+    "main": 5326,
+    "measured": 5344,
+    "cause": "Reads native announcements through host and portal boundaries while preserving paragraph separators."
+  },
+  "./ki-mobile-nav-item": {
+    "main": 2782,
+    "measured": 3017,
+    "cause": "Retains visible tab names through native accessibility wrappers."
+  },
+  "./ki-message": {
+    "main": 4455
+  },
+  "./ki-prompt-input": {
+    "main": 7748,
+    "measured": 7804,
+    "cause": "Uses intrinsic height in columns and reserves token-backed editor width in wrapping rows."
+  }
+}

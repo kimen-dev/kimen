@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
+import paritySize from './fixtures/native-parity-size-policy.json' with { type: 'json' };
 
 const roots = [];
 afterEach(() => {
@@ -93,10 +94,12 @@ it.each(['./ki-list', './ki-list-item'])(
   },
 );
 
-it('keeps the Timeline pair limit equal to the sum of its entry caps', async () => {
-  const { default: budgets } = await import('../size-budgets.json', {
-    with: { type: 'json' },
-  });
-  // Keep the 1,187 B parent cap and add 64 B to the measured 5,341 B item.
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6592);
+it('keeps the Timeline pair within the parent cap and measured item allowance', async () => {
+  const { bundleNativeConsumer } = await import('./size.mjs');
+  const [{ contents }] = bundleNativeConsumer(
+    'export * from "@kimen/react-native/ki-timeline"; export * from "@kimen/react-native/ki-timeline-item";',
+  ).outputFiles;
+  const limit = 1_187 + paritySize['./ki-timeline-item'].measured + 64;
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(limit);
+  expect(gzipSync(contents, { level: 9 }).length).toBeLessThanOrEqual(limit);
 });
