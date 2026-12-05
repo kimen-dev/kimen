@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, SafeAreaView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { LayoutRectangle, ViewProps } from 'react-native';
 
@@ -21,6 +21,8 @@ function SystemInsetProbe({
 }) {
   const [outside, setOutside] = useState<LayoutRectangle>();
   const [inside, setInside] = useState<LayoutRectangle>();
+  const [confirmZero, setConfirmZero] = useState(false);
+  const measured = useRef(false);
   useLayoutEffect(() => {
     if (!outside || !inside || inside.width <= 0 || inside.height <= 0) return;
     if (
@@ -32,13 +34,21 @@ function SystemInsetProbe({
     const right = Math.max(0, outside.width - inside.x - inside.width);
     const top = Math.max(0, inside.y);
     const bottom = Math.max(0, outside.height - inside.y - inside.height);
+    if (!measured.current && !confirmZero && left + right + top + bottom === 0) {
+      // Fabric starts with zero padding. Measure a fresh leaf after native layout
+      // so a true zero can be confirmed even when the safe area never changes.
+      setConfirmZero(true);
+      setInside(undefined);
+      return;
+    }
+    measured.current = true;
     onInsets({
       top,
       bottom,
       start: direction === 'rtl' ? right : left,
       end: direction === 'rtl' ? left : right,
     });
-  }, [direction, inside, onInsets, outside]);
+  }, [confirmZero, direction, inside, onInsets, outside]);
   // The empty probe keeps automatic UIKit insets without parenting the overlay content.
   return (
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- The default path reads system insets without another native peer.
@@ -52,6 +62,7 @@ function SystemInsetProbe({
       style={StyleSheet.absoluteFill}
     >
       <View
+        key={confirmZero ? 'confirmation' : 'initial'}
         testID="kimen-system-inset-content"
         onLayout={({ nativeEvent }) => {
           setInside(nativeEvent.layout);

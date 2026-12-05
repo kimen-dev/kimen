@@ -261,10 +261,10 @@ it.each([
 
     await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
     expect(styles(area)).toMatchObject({
-      paddingTop: 0,
-      paddingBottom: 0,
-      paddingStart: 0,
-      paddingEnd: 0,
+      paddingTop: 64,
+      paddingBottom: 34,
+      paddingStart: inline,
+      paddingEnd: inline,
     });
     await reportSystemInsets(width, height, { top: 21, bottom: 28, start: 5, end: 9 });
     expect(styles(area)).toMatchObject({
@@ -296,7 +296,16 @@ it('S9 refreshes conservative iOS clearance on rotation and accepts a zero layou
       Dimensions.set({ window: landscape, screen: landscape });
     });
     expect(styles(area)).toMatchObject({ paddingStart: 64, paddingEnd: 64 });
-    await reportSystemInsets(600, 320, { top: 0, bottom: 0, start: 0, end: 0 });
+    const unpadded = { top: 0, bottom: 0, start: 0, end: 0 };
+    const initialProbe = screen.getByTestId('kimen-system-inset-content', {
+      includeHiddenElements: true,
+    });
+    await reportSystemInsets(600, 320, unpadded);
+    expect(styles(area)).toMatchObject({ paddingTop: 64, paddingBottom: 34 });
+    expect(
+      screen.getByTestId('kimen-system-inset-content', { includeHiddenElements: true }),
+    ).not.toBe(initialProbe);
+    await reportSystemInsets(600, 320, unpadded);
     expect(styles(area)).toMatchObject({
       paddingTop: 0,
       paddingBottom: 0,
