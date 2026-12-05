@@ -30,7 +30,39 @@ interface PropertyTools {
 
 const fc = catalogTestTools('fast-check') as PropertyTools;
 
-it('S5 distinguishes today from the selected date and keeps its underline when selected', async () => {
+function todayMarks(day: PaintNode) {
+  return day.queryAll((node) => node.props.testID === 'kimen-calendar-today-mark');
+}
+
+it('S5 stacks selection and current-day cues when the selected fill matches an ordinary day', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
+  try {
+    await renderData(<KiCalendar date="2026-11-18" view="week" locale="en-US" />, [calendar], {
+      scheme: 'light',
+      tokens: {
+        'ki-calendar-bg': '#ffffff',
+        'ki-calendar-today-bg': '#000000',
+        'ki-surface-primary-med-em': '#ffffff',
+      },
+    });
+    const today = () => screen.getByRole('button', { name: 'November 19, 2026, Today' });
+    expect(styles(today()).backgroundColor).toBe('#000000');
+    await fireEvent.press(today());
+
+    expect(state(today()).selected).toBe(true);
+    expect(styles(today()).backgroundColor).toBe('#ffffff');
+    expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
+    const marker = first(todayMarks(today()));
+    expect(
+      contrast(styles(marker).backgroundColor, paintedBackdrop(marker)),
+    ).toBeGreaterThanOrEqual(3);
+    expect(styles(screen.getByText('17')).textDecorationLine).toBeUndefined();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('S5 distinguishes today from the selected date before and after selection', async () => {
   jest.useFakeTimers({ now: new Date(2026, 10, 19, 12) });
   try {
     await renderData(<KiCalendar date="2026-11-18" locale="en-US" />, [calendar], {
@@ -41,10 +73,14 @@ it('S5 distinguishes today from the selected date and keeps its underline when s
     expect(state(today()).selected).toBe(false);
     expect(state(selected).selected).toBe(true);
     expect(styles(today()).backgroundColor).not.toBe(styles(selected).backgroundColor);
-    expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
+    expect(styles(screen.getByText('18')).textDecorationLine).toBe('underline');
+    expect(styles(screen.getByText('19')).textDecorationLine).toBeUndefined();
+    expect(todayMarks(today())).toHaveLength(1);
     await fireEvent.press(today());
     expect(state(today()).selected).toBe(true);
     expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
+    expect(styles(screen.getByText('18')).textDecorationLine).toBeUndefined();
+    expect(todayMarks(today())).toHaveLength(1);
   } finally {
     jest.useRealTimers();
   }
@@ -384,19 +420,26 @@ it.each(profiles)(
             });
           const label = () => screen.getByText(String(date));
           const numeral = () => styles(label());
+          const checkCues = () => {
+            expect(numeral().textDecorationLine).toBe(selected ? 'underline' : undefined);
+            const marks = todayMarks(day());
+            expect(marks).toHaveLength(date === 18 ? 1 : 0);
+            for (const mark of marks) {
+              expect(
+                contrast(styles(mark).backgroundColor, paintedBackdrop(mark)),
+              ).toBeGreaterThanOrEqual(3);
+            }
+          };
           expect(state(day()).selected).toBe(selected);
+          checkCues();
           await fireEvent(day(), 'focus');
           expect(styles(day()).outlineWidth).toBeGreaterThan(0);
-          expect(numeral().textDecorationLine).toBe(date === 18 ? 'underline' : undefined);
-          if (date === 18)
-            expect(contrast(numeral().color, paintedBackdrop(label()))).toBeGreaterThanOrEqual(3);
+          checkCues();
           await fireEvent(day(), 'responderGrant', {
             nativeEvent: { pageX: 0, pageY: 0 },
             persist: jest.fn(),
           });
-          expect(numeral().textDecorationLine).toBe(date === 18 ? 'underline' : undefined);
-          if (date === 18)
-            expect(contrast(numeral().color, paintedBackdrop(label()))).toBeGreaterThanOrEqual(3);
+          checkCues();
           await fireEvent(day(), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
           await fireEvent(day(), 'blur');
         }
@@ -688,11 +731,20 @@ async function verifyCalendarPalette(
       .filter((node) => node.props.role === 'row')
       .slice(1);
     expect(weeks).toHaveLength(5);
+    let unavailable = 0;
     for (const week of weeks) {
       const slots = week.children.filter((node) => typeof node !== 'string');
       expect(slots).toHaveLength(7);
-      for (const slot of slots) checkBorder('day slot border', slot);
+      for (const slot of slots) {
+        checkBorder('day slot border', slot);
+        if (slot.props.role !== 'cell') {
+          expect(slot.children).toHaveLength(0);
+          expect(slot.props.onPress).toBeUndefined();
+          unavailable += 1;
+        }
+      }
     }
+    expect(unavailable).toBe(5);
     const button = (name: string) => screen.getByRole('button', { name });
     const controlPaint = (name: string) =>
       first(button(name).queryAll((node) => node.type.startsWith('View')));
@@ -751,14 +803,23 @@ async function verifyCalendarPalette(
       await fireEvent(button(name), 'blur');
       checkBlur(controlPaint(name));
     }
-    for (const [number, kind] of [
-      [17, 'ordinary'],
-      [18, 'selected'],
-      [19, 'today'],
-    ] as const) {
-      const name = `November ${String(number)}, 2026${kind === 'today' ? ', Today' : ''}`;
+    async function verifyDay(number: number, selected: boolean, today: boolean) {
+      const name = `November ${String(number)}, 2026${today ? ', Today' : ''}`;
       const label = () => screen.getByText(String(number));
       const restPaint = paintedBackdrop(label());
+      const checkCues = () => {
+        expect(state(button(name)).selected).toBe(selected);
+        expect(readStyle(label()).textDecorationLine).toBe(selected ? 'underline' : undefined);
+        check(`${name} day numeral`, readStyle(label()).color, paintedBackdrop(label()), 4.5);
+        const marks = todayMarks(button(name));
+        expect(marks).toHaveLength(today ? 1 : 0);
+        for (const mark of marks) {
+          const { width, height, backgroundColor } = readStyle(mark);
+          expect(visibleStroke(width, backgroundColor)).toBe(true);
+          expect(Number(height)).toBeGreaterThan(0);
+          check(`${name} today mark`, backgroundColor, paintedBackdrop(mark), 3);
+        }
+      };
       const band = (press: boolean) =>
         first(
           button(name).queryAll((node) => {
@@ -770,9 +831,7 @@ async function verifyCalendarPalette(
             );
           }),
         );
-      if (kind === 'selected' && contrastRatio(restPaint, backing) < 3) {
-        checkBorder('persistent day selection', band(false));
-      }
+      checkCues();
       await fireEvent(button(name), 'focus');
       for (const phase of ['rest', 'pressed']) {
         if (phase === 'pressed')
@@ -781,16 +840,17 @@ async function verifyCalendarPalette(
             persist: jest.fn(),
           });
         const day = button(name);
-        checkOutline(`${kind} ${phase} outline`, day);
-        if (kind !== 'ordinary') expect(readStyle(day).backgroundColor).toBe(ink);
-        if (kind === 'ordinary' && phase === 'pressed')
+        checkOutline(`${name} ${phase} outline`, day);
+        if (selected || today) expect(readStyle(day).backgroundColor).toBe(ink);
+        if (!selected && !today && phase === 'pressed')
           expect(readStyle(day).backgroundColor).toBe(fill);
-        if (kind === 'selected') {
-          checkBorder(`${kind} ${phase} inner band`, band(false));
+        if (selected) {
+          checkBorder(`${name} ${phase} inner band`, band(false));
         }
         if (phase === 'pressed' && contrastRatio(restPaint, paintedBackdrop(label())) < 3) {
-          checkBorder(`${kind} press cue`, band(true));
+          checkBorder(`${name} press cue`, band(true));
         }
+        checkCues();
         checkText();
       }
       await fireEvent(button(name), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
@@ -800,7 +860,14 @@ async function verifyCalendarPalette(
       });
       await fireEvent(button(name), 'blur');
       checkBlur(button(name));
+      checkCues();
     }
+    await verifyDay(17, false, false);
+    await verifyDay(18, true, false);
+    await verifyDay(19, false, true);
+    await fireEvent.press(button('November 19, 2026, Today'));
+    await verifyDay(19, true, true);
+    await verifyDay(18, false, false);
     expect(Object.fromEntries(failures)).toEqual({});
   } finally {
     jest.useRealTimers();
@@ -907,7 +974,7 @@ it.each([undefined, 'transparent'])(
         );
       const rest = paintedBackdrop(label());
       expect(styles(today()).backgroundColor).toBe('#ffebe5');
-      expect(styles(label()).textDecorationLine).toBe('underline');
+      expect(todayMarks(today())).toHaveLength(1);
       expect(pressMarks()).toHaveLength(0);
       await fireEvent(today(), 'responderGrant', {
         nativeEvent: { pageX: 0, pageY: 0 },
@@ -915,7 +982,7 @@ it.each([undefined, 'transparent'])(
       });
       expect(styles(today()).backgroundColor).toBe('#ffebe5');
       expect(paintedBackdrop(label())).toEqual(painted(wash, rest));
-      expect(styles(label()).textDecorationLine).toBe('underline');
+      expect(todayMarks(today())).toHaveLength(1);
       expect(contrast(styles(label()).color, paintedBackdrop(label()))).toBeGreaterThanOrEqual(4.5);
       const mark = first(pressMarks());
       expect(contrast(styles(mark).borderColor, paintedBackdrop(mark))).toBeGreaterThanOrEqual(3);

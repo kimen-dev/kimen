@@ -188,7 +188,6 @@ function CalendarDay({
   const activeFill = tokens['ki-button-quaternary-neutral-active-bg'];
   const hasTint = selected || today;
   const wash = tokens['ki-state-layer-pressed'];
-  const selectionNeedsBand = selected && formFillContrast(fill, unselectedFill, surface) < 3;
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -278,12 +277,14 @@ function CalendarDay({
         {({ pressed }) => {
           const dayFill = pressed && !hasTint ? activeFill : fill;
           const overlay = pressed && hasTint ? wash : undefined;
-          const innerBand = selected && (focused || pressed || selectionNeedsBand);
+          const innerBand = selected && (focused || pressed);
           const pressNeedsBand =
             pressed &&
             (hasTint
               ? formContrast(wash, fill, surface)
               : formFillContrast(activeFill, fill, surface)) < 3;
+          const color = contrastInk(ink, 4.5, dayFill, overlay);
+          const markSize = tokens['ki-calendar-event-mark-size'];
           return (
             <View
               style={{
@@ -316,12 +317,26 @@ function CalendarDay({
               <Text
                 style={{
                   ...text,
-                  color: contrastInk(ink, 4.5, dayFill, overlay),
-                  textDecorationLine: today ? 'underline' : undefined,
+                  color,
+                  textDecorationLine: selected ? 'underline' : undefined,
                 }}
               >
                 {formats.day.format(date)}
               </Text>
+              {today && (
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  pointerEvents="none"
+                  testID="kimen-calendar-today-mark"
+                  style={{
+                    width: markSize,
+                    height: markSize,
+                    borderRadius: markSize / 2,
+                    backgroundColor: color,
+                  }}
+                />
+              )}
             </View>
           );
         }}
