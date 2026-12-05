@@ -35,6 +35,7 @@ import {
   loaderBundleEvidence,
   workspaceBundlers,
 } from '../consumer-loader-bundles.mjs';
+import { workspaceCorepackHome } from '../release/consumer-install.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -82,6 +83,71 @@ exec "$workspace_pnpm" "$@"
   });
   assert.equal(result.status, 1);
   assert.match(diagnostic(result), /registration call/u);
+});
+
+test('S8 the standalone real smoke keeps the prepared Corepack cache in the offline recipe', async (t) => {
+  const fixture = await createConsumerFixture(t, {
+    includeAnchorButton: true,
+    includeRegistration: false,
+  });
+  const bin = join(fixture.root, 'bin');
+  const prepared = join(fixture.root, 'prepared-corepack');
+  const browsers = join(fixture.root, 'empty-browsers');
+  await Promise.all([mkdir(bin), mkdir(prepared), mkdir(browsers)]);
+  await writeFile(join(prepared, 'ready'), '');
+  await writeFile(join(bin, 'workspace-corepack'), `${workspaceCorepackHome()}\n`);
+  for (const tool of ['npm', 'pnpm']) {
+    const path = spawnSync('sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' });
+    assert.equal(path.status, 0, path.stderr);
+    await symlink(path.stdout.trim(), join(bin, `real-${tool}`));
+  }
+  await Promise.all([
+    copyFile(fixture.elementsTarball, join(bin, 'elements.tgz')),
+    copyFile(fixture.tokensTarball, join(bin, 'tokens.tgz')),
+    writeFile(
+      join(bin, 'npm'),
+      `#!/bin/sh
+if [ "$1" != pack ]; then exec "\${0%/*}/real-npm" "$@"; fi
+package="\${2##*/}"
+for destination do :; done
+cp "\${0%/*}/$package.tgz" "$destination/$package.tgz" || exit
+printf '[{"filename":"%s.tgz"}]\\n' "$package"
+`,
+      { mode: 0o755 },
+    ),
+    writeFile(
+      join(bin, 'pnpm'),
+      `#!/bin/sh
+if [ "$COREPACK_ENABLE_NETWORK" != 0 ] || [ ! -f "$COREPACK_HOME/ready" ]; then
+  echo 'the smoke did not preserve the prepared Corepack cache' >&2
+  exit 91
+fi
+touch "\${0%/*}/prepared-pnpm-used"
+IFS= read -r COREPACK_HOME <"\${0%/*}/workspace-corepack"
+export COREPACK_HOME
+exec "\${0%/*}/real-pnpm" "$@"
+`,
+      { mode: 0o755 },
+    ),
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [join(repositoryRoot, 'scripts/tests/consumer-contract-real-smoke.mjs')],
+    {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        COREPACK_HOME: prepared,
+        KIMEN_CACHE_ENV_READY: '1',
+        PATH: `${bin}:${process.env.PATH}`,
+        PLAYWRIGHT_BROWSERS_PATH: browsers,
+      },
+    },
+  );
+  assert.equal(result.status, 1);
+  assert.match(diagnostic(result), /registration call/u);
+  await readFile(join(bin, 'prepared-pnpm-used'));
 });
 
 test('S8 the PR packed consumer reports both quickstart and loader failures', async (t) => {

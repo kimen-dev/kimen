@@ -7,6 +7,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readPackedLlmsFromTarball } from '../consumer-contract.mjs';
+import { workspaceCorepackHome } from '../release/consumer-install.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const consumerContract = join(repositoryRoot, 'scripts/consumer-contract.mjs');
@@ -71,7 +72,7 @@ async function main() {
     const consumerCache = join(cacheRoot, 'consumer');
     const npmCache = join(consumerCache, 'npm');
     const pnpmStore = join(consumerCache, 'pnpm-store');
-    const corepackHome = join(cacheRoot, 'corepack');
+    const corepackHome = workspaceCorepackHome();
     const home = join(temporaryRoot, 'home');
     const pnpmHome = join(cacheRoot, 'pnpm-home');
     const xdgCache = join(cacheRoot, 'xdg');
@@ -81,7 +82,6 @@ async function main() {
     await Promise.all([
       mkdir(npmCache, { recursive: true }),
       mkdir(pnpmStore, { recursive: true }),
-      mkdir(corepackHome, { recursive: true }),
       mkdir(home, { recursive: true }),
       mkdir(pnpmHome, { recursive: true }),
       mkdir(tarballDirectory, { recursive: true }),

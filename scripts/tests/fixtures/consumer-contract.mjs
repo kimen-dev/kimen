@@ -212,6 +212,7 @@ export async function createConsumerFixture(
     buttonModule = elementsModule,
     guidance,
     importPath = '@kimen/elements/ki-button',
+    includeAnchorButton = false,
     includeRegistration = true,
     includeRuntime = true,
     installCommands = null,
@@ -336,17 +337,35 @@ export async function createConsumerFixture(
         name: '@kimen/tokens',
         version: fixtureVersion,
         type: 'module',
-        files: ['dist'],
+        files: includeAnchorButton ? ['dist', 'css'] : ['dist'],
         dependencies: tokenDependencies,
         exports: {
           './css': './dist/tokens.css',
           './css/core': './dist/tokens.css',
           './css/ki-button': './dist/tokens.css',
+          ...(includeAnchorButton
+            ? Object.fromEntries(
+                ['./css/anchor-button', './css/anchor-button.css'].map((name) => [
+                  name,
+                  { types: './css/css.d.ts', default: './css/anchor-button.css' },
+                ]),
+              )
+            : {}),
           ...(pageContractStyles === null ? {} : { './css/base': './dist/base.css' }),
         },
       }),
     ),
     writeFixtureFile(fixture.tokensPackage, 'dist/tokens.css', tokenStyles),
+    ...(includeAnchorButton
+      ? [
+          writeFixtureFile(
+            fixture.tokensPackage,
+            'css/anchor-button.css',
+            'a[href][data-ki-button] {}\n',
+          ),
+          writeFixtureFile(fixture.tokensPackage, 'css/css.d.ts', 'export {};\n'),
+        ]
+      : []),
     ...(pageContractStyles === null
       ? []
       : [writeFixtureFile(fixture.tokensPackage, 'dist/base.css', pageContractStyles)]),
