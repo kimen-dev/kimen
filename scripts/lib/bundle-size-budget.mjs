@@ -769,6 +769,16 @@ const SELECT_ATOMIC_COMMIT_SHARED_DELTAS = {
   mcpServer: { raw: 192 },
 };
 
+// Select settles the popup and focus before dispatch and preserves equal writes.
+// With bundled zlib the MCP Apps document is 2,002,070 B raw, 480,587 B gzip
+// and 359,803 B Brotli. The form profile is 398,392 / 92,045 / 77,280 B.
+// MCP startup is 4,444,718 B raw and 1,053,159 B gzip. Allow 64 B above each.
+const SELECT_SETTLED_COMMIT_SHARED_DELTAS = {
+  mcpApps: { raw: 745, gzip: 242, brotli: 356 },
+  mcpAppsForm: { raw: 745, gzip: 264, brotli: 198 },
+  mcpServer: { raw: 745, gzip: 234 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -844,6 +854,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_RECONCILIATION_SHARED_DELTAS,
     SELECT_LIVE_VALUE_SHARED_DELTAS,
     SELECT_ATOMIC_COMMIT_SHARED_DELTAS,
+    SELECT_SETTLED_COMMIT_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
