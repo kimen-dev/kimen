@@ -264,8 +264,8 @@ export class KiIconButton {
           key="button"
           part="button"
           type="button"
-          {...(commandfor === undefined ? {} : { commandfor })}
-          {...(command === undefined ? {} : { command })}
+          {...(!Build.isBrowser || commandfor === undefined ? {} : { commandfor })}
+          {...(!Build.isBrowser || command === undefined ? {} : { command })}
           tabIndex={this.disabled ? -1 : 0}
           disabled={this.disabled}
           {...(!Build.isBrowser && {

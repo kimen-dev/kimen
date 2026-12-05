@@ -34,6 +34,11 @@ const modes = [
   ['scoped', 'scoped'],
   ['mixed', mixed],
 ];
+const annotationModes = [
+  ['annotated', {}],
+  ['unannotated', { clientHydrateAnnotations: false }],
+  ['static', { staticComponents: inventory.components.map(({ tag }) => tag) }],
+];
 const seen = new Set();
 const failures = [];
 const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
@@ -51,9 +56,7 @@ function documentHtml(markup) {
 }
 
 function isAuthored(node) {
-  // Stencil assigns owner zero to authored light-DOM nodes moved into slots.
-  const annotation = node.getAttribute('c-id');
-  return annotation === null || annotation.startsWith('0.');
+  return node.hasAttribute('data-ssr-source');
 }
 
 function shadowTemplate(host) {
@@ -267,65 +270,69 @@ for (const { name, markup } of fixtures) {
   for (const tag of tags) seen.add(tag);
   for (const [mode, serializeShadowRoot] of modes) {
     for (const fullDocument of [true, false]) {
-      const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
-      const browserCalls = new Set();
-      const restores = [];
-      try {
-        const before = fetchAttempts;
-        const result = await renderToString(input, {
-          ...options,
-          fullDocument,
-          serializeShadowRoot,
-          beforeHydrate(document) {
-            trackBrowserCalls(document, browserCalls, restores);
-          },
-        });
-        assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
-        assert.deepEqual(result.diagnostics, []);
-        const output = createFragment(result.html);
-        const both = createFragment(input);
-        const violations = checkFirstPaint(output, both);
-        for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
-        for (const check of [
-          assertAuthoredErrors,
-          assertFieldDefaults,
-          assertComponentChoices,
-          assertOpenStates,
-        ]) {
-          try {
-            check(both, output);
-          } catch (error) {
-            violations.push(error.message);
-          }
-        }
-        if (violations.length) throw new Error(violations.join(' | '));
-        for (const tag of tags) {
-          if (tag.startsWith('ki-')) {
-            assert.ok(
-              result.components.some((component) => component.tag === tag),
-              `${tag} was not rendered`,
-            );
-            const host = output.querySelector(tag);
-            assert.ok(host, `${tag} is absent from the returned HTML`);
-            if (shadowTags.has(tag)) {
-              const scoped = mode === 'scoped' || (mode === 'mixed' && mixed.scoped.includes(tag));
-              assert.equal(
-                Boolean(shadowTemplate(host)),
-                !scoped,
-                `${tag} must use the requested shadow representation`,
-              );
+      for (const [annotations, annotationOptions] of annotationModes) {
+        const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
+        const browserCalls = new Set();
+        const restores = [];
+        try {
+          const before = fetchAttempts;
+          const result = await renderToString(input, {
+            ...options,
+            ...annotationOptions,
+            fullDocument,
+            serializeShadowRoot,
+            beforeHydrate(document) {
+              trackBrowserCalls(document, browserCalls, restores);
+            },
+          });
+          assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
+          assert.deepEqual(result.diagnostics, []);
+          const output = createFragment(result.html);
+          const both = createFragment(input);
+          const violations = checkFirstPaint(output, both);
+          for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
+          for (const check of [
+            assertAuthoredErrors,
+            assertFieldDefaults,
+            assertComponentChoices,
+            assertOpenStates,
+          ]) {
+            try {
+              check(both, output);
+            } catch (error) {
+              violations.push(error.message);
             }
           }
+          if (violations.length) throw new Error(violations.join(' | '));
+          for (const tag of tags) {
+            if (tag.startsWith('ki-')) {
+              assert.ok(
+                result.components.some((component) => component.tag === tag),
+                `${tag} was not rendered`,
+              );
+              const host = output.querySelector(tag);
+              assert.ok(host, `${tag} is absent from the returned HTML`);
+              if (shadowTags.has(tag)) {
+                const scoped =
+                  mode === 'scoped' || (mode === 'mixed' && mixed.scoped.includes(tag));
+                assert.equal(
+                  Boolean(shadowTemplate(host)),
+                  !scoped,
+                  `${tag} must use the requested shadow representation`,
+                );
+              }
+            }
+          }
+        } catch (error) {
+          const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
+            error.message,
+          ];
+          failures.push(
+            `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}, ${annotations}): ${[...new Set(reasons)].join(' | ')}`,
+          );
+        } finally {
+          for (const restore of restores.reverse()) restore();
         }
-      } catch (error) {
-        const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
-          error.message,
-        ];
-        failures.push(
-          `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
-        );
-      } finally {
-        for (const restore of restores.reverse()) restore();
       }
     }
   }
@@ -344,5 +351,5 @@ assert.deepEqual(
 );
 if (failures.length) throw new Error(failures.join('\n'));
 console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
+  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * annotationModes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
 );

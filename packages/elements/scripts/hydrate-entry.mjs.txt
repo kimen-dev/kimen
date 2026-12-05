@@ -1,13 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { renderToString as stencilRender } from './renderer.mjs';
+import { idReferences } from './ssr-id-references.mjs';
 import { lightTableCss, tagSheets } from './token-sheets.mjs';
 
 export { serializeProperty } from './renderer.mjs';
-
-const idReferences = [
-  'aria-activedescendant', 'aria-controls', 'aria-describedby', 'aria-details',
-  'aria-errormessage', 'aria-labelledby', 'aria-owns', 'for', 'headers', 'list',
-];
 
 function namespaceAnnotations(document) {
   const namespace = randomBytes(12).toString('base64url');

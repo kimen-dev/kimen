@@ -115,7 +115,20 @@ document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 const initialDialog =
   '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>';
 
+const dateInvokers =
+  '<ki-date-picker label="Start date"></ki-date-picker><ki-date-picker label="End date"></ki-date-picker>';
+
 export const browserFixtures = {
+  'date-invokers-scoped': {
+    document: fixtureDocument('date-invokers-scoped', dateInvokers),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
+  'date-invokers-mixed': {
+    document: fixtureDocument('date-invokers-mixed', dateInvokers),
+    registration: lazyRegistration,
+    shadow: { default: 'declarative-shadow-dom' as const, scoped: ['ki-date-picker'] },
+  },
   'scoped-select-validity': {
     document: fixtureDocument(
       'scoped-select-validity',

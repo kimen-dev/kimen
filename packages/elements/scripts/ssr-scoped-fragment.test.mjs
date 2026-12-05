@@ -150,3 +150,41 @@ test('S2: a mixed fragment includes scoped CSS and DSD CSS in their respective d
   assert.match(button?.content.querySelector('style')?.textContent ?? '', /:host/u);
   assert.ok(button?.content.querySelector('button'));
 });
+
+test('S2: the date picker invoker targets its own scoped popup', async () => {
+  const renders = ['scoped', { default: 'declarative-shadow-dom', scoped: ['ki-date-picker'] }];
+  for (const serializeShadowRoot of renders) {
+    for (const options of [
+      {},
+      { clientHydrateAnnotations: false },
+      { staticComponents: ['ki-date-picker'] },
+    ]) {
+      const fixture = '<ki-date-picker label="Date"></ki-date-picker>';
+      const { html } = await renderToString(fixture.repeat(2), {
+        fullDocument: false,
+        serializeShadowRoot,
+        ...options,
+      });
+      const page = createFragment(html);
+      for (const host of page.querySelectorAll('ki-date-picker')) {
+        const target = host.querySelector('button[popovertarget]').getAttribute('popovertarget');
+        assert.equal(page.querySelector(`[id="${target}"]`), host.querySelector('[popover]'));
+      }
+    }
+  }
+});
+
+test('S2: native shadow buttons do not serialize references to outside dialog hosts', async () => {
+  const { html } = await renderToString(
+    '<ki-button commandfor="details" command="show-modal">Open</ki-button><ki-dialog id="details" heading="Details"></ki-dialog>',
+    { fullDocument: false },
+  );
+  const page = createFragment(html);
+  const host = page.querySelector('ki-button');
+  assert.equal(host.getAttribute('commandfor'), 'details');
+  assert.ok(page.querySelector('#details'));
+  assert.equal(
+    host.querySelector('template').content.querySelector('button').hasAttribute('commandfor'),
+    false,
+  );
+});

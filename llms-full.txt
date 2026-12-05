@@ -7538,9 +7538,12 @@ An icon button in the dialog footer can dismiss it by ID. The dialog must be
 in the same document or shadow root as the icon button.
 
 ```html
-<ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
-</ki-icon-button>
+<ki-dialog id="details" heading="Details">
+  <p>Review the entry.</p>
+  <ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
+  </ki-icon-button>
+</ki-dialog>
 ```
 
 While the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default "Loading") as a polite status message:
@@ -9234,6 +9237,7 @@ Examples:
 Provide a group label and place menu items or dividers in its default slot. A group scopes its own exclusive radio selection.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-group label="Edit"><ki-menu-item value="rename">Rename</ki-menu-item></ki-menu-group>
 </ki-menu>
@@ -9283,6 +9287,7 @@ Examples:
 Give each item a value and a visible label. Use `type="checkbox"` for independent toggles or `type="radio"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-item value="pin" type="checkbox" checked>Pin to sidebar</ki-menu-item>
 </ki-menu>

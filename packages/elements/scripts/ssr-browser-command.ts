@@ -550,6 +550,31 @@ export const ssrVisibleInitialStates = defineBrowserCommand(
     }),
 );
 
+export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'delayed', name, async ({ fixture, errors, release }) => {
+    const targets = () =>
+      fixture.locator('ki-date-picker').evaluateAll((fields) =>
+        fields.map((field) => {
+          const shadow = field.shadowRoot;
+          const trigger = (shadow ?? field).querySelector('button[popovertarget]');
+          const target = trigger?.getAttribute('popovertarget');
+          const panel = target && (shadow ?? document).getElementById(target);
+          return Boolean(
+            panel && panel.hasAttribute('popover') && (shadow ?? field).contains(panel),
+          );
+        }),
+      );
+    const before = await targets();
+    release();
+    await waitForUpgrade(fixture, ['ki-date-picker']);
+    await fixture
+      .locator('ki-date-picker button[popovertarget]')
+      .first()
+      .waitFor({ state: 'attached' });
+    return { before, after: await targets(), errors };
+  }),
+);
+
 export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
   withSsrFixture(
     page,

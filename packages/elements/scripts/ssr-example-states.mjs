@@ -1,22 +1,12 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
+import { idReferences } from './ssr-id-references.mjs';
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
-const idReferences = [
-  'aria-describedby',
-  'aria-labelledby',
-  'aria-controls',
-  'aria-activedescendant',
-  'for',
-];
 const authoredReferences = [
   ...idReferences,
-  'anchor',
   'ref',
   'target',
   'source-id',
-  'form',
-  'popovertarget',
-  'commandfor',
   'lightbox',
   'lightbox-item',
 ];
@@ -223,7 +213,7 @@ export function checkFirstPaint(root, authored) {
           value &&
           invalidValue.test(value) &&
           source?.textContent.trim() !== value &&
-          !source?.attributes.some((attribute) => attribute.value === value)
+          !Array.from(source?.attributes ?? []).some((attribute) => attribute.value === value)
         ) {
           failures.add(`${node.localName} invalid text "${value}"`);
         }

@@ -127,6 +127,7 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     ssrOpenDialog: (mode: 'disabled' | 'delayed', name?: string) => Promise<string[]>;
     ssrDisabledCheckboxGroup: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+    ssrDateInvokers: (name: string) => Promise<unknown>;
     ssrScopedSelectValidity: () => Promise<unknown>;
     ssrVisibleInitialStates: (name: string, shown: string[], hidden: string[]) => Promise<string[]>;
   }
@@ -364,3 +365,14 @@ it('S19: scoped Select leaves native validity alone until shadow adoption', asyn
     errors: [],
   });
 });
+
+it.each(['date-invokers-scoped', 'date-invokers-mixed'])(
+  'S19: both native date-picker invokers retain local popup targets in %s',
+  async (name) => {
+    expect(await commands.ssrDateInvokers(name)).toEqual({
+      before: [true, true],
+      after: [true, true],
+      errors: [],
+    });
+  },
+);
