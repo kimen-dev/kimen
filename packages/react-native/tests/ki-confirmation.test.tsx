@@ -140,11 +140,8 @@ it('S12 approves the request without submitting or contributing data to its form
   const { form, onKiSubmit } = await renderAuthoredForm(
     <>
       <AuthoredField name="preference" value="email" />
-      <KiConfirmation {...request} remember onKiApprove={approve} />
+      {overlayTheme(<KiConfirmation {...request} remember onKiApprove={approve} />)}
     </>,
-    'ki-confirmation',
-    'ki-checkbox',
-    'ki-dialog',
   );
   await fireEvent.press(screen.getByRole('checkbox'));
   await fireEvent.press(action('Delete report'));
