@@ -27,6 +27,7 @@ import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
 import {
   formComposite,
+  formContrast,
   formFillContrast,
   formOpaqueBase,
   formReadableInk,
@@ -168,10 +169,8 @@ function CalendarDay({
   const [focused, setFocused] = useState(false);
   const date = fromIso(day);
   const name = formats.full.format(date);
-  const fill =
-    selected || today
-      ? contrastInk(tokens[selected ? 'ki-surface-primary-med-em' : 'ki-calendar-today-bg'], 3)
-      : surface;
+  const unselectedFill = today ? tokens['ki-calendar-today-bg'] : surface;
+  const fill = selected ? tokens['ki-surface-primary-med-em'] : unselectedFill;
   const ink = selected
     ? tokens['ki-text-primary-on-primary']
     : today
@@ -186,11 +185,9 @@ function CalendarDay({
   const ringWidth = tokens['ki-focus-ring-width'];
   const ringOffset = tokens['ki-focus-ring-offset'];
   const activeFill = tokens['ki-button-quaternary-neutral-active-bg'];
-  const pressedFill = selected
-    ? contrastInk(formComposite(tokens['ki-state-layer-pressed'], formComposite(fill, surface)), 3)
-    : today
-      ? contrastInk(activeFill, 3)
-      : activeFill;
+  const hasTint = selected || today;
+  const wash = tokens['ki-state-layer-pressed'];
+  const selectionNeedsBand = selected && formFillContrast(fill, unselectedFill, surface) < 3;
   const moreCount = month ? Math.max(0, events.length - monthEventLimit) : 0;
   const visible = moreCount ? events.slice(0, monthEventLimit) : events;
   const overflow = expanded && moreCount ? events.slice(monthEventLimit) : [];
@@ -267,11 +264,9 @@ function CalendarDay({
         }}
         style={({ pressed }) => ({
           direction,
-          backgroundColor: pressed ? pressedFill : fill,
+          backgroundColor: pressed && !hasTint ? activeFill : fill,
           minHeight: tokens['ki-control-size-touch'],
           margin: ringWidth + ringOffset,
-          justifyContent: 'center',
-          alignItems: 'center',
           ...(focused && {
             outlineWidth: ringWidth,
             outlineOffset: ringOffset,
@@ -280,30 +275,53 @@ function CalendarDay({
         })}
       >
         {({ pressed }) => {
-          // The inner band overlays the day paint without changing its layout.
-          const dayFill = pressed ? pressedFill : fill;
-          const innerBand = focused && selected ? contrastInk(ink, 3, dayFill) : undefined;
+          const dayFill = pressed && !hasTint ? activeFill : fill;
+          const overlay = pressed && hasTint ? wash : undefined;
+          const innerBand = selected && (focused || pressed || selectionNeedsBand);
+          const pressNeedsBand =
+            pressed &&
+            (hasTint
+              ? formContrast(wash, fill, surface)
+              : formFillContrast(activeFill, fill, surface)) < 3;
           return (
-            <>
+            <View
+              style={{
+                backgroundColor: overlay,
+                flexGrow: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
               {innerBand && (
                 <View
                   pointerEvents="none"
                   style={[
                     StyleSheet.absoluteFill,
-                    { borderWidth: ringWidth, borderColor: innerBand },
+                    { borderWidth: ringWidth, borderColor: contrastInk(ink, 3, dayFill, overlay) },
                   ]}
+                />
+              )}
+              {pressNeedsBand && (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    inset: ringWidth,
+                    borderWidth: hairline,
+                    borderColor: contrastInk(tokens['ki-outline-control'], 3, dayFill, overlay),
+                  }}
                 />
               )}
               <Text
                 style={{
                   ...text,
-                  color: contrastInk(ink, 4.5, dayFill),
+                  color: contrastInk(ink, 4.5, dayFill, overlay),
                   textDecorationLine: today ? 'underline' : undefined,
                 }}
               >
                 {formats.day.format(date)}
               </Text>
-            </>
+            </View>
           );
         }}
       </Pressable>
