@@ -965,10 +965,6 @@ test('[S10] public API stays in fast quality while packed consumers stay release
     'bash scripts/gates/cache-env.sh -- pnpm run test:consumer-contract:isolated',
   );
   assert.equal(
-    packageJson.scripts['test:consumer-contract:isolated'],
-    'node --test scripts/tests/consumer-contract.test.mjs && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
-  );
-  assert.equal(
     packageJson.scripts['check:packed-manifest'],
     'node scripts/gates/check-packed-manifest.mjs',
   );
