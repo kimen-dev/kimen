@@ -717,7 +717,18 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
       installationExamples: [{ command, packages }],
       installationRuns: [{ command, manager, status: 'passed' }],
       packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
-      snippets: [{ language: 'ts', status: 'passed' }],
+      snippets: [{ index: 1, language: 'ts', status: 'passed' }],
+      loader: ['esbuild', 'vite'].map((bundler) => ({
+        bundler,
+        engine: 'chromium',
+        componentChunkLoaded: true,
+        shadowButtonRendered: true,
+        hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
+        blockedRequests: [],
+        pageErrors: [],
+      })),
       browser: {
         engine: 'chromium',
         tagName: 'ki-button',
@@ -737,6 +748,21 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
     await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
     evidence('npm'),
   );
+  const [esbuild, vite] = evidence('npm').loader;
+  for (const loader of [
+    undefined,
+    [esbuild],
+    [esbuild, esbuild],
+    [esbuild, { ...vite, startupPageEmpty: undefined }],
+  ]) {
+    await assert.rejects(
+      runPackedConsumer(options, {
+        verify,
+        runContract: async () => ({ ...evidence('npm'), loader }),
+      }),
+      /packed loader evidence/u,
+    );
+  }
   await assert.rejects(
     runPackedConsumer(options, { verify, runContract: async () => evidence('yarn') }),
     /unsupported installation manager: yarn/u,

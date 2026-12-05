@@ -3,75 +3,121 @@
 // @spec:167-loader-on-component-modules#S3
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 import {
   CONSUMER_INSTALL_MANAGERS,
   executeConsumerContract,
   selectedBrowserEngine,
 } from '../consumer-contract.mjs';
+import { LOADER_BUNDLERS } from '../consumer-loader-bundles.mjs';
 import { parseCandidateOptions } from './candidate-cli.mjs';
 import { withCandidateTarballs } from './consumer-smoke.mjs';
 
+function matchesRecord(record, schema) {
+  return (
+    record !== null &&
+    typeof record === 'object' &&
+    Object.entries(schema).every(
+      ([key, expected]) =>
+        Object.hasOwn(record, key) &&
+        (typeof expected === 'function'
+          ? expected(record[key])
+          : isDeepStrictEqual(record[key], expected)),
+    )
+  );
+}
+
+function requireRecords(records, schemas, check) {
+  if (
+    !Array.isArray(records) ||
+    records.length !== schemas.length ||
+    schemas.some((schema, index) => !matchesRecord(records[index], schema))
+  )
+    throw new Error(`incomplete packed ${check} evidence`);
+}
+
 function validatePackedConsumerReport(report, engine, hasAnimation) {
-  const { installationExamples, installationRuns, packages, snippets, browser, animation } = report;
-  if (
-    !Array.isArray(installationExamples) ||
-    installationExamples.length === 0 ||
-    !Array.isArray(installationRuns) ||
-    installationRuns.length !== installationExamples.length
-  )
-    throw new Error('incomplete packed installation evidence');
-  for (const [index, run] of installationRuns.entries()) {
-    if (!CONSUMER_INSTALL_MANAGERS.includes(run.manager)) {
-      throw new Error(`unsupported installation manager: ${run.manager}`);
-    }
-    if (
-      run.command !== installationExamples[index].command ||
-      run.manager !== run.command.split(/\s+/u)[0] ||
-      run.status !== 'passed'
-    )
-      throw new Error('incomplete packed installation evidence');
-  }
-  const expectedPackages = ['@kimen/elements', '@kimen/tokens'];
-  if (
-    !Array.isArray(packages) ||
-    packages.length !== expectedPackages.length ||
-    packages.some(
-      ({ name, source, workspaceLinked }, index) =>
-        name !== expectedPackages[index] || source !== 'tarball' || workspaceLinked !== false,
-    )
-  )
-    throw new Error('incomplete packed package evidence');
+  const { installationExamples, installationRuns, packages, snippets, browser, animation, loader } =
+    report;
   if (
     report.schemaVersion !== 1 ||
-    !Array.isArray(snippets) ||
-    snippets.length === 0 ||
-    snippets.some(
-      ({ language, status }) => !['js', 'ts'].includes(language) || status !== 'passed',
-    ) ||
-    browser?.engine !== engine ||
-    browser.tagName !== 'ki-button' ||
-    browser.executedSnippetCount !== snippets.length ||
-    JSON.stringify(browser.networkPolicyScope) !==
-      JSON.stringify(['http(s)-requests', 'websocket']) ||
-    [
-      'customElementDefined',
-      'shadowButtonRendered',
-      'httpRequestPolicyEnforced',
-      'themeCustomPropertiesResolved',
-      'themeResolved',
-      'themeTokenOverrideResolved',
-      'webSocketPolicyEnforced',
-    ].some((field) => browser[field] !== true)
+    !Array.isArray(installationExamples) ||
+    !installationExamples.length
+  ) {
+    throw new Error('incomplete packed installation evidence');
+  }
+  const installSchemas = installationExamples.map((example) => {
+    const { command } = example;
+    const manager = typeof command === 'string' ? command.split(/\s+/u)[0] : undefined;
+    if (!CONSUMER_INSTALL_MANAGERS.includes(manager)) {
+      throw new Error(`unsupported installation manager: ${manager}`);
+    }
+    return { command, manager, status: 'passed' };
+  });
+  requireRecords(installationRuns, installSchemas, 'installation');
+  requireRecords(
+    packages,
+    ['@kimen/elements', '@kimen/tokens'].map((name) => ({
+      name,
+      source: 'tarball',
+      workspaceLinked: false,
+    })),
+    'package',
+  );
+
+  if (!Array.isArray(snippets) || !snippets.length)
+    throw new Error('incomplete packed snippet evidence');
+  requireRecords(
+    snippets,
+    snippets.map((_, index) => ({
+      index: index + 1,
+      language: (value) => ['js', 'ts'].includes(value),
+      status: 'passed',
+    })),
+    'snippet',
+  );
+  if (
+    !matchesRecord(browser, {
+      engine,
+      tagName: 'ki-button',
+      executedSnippetCount: snippets.length,
+      networkPolicyScope: ['http(s)-requests', 'websocket'],
+      customElementDefined: true,
+      shadowButtonRendered: true,
+      httpRequestPolicyEnforced: true,
+      themeCustomPropertiesResolved: true,
+      themeResolved: true,
+      themeTokenOverrideResolved: true,
+      webSocketPolicyEnforced: true,
+    })
   )
     throw new Error(`incomplete packed browser evidence: ${JSON.stringify(browser)}`);
+
+  requireRecords(
+    loader,
+    LOADER_BUNDLERS.map((bundler) => ({
+      bundler,
+      engine,
+      componentChunkLoaded: true,
+      shadowButtonRendered: true,
+      hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
+      blockedRequests: [],
+      pageErrors: [],
+    })),
+    'loader',
+  );
   if (
     hasAnimation &&
-    (animation?.engine !== engine ||
-      animation.source !== 'tarball' ||
-      animation.compiled !== true ||
-      animation.direct !== true ||
-      animation.loader !== true)
+    !matchesRecord(animation, {
+      engine,
+      source: 'tarball',
+      compiled: true,
+      direct: true,
+      loader: true,
+    })
   )
     throw new Error('missing packed Animation consumer evidence');
 }

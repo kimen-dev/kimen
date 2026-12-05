@@ -306,6 +306,8 @@ export function loaderBundleEvidence({
     componentChunkLoaded: implementationChunks.some((file) => requested.includes(file)),
     shadowButtonRendered: observation.shadowButtonRendered === true,
     hydrated: observation.hydrated === true,
+    startupPageEmpty: observation.startupPageEmpty === true,
+    startupImplementationRequested: startupImplementation.length > 0,
     blockedRequests: [...blocked],
     pageErrors: [...errors],
   };

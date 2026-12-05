@@ -217,6 +217,8 @@ describe('consumer loader bundles', () => {
       componentChunkLoaded: true,
       shadowButtonRendered: true,
       hydrated: true,
+      startupPageEmpty: true,
+      startupImplementationRequested: false,
       blockedRequests: [],
       pageErrors: [],
     });
@@ -408,6 +410,8 @@ describe('the loader bundle browser check', () => {
         componentChunkLoaded: true,
         shadowButtonRendered: true,
         hydrated: true,
+        startupPageEmpty: true,
+        startupImplementationRequested: false,
         blockedRequests: [],
         pageErrors: [],
       })),
