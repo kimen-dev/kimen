@@ -1229,6 +1229,46 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
   });
 
+  it('S6 S15 S19 S25 settles delayed entry focus before reconciling a requested close', async () => {
+    cleanup();
+    const el = await mountDialog({ fullscreen: 'always' }, document.body, '<div autofocus></div>');
+    const surface = internalDialog(el);
+    const shadow = requireEl(el, '[autofocus]').attachShadow({ mode: 'open' });
+    const button = document.createElement('button');
+    button.textContent = 'Keep draft';
+    const events: unknown[] = [];
+
+    surface.addEventListener(
+      'beforetoggle',
+      () => {
+        queueMicrotask(() => {
+          el.open = false;
+        });
+        requestAnimationFrame(() => {
+          shadow.append(button);
+        });
+      },
+      { once: true },
+    );
+    el.addEventListener('ki-open', (event) => {
+      events.push([
+        'open',
+        (event as KiOpenEvent).detail.openingId,
+        activeElementDeep(),
+        surface.open,
+      ]);
+    });
+    el.addEventListener('ki-close', (event) => {
+      events.push(['close', (event as KiCloseEvent).detail.openingId, surface.open]);
+    });
+
+    await el.show();
+    expect(events).toEqual([
+      ['open', 1, button, true],
+      ['close', 1, false],
+    ]);
+  });
+
   it('S6 entry focus skips controls that cannot take focus and lands on the first real action', async () => {
     cleanup();
     const el = await mountDialog(

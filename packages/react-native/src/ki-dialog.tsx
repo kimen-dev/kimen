@@ -97,15 +97,14 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const announce = () => {
     const openingId = ++lastOpeningId.current;
     attempt.openingId = openingId;
-    shown();
     if (isCurrent()) closing.current = false;
-    if (!onKiOpen) return;
 
-    announcing.current = true;
+    announcing.current = Boolean(onKiOpen);
     try {
-      onKiOpen({ openingId });
+      onKiOpen?.({ openingId });
     } finally {
-      setSettling(true);
+      shown();
+      if (onKiOpen) setSettling(true);
     }
   };
   const closeOpening = (reason: KiDialogCloseReason) => {

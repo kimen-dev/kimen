@@ -809,7 +809,6 @@ export class KiDialog {
 
       this.confirmPresentation();
       if (dialog.open && dialog.matches(':modal')) {
-        this.actual = 'open';
         this.releaseModal = registerOverlayModal(dialog);
         this.observeBody();
         this.startEntry(dialog, attempt);
@@ -824,7 +823,7 @@ export class KiDialog {
     } finally {
       if (this.presentationAttempt === attempt && attempt.entryFrame === undefined)
         this.presentationAttempt = undefined;
-      if (this.actual === 'opening') {
+      if (this.actual === 'opening' && this.presentationAttempt !== attempt) {
         this.actual = 'closed';
         this.open = false;
       }
@@ -856,7 +855,6 @@ export class KiDialog {
       const active = activeElementThroughShadow(dialog.ownerDocument);
       const focusMoved = active !== initialFocus && active && isWithinOverlay(active, dialog);
       if (
-        this.desiredOpen &&
         topOverlayModal(dialog.ownerDocument) === dialog &&
         !focusMoved &&
         !this.assistFocusEntry(dialog, final)
@@ -881,6 +879,7 @@ export class KiDialog {
     if (attempt.opening) {
       attempt.opening.announced = true;
       this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
+      if (this.actual === 'opening' && this.opening === attempt.opening) this.actual = 'open';
       for (const action of attempt.actions ?? []) action();
     }
     this.scheduleReconciliation();
