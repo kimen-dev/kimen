@@ -146,7 +146,9 @@ export const packageContentRules = Object.freeze({
     // unpacks to 5,576,087 B. Allow 64 B above both measurements.
     // Select lifecycle ordering packs to 1,375,778 B and unpacks to
     // 5,576,977 B with bundled zlib. Allow 64 B above both measurements.
-    budget: Object.freeze({ packed: 1_375_842, unpacked: 5_577_041 }),
+    // Select reset sequencing packs to 1,375,973 B and unpacks to 5,577,485 B
+    // with bundled zlib. Allow 64 B above the exceeded unpacked measurement.
+    budget: Object.freeze({ packed: 1_375_977, unpacked: 5_577_549 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

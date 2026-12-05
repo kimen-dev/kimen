@@ -12,5 +12,6 @@
 - React reconciles user-editable state after child updates. Releasing control cancels earlier pending requests and preserves the live value and reset declaration. A single request sequence preserves later explicit writes through reset, custom element registration, and lazy initialization. Removing ordinary configuration restores its default.
 - Native Select remembers the controlled value through option refreshes. Its generated guidance explains how the parent can accept a choice or release control. Web Select commits the value, closes the list, and restores trigger focus before notifying listeners. The latest value write or reset requested during the commit applies after both events.
 - Select honors an explicit empty value from a property write, React, or a late HTML attribute, including during lazy loading and when options arrive later.
+- A reset withdraws application errors even when a newer write supplies the selection. Reset before render preserves the empty-valued option already present.
 - Managed overlays preserve their gap when a border change resizes the popup.
 - Tour brings a target back into view when consecutive steps share it.

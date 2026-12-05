@@ -817,6 +817,16 @@ const SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS = {
   mcpServer: { raw: 890, gzip: 303, brotli: 477 },
 };
 
+// Select reset sequencing affects the shared Elements runtime and MCP payloads.
+// Keep earlier allowances and use measured bytes plus 64 for exceeded caps.
+const SELECT_RESET_SEQUENCE_SHARED_DELTAS = {
+  mcpApps: { raw: 350, gzip: 117 },
+  mcpAppsForm: { raw: 350, gzip: 80, brotli: 68 },
+  mcpServer: { raw: 508, gzip: 125 },
+  pages: { tenComponents: 147 },
+  fullSheetPages: { tenComponents: 147 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -897,6 +907,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS,
     SELECT_RELEASE_SEQUENCE_SHARED_DELTAS,
     SELECT_LIFECYCLE_SEQUENCE_SHARED_DELTAS,
+    SELECT_RESET_SEQUENCE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
