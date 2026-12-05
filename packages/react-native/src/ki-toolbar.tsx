@@ -13,14 +13,13 @@ import type { KiToolbarProps } from './generated/ki-toolbar.js';
 import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
 import { GroupedControl } from './grouped-control.js';
 import { isMarkedInteractive } from './interactive-mark.js';
-import { KiMenu } from './ki-menu.js';
-import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
 import { MenuHostChecked } from './menu-selection.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { overlayTextRuns } from './overlay-text.js';
+import { SimpleActionMenu } from './simple-action-menu.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToolbarControl } from './toolbar-control.js';
 import { toolbarVisibleCount } from './toolbar-layout.js';
@@ -347,10 +346,11 @@ export function KiToolbar(props: KiToolbarProps) {
         </ScrollView>
         {hasOverflow && (
           <MenuHostChecked.Provider value>
-            <KiMenu
+            <SimpleActionMenu
               label={overflowLabel}
               closeLabel={closeLabel}
               placement={docked ? 'top-end' : 'bottom-end'}
+              onSelect={undefined}
               anchor={
                 <MenuAnchor
                   accessibilityLabel={overflowLabel}
@@ -373,23 +373,20 @@ export function KiToolbar(props: KiToolbarProps) {
                   />
                 </MenuAnchor>
               }
-            >
-              {tail.map(
-                ({ key, actionProps, action }) =>
-                  action && (
-                    <KiMenuItem
-                      key={key}
-                      value={String(key)}
-                      disabled={actionProps?.disabled === true || actionProps?.loading === true}
-                      type={action.checked === undefined ? 'item' : 'checkbox'}
-                      {...(action.checked !== undefined ? { checked: action.checked } : {})}
-                      onClick={action.activate}
-                    >
-                      {action.name}
-                    </KiMenuItem>
-                  ),
+              actions={tail.flatMap(({ key, actionProps, action }) =>
+                action
+                  ? {
+                      key,
+                      value: String(key),
+                      label: action.name,
+                      disabled: actionProps?.disabled === true || actionProps?.loading === true,
+                      type: action.checked === undefined ? 'item' : 'checkbox',
+                      ...(action.checked === undefined ? {} : { checked: action.checked }),
+                      onClick: action.activate,
+                    }
+                  : [],
               )}
-            </KiMenu>
+            />
           </MenuHostChecked.Provider>
         )}
       </View>

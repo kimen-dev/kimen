@@ -11,19 +11,19 @@ import {
   accountThemes,
   plainAccountItem,
 } from '#kimen-shared/ki-user-menu-selection';
-import { isValidElement } from 'react';
+import { cloneElement, isValidElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { ActionMenu } from './action-menu.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiMenuSelectDetail } from './generated/ki-menu.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiUserMenuProps } from './generated/ki-user-menu.js';
 import type { KiUserMenuProps } from './generated/ki-user-menu.js';
 import { KiAvatar } from './ki-avatar.js';
-import { KiMenu } from './ki-menu.js';
-import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
+import { MenuHostChecked } from './menu-selection.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useOverlayValue } from './overlay-value.js';
 import { SheetFocusOnMount } from './sheet-entry-focus.js';
@@ -86,7 +86,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
     isValidElement<KiMenuItemProps>(run.node) &&
     run.node.type === KiMenuItem &&
     plainAccountItem(run.node.props.type)
-      ? [run.node]
+      ? [cloneElement(run.node, { key: `slot:${run.key}` })]
       : [],
   );
 
@@ -113,70 +113,80 @@ export function KiUserMenu(props: KiUserMenuProps) {
   return (
     <SheetFocusOnMount.Provider value={false}>
       <Theme.Provider value={themedMenu}>
-        <KiMenu
-          closeLabel={closeLabel}
-          label={menuLabel}
-          {...(provided.open ? { open } : {})}
-          placement="bottom-end"
-          onKiSelect={report}
-          anchor={
-            <MenuAnchor
-              accessibilityLabel={initials ? `${triggerName}, ${initials}` : triggerName}
-              fill={tokens['ki-surface-s0']}
-              ink={tokens['ki-text-high-em']}
-              compact={tokens['ki-layout-spacing-xs']}
-              onAccessibilityTap={menuAnchorAction}
-            >
-              <KiAvatar size="sm" {...(src ? { src } : {})} initials={initials} />
-            </MenuAnchor>
-          }
-          header={
-            <View
-              style={{
-                direction,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: tokens['ki-layout-spacing-md'],
-                padding: tokens['ki-layout-spacing-md'],
-              }}
-            >
-              <KiAvatar size="md" {...(src ? { src } : {})} initials={initials} />
-              <View style={{ flex: 1 }}>
-                {!!name && <Text style={{ ...typography['body-1'], color: panelInk }}>{name}</Text>}
-                {!!email && (
-                  <Text style={{ ...typography['caption-1'], color: tokens['ki-text-med-em'] }}>
-                    {email}
-                  </Text>
-                )}
+        <MenuHostChecked.Provider value>
+          <ActionMenu
+            closeLabel={closeLabel}
+            label={menuLabel}
+            {...(provided.open ? { open } : {})}
+            placement="bottom-end"
+            onKiSelect={report}
+            anchor={
+              <MenuAnchor
+                accessibilityLabel={initials ? `${triggerName}, ${initials}` : triggerName}
+                fill={tokens['ki-surface-s0']}
+                ink={tokens['ki-text-high-em']}
+                compact={tokens['ki-layout-spacing-xs']}
+                onAccessibilityTap={menuAnchorAction}
+              >
+                <KiAvatar size="sm" {...(src ? { src } : {})} initials={initials} />
+              </MenuAnchor>
+            }
+            header={
+              <View
+                style={{
+                  direction,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: tokens['ki-layout-spacing-md'],
+                  padding: tokens['ki-layout-spacing-md'],
+                }}
+              >
+                <KiAvatar size="md" {...(src ? { src } : {})} initials={initials} />
+                <View style={{ flex: 1 }}>
+                  {!!name && (
+                    <Text style={{ ...typography['body-1'], color: panelInk }}>{name}</Text>
+                  )}
+                  {!!email && (
+                    <Text style={{ ...typography['caption-1'], color: tokens['ki-text-med-em'] }}>
+                      {email}
+                    </Text>
+                  )}
+                </View>
               </View>
-            </View>
-          }
-        >
-          {!!workspace && (
-            <KiMenuItem value="workspace" start={glyph('chevrons-up-down')}>
-              {workspace}
-            </KiMenuItem>
-          )}
-          {!!theme && (
-            <KiMenuGroup label={themeLabel}>
-              {accountThemes.map(({ value, icon }) => (
-                <KiMenuItem
-                  key={value}
-                  type="radio"
-                  value={value}
-                  checked={value === theme}
-                  start={glyph(icon)}
-                >
-                  {labels[value]}
-                </KiMenuItem>
-              ))}
-            </KiMenuGroup>
-          )}
-          {plainItems}
-          <KiMenuItem value="sign-out" start={glyph('log-out')}>
-            {signOutLabel}
-          </KiMenuItem>
-        </KiMenu>
+            }
+            actions={[
+              ...(workspace
+                ? [
+                    <KiMenuItem key="workspace" value="workspace" start={glyph('chevrons-up-down')}>
+                      {workspace}
+                    </KiMenuItem>,
+                  ]
+                : []),
+              ...(theme
+                ? [
+                    {
+                      label: themeLabel,
+                      items: accountThemes.map(({ value, icon }) => (
+                        <KiMenuItem
+                          key={value}
+                          type="radio"
+                          value={value}
+                          checked={value === theme}
+                          start={glyph(icon)}
+                        >
+                          {labels[value]}
+                        </KiMenuItem>
+                      )),
+                    },
+                  ]
+                : []),
+              ...plainItems,
+              <KiMenuItem key="sign-out" value="sign-out" start={glyph('log-out')}>
+                {signOutLabel}
+              </KiMenuItem>,
+            ]}
+          />
+        </MenuHostChecked.Provider>
       </Theme.Provider>
     </SheetFocusOnMount.Provider>
   );
