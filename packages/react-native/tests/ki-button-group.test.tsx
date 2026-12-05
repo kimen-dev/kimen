@@ -160,6 +160,31 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
   expect(animation).not.toHaveBeenCalled();
 });
 
+it('S2 S10 joins and styles the for trigger of a rich tooltip', async () => {
+  const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);
+  await renderOverlay(
+    <KiButtonGroup label="Saving" attached size="lg">
+      <KiButton variant="primary">Save</KiButton>
+      <KiIconButton label="Undo" />
+      <KiTooltip
+        heading="Formatting"
+        for={<KiIconButton label="Bold" toggle variant="ghost" size="xs" />}
+      >
+        Apply bold text
+      </KiTooltip>
+    </KiButtonGroup>,
+  );
+  const save = screen.getByRole('button', { name: 'Save' });
+  const undo = screen.getByRole('button', { name: 'Undo' });
+  const bold = screen.getByRole('togglebutton', { name: 'Bold' });
+  expect(styles(bold).minHeight).toBe(styles(undo).minHeight);
+  expect(controlPaint(bold).backgroundColor).toBe(controlPaint(undo).backgroundColor);
+  expect(controlPaint(bold).borderTopStartRadius).toBe(0);
+  expect(controlPaint(undo).borderTopEndRadius).toBe(0);
+  expect(controlPaint(save).borderTopEndRadius).toBe(0);
+  expect(bold.props.accessibilityHint).toBe('Formatting Apply bold text');
+});
+
 it('S10 shows the tooltip on focus while keeping the toggle named and pressed on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);

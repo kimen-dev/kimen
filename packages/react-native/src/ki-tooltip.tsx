@@ -39,13 +39,19 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
 
+function tooltipTriggerSlot(props: Pick<KiTooltipProps, 'for'>): 'children' | 'for' {
+  return props.for == null ? 'children' : 'for';
+}
+
 export function KiTooltip(props: KiTooltipProps) {
-  const { children, for: external, heading, label, placement } = resolveKiTooltipProps(props);
+  const resolved = resolveKiTooltipProps(props);
+  const { children, heading, label, placement } = resolved;
+  const slot = tooltipTriggerSlot(resolved);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
   const { window, insets } = useOverlayInsets();
   const measureInsets = Platform.OS === 'ios' && !insets;
   const group = use(GroupedAnchorPresentation);
-  const candidate = external ?? children;
+  const candidate = resolved[slot];
   const trigger = isValidElement<TriggerProps & { label?: string; loading?: boolean }>(candidate)
     ? candidate
     : undefined;
@@ -56,7 +62,7 @@ export function KiTooltip(props: KiTooltipProps) {
   const [focused, setFocused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const title = heading?.trim();
-  const rich = external != null;
+  const rich = slot === 'for';
   const text = rich
     ? readRichTooltipText(
         Children.toArray(children).flatMap((node) =>
@@ -273,4 +279,4 @@ export function KiTooltip(props: KiTooltipProps) {
   );
 }
 
-markGroupedAnchor(KiTooltip, 'children');
+markGroupedAnchor(KiTooltip, tooltipTriggerSlot);

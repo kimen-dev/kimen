@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { GroupedAnchorPresentation, groupedAnchorSlot } from './grouped-anchor.js';
+import type { GroupedAnchorProps } from './grouped-anchor.js';
 import { GroupedControl } from './grouped-control.js';
 import { resolveKiButtonGroupProps } from './generated/ki-button-group.js';
 import type { KiButtonGroupProps } from './generated/ki-button-group.js';
@@ -21,8 +22,8 @@ function isGroupButton(child: ReactNode): child is ReactElement<KiButtonProps | 
 
 function groupAction(child: ReactNode) {
   if (isGroupButton(child)) return { button: child };
-  if (!isValidElement<{ anchor?: ReactNode; children?: ReactNode }>(child)) return undefined;
-  const slot = groupedAnchorSlot(child.type);
+  if (!isValidElement<GroupedAnchorProps>(child)) return undefined;
+  const slot = groupedAnchorSlot(child.type, child.props);
   if (!slot) return undefined;
   const anchor = child.props[slot];
   if (isGroupButton(anchor)) return { button: anchor, overlay: child, slot };
