@@ -20,11 +20,13 @@ const trustedEvent = { isTrusted: true };
 function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
+    handleBeforeInput(event: InputEvent): void;
     handleInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
     customErrorChanged(): void;
   };
+  const view = new EventTarget();
   const host = {
     dispatchEvent: vi.fn(),
     getAttribute: vi.fn<(name: string) => string | null>(),
@@ -33,6 +35,7 @@ function textareaFixture() {
     matches: vi.fn<(selector: string) => boolean>(),
   };
   const control = {
+    ownerDocument: { defaultView: view },
     value: '',
     selectionStart: 0,
     selectionEnd: 0,
@@ -51,18 +54,49 @@ function textareaFixture() {
   Reflect.set(field, 'host', host);
   Reflect.set(field, 'textarea', control);
   Reflect.set(field, 'internals', internals);
-  return { field, handlers, host, control, internals };
+  return { field, handlers, host, control, internals, view };
 }
 
-function editingEvent(inputType: string, data: string | null = null, isTrusted = true): InputEvent {
-  return Object.assign(
-    Object.defineProperty(new Event('input'), 'isTrusted', { value: isTrusted }),
-    {
-      inputType,
-      data,
-    },
-  ) as InputEvent;
+function editingEvent(
+  inputType: string,
+  data: string | null = null,
+  isTrusted = true,
+  type = 'input',
+): InputEvent {
+  return Object.assign(Object.defineProperty(new Event(type), 'isTrusted', { value: isTrusted }), {
+    inputType,
+    data,
+  }) as InputEvent;
 }
+
+it.for([
+  ['ABAB', 5, 4, 4, 0, 0, 'ABXABAB', 3, 'AABAB', 1],
+  ['ABCD', 3, 0, 4, 0, 4, 'ABCXY', 5, 'ABC', 3],
+] as const)(
+  'S9 S10 fits an untruncated replacement of %s using the final selection',
+  ([draft, maximum, firstStart, firstEnd, start, end, edited, caret, value, fittedCaret]) => {
+    const fixture = textareaFixture();
+    const { field, handlers, control, internals, view } = fixture;
+    field.maxlength = maximum;
+    field.maxlengthMode = 'hard';
+    field.value = draft;
+    handlers.valueChanged();
+
+    control.selectionStart = firstStart;
+    control.selectionEnd = firstEnd;
+    const before = editingEvent('insertFromPaste', null, true, 'beforeinput');
+    handlers.handleBeforeInput(before);
+    control.selectionStart = start;
+    control.selectionEnd = end;
+    view.dispatchEvent(before);
+    applyBrowserPaste(fixture, edited, caret);
+
+    expect(control.value).toBe(value);
+    expect(field.value).toBe(value);
+    expect(control.setSelectionRange).toHaveBeenCalledExactlyOnceWith(fittedCaret, fittedCaret);
+    expect(internals.setFormValue).toHaveBeenLastCalledWith(value);
+  },
+);
 
 function applyBrowserPaste(
   { control, handlers }: ReturnType<typeof textareaFixture>,

@@ -703,6 +703,37 @@ it('S9 S10 keeps the clipped correction of an assigned draft sharing the paste p
   expect(new FormData(form).get('draft')).toBe('ABC');
 });
 
+it.for([
+  ['ABAB', 5, 0, 'ABX', 'AABAB', 1],
+  ['ABCD', 3, 4, 'ABCXY', 'ABC', 3],
+] as const)(
+  'S9 S10 preserves the retained text of %s when the browser applies the whole paste',
+  async ([draft, maximum, end, paste, value, caret]) => {
+    const fixture = await mount(`
+      <form><ki-textarea name="draft" label="Draft" value="${draft}" maxlength="${String(maximum)}"
+        maxlength-mode="hard"></ki-textarea></form>
+    `);
+    const form = fixture.querySelector('form');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!form || !host) throw new Error('Missing textarea form');
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    control.removeAttribute('maxlength');
+    control.setSelectionRange(draft.length, draft.length);
+    form.addEventListener('beforeinput', () => { control.setSelectionRange(0, end); }, { once: true });
+    const inputs: string[] = [];
+    host.addEventListener('input', () => inputs.push(host.value));
+
+    await pasteText(fixture, control, paste);
+
+    await expect.element(textbox).toHaveValue(value);
+    expect([control.selectionStart, control.selectionEnd]).toEqual([caret, caret]);
+    expect(inputs).toEqual([value]);
+    expect(new FormData(form).get('draft')).toBe(value);
+  },
+);
+
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`
     <form>

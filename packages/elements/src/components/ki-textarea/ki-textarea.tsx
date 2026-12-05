@@ -21,6 +21,7 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import type { DraftSelection } from '../ki-prompt-input/ki-prompt-input.mentions';
 import {
   defaultMaxlengthErrorText,
   fitKiTextareaEdit,
@@ -34,6 +35,10 @@ export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 function authoredValidationMessage(text?: string): string | undefined {
   return fieldText(text) ? text : undefined;
+}
+
+function editorSelection(control: HTMLTextAreaElement): DraftSelection {
+  return { text: control.value, start: control.selectionStart, end: control.selectionEnd };
 }
 
 /**
@@ -328,6 +333,7 @@ export class KiTextarea {
   private text = '';
   private updatingFromInput = false;
   private commitBaseline = '';
+  private beforeEdit: { event: InputEvent; selection: DraftSelection } | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -479,12 +485,37 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (event: InputEvent): void => {
-    if (!event.isTrusted) return;
-    if (!this.applyInput()) event.stopPropagation();
+  private readonly handleBeforeInput = (event: InputEvent): void => {
+    const control = this.textarea;
+    if (!control || !event.isTrusted) return;
+
+    const edit = { event, selection: editorSelection(control) };
+    this.beforeEdit = edit;
+    // At the bubble endpoint, after the host and ancestor handlers, the
+    // browser still exposes the selection it is about to replace.
+    const view = control.ownerDocument.defaultView;
+    const captureSelection = (bubbled: Event): void => {
+      if (bubbled === event) edit.selection = editorSelection(control);
+    };
+    view?.addEventListener('beforeinput', captureSelection, { once: true });
+    setTimeout(() => {
+      view?.removeEventListener('beforeinput', captureSelection);
+      if (this.beforeEdit === edit) this.beforeEdit = undefined;
+    }, 0);
   };
 
-  private applyInput(): boolean {
+  private readonly handleInput = (event: InputEvent): void => {
+    if (!event.isTrusted) return;
+    const edit = this.beforeEdit;
+    this.beforeEdit = undefined;
+    const selection =
+      edit && !edit.event.defaultPrevented && edit.event.inputType === event.inputType
+        ? edit.selection
+        : undefined;
+    if (!this.applyInput(selection)) event.stopPropagation();
+  };
+
+  private applyInput(selection?: DraftSelection): boolean {
     const control = this.textarea;
     if (!control?.validity) return false;
 
@@ -493,7 +524,7 @@ export class KiTextarea {
     const maximum = this.nativeMaximum;
     const value =
       maximum !== undefined && fieldTextLength(input) > maximum
-        ? fitKiTextareaEdit(previous, input, maximum, undefined)
+        ? fitKiTextareaEdit(previous, input, maximum, selection)
         : input;
     if (value !== control.value) {
       const cursor = normalizeKiTextareaNewlines(control.value.slice(0, control.selectionEnd));
@@ -680,6 +711,7 @@ export class KiTextarea {
             disabled={this.effectiveDisabled}
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
+            onBeforeInput={this.handleBeforeInput}
             onInput={this.handleInput}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}

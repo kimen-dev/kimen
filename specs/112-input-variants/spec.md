@@ -27,7 +27,9 @@ Issue #348 is in the branch base at `3f8c864`.
   the localized default.
 - A trusted paste uses the limits and replacement selection in force after
   the form or host handles `beforeinput`. If the browser edit exceeds the
-  maximum, the field compares the normalized values and clips the insertion.
+  maximum, the field uses the live pre-edit selection to clip the insertion,
+  even when the pasted and retained text share a prefix. If the browser
+  supplies no usable selection, the field compares the normalized values.
   The caret follows the applied text.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
