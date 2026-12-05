@@ -127,7 +127,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null;"
+          "signature": "export declare function KiGenUiView({ spec, options: supplied, ...channels }: KiGenUiViewProps): ReactElement | null;"
         },
         "KiGenUiViewProps": {
           "kinds": [
