@@ -1023,6 +1023,18 @@ const DIALOG_SEQUENTIAL_FOCUS_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 174 },
 };
 
+const DIALOG_TRAIN_COMBINED_SHARED_DELTAS = {
+  // The merged catalog and dialog measure 2,046,574 B raw, 499,135 B gzip,
+  // and 374,122 B Brotli in the full MCP Apps surface. Allow 64 B above each.
+  mcpApps: { raw: 1548, gzip: 245, brotli: 182 },
+  // The merged MCP server starts from 4,490,148 B raw.
+  mcpServer: { raw: 1892 },
+  // The ten-component route measures 59,014 B with tag sheets and 70,799 B
+  // with the full sheet. Keep 64 B above each measurement.
+  pages: { tenComponents: 286 },
+  fullSheetPages: { tenComponents: 188 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1128,6 +1140,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
     DIALOG_ENTRY_FOCUS_SHARED_DELTAS,
     DIALOG_SEQUENTIAL_FOCUS_SHARED_DELTAS,
+    DIALOG_TRAIN_COMBINED_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

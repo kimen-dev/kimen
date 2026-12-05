@@ -48,7 +48,8 @@ export const packageContentRules = Object.freeze({
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The train measures 3,611,964 B packed and 15,130,775 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 }),
+    // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
+    budget: Object.freeze({ packed: 3_618_380, unpacked: 15_150_678 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -140,7 +141,8 @@ export const packageContentRules = Object.freeze({
     // unpacked. Keep 64 B above each measurement.
     // The train measures 1,432,593 B packed and 5,614,876 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 1_432_849, unpacked: 5_615_900 }),
+    // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
+    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_619_500 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -214,7 +216,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // NJ1's separate client slot payload measures 66,755 B packed.
     // Reserve 64 B for compressed release metadata with the pinned compressor.
-    budget: Object.freeze({ packed: 66_819, unpacked: 495_840 }),
+    // The merged reset metadata and SSR client slots measure 81,516 B packed.
+    budget: Object.freeze({ packed: 81_580, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
