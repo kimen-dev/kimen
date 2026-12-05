@@ -1168,6 +1168,66 @@ function applyOps(
   return null;
 }
 
+function readLiveBatch(
+  input: unknown,
+  batchBudgets: LiveBatchBudgets,
+): { batch?: ParsedBatch; diagnostics: readonly RenderDiagnostic[] } {
+  // 1. Purity wall over the whole batch: no foreign code runs past here.
+  const wall = toPlainData(input, ABSOLUTE_MAX_BYTES, BATCH_LABELS);
+  if (wall.issues.length > 0) {
+    return { diagnostics: wall.issues.map(toDiagnostic) };
+  }
+  // 2. Per-batch byte budget over the exact serialized clone.
+  const bytes = payloadBytes(wall.data);
+  if (bytes > batchBudgets.maxBytes) {
+    return {
+      diagnostics: [
+        fail(
+          'batch',
+          'batch-size-budget',
+          `batch payload of ${String(bytes)} bytes exceeds the ${String(batchBudgets.maxBytes)}-byte batch budget`,
+          String(bytes),
+        ),
+      ],
+    };
+  }
+  // 3. Batch shape.
+  const parsed = batchSchema.safeParse(wall.data);
+  if (!parsed.success) {
+    return {
+      diagnostics: parsed.error.issues.map((issue) =>
+        fail(['batch', ...issue.path.map(String)].join('.'), 'malformed-batch', issue.message),
+      ),
+    };
+  }
+  const batch = parsed.data;
+  if (batch.ops.length > batchBudgets.maxOps) {
+    return {
+      diagnostics: [
+        fail(
+          'batch.ops',
+          'batch-op-budget',
+          `batch of ${String(batch.ops.length)} ops exceeds the ${String(batchBudgets.maxOps)}-op batch budget`,
+          String(batch.ops.length),
+        ),
+      ],
+    };
+  }
+  return { batch, diagnostics: [] };
+}
+
+/** Checks a live batch's envelope, data and budgets without applying its operations. */
+export function preflightLiveBatch(
+  input: unknown,
+  budgets?: Partial<LiveBatchBudgets>,
+): RenderResult {
+  const { batch, diagnostics } = readLiveBatch(input, {
+    ...DEFAULT_LIVE_BATCH_BUDGETS,
+    ...budgets,
+  });
+  return { diagnostics, ok: batch !== undefined };
+}
+
 /**
  * Creates a live surface (spec 035). The catalog, the declared actions and
  * the catalog-schema-version gate are fixed at creation; an unsupported
@@ -1523,43 +1583,8 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     if (skew !== null) {
       return result([skew]);
     }
-    // 1. Purity wall over the whole batch: no foreign code runs past here.
-    const wall = toPlainData(input, ABSOLUTE_MAX_BYTES, BATCH_LABELS);
-    if (wall.issues.length > 0) {
-      return result(wall.issues.map(toDiagnostic));
-    }
-    // 2. Per-batch byte budget over the exact serialized clone.
-    const bytes = payloadBytes(wall.data);
-    if (bytes > batchBudgets.maxBytes) {
-      return result([
-        fail(
-          'batch',
-          'batch-size-budget',
-          `batch payload of ${String(bytes)} bytes exceeds the ${String(batchBudgets.maxBytes)}-byte batch budget`,
-          String(bytes),
-        ),
-      ]);
-    }
-    // 3. Batch shape.
-    const parsed = batchSchema.safeParse(wall.data);
-    if (!parsed.success) {
-      return result(
-        parsed.error.issues.map((issue) =>
-          fail(['batch', ...issue.path.map(String)].join('.'), 'malformed-batch', issue.message),
-        ),
-      );
-    }
-    const batch = parsed.data;
-    if (batch.ops.length > batchBudgets.maxOps) {
-      return result([
-        fail(
-          'batch.ops',
-          'batch-op-budget',
-          `batch of ${String(batch.ops.length)} ops exceeds the ${String(batchBudgets.maxOps)}-op batch budget`,
-          String(batch.ops.length),
-        ),
-      ]);
-    }
+    const { batch, diagnostics } = readLiveBatch(input, batchBudgets);
+    if (batch === undefined) return result(diagnostics);
     // 4. Optimistic concurrency.
     if (batch.ifRevision !== undefined && batch.ifRevision !== revision) {
       return result([

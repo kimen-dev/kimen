@@ -16,13 +16,13 @@ Specs 030 (offline MCP Apps), 032 (catalog registration), 157 (live results),
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6 | Consumer rendering, policy, and artifact identity. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7 | Consumer rendering, policy, and artifact identity. |
 | Keyboard path | | N/A. Keyboard behavior belongs to the consumer component. |
 | Assistive-tech outcome | | N/A. The consumer defines the accessible behavior of its component. |
 | Form participation | | N/A. This adapter defines no form control. |
 | Theming | S1 | The packed View uses the consumer stylesheet and Kimen tokens. |
 
-Native applicability for S1–S6 is N/A because the contract concerns MCP Apps
+Native applicability for S1–S7 is N/A because the contract concerns MCP Apps
 documents and their transport. The native renderer uses its own registry.
 
 ## Gherkin
@@ -68,4 +68,11 @@ Feature: Consumer catalogs in MCP Apps
     Given a consumer catalog that changes a Kimen component's allowed props
     When the consumer configures its MCP Apps surface
     Then the adapter refuses the catalog before accepting any result
+
+
+  # S7
+  Scenario: A malformed update keeps the displayed result
+    Given a consumer status is displayed
+    When the host pairs a complete result with an update of the wrong shape
+    Then the view refuses the result and keeps the displayed status and revision
 ```

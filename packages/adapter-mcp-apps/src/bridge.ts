@@ -52,6 +52,7 @@ import { snapshotSurfaceCatalog } from './consumer-policy.js';
 import {
   createLiveSurface,
   DEFAULT_RENDER_BUDGETS,
+  preflightLiveBatch,
   prepareUiSpec,
   type UiSpec,
 } from '@kimen/catalog';
@@ -228,8 +229,15 @@ function sameActions(left: ReadonlySet<string>, right: ReadonlySet<string>): boo
  * is not `{ baseRevision, batch }` with a non-negative integer revision. The
  * batch stays untrusted: only the live surface judges it.
  */
-function readUpdate(update: unknown): { baseRevision: number; batch: unknown } | undefined {
-  if (!isRecord(update) || !('batch' in update)) {
+function readUpdate(
+  update: unknown,
+  strict: boolean,
+): { baseRevision: number; batch: unknown } | undefined {
+  if (
+    !isRecord(update) ||
+    !Object.hasOwn(update, 'batch') ||
+    (strict && (!Object.hasOwn(update, 'baseRevision') || Object.keys(update).length !== 2))
+  ) {
     return undefined;
   }
   const baseRevision = update['baseRevision'];
@@ -318,6 +326,7 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
       : { catalogSchemaVersion: options.catalogSchemaVersion }),
   };
   const specBytes = budgets.budgets?.maxBytes ?? DEFAULT_RENDER_BUDGETS.maxBytes;
+  const batchBudgets = { maxBytes: specBytes + INSERT_ENVELOPE_BYTES };
 
   let state: SurfaceState = 'idle';
   let hostContext: Readonly<Record<string, unknown>> = {};
@@ -498,7 +507,7 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
     const shown: PageRevisions = { left: new Map(), live: 0 };
     const next = createLiveSurface({
       actions: [...actions],
-      batchBudgets: { maxBytes: specBytes + INSERT_ENVELOPE_BYTES },
+      batchBudgets,
       onAction: actionsOf(shown),
       // The first action the action-rate budget holds (spec 162), reported
       // like every other refusal of this surface.
@@ -539,14 +548,19 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
     raw: unknown,
     actions: ReadonlySet<string>,
   ): BridgeRefusal | ReceiveResult | undefined => {
-    const update = readUpdate(raw);
+    const strict = policy !== undefined;
+    const update = readUpdate(raw, strict);
     if (update === undefined) {
-      return notApplied(
-        'malformed-update',
-        'it is not { baseRevision, batch } with a non-negative integer revision',
-      );
+      const detail = 'expected { baseRevision, batch } with a non-negative integer revision';
+      return strict
+        ? refuse({ detail, reason: 'malformed-update' })
+        : notApplied('malformed-update', detail);
     }
     if (live === undefined || update.baseRevision !== revision) {
+      if (strict) {
+        const shape = preflightLiveBatch(update.batch, batchBudgets);
+        if (!shape.ok) return refuseAll(shape.diagnostics);
+      }
       return notApplied(
         'stale-revision',
         `it was computed on revision ${String(update.baseRevision)}; the page is at revision ${String(revision)}`,
@@ -555,10 +569,10 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
     if (!sameActions(actions, declaredActions)) {
       // The live surface's actions are fixed at its creation: only a full
       // paint can make the allowlist the actions this result declares.
-      return notApplied(
-        'declared-actions',
-        'the full spec declares other actions than the surface was painted with',
-      );
+      const detail = 'the full spec declares other actions than the surface was painted with';
+      return strict
+        ? refuse({ detail, reason: 'declared-actions' })
+        : notApplied('declared-actions', detail);
     }
     const applied = live.apply(update.batch);
     const [first] = applied.diagnostics;
@@ -607,7 +621,10 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
       return refuseAll(verdict.diagnostics);
     }
     const actions = new Set(verdict.spec.actions ?? []);
-    if (payload['update'] !== undefined) {
+    if (
+      payload['update'] !== undefined ||
+      (policy !== undefined && Object.hasOwn(payload, 'update'))
+    ) {
       const withheld = applyUpdate(payload['update'], actions);
       if (withheld === undefined) {
         return ACCEPTED;

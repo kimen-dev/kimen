@@ -38,3 +38,10 @@ Feature: Consumer catalogs in MCP Apps
     Given a consumer catalog that changes a Kimen component's allowed props
     When the consumer configures its MCP Apps surface
     Then the adapter refuses the catalog before accepting any result
+
+
+  # S7
+  Scenario: A malformed update keeps the displayed result
+    Given a consumer status is displayed
+    When the host pairs a complete result with an update of the wrong shape
+    Then the view refuses the result and keeps the displayed status and revision
