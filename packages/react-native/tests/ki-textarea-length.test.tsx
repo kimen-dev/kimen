@@ -23,13 +23,17 @@ it.each(['android', 'ios'] as const)(
     );
 
     await view.rerender(
-      fields(<KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" />, [tokens]),
+      fields(
+        <KiTextarea label="Notes" maxlength={3} maxlengthMode="hard" helpText="Keep it short" />,
+        [tokens],
+      ),
     );
     expect(editor().props.maxLength).toBeUndefined();
     expect(editor()).toHaveProp('value', 'ABCD');
     await fireEvent.changeText(editor(), 'AB');
     await fireEvent.changeText(editor(), 'ABCDE');
     expect(editor()).toHaveProp('value', 'ABC');
+    expect(editor()).toHaveProp('accessibilityHint', 'Keep it short');
     expect(editor().props.maxLength).toBeUndefined();
   },
 );
