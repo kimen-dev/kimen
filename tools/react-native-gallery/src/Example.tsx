@@ -1,4 +1,5 @@
 import type { KiAlertProps } from '@kimen/react-native/ki-alert';
+import { KiButton } from '@kimen/react-native/ki-button';
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
 import type {
   KiConversationHistoryItem,
@@ -7,7 +8,11 @@ import type {
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
 import { useKiFormField } from '@kimen/react-native/ki-form';
-import type { KiFormProps, KiNativeFormField } from '@kimen/react-native/ki-form';
+import type {
+  KiFormProps,
+  KiNativeFormController,
+  KiNativeFormField,
+} from '@kimen/react-native/ki-form';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
 import type { KiListProps, KiListValue } from '@kimen/react-native/ki-list';
@@ -785,6 +790,36 @@ function AuthoredFormExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function ShippingFormExample({ node }: { readonly node: FixtureNode }) {
+  const form = useRef<KiNativeFormController>(null);
+  const [submission, setSubmission] = useState<string>();
+  const control: Pick<KiFormProps, 'formRef' | 'actions' | 'onKiSubmit'> = {
+    formRef: form,
+    actions: (
+      <>
+        <KiButton variant="primary" onClick={() => form.current?.submit()}>
+          {String(node.props['submitLabel'] ?? copy.submit)}
+        </KiButton>
+        <KiButton
+          onClick={() => {
+            form.current?.reset();
+            setSubmission(undefined);
+          }}
+        >
+          {String(node.props['resetLabel'] ?? copy.reset)}
+        </KiButton>
+      </>
+    ),
+    onKiSubmit: ({ values }) => setSubmission(copy.submitted(values)),
+  };
+  return (
+    <>
+      {nativeExample(node, 0, control)}
+      {submission && <GalleryText>{submission}</GalleryText>}
+    </>
+  );
+}
+
 function OverlayExample({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   const nonModal = node.tag === 'ki-drawer' && node.props['modal'] === false;
@@ -1131,6 +1166,8 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
       return <ChipRemovalExample node={node} />;
     case 'scrollback':
       return <ScrollbackExample node={node} />;
+    case 'shipping-form':
+      return <ShippingFormExample node={node} />;
   }
   if (
     (node.tag === 'ki-wizard-step' && node.props['active'] === false) ||

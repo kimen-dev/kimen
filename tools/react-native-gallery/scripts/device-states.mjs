@@ -284,16 +284,35 @@ export function declareDeviceStates(examples) {
     slots: {},
   });
 
-  const address = examples['ki-form'].find(({ props }) => props.heading === 'Shipping address');
+  const addressIndex = remember('ki-form', ({ props }) => props.heading === 'Shipping address');
+  const address = examples['ki-form'][addressIndex];
   const [city] = address.children;
+  const citySchema = {
+    type: 'object',
+    required: city.props.required ? [city.fieldName] : [],
+    properties: {
+      [city.fieldName]: {
+        type: 'string',
+        title: city.props.label,
+        default: city.props.value,
+      },
+    },
+  };
+  examples['ki-form'][addressIndex] = {
+    ...address,
+    props: { ...address.props, schema: citySchema },
+    children: [],
+    expectedText: [city.props.label],
+    state: { id: 'shipping-address', title: address.props.heading, demo: 'shipping-form' },
+  };
   add('ki-form', address, 'invalid-address', 'Submit with two required fields empty', {
     props: {
       ...address.props,
       schema: {
-        type: 'object',
-        required: ['city', 'postalCode'],
+        ...citySchema,
+        required: [...citySchema.required, 'postalCode'],
         properties: {
-          city: { type: 'string', title: city.props.label },
+          ...citySchema.properties,
           postalCode: { type: 'string', title: 'Postal code' },
         },
       },

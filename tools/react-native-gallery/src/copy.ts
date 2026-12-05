@@ -28,6 +28,8 @@ export const copy = {
   toolbarMode: 'Toolbar mode',
   recipientField: 'Add recipient',
   save: 'Save',
+  submit: 'Submit',
+  reset: 'Reset',
   dismissals: (count: number) => `${count} ${count === 1 ? 'dismissal' : 'dismissals'}`,
   pageResults: (page: number) => `Results for page ${page}`,
   openCheckState: (id: string, title: string) => `${id}. Open ${title}`,

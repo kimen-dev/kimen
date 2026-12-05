@@ -11,11 +11,13 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  TextInput,
   View,
   processColor,
 } from 'react-native';
 import type * as ReactNative from 'react-native';
 import manifest from '../../../packages/react-native/native-components.json';
+import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { components, themes } from '../generated/registry';
 import { Example } from '../src/Example';
 import { ComponentPage, Gallery, pages } from '../src/Gallery';
@@ -1330,25 +1332,40 @@ it('S1 keeps the authored details in their exclusive accordion', async () => {
   expect(screen.getByText('Export your data as a CSV.')).toBeVisible();
 });
 
-it('S4 validates, submits and resets the authored shipping address', async () => {
+it('S4 validates, focuses, submits and resets the authored shipping address', async () => {
   await render(<Gallery />);
   await openComponent('ki-form');
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
-  const city = () => screen.getByLabelText(/^City \(required\)$/u);
+  const city = () => screen.getByLabelText('City Required');
   const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  const error = () => screen.getByRole('button', { name: 'City: Required' });
+  const { focus, nativeTag, restore } = mockScreenReaderTarget(
+    'City Required',
+    TextInput.prototype,
+  );
 
-  await send();
-  expect(screen.getByText('Check the following fields')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'City: Required' })).toBeVisible();
-  await fireEvent.changeText(city(), 'Madrid');
-  await send();
-  expect(screen.getByText('Submitted {"city":"Madrid"}')).toBeVisible();
-  expect(screen.queryByText('Check the following fields')).toBeNull();
+  try {
+    await send();
+    expect(screen.getByText('Check the following fields')).toBeVisible();
+    expect(error()).toBeVisible();
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+    focus.mockClear();
+    await fireEvent.press(error());
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
-  expect(city()).toHaveDisplayValue('');
-  await send();
-  expect(screen.getByRole('button', { name: 'City: Required' })).toBeVisible();
+    await fireEvent.changeText(city(), 'Madrid');
+    await send();
+    expect(screen.getByText('Submitted {"city":"Madrid"}')).toBeVisible();
+    expect(screen.queryByText('Check the following fields')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
+    expect(city()).toHaveDisplayValue('');
+    expect(screen.queryByText('Submitted {"city":"Madrid"}')).toBeNull();
+    await send();
+    expect(error()).toBeVisible();
+  } finally {
+    restore();
+  }
 });
 
 it.each([false, true])(

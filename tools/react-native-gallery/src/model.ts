@@ -105,7 +105,8 @@ interface FixtureState {
     | 'guarded-drawer'
     | 'fab-threshold'
     | 'alert-actions'
-    | 'passive-alert';
+    | 'passive-alert'
+    | 'shipping-form';
 }
 
 export type Fixture = string | FixtureNode;
