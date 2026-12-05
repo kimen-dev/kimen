@@ -38,7 +38,8 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/specs/**/spec.md"
+          "{workspaceRoot}/specs/**/spec.md",
+          "{workspaceRoot}/packages/tokens/tokens/**/*.json"
         ],
         "outputs": [
           "{projectRoot}/generated"
@@ -53,7 +54,8 @@
         "inputs": [
           "default",
           "^default",
-          "{workspaceRoot}/specs/**/spec.md"
+          "{workspaceRoot}/specs/**/spec.md",
+          "{workspaceRoot}/packages/tokens/tokens/**/*.json"
         ]
       }
     }

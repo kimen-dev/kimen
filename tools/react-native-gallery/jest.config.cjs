@@ -9,7 +9,10 @@ const appNative = dirname(require.resolve('react-native/package.json'));
 module.exports = {
   preset: '@react-native/jest-preset',
   restoreMocks: true,
-  setupFilesAfterEnv: ['<rootDir>/tests/setup-animation.ts'],
+  setupFilesAfterEnv: [
+    '<rootDir>/tests/setup-animation.ts',
+    '<rootDir>/tests/setup-diagnostics.ts',
+  ],
   testMatch: ['<rootDir>/tests/**/*.test.tsx'],
   moduleNameMapper: {
     // Gallery imports resolve to the built package. Source aliases are local

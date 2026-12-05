@@ -34,6 +34,14 @@ export interface FixtureNode {
   readonly slots: Readonly<Record<string, readonly Fixture[]>>;
 }
 
+export interface FixtureSvgShape {
+  readonly tag: 'path' | 'circle' | 'rect';
+  readonly geometry: Readonly<Record<string, string>>;
+  readonly fill?: string;
+  readonly stroke?: string;
+  readonly strokeWidth?: string;
+}
+
 export interface Page {
   readonly tag: NativeComponentTag;
   readonly examples: readonly FixtureNode[];

@@ -1,6 +1,6 @@
 // @spec:295-react-native-expo-gallery
-import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
 import { useState } from 'react';
 import {
@@ -21,8 +21,7 @@ import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
 import { initialAppearance, schemes } from '../src/model';
-import { expectNoDiagnostics } from './diagnostics';
-import { expectFixture } from './fixture-outcome';
+import { authoredSvgShapes, expectFixture, expectSvgOutput } from './fixture-outcome';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -37,23 +36,6 @@ jest.mock('react-native', () => {
       SafeAreaView: { value: native.View },
     },
   );
-});
-
-let warning: jest.SpiedFunction<typeof console.warn>;
-let error: jest.SpiedFunction<typeof console.error>;
-beforeEach(() => {
-  jest.useFakeTimers();
-  warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-});
-afterEach(async () => {
-  try {
-    await cleanup();
-    expectNoDiagnostics(warning.mock.calls, error.mock.calls);
-  } finally {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-  }
 });
 
 const includesTag = (node: Fixture, tag: string): boolean =>
@@ -111,6 +93,15 @@ it.each(combinations)(
         ).toBeVisible();
       }
       expectFixture(example, fixture);
+      const shapes = authoredSvgShapes(fixture);
+      if (shapes.length > 0) {
+        if (fixture.tag === 'ki-menu' || fixture.tag === 'ki-popover') {
+          const [anchor] = fixture.slots[fixture.tag === 'ki-menu' ? 'anchor' : 'for'] ?? [];
+          const name = typeof anchor === 'object' ? String(anchor.props['label']) : copy.open;
+          await fireEvent.press(within(example).getByRole('button', { name }));
+        }
+        expectSvgOutput(example, shapes);
+      }
       if (total === 1) continue;
       const last = state === total - 1;
       expect(screen.getByText(copy.state(state, total))).toBeVisible();
@@ -202,8 +193,10 @@ it('S3 updates the example when appearance controls change on its open page', as
 
   const choose = async (name: string, previous: string) => {
     await fireEvent.press(screen.getByRole('radio', { name, checked: false }));
-    expect(screen.getByRole('radio', { name, checked: true })).toBeVisible();
-    expect(screen.getByRole('radio', { name: previous, checked: false })).toBeVisible();
+    const checked = screen.getByRole('radio', { name, checked: true });
+    const unchecked = screen.getByRole('radio', { name: previous, checked: false });
+    expect(within(checked).getByText(`◉ ${name}`)).toBeVisible();
+    expect(within(unchecked).getByText(`○ ${previous}`)).toBeVisible();
   };
   const toggle = async (name: string) => {
     await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
@@ -400,6 +393,41 @@ it('S1 a projected popover anchor preserves its press action', async () => {
   ).toBeOnTheScreen();
 });
 
+it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-menu');
+  await fireEvent.press(screen.getByRole('button', { name: 'Actions' }));
+  const rename = screen.getByRole('menuitem', { name: 'Rename', includeHiddenElements: true });
+  const [pencil] = rename.queryAll((node) => String(node.type).startsWith('RNSVGPath'));
+  expect(pencil).toBeOnTheScreen();
+  expect(pencil?.parent).toHaveProp('stroke', { type: 2 }); // currentColor brush
+  expect(Number(pencil?.parent?.props['strokeWidth'])).toBe(2);
+});
+
+it.each([
+  {
+    tag: 'ki-input',
+    state: 10,
+    hostType: 'RNSVGCircle',
+    geometry: { cx: '11', cy: '11', r: '7' },
+  },
+  {
+    tag: 'ki-chip',
+    state: 7,
+    hostType: 'RNSVGRect',
+    geometry: { x: '3', y: '5', width: '18', height: '16', rx: '2' },
+  },
+])('S1 preserves the authored $hostType in $tag', async ({ tag, state, hostType, geometry }) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await advanceExamples(state);
+  const [shape] = screen
+    .getByTestId(`example:${tag}`)
+    .queryAll((node) => String(node.type).startsWith(hostType));
+  expect(shape).toBeOnTheScreen();
+  expect(shape?.props).toMatchObject(geometry);
+});
+
 it.each(['Cancel', 'Confirm'])(
   'S1 closes the dialog through its authored %s action',
   async (name) => {
@@ -493,12 +521,6 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   ).toBeOnTheScreen();
 });
 
-it('S1 reports both diagnostic channels when an example emits a warning and an error', () => {
-  expect(() => expectNoDiagnostics([['fixture warning']], [['fixture error']])).toThrow(
-    /(?=[\s\S]*fixture warning)(?=[\s\S]*fixture error)/u,
-  );
-});
-
 it('S3 doubles the page header and description font sizes and line heights', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await render(<Gallery />);
@@ -516,6 +538,24 @@ it('S3 doubles the page header and description font sizes and line heights', asy
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
   expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+});
+
+it.each(themes)('S3 doubles the search field font size and line height in $id', async ({ id }) => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-search');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: id }));
+  const metrics = () => {
+    const field = screen.getByPlaceholderText('Search Kimen');
+    const { fontSize, lineHeight, minHeight } = StyleSheet.flatten(field.props['style']);
+    return { fontSize, lineHeight, minHeight };
+  };
+  const { fontSize, lineHeight, minHeight } = metrics();
+  expect(fontSize).toBeGreaterThan(0);
+  expect(lineHeight).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight: lineHeight * 2, minHeight });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
@@ -566,32 +606,66 @@ it('S1 follows authored pagination links within the gallery', async () => {
   expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
 });
 
-it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+it('S1 animates the drawer to full opacity and removes it after closing', async () => {
+  // Frame timers may be virtual even when the host still supplies a real Date.
+  jest.useFakeTimers({ doNotFake: ['Date'] });
   await render(<Gallery />);
   await openComponent('ki-drawer');
   await advanceExamples(2);
+  const drawer = () =>
+    screen.getByTestId('example:ki-drawer').queryAll((node) => node.props['role'] === 'dialog')[0];
   await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  expect(drawer()).toHaveStyle({ opacity: 0 });
   await act(async () => {
-    await jest.runAllTimersAsync();
+    await jest.advanceTimersByTimeAsync(500);
   });
+  expect(drawer()).toHaveStyle({ opacity: 1 });
+  expect(screen.getByText('Edit incident')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  expect(screen.queryByText('Edit incident', { includeHiddenElements: true })).toBeNull();
+});
+
+async function showDrawerWithReducedMotion() {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  const appearance = () => screen.getByRole('button', { name: copy.settings });
+  await fireEvent.press(appearance());
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+  await fireEvent.press(appearance());
+}
+
+it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+  await showDrawerWithReducedMotion();
+  await advanceExamples(2);
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
   expect(screen.getByText('Edit incident')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name }));
-  await act(async () => {
-    await jest.runAllTimersAsync();
-  });
   expect(screen.queryByText('Edit incident')).toBeNull();
 });
 
-it('S4 exposes the initially open non-modal drawer for the S19 focus check', async () => {
-  await render(<Gallery />);
-  await openComponent('ki-drawer');
+it('S4 exposes the initially open non-modal drawer and an unobstructed target at 320 dp', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 320 });
+  await showDrawerWithReducedMotion();
   await advanceExamples(1);
-  await act(async () => {
-    await jest.runAllTimersAsync();
-  });
   expect(screen.getByText('Non-modal drawer')).toBeVisible();
   const pageAction = screen.getByRole('button', { name: 'Page action', selected: false });
   expect(pageAction).toHaveProp('focusable', true);
+  const target = StyleSheet.flatten(pageAction.props['style']);
+  expect(target.minWidth).toBeGreaterThanOrEqual(44);
+  expect(target.minHeight).toBeGreaterThanOrEqual(44);
+  const [dialog] = screen
+    .getByTestId('example:ki-drawer')
+    .queryAll((node) => node.props['role'] === 'dialog');
+  const backdrop = dialog?.parent?.parent;
+  expect(backdrop).toHaveStyle({ position: 'absolute' });
+  const drawerArea = backdrop?.parent;
+  expect(drawerArea).not.toContainElement(pageAction);
+  expect(drawerArea).toHaveStyle({ position: 'relative', overflow: 'hidden' });
+  expect(drawerArea?.parent).toBe(pageAction.parent);
+  expect(pageAction.parent).toHaveStyle({ flexDirection: 'column' });
   await fireEvent.press(pageAction);
   expect(screen.getByRole('button', { name: 'Page action', selected: true })).toBeVisible();
   expect(screen.getByText('Non-modal drawer')).toBeVisible();

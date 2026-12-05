@@ -8,13 +8,13 @@ import { createElement, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import type { PressableProps } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
 import { Action, GalleryText } from './controls';
 import { copy } from './copy';
-import type { Fixture, FixtureNode } from './model';
+import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
 
@@ -144,12 +144,7 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
   };
 }
 
-interface GlyphPath {
-  readonly d: string;
-  readonly fill?: string;
-  readonly stroke?: string;
-  readonly 'stroke-width'?: string;
-}
+const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
 function Media({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
@@ -163,7 +158,8 @@ function Media({ node }: { readonly node: FixtureNode }) {
       />
     );
   }
-  const paths = node.props['paths'] as readonly GlyphPath[];
+  const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
+  const { stroke: rootStroke, strokeWidth: rootStrokeWidth } = node.props;
   const ink = tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
@@ -180,16 +176,21 @@ function Media({ node }: { readonly node: FixtureNode }) {
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
+      {...(typeof rootStroke === 'string' ? { stroke: color(rootStroke) } : {})}
+      {...(typeof rootStrokeWidth === 'string' ? { strokeWidth: rootStrokeWidth } : {})}
     >
-      {paths.map((path, index) => (
-        <Path
-          key={index}
-          d={path.d}
-          {...(path.fill ? { fill: color(path.fill) } : {})}
-          {...(path.stroke ? { stroke: color(path.stroke) } : {})}
-          {...(path['stroke-width'] ? { strokeWidth: path['stroke-width'] } : {})}
-        />
-      ))}
+      {shapes.map(({ tag, geometry, fill, stroke, strokeWidth }, index) => {
+        const Shape = svgShapes[tag];
+        return (
+          <Shape
+            key={index}
+            {...geometry}
+            {...(fill ? { fill: color(fill) } : {})}
+            {...(stroke ? { stroke: color(stroke) } : {})}
+            {...(strokeWidth ? { strokeWidth } : {})}
+          />
+        );
+      })}
     </Svg>
   );
 }
@@ -301,6 +302,8 @@ function ValueExample({ node, event }: { readonly node: FixtureNode; readonly ev
 }
 
 function OverlayExample({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const nonModal = node.tag === 'ki-drawer' && node.props['modal'] === false;
   const [open, setOpen] = useState(node.props['open'] === true);
   const [pageSelected, setPageSelected] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -329,23 +332,18 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
     }
     return paint(item, index);
   });
-  return (
+  const overlay = (
     <>
-      {node.tag === 'ki-drawer' && node.props['modal'] === false && (
+      {(!nonModal || !open) && (
         <Action
-          label={copy.drawerPageAction}
-          selected={pageSelected}
-          onPress={() => setPageSelected((selected) => !selected)}
+          label={copy.open}
+          onPress={() => {
+            setStatus(undefined);
+            setOpen(true);
+          }}
+          ref={openerRef}
         />
       )}
-      <Action
-        label={copy.open}
-        onPress={() => {
-          setStatus(undefined);
-          setOpen(true);
-        }}
-        ref={openerRef}
-      />
       {status && (
         <View accessibilityLiveRegion="polite">
           <GalleryText>{status}</GalleryText>
@@ -359,6 +357,21 @@ function OverlayExample({ node }: { readonly node: FixtureNode }) {
         onKiConfirm: close,
       })}
     </>
+  );
+  if (!nonModal) return overlay;
+  return (
+    <View style={{ flexDirection: 'column', gap: tokens['ki-layout-spacing-md'] }}>
+      <Action
+        label={copy.drawerPageAction}
+        selected={pageSelected}
+        onPress={() => setPageSelected((selected) => !selected)}
+      />
+      <View
+        style={{ position: 'relative', overflow: 'hidden', minHeight: tokens['ki-drawer-size'] }}
+      >
+        {overlay}
+      </View>
+    </View>
   );
 }
 

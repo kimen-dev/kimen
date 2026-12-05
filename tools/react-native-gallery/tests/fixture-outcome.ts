@@ -3,7 +3,7 @@ import { Children, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import type { Fiber, TestInstance } from 'test-renderer';
 import { components } from '../generated/registry';
-import type { Fixture, FixtureNode } from '../src/model';
+import type { Fixture, FixtureNode, FixtureSvgShape } from '../src/model';
 
 type Props = Readonly<Record<string, unknown>>;
 
@@ -80,4 +80,20 @@ export function expectFixture(example: TestInstance, fixture: FixtureNode) {
   const props = mountedProps(example.unstable_fiber?.child ?? null, nativeComponent(fixture.tag));
   if (!props) throw new Error(`Missing mounted native component for ${fixture.tag}`);
   expectProps(fixture, props);
+}
+
+export function authoredSvgShapes(fixture: Fixture): readonly FixtureSvgShape[] {
+  if (typeof fixture === 'string') return [];
+  if (fixture.tag === 'svg') return fixture.props['shapes'] as readonly FixtureSvgShape[];
+  return [...fixture.children, ...Object.values(fixture.slots).flat()].flatMap(authoredSvgShapes);
+}
+
+const svgHostTypes = { circle: 'RNSVGCircle', path: 'RNSVGPath', rect: 'RNSVGRect' };
+
+export function expectSvgOutput(example: TestInstance, shapes: readonly FixtureSvgShape[]) {
+  const output = example.queryAll((node) => String(node.type).startsWith('RNSVG'));
+  for (const { tag, geometry } of shapes) {
+    const instances = output.filter((node) => String(node.type).startsWith(svgHostTypes[tag]));
+    expect(instances.map((node) => node.props)).toContainEqual(expect.objectContaining(geometry));
+  }
 }
