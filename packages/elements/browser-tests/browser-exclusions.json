@@ -306,11 +306,25 @@
       ]
     }
   },
+  "chromium-contact-autofill": {
+    "engines": ["firefox", "webkit"],
+    "reason": "The contact autofill probe requires Chromium's DevTools Protocol session.",
+    "proof": "https://playwright.dev/docs/api/class-browsercontext#browser-context-new-cdp-session",
+    "scenarios": {
+      "packages/elements/browser-tests/native-controls.browser.spec.ts": [
+        "S14 preserves Chromium contact autofill paint and script-free submission"
+      ]
+    }
+  },
   "forced-colors-query": {
     "engines": ["firefox", "webkit"],
     "reason": "The page does not activate the forced-colors media query under emulation.",
     "proof": "https://playwright.dev/docs/api/class-page#page-emulate-media",
     "scenarios": {
+      "packages/elements/browser-tests/native-controls.browser.spec.ts": [
+        "S9 preserves a forced-palette boundary, mark and visible focus",
+        "S9 uses the system selection colours for native listbox options"
+      ],
       "packages/elements/browser-tests/forced-colors.browser.spec.ts": [
         "Animation under the material3 forced palette > distinguishes the held Process marker and caption from the stage",
         "Animation under the onmars forced palette > distinguishes the held Process marker and caption from the stage",

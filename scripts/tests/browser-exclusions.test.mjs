@@ -1,7 +1,8 @@
 // @spec:018-project-integrity-hardening#S13
+// @spec:310-native-control-styles
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -168,3 +169,34 @@ test('S13 the same leaf title cannot carry an approved skip into a different sui
   assert.throws(() => attempt('unapproved suite'), /exclusion/u);
   assert.throws(() => attempt('forced colors under the onmars theme', 'webkit-dark'), /exclusion/u);
 });
+
+for (const [scenario, key, probe] of [
+  [
+    'S14 preserves Chromium contact autofill paint and script-free submission',
+    'chromium-contact-autofill',
+    /markBrowserNotApplicable\(context, 'chromium-contact-autofill'\)/u,
+  ],
+  [
+    'S9 preserves a forced-palette boundary, mark and visible focus',
+    'forced-colors-query',
+    /await requireForcedColorsQuery\(context\)/u,
+  ],
+  [
+    'S9 uses the system selection colours for native listbox options',
+    'forced-colors-query',
+    /await requireForcedColorsQuery\(context\)/u,
+  ],
+]) {
+  test(`310 ${scenario} records its platform exclusion without allowing a Chromium skip`, async () => {
+    const file = 'packages/elements/browser-tests/native-controls.browser.spec.ts';
+    const source = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
+    const body = source.split(`it('${scenario}',`)[1]?.split('\nit(')[0];
+    assert.match(body ?? '', probe);
+    assert.doesNotMatch(body, /context\.skip/u);
+    const { reason, proof } = exclusions[key];
+    const report = (engine) => reportWithExclusion(file, scenario, engine, { key, reason, proof });
+    assert.equal(count(report('firefox'), 'firefox'), 1);
+    assert.equal(count(report('webkit'), 'webkit'), 1);
+    assert.throws(() => count(report('chromium'), 'chromium'), /undeclared platform exclusion/u);
+  });
+}
