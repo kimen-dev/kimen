@@ -90,5 +90,5 @@ it('keeps the Android read-only password masked and excludes it from selection',
   expect(screen.queryByText('secret')).toBeNull();
   const password = screen.getByLabelText('Password');
   expect(password).toHaveProp('accessibilityValue', { text: '••••••' });
-  expect(password).toHaveProp('selectable', false);
+  expect(screen.getByText('••••••')).toHaveProp('selectable', false);
 });

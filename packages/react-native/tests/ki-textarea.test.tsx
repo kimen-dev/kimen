@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { KiTextarea } from '@kimen/react-native/ki-textarea';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-textarea';
@@ -114,3 +114,22 @@ it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling i
     Number(styles(shell()).borderStartWidth),
   );
 });
+
+it.each(['', 'saved\nnotes'])(
+  'S22 paints an Android read-only field on focus and clears it on blur (%j)',
+  async (value) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const input = jest.fn();
+    await renderFields(<KiTextarea label="Instructions" value={value} readonly onInput={input} />, [
+      tokens,
+    ]);
+    const hasRing = () => hosts('View').some((node) => Number(styles(node).outlineWidth) > 0);
+    expect(hasRing()).toBe(false);
+    await fireEvent(editor(), 'focus');
+    expect(hasRing()).toBe(true);
+    await fireEvent.changeText(editor(), 'edited');
+    expect(input).not.toHaveBeenCalled();
+    await fireEvent(editor(), 'blur');
+    expect(hasRing()).toBe(false);
+  },
+);
