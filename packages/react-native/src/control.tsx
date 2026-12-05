@@ -167,8 +167,10 @@ export function Control({
         if (typeof color !== 'number' || color >>> 24 === 0) return depth;
         return Math.max(
           depth ?? tokens['ki-layout-spacing-zero'],
+          Math.abs(layer.offsetX),
           Math.abs(layer.offsetY),
           layer.blurRadius,
+          layer.spreadDistance,
         );
       }, undefined)
     : undefined;

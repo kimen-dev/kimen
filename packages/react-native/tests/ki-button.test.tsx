@@ -324,6 +324,24 @@ it.each(['transparent', '#62440000', 'rgba(0, 0, 0, 0)'])(
   },
 );
 
+it.each([
+  { offsetX: 4, offsetY: 0, blurRadius: 0, spreadDistance: 0, expected: 4 },
+  { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 5, expected: 5 },
+  { offsetX: -8, offsetY: 2, blurRadius: 3, spreadDistance: -2, expected: 8 },
+])(
+  'S36 derives elevation $expected from visible horizontal offset and spread',
+  async ({ expected, ...shape }) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+    await renderThemed(<KiButton variant="primary">{name}</KiButton>, {
+      theme: material,
+      tokens: { 'ki-button-primary-rest-shadow': [{ ...shape, color: '#000000', inset: false }] },
+    });
+    expect(painted().elevation).toBe(expected);
+    expect(painted().boxShadow).toBeUndefined();
+  },
+);
+
 it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(Platform, 'Version', 'get').mockReturnValue(28);
