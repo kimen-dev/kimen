@@ -81,9 +81,19 @@ export function KiWizard(props: KiWizardProps) {
   );
   const index = wizardActiveIndex(roster, current);
   const active = roster[index];
+  const definitions =
+    options.steps &&
+    uniqueWizardSteps(options.steps, (_step, ids) => {
+      let index = 1;
+      while (ids.has(`step-${String(index)}`)) index++;
+      return `step-${String(index)}`;
+    });
+  const visibleSteps = active ? roster : (definitions ?? []);
+  const visibleIndex = active ? index : wizardActiveIndex(visibleSteps, current);
+  const preview = active ? undefined : definitions?.[visibleIndex];
   const count = options.countLabel
-    .replaceAll('{current}', String(index + 1))
-    .replaceAll('{total}', String(roster.length));
+    .replaceAll('{current}', String(visibleIndex + 1))
+    .replaceAll('{total}', String(visibleSteps.length));
   const status = options.statusLabel ? `${count} · ${options.statusLabel}` : count;
   const stateLabel = {
     current: options.currentLabel,
@@ -229,15 +239,29 @@ export function KiWizard(props: KiWizardProps) {
     );
   }
 
-  const authored = options.steps
-    ? uniqueWizardSteps(options.steps, (_step, ids) => {
-        let index = 1;
-        while (ids.has(`step-${String(index)}`)) index++;
-        return `step-${String(index)}`;
-      }).map(({ id, label, description, schema }) => ({
+  const authored = definitions
+    ? definitions.map(({ id, label, description, schema }) => ({
         key: id,
         node: (
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              preview?.id === id && (
+                <View>
+                  <Text
+                    accessibilityRole="header"
+                    style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
+                  >
+                    {label}
+                  </Text>
+                  {!!description && (
+                    <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
+                      {description}
+                    </Text>
+                  )}
+                </View>
+              )
+            }
+          >
             <AuthoredStep
               stepId={id}
               label={label}
@@ -270,27 +294,30 @@ export function KiWizard(props: KiWizardProps) {
         gap: tokens['ki-wizard-gap'],
       }}
     >
-      {!!active && (
+      {(active ?? preview) && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
         >
           <NavigationName label={options.label} role="group" />
-          {roster.map(({ id, label, identity }, position) => (
-            <Text
-              key={identity}
-              style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
-              accessible={Platform.OS !== 'android'}
-              importantForAccessibility="yes"
-            >
-              {[
-                label,
-                stateLabel[wizardStepState(id, position === index, invalid, completed)],
-                position === index && invalid === id ? options.errorLabel : undefined,
-              ]
-                .filter(Boolean)
-                .join(', ')}
-            </Text>
-          ))}
+          {visibleSteps.map((step, position) => {
+            const { id, label } = step;
+            return (
+              <Text
+                key={'identity' in step ? step.identity : id}
+                style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
+                accessible={Platform.OS !== 'android'}
+                importantForAccessibility="yes"
+              >
+                {[
+                  label,
+                  stateLabel[wizardStepState(id, position === visibleIndex, invalid, completed)],
+                  position === visibleIndex && invalid === id ? options.errorLabel : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </Text>
+            );
+          })}
         </View>
       )}
       {authored.map(({ key, node }, order) => (
@@ -301,7 +328,7 @@ export function KiWizard(props: KiWizardProps) {
           {node}
         </WizardPosition.Provider>
       ))}
-      {!!active && (
+      {(active ?? preview) && (
         <View style={{ gap: tokens['ki-layout-spacing-md'] }}>
           <View
             style={separatorBoundary(
@@ -313,13 +340,14 @@ export function KiWizard(props: KiWizardProps) {
           <View
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
           >
-            {footerAction(options.backLabel, goBack, false, index === 0)}
+            {footerAction(options.backLabel, goBack, false, !active || index === 0)}
             {footerAction(
-              index === roster.length - 1 ? options.finishLabel : options.nextLabel,
+              visibleIndex === visibleSteps.length - 1 ? options.finishLabel : options.nextLabel,
               () => {
                 void goForward();
               },
               true,
+              !active,
             )}
           </View>
         </View>
