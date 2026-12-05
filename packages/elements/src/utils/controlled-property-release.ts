@@ -2,7 +2,7 @@
 // registers the same release operation for a property that can defer a request.
 const controlReleaseKey = Symbol.for('kimen.control-release.v1');
 export const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
-type Release = (() => void) | { value: unknown; sequence?: number };
+type Release = ((sequence?: number) => void) | { value: unknown; sequence?: number };
 
 export function onControlRelease(
   host: HTMLElement & {
@@ -10,7 +10,7 @@ export function onControlRelease(
     [selectValueSequence]?: number;
   },
   property: string,
-  cancel: () => void,
+  cancel: (sequence?: number) => void,
 ): boolean {
   const handlers = host[controlReleaseKey] ?? new Map<string, Release>();
   host[controlReleaseKey] = handlers;
@@ -24,6 +24,6 @@ export function onControlRelease(
     (early.sequence === undefined
       ? Object.is(early.value, Reflect.get(host, property))
       : early.sequence === (host[selectValueSequence] ?? 0));
-  if (released) cancel();
+  if (released) cancel(early.sequence);
   return released;
 }

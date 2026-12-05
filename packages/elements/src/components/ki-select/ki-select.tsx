@@ -50,8 +50,8 @@ type RosterOption = SelectOptionRecord & {
 };
 
 type CommitRequest =
-  | { kind: 'value'; value: string | null | undefined }
-  | { kind: 'reset'; value: string | null }
+  | { kind: 'value'; value: string | null | undefined; sequence: number }
+  | { kind: 'reset'; value: string | null; sequence: number }
   | { kind: 'choice'; option: HTMLElement };
 interface CommitState {
   desired?: CommitRequest;
@@ -362,8 +362,8 @@ export class KiSelect {
   }
 
   componentDidLoad(): void {
-    onControlRelease(this.host, 'value', () => {
-      this.requestValue(undefined);
+    onControlRelease(this.host, 'value', (sequence) => {
+      this.requestValue(undefined, sequence);
     });
     Object.defineProperty(this.host, selectFormValueKey, {
       get: () => {
@@ -411,16 +411,14 @@ export class KiSelect {
   private captureSelectValueRequest(
     next: string | null | undefined,
     previous: string | undefined,
-    replay = false,
+    sequence?: number,
   ): void {
     // Stencil wires the default into its setter during host registration,
     // before it attaches internals. Later writes can follow an undefined prop.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
     if (!this.internals || this.projecting) return;
-    if (!this.listboxElement) {
-      if (!replay) this.host[selectValueSequence] = (this.host[selectValueSequence] ?? 0) + 1;
-      this.requestValue(next);
-    } else if (next === '' && next === previous) this.valueChanged(next);
+    if (!this.listboxElement || sequence !== undefined) this.requestValue(next, sequence);
+    else if (next === '' && next === previous) this.valueChanged(next);
     else if (next === previous) this.requestValue(next);
   }
 
@@ -469,16 +467,20 @@ export class KiSelect {
   }
 
   formResetCallback(): void {
-    const declaredValue = this.host.getAttribute('value');
-    if (this.committing) this.committing.desired = { kind: 'reset', value: declaredValue };
-    else this.resetValue(declaredValue);
+    this.requestReset(this.host.getAttribute('value'));
   }
 
-  private resetValue(declaredValue: string | null): void {
+  private requestReset(value: string | null, sequence = this.nextValueSequence()): void {
+    if (sequence !== this.host[selectValueSequence]) return;
+    if (this.committing) this.committing.desired = { kind: 'reset', value, sequence };
+    else this.resetValue(value, sequence);
+  }
+
+  private resetValue(declaredValue: string | null, sequence: number): void {
     this.customErrorWithdrawn = true;
     this.userInvalid = false;
     this.selection = undefined;
-    this.requestValue(declaredValue ?? '');
+    this.requestValue(declaredValue ?? '', sequence);
     if (declaredValue === null) this.selection = selectRequest(undefined, this.selection);
   }
 
@@ -658,9 +660,17 @@ export class KiSelect {
     }
   }
 
-  private requestValue(value: string | null | undefined): void {
+  private nextValueSequence(): number {
+    return (this.host[selectValueSequence] = (this.host[selectValueSequence] ?? 0) + 1);
+  }
+
+  private requestValue(
+    value: string | null | undefined,
+    sequence = this.nextValueSequence(),
+  ): void {
+    if (sequence !== this.host[selectValueSequence]) return;
     if (this.committing) {
-      this.committing.desired = { kind: 'value', value };
+      this.committing.desired = { kind: 'value', value, sequence };
       // Stencil stores the write before calling the watcher. Keep the
       // committed projection visible throughout both notifications.
       this.projectValue(selectFormValue(this.selectedOption) ?? '');
@@ -718,8 +728,8 @@ export class KiSelect {
     } finally {
       this.committing = undefined;
       const { desired, rosterChanged } = committing;
-      if (desired?.kind === 'reset') this.resetValue(desired.value);
-      else if (desired?.kind === 'value') this.requestValue(desired.value);
+      if (desired?.kind === 'reset') this.requestReset(desired.value, desired.sequence);
+      else if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
       else if (desired?.kind === 'choice') this.commit(desired.option);
       else if (rosterChanged) this.reconcileRoster();
     }

@@ -10,13 +10,15 @@ const CONNECT_REPLAY =
 const REGISTER_HOST =
   /if \((BUILD\d+)\.lazyLoad\) \{\n {4}hostRef\.\$fetchedCbList\$ = \[\];\n {2}\}\n {2}const ref = hostRef;\n {2}hostElement\.__stencil__getHostRef = \(\) => ref;/gu;
 const ATTRIBUTE_REPLAY = /if \(this\.hasOwnProperty\(propName\) && (BUILD\d+)\.lazyLoad\) \{/gu;
+const FORM_CALLBACK =
+  /if \(!instance\) \{\n {12}\(_a2 = hostRef == null \? void 0 : hostRef\.\$onReadyPromise\$\)/gu;
 const INSTANCE_READY = /replayPendingSetterValues\(hostRef, cmpMeta\);/gu;
 export function recognizeSelectEmptyWrites(source) {
   const [valueInstance, otherValueInstance] = source.matchAll(VALUE_INSTANCE);
   if (
     !valueInstance ||
     otherValueInstance ||
-    [EQUALITY, CONNECT_REPLAY, REGISTER_HOST, ATTRIBUTE_REPLAY, INSTANCE_READY].some(
+    [EQUALITY, CONNECT_REPLAY, REGISTER_HOST, ATTRIBUTE_REPLAY, FORM_CALLBACK, INSTANCE_READY].some(
       (pattern) => source.match(pattern)?.length !== 1,
     )
   ) {
@@ -29,8 +31,8 @@ export function recognizeSelectEmptyWrites(source) {
         `if (${valueInstance[1]}.lazyLoad && !instance) {`,
         'if (cmpMeta.$tagName$ === "ki-select") {',
         'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
-        'elm[sequence] = (elm[sequence] ?? 0) + 1;',
-        'hostRef.$selectValueRequest$ = newVal;',
+        'const order = elm[sequence] = (elm[sequence] ?? 0) + 1;',
+        'hostRef.$selectValueRequest$ = { value: newVal, order };',
         '}',
         '} else instance?.captureSelectValueRequest?.(newVal, oldVal);',
         '}',
@@ -64,12 +66,27 @@ export function recognizeSelectEmptyWrites(source) {
         replay,
       ].join(' '),
     )
+    .replace(FORM_CALLBACK, (callback) =>
+      callback.replace(
+        'if (!instance) {',
+        [
+          'if (!instance) {',
+          'if (cmpMeta.$tagName$ === "ki-select" && cbName === "formResetCallback" && hostRef) {',
+          'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
+          'const order = this[sequence] = (this[sequence] ?? 0) + 1;',
+          'hostRef.$selectValueRequest$ = { value: this.getAttribute("value"), order, reset: true };',
+          'return; }',
+        ].join(' '),
+      ),
+    )
     .replace(INSTANCE_READY, (ready) =>
       [
         ready,
         // Internals are attached now and the component has yet to render.
-        'if (cmpMeta.$tagName$ === "ki-select" && hostRef.$selectValueRequest$ !== void 0) {',
-        'hostRef.$lazyInstance$?.captureSelectValueRequest?.(hostRef.$selectValueRequest$, void 0, true);',
+        'if (cmpMeta.$tagName$ === "ki-select" && hostRef.$selectValueRequest$) {',
+        'const { value, order, reset } = hostRef.$selectValueRequest$;',
+        'if (reset) hostRef.$lazyInstance$?.requestReset?.(value, order);',
+        'else hostRef.$lazyInstance$?.captureSelectValueRequest?.(value, void 0, order);',
         'hostRef.$selectValueRequest$ = void 0;',
         '}',
       ].join(' '),

@@ -31,7 +31,7 @@ const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
 const controlReleaseKey = Symbol.for('kimen.control-release.v1');
 const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
-type Release = (() => void) | { value: unknown; sequence?: number };
+type Release = ((sequence?: number) => void) | { value: unknown; sequence?: number };
 
 export function createComponent<
   I extends HTMLElement,
@@ -87,6 +87,7 @@ export function createComponent<
       const old = previous.current;
       for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
         const value = elementProps[key];
+        const selectValue = tagName === 'ki-select' && key === 'value';
         const event = eventName(key);
         if (event) {
           const listener = listeners.current.get(event);
@@ -111,13 +112,15 @@ export function createComponent<
               const handlers = releaseHost[controlReleaseKey] ?? new Map<string, Release>();
               releaseHost[controlReleaseKey] = handlers;
               const release = handlers.get(key);
-              if (typeof release === 'function') release();
-              else if (tagName === 'ki-select' && key === 'value') {
+              const sequence = selectValue
+                ? (releaseHost[selectValueSequence] = (releaseHost[selectValueSequence] ?? 0) + 1)
+                : undefined;
+              if (typeof release === 'function') release(sequence);
+              else
                 handlers.set(key, {
                   value: properties[key],
-                  sequence: releaseHost[selectValueSequence] ?? 0,
+                  ...(sequence === undefined ? {} : { sequence }),
                 });
-              } else handlers.set(key, { value: properties[key] });
               continue;
             }
             const builtIn = key in HTMLElement.prototype;
@@ -136,13 +139,9 @@ export function createComponent<
             if (typeof handlers?.get(key) === 'object') handlers.delete(key);
             // Select reads its live roster, including before slotchange. Its
             // public value projects both omission and an empty option as ''.
-            const live = properties[key];
-            const current =
-              key === 'value' &&
-              tagName === 'ki-select' &&
-              (live === '' || selectFormValueKey in properties)
-                ? properties[selectFormValueKey]
-                : live;
+            // Before the Select reader is installed, a property may still
+            // contain the projection from before a queued reset.
+            const current = properties[selectValue ? selectFormValueKey : key];
             if (Object.is(value, current)) continue;
           } else if (Object.is(value, old[key])) continue;
           properties[key] = value;

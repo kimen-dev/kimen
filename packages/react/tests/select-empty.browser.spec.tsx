@@ -599,6 +599,48 @@ it(`${pendingReleaseCase.name} in React ${version}`, async () => {
 });
 
 it.each([
+  { reassert: false, value: 'es', label: 'Spain' },
+  { reassert: true, value: 'fr', label: 'France' },
+])(
+  `S7 S15 S34 orders a React ${version} commit after a pre-render reset ($reassert)`,
+  async ({ reassert, value, label }) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    const { KiSelect } = await import('../src/ki-select');
+    const fieldForm = document.createElement('form');
+    document.body.append(fieldForm);
+    form = fieldForm;
+    root = createRoot(fieldForm);
+    const changed = vi.fn();
+    fieldForm.addEventListener('input', changed);
+    fieldForm.addEventListener('change', changed);
+    const authorDefault = (node: SelectElement | null) => node?.setAttribute('value', 'es');
+    const render = (hint: string) => {
+      flushSync(() =>
+        root?.render(
+          <KiSelect label="Country" labelHint={hint} name="country" value="fr" ref={authorDefault}>
+            {options}
+            <KiOption value="es">Spain</KiOption>
+          </KiSelect>,
+        ),
+      );
+    };
+
+    render('Before reset');
+    const field = fieldForm.querySelector('ki-select');
+    expect(field?.value).toBe('fr');
+    expect(field?.shadowRoot?.querySelector('[part="value"]') ?? null).toBeNull();
+    fieldForm.reset();
+    if (reassert) render('After reset');
+
+    await expect.poll(() => labels(fieldForm)).toEqual([label]);
+    expect(new FormData(fieldForm).get('country')).toBe(value);
+    expect(field?.getAttribute('value')).toBe('es');
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
   { value: '', label: 'All', writeAfterRelease: true },
   { value: 'fr', label: 'France', writeAfterRelease: true },
   { value: '', label: placeholder, writeAfterRelease: false },
