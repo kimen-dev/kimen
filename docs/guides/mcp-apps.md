@@ -318,11 +318,19 @@ the «data» document defines `ki-icon` but refuses a spec that names it). Each
 document has its own content-policy digests, regenerates byte for byte and
 looks the same as the full document. The full document is unchanged.
 
+## Consumer surfaces
+
+Use the [consumer catalog guide](../../site/docs/src/content/docs/guides/your-components.mdx#serve-your-catalog-in-mcp-apps)
+to build a versioned offline artifact. Calling `defineKimenSurface({ artifact })`
+binds the resource and server verdict to the View's catalog, icons and policy.
+
 ## Inside the surface: the bridge
 
 The bundled document wires itself. Reach for `createSurfaceBridge` when you
 build a **custom** surface document — for example one that renders another
-theme or your own registered catalog — and need the same guarantees:
+theme or your own registered catalog — and need the same guarantees.
+Use `catalog`, `closedTree` and `allowedUrlOrigins` to set the policy for
+both complete specs and live batches.
 
 ```ts
 import { createSurfaceBridge } from '@kimen/adapter-mcp-apps';

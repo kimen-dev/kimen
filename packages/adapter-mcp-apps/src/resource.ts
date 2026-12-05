@@ -192,11 +192,10 @@ export interface SurfaceToolResult {
  * interactive surfaces (apps.mdx:1473, 1559). The text fallback is data — it
  * is never an alternate render path.
  *
- * `update` (spec 157) is a live batch computed on the page revision the
- * person's action call carried. The surface applies it, keeping what the
- * person is typing, only on that revision and when the live surface accepts
- * it; otherwise it paints `spec`. So `spec` must always describe the whole
- * surface, and the batch must turn the surface of `baseRevision` into it.
+ * `update` applies to the page at `baseRevision`. The complete `spec` is
+ * required for validation and recovery. Stock Views can paint it if the
+ * update fails. A consumer View keeps its current state when its guard
+ * rejects a batch for the current revision.
  */
 export function surfaceToolResult(
   spec: unknown,

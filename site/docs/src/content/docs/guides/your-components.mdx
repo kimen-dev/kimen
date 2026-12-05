@@ -248,6 +248,151 @@ exact guidance sentences to their required props. An empty `props` list
 marks independent guidance and `closedSafe: true` lets that guidance appear
 in a closed-tree prompt.
 
-This path applies to web surfaces you render with `@kimen/catalog`. The
-[MCP Apps adapter](/docs/guides/mcp-apps/) uses the built-in catalog for its
-surfaces and bridge.
+## Serve your catalog in MCP Apps
+
+Build the View in your project and deploy its generated HTML with your MCP
+server. This example registers an order status badge, bundles its styles and
+uses a standalone catalog. Install `@kimen/adapter-mcp-apps`, `@kimen/catalog`,
+`@kimen/emitter`, `@kimen/tokens` and the build tool `esbuild`.
+
+Register the consumer element in `view.js` before starting the View. The
+adapter reads the catalog, selected glyphs and policy from the document and
+checks that the definitions and glyphs are available before handshaking.
+
+```js title="view.js"
+import { startKimenSurface } from '@kimen/adapter-mcp-apps/view';
+
+class ExampleStatus extends HTMLElement {
+  static observedAttributes = ['label'];
+
+  connectedCallback() {
+    this.attributeChangedCallback();
+  }
+
+  attributeChangedCallback() {
+    const status = document.createElement('output');
+    status.textContent = this.getAttribute('label') ?? '';
+    this.replaceChildren(status);
+  }
+}
+
+customElements.define('example-status', ExampleStatus);
+startKimenSurface();
+```
+
+```css title="view.css"
+@import '@kimen/tokens/css/core';
+
+example-status {
+  display: block;
+  padding: var(--ki-space-md);
+  color: var(--ki-text-high-em);
+  background-color: var(--ki-surface-s1);
+}
+```
+
+Run `node build.mjs` to write the self-contained document. Include every
+custom element and glyph your catalog offers in the View bundle. To offer
+Kimen tags, extend or select from the built-in catalog and include the
+matching definitions and token sheets. Their props, slots and event contracts
+stay fixed. Keep JavaScript, CSS, fonts and other assets self-contained.
+
+```js title="build.mjs"
+import { writeFile } from 'node:fs/promises';
+import { createKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
+import { createCatalog } from '@kimen/catalog';
+import { build } from 'esbuild';
+
+const tag = 'example-status';
+const description = 'An order status badge.';
+const whenToUse = 'Show the status for one order.';
+const whenNotToUse = 'Keep essential instructions visible.';
+
+const registered = createCatalog({
+  components: {
+    [tag]: {
+      tag,
+      description,
+      whenToUse,
+      whenNotToUse,
+      props: {
+        label: { type: 'string', required: true, description: 'The current order status.' },
+        destination: { type: 'string', format: 'url', description: 'An order reference URL.' },
+      },
+      slots: {},
+      events: {},
+      propGuidance: [
+        { field: 'description', text: description, props: [], closedSafe: true },
+        { field: 'whenToUse', text: whenToUse, props: [], closedSafe: true },
+        { field: 'whenNotToUse', text: whenNotToUse, props: [], closedSafe: true },
+      ],
+    },
+  },
+});
+if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+
+const [script, style] = await Promise.all(
+  ['view.js', 'view.css'].map(async (entry) => {
+    const { outputFiles } = await build({
+      entryPoints: [entry],
+      bundle: true,
+      format: 'iife',
+      target: 'es2022',
+      legalComments: 'none',
+      minify: true,
+      write: false,
+    });
+    return outputFiles[0].text;
+  }),
+);
+
+const artifact = createKimenSurfaceArtifact({
+  catalog: registered.catalog,
+  closedTree: true,
+  allowedUrlOrigins: ['https://docs.example'],
+  icons: [],
+  script,
+  style,
+});
+await writeFile('order-status.html', artifact.document);
+```
+
+On the server, load the artifact and declare the resource and tool metadata
+together. Use `surface.catalog` for the agent offer. If your catalog offers glyphs,
+pass `surface.icons` to the emitter. This status badge offers no glyphs.
+Use `surface.policy.closedTree` to apply the artifact’s tree policy to the offer.
+Run `surface.validate()` before returning each complete result, including
+the result paired with a live batch.
+
+```js title="server.mjs"
+import { readFile } from 'node:fs/promises';
+import { defineKimenSurface, surfaceToolResult } from '@kimen/adapter-mcp-apps';
+import { readKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
+import { uiSpecTool } from '@kimen/emitter/compact';
+
+const html = await readFile(new URL('./order-status.html', import.meta.url), 'utf8');
+const artifact = readKimenSurfaceArtifact(html);
+export const surface = defineKimenSurface({ name: 'order-status', artifact });
+
+export const offer = uiSpecTool(surface.catalog, { closedTree: surface.policy.closedTree });
+if (!offer.ok) throw new Error(JSON.stringify(offer.issues));
+
+export function orderResult(spec) {
+  const verdict = surface.validate(spec);
+  if (!verdict.ok) throw new Error(JSON.stringify(verdict.diagnostics));
+  return surfaceToolResult(spec, 'Current order status');
+}
+```
+
+Register `surface.resource` and put `surface.toolMeta` on its render tool.
+If the catalog offers events, register `surface.actionTool` and validate
+each action on the server. The SHA-256 version in the resource URI changes
+with the document, so cached Views keep using the catalog and policy they
+shipped with. Rebuild the View when you update the adapter. The host network
+allowlists are empty. `allowedUrlOrigins`
+filters spec values and grants the View no network access. A rejected
+complete result or an invalid batch for the current revision leaves the
+displayed surface intact.
+
+Use [MCP Apps](/docs/guides/mcp-apps/) for registration and tool result
+examples.

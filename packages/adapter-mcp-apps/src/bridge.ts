@@ -24,8 +24,8 @@
  *   guarded renderer; everything before `ready` is ignored and reported.
  *   When the payload also carries an `update` computed on the current page
  *   revision, the live surface applies it instead, so what the person is
- *   typing, the focus and the scroll survive; in every other case the full
- *   spec paints (spec 157).
+ *   typing, focus and scroll survive (spec 157). Policy refusals on a
+ *   consumer batch leave the current revision intact (spec 312).
  * - A declared action leaves as a standard `tools/call` (apps.mdx:493-495,
  *   1336-1338, 1490) to the adapter's fixed app-only action tool, naming the
  *   page revision and, when it has one, the bound node's id (spec 157).
@@ -587,8 +587,8 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
    * `structuredContent.kimenSurface` ("structured data optimized for UI
    * rendering", apps.mdx:1474); `content` text is never rendered. The full
    * spec is judged first, so an invalid one refuses the whole result and
-   * nothing changes; then its update applies when it can, and otherwise the
-   * full spec paints.
+   * nothing changes. The update can commit, request a full paint, or refuse
+   * a batch rejected by the consumer View's guard.
    */
   const renderToolResult = (result: Record<string, unknown>, required: boolean): ReceiveResult => {
     const structured = result['structuredContent'];

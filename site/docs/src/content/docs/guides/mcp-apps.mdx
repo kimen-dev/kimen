@@ -60,6 +60,11 @@ const result = surfaceToolResult(
 );
 ```
 
+## Consumer catalogs
+
+Build your own components and their catalog into a versioned offline View.
+Follow the executable example in [Your components with Kimen](/docs/guides/your-components/#serve-your-catalog-in-mcp-apps).
+
 ## Inside the surface
 
 `createSurfaceBridge` speaks the MCP Apps `2026-01-26` lifecycle: it opens
@@ -74,7 +79,8 @@ A result can also carry an update next to its full spec: a live batch
 computed on the revision the person acted on
 (`surfaceToolResult(spec, text, { baseRevision, batch })`). The surface
 applies it only on that revision, keeping what the person is typing, the focus
-and the scroll; otherwise it paints the full spec. A host
+and the scroll. The full spec can recover a stale revision. A consumer View
+also keeps its previous content when its guard rejects a current batch. A host
 negotiating a protocol version outside `COMPAT.md` is refused at the
 handshake, and nothing renders before it completes.
 
