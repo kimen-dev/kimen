@@ -205,7 +205,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
-    budget: Object.freeze({ packed: 756_093, unpacked: 2_991_197 }),
+    // The merged spec 312 tarball unpacks to 3,058,559 B with bundled zlib.
+    budget: Object.freeze({ packed: 756_093, unpacked: 3_058_623 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
