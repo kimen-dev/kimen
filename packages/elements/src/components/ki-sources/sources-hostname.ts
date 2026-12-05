@@ -1,3 +1,5 @@
+import { domainToAscii } from './idna.js';
+
 export function cleanUrlInput(value: string): string {
   return value.replaceAll(
     /^(?:(?![\u007f-\u009f])[\p{Cc} ])+|(?:(?![\u007f-\u009f])[\p{Cc} ])+$|[\t\r\n]/gu,
@@ -131,134 +133,6 @@ export function ipv6Hostname(address: string): string | undefined {
   return `[${run ? expanded.slice(1, start) + '::' + expanded.slice(start + run.length + 1) : expanded.slice(1)}]`;
 }
 
-const punycodeDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const basicCodePointLimit = 0x80;
-const punycodeBase = 36;
-const initialBias = 72;
-
-function threshold(weight: number, bias: number): number {
-  return Math.min(26, Math.max(1, weight - bias));
-}
-
-// Bias adaptation from RFC 3492 §6.1.
-function adaptBias(delta: number, length: number, first: boolean): number {
-  delta = Math.floor(delta / (first ? 700 : 2));
-  delta += Math.floor(delta / length);
-  let bias = 0;
-  while (delta > 455) {
-    delta = Math.floor(delta / 35);
-    bias += punycodeBase;
-  }
-  return bias + Math.floor((punycodeBase * delta) / (delta + 38));
-}
-
-function encodeLabel(label: string): string {
-  const points = Array.from(label, (char) => char.codePointAt(0) ?? 0);
-  let encoded = label.replaceAll(/\P{ASCII}/gu, '');
-  const basic = encoded.length;
-  if (basic) encoded += '-';
-  let handled = basic;
-  let next = basicCodePointLimit;
-  let delta = 0;
-  let bias = initialBias;
-  while (handled < points.length) {
-    let minimum = Infinity;
-    for (const point of points) if (point >= next && point < minimum) minimum = point;
-    delta += (minimum - next) * (handled + 1);
-    next = minimum;
-    for (const point of points) {
-      if (point < next) delta += 1;
-      if (point !== next) continue;
-      let value = delta;
-      for (let weight = punycodeBase; ; weight += punycodeBase) {
-        const limit = threshold(weight, bias);
-        if (value < limit) break;
-        const radix = punycodeBase - limit;
-        encoded += punycodeDigits.charAt(limit + ((value - limit) % radix));
-        value = Math.floor((value - limit) / radix);
-      }
-      encoded += punycodeDigits.charAt(value);
-      bias = adaptBias(delta, handled + 1, handled === basic);
-      delta = 0;
-      handled += 1;
-    }
-    delta += 1;
-    next += 1;
-  }
-  return `xn--${encoded}`;
-}
-
-function decodeLabel(input: string): string | undefined {
-  // Validate authored A-labels against the same Unicode policy as raw labels.
-  const delimiter = input.lastIndexOf('-');
-  if (delimiter === input.length - 1) return undefined;
-  const points = Array.from(input.slice(0, Math.max(0, delimiter)), (char) => char.charCodeAt(0));
-  let point = basicCodePointLimit;
-  let index = 0;
-  let bias = initialBias;
-  let cursor = delimiter + 1;
-  while (cursor < input.length) {
-    const previous = index;
-    let multiplier = 1;
-    for (let weight = punycodeBase; ; weight += punycodeBase) {
-      if (cursor === input.length) return undefined;
-      const digit = punycodeDigits.indexOf(input.charAt(cursor++));
-      if (digit < 0) return undefined;
-      index += digit * multiplier;
-      if (!Number.isSafeInteger(index)) return undefined;
-      const limit = threshold(weight, bias);
-      if (digit < limit) break;
-      multiplier *= punycodeBase - limit;
-    }
-    const length = points.length + 1;
-    bias = adaptBias(index - previous, length, previous === 0);
-    point += Math.floor(index / length);
-    if (point > 0x10ffff) return undefined;
-    index %= length;
-    points.splice(index++, 0, point);
-  }
-  return points.map((value) => String.fromCodePoint(value)).join('');
-}
-
-const forbiddenHost = /[\p{Cc} #%./:<>?@[\\\]^|]/u;
-
-// In the Hebrew and Arabic blocks, letters have bidi classes R and AL.
-const rtlLetter = /(?=[\u0590-\u06ff])\p{L}/u;
-const rtlBlock = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
-const arabicNumber = /[\u0660-\u0669]/u;
-const europeanNumber = /[\d\u06f0-\u06f9]/u;
-
-function validInternationalLabel(label: string): boolean {
-  if (
-    /^\p{M}|[^\p{ASCII}\p{L}\p{M}\p{Nd}\p{S}]|[\p{Default_Ignorable_Code_Point}\u2ff0-\u2fff\u31ef\ufffc\ufffd]/u.test(
-      label,
-    )
-  )
-    return false;
-  if (!rtlBlock.test(label)) return true;
-
-  const last = label.replaceAll(/\p{M}+$/gu, '').slice(-1);
-  return (
-    rtlLetter.test(label.charAt(0)) &&
-    (rtlLetter.test(last) || arabicNumber.test(last) || europeanNumber.test(last)) &&
-    !(arabicNumber.test(label) && europeanNumber.test(label)) &&
-    !/[^\u0590-\u06ff\d-]/u.test(label)
-  );
-}
-
-function normalizeLabel(label: string): string | undefined {
-  // These ranges need case-fold mappings beyond NFKC and lowercase.
-  if (/[\u0345\u03f2\u13a0-\u13ff\u1f80-\u1ffc\uab70-\uabbf\u{1d6d3}-\u{1d7bb}]/u.test(label)) {
-    return undefined;
-  }
-  return label
-    .replaceAll(/[\u00ad\u115f\u1160\u200b\u2060\u3164\ufeff\uffa0]|\u034f|[\ufe00-\ufe0f]/gu, '')
-    .normalize('NFKC')
-    .replaceAll(/[Σᲀ-ᲈ]/gu, (char) => char.toUpperCase().toLowerCase())
-    .toLowerCase()
-    .normalize('NFC');
-}
-
 export function domainHostname(host: string): string | undefined {
   let decoded: string;
   try {
@@ -266,27 +140,6 @@ export function domainHostname(host: string): string | undefined {
   } catch {
     return undefined;
   }
-  const labels = [];
-  // Only the four WHATWG separators may divide labels.
-  for (const raw of decoded.split(/[.。．｡]/u)) {
-    let label = normalizeLabel(raw);
-    if (label === undefined || forbiddenHost.test(label)) return undefined;
-    const international = /\P{ASCII}/u.test(label);
-    if (label.startsWith('xn--')) {
-      if (international) return undefined;
-      const unicode = decodeLabel(label.slice(4));
-      if (
-        !unicode ||
-        !validInternationalLabel(unicode) ||
-        unicode !== normalizeLabel(unicode) ||
-        encodeLabel(unicode) !== label
-      )
-        return undefined;
-    } else if (international) {
-      if (!validInternationalLabel(label)) return undefined;
-      label = encodeLabel(label);
-    }
-    labels.push(label);
-  }
-  return ipv4OrDomain(labels.join('.'));
+  const ascii = domainToAscii(decoded);
+  return ascii ? ipv4OrDomain(ascii) : undefined;
 }

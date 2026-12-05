@@ -66,6 +66,7 @@ export const internationalAvatarUrls = [
   ['https://bücher.example?size=2', true],
   ['https://xn--bcher-kva.example?size=2', true],
   ['https://b%C3%BCcher.example?size=2', true],
+  ['https://BÜCHER。example?size=2', true],
   ['https://bücher.example.other?size=2', false],
   ['https://xn--bcher-kva.example@other.example?size=2', false],
 ] as const;

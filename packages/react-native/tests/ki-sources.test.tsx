@@ -72,7 +72,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
   const content = (
     <>
       <KiSource sourceTitle="Study" sourceId="study" href="/study" snippet="An excerpt" />
-      <KiSource sourceTitle="Methods" href="https://EXAMPLE.org:443/a" />
+      <KiSource sourceTitle="Methods" href="https://‧.example:443/a" />
       <KiSource sourceTitle="Blocked" href="javascript:invalid" />
     </>
   );
@@ -88,7 +88,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
     'Study',
     'Methods',
   ]);
-  const hostname = screen.getByText('example.org');
+  const hostname = screen.getByText('xn--svg.example');
   expect(screen.getByText('An excerpt')).toBeOnTheScreen();
   expect(screen.queryByText('Blocked')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Study' }));
@@ -96,7 +96,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
   await fireEvent.press(screen.getByRole('link', { name: 'Methods' }));
   expect(openURL).toHaveBeenCalledTimes(1);
   const [dispatched] = openURL.mock.lastCall ?? [];
-  expect(dispatched).toBe('https://example.org/a');
+  expect(dispatched).toBe('https://xn--svg.example/a');
   expect(new NodeURL(dispatched ?? '').hostname).toBe(hostname.props.children);
   await fireEvent.press(summary());
   expect(screen.queryByRole('link')).toBeNull();

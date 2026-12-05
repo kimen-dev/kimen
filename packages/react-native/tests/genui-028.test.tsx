@@ -352,6 +352,9 @@ it.each([
   ['https://cdn.example.com@tracker.example.net?size=2', false],
   ['https://cdn.example.com:65536?size=2', false],
   ...internationalAvatarUrls,
+  ['https://نامه‌ای.example?size=2', true],
+  ['https://نامه%E2%80%8Cای.example?size=2', true],
+  ['https://نامه-‌ای.example?size=2', false],
 ] as const)(
   'S23 applies the origin allowlist to %s with the native URL runtime',
   async (source, allowed) => {
@@ -368,7 +371,13 @@ it.each([
       await renderThemed(
         <KiGenUiView
           spec={{ version: 1, root: avatar(source) }}
-          options={{ allowedUrlOrigins: [...allowedUrlOrigins, internationalOrigin] }}
+          options={{
+            allowedUrlOrigins: [
+              ...allowedUrlOrigins,
+              internationalOrigin,
+              'https://xn--mgba3gch31f060k.example',
+            ],
+          }}
           onDiagnostic={onDiagnostic}
         />,
         { groups },

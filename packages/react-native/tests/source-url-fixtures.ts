@@ -1,6 +1,6 @@
 // WHATWG results captured from Elements sources-url.ts on Node v26.5.0 / ICU 78.3.
 // 106 inputs come from the verification review. The web base is https://base.example/.
-// The optional native result records the fail-closed IDNA subset, host routing, and the lack of a document base.
+// Native overrides cover Node Ada bidi/Punycode differences and source routing without a document base.
 type Destination = readonly [href: string, hostname: string];
 type Fixture = readonly [
   input: string,
@@ -35,19 +35,11 @@ export const malformedSourceURLs: readonly Fixture[] = [
   ['https://xn--あ-1-o0n.audit.example/', null],
   ['https://xn--İ-djb181k.audit.example/', null],
   ['https://xn--İ-xka31w.audit.example/', null],
-  [
-    'https://xn---9ca.round4.test/',
-    ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test'],
-    null,
-  ],
-  [
-    'https://xn--%2D9ca.round4.test/',
-    ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test'],
-    null,
-  ],
 ];
 
 export const standardSourceURLs: readonly Fixture[] = [
+  ['https://xn---9ca.round4.test/', ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test']],
+  ['https://xn--%2D9ca.round4.test/', ['https://xn---9ca.round4.test/', 'xn---9ca.round4.test']],
   ['https://a@b/', ['https://a@b/', 'b']],
   ['https://a@b@example.test/', ['https://a%40b@example.test/', 'example.test']],
   [
@@ -116,11 +108,7 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://İ.test/', ['https://xn--i-9bb.test/', 'xn--i-9bb.test']],
   ['https://☕.test/', ['https://xn--53h.test/', 'xn--53h.test']],
   ['https://α١.test/', ['https://xn--mxa09k.test/', 'xn--mxa09k.test'], null],
-  [
-    'https://نامه\u200cای.test/',
-    ['https://xn--mgba3gch31f060k.test/', 'xn--mgba3gch31f060k.test'],
-    null,
-  ],
+  ['https://نامه\u200cای.test/', ['https://xn--mgba3gch31f060k.test/', 'xn--mgba3gch31f060k.test']],
   ['https://xn--.test/', null],
   ['https://xn---.test/', null],
   ['https://xn--a.test/', null],
@@ -197,11 +185,11 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://ا١1.test/', null],
   ['https://א-.test/', null],
   ['https://-א.test/', ['https://xn----0hc.test/', 'xn----0hc.test'], null],
-  ['https://א·א.test/', ['https://xn--uba32xba.test/', 'xn--uba32xba.test'], null],
+  ['https://א·א.test/', ['https://xn--uba32xba.test/', 'xn--uba32xba.test']],
   ['https://١ا.test/', ['https://xn--mgb9i.test/', 'xn--mgb9i.test'], null],
   ['https://اa.test/', null],
-  ['https://𐤀.test/', ['https://xn--wj9c.test/', 'xn--wj9c.test'], null],
-  ['https://ܐ.test/', ['https://xn--9mb.test/', 'xn--9mb.test'], null],
+  ['https://𐤀.test/', ['https://xn--wj9c.test/', 'xn--wj9c.test']],
+  ['https://ܐ.test/', ['https://xn--9mb.test/', 'xn--9mb.test']],
   ['https://שׁלום.test/', ['https://xn--pdb4buf0d.test/', 'xn--pdb4buf0d.test']],
   ['https://⚑.test/', ['https://xn--p7h.test/', 'xn--p7h.test']],
   ['https://☕☃.test/', ['https://xn--n3h9a.test/', 'xn--n3h9a.test']],
@@ -223,11 +211,11 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://a\u2024b.test/', null],
   ['https://a\u33c2b.test/', null],
   ['https://a\ufe52b.test/', null],
-  ['https://aᎠb.test/', ['https://xn--ab-y8l.test/', 'xn--ab-y8l.test'], null],
-  ['https://aᾀb.test/', ['https://xn--ab-09b540z.test/', 'xn--ab-09b540z.test'], null],
-  ['https://a\u0345b.test/', ['https://xn--ab-09b.test/', 'xn--ab-09b.test'], null],
-  ['https://aϲb.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test'], null],
-  ['https://a𝛓b.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test'], null],
+  ['https://aᎠb.test/', ['https://xn--ab-y8l.test/', 'xn--ab-y8l.test']],
+  ['https://aᾀb.test/', ['https://xn--ab-09b540z.test/', 'xn--ab-09b540z.test']],
+  ['https://a\u0345b.test/', ['https://xn--ab-09b.test/', 'xn--ab-09b.test']],
+  ['https://aϲb.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test']],
+  ['https://a𝛓b.test/', ['https://xn--ab-vbc.test/', 'xn--ab-vbc.test']],
   [
     'httpſ://example.test/',
     ['https://base.example/http%C5%BF://example.test/', 'base.example'],
@@ -241,7 +229,7 @@ export const standardSourceURLs: readonly Fixture[] = [
   ['https://a\fb.test/', null],
   ['https://a\u200bb.test/', ['https://ab.test/', 'ab.test']],
   ['https://a\u2060b.test/', ['https://ab.test/', 'ab.test']],
-  ['https://a\u1806b.test/', ['https://xn--ab-h0o.test/', 'xn--ab-h0o.test'], null],
+  ['https://a\u1806b.test/', ['https://xn--ab-h0o.test/', 'xn--ab-h0o.test']],
   [
     'https://user:pass@EXAMPLE.test:443/a/../b',
     ['https://user:pass@example.test/b', 'example.test'],
