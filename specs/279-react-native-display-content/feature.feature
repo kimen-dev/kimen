@@ -96,8 +96,8 @@ Feature: Native display composites
     And tapping the disabled action neither activates it nor opens the row
 
   # S16
-  Scenario: A linked row keeps its focus target while its accessory slots change
+  Scenario: A linked row keeps its focus target while its caption or accessories change
     Given a focused North link in a list row
-    When the app adds and removes a leading badge and a trailing Remove action
+    When the app changes the caption wrapper and the leading badge and trailing Remove action
     Then focus stays on the same North link
     And the Remove action can be activated independently when present

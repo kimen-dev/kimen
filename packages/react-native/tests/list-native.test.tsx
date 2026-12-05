@@ -22,7 +22,7 @@ const theme = { groups: [tokens, item] };
 const { KiListItem, KiListItemAction } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
 
-it('S14 S16 keeps the focused native link host when start and end content changes', async () => {
+it('S14 S16 keeps the focused native link host when accessory slots and caption wrappers change', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const navigate = jest.fn();
   const remove = jest.fn();
@@ -31,7 +31,11 @@ it('S14 S16 keeps the focused native link host when start and end content change
   function Badge() {
     return <Text>New</Text>;
   }
-  const row = (badge: boolean, trailing: boolean) => (
+  const row = (
+    badge: boolean,
+    trailing: boolean,
+    Caption: typeof Text | typeof View | typeof ScrollView = Text,
+  ) => (
     <KiListItem
       href="/north"
       start={badge ? <Badge /> : undefined}
@@ -43,7 +47,9 @@ it('S14 S16 keeps the focused native link host when start and end content change
         ) : undefined
       }
     >
-      North
+      <Caption>
+        <Text>North</Text>
+      </Caption>
     </KiListItem>
   );
   const mounted = await renderThemed(row(false, false), settings);
@@ -61,6 +67,12 @@ it('S14 S16 keeps the focused native link host when start and end content change
   await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
   expect(remove).toHaveBeenCalledTimes(1);
   expect(navigate).not.toHaveBeenCalled();
+  for (const Caption of [View, ScrollView, Text]) {
+    await mounted.rerender(themed(row(false, true, Caption), settings));
+    expect(link()).toBe(target);
+    expect(within(target).getByText('North')).toBeOnTheScreen();
+    expect(hasFocusRing()).toBe(true);
+  }
   await mounted.rerender(themed(row(false, false), settings));
   expect(link()).toBe(target);
   expect(hasFocusRing()).toBe(true);

@@ -326,7 +326,11 @@ for (const os of ['ios', 'android'] as const) {
 example('ListItem link host survives a badge and an independent trailing action', async () => {
   const navigate = jest.fn();
   const remove = jest.fn();
-  const row = (badge: boolean, trailing: boolean) => (
+  const row = (
+    badge: boolean,
+    trailing: boolean,
+    Caption: typeof Text | typeof View | typeof ScrollView = Text,
+  ) => (
     <KiListItem
       href="/north"
       start={badge ? <PassiveBadge /> : undefined}
@@ -338,23 +342,34 @@ example('ListItem link host survives a badge and an independent trailing action'
         ) : undefined
       }
     >
-      North
+      <Caption>
+        <Text>North</Text>
+      </Caption>
     </KiListItem>
   );
   const settings = { groups, theme: reducedMotionTheme, onNavigate: navigate };
   const rendered = await renderThemed(row(false, false), settings);
-  const link = () => screen.getByRole('link', { name: 'North' });
+  const link = () => screen.getByRole('link');
   const original = link();
   await rendered.rerender(themed(row(true, false), settings));
   const stableWithBadge = link() === original;
   await rendered.rerender(themed(row(false, true), settings));
   const stableWithAction = link() === original;
   await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  const composed = link();
+  const stableWithWrapper = [];
+  const wrapperNames = [];
+  for (const Caption of [View, ScrollView, Text]) {
+    await rendered.rerender(themed(row(false, true, Caption), settings));
+    stableWithWrapper.push(link() === composed);
+    wrapperNames.push(computeAccessibleName(link()));
+  }
   await rendered.rerender(themed(row(false, false), settings));
   const stableAfterRemoval = link() === original;
   await fireEvent(link(), 'accessibilityTap');
   return {
-    readingTargets: { stableWithBadge, stableWithAction, stableAfterRemoval },
+    accessibleName: wrapperNames,
+    readingTargets: { stableWithBadge, stableWithAction, stableAfterRemoval, stableWithWrapper },
     press: { remove: remove.mock.calls.length, navigate: navigate.mock.calls },
   };
 });

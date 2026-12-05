@@ -37,7 +37,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { isPlainCaption, nativeCaption, resolveAccessibleName } from './inline-label.js';
+import { nativeCaption, resolveAccessibleName } from './inline-label.js';
 import { ListRowContext } from './list-row.js';
 import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
@@ -173,11 +173,9 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
   const unavailable = disabled;
   const endControls = countAuthoredControls(end);
-  const controlCount =
-    (authored && !option ? 0 : countAuthoredControls(children)) +
-    countAuthoredControls(start) +
-    countAuthoredControls(secondary) +
-    endControls;
+  const captionControls =
+    (authored && !option ? 0 : countAuthoredControls(children)) + countAuthoredControls(secondary);
+  const controlCount = captionControls + countAuthoredControls(start) + endControls;
   const destination = generatedListItemHref(option, authored, false, href);
   const link = !option && (authored || Boolean(destination));
   const target = option || Boolean(destination);
@@ -299,8 +297,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
-  const captionLink =
-    Boolean(destination) && isPlainCaption([children, secondary], isAuthoredControl, true);
+  const groupCaption = captionControls === 0;
   const pressHandlers = {
     onPressIn: () => {
       setPressed(true);
@@ -359,7 +356,12 @@ export function KiListItem(props: KiListItemProps): ReactElement {
           <OverlayContent style={primaryStyle}>{touchContent(start)}</OverlayContent>
         )}
         <View style={{ flex: 1 }}>
-          {captionLink ? semanticTarget(captionContent, { direction }) : captionContent}
+          {destination &&
+            semanticTarget(
+              groupCaption ? captionContent : null,
+              groupCaption ? { direction } : { ...overlay, direction },
+            )}
+          {(!destination || !groupCaption) && captionContent}
         </View>
         {hasTextOrContent(trailing) && (
           <View
@@ -451,7 +453,6 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       style={rowStyle}
       {...pressHandlers}
     >
-      {captionLink ? null : semanticTarget(null, { ...overlay, direction })}
       {content}
     </Pressable>
   );

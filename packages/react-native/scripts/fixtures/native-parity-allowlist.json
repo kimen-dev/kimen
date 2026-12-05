@@ -1498,12 +1498,14 @@
       "before": {
         "stableWithBadge": true,
         "stableWithAction": false,
-        "stableAfterRemoval": false
+        "stableAfterRemoval": false,
+        "stableWithWrapper": [true, true, true]
       },
       "after": {
         "stableWithBadge": true,
         "stableWithAction": true,
-        "stableAfterRemoval": true
+        "stableAfterRemoval": true,
+        "stableWithWrapper": [true, true, true]
       },
       "scenario": "279/S16",
       "reason": "Adding or removing slot content preserves the existing native link host."
@@ -1539,6 +1541,14 @@
       },
       "scenario": "095/S8",
       "reason": "Expose the same authored caption as the spoken field value."
+    },
+    {
+      "example": "ListItem link host survives a badge and an independent trailing action",
+      "field": "accessibleName",
+      "before": ["North", "", "North"],
+      "after": ["North", "North", "North"],
+      "scenario": "279/S16",
+      "reason": "Preserve the spoken caption and link target across native wrapper and accessory changes."
     }
   ]
 }
