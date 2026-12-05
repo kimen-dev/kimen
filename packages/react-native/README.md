@@ -56,9 +56,8 @@ On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
 insets relative to the full window. When Android enforces edge-to-edge and the
 host omits insets, Kimen reserves the measured status-bar height with a 24 dp
-floor at the top. It reserves at least 48 dp at the bottom and on each
-landscape inline edge. Screen-to-window differences can increase those
-estimates. Theme spacing applies inside that clearance. Development builds
+floor at the top and 48 dp at the bottom. The window retains its full inline
+width, including in split screen. Theme spacing applies inside that clearance. Development builds
 warn when an open modal uses the estimate. Pass the complete host snapshot
 for exact device-specific bar and cutout bounds. Fitted Android windows use
 system padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)

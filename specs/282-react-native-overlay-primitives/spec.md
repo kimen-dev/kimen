@@ -76,8 +76,8 @@ Feature: Native overlay primitives
     When a bottom drawer opens
     Then it fits within the fitted window or the host's complete inset snapshot
     And without a snapshot in edge-to-edge mode it reserves the measured status-bar
-      height with a 24 dp minimum, at least 48 dp at the bottom, and at least 48 dp
-      on each landscape inline edge, increasing the estimate where dimensions differ
+      height with a 24 dp minimum and 48 dp at the bottom, keeping the window's
+      inline width available even in a split-screen pane
     And exact display cutout bounds require the host's complete inset snapshot
 
   # S11

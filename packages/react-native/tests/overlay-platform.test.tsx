@@ -403,12 +403,15 @@ if (probe) {
   });
 
   it.each([
-    { width: 320, height: 600, windowHeight: 600, top: 30, bottom: 48, inline: 0 },
-    { width: 320, height: 600, windowHeight: 528, top: 30, bottom: 72, inline: 0 },
-    { width: 600, height: 320, windowHeight: 320, top: 24, bottom: 48, inline: 48 },
+    { width: 320, height: 600, screenWidth: 320, screenHeight: 600, top: 30 },
+    { width: 320, height: 528, screenWidth: 320, screenHeight: 600, top: 30 },
+    { width: 600, height: 320, screenWidth: 600, screenHeight: 320, top: 24 },
+    { width: 580, height: 700, screenWidth: 1200, screenHeight: 700, top: 24 },
   ])(
     'S10 keeps a full Android drawer within fallback insets with zero theme spacing in a $width x $height window',
-    async ({ width, height, windowHeight, top, bottom, inline }) => {
+    async ({ width, height, screenWidth, screenHeight, top }) => {
+      const bottom = 48;
+      const inline = 0;
       jest.replaceProperty(Platform, 'OS', 'android');
       jest.replaceProperty(I18nManager, 'isRTL', false);
       jest.replaceProperty(StatusBar, 'currentHeight', width > height ? 0 : top);
@@ -420,9 +423,9 @@ if (probe) {
         .spyOn(Dimensions, 'get')
         .mockImplementation((name) =>
           name === 'screen'
-            ? dimensions
+            ? { ...dimensions, width: screenWidth, height: screenHeight }
             : name === 'window'
-              ? { ...dimensions, height: windowHeight }
+              ? dimensions
               : getDimensions(name),
         );
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);

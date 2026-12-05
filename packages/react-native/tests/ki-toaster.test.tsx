@@ -138,7 +138,7 @@ it('S25 dismisses an active message through accessibility escape without consumi
   expect(names()).toEqual(['Two']);
 });
 
-it('S37 S38 offsets its fixed outlet using the Android fallback on every edge', async () => {
+it('S37 S38 offsets the fixed outlet at Android system bars and keeps the inline width', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
     ...DeviceInfo.getConstants(),
@@ -155,8 +155,8 @@ it('S37 S38 offsets its fixed outlet using the Android fallback on every edge', 
   );
   expect(styles(outlet)).toMatchObject({
     paddingTop: expect.any(Number),
-    paddingStart: 48,
-    paddingEnd: 48,
+    paddingStart: 0,
+    paddingEnd: 0,
     paddingBottom: 48,
   });
   expect(Number(styles(outlet).paddingTop)).toBeGreaterThanOrEqual(24);
