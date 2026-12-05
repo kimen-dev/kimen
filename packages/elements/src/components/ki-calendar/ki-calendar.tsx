@@ -10,6 +10,7 @@ import {
   Prop,
   State,
   h,
+  type VNode,
 } from '@stencil/core';
 
 import {
@@ -62,6 +63,22 @@ function languageOf(element: Element): string | undefined {
 }
 
 type ParsedEvents = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>[];
+
+function calendarAction(attributes: Record<string, unknown>, ...children: (VNode | string)[]) {
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: { action: true },
+      tabIndex: -1,
+      onKeyDown: startKeyboardPress,
+      onKeyUp: releaseKeyboardPress,
+      onBlur: endKeyboardPress,
+      ...attributes,
+    },
+    ...children,
+  );
+}
 
 /**
  * Shows scheduled events in a locale-aware month, week, or day view.
@@ -135,8 +152,10 @@ export class KiCalendar {
 
   @State() private declarations: KiCalendarEventData[] = [];
 
-  #lastRange?: KiCalendarRange;
-  #focusAfterRender: string | undefined;
+  #lastRange?: string;
+  #renderedRange!: KiCalendarRange;
+  #focusAfterRender: [day: string, action?: string | undefined] | undefined;
+  #overflowFocus: HTMLElement | undefined;
   #declarationsObserver?: MutationObserver;
   #weekData = createWeekStart(() => {
     if (this.host.isConnected) forceUpdate(this);
@@ -156,18 +175,31 @@ export class KiCalendar {
 
   disconnectedCallback(): void {
     this.#declarationsObserver?.disconnect();
+    this.#overflowFocus = undefined;
   }
 
   componentDidRender(): void {
     if (this.#focusAfterRender) {
-      this.host.shadowRoot
-        ?.querySelector<HTMLElement>(`[data-date="${this.#focusAfterRender}"]`)
-        ?.focus();
+      const [day, action] = this.#focusAfterRender;
       this.#focusAfterRender = undefined;
+      const cell = this.host.shadowRoot?.querySelector<HTMLElement>(`[data-date="${day}"]`);
+      const target =
+        action === undefined
+          ? cell
+          : (cell?.querySelector<HTMLElement>(`[data-action="${CSS.escape(action)}"]`) ?? cell);
+      const popover = target?.closest('ki-popover');
+      if (target && popover && !popover.open) {
+        this.#overflowFocus = target;
+        cell?.focus();
+        popover.open = true;
+      } else {
+        target?.focus();
+      }
     }
-    const { range } = calendarPeriod(this.#anchor, this.#mode, this.#renderedWeekStart);
-    if (this.#lastRange?.start !== range.start || this.#lastRange.end !== range.end) {
-      this.#lastRange = range;
+    const range = this.#renderedRange;
+    const key = `${range.start}/${range.end}`;
+    if (this.#lastRange !== key) {
+      this.#lastRange = key;
       this.kiRangeChange.emit(range);
     }
   }
@@ -230,7 +262,7 @@ export class KiCalendar {
     if (!target) return;
     event.preventDefault();
     if (target !== day) {
-      this.#focusAfterRender = target;
+      this.#focusAfterRender = [target];
       this.date = target;
     }
   };
@@ -247,27 +279,35 @@ export class KiCalendar {
     }
     const direction = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     if (!direction) return;
-    const buttons = Array.from(
-      cell.querySelectorAll<HTMLButtonElement>(
-        popover?.contains(active) ? '.overflow > button' : ':scope > button',
-      ),
+    const buttons = cell.querySelectorAll<HTMLButtonElement>(
+      popover?.contains(active) ? '.overflow > button' : ':scope > button',
     );
-    const index = buttons.indexOf(active);
+    const index = Array.prototype.indexOf.call(buttons, active);
     if (index < 0) return;
     event.preventDefault();
     buttons[index + direction]?.focus();
   }
+
+  #activateEvent = (event: MouseEvent): void => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const popover = button.closest('ki-popover');
+    if (popover) {
+      popover.open = false;
+      this.host.shadowRoot?.getElementById(popover.for ?? '')?.focus();
+    }
+    const id = button.dataset.action;
+    if (id) this.kiEventActivate.emit({ id });
+  };
 
   #eventButton(
     event: ParsedEvents[number],
     day: string,
     time: Intl.DateTimeFormat,
     dateLabel: string,
-    anchor?: string,
+    compact: boolean,
   ) {
     const { id, title, calendar } = event;
     const timing = calendarEventTiming(event, day, time, this);
-    const compact = this.#mode === 'month' && anchor === undefined;
     const calendarName = calendar?.trim();
     const visible = compact
       ? [timing, title].filter(Boolean).join(' ')
@@ -276,31 +316,16 @@ export class KiCalendar {
       .filter(Boolean)
       .join(', ');
     const series = calendarEventSeries(calendar);
-    return (
-      <button
-        key={id}
-        type="button"
-        part="event"
-        class="action"
-        aria-label={name}
-        tabIndex={-1}
-        onKeyDown={startKeyboardPress}
-        onKeyUp={releaseKeyboardPress}
-        onBlur={endKeyboardPress}
-        onClick={() => {
-          if (anchor) {
-            const popover = this.host.shadowRoot?.querySelector<HTMLKiPopoverElement>(
-              `ki-popover[for="${anchor}"]`,
-            );
-            if (popover) popover.open = false;
-            this.host.shadowRoot?.getElementById(anchor)?.focus();
-          }
-          this.kiEventActivate.emit({ id });
-        }}
-      >
-        <span class="dot" data-series={series} aria-hidden="true" />
-        <span class={{ 'compact-label': compact }}>{visible}</span>
-      </button>
+    return calendarAction(
+      {
+        key: id,
+        part: 'event',
+        'data-action': id,
+        'aria-label': name,
+        onClick: this.#activateEvent,
+      },
+      (<span class="dot" data-series={series} aria-hidden="true" />) as VNode,
+      (<span class={{ 'compact-label': compact }}>{visible}</span>) as VNode,
     );
   }
 
@@ -316,7 +341,8 @@ export class KiCalendar {
     const current = day === today;
     const active = day === this.#anchor;
     const name = formats.full.format(date);
-    const shown = this.#mode === 'month' ? events.slice(0, monthEventLimit) : events;
+    const compact = this.#mode === 'month';
+    const shown = compact ? events.slice(0, monthEventLimit) : events;
     const remaining = events.slice(shown.length);
     const id = `more-${day}`;
     const more = this.moreLabel.replaceAll('{count}', number.format(remaining.length));
@@ -335,32 +361,26 @@ export class KiCalendar {
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>
-        {shown.map((event) => this.#eventButton(event, day, time, name))}
+        {shown.map((event) => this.#eventButton(event, day, time, name, compact))}
         {remaining.length > 0 && [
-          <button
-            key="more"
-            class="action more"
-            id={id}
-            type="button"
-            tabIndex={-1}
-            onKeyDown={startKeyboardPress}
-            onKeyUp={releaseKeyboardPress}
-            onBlur={endKeyboardPress}
-          >
-            {more}
-          </button>,
+          calendarAction({ key: 'more', class: 'action more', 'data-action': '', id }, more),
           <ki-popover
             key="popover"
             for={id}
             label={name}
             onKi-open={(event) => {
-              (event.currentTarget as HTMLKiPopoverElement)
-                .querySelector<HTMLButtonElement>('.overflow > button')
-                ?.focus();
+              const popover = event.currentTarget as HTMLKiPopoverElement;
+              const target = this.#overflowFocus;
+              if (target && popover.contains(target)) {
+                this.#overflowFocus = undefined;
+                if (popover.parentElement?.matches(':focus-within')) target.focus();
+              } else {
+                popover.querySelector<HTMLButtonElement>('.overflow > button')?.focus();
+              }
             }}
           >
             <div class="overflow">
-              {remaining.map((event) => this.#eventButton(event, day, time, name, id))}
+              {remaining.map((event) => this.#eventButton(event, day, time, name, false))}
             </div>
           </ki-popover>,
         ]}
@@ -378,11 +398,12 @@ export class KiCalendar {
     const mode = this.#mode;
     const first = this.#weekData(locale, this.firstDayOfWeek);
     const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
-    const focusedDay = focused?.dataset.date;
+    const focusedDay = focused?.closest<HTMLElement>('[data-date]')?.dataset.date;
     if (!focusedDay) this.#focusAfterRender = undefined;
-    else if (first !== this.#renderedWeekStart) this.#focusAfterRender ??= focusedDay;
+    else this.#focusAfterRender ??= [focusedDay, focused.dataset.action];
     this.#renderedWeekStart = first;
-    const { rows } = calendarPeriod(anchor, mode, first);
+    const { rows, range } = calendarPeriod(anchor, mode, first);
+    this.#renderedRange = range;
     const title =
       mode === 'month'
         ? formats.month.format(fromIso(anchor))
@@ -405,26 +426,20 @@ export class KiCalendar {
           >
             {this.todayLabel}
           </ki-button>
-          <ki-icon-button
-            size="sm"
-            variant="quaternary"
-            label={this.previousLabel}
-            onClick={() => {
-              this.#changePeriod(-1);
-            }}
-          >
-            <ki-icon name={rtl ? 'chevron-right' : 'chevron-left'} />
-          </ki-icon-button>
-          <ki-icon-button
-            size="sm"
-            variant="quaternary"
-            label={this.nextLabel}
-            onClick={() => {
-              this.#changePeriod(1);
-            }}
-          >
-            <ki-icon name={rtl ? 'chevron-left' : 'chevron-right'} />
-          </ki-icon-button>
+          {[this.previousLabel, this.nextLabel].map((label, index) => {
+            const previous = index === 0;
+            return (
+              <ki-icon-button
+                key={index}
+                size="sm"
+                variant="quaternary"
+                label={label}
+                onClick={this.#changePeriod.bind(this, previous ? -1 : 1)}
+              >
+                <ki-icon name={previous === rtl ? 'chevron-right' : 'chevron-left'} />
+              </ki-icon-button>
+            );
+          })}
           <ki-segmented-control
             size="sm"
             label={this.viewLabel}
@@ -434,9 +449,11 @@ export class KiCalendar {
               if (view) this.view = view;
             }}
           >
-            <ki-segment value="month">{this.monthLabel}</ki-segment>
-            <ki-segment value="week">{this.weekLabel}</ki-segment>
-            <ki-segment value="day">{this.dayLabel}</ki-segment>
+            {calendarViews.map((view) => (
+              <ki-segment key={view} value={view}>
+                {this[`${view}Label`]}
+              </ki-segment>
+            ))}
           </ki-segmented-control>
         </div>
         <div class="scroll" tabIndex={-1}>
