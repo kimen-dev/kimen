@@ -108,7 +108,9 @@ const fieldAppearances = ['ki-input', 'ki-textarea']
   )
   .join('');
 
-const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
+const stylesheetControls =
+  '<ki-button href="#details">Read details</ki-button>'.repeat(20) +
+  '<h1 id="details">Details</h1>';
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
@@ -356,8 +358,14 @@ defineAlert();
 ${formReady}
 ${markFormReady}`,
   },
-  inline: { document: fixtureDocument('inline', twentyButtons), registration: registerButtons },
-  linked: { document: fixtureDocument('linked', twentyButtons), registration: registerButtons },
+  inline: {
+    document: fixtureDocument('inline', stylesheetControls),
+    registration: registerButtons,
+  },
+  linked: {
+    document: fixtureDocument('linked', stylesheetControls),
+    registration: registerButtons,
+  },
   booleans: {
     document: fixtureDocument(
       'booleans',

@@ -74,14 +74,14 @@ declare module 'vitest/browser' {
       mode: 'disabled' | 'normal',
     ) => Promise<{
       cold: {
-        appearance: string[] | null;
+        appearance: string[];
         inlineStyles: number;
         links: number;
         parserMs: number;
         shadowRequests: number[];
       };
       warm: {
-        appearance: string[] | null;
+        appearance: string[];
         inlineStyles: number;
         links: number;
         parserMs: number;
@@ -98,6 +98,7 @@ it('S16: records cold and cached shadow stylesheet behavior on the repeated cont
   const linked = await commands.ssrCssExperiment('linked', 'disabled');
   const linkedUpgraded = await commands.ssrCssExperiment('linked', 'normal');
   expect(inline.cold.inlineStyles).toBeGreaterThan(0);
+  expect(linked.cold.links).toBeGreaterThan(0);
   expect(inline.cold.appearance).toEqual(inlineUpgraded.cold.appearance);
   expect(inline.errors).toEqual([]);
   expect(inlineUpgraded.errors).toEqual([]);

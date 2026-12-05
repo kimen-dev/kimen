@@ -75,7 +75,8 @@ export const ssrScriptedActionContent = defineBrowserCommand(async ({ page }) =>
     const documents = await firstPaintDocuments(fixture);
     for (const shadow of ['declarative-shadow-dom', 'scoped'] as const) {
       await documents.render(
-        `<input aria-label="Before">${scriptedActionExamples.join('')}<input aria-label="After">`,
+        `<input aria-label="Before">${scriptedActionExamples.join('')}
+        <ki-button type="button">Save changes</ki-button><input aria-label="After">`,
         shadow,
       );
       const files = fixture.getByRole('tree', { name: 'Project files' });
@@ -86,6 +87,8 @@ export const ssrScriptedActionContent = defineBrowserCommand(async ({ page }) =>
       assert.equal(await file.getAttribute('aria-disabled'), 'true', shadow);
       assert.equal(await week.getAttribute('aria-checked'), 'true', shadow);
       assert.equal(await week.isDisabled(), true, shadow);
+      const save = fixture.getByRole('button', { name: 'Save changes', exact: true });
+      assert.match(await save.ariaSnapshot(), /button "Save changes" \[disabled\]/u, shadow);
       await fixture.getByRole('textbox', { name: 'Before' }).press('Tab');
       assert.equal(
         await fixture

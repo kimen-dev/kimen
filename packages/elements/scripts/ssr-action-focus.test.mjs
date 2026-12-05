@@ -8,6 +8,24 @@ import { renderToString } from '../dist/hydrate/index.mjs';
 
 import { scriptedActionExamples } from './ssr-example-fixtures.mjs';
 import { checkFirstPaint, composeExample } from './ssr-example-states.mjs';
+import { browserFixtures } from './ssr-fixtures.ts';
+
+test('S16: both stylesheet fixtures render twenty usable links before registration', async () => {
+  for (const { document } of [browserFixtures.inline, browserFixtures.linked]) {
+    const { html } = await renderToString(document, {
+      serializeShadowRoot: 'declarative-shadow-dom',
+    });
+    const page = createFragment(html);
+    const hosts = page.querySelectorAll('ki-button');
+    assert.equal(hosts.length, 20);
+    for (const host of hosts) {
+      const link = host.querySelector('template').content.querySelector('a[href]');
+      assert.ok(link, 'The repeated control needs a native action before registration');
+      assert.ok(page.querySelector(link.getAttribute('href')));
+      assert.equal(link.getAttribute('aria-disabled'), null);
+    }
+  }
+});
 
 test('S19: generated scripted controls are unavailable before registration and native links stay usable', async () => {
   for (const serializeShadowRoot of ['declarative-shadow-dom', 'scoped']) {

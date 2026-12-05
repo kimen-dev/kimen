@@ -466,6 +466,7 @@ export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) 
 export const ssrCssExperiment = defineBrowserCommand(
   async ({ page }, fixtureName: 'inline' | 'linked', mode: 'disabled' | 'normal') =>
     withSsrFixture(page, mode, fixtureName, async ({ fixture, errors }) => {
+      const link = fixture.locator('ki-button').first().getByRole('link');
       if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
       const read = async () => {
         await fixture.waitForFunction(() =>
@@ -479,17 +480,16 @@ export const ssrCssExperiment = defineBrowserCommand(
             );
           }),
         );
-        return fixture.evaluate(() => {
-          const root = document.querySelector('ki-button')?.shadowRoot;
-          const button = root?.querySelector('button');
-          const style = button && getComputedStyle(button);
+        return link.evaluate((node) => {
+          const root = node.getRootNode() as ShadowRoot;
+          const style = getComputedStyle(node);
           const navigation = performance.getEntriesByType(
             'navigation',
           )[0] as PerformanceNavigationTiming;
           return {
-            appearance: style ? [style.backgroundColor, style.color, style.blockSize] : null,
-            inlineStyles: root?.querySelectorAll('style').length ?? 0,
-            links: root?.querySelectorAll('link[rel="stylesheet"]').length ?? 0,
+            appearance: [style.backgroundColor, style.color, style.blockSize],
+            inlineStyles: root.querySelectorAll('style').length,
+            links: root.querySelectorAll('link[rel="stylesheet"]').length,
             parserMs: navigation.domInteractive - navigation.responseEnd,
             shadowRequests: performance
               .getEntriesByType('resource')
@@ -502,6 +502,10 @@ export const ssrCssExperiment = defineBrowserCommand(
       await fixture.reload();
       if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
       const warm = await read();
+      if (mode === 'disabled') {
+        await link.click();
+        await fixture.waitForURL(/#details$/u);
+      }
       return { cold, warm, errors };
     }),
 );
