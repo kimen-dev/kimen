@@ -136,8 +136,16 @@ color in every scheme and contrast mode. One contrast resolver uses the
 painted layers for text (4.5:1), focus outlines and borders (3:1), and event
 marks, keylines and state indicators (3:1). It keeps the preferred ink when
 it passes, tries the theme's neutral inks, then uses the private endpoints
-generated from the black and white primitives. Each focus band and event
-keyline meets its own adjacent paint, including app overrides and pressed fills.
+generated from the black and white primitives. Calendar preserves the authored
+state fills and applies the pressed wash over the day tint. An underline
+identifies the selected date and a separate dot identifies today. A selected
+current date shows both cues. Calendar adds a shape cue when press paint
+provides less than 3:1 against rest. Each cue meets its own adjacent paint,
+including app overrides. Press cues appear immediately and clear on release
+when reduced motion is enabled. Empty month slots have no date action.
+
+When a control uses an inset shadow, Calendar paints the composited fill and
+overlay above the shadow and below the label, event mark and press cue.
 
 Calendar composites translucent app overrides of the theme base over the
 scheme's opaque fallback, white in light and black in dark.

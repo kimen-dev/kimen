@@ -137,15 +137,16 @@ export function Control({
   const outlinePaint = showHover ? (`${prefix}-outline-hover` as const) : 'ki-button-outline-rest';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
+  const groupedPaint = group?.paint?.(role, state, disabled);
   const colorPair =
-    group?.paint?.(role, state, disabled) ??
+    groupedPaint ??
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
         ? outlinePaint
         : (`${palette}-${paint}` as const));
   let ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
-  let backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
+  const backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
   let outlineColor = tokens['ki-button-focus-ring-color'];
   let borderColor = outlineRest
     ? selectedPaint
@@ -211,12 +212,21 @@ export function Control({
         );
       }, undefined)
     : undefined;
-
-  if (group?.paintColors) {
-    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+  let pressCue: ReactElement | undefined;
+  let backing: string | undefined;
+  if (group?.resolveInk) {
+    const restingFill =
+      active && !selectedPaint && groupedPaint === undefined
+        ? tokens[`${palette}-rest-bg`]
+        : backgroundColor;
+    const insetShadow =
+      (Platform.OS !== 'android' || Platform.Version >= 29) &&
+      shadow?.some((layer) => layer.inset) === true;
+    [ink, borderColor, outlineColor, pressCue, backing] = group.resolveInk(
       [ink, backgroundColor, borderColor, outlineColor],
-      !!selectedPaint,
       overlay,
+      interacting ? [restingFill, radius] : undefined,
+      insetShadow,
     );
   }
 
@@ -233,6 +243,29 @@ export function Control({
   }
 
   const bindTarget = useMemo(() => composeRefs(target, controlRef), [controlRef, target]);
+
+  const body = (
+    <>
+      {pressCue}
+      <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
+            flexDirection: 'row',
+            paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
+            gap: tokens[`ki-button-${size}-gap`],
+            opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+          }}
+        >
+          {children(ink, backing ?? backgroundColor)}
+        </View>
+      </GlyphPresentationContext.Provider>
+    </>
+  );
+
   const control = (
     <Pressable
       ref={bindTarget}
@@ -293,7 +326,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: legacyShadow ? undefined : shadow,
+          boxShadow: legacyShadow || backing !== undefined ? undefined : shadow,
           elevation,
           ...(focused && !disabled
             ? {
@@ -314,7 +347,7 @@ export function Control({
               : undefined,
         }}
       >
-        {overlay && (
+        {(overlay !== undefined || backing !== undefined) && (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -325,28 +358,27 @@ export function Control({
               bottom: tokens['ki-layout-spacing-zero'],
               start: tokens['ki-layout-spacing-zero'],
               end: tokens['ki-layout-spacing-zero'],
-              backgroundColor: overlay,
+              backgroundColor: backing === undefined ? overlay : undefined,
+              boxShadow: backing === undefined ? undefined : shadow,
               borderRadius: radius,
               ...group?.corners,
             }}
           />
         )}
-        <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        {backing === undefined ? (
+          body
+        ) : (
           <View
             style={{
-              alignItems: 'center',
-              justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
-              flexDirection: 'row',
-              paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
-              gap: tokens[`ki-button-${size}-gap`],
-              opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+              flexGrow: 1,
+              justifyContent: 'center',
+              borderRadius: radius,
+              backgroundColor: backing,
             }}
           >
-            {children(ink, backgroundColor)}
+            {body}
           </View>
-        </GlyphPresentationContext.Provider>
+        )}
         {pending && (
           <View
             pointerEvents="none"

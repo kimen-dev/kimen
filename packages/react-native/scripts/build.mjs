@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
@@ -12,6 +12,7 @@ import {
   sharedSchemaEntry,
   workspace,
 } from './shared-logic.mjs';
+import { toPosixPath } from './tokens/paths.mjs';
 
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
 const dist = join(nativeRoot, 'dist');
@@ -91,7 +92,7 @@ const buildOptions = {
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
           if (
-            source.startsWith(nativeSource + '/') ||
+            source.startsWith(nativeSource + sep) ||
             portableSources.has(source) ||
             glyphSources.has(source) ||
             isSharedSchemaSource(source)
@@ -126,17 +127,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // make every app pay for components it hasn't offered.
   const pending = ['dist/genui.js'];
   const visited = new Set();
+  const outputs = new Map(
+    Object.entries(result.metafile.outputs).map(([path, output]) => [toPosixPath(path), output]),
+  );
   while (pending.length > 0) {
     const path = pending.pop();
     if (visited.has(path)) continue;
     visited.add(path);
-    const output = result.metafile.outputs[path];
+    const output = outputs.get(path);
     if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
     const view = Object.keys(output.inputs).find((input) =>
-      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input),
+      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(toPosixPath(input)),
     );
     if (view) throw new Error(`GenUI core bundles native view ${view}`);
-    pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+    pending.push(
+      ...output.imports.filter(({ external }) => !external).map(({ path }) => toPosixPath(path)),
+    );
   }
   await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
 }

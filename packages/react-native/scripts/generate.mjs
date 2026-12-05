@@ -5,6 +5,7 @@ import { relative } from 'node:path';
 import { generateGenUiMap } from './genui-map.mjs';
 import { generateContract } from './native-contract.mjs';
 import { sharedAliases } from './shared-logic.mjs';
+import { toPosixPath } from './tokens/paths.mjs';
 import { nativeThemeEntries } from './tokens/theme-entries.mjs';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
@@ -21,7 +22,7 @@ Object.assign(contracts, generateGenUiMap(cem, manifest, contracts));
 const paths = Object.fromEntries(
   Object.entries(sharedAliases).map(([name, file]) => [
     name,
-    [relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts'))],
+    [toPosixPath(relative(fileURLToPath(generated), file.replaceAll(/\.mjs$/gu, '.d.mts')))],
   ]),
 );
 paths['#kimen-glyph/*'] = ['../../../elements/icons/*.js'];

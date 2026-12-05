@@ -8,7 +8,7 @@ it.each([
   ['./ki-form', 13_472],
   ['./ki-wizard', 16_932],
   ['./ki-wizard-step', 14_030],
-  ['./ki-calendar', 11_795],
+  ['./ki-calendar', 12_014],
   ['./ki-date-picker', 14_816],
 ])('enforces the %s consumer cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
