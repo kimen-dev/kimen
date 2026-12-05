@@ -120,7 +120,8 @@ export function Control({
     tracksHover && hovered && !blocked && !active
       ? (`ki-button-quaternary-${tone}-hover` as const)
       : undefined;
-  const statePalette = hoverPalette ?? (`${palette}-${paint}` as const);
+  const basePalette = `${palette}-${paint}` as const;
+  const statePalette = hoverPalette ?? basePalette;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
@@ -132,13 +133,13 @@ export function Control({
       : outlineRest
         ? 'ki-button-outline-rest'
         : statePalette);
-  const ink = tokens[`${colorPair}-fg`];
-  const backgroundColor = tokens[`${colorPair}-bg`];
+  const ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
+  const backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
   const borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens['ki-button-outline-rest-border']
-    : tokens[`${statePalette}-border`];
+    : (tokens[`${statePalette}-border`] ?? tokens[`${basePalette}-border`]);
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -167,14 +168,11 @@ export function Control({
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
+  const hoverShadow = hoverPalette && tokens['ki-button-quaternary-hover-shadow'];
   const shadow =
     variant === 'outline'
       ? undefined
-      : tokens[
-          hoverPalette
-            ? 'ki-button-quaternary-hover-shadow'
-            : (`ki-button-${variant}-${paint}-shadow` as const)
-        ];
+      : (hoverShadow ?? tokens[`ki-button-${variant}-${paint}-shadow`]);
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow

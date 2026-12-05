@@ -83,6 +83,24 @@ it('generates and typechecks all 118 wave contracts without browser types', () =
   expect(sources.size).toBe(tags.length);
 }, 15_000);
 
+it('accepts a legacy NativeComponentTokens consumer without the quaternary hover additions', () => {
+  const sources = new Map([
+    [
+      join(nativeRoot, 'src/generated', '__wave-token-compatibility.ts'),
+      `
+      import type { NativeComponentTokens } from './theme-types.js';
+      type HoverKey = \`ki-button-quaternary-\${string}hover-\${string}\`;
+      type Previous = Omit<NativeComponentTokens, HoverKey>;
+      declare const legacy: Previous;
+      export const tokens: NativeComponentTokens = legacy;
+      export const rest: string = tokens['ki-button-quaternary-neutral-rest-bg'];
+      export const hover: string | undefined = tokens['ki-button-quaternary-neutral-hover-bg'];
+    `,
+    ],
+  ]);
+  expect(checkTypes(sources)).toEqual([]);
+});
+
 it('resolves fresh omitted checkbox selections and keeps caller-owned selections', async () => {
   const tag = 'ki-checkbox-group';
   const contracts = generateContract(cem, docs, { [tag]: auditEntry(tag) });

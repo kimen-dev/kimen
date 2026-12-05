@@ -13,7 +13,7 @@ import {
 } from '../../../tokens/style-dictionary.config.mjs';
 import { componentSourceOf } from '../../../tokens/scripts/component-sheets.mjs';
 import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
-import { resolveNativeComposition } from './native-values.mjs';
+import { isQuaternaryHoverToken, resolveNativeComposition } from './native-values.mjs';
 
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
 // These breakpoints are consumed only by measured native layouts.
@@ -73,7 +73,7 @@ function valueType(name, value) {
   return typeof value;
 }
 
-function keyTypes(variants, section) {
+function keyTypes(variants, section, isOptional = () => false) {
   const keys = Object.keys(variants[0][section]);
   for (const variant of variants) {
     if (JSON.stringify(Object.keys(variant[section])) !== JSON.stringify(keys)) {
@@ -85,7 +85,7 @@ function keyTypes(variants, section) {
       const types = [
         ...new Set(variants.map((variant) => valueType(name, variant[section][name]))),
       ];
-      return `  readonly ${JSON.stringify(name)}: ${types.join(' | ')};`;
+      return `  readonly ${JSON.stringify(name)}${isOptional(name) ? '?' : ''}: ${types.join(' | ')};`;
     })
     .join('\n');
 }
@@ -230,6 +230,8 @@ ${keyTypes(
     ),
   })),
   'tokens',
+  // New projected component keys are optional at the public boundary.
+  isQuaternaryHoverToken,
 )}
 }
 export type NativeTokens = NativeSemanticTokens & NativeComponentTokens;

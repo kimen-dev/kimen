@@ -6,8 +6,12 @@ import { Dimensions, I18nManager, Linking, Platform, Text } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
+import type { NativeThemeOptions } from '@kimen/react-native/theme';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { renderThemed, styles, themed, svgHost, first, state } from './support.js';
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
+import { controlPaint, renderThemed, styles, themed, svgHost, first, state } from './support.js';
 
 const name = 'Save changes';
 const button = () => screen.getByRole('button', { name });
@@ -451,4 +455,25 @@ it('S40 retains disclosure actions and the native name of composed content', asy
   expect(screen.getByRole('button', { name: 'Details' }).props.accessibilityActions).toHaveLength(
     1,
   );
+});
+
+it('keeps the rest paint on hover with a token group published before hover tokens', async () => {
+  enablePressabilityPointerHover();
+  const legacyButton = {
+    ...buttonTokens,
+    select(options: NativeThemeOptions) {
+      const result = { ...buttonTokens.select(options) };
+      for (const key of Object.keys(result)) {
+        if (key.includes('-hover-')) Reflect.deleteProperty(result, key);
+      }
+      return result;
+    },
+  };
+  await renderThemed(<KiButton variant="quaternary">{name}</KiButton>, {
+    groups: [legacyButton, spinnerTokens],
+  });
+  const control = button();
+  const restingPaint = controlPaint(control);
+  await dispatchPointer(control, 'pointerEnter', 'mouse');
+  expect(controlPaint(control)).toEqual(restingPaint);
 });
