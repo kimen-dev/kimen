@@ -279,9 +279,7 @@ function renderCases(markup) {
 }
 
 export async function assertSsrMatrix(renderBatch) {
-  const formWindow = new Window({
-    settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
-  });
+  let formWindow;
   const seen = new Set();
   const failures = [];
   const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
@@ -291,6 +289,12 @@ export async function assertSsrMatrix(renderBatch) {
   let renders = 0;
   try {
     for (const { name, markup } of fixtures) {
+      // Form checks repeatedly attach parsed fragments. Close their document
+      // at each example so the DOM emulator can release detached trees.
+      await formWindow?.happyDOM.close();
+      formWindow = new Window({
+        settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
+      });
       const authored = createFragment(markup);
       const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
       for (const tag of tags) seen.add(tag);
@@ -386,7 +390,7 @@ export async function assertSsrMatrix(renderBatch) {
       }
     }
   } finally {
-    await formWindow.happyDOM.close();
+    await formWindow?.happyDOM.close();
   }
 
   const required = [
