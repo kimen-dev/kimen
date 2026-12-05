@@ -427,8 +427,8 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
   // Pre-split records sealed the complete module export, including the
   // Button members that have already shipped in the new baseline.
   const before = original.surface.packages[elementsPackage].modules;
-  const after = candidate.surface.packages[elementsPackage].modules;
-  for (const schemaVersion of [2, 3]) {
+  const preSplit = (schemaVersion, sealedCandidate) => {
+    const after = sealedCandidate.surface.packages[elementsPackage].modules;
     const deltas = {};
     for (const [module, { symbols }] of Object.entries(after)) {
       for (const [symbol, signature] of Object.entries(symbols)) {
@@ -449,11 +449,14 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
             : { before: canonicalJsonSha256(beforeValue), after: canonicalJsonSha256(afterValue) };
       }
     }
-    const presplit = {
+    return {
       ...declarations[0],
       schemaVersion,
       deltas,
     };
+  };
+  for (const schemaVersion of [2, 3]) {
+    const presplit = preSplit(schemaVersion, candidate);
     const revised = JSON.parse(JSON.stringify(candidate.surface));
     for (const { symbols } of Object.values(revised.packages[elementsPackage].modules)) {
       symbols.Components.signature = symbols.Components.signature.replaceAll(
@@ -478,6 +481,53 @@ test('[S10 S1 S2] publishing Button preserves unrelated interface member declara
         `schema ${schemaVersion}: ${evaluated.reasons.join('\n')}`,
       );
     }
+
+    const textareaOnly = snapshot('0.9.0', ['KiTextarea']);
+    const textareaDeclaration = preSplit(schemaVersion, textareaOnly);
+    assert.equal(
+      evaluatePublicApiChange({
+        baseline: original,
+        candidate: textareaOnly,
+        declarations: [textareaDeclaration],
+      }).decision,
+      'passed',
+    );
+    const migration = {
+      ...evaluation,
+      candidate: snapshot('0.9.2', ['KiButton', 'KiTextarea']),
+      declarations: [],
+      legacy: { candidate: textareaOnly, declaration: textareaDeclaration },
+    };
+    const migrated = createPublicApiDeclaration(migration);
+    const evaluated = evaluatePublicApiChange({ ...migration, declarations: [migrated] });
+    assert.equal(evaluated.decision, 'passed', evaluated.reasons.join('\n'));
+    assert.equal(Object.keys(migrated.deltas).length, 6);
+    assert.ok(Object.keys(migrated.deltas).every((pointer) => pointer.includes('KiTextarea')));
+    assert.throws(
+      () =>
+        createPublicApiDeclaration({
+          ...migration,
+          legacy: { ...migration.legacy, candidate: migration.candidate },
+        }),
+      /Legacy declaration does not match the sealed candidate/u,
+    );
+    const changed = JSON.parse(JSON.stringify(migration.candidate.surface));
+    for (const { symbols } of Object.values(changed.packages[elementsPackage].modules)) {
+      symbols.Components.signature = symbols.Components.signature.replaceAll(
+        'interface KiTextarea { value: string; optional?: number; }',
+        'interface KiTextarea { value: string; optional?: string; }',
+      );
+    }
+    const tampered = createPublicApiSnapshot(changed);
+    assert.throws(
+      () => createPublicApiDeclaration({ ...migration, candidate: tampered }),
+      /Legacy declaration does not match the uncovered delta/u,
+    );
+    assert.equal(
+      evaluatePublicApiChange({ ...migration, candidate: tampered, declarations: [migrated] })
+        .decision,
+      'blocked',
+    );
   }
 });
 
@@ -801,6 +851,7 @@ const memberSnapshot = (version, description) => {
 const originalMember = memberSnapshot('1.2.0', 'Button');
 const firstEdit = memberSnapshot('1.2.0', 'Action button');
 const revisedEdit = memberSnapshot('1.2.0', 'Run an action');
+const publishedPredecessor = memberSnapshot('1.3.0', 'Action button');
 const publishedEdit = memberSnapshot('1.3.0', 'Run an action');
 const restoredMember = memberSnapshot('1.4.0', 'Button');
 const declareMember = (candidate, declarations = []) =>
@@ -834,6 +885,22 @@ const fingerprintDeclarations = ['Action button', 'Run an action'].map((after) =
 const memberDeclarationCases = [
   ['superseded', originalMember, revisedEdit, supersededDeclarations, [], 'passed'],
   ['chained', originalMember, revisedEdit, chainedDeclarations, [], 'passed'],
+  [
+    'a chain starts at its newly published predecessor',
+    publishedPredecessor,
+    revisedEdit,
+    chainedDeclarations,
+    [originalMember],
+    'passed',
+  ],
+  [
+    'a published predecessor was reverted and cannot anchor the chain',
+    restoredMember,
+    revisedEdit,
+    chainedDeclarations,
+    [publishedPredecessor, originalMember],
+    'blocked',
+  ],
   [
     'chained without its predecessor',
     originalMember,

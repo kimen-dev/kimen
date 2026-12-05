@@ -117,7 +117,10 @@ For schema v2 and v3 declarations that bind a pre-split module symbol, the
 gate verifies both full signatures against the declaration, using its own
 baseline and the candidate. It then uses the same member projection for
 those signatures and the published comparison. A different candidate
-signature requires its own declaration.
+member signature requires its own declaration. When a merge changes an
+unrelated member in the sealed symbol, `api:migrate` verifies the original
+seal from the pre-merge snapshot and carries the matching individual
+transitions into the latest published comparison.
 
 The gate starts at the latest published signature for each changed member.
 It follows declared transitions to find a declaration that targets the
@@ -125,8 +128,9 @@ candidate signature. Only declarations for that target contribute to the
 release class. The declared class must meet the floor computed against the
 published baseline. A superseded or stale entry can coexist with a matching
 declaration for the same member. A verified publication of that member
-retires its earlier entries, including superseded targets. Declarations for
-other members remain eligible across the release. A member whose signature
+retires its earlier entries, including superseded targets. A pending
+successor can continue from the newly published signature. Declarations
+for other members remain eligible across the release. A member whose signature
 already matches the published snapshot needs no declaration. Unknown unowned
 deltas and new frozen-root symbols always fail.
 

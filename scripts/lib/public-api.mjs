@@ -1383,6 +1383,49 @@ function expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candi
   return expanded ? bindings : undefined;
 }
 
+function declarationBindings(entries, fingerprint, baseline, candidate) {
+  return entries.flatMap(
+    ([pointer, entry]) =>
+      expandInterfaceDeclaration(pointer, entry, fingerprint, baseline, candidate) ?? [
+        [pointer, entry, fingerprint],
+      ],
+  );
+}
+
+function verifiedLegacyDeltas(declaration, baseline, candidate, classification) {
+  if (declaration.schemaVersion === SNAPSHOT_SCHEMA_VERSION) {
+    validateBoundDeclaration(declaration, baseline, candidate, classification);
+    if (RELEASE_RANK[declaration.release] < RELEASE_RANK[classification.release]) {
+      throw new Error('Legacy API change declaration release is lower than its actual release');
+    }
+    return classification.deltas;
+  }
+
+  const { entries, fingerprint, release } = validateAdditiveDeclaration(declaration, baseline);
+  const verified = new Map();
+  for (const [pointer, entry, isFingerprint] of declarationBindings(
+    entries,
+    fingerprint,
+    baseline,
+    candidate,
+  )) {
+    const delta = classification.deltas.get(pointer);
+    if (
+      !delta ||
+      (isFingerprint
+        ? entry !== delta.sha256
+        : entry.before !== delta.before || entry.after !== delta.after)
+    ) {
+      throw new Error(`Legacy declaration does not match the sealed candidate at ${pointer}`);
+    }
+    if (RELEASE_RANK[release] < RELEASE_RANK[delta.release]) {
+      throw new Error(`Legacy API change declaration release is too low at ${pointer}`);
+    }
+    verified.set(pointer, delta);
+  }
+  return verified;
+}
+
 function declarationCoverage(
   declarations,
   baseline,
@@ -1404,12 +1447,7 @@ function declarationCoverage(
       declaration,
       published.baseline,
     );
-    const bindings = entries.flatMap(
-      ([pointer, entry]) =>
-        expandInterfaceDeclaration(pointer, entry, fingerprint, published.baseline, candidate) ?? [
-          [pointer, entry, fingerprint],
-        ],
-    );
+    const bindings = declarationBindings(entries, fingerprint, published.baseline, candidate);
     for (const [pointer, entry, isFingerprint] of bindings) {
       const delta = deltas.get(pointer);
       // A member whose signature already matches publication needs no declaration.
@@ -1418,12 +1456,13 @@ function declarationCoverage(
         members.set(pointer, { pending: 0, shipped: false, transitions: [] });
       const member = members.get(pointer);
       const history = [...published.publishedChanges(pointer)];
-      // A publication of this member retires earlier declarations for it,
-      // including branches of a chain that were never published themselves.
-      if (history.length > 0) {
-        member.shipped ||= history.some((change) =>
-          isFingerprint ? change.sha256 === entry : change.after === entry.after,
-        );
+      const shipped = history.some((change) =>
+        isFingerprint ? change.sha256 === entry : change.after === entry.after,
+      );
+      // Retire transitions that shipped and superseded branches from the
+      // old baseline. A successor can still start at the published tip.
+      if (shipped || (history[0] && (isFingerprint || entry.before === history[0].before))) {
+        member.shipped ||= shipped;
         continue;
       }
       member.pending++;
@@ -1547,13 +1586,11 @@ export function createPublicApiDeclaration({
       old === validCandidate && original.surfaceSha256 === validBaseline.surfaceSha256
         ? classification
         : classifySnapshots(original, old, { bind: true });
-    validateBoundDeclaration(declaration, original, old, previous);
-    if (RELEASE_RANK[declaration.release] < RELEASE_RANK[previous.release]) {
-      throw new Error('Legacy API change declaration release is lower than its actual release');
-    }
-    const different = uncovered.find(
-      ([path, { sha256 }]) => previous.deltas.get(path)?.sha256 !== sha256,
-    );
+    const declared = verifiedLegacyDeltas(declaration, original, old, previous);
+    const different = uncovered.find(([path, { before, after }]) => {
+      const sealed = declared.get(path);
+      return sealed?.before !== before || sealed?.after !== after;
+    });
     if (different) {
       throw new Error(`Legacy declaration does not match the uncovered delta at ${different[0]}`);
     }

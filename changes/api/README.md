@@ -73,10 +73,11 @@ regenerate it. Declare the resulting value if its signature has changed.
 `api:declare` extends a member's chain when it has one reachable tip.
 Keep that chain's predecessors until publication. Publication of a changed
 member retires its earlier declarations, including superseded targets.
+A pending successor can continue from its newly published predecessor.
 Other members keep their own declarations. A member that already matches
 the published signature needs no declaration.
 
-## Migrate a cumulative declaration
+## Migrate a cumulative or pre-split declaration
 
 Merge the updated main, keep the branch's legacy declaration at the top of
 this directory, and run `pnpm regen`. In
@@ -91,12 +92,12 @@ pnpm check:api
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
 declaration against its original baseline and sealed candidate. That baseline
-can be the frozen bootstrap snapshot or a verified release. Migration
-requires the uncovered deltas to match the latest published comparison.
-If an intervening release or source
-conflict changed a declared delta, review the new transition,
-retire the cumulative file to the archive and author a fresh declaration
-with `pnpm api:declare`.
+can be the frozen bootstrap snapshot or a verified release. For v2 and v3
+records that seal an entire interface, the command verifies the old seal
+before projecting both signatures onto individual members. Only the exact
+uncovered member transitions are carried to the latest published comparison.
+If an intervening release or source conflict changed a declared member's
+transition, review it and author a fresh declaration with `pnpm api:declare`.
 
 ## Bootstrap baseline 0.0.0
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,26 +11,20 @@ import {
 } from '../gates/check-public-api.mjs';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { createPublicApiDeclaration, evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
+import {
+  readPublicApiSnapshotAtRef,
+  readPublishedApiRelease,
+} from '../lib/published-elements-namespaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directory = join(root, 'changes/api');
-const legacyCandidatePath = 'packages/elements/generated/public-api.json';
 const candidatePath = join(root, 'packages/elements/generated/public-api');
 
 function legacySnapshot(current, declaration, ref) {
   if (current.surfaceSha256 === declaration.candidateSha256) return current;
-  const git = (args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 ** 2 });
   const legacyRef = ref ?? 'ORIG_HEAD';
   try {
-    const commit = git([
-      'rev-parse',
-      '--verify',
-      '--end-of-options',
-      `${legacyRef}^{commit}`,
-    ]).trim();
-    return JSON.parse(git(['show', `${commit}:${legacyCandidatePath}`]));
+    return readPublicApiSnapshotAtRef(legacyRef, root);
   } catch (error) {
     throw new Error(
       `Cannot read the legacy candidate at ${legacyRef}; pass the old branch tip as the final argument`,
@@ -76,11 +69,10 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   };
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
+    const bootstrapPath = join(directory, 'baselines/0.0.0.json');
+    const bootstrap = await readCanonicalJson('legacy baseline', bootstrapPath);
     options.legacy = {
-      baseline:
-        declaration.baselineVersion === '0.0.0'
-          ? await readCanonicalJson('legacy baseline', join(directory, 'baselines/0.0.0.json'))
-          : undefined,
+      baseline: declaration.baselineSha256 === bootstrap.surfaceSha256 ? bootstrap : undefined,
       declaration,
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };

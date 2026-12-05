@@ -8,6 +8,7 @@ const elements = '@kimen/elements';
 const animation = '@kimen/animation';
 const elementsDirectory = 'packages/elements/generated/public-api';
 const animationDirectory = 'packages/animation/generated/public-api';
+const flatSnapshotPath = 'packages/elements/generated/public-api.json';
 const publicationMarkerScript = 'scripts/release/record-publication.mjs';
 
 function publishedReleases(git) {
@@ -85,6 +86,40 @@ function packageSnapshot(files, directory, name) {
   return assemblePublicApiSnapshot(index, shards, name);
 }
 
+function assembleSnapshot(files) {
+  const snapshot = packageSnapshot(files, elementsDirectory, elements);
+  if (!files.has(`${animationDirectory}/index.json`)) return snapshot;
+  const { surface } = packageSnapshot(files, animationDirectory, animation);
+  return createPublicApiSnapshot({
+    ...snapshot.surface,
+    packages: { ...snapshot.surface.packages, [animation]: surface.packages[animation] },
+  });
+}
+
+/** Load the exact pre-merge candidate recorded by its branch tip. */
+export function readPublicApiSnapshotAtRef(ref, root = workspace, execute = execFileSync) {
+  const git = (...args) => execute('git', args, { cwd: root, encoding: 'utf8' });
+  const commit = git('rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`).trim();
+  const paths = git(
+    'ls-tree',
+    '-r',
+    '-z',
+    '--name-only',
+    commit,
+    '--',
+    flatSnapshotPath,
+    elementsDirectory,
+    animationDirectory,
+  )
+    .split('\0')
+    .filter(Boolean);
+  const files = readReleaseFiles(root, commit, paths, execute);
+  if (!files.has(`${elementsDirectory}/index.json`) && files.has(flatSnapshotPath)) {
+    return files.get(flatSnapshotPath);
+  }
+  return assembleSnapshot(files);
+}
+
 function readRelease(git, readFiles, tag, { historical = false } = {}) {
   const paths = git(
     'ls-tree',
@@ -112,25 +147,21 @@ function readRelease(git, readFiles, tag, { historical = false } = {}) {
     return undefined;
   }
   const files = readFiles(tag, paths);
-  const snapshot = packageSnapshot(files, elementsDirectory, elements);
+  const baseline = assembleSnapshot(files);
   const version = tag.slice(tag.lastIndexOf('/') + 2);
-  if (snapshot.surface.packages[elements].version !== version) {
+  if (baseline.surface.packages[elements].version !== version) {
     throw new Error(`The Elements API snapshot at ${tag} does not match release ${version}`);
   }
 
-  const packages = { ...snapshot.surface.packages };
-  if (files.has(`${animationDirectory}/index.json`)) {
-    const published = packageSnapshot(files, animationDirectory, animation);
-    packages[animation] = published.surface.packages[animation];
-    if (packages[animation].version !== version) {
-      throw new Error(`The Animation API snapshot at ${tag} does not match release ${version}`);
-    }
+  const animationVersion = baseline.surface.packages[animation]?.version;
+  if (files.has(`${animationDirectory}/index.json`) && animationVersion !== version) {
+    throw new Error(`The Animation API snapshot at ${tag} does not match release ${version}`);
   }
   const publishedDeclarations = [...files]
     .filter(([path]) => path.startsWith('changes/api/'))
     .map(([, record]) => record);
   return {
-    baseline: createPublicApiSnapshot({ ...snapshot.surface, packages }),
+    baseline,
     publishedDeclarations,
   };
 }
