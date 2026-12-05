@@ -22,6 +22,8 @@ import {
   runComposeCli,
 } from '../release/compose-gate-evidence.mjs';
 
+import { countExecutedTests } from '../gates/check-browser-execution.mjs';
+
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const browserGate = join(repositoryRoot, 'scripts/gates/gates-browser.sh');
 const temporaryRoot = await realpath(tmpdir());
@@ -87,6 +89,52 @@ function packedEvidence() {
     source: tsv([['packed-browser', `packed-consumer:${engine}`, 'green']]),
   }));
 }
+
+test('S13 release execution distinguishes an inapplicable platform assertion from a skip', () => {
+  const inapplicable = {
+    status: 'skipped',
+    fullName: 'Forced colors › repaints author paint under the palette',
+    meta: {
+      browserApplicability: {
+        status: 'not-applicable',
+        engine: 'webkit',
+        scenario: '123 S14',
+        reason: 'The engine activates forced-colors without repainting author backgrounds',
+      },
+    },
+  };
+  const report = {
+    success: true,
+    numTotalTests: 2,
+    numPassedTests: 1,
+    numFailedTests: 0,
+    numPendingTests: 1,
+    numTodoTests: 0,
+    testResults: [
+      {
+        status: 'passed',
+        assertionResults: [
+          { status: 'passed', fullName: '123 S14 uses forced-colors CSS' },
+          inapplicable,
+        ],
+      },
+    ],
+  };
+  assert.equal(countExecutedTests(report, 'vitest', 'webkit'), 1);
+  assert.throws(() => countExecutedTests(report, 'vitest', 'chromium'), /skip/u);
+  for (const field of ['reason', 'scenario', 'engine', 'status']) {
+    const invalid = structuredClone(report);
+    delete invalid.testResults[0].assertionResults[1].meta.browserApplicability[field];
+    assert.throws(() => countExecutedTests(invalid, 'vitest', 'webkit'), /skip/u);
+  }
+  report.numPassedTests = 0;
+  report.numTotalTests = 1;
+  report.testResults[0].assertionResults.shift();
+  assert.throws(
+    () => countExecutedTests(report, 'vitest', 'webkit'),
+    /expected execution evidence/u,
+  );
+});
 
 test('S13 independent packed engine evidence is required exactly once', async () => {
   const core = await coreEvidence();

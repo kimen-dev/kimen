@@ -1,3 +1,4 @@
+import { type BrowserAssertion, markBrowserNotApplicable } from './suite-applicability';
 // @spec:050-size-axes
 // Sized text fields on a touch screen (spec 050 D5, with spec 048).
 //
@@ -16,10 +17,6 @@ const browserCommands = commands as unknown as {
   emulateHoverCapability: (capability: 'hover' | 'none' | null) => Promise<boolean>;
 };
 
-interface Skippable {
-  skip: (note?: string) => void;
-}
-
 const STYLE_ID = 'touch-size-field-text-tokens';
 const SETTLE_DEADLINE_MS = 2000;
 const COARSE = '(pointer: coarse)';
@@ -31,7 +28,7 @@ async function nextFrame(): Promise<void> {
 }
 
 /** Emulate a touch screen and wait until the page reports a coarse primary pointer. */
-async function underCoarsePointer(test: Skippable): Promise<void> {
+async function underCoarsePointer(test: BrowserAssertion): Promise<void> {
   const emulated = await browserCommands.emulateHoverCapability('none');
   const deadline = Date.now() + SETTLE_DEADLINE_MS;
   while (emulated && !matchMedia(COARSE).matches && Date.now() < deadline) {
@@ -41,7 +38,10 @@ async function underCoarsePointer(test: Skippable): Promise<void> {
   if (MUST_EMULATE) {
     expect(emulated && coarse, 'Chromium did not emulate a coarse primary pointer').toBe(true);
   } else if (!coarse) {
-    test.skip(`${navigator.userAgent} cannot emulate a coarse primary pointer`);
+    markBrowserNotApplicable(
+      test,
+      `${navigator.userAgent} cannot emulate a coarse primary pointer`,
+    );
   }
 }
 

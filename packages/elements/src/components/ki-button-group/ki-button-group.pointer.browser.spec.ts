@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:083-ki-button-group
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -34,7 +35,10 @@ afterAll(() => {
 it('keeps adjacent xs actions independently reachable at touch density on a coarse pointer', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    context.skip(`${navigator.userAgent} cannot emulate a coarse primary pointer`);
+    markBrowserNotApplicable(
+      context,
+      `${navigator.userAgent} cannot emulate a coarse primary pointer`,
+    );
   }
   expect(emulated, 'Chromium did not emulate touch').toBe(true);
   await expect.poll(() => matchMedia(coarsePointer).matches).toBe(true);

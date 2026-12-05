@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:079-card-variants
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -28,12 +29,10 @@ afterAll(async () => {
   await browserCommands.emulateReducedMotion(null);
 });
 
-it('S12 activates a coarse-pointer tap on the body without retaining hover feedback', async ({
-  skip,
-}) => {
+it('S12 activates a coarse-pointer tap on the body without retaining hover feedback', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    skip('CDP touch emulation is available in Chromium');
+    markBrowserNotApplicable(context, 'CDP touch emulation is available in Chromium');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse) and (hover: none)').matches).toBe(true);

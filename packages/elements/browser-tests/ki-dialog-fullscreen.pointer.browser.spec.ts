@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:126-fullscreen-dialog
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -26,7 +27,7 @@ afterEach(async () => {
 it('S14 gives both fullscreen header actions at least a 44px touch target', async (test) => {
   await page.viewport(360, 650);
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a touch screen');
+    markBrowserNotApplicable(test, 'this engine cannot emulate a touch screen');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

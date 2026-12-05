@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:073-ki-note
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -29,7 +30,7 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S12: coarse input leaves a small note compact and non-interactive', async ({ skip }) => {
+it('S12: coarse input leaves a small note compact and non-interactive', async (context) => {
   fixture.innerHTML = '<ki-note size="sm">Only owners can change billing.</ki-note>';
   const host = fixture.querySelector('ki-note');
   const renderedSurface = () => host?.shadowRoot?.querySelector('[part="note"]');
@@ -48,7 +49,7 @@ it('S12: coarse input leaves a small note compact and non-interactive', async ({
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
   }
   fixture.setAttribute('data-ki-density', 'touch');
   expect(metrics()).toEqual(original);

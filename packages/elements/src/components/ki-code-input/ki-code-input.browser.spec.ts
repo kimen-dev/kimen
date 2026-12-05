@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -373,31 +373,29 @@ it('S11: keeps the focused caret visible and still under reduced motion', async 
   }
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S12: shows the boundaries and a distinct focus outline in forced colours', async (test) => {
-    if ((await browserCommands.emulateForcedColors('active')) === false) {
-      test.skip('This browser cannot emulate forced colours');
-    }
-    try {
-      const element = await mount();
-      await textbox().click();
+it('S12: shows the boundaries and a distinct focus outline in forced colours', async (test) => {
+  if ((await browserCommands.emulateForcedColors('active')) === false) {
+    markBrowserNotApplicable(test, 'This browser cannot emulate forced colours');
+  }
+  try {
+    const element = await mount();
+    await textbox().click();
 
-      await expect
-        .poll(() => {
-          const active = cellAt(element, 0);
-          const resting = cellAt(element, 1);
-          return getComputedStyle(active).outlineStyle !== getComputedStyle(resting).outlineStyle;
-        })
-        .toBe(true);
-      const resting = cellAt(element, 1);
-      expect(getComputedStyle(resting).borderBlockStartColor).not.toBe(
-        getComputedStyle(resting).backgroundColor,
-      );
-    } finally {
-      await browserCommands.emulateForcedColors(null);
-    }
-  });
-}
+    await expect
+      .poll(() => {
+        const active = cellAt(element, 0);
+        const resting = cellAt(element, 1);
+        return getComputedStyle(active).outlineStyle !== getComputedStyle(resting).outlineStyle;
+      })
+      .toBe(true);
+    const resting = cellAt(element, 1);
+    expect(getComputedStyle(resting).borderBlockStartColor).not.toBe(
+      getComputedStyle(resting).backgroundColor,
+    );
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
 
 it('S13: aligns the field to the RTL start and preserves the order of the code', async () => {
   fixture.dir = 'rtl';

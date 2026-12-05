@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:075-ki-chip
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -182,14 +183,14 @@ it('S10 prevents filter, input and assist activation while disabled', async () =
   }
 });
 
-it('keeps the check and boundary in forced colors', async ({ skip }) => {
+it('keeps the check and boundary in forced colors', async (context) => {
   try {
     await media.emulateForcedColors('active');
     const forced = () => matchMedia('(forced-colors: active)').matches;
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(forced).toBe(true);
     } else if (!forced()) {
-      skip('This engine does not emulate forced colors');
+      markBrowserNotApplicable(context, 'This engine does not emulate forced colors');
       return;
     }
     fixture.innerHTML =

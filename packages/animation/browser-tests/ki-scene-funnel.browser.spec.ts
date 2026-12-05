@@ -1,3 +1,5 @@
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Shared workspace-only browser evidence.
+import { requireForcedColorsQuery } from '../../elements/browser-tests/suite-applicability';
 // @spec:269-scenes-mechanisms-a
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -87,24 +89,23 @@ it('S26 identifies the largest loss in the drawing and image description', async
   expect(getComputedStyle(cue()).strokeDashoffset).toBe('1px');
   await expect.element(image).not.toHaveAccessibleDescription();
 });
-if (navigator.userAgent.includes('Chrome/')) {
-  it('S26 draws the loss bracket in forced colours', async () => {
-    await commands.emulateForcedColors('active');
-    try {
-      const scene = await mountScene('funnel', input);
-      await scene.seek(9.2);
-      const svg = stage(scene);
-      const bracket = svg.querySelector('path[part="loss"]');
-      expect(bracket).not.toBeNull();
-      const paint = getComputedStyle(bracket ?? svg);
-      expect(paint.stroke).not.toBe('none');
-      expect(paint.stroke).not.toBe(getComputedStyle(svg).backgroundColor);
-      expect(paint.strokeDashoffset).toBe('0px');
-    } finally {
-      await commands.emulateForcedColors(null);
-    }
-  });
-}
+it('S26 draws the loss bracket in forced colours', async (context) => {
+  await commands.emulateForcedColors('active');
+  try {
+    await requireForcedColorsQuery(context);
+    const scene = await mountScene('funnel', input);
+    await scene.seek(9.2);
+    const svg = stage(scene);
+    const bracket = svg.querySelector('path[part="loss"]');
+    expect(bracket).not.toBeNull();
+    const paint = getComputedStyle(bracket ?? svg);
+    expect(paint.stroke).not.toBe('none');
+    expect(paint.stroke).not.toBe(getComputedStyle(svg).backgroundColor);
+    expect(paint.strokeDashoffset).toBe('0px');
+  } finally {
+    await commands.emulateForcedColors(null);
+  }
+});
 it('S27 reports all errors and clears the previous stage', () =>
   checkInvalid(fixture, {
     stages: [

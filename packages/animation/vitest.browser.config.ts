@@ -36,19 +36,6 @@ export default defineConfig({
       ...(process.platform === 'linux' || process.env['KIMEN_RUN_VISUALS'] === '1'
         ? []
         : ['**/*.visual*.browser.spec.ts']),
-      // These files compare authored Chromium captures. Mixed files
-      // register their portable assertions in all three engines.
-      ...(engine === 'chromium'
-        ? []
-        : [
-            'browser-tests/code-ai-reference.browser.spec.ts',
-            'browser-tests/compare-references.browser.spec.ts',
-            'browser-tests/compose-time-reference.browser.spec.ts',
-            'browser-tests/mechanisms-reference.browser.spec.ts',
-            'browser-tests/quantities-reference.browser.spec.ts',
-            'browser-tests/scene-mechanisms-reference.browser.spec.ts',
-            'browser-tests/video-systems-reference.browser.spec.ts',
-          ]),
     ],
     browser: {
       ...browser,

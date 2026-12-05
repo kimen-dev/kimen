@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:083-ki-button-group
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -422,28 +422,26 @@ describe('ki-button-group', () => {
       .toEqual(['0s', 'none', '0s']);
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('keeps a visible frame and keyboard focus under forced colours', async (context) => {
-      await browserCommands.emulateForcedColors('active');
-      if (
-        !navigator.userAgent.includes('Chrome/') &&
-        !matchMedia('(forced-colors: active)').matches
-      ) {
-        context.skip(`${navigator.userAgent} cannot emulate forced colours`);
-      }
-      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+  it('keeps a visible frame and keyboard focus under forced colours', async (context) => {
+    await browserCommands.emulateForcedColors('active');
+    if (
+      !navigator.userAgent.includes('Chrome/') &&
+      !matchMedia('(forced-colors: active)').matches
+    ) {
+      markBrowserNotApplicable(context, `${navigator.userAgent} cannot emulate forced colours`);
+    }
+    await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
 
-      const fixture = await mountToolbar();
-      await enterToolbar(fixture);
-      const frame = page.getByRole('toolbar', { name: 'Formatting' }).element();
-      const frameStyle = getComputedStyle(frame);
-      const focusStyle = getComputedStyle(controlOf(fixture, 'ki-button'));
+    const fixture = await mountToolbar();
+    await enterToolbar(fixture);
+    const frame = page.getByRole('toolbar', { name: 'Formatting' }).element();
+    const frameStyle = getComputedStyle(frame);
+    const focusStyle = getComputedStyle(controlOf(fixture, 'ki-button'));
 
-      expect(Number.parseFloat(frameStyle.borderBlockStartWidth)).toBeGreaterThan(0);
-      expect(frameStyle.borderBlockStartColor).not.toBe(frameStyle.backgroundColor);
-      expect(focusStyle.outlineStyle).not.toBe('none');
-      expect(focusStyle.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
-      expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
-    });
-  }
+    expect(Number.parseFloat(frameStyle.borderBlockStartWidth)).toBeGreaterThan(0);
+    expect(frameStyle.borderBlockStartColor).not.toBe(frameStyle.backgroundColor);
+    expect(focusStyle.outlineStyle).not.toBe('none');
+    expect(focusStyle.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
+  });
 });

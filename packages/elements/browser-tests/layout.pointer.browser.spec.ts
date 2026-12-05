@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
@@ -33,7 +34,7 @@ afterAll(() => {
 it('keeps the authored spacing steps with a coarse primary pointer', async (test) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    test.skip('This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

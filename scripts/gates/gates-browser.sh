@@ -165,7 +165,7 @@ confirmed_execution() {
   shift 3
   rm -f -- "$report" || return 1
   "$@" || return 1
-  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report")" || return 1
+  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report" "$ENGINE")" || return 1
   record_browser_evidence "executed:$name:$count" green
 }
 

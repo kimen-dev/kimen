@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:098-ki-confirmation
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -30,14 +31,14 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S17: the two decisions have touch-sized targets on a coarse pointer', async ({ skip }) => {
+it('S17: the two decisions have touch-sized targets on a coarse pointer', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer');
   }
 
   fixture.innerHTML = `<ki-confirmation heading="Send this email?" action="send_email"

@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:089-ki-ai-label
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import baseCss from '@kimen/tokens/css/base?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -272,38 +272,39 @@ it('S10 puts the sparkles at the logical start in RTL', async () => {
   );
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S11 preserves the outlines of the mark and panel in forced colors', async (context) => {
-    const label = mountLabel(explanation);
-    await expect.element(trigger()).toBeVisible();
-    try {
-      const result = await browserCommands.emulateForcedColors('active');
-      if (result === false) {
-        expect(isChromium).toBe(false);
-        context.skip('this engine cannot emulate a forced palette');
-      }
-      await trigger().click();
-      await expect.element(dialog()).toBeVisible();
-      const witness = document.createElement('span');
-      witness.style.backgroundColor = 'rgb(1, 2, 3)';
-      witness.style.color = 'CanvasText';
-      fixture.append(witness);
-      if (getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)') {
-        expect(isChromium).toBe(false);
-        context.skip('this engine does not repaint under forced-palette emulation');
-      }
-
-      const forcedText = getComputedStyle(witness).color;
-      for (const name of ['label', 'popover']) {
-        const style = getComputedStyle(part(label, name));
-        expect(style.borderBlockStartStyle).toBe('solid');
-        expect(style.borderBlockStartColor).toBe(forcedText);
-      }
-    } finally {
-      await browserCommands.emulateForcedColors(null);
+it('S11 preserves the outlines of the mark and panel in forced colors', async (context) => {
+  const label = mountLabel(explanation);
+  await expect.element(trigger()).toBeVisible();
+  try {
+    const result = await browserCommands.emulateForcedColors('active');
+    if (result === false) {
+      expect(isChromium).toBe(false);
+      markBrowserNotApplicable(context, 'this engine cannot emulate a forced palette');
     }
-  });
-}
+    await trigger().click();
+    await expect.element(dialog()).toBeVisible();
+    const witness = document.createElement('span');
+    witness.style.backgroundColor = 'rgb(1, 2, 3)';
+    witness.style.color = 'CanvasText';
+    fixture.append(witness);
+    if (getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)') {
+      expect(isChromium).toBe(false);
+      markBrowserNotApplicable(
+        context,
+        'this engine does not repaint under forced-palette emulation',
+      );
+    }
+
+    const forcedText = getComputedStyle(witness).color;
+    for (const name of ['label', 'popover']) {
+      const style = getComputedStyle(part(label, name));
+      expect(style.borderBlockStartStyle).toBe('solid');
+      expect(style.borderBlockStartColor).toBe(forcedText);
+    }
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
 
 it('S12 opens without animation under reduced motion', async () => {
   const label = mountLabel(explanation);
@@ -354,7 +355,7 @@ function stateLayer(control: Element) {
 if (matchMedia('(hover: hover)').matches) {
   it('S15 paints the same hover layer as the filled secondary button', async (test) => {
     if (!matchMedia('(hover: hover)').matches)
-      test.skip('The primary pointer does not support hover');
+      markBrowserNotApplicable(test, 'The primary pointer does not support hover');
     const label = mountLabel(explanation);
     const reference = mountReferenceButton();
     await expect.element(reference).toBeVisible();

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:100-ki-pagination
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -32,13 +33,11 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S10 increases page buttons to 44px under touch density on a coarse pointer', async ({
-  skip,
-}) => {
+it('S10 increases page buttons to 44px under touch density on a coarse pointer', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    skip('Browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'Browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   expect(matchMedia('(hover: none)').matches).toBe(true);

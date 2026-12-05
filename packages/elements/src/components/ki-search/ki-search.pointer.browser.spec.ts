@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:099-ki-search
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -34,7 +35,7 @@ afterAll(() => {
 it('S21 sizes the history removal control for coarse pointers', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('Coarse pointer emulation is unavailable in this engine');
+    markBrowserNotApplicable(context, 'Coarse pointer emulation is unavailable in this engine');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `
@@ -54,7 +55,7 @@ it('S25 keeps the query legible and the clear target touch-sized', async (contex
   try {
     const emulated = await browser.emulateHoverCapability('none');
     if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-      context.skip('Coarse pointer emulation is unavailable in this engine');
+      markBrowserNotApplicable(context, 'Coarse pointer emulation is unavailable in this engine');
     }
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
     // A coarse pointer alone keeps the 24px density floor (spec 094 S12); the

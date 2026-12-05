@@ -2,9 +2,10 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import type { CDPSession } from '@vitest/browser-playwright';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { cdp, commands, page, userEvent } from 'vitest/browser';
+import { cdp, commands, page, server, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { defineCustomElement } from '../../../dist/components/ki-details.js';
 
@@ -170,20 +171,35 @@ it('S8 tabs past a disabled summary to visible focus', async () => {
   expect(Number.parseFloat(getComputedStyle(enabled).outlineWidth)).toBeGreaterThan(0);
 });
 
+const richDisclosure =
+  '<ki-details id="rich" summary="Fallback label"><h2 slot="summary">Workspace settings</h2>' +
+  '<p>Change who can join the workspace.</p></ki-details>';
+
 it('S9 preserves the rich heading and exposes native expansion without a named icon', async () => {
-  const { panel, summary } = await mount(
-    '<ki-details id="rich" summary="Fallback label"><h2 slot="summary">Workspace settings</h2>' +
-      '<p>Change who can join the workspace.</p></ki-details>',
-  );
+  const { panel, summary } = await mount(richDisclosure);
   const heading = summary.querySelector('slot')?.assignedElements()[0];
   expect(heading?.localName).toBe('h2');
   expect(heading?.textContent).toBe('Workspace settings');
   expect(summary.querySelector('ki-icon')?.getAttribute('aria-hidden')).toBe('true');
   expect(summary.hasAttribute('aria-expanded')).toBe(false);
-  const expectExpanded = async (expanded: boolean): Promise<void> => {
-    expect(panel.open).toBe(expanded);
-    if (!navigator.userAgent.includes('Chrome/')) return;
+  expect(panel.open).toBe(false);
+  await userEvent.click(summary);
+  expect(panel.open).toBe(true);
+  const snapshot = await browserCommands.ariaSnapshot('#rich');
+  expect(snapshot).toContain('Workspace settings');
+  expect(snapshot).not.toContain('Fallback label');
+  await expectAccessible(fixture);
+});
 
+it('S9 reflects the native expanded state in Chromium’s accessibility tree', async (context) => {
+  if (server.browser !== 'chromium') {
+    markBrowserNotApplicable(
+      context,
+      'Reading the native expanded state uses the Chromium DevTools accessibility tree',
+    );
+  }
+  const { summary } = await mount(richDisclosure);
+  const expectAxExpanded = async (expanded: boolean): Promise<void> => {
     const session: CDPSession = cdp();
     const { frameTree } = await session.send('Page.getFrameTree');
     const testerUrl = window.location.href.split('#')[0];
@@ -203,13 +219,9 @@ it('S9 preserves the rich heading and exposes native expansion without a named i
     ).toBe(true);
   };
 
-  await expectExpanded(false);
+  await expectAxExpanded(false);
   await userEvent.click(summary);
-  await expectExpanded(true);
-  const snapshot = await browserCommands.ariaSnapshot('#rich');
-  expect(snapshot).toContain('Workspace settings');
-  expect(snapshot).not.toContain('Fallback label');
-  await expectAccessible(fixture);
+  await expectAxExpanded(true);
 });
 
 it('S10 reflects a native reveal of the closed answer', async () => {
@@ -230,22 +242,26 @@ it('S10 reflects a native reveal of the closed answer', async () => {
   await expect.poll(() => states.slice()).toEqual([true]);
 });
 
-if (navigator.userAgent.includes('Chrome/')) {
-  it('S10 reveals a closed native disclosure during fragment navigation', async () => {
-    const { host } = await mount(
-      '<a href="#details-find-target">Go to permissions</a>' +
-        '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
+it('S10 reveals a closed native disclosure during fragment navigation', async (context) => {
+  if (server.browser !== 'chromium') {
+    markBrowserNotApplicable(
+      context,
+      'The pinned browser only exposes native closed-disclosure fragment reveal on Chromium',
     );
-    const initialUrl = window.location.href;
-    try {
-      await page.getByRole('link', { name: 'Go to permissions' }).click();
-      await expect.poll(() => host.open).toBe(true);
-      await expect.element(page.getByText('Guests inherit access.')).toBeVisible();
-    } finally {
-      window.history.replaceState(null, '', initialUrl);
-    }
-  });
-}
+  }
+  const { host } = await mount(
+    '<a href="#details-find-target">Go to permissions</a>' +
+      '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
+  );
+  const initialUrl = window.location.href;
+  try {
+    await page.getByRole('link', { name: 'Go to permissions' }).click();
+    await expect.poll(() => host.open).toBe(true);
+    await expect.element(page.getByText('Guests inherit access.')).toBeVisible();
+  } finally {
+    window.history.replaceState(null, '', initialUrl);
+  }
+});
 
 it('S11 reads the surface, backdrop and hover color from theme tokens', async () => {
   const image = 'linear-gradient(rgb(255, 255, 255), rgb(220, 220, 220))';

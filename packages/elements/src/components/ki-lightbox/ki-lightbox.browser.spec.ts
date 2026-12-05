@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:235-ki-lightbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -111,7 +112,8 @@ if (navigator.userAgent.includes('Chrome/')) {
   it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
     const viewer = gallery();
     await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
-    if (!(await browser.emulateHoverCapability('none'))) context.skip();
+    if (!(await browser.emulateHoverCapability('none')))
+      markBrowserNotApplicable(context, 'The engine cannot emulate a coarse primary pointer');
 
     const stage = stageOf(viewer);
     let capturedTouch = false;

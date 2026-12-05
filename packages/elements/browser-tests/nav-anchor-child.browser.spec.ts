@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:096-ki-breadcrumb
 // @spec:106-ki-sidebar
 // @spec:107-interactive-list
@@ -626,7 +627,9 @@ it.for(themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme }))))(
         await preferences.emulateReducedMotion('reduce');
         await preferences.emulateColorScheme(scheme === 'dark' ? 'dark' : 'light');
         if (scheme === 'more contrast') {
-          test.skip(!(await preferences.emulateContrast('more')));
+          if (!(await preferences.emulateContrast('more'))) {
+            markBrowserNotApplicable(test, 'The engine cannot emulate prefers-contrast');
+          }
         }
         await expectAccessible({ include: [fixture], exclude: userAgentControls(fixture) });
       } finally {

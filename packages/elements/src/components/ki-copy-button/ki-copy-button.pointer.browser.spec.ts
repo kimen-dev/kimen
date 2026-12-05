@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:086-ki-copy-button
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,7 +32,7 @@ afterAll(() => {
 
 it('S9 extends the xs icon button hit area to 44px on a coarse pointer', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    test.skip('This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

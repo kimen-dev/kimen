@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:071-ki-spinner
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -73,34 +73,32 @@ it('S8 slows the ring and holds all three dots still under reduced motion', asyn
   expect([...dots.children].map((dot) => dot.getBoundingClientRect().width)).toEqual([6, 6, 6]);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S11 keeps the ring segment and all three dots visible in forced colors', async (context) => {
-    const { ring, dots } = await mountVariants();
-    await browser.emulateForcedColors('active');
-    const canvas = document.createElement('span');
-    const witnessColor = 'rgb(1, 2, 3)';
-    canvas.style.backgroundColor = witnessColor;
-    fixture.append(canvas);
-    await settleFrames(2);
-    const paletteApplied = () =>
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(canvas).backgroundColor !== witnessColor;
-    if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-      context.skip('The browser cannot apply a forced palette under emulation');
-    }
-    await expect.poll(paletteApplied).toBe(true);
+it('S11 keeps the ring segment and all three dots visible in forced colors', async (context) => {
+  const { ring, dots } = await mountVariants();
+  await browser.emulateForcedColors('active');
+  const canvas = document.createElement('span');
+  const witnessColor = 'rgb(1, 2, 3)';
+  canvas.style.backgroundColor = witnessColor;
+  fixture.append(canvas);
+  await settleFrames(2);
+  const paletteApplied = () =>
+    matchMedia('(forced-colors: active)').matches &&
+    getComputedStyle(canvas).backgroundColor !== witnessColor;
+  if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
+    markBrowserNotApplicable(context, 'The browser cannot apply a forced palette under emulation');
+  }
+  await expect.poll(paletteApplied).toBe(true);
 
-    const canvasColor = getComputedStyle(canvas).backgroundColor;
-    const style = getComputedStyle(ring);
-    expect(style.borderBlockStartStyle).toBe('solid');
-    expect(style.borderInlineStartStyle).toBe('dotted');
-    expect(Number.parseFloat(style.borderInlineStartWidth)).toBeGreaterThan(0);
-    expect(style.borderBlockStartColor).not.toBe(canvasColor);
-    expect(style.borderInlineStartColor).not.toBe(canvasColor);
-    for (const dot of dots.children) {
-      const paint = getComputedStyle(dot).backgroundColor;
-      expect(paint).not.toBe(canvasColor);
-      expect(paint).not.toBe('rgba(0, 0, 0, 0)');
-    }
-  });
-}
+  const canvasColor = getComputedStyle(canvas).backgroundColor;
+  const style = getComputedStyle(ring);
+  expect(style.borderBlockStartStyle).toBe('solid');
+  expect(style.borderInlineStartStyle).toBe('dotted');
+  expect(Number.parseFloat(style.borderInlineStartWidth)).toBeGreaterThan(0);
+  expect(style.borderBlockStartColor).not.toBe(canvasColor);
+  expect(style.borderInlineStartColor).not.toBe(canvasColor);
+  for (const dot of dots.children) {
+    const paint = getComputedStyle(dot).backgroundColor;
+    expect(paint).not.toBe(canvasColor);
+    expect(paint).not.toBe('rgba(0, 0, 0, 0)');
+  }
+});

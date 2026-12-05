@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:090-ki-feature-icon
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -52,7 +53,7 @@ it('S12 keeps a small tile and half-size glyph with a coarse pointer on a wide p
 
   const coarse = await media.emulateHoverCapability('none');
   if (!coarse && !navigator.userAgent.includes('Chrome/')) {
-    test.skip('This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse pointer');
   }
 
   expect(coarse).toBe(true);

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:093-ki-format
 import { expect, it } from 'vitest';
 import {
@@ -17,7 +18,7 @@ it('S11 retains its inline density and tabular figures on coarse pointers', asyn
   if (!number) throw new Error('Missing number text');
   const before = number.getBoundingClientRect();
   if (!(await formatBrowserCommands.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

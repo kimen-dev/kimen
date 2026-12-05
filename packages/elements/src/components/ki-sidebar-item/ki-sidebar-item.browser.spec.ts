@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:106-ki-sidebar
 import tokens from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -147,13 +148,13 @@ it('S10 updates the count in the accessible name and removes the empty dot', asy
   await expect.element(page.getByRole('link', { name: 'Messages', exact: true })).toBeVisible();
 });
 
-it('S11 preserves a current marker and the unread dot in forced colors', async ({ skip }) => {
+it('S11 preserves a current marker and the unread dot in forced colors', async (context) => {
   await media.emulateForcedColors('active');
   try {
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
     } else if (!matchMedia('(forced-colors: active)').matches) {
-      skip('This engine does not expose forced colors in Playwright.');
+      markBrowserNotApplicable(context, 'This engine does not expose forced colors in Playwright.');
     }
     const item = mount('collapsed');
     await expect.element(page.getByRole('link', { name: countedInboxName })).toBeVisible();

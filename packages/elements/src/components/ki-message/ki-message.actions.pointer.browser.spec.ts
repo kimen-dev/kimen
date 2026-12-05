@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:131-message-actions
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
@@ -107,7 +108,7 @@ it('S7 reveals the earlier toolbar while keyboard focus stays in it', async () =
 it('keeps both toolbars visible with an emulated touch pointer', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
     expect(navigator.userAgent.includes('Chrome/')).toBe(false);
-    test.skip('This engine cannot emulate a touch pointer');
+    markBrowserNotApplicable(test, 'This engine cannot emulate a touch pointer');
   }
   await expect.poll(() => matchMedia('(hover: none)').matches).toBe(true);
   await showTranscript(fixture);

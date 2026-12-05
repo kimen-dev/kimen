@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:076-ki-image
 // @spec:235-ki-lightbox
 import tokensCss from '@kimen/tokens/css?raw';
@@ -232,7 +233,7 @@ it('S11: fallback surface and glyph paint with consumer token values', async () 
   expect(getComputedStyle(glyph).stroke).toBe('rgb(30, 40, 50)');
 });
 
-it('S12: the fallback symbol remains legible in a forced palette', async ({ skip }) => {
+it('S12: the fallback symbol remains legible in a forced palette', async (context) => {
   const browserCommands = commands as unknown as {
     emulateForcedColors: (mode: 'active' | null) => Promise<void>;
   };
@@ -248,7 +249,7 @@ it('S12: the fallback symbol remains legible in a forced palette', async ({ skip
     if (!glyph) throw new Error('Image fallback did not render a symbol');
     const background = getComputedStyle(frame).backgroundColor;
     if (!navigator.userAgent.includes('Chrome/') && background === 'rgb(1, 2, 3)') {
-      skip('This browser does not apply the emulated forced palette');
+      markBrowserNotApplicable(context, 'This browser does not apply the emulated forced palette');
     }
     expect(background).not.toBe('rgb(1, 2, 3)');
     expect(paintContrast(getComputedStyle(glyph).stroke, background)).toBeGreaterThanOrEqual(3);

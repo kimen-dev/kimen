@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:046-button-loading
 // The loading state of ki-button and ki-icon-button, asserted on the BUILT
 // custom elements (Art. III): what the button measures, what it paints, which
@@ -5,7 +6,6 @@
 // accessibility tree exposes. The accessibility tree is read over CDP, which
 // only Chromium has, so those assertions run on Chromium (the PR engine);
 // everything a page can observe runs on every engine of the release matrix.
-import { browserCheckApplies } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -622,37 +622,38 @@ describe('the loading state restyles through tokens', () => {
     expect(spinnerSize(host)).toEqual({ height: '32px', width: '32px' });
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S19 under forced colors the spinner is painted in the forced text color', async (context) => {
-      const witness = document.createElement('span');
-      witness.style.backgroundColor = 'rgb(1, 2, 3)';
-      document.body.append(witness);
-      await browserCommands.emulateForcedColors('active');
-      try {
-        const applied = (): boolean =>
-          matchMedia('(forced-colors: active)').matches &&
-          getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-        const deadline = Date.now() + SETTLE_DEADLINE_MS;
-        while (!applied() && Date.now() < deadline) {
-          await nextFrame();
-        }
-        if (IS_CHROMIUM) {
-          expect(applied(), 'Chromium did not apply the forced palette').toBe(true);
-        } else if (!applied()) {
-          context.skip(`${navigator.userAgent} does not apply a forced palette under emulation`);
-        }
-        const fixture = await mount(markup('ki-button', 'Save changes', 'variant="primary"'));
-        const host = hostIn(fixture);
-
-        await setLoading(host);
-
-        const button = getComputedStyle(innerButton(host));
-        const ink = getComputedStyle(spinnerRing(host)).stroke;
-        expect(ink).toBe(button.color);
-        expect(ink).not.toBe(button.backgroundColor);
-      } finally {
-        await browserCommands.emulateForcedColors(null);
+  it('S19 under forced colors the spinner is painted in the forced text color', async (context) => {
+    const witness = document.createElement('span');
+    witness.style.backgroundColor = 'rgb(1, 2, 3)';
+    document.body.append(witness);
+    await browserCommands.emulateForcedColors('active');
+    try {
+      const applied = (): boolean =>
+        matchMedia('(forced-colors: active)').matches &&
+        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+      const deadline = Date.now() + SETTLE_DEADLINE_MS;
+      while (!applied() && Date.now() < deadline) {
+        await nextFrame();
       }
-    });
-  }
+      if (IS_CHROMIUM) {
+        expect(applied(), 'Chromium did not apply the forced palette').toBe(true);
+      } else if (!applied()) {
+        markBrowserNotApplicable(
+          context,
+          `${navigator.userAgent} does not apply a forced palette under emulation`,
+        );
+      }
+      const fixture = await mount(markup('ki-button', 'Save changes', 'variant="primary"'));
+      const host = hostIn(fixture);
+
+      await setLoading(host);
+
+      const button = getComputedStyle(innerButton(host));
+      const ink = getComputedStyle(spinnerRing(host)).stroke;
+      expect(ink).toBe(button.color);
+      expect(ink).not.toBe(button.backgroundColor);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
 });

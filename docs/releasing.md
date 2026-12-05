@@ -150,7 +150,12 @@ element is mounted. Requests must stay within the bundle
 GitHub Actions. Its Linux jobs build and validate one candidate, run the
 Node and browser consumers from that archive, run the browser suites in
 Chromium, Firefox and WebKit, and verify capability evidence. A successful
-run is the release readiness result for that candidate.
+run is the release readiness result for that candidate. Browser evidence
+includes the number of executed tests and the JSON assertion reports. A test
+that needs a platform capability identifies its assertion, scenario, engine
+and reason when it reports `not-applicable`. For example, forced-colours CSS
+assertions use the media query. Tests of automatic palette repainting also
+require evidence that an author background actually changed.
 
 **Local audit.** Use the workspace's pnpm and Playwright installation.
 Use output and consumer cache directories outside the checkout or in

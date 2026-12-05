@@ -1,3 +1,4 @@
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:180-ki-chart
 import tokens from '@kimen/tokens/css?raw';
 import material3 from '@kimen/tokens/css/material3?raw';
@@ -472,7 +473,7 @@ it.each([
   }
 });
 
-it('distinguishes forced-color series at a crossing and in the legend', async () => {
+it('distinguishes forced-color series at a crossing and in the legend', async (context) => {
   const chart = mount('line', {
     data: {
       rows: [
@@ -486,7 +487,7 @@ it('distinguishes forced-color series at a crossing and in the legend', async ()
   await count(chart, 'path.line').toBe(2);
   try {
     await media.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) return;
+    await requireForcedColorsQuery(context);
     const patterns = [...part(chart, 'plot').querySelectorAll('.line')].map(
       (line) => getComputedStyle(line).strokeDasharray,
     );
@@ -835,7 +836,7 @@ it('announces an isolated Sankey node and accounts for new inflow downstream', a
   await announcement(chart).toBe('Joined → Resolved: 200 · 100%');
 });
 
-it('keeps Sankey boundaries and a route highlight visible without color', async () => {
+it('keeps Sankey boundaries and a route highlight visible without color', async (context) => {
   fixture.setAttribute('data-ki-theme', 'onmars');
   fixture.setAttribute('data-ki-color-scheme', 'light');
   const chart = mount('sankey', { highlight: 'Escalated' });
@@ -849,7 +850,7 @@ it('keeps Sankey boundaries and a route highlight visible without color', async 
   expect(contrast(parseColor(stroke), blended)).toBeGreaterThanOrEqual(3);
   try {
     await media.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) return;
+    await requireForcedColorsQuery(context);
     const route = plot.querySelector('.flow-route');
     if (!route) throw new Error('Missing highlight pattern');
     expect(getComputedStyle(route).strokeDasharray).not.toBe('none');
@@ -987,14 +988,14 @@ it.each([
   },
 );
 
-it('keeps heatmap steps, empty cells and tracker states distinct in forced colors', async () => {
+it('keeps heatmap steps, empty cells and tracker states distinct in forced colors', async (context) => {
   const heatmap = mount('heatmap');
   const tracker = mount('tracker');
   await count(heatmap, 'rect.cell').toBe(12);
   await count(tracker, 'rect.cell').toBe(8);
   try {
     await media.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) return;
+    await requireForcedColorsQuery(context);
     const heat = part(heatmap, 'plot');
     const steps = [...heat.querySelectorAll('.cell-step')].filter(
       (mark) => getComputedStyle(mark).display !== 'none',

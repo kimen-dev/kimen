@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:097-ki-table
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, type Mock, vi } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
@@ -295,31 +295,29 @@ it('S11: Tab reaches a scrollable static table and ArrowRight scrolls it nativel
 
 // Founder decision, 2026-11-25: the frame scrolls natively from the arrow keys
 // in every browser, with no pan of its own.
-if (browserCheckApplies('single-key-scroll')) {
-  it('S11: a held ArrowRight moves the frame by the browser’s own step', async (context) => {
-    // Chromium and Firefox move a focused scroller one step per press. WebKit
-    // (measured on macOS) keeps scrolling while the key is down, so its step
-    // depends on the hold; the test above covers its scroll.
-    if (server.browser === 'webkit') {
-      context.skip('WebKit scrolls for as long as the key is held');
-    }
-    const wide = `<table style="min-inline-size: 40rem"><caption>Services</caption>
-    <thead><tr><th scope="col">Name</th><th scope="col">Requests</th></tr></thead>
-    <tbody>${billing}</tbody></table>`;
-    fixture.innerHTML = `<div id="native" tabindex="0" style="overflow: auto; inline-size: 20rem">${wide}</div>
-    <ki-table style="inline-size: 20rem">${wide}</ki-table>`;
-    const native = find('#native');
-    const frame = find('ki-table');
-    await expect.poll(() => frame.tabIndex).toBe(0);
-    // Firefox sizes an arrow-key step from the scroller's font.
-    const { fontFamily, fontSize, lineHeight } = getComputedStyle(frame);
-    Object.assign(native.style, { fontFamily, fontSize, lineHeight });
+it('S11: a held ArrowRight moves the frame by the browser’s own step', async (context) => {
+  // Chromium and Firefox move a focused scroller one step per press. WebKit
+  // (measured on macOS) keeps scrolling while the key is down, so its step
+  // depends on the hold; the test above covers its scroll.
+  if (server.browser === 'webkit') {
+    markBrowserNotApplicable(context, 'WebKit scrolls for as long as the key is held');
+  }
+  const wide = `<table style="min-inline-size: 40rem"><caption>Services</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Requests</th></tr></thead>
+  <tbody>${billing}</tbody></table>`;
+  fixture.innerHTML = `<div id="native" tabindex="0" style="overflow: auto; inline-size: 20rem">${wide}</div>
+  <ki-table style="inline-size: 20rem">${wide}</ki-table>`;
+  const native = find('#native');
+  const frame = find('ki-table');
+  await expect.poll(() => frame.tabIndex).toBe(0);
+  // Firefox sizes an arrow-key step from the scroller's font.
+  const { fontFamily, fontSize, lineHeight } = getComputedStyle(frame);
+  Object.assign(native.style, { fontFamily, fontSize, lineHeight });
 
-    const nativeStep = await arrowRightStep(native);
-    expect(nativeStep).toBeGreaterThan(0);
-    expect(await arrowRightStep(frame)).toBeCloseTo(nativeStep, 0);
-  });
-}
+  const nativeStep = await arrowRightStep(native);
+  expect(nativeStep).toBeGreaterThan(0);
+  expect(await arrowRightStep(frame)).toBeCloseTo(nativeStep, 0);
+});
 
 it('S12: exposes native table headers and only the application’s active sort', async () => {
   fixture.innerHTML = services('selectable', billing + search, 'aria-sort="ascending"');
@@ -383,40 +381,38 @@ it('S15: paints the frame color, image and whole backdrop filter from tokens', a
   expect(painted.backdropFilter).toBe('blur(2px)');
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S16: keeps a visible row selection and keyboard focus in forced colors', async (test) => {
-    await browser.emulateForcedColors('active');
-    try {
-      if (
-        !matchMedia('(forced-colors: active)').matches &&
-        !navigator.userAgent.includes('Chrome/')
-      ) {
-        test.skip('The engine does not expose forced colors');
-      }
-      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
-      fixture.innerHTML =
-        '<button type="button" tabindex="0" id="before">Before</button>' +
-        services('selectable', billing.replace('<tr ', '<tr aria-selected="true" ') + search);
-      await expect.element(sortButton()).toBeVisible();
-      await expect.element(checkbox('Select Billing API')).toBeChecked();
-      find('#before').focus();
-      await userEvent.keyboard('{Tab}{Tab}');
-      await expect.element(sortButton()).toHaveFocus();
-      const systemInk = document.createElement('span');
-      systemInk.style.color = 'Highlight';
-      fixture.append(systemInk);
-      const focus = getComputedStyle(find('[data-sort="name"] button'));
-      const selected = getComputedStyle(find('[data-key="billing"]'));
-      expect(focus.outlineStyle).toBe('solid');
-      expect(focus.outlineColor).toBe(getComputedStyle(systemInk).color);
-      expect(selected.outlineStyle).toBe('solid');
-      expect(selected.outlineColor).toBe(focus.outlineColor);
-      expect(getComputedStyle(find('[data-key="search"]')).outlineStyle).toBe('none');
-    } finally {
-      await browser.emulateForcedColors(null);
+it('S16: keeps a visible row selection and keyboard focus in forced colors', async (test) => {
+  await browser.emulateForcedColors('active');
+  try {
+    if (
+      !matchMedia('(forced-colors: active)').matches &&
+      !navigator.userAgent.includes('Chrome/')
+    ) {
+      markBrowserNotApplicable(test, 'The engine does not expose forced colors');
     }
-  });
-}
+    await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+    fixture.innerHTML =
+      '<button type="button" tabindex="0" id="before">Before</button>' +
+      services('selectable', billing.replace('<tr ', '<tr aria-selected="true" ') + search);
+    await expect.element(sortButton()).toBeVisible();
+    await expect.element(checkbox('Select Billing API')).toBeChecked();
+    find('#before').focus();
+    await userEvent.keyboard('{Tab}{Tab}');
+    await expect.element(sortButton()).toHaveFocus();
+    const systemInk = document.createElement('span');
+    systemInk.style.color = 'Highlight';
+    fixture.append(systemInk);
+    const focus = getComputedStyle(find('[data-sort="name"] button'));
+    const selected = getComputedStyle(find('[data-key="billing"]'));
+    expect(focus.outlineStyle).toBe('solid');
+    expect(focus.outlineColor).toBe(getComputedStyle(systemInk).color);
+    expect(selected.outlineStyle).toBe('solid');
+    expect(selected.outlineColor).toBe(focus.outlineColor);
+    expect(getComputedStyle(find('[data-key="search"]')).outlineStyle).toBe('none');
+  } finally {
+    await browser.emulateForcedColors(null);
+  }
+});
 
 it('S17: paints a static loading row with reduced motion', async () => {
   await browser.emulateReducedMotion('reduce');

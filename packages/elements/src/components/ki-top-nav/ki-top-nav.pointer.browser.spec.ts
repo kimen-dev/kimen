@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -40,7 +41,7 @@ it('S19: sizes the collapsed navigation trigger for a coarse pointer', async (te
   if (!(await media.emulateHoverCapability('none'))) {
     if (navigator.userAgent.includes('Chrome/'))
       throw new Error('Chromium could not emulate a coarse pointer');
-    test.skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML =
@@ -60,7 +61,7 @@ it('S2: a collapsed bar never reaches past its own box on a coarse pointer', asy
   if (!(await media.emulateHoverCapability('none'))) {
     if (navigator.userAgent.includes('Chrome/'))
       throw new Error('Chromium could not emulate a coarse pointer');
-    test.skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `<div style="inline-size: 22rem; overflow-x: auto">
@@ -96,7 +97,7 @@ it.for(['header', 'app-bar'] as const)(
       if (!(await media.emulateHoverCapability('none'))) {
         if (navigator.userAgent.includes('Chrome/'))
           throw new Error('Chromium could not emulate a coarse pointer');
-        test.skip('This browser cannot emulate a coarse primary pointer');
+        markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
       }
       await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
       const target = 'type="button" style="min-block-size:44px;min-inline-size:44px"';
@@ -142,7 +143,7 @@ for (const theme of ['onmars', 'material3']) {
         if (!(await media.emulateHoverCapability(null))) {
           if (navigator.userAgent.includes('Chrome/'))
             throw new Error('Chromium could not emulate pointer capabilities');
-          test.skip('This browser cannot emulate a coarse primary pointer');
+          markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
         }
         await expect.poll(() => matchMedia('(pointer: fine)').matches).toBe(true);
         await media.emulateReducedMotion('reduce');

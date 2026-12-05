@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:106-ki-sidebar
 import tokens from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -26,14 +27,14 @@ afterAll(() => {
   fixture.remove();
 });
 
-it('S9 retains 44px touch-density targets inside the 64px rail', async ({ skip }) => {
+it('S9 retains 44px touch-density targets inside the 64px rail', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This engine cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer.');
   }
   fixture.innerHTML = `<div data-ki-density="touch">
     <ki-sidebar collapsible><ki-sidebar-item href="#inbox">Inbox</ki-sidebar-item></ki-sidebar>

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:132-rich-tooltip
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it } from 'vitest';
@@ -27,7 +28,7 @@ it('S14 opens with a coarse pointer and follows the inherited compact density', 
     !matchMedia('(pointer: coarse)').matches &&
     !navigator.userAgent.includes('Chrome/')
   ) {
-    test.skip('This engine does not emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'This engine does not emulate a coarse pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   const fixture = document.createElement('main');

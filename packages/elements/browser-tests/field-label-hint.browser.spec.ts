@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:047-field-label-hint
 // The label hint of every form control that takes one: what is shown after
 // the label, where, in which ink, and what the engine's own accessibility tree
@@ -6,7 +7,6 @@
 // CDP, the only place that shows what a screen reader receives across shadow
 // roots, so those assertions run on Chromium only; the shown hint, its
 // geometry, its ink, focus, form submission and axe run on every engine.
-import { browserCheckApplies } from './suite-applicability';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
@@ -600,31 +600,32 @@ describe('the label hint reads clearly in every theme and mode', () => {
     ['enabled', 'ki-input'],
     ['disabled', 'ki-checkbox'],
   ] as const) {
-    if (browserCheckApplies('forced-colors')) {
-      it(`S17 under forced colors the label hint of ${state === 'enabled' ? 'an enabled' : 'a disabled'} ${control} takes the forced ink of its label`, async (context) => {
-        await browserCommands.emulateForcedColors('active');
-        // An engine may flip the media feature without repainting anything
-        // (forced-colors.browser.spec.ts): measuring there would test the
-        // author's colours. Chromium, the PR gate's engine, must repaint.
-        if (!(await forcedPaletteApplies())) {
-          expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
-            false,
-          );
-          context.skip(`${navigator.userAgent} does not apply a forced palette under emulation`);
-        }
-        const field = await mountControl(
-          control,
-          'Terms',
-          `${state === 'disabled' ? 'disabled ' : ''}label-hint="(optional)"`,
+    it(`S17 under forced colors the label hint of ${state === 'enabled' ? 'an enabled' : 'a disabled'} ${control} takes the forced ink of its label`, async (context) => {
+      await browserCommands.emulateForcedColors('active');
+      // An engine may flip the media feature without repainting anything
+      // (forced-colors.browser.spec.ts): measuring there would test the
+      // author's colours. Chromium, the PR gate's engine, must repaint.
+      if (!(await forcedPaletteApplies())) {
+        expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
+          false,
         );
+        markBrowserNotApplicable(
+          context,
+          `${navigator.userAgent} does not apply a forced palette under emulation`,
+        );
+      }
+      const field = await mountControl(
+        control,
+        'Terms',
+        `${state === 'disabled' ? 'disabled ' : ''}label-hint="(optional)"`,
+      );
 
-        await expect.poll(() => shownHint(field)).toBe('(optional)');
+      await expect.poll(() => shownHint(field)).toBe('(optional)');
 
-        const hint = getComputedStyle(found(hintOf(field), 'the label hint')).color;
-        expect(hint).toBe(labelInk(field));
-        // The forced palette is opaque system ink, never the author's translucent one.
-        expect(parseColor(hint).a).toBe(1);
-      });
-    }
+      const hint = getComputedStyle(found(hintOf(field), 'the label hint')).color;
+      expect(hint).toBe(labelInk(field));
+      // The forced palette is opaque system ink, never the author's translucent one.
+      expect(parseColor(hint).a).toBe(1);
+    });
   }
 });

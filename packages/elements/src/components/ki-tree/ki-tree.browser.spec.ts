@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:122-ki-tree
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -497,7 +498,7 @@ it('S16 follows surface and selected foreground overrides on painted rows', asyn
   expect(getComputedStyle(paintedPart('package', 'label')).color).toBe('rgb(20, 40, 60)');
 });
 
-it('S17 keeps selection and keyboard focus visible in forced colors', async ({ skip }) => {
+it('S17 keeps selection and keyboard focus visible in forced colors', async (context) => {
   mount();
   await focusItem('source');
   fixture.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -509,7 +510,10 @@ it('S17 keeps selection and keyboard focus visible in forced colors', async ({ s
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applies).toBe(true);
     } else if (!applies()) {
-      skip('This engine does not repaint author colors with a forced palette');
+      markBrowserNotApplicable(
+        context,
+        'This engine does not repaint author colors with a forced palette',
+      );
     }
     await userEvent.keyboard('{ArrowDown}');
 

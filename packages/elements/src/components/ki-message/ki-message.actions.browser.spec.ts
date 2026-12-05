@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:131-message-actions
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -67,7 +68,7 @@ async function reply(options = '') {
 if (matchMedia('(hover: none)').matches) {
   it('keeps both reply toolbars visible on a device without hover', async (test) => {
     if (!matchMedia('(hover: none)').matches) {
-      test.skip('This light project has a hovering pointer');
+      markBrowserNotApplicable(test, 'This light project has a hovering pointer');
     }
     await showTranscript(fixture);
 

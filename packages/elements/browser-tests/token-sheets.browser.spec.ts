@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:166-tokens-core-and-component-sheets
 //
 // The core token sheet plus a tag's own sheet paint that tag exactly as the
@@ -355,7 +356,7 @@ describe('themes, preference modes and overrides restyle a split page as a full 
   it('S7 more contrast reaches the component tokens of a split sheet', async (context) => {
     const emulated = await browserCommands.emulateContrast('more');
     if (!emulated) {
-      context.skip();
+      markBrowserNotApplicable(context, 'The engine cannot emulate prefers-contrast');
       return;
     }
     try {

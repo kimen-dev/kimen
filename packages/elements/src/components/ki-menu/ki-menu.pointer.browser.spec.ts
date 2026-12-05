@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -38,7 +39,7 @@ it('increases menu row touch targets for a coarse primary pointer', async (conte
     !navigator.userAgent.includes('Chrome/') &&
     !matchMedia('(pointer: coarse)').matches
   ) {
-    context.skip('This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   await expect.poll(() => item.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

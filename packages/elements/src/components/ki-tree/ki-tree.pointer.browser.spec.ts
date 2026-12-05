@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:122-ki-tree
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -33,11 +34,11 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S19 provides touch-sized rows and controls on a coarse pointer', async ({ skip }) => {
+it('S19 provides touch-sized rows and controls on a coarse pointer', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    skip('This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `

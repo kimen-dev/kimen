@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:108-ki-time-input
 // Touch emulation is page-wide. Keep this in the isolated pointer project.
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -36,7 +37,7 @@ afterAll(() => {
 it('keeps field text and list targets at touch sizes under a coarse pointer', async (test) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!navigator.userAgent.includes('Chrome/') && !emulated) {
-    test.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'this engine cannot emulate a coarse pointer');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

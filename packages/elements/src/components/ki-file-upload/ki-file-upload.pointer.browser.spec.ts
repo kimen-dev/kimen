@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,16 +32,14 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S12 keeps coarse controls usable and enlarges both targets when touch density is selected', async ({
-  skip,
-}) => {
+it('S12 keeps coarse controls usable and enlarges both targets when touch density is selected', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This browser cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'This browser cannot emulate a coarse primary pointer.');
   }
 
   const upload = document.createElement('ki-file-upload') as HTMLElement & {

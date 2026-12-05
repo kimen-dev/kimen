@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:107-interactive-list
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -348,7 +349,7 @@ it('S18 insets the selected row background and separates it from the next row', 
   }
 });
 
-it('S14 retains the selection mark and focus ring in forced colors', async ({ skip }) => {
+it('S14 retains the selection mark and focus ring in forced colors', async (context) => {
   const main = await mount(`<button tabindex="0">Before</button>${list('multiple')}`);
   const row = await namedOption('Ana');
   const indicator = part(row, 'indicator');
@@ -366,7 +367,10 @@ it('S14 retains the selection mark and focus ring in forced colors', async ({ sk
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(repaints).toBe(true);
     } else if (!repaints()) {
-      skip('This engine does not repaint author colors with a forced palette.');
+      markBrowserNotApplicable(
+        context,
+        'This engine does not repaint author colors with a forced palette.',
+      );
     }
 
     main.querySelector('button')?.focus();

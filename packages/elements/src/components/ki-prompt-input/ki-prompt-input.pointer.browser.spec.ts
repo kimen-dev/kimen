@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:116-ki-prompt-input
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -29,9 +30,9 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S18 enlarges attach and send targets when touch density is requested', async ({ skip }) => {
+it('S18 enlarges attach and send targets when touch density is requested', async (context) => {
   if (!(await media.emulateHoverCapability('none'))) {
-    skip();
+    markBrowserNotApplicable(context, 'The engine cannot emulate a coarse primary pointer');
     return;
   }
   try {

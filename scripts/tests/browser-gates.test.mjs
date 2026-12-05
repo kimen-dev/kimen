@@ -245,15 +245,46 @@ test('S1 component-local specs join the appropriate suite without a shared regis
   assert.deepEqual(suitesFor('.logic.spec.ts'), ['elements-unit']);
 });
 
-test('S6 CDP touch specs are scheduled on Chromium and ordinary pointer contracts keep all engines', () => {
+test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repainting', async () => {
+  const webkit = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: 'webkit' });
+  assert.equal(
+    webkit.some(({ exclude }) => exclude?.includes('browser-tests/forced-colors.browser.spec.ts')),
+    false,
+  );
+  const elements = new URL('../../packages/elements/', import.meta.url);
+  for (const [component, scenarios] of [
+    ['ki-carousel', ['14']],
+    ['ki-date-picker', ['17', '27']],
+  ]) {
+    const source = await readFile(
+      new URL(`src/components/${component}/${component}.browser.spec.ts`, elements),
+      'utf8',
+    );
+    assert.doesNotMatch(source, /browserCheckApplies\('forced-colors'\)/u);
+    for (const id of scenarios) {
+      assert.match(
+        source,
+        new RegExp(`it\\('S${id}[^\\n]+\\n[\\s\\S]*?requireForcedColorsQuery\\(`, 'u'),
+      );
+    }
+  }
+  const palette = await readFile(
+    new URL('browser-tests/forced-colors.browser.spec.ts', elements),
+    'utf8',
+  );
+  assert.match(
+    palette,
+    /The engine activates forced-colors without repainting author backgrounds/u,
+  );
+  assert.match(palette, /markBrowserNotApplicable\(test, paletteUnavailable\)/u);
+});
+
+test('S6 pointer assertions are registered on every engine', () => {
   for (const engine of ['chromium', 'firefox', 'webkit']) {
     const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
     const pointer = instances.find(({ name }) => name === `${engine}-pointer-capability`);
     assert.ok(pointer.include.includes('browser-tests/pointer-capability.browser.spec.ts'));
-    assert.equal(
-      pointer.include.some((pattern) => pattern.includes('*.pointer')),
-      engine === 'chromium',
-    );
+    assert.ok(pointer.include.some((pattern) => pattern.includes('*.pointer')));
   }
 });
 

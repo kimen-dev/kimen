@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:081-ki-menu
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -370,12 +371,12 @@ it('S21 focusing header content outlines neither the header nor the filter row',
   expect(getComputedStyle(header).outlineStyle).toBe('none');
 });
 
-it('keeps the filter row and clear button focus visible in forced colors', async ({ skip }) => {
+it('keeps the filter row and clear button focus visible in forced colors', async (context) => {
   const { menu } = mount('filter-label="Filter actions"');
   try {
     await browserCommands.emulateForcedColors('active');
     if (!matchMedia('(forced-colors: active)').matches) {
-      skip('This engine does not expose forced colors in Playwright.');
+      markBrowserNotApplicable(context, 'This engine does not expose forced colors in Playwright.');
     }
     await openMenu();
     const filterRow = menu.shadowRoot?.querySelector('[part="filter-row"]');

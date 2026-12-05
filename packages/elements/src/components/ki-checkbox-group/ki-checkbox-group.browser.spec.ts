@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:077-ki-checkbox-group
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -371,7 +372,7 @@ it('S5 a checkbox moved out of a disabled group regains standalone form behavior
   await expect.poll(() => group.value).toEqual([]);
 });
 
-it('S4 keeps its label, options and error visible under a forced palette', async ({ skip }) => {
+it('S4 keeps its label, options and error visible under a forced palette', async (context) => {
   const witness = document.createElement('span');
   witness.style.backgroundColor = 'rgb(1, 2, 3)';
   document.body.append(witness);
@@ -383,7 +384,10 @@ it('S4 keeps its label, options and error visible under a forced palette', async
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paints).toBe(true);
     } else if (!paints()) {
-      skip('This engine does not repaint author colors with a forced palette.');
+      markBrowserNotApplicable(
+        context,
+        'This engine does not repaint author colors with a forced palette.',
+      );
     }
 
     const { form, group } = await mount({

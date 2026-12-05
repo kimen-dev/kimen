@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:077-ki-checkbox-group
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -25,16 +26,14 @@ afterAll(async () => {
   await parkPointer();
 });
 
-it('S10 preserves touch density for individual options under a coarse pointer', async ({
-  skip,
-}) => {
+it('S10 preserves touch density for individual options under a coarse pointer', async (context) => {
   const emulated = await pointer.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This engine cannot emulate a coarse primary pointer.');
+    markBrowserNotApplicable(context, 'This engine cannot emulate a coarse primary pointer.');
   }
 
   document.body.innerHTML = `

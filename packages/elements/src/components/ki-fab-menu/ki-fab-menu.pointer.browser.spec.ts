@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:128-ki-fab-menu
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -37,7 +38,7 @@ it('S16: compact density preserves the 56px trigger and action targets on coarse
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse primary pointer');
     }
-    test.skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML =

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:092-ki-stepper
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -35,7 +36,7 @@ afterAll(() => {
 it('S9 gives the completed link a 44-by-44 CSS pixel target at touch density', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'The browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.setAttribute('data-ki-density', 'touch');

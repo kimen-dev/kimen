@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -35,7 +36,7 @@ it('keeps the indicator compact and the touch target independent of the counter'
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse primary pointer');
     }
-    test.skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'This browser cannot emulate a coarse primary pointer');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `<ki-icon-button label="Plain" size="xs"></ki-icon-button>
