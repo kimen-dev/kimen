@@ -57,16 +57,16 @@ async function stripLazyReadiness(packageRoot) {
 async function main() {
   const packageRoot = fileURLToPath(new URL('..', import.meta.url));
   const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
-  const { normalizeNewJsxAttributes } = await import(
+  const { normalizeNewJsxAttributes, normalizeOptionalReflectingClassMembers } = await import(
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/public-api-namespaces.mjs')).href
   );
   const report = await normalizePackageDeclarations({ packageRoot, workspaceRoot });
   await stripLazyReadiness(packageRoot);
-  // Textarea intercepts identical host writes, but its published class
-  // still exposes a writable string property to TypeScript consumers.
+  // Textarea uses accessors for host writes and supplied messages. Its
+  // published class exposes writable properties to TypeScript consumers.
   const textarea = resolve(packageRoot, 'dist/types/components/ki-textarea/ki-textarea.d.ts');
   const textareaSource = await readFile(textarea, 'utf8');
-  const textareaType = textareaSource.replaceAll(
+  const textareaType = normalizeOptionalReflectingClassMembers(textareaSource).replaceAll(
     /^ {4}get value\(\): string;\r?\n {4}set value\(value: string\);$/gmu,
     '    value: string;',
   );

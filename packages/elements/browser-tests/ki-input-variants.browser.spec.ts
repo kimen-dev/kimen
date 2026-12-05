@@ -23,6 +23,7 @@ import {
 type TextField = HTMLElement & {
   validationMessage: string;
   maxlength: number | undefined;
+  maxlengthErrorText: string | undefined;
   minlength: number | undefined;
   readonly: boolean;
   showCount: boolean;
@@ -796,6 +797,27 @@ it('S10 lets the user shorten an assigned over-limit draft in hard mode', async 
   await userEvent.keyboard('D');
   await expect.element(textbox).toHaveValue('ABCD');
   expect(host.validity.tooLong).toBe(true);
+});
+
+it('S5 uses an explicit maximum error verbatim when it matches the English default', async () => {
+  const english = 'Shorten the text to fit the character limit.';
+  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
+  const fixture = await mount(`
+    <form lang="es-MX"><ki-textarea label="Code" maxlength="3" value="ABCD"
+      maxlength-error-text="${english}"></ki-textarea></form>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  expect(host.validationMessage).toBe(english);
+
+  host.removeAttribute('maxlength-error-text');
+  await expect.poll(() => host.validationMessage).toBe(spanish);
+  expect(host.maxlengthErrorText).toBe(english);
+  host.maxlengthErrorText = english;
+  expect(host.validationMessage).toBe(english);
+  expect(host.getAttribute('maxlength-error-text')).toBe(english);
+  host.setAttribute('error-text', '  Reduce el texto.  ');
+  expect(host.validationMessage).toBe('  Reduce el texto.  ');
 });
 
 it('S6 blocks submission and localizes the error when a fitted paste leaves fewer units than the minimum', async () => {

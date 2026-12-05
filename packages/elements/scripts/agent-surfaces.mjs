@@ -43,6 +43,14 @@ export function normalizeDocs(docs, options = {}) {
       }
     }
 
+    for (const prop of component.props ?? []) {
+      if (!prop.getter || !prop.docsTags?.some((tag) => tag.name === 'attributeReflects')) continue;
+      prop.reflectToAttr = true;
+      prop.optional = true;
+      const documentedDefault = prop.docsTags.find((tag) => tag.name === 'default')?.text;
+      if (prop.default === undefined && documentedDefault) prop.default = documentedDefault;
+    }
+
     // Stencil 4.45 lists every named <slot> render() returns, documented or
     // not. A slot the component fills itself (`@managedSlot`) is not authoring
     // surface, so it never reaches the manifest, llms.txt or the catalog.

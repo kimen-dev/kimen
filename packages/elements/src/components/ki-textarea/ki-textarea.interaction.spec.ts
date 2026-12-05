@@ -6,6 +6,7 @@ import { KiTextarea } from './ki-textarea';
 
 vi.mock('@stencil/core', () => ({
   AttachInternals: () => vi.fn(),
+  AttrDeserialize: () => vi.fn(),
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Listen: () => vi.fn(),
@@ -29,6 +30,8 @@ function textareaFixture() {
   const host = {
     dispatchEvent: vi.fn(),
     getAttribute: vi.fn<(name: string) => string | null>(),
+    setAttribute: vi.fn(),
+    removeAttribute: vi.fn(),
     matches: vi.fn<(selector: string) => boolean>(),
   };
   const control = {
@@ -353,4 +356,29 @@ it('S5 S6 localizes fitted-paste and assigned-draft errors in a Spanish form', (
     'Completa este campo.',
     control,
   );
+});
+
+it('S5 keeps an explicit maximum message verbatim in a Spanish form', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  host.matches.mockImplementation((selector) => selector === ':lang(es)');
+  field.maxlength = 3;
+  field.value = 'ABCD';
+
+  for (const [maxlengthErrorText, expected] of [
+    [
+      'Shorten the text to fit the character limit.',
+      'Shorten the text to fit the character limit.',
+    ],
+    ['  El texto supera el límite.  ', '  El texto supera el límite.  '],
+    [' ', 'Acorta el texto para ajustarte al límite de caracteres.'],
+    [undefined, 'Acorta el texto para ajustarte al límite de caracteres.'],
+  ] as const) {
+    field.maxlengthErrorText = maxlengthErrorText;
+    handlers.valueChanged();
+    expect(internals.setValidity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tooLong: true }),
+      expected,
+      control,
+    );
+  }
 });

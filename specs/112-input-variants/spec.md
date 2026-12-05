@@ -22,8 +22,9 @@ Issue #348 is in the branch base at `3f8c864`.
   constraints with `maxlength-mode="hard"`. Assigned drafts are preserved
   and checked for excess length in both modes. The limit applies with the
   counter off. Existing `error-text` and `setCustomValidity` still
-  override validation copy. `maxlength-error-text` localizes the default
-  soft-limit message when no general error text is supplied.
+  override validation copy. A nonblank `maxlength-error-text` supplies the
+  author's exact wording in both modes. An omitted or blank override uses
+  the localized default.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the

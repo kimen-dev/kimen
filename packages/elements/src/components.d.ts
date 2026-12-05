@@ -7693,6 +7693,7 @@ export namespace Components {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
@@ -20792,6 +20793,7 @@ declare namespace LocalJSX {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;

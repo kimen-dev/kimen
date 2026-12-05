@@ -80305,7 +80305,7 @@
           "name": "maxlengthErrorText",
           "type": "string | undefined",
           "complexType": {
-            "original": "string",
+            "original": "string | undefined",
             "resolved": "string | undefined",
             "references": {}
           },
@@ -80315,11 +80315,14 @@
           "docs": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
           "docsTags": [
             {
+              "name": "attributeReflects",
+              "text": "Supplied values"
+            },
+            {
               "name": "default",
               "text": "'Shorten the text to fit the character limit.'"
             }
           ],
-          "default": "'Shorten the text to fit the character limit.'",
           "values": [
             {
               "type": "string"
@@ -80330,8 +80333,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'Shorten the text to fit the character limit.'"
         },
         {
           "name": "maxlengthMode",

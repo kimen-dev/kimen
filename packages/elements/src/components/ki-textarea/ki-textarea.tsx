@@ -1,4 +1,14 @@
-import { AttachInternals, Component, Element, Listen, Prop, State, Watch, h } from '@stencil/core';
+import {
+  AttachInternals,
+  AttrDeserialize,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -9,7 +19,7 @@ import {
   fieldTextLength,
   normalizeLengthLimit,
 } from '../../utils/field-count';
-import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
+import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
 import {
   defaultMaxlengthErrorText,
@@ -28,6 +38,10 @@ interface TextareaPaste {
   start: number;
   end: number;
   insertion: string;
+}
+
+function authoredValidationMessage(text?: string): string | undefined {
+  return fieldText(text) ? text : undefined;
 }
 
 /**
@@ -128,8 +142,33 @@ export class KiTextarea {
    * Localized message for an over-limit value. `error-text` and
    * `setCustomValidity()` take precedence.
    * When to use: translate the soft maximum message for the page language.
+   *
+   * @attributeReflects Supplied values
+   * @default 'Shorten the text to fit the character limit.'
    */
-  @Prop({ reflect: true }) maxlengthErrorText?: string = defaultMaxlengthErrorText;
+  @Prop() get maxlengthErrorText(): string | undefined {
+    return this.authoredMaximumMessage ?? defaultMaxlengthErrorText;
+  }
+
+  set maxlengthErrorText(message: string | undefined) {
+    this.readMaximumMessage(message);
+    if (message == null) this.host.removeAttribute('maxlength-error-text');
+    else if (this.host.getAttribute('maxlength-error-text') !== message)
+      this.host.setAttribute('maxlength-error-text', message);
+  }
+
+  private authoredMaximumMessage: string | undefined;
+
+  // An authored attribute can match the public default exactly.
+  @AttrDeserialize('maxlengthErrorText')
+  private readMaximumMessage(message?: string | null): string | undefined {
+    const authored = message ?? undefined;
+    if (this.authoredMaximumMessage !== authored) {
+      this.authoredMaximumMessage = authored;
+      this.syncValidity();
+    }
+    return this.maxlengthErrorText;
+  }
 
   /**
    * Visible label rendered by the component and used as the accessible name.
@@ -324,7 +363,6 @@ export class KiTextarea {
   }
 
   @Watch('errorText')
-  @Watch('maxlengthErrorText')
   @Watch('maxlength')
   @Watch('maxlengthMode')
   @Watch('minlength')
@@ -598,8 +636,10 @@ export class KiTextarea {
       return;
     }
 
-    const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
-    const applicationError = customError || this.customValidity;
+    const customError = this.customErrorWithdrawn
+      ? undefined
+      : authoredValidationMessage(this.customError);
+    const applicationError = customError ?? this.customValidity;
     this.textarea.setCustomValidity(applicationError);
     const { valueMissing, customError: hasCustomError } = this.textarea.validity;
     const length = fieldTextLength(normalizeKiTextareaNewlines(this.textarea.value));
@@ -618,12 +658,8 @@ export class KiTextarea {
         this.host.matches(`:lang(${lang})`),
       );
       const strings = textareaValidationMessages(language);
-      const maximumOverride = fieldText(this.maxlengthErrorText);
       if (tooLong) {
-        message =
-          maximumOverride && maximumOverride !== defaultMaxlengthErrorText
-            ? maximumOverride
-            : strings.tooLong;
+        message = authoredValidationMessage(this.authoredMaximumMessage) ?? strings.tooLong;
       } else if (language || !nativeMessage) {
         message = tooShort ? strings.tooShort(minimum) : strings.required;
       }
@@ -631,14 +667,14 @@ export class KiTextarea {
 
     this.internals.setValidity(
       { valueMissing, customError: hasCustomError, tooShort, tooLong },
-      fieldValidationMessage(applicationError, this.errorText, message),
+      applicationError || (authoredValidationMessage(this.errorText) ?? message),
       this.textarea,
     );
     this.message = this.internals.validationMessage;
 
     if (this.internals.validity.valid) {
       this.deleteUserInvalidState();
-    } else if (customError !== '' && !this.effectiveDisabled) {
+    } else if (customError !== undefined && !this.effectiveDisabled) {
       // A custom error shows at once, without a commit or a submission (D2).
       this.addUserInvalidState();
     }
