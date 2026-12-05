@@ -46,7 +46,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
     // Controlled inputs and disclosure activation bring the merged build to
     // 13,052,727 B unpacked. Reserve 64 B for release metadata changes.
-    budget: Object.freeze({ packed: 2_958_682, unpacked: 13_052_791 }),
+    // Stencil 4.45.6 measures 13,056,335 B unpacked. Keep the 64 B reserve.
+    budget: Object.freeze({ packed: 2_958_682, unpacked: 13_056_399 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -70,7 +71,9 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
-    budget: Object.freeze({ packed: 187_000, unpacked: 963_443 }),
+    // Stencil 4.45.6 measures 4,211,873 B unpacked with scenes. Rebase the
+    // base allowance to leave 64 B above that total with the same scene deltas.
+    budget: Object.freeze({ packed: 187_000, unpacked: 966_380 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -183,7 +186,8 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The merged full, data, and form surfaces measure 701,960 B packed
     // with bundled zlib and 2,907,375 B unpacked. Reserve 64 B in each cap.
-    budget: Object.freeze({ packed: 702_024, unpacked: 2_907_439 }),
+    // With Stencil 4.45.6 the same surfaces unpack to 2,907,646 B plus 64 B.
+    budget: Object.freeze({ packed: 702_024, unpacked: 2_907_710 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
