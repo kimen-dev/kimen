@@ -143,7 +143,8 @@ float offset(const std::vector<LayoutNode>& nodes, int index, float (*coordinate
 
 int main(int argc, char** argv) {
   const bool measureBounds = argc == 3;
-  if (!measureBounds && argc != 5) return 2;
+  const bool allTextBounds = argc == 6 && std::string(argv[5]) == "all";
+  if (!measureBounds && argc != 5 && !allTextBounds) return 2;
 
   // Yoga receives the rendered layout. Only text shaping uses deterministic
   // metrics, with a 0.55 em advance and the rendered scaled line height.
@@ -193,7 +194,7 @@ int main(int argc, char** argv) {
     std::cout << left << ' ' << top << ' ' << left + YGNodeLayoutGetWidth(node) << ' '
               << top + YGNodeLayoutGetHeight(node) << '\n';
   };
-  if (measureBounds) {
+  if (measureBounds || allTextBounds) {
     for (int index = 0; index < static_cast<int>(nodes.size()); ++index) printBounds(index);
   } else if (textOnly) {
     printBounds(text);

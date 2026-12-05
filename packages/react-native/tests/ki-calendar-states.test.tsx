@@ -97,9 +97,13 @@ function paintColor(color: unknown) {
   };
 }
 
-function painted(color: unknown, backdrop: number[]) {
-  const { rgb, opacity } = paintColor(color);
+function blend(rgb: number[], backdrop: number[], opacity: number) {
   return rgb.map((channel, index) => channel * opacity + (backdrop[index] ?? 0) * (1 - opacity));
+}
+
+function painted(color: unknown, backdrop: number[], viewOpacity = 1) {
+  const { rgb, opacity } = paintColor(color);
+  return blend(rgb, backdrop, opacity * viewOpacity);
 }
 
 function contrastRatio(foreground: number[], background: number[]) {
@@ -231,6 +235,7 @@ function eventMarkPaint(
   size: number | undefined,
   band: number,
   readParts = markParts,
+  readStyle: ReadPaintStyle = styles,
 ) {
   if (size === undefined || size <= 0) throw new Error('Expected a positive Calendar mark size');
   const surface = paintedBackdrop(event);
@@ -243,14 +248,16 @@ function eventMarkPaint(
     ),
   );
   expect(mark.props.accessibilityElementsHidden).toBe(true);
-  expect(styles(mark)).toMatchObject({ width: size, height: size });
+  const failure = 'Calendar event mark needs visible paint and positive area';
+  const groupOpacity = visibleOpacity(mark, readStyle, failure);
+  expect(readStyle(mark)).toMatchObject({ width: size, height: size });
   const keylineCount = Number(String(mark.props.testID).split('-').at(-1));
   const parts = readParts(mark);
   const center = parts.at(-1);
-  if (!center || styles(center).borderRadius !== size / 2)
+  if (!center || readStyle(center).borderRadius !== size / 2)
     throw new Error('Expected the center disk of the Calendar event mark');
-  const { backgroundColor: centerColor } = styles(center);
-  expect(styles(center)).toMatchObject({
+  const { backgroundColor: centerColor } = readStyle(center);
+  expect(readStyle(center)).toMatchObject({
     position: 'absolute',
     top: 0,
     bottom: 0,
@@ -258,18 +265,27 @@ function eventMarkPaint(
     right: 0,
     borderRadius: size / 2,
   });
-  expect(paintColor(centerColor).opacity).toBeGreaterThan(0);
   const keylines = parts.slice(0, -1);
   if (keylines.length !== keylineCount)
     throw new Error(
       `Expected ${String(keylineCount)} Calendar mark keylines, found ${String(keylines.length)}`,
     );
   if (keylineCount > 0) expect(band).toBeGreaterThan(0);
-  const fill = painted(styles(first(views)).backgroundColor, surface);
+  const fill = painted(readStyle(first(views)).backgroundColor, surface);
+  let local = fill;
   let backdrop = fill;
+  function scorePart(part: PaintNode, color: unknown) {
+    if (paintColor(color).opacity <= 0) throw new Error(failure);
+    local = painted(color, local, visibleOpacity(part, readStyle, failure, mark));
+    // Composite the disk and keylines before applying the group opacity.
+    const visible = blend(local, fill, groupOpacity);
+    const ratio = contrastRatio(visible, backdrop);
+    backdrop = visible;
+    return ratio;
+  }
   const keylineRatios = keylines.map((keyline, index) => {
     const outset = band * (keylineCount - index);
-    const paint = styles(keyline);
+    const paint = readStyle(keyline);
     expect(paint).toMatchObject({
       position: 'absolute',
       top: -outset,
@@ -278,17 +294,15 @@ function eventMarkPaint(
       end: -outset,
       borderRadius: size / 2 + outset,
     });
-    expect(paintColor(paint.backgroundColor).opacity).toBeGreaterThan(0);
-    const ratio = contrast(paint.backgroundColor, backdrop);
-    backdrop = painted(paint.backgroundColor, backdrop);
-    return ratio;
+    return scorePart(keyline, paint.backgroundColor);
   });
   return {
     centerColor,
-    centerRatio: contrast(centerColor, backdrop),
+    centerRatio: scorePart(center, centerColor),
     keylineRatios,
     fill,
     surface,
+    mark,
   };
 }
 
@@ -583,20 +597,39 @@ type PaintNode = ReturnType<typeof screen.getByRole>;
 type ReadPaintStyle = (node: PaintNode) => ReturnType<typeof styles>;
 
 function textHosts(root: PaintNode) {
-  return root.queryAll((node) => node.type === 'Text');
+  return root.type === 'Text' ? [root] : root.queryAll((node) => node.type === 'Text');
 }
 
 function textContent(node: PaintNode) {
   return node.children.filter((child) => typeof child === 'string').join('');
 }
 
-const measuredLabels = new Set<string>();
+const measuredAreas = new Set<string>();
 
-function checkLabelArea(
+function visibleOpacity(
+  target: PaintNode,
+  readStyle: ReadPaintStyle,
+  failure: string,
+  stop: PaintNode | null = null,
+) {
+  let opacity = 1;
+  for (let node: PaintNode | null = target; node && node !== stop; node = node.parent) {
+    const style = readStyle(node);
+    const dimensions = [style.width, style.height, style.maxWidth, style.maxHeight];
+    if (style.display === 'none' || dimensions.some((size) => size === 0 || size === '0%'))
+      throw new Error(failure);
+    if (typeof style.opacity === 'number') opacity *= style.opacity;
+  }
+  if (!(opacity > 0)) throw new Error(failure);
+  return opacity;
+}
+
+function checkLayoutArea(
   root: PaintNode,
   label: PaintNode,
   readStyle: ReadPaintStyle,
   failure: string,
+  target = label,
 ) {
   const font = readStyle(label);
   if (!(Number(font.fontSize) > 0 && Number(font.lineHeight) > 0)) throw new Error(failure);
@@ -604,6 +637,7 @@ function checkLabelArea(
   if (!probe) return;
 
   const rows: string[] = [];
+  let targetIndex = -1;
   function add(node: PaintNode, parent: number) {
     const style = readStyle(node);
     // The day rings and event keylines are painted without taking layout space.
@@ -617,6 +651,7 @@ function checkLabelArea(
         : [],
     );
     const index = rows.length;
+    if (node === target) targetIndex = index;
     rows.push([parent, node === label ? 'text' : 'view', fields.length, ...fields].join(' '));
     if (node !== label) {
       for (const child of node.children) if (typeof child !== 'string') add(child, index);
@@ -625,19 +660,20 @@ function checkLabelArea(
   add(root, -1);
   const width = root.parent?.props.role === 'cell' ? Number(readStyle(root.parent).minWidth) : 360;
   const args = [textContent(label), width, font.fontSize, font.lineHeight].map(String);
+  const measureLabel = target === label;
+  if (!measureLabel) args.push('all');
   const input = rows.join('\n');
-  const key = JSON.stringify([args, input]);
+  const key = JSON.stringify([args, input, targetIndex]);
   // The palette and press paint change independently of the layout.
-  if (measuredLabels.has(key)) return;
-  const [left = NaN, top = NaN, right = NaN, bottom = NaN] = execFileSync(probe, args, {
+  if (measuredAreas.has(key)) return;
+  const output = execFileSync(probe, args, {
     encoding: 'utf8',
     input,
-  })
-    .trim()
-    .split(' ')
-    .map(Number);
+  }).trim();
+  const bounds = output.split('\n')[measureLabel ? 0 : targetIndex] ?? '';
+  const [left = NaN, top = NaN, right = NaN, bottom = NaN] = bounds.split(' ').map(Number);
   if (!(right > left && bottom > top)) throw new Error(failure);
-  measuredLabels.add(key);
+  measuredAreas.add(key);
 }
 
 function pressCues(control: PaintNode) {
@@ -746,7 +782,6 @@ async function verifyCalendarPalette(
       paintColor(scheme === 'light' ? '#ffffff' : '#000000').rgb,
     ).map(Math.round);
     expect(backing).toEqual(painted(background, opaqueBase).map(Math.round));
-    expect(screen.getAllByRole('columnheader')).toHaveLength(7);
     const size = calendar.select({ scheme })['ki-calendar-event-mark-size'];
     const markBand = themeSelector('onmars')({ scheme }).tokens['ki-control-border-width'];
     const failures = new Map<string, { ratio: number; minimum: number }>();
@@ -791,22 +826,25 @@ async function verifyCalendarPalette(
       if (!label || expected.trim() === '') throw new Error(failure);
       const color = readStyle(label).color;
       if (paintColor(color).opacity <= 0) throw new Error(failure);
-      let opacity = 1;
-      for (let node: PaintNode | null = label; node; node = node.parent) {
-        const style = readStyle(node);
-        const dimensions = [style.width, style.height, style.maxWidth, style.maxHeight];
-        if (style.display === 'none' || dimensions.some((size) => size === 0 || size === '0%'))
-          throw new Error(failure);
-        if (typeof style.opacity === 'number') opacity *= style.opacity;
-      }
-      if (!(opacity > 0)) throw new Error(failure);
-      checkLabelArea(control, label, readStyle, failure);
+      const opacity = visibleOpacity(label, readStyle, failure);
+      checkLayoutArea(control, label, readStyle, failure);
       const behind = paintedBackdrop(label);
-      const glyph = painted(color, behind).map((channel, index) => {
-        const base = behind[index] ?? 0;
-        return base + (channel - base) * opacity;
-      });
+      const glyph = painted(color, behind, opacity);
       checkRatio(`${expected} ${phase} visible label`, contrastRatio(glyph, behind), 4.5);
+      return label;
+    }
+    const weekdays = [
+      ['Sunday', 'Sun'],
+      ['Monday', 'Mon'],
+      ['Tuesday', 'Tue'],
+      ['Wednesday', 'Wed'],
+      ['Thursday', 'Thu'],
+      ['Friday', 'Fri'],
+      ['Saturday', 'Sat'],
+    ] as const;
+    expect(screen.getAllByRole('columnheader')).toHaveLength(weekdays.length);
+    for (const [name, abbreviation] of weekdays) {
+      checkVisibleLabel(screen.getByRole('columnheader', { name }), abbreviation, 'weekday');
     }
     const frame = heading.parent;
     if (!frame) throw new Error('Expected the Calendar frame');
@@ -851,7 +889,7 @@ async function verifyCalendarPalette(
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
         if (phase === 'released') await fireEvent(button(name), 'pressOut');
         const control = controlPaint(name);
-        checkVisibleLabel(button(name), name, phase);
+        const label = checkVisibleLabel(button(name), name, phase);
         checkOutline(`${name} ${phase} outline`, control);
         checkBorder(`${name} ${phase} border`, control);
         expect(readStyle(control).transform).toBeUndefined();
@@ -877,7 +915,14 @@ async function verifyCalendarPalette(
           expect(readStyle(control).backgroundColor).toBe(unselectedViewFill);
         }
         if (name.startsWith('Review')) {
-          const paint = eventMarkPaint(button(name), size, markBand, readMarkParts);
+          const paint = eventMarkPaint(button(name), size, markBand, readMarkParts, readStyle);
+          checkLayoutArea(
+            button(name),
+            label,
+            readStyle,
+            `${name} ${phase} event mark needs positive area`,
+            paint.mark,
+          );
           checkRatio(`${name} ${phase} mark center`, paint.centerRatio, 3);
           for (const [layer, ratio] of paint.keylineRatios.entries()) {
             checkRatio(`${name} ${phase} mark keyline ${String(layer + 1)}`, ratio, 3);
@@ -895,14 +940,22 @@ async function verifyCalendarPalette(
       const checkCues = (phase: string) => {
         expect(state(button(name)).selected).toBe(selected);
         expect(readStyle(label()).textDecorationLine).toBe(selected ? 'underline' : undefined);
-        checkVisibleLabel(button(name), String(number), phase);
+        const numeral = checkVisibleLabel(button(name), String(number), phase);
         const marks = todayMarks(button(name));
         expect(marks).toHaveLength(today ? 1 : 0);
         for (const mark of marks) {
           const { width, height, backgroundColor } = readStyle(mark);
-          expect(visibleStroke(width, backgroundColor)).toBe(true);
-          expect(Number(height)).toBeGreaterThan(0);
-          check(`${name} today mark`, backgroundColor, paintedBackdrop(mark), 3);
+          const failure = `${name} today mark needs visible paint and positive area`;
+          const opacity = visibleOpacity(mark, readStyle, failure);
+          if (!visibleStroke(width, backgroundColor) || !(Number(height) > 0))
+            throw new Error(failure);
+          checkLayoutArea(button(name), numeral, readStyle, failure, mark);
+          const behind = paintedBackdrop(mark);
+          checkRatio(
+            `${name} today mark`,
+            contrastRatio(painted(backgroundColor, behind, opacity), behind),
+            3,
+          );
         }
       };
       const band = (press: boolean) =>
@@ -1012,6 +1065,43 @@ it('S5 sweep rejects a missing Today label even when its accessible name is pres
   await expect(
     verifyCalendarPalette(first(paletteSweep), styles, markParts, omitTodayLabel),
   ).rejects.toThrow(/Today.*visible label/u);
+});
+
+it('S5 sweep rejects a missing weekday abbreviation with its column header still accessible', async () => {
+  const omitSunday = (root: PaintNode) =>
+    textHosts(root).filter((node) => textContent(node) !== 'Sun');
+  await expect(
+    verifyCalendarPalette(first(paletteSweep), styles, markParts, omitSunday),
+  ).rejects.toThrow(/Sun weekday.*visible label/u);
+});
+
+it.each([
+  {
+    name: 'invisible Today dot',
+    matches: (node: PaintNode) => node.props.testID === 'kimen-calendar-today-mark',
+    opacity: 0,
+    diagnostic: /today mark.*visible/u,
+  },
+  {
+    name: 'invisible event marker container',
+    matches: (node: PaintNode) =>
+      String(node.props.testID).startsWith('kimen-calendar-event-mark-'),
+    opacity: 0,
+    diagnostic: /event mark.*visible/u,
+  },
+  {
+    name: 'faint event marker container',
+    matches: (node: PaintNode) =>
+      String(node.props.testID).startsWith('kimen-calendar-event-mark-'),
+    opacity: 0.01,
+    diagnostic: /mark center/u,
+  },
+])('S5 sweep rejects an $name', async ({ matches, opacity, diagnostic }) => {
+  const hideMark = (node: PaintNode) => {
+    const paint = styles(node);
+    return matches(node) ? { ...paint, opacity } : paint;
+  };
+  await expect(verifyCalendarPalette(first(paletteSweep), hideMark)).rejects.toThrow(diagnostic);
 });
 
 it.each([
