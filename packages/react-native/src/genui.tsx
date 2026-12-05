@@ -293,7 +293,21 @@ interface Edit {
 
 interface Frame {
   readonly authored: Map<string, Scalar | undefined>;
-  readonly bindings: Map<string, Readonly<Record<string, string>>>;
+  readonly views: Map<string, MountedView>;
+}
+
+interface MountedView {
+  readonly component: ComponentType<never>;
+  readonly parent: MountedView | undefined;
+  readonly events: Map<string, MountedEvent>;
+  identity: object;
+}
+
+interface MountedEvent {
+  readonly prop: string;
+  readonly action: string | undefined;
+  readonly report: (detail?: unknown) => void;
+  identity: object;
 }
 
 function Surface({
@@ -313,9 +327,8 @@ function Surface({
     frame: Frame;
     gate: ReturnType<typeof createActionGate>;
     channels: ActionChannels;
-    identities: Map<string, object>;
   } | null>(null);
-  const frame: Frame = { authored: new Map(), bindings: new Map() };
+  const frame: Frame = { authored: new Map(), views: new Map() };
   const gate = useMemo(
     () =>
       createActionGate({ maxActionBurst, actionRefillMs }, (diagnostic) => {
@@ -325,11 +338,19 @@ function Surface({
   );
 
   useInsertionEffect(() => {
-    const identities = committed.current?.identities ?? new Map<string, object>();
-    for (const key of identities.keys()) {
-      if (!frame.authored.has(key)) identities.delete(key);
+    const previous = committed.current?.frame.views;
+    for (const [key, view] of frame.views) {
+      const before = previous?.get(key);
+      if (before?.component !== view.component || before.parent?.identity !== view.parent?.identity)
+        continue;
+      view.identity = before.identity;
+      for (const [event, binding] of view.events) {
+        const existing = before.events.get(event);
+        if (existing?.prop === binding.prop && existing.action === binding.action)
+          binding.identity = existing.identity;
+      }
     }
-    committed.current = { frame, channels, gate, identities };
+    committed.current = { frame, channels, gate };
   });
   useInsertionEffect(
     () => () => {
@@ -351,6 +372,7 @@ function Surface({
     key: string,
     reactKey: string,
     parent?: UiSpecNode,
+    parentView?: MountedView,
   ): ReactElement {
     const entry = catalog.components[node.component];
     const registration = Object.hasOwn(options.registry, node.component)
@@ -359,6 +381,14 @@ function Surface({
     const native = nativeEntry(node.component) ?? registration?.consumer;
     if (!native || !entry || !registration)
       throw new Error('Native GenUI requires a prepared node.');
+    const view: MountedView = {
+      component: registration.component,
+      parent: parentView,
+      events: new Map(),
+      identity: {},
+    };
+    // Visit parents first so a replaced ancestor retires its descendants' callbacks.
+    frame.views.set(key, view);
     const props = node.props ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
@@ -395,6 +425,7 @@ function Surface({
           key + JSON.stringify([slot, identity]),
           identity,
           node,
+          view,
         );
       });
       mapped[name] = content.length === 1 ? content[0] : content;
@@ -404,7 +435,6 @@ function Surface({
     }
 
     const bindings = nativeBindings(node, entry, parent);
-    frame.bindings.set(key, bindings);
     for (const [event, name] of Object.entries(native.events)) {
       const action = Object.hasOwn(bindings, event) ? bindings[event] : undefined;
       if (
@@ -412,9 +442,9 @@ function Surface({
         (field === undefined || (event !== 'change' && event !== 'input'))
       )
         continue;
-      const reportEvent = (detail?: unknown): void => {
+      const report = (detail?: unknown): void => {
         const current = committed.current;
-        if (current?.frame !== frame) return;
+        if (!current) return;
         const signal = { type: event, detail };
         if (field !== undefined && (event === 'change' || event === 'input')) {
           const next = detailValue(detail, field);
@@ -471,28 +501,28 @@ function Surface({
           data,
           ...(projected === undefined ? {} : { detail: projected }),
         };
-        let identity = current.identities.get(key);
-        if (!identity) {
-          identity = {};
-          current.identities.set(key, identity);
-        }
         const deliver = () => committed.current?.channels.onAction?.(report);
         if (current.channels.isLocalAction?.(report)) deliver();
         else
           gate.offer({
             action,
             path,
-            element: identity,
+            element: view.identity,
             deliver,
             present: () => {
               const active = committed.current;
               return (
                 active?.gate === gate &&
-                active.identities.get(key) === identity &&
-                active.frame.bindings.get(key)?.[event] === action
+                active.frame.views.get(key)?.events.get(event)?.identity === binding.identity
               );
             },
           });
+      };
+      const binding: MountedEvent = { action, prop: name, report, identity: {} };
+      view.events.set(event, binding);
+      const reportEvent = (detail?: unknown): void => {
+        const active = committed.current?.frame.views.get(key)?.events.get(event);
+        if (active?.identity === binding.identity) active.report(detail);
       };
       mapped[name] = reportEvent;
       if (event === 'click' && typeof node.action === 'string' && channels.onAction) {
