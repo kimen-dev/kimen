@@ -4,7 +4,8 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry } from './size.mjs';
 
 it('enforces the KiForm consumer cap', () => {
-  expect(budgets['./ki-form']).toBe(12_373);
+  // Committed native measurement and authored field support, measured + 64 B.
+  expect(budgets['./ki-form']).toBe(13_053);
 });
 
 it('keeps decorated number formats out of the KiForm consumer bundle', () => {

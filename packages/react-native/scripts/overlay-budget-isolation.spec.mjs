@@ -6,7 +6,7 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 it.each([
   ['./ki-avatar', 1_675],
   ['./ki-badge', 875],
-  ['./ki-button-group', 4_908],
+  ['./ki-button-group', 5_186], // Includes native form action registration.
   ['./ki-chip', 2_725],
   ['./ki-code-block', 5_542],
   ['./ki-copy-button', 4_160],
@@ -14,7 +14,7 @@ it.each([
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_108],
+  ['./ki-icon-button', 3_407], // Includes native form action registration.
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_381],
   ['./ki-skeleton', 1_625],
