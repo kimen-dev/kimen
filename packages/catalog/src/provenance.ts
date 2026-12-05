@@ -16,6 +16,21 @@ export function freezeCatalog<T extends Catalog>(catalog: T, rootEligible = true
   return catalog;
 }
 
+/** Capture one envelope for both registration validation and provenance. */
+export function captureCatalogBase(base: Catalog): { data: unknown; rootEligible: boolean } {
+  try {
+    const descriptors = Object.getOwnPropertyDescriptors(base);
+    return {
+      data: Object.create(Object.getPrototypeOf(base) as object | null, descriptors) as unknown,
+      rootEligible:
+        descriptors.restricted?.value !== true &&
+        verifiedComponents.get(descriptors.components.value as object) === false,
+    };
+  } catch {
+    return { data: undefined, rootEligible: false };
+  }
+}
+
 /** Runs a catalog derivation inside the same boundary that inspects its input. */
 export function inspectCatalog<T>(
   catalog: object,

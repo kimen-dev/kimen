@@ -229,6 +229,29 @@ it('S13 refuses a rebuilt narrowed registration even after another registration 
   expectUnverifiedCatalog(extension.catalog);
 });
 
+it('S13 validates an extended component map from one capture and grants it no root trust', () => {
+  const { catalogSchemaVersion, components } = narrowChip();
+  const readMap = vi.fn();
+  const base = new Proxy(
+    { catalogSchemaVersion, components: { ...components } },
+    {
+      getOwnPropertyDescriptor(target, key) {
+        if (key === 'components') readMap();
+        return Reflect.getOwnPropertyDescriptor(target, key);
+      },
+    },
+  );
+  const extension = createCatalog(
+    {
+      components: { 'host-note': { ...catalogData.components['ki-card'], tag: 'host-note' } },
+    },
+    { extend: base },
+  );
+  if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
+  expect(readMap).toHaveBeenCalledTimes(1);
+  expectUnverifiedCatalog(extension.catalog);
+});
+
 const copies = [
   ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
   ['structured clone', structuredClone<ReturnType<typeof restrictCatalog>>],
