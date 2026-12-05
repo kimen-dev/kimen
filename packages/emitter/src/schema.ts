@@ -176,7 +176,7 @@ function lowerChartShape(shape: ChartShape, optional = false): Record<string, un
   );
 }
 
-export function structuredPropSchema(
+function structuredPropSchema(
   kind: NonNullable<CatalogPropConstraint['structured']>,
   strict: boolean,
 ): Record<string, unknown> {
