@@ -9,13 +9,6 @@ import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { themeGroups } from './theme-support.js';
 
-export const materialGroups = themeGroups(
-  'material3',
-  'ki-button',
-  'ki-icon',
-  'ki-icon-button',
-  'ki-spinner',
-);
 export const reducedMotionTheme: typeof selectNativeTheme = (settings) =>
   selectNativeTheme({ ...settings, reducedMotion: true });
 
