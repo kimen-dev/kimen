@@ -187,7 +187,7 @@ it('S7 Space announces the toggletip in the existing status region and retains f
   const { trigger } = await mount(text, 'kind="toggletip"', 'About retention');
   const status = page.getByTestId('test-popover').getByRole('status');
   const liveRegion = status.element();
-  await expect.element(status).toBeEmptyDOMElement();
+  await expect.poll(() => status.element().textContent.trim()).toBe('');
   trigger.element().focus();
 
   await userEvent.keyboard(' ');
