@@ -68,7 +68,9 @@ if [ "${3:-}" = --built ]; then
 else
   run_dependency_gate build pnpm exec nx run-many -t build
 fi
-run_dependency_gate packaging pnpm run packaging
+if [ "${3:-}" != --built ]; then
+  run_dependency_gate packaging pnpm run packaging
+fi
 run_dependency_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_dependency_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
 run_dependency_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog

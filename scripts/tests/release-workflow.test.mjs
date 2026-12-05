@@ -2,7 +2,9 @@
 // @spec:151-release-automation
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -372,15 +374,49 @@ test('@spec:018-project-integrity-hardening S6 every workflow installs Semgrep f
   assert.match(job, /^ {12}files\.pythonhosted\.org:443$/m);
 });
 
-test('@spec:018-project-integrity-hardening S8 release validates packaging in core before building the candidate', async () => {
+test('@spec:018-project-integrity-hardening S8 release records its independent packaging result once', async (t) => {
   const validateCore = readJob(releaseWorkflow, 'validate-core');
   const coreGate = 'run: bash scripts/gates/gates-core.sh';
   const candidateBuild = 'node scripts/release/candidate-cli.mjs build';
   const core = await readFile(new URL('../gates/gates-core.sh', import.meta.url), 'utf8');
 
   assert.equal(occurrenceCount(core, 'run_core_gate packaging pnpm run packaging'), 1);
-  assert.equal(occurrenceCount(validateCore, 'pnpm run packaging'), 0);
+  assert.match(
+    core,
+    /if \[ "\$\{1:-\}" != --built \]; then\n {2}run_core_gate packaging pnpm run packaging\nfi/u,
+  );
+  assert.equal(occurrenceCount(validateCore, 'pnpm run packaging'), 1);
+  assert.match(
+    validateCore,
+    /pnpm run packaging \|\| status=red\n +printf 'core\\tpackaging\\t%s\\n' "\$status"/u,
+  );
+  assert.match(validateCore, /test "\$status" = green/u);
   assert.ok(validateCore.indexOf(coreGate) < validateCore.indexOf(candidateBuild));
+
+  const step = validateCore.split(/^ {6}- /mu).find((text) => text.includes('id: packaging'));
+  const [, run] = step.split(/^ {8}run: \|\n/mu);
+  const root = await mkdtemp(join(tmpdir(), 'kimen-packaging-evidence-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [packagingExit, status] of [
+    [0, 'green'],
+    [1, 'red'],
+  ]) {
+    const cache = join(root, status);
+    const result = spawnSync(
+      'bash',
+      ['-c', `pnpm() { printf '%s\\n' "$*"; return ${packagingExit}; }\n${run}`],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, KIMEN_CACHE_ROOT: cache },
+      },
+    );
+    assert.equal(result.status, packagingExit, result.stderr);
+    assert.equal(result.stdout, 'run packaging\n');
+    assert.equal(
+      await readFile(join(cache, 'gate-evidence/current-run.tsv'), 'utf8'),
+      `core\tpackaging\t${status}\n`,
+    );
+  }
 });
 
 // validate-core runs the core gates and each browser job one shard of the

@@ -207,10 +207,9 @@ jobs:
         if: steps.scope.outputs.scope == 'sandbox'
         run: node --test scripts/tests/sandbox-static-contract.test.mjs
 
-      - name: Check packaging for maintenance scopes
-        if: >-
-          !cancelled() && steps.build.outcome == 'success' &&
-          (steps.scope.outputs.scope == 'workflows' || steps.scope.outputs.scope == 'sandbox')
+      - name: Check package contents and entry points
+        id: packaging
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm run packaging
 
       - name: Validate release tarballs

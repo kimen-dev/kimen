@@ -107,6 +107,17 @@ jobs:
       - name: Validate deterministic core
         run: bash scripts/gates/gates-core.sh --built
 
+      - name: Check package contents and entry points
+        id: packaging
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$KIMEN_CACHE_ROOT/gate-evidence"
+          status=green
+          pnpm run packaging || status=red
+          printf 'core\tpackaging\t%s\n' "$status" >>"$KIMEN_CACHE_ROOT/gate-evidence/current-run.tsv"
+          test "$status" = green
+
       - name: Build exact immutable candidate
         id: candidate
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

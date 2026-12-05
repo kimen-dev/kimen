@@ -348,9 +348,10 @@ of Actions. For the external steps, see the
 
 ## Immutable handoff and authority boundaries
 
-`validate-core` has `contents: read`. The workspace build supplies both
-the deterministic core checks and the tarball checks. A successful build
-lets the candidate checks run even when lint or packaging fails. The
+`validate-core` has `contents: read`. The workspace build supplies the
+deterministic core, package entry-point checks and tarball validation.
+After a successful build, publint and ATTW run even when Semgrep or format
+fails. Tarball validation also runs independently of those results. The
 validated archive is uploaded before the clean Node consumers run, so a
 Node consumer failure leaves the packed browser jobs able to use it.
 The job exports the artifact ID and digest and the SHA-256 of

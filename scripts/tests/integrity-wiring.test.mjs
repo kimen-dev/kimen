@@ -81,18 +81,22 @@ test('S8 both workflows schedule each tarball step from its own input after unre
     const workflow = await read(`.github/workflows/${file}.yml`);
     const core = workflowJob(workflow, coreId);
     const build = workflowStep(core, 'build');
+    const packaging = workflowStep(core, 'packaging');
     const candidate = workflowStep(core, 'candidate');
     const smoke = workflowStep(core, 'candidate-smoke');
     const upload = workflowStep(core, uploadId);
     const packed = workflowJob(workflow, packedId);
 
     assert.match(build, /pnpm exec nx run-many -t build/u);
+    assert.match(packaging, /pnpm run packaging/u);
+    assert.ok(core.indexOf(build) < core.indexOf(packaging));
     assert.ok(core.indexOf(build) < core.indexOf(candidate));
     assert.ok(core.indexOf(upload) < core.indexOf(smoke));
 
     // The failed lint/publint case disables implicit success(). Require the
     // status function and exactly one input dependency from YAML.
     for (const [step, prerequisite] of [
+      [packaging, 'build'],
       [candidate, 'build'],
       [upload, 'candidate'],
       [smoke, 'candidate'],
@@ -106,7 +110,12 @@ test('S8 both workflows schedule each tarball step from its own input after unre
       const shouldRun = (outcomes, cancelled = false) =>
         !cancelled && outcomes[input] === 'success';
       assert.equal(
-        shouldRun({ [prerequisite]: 'success', lint: 'failure', publint: 'failure' }),
+        shouldRun({
+          [prerequisite]: 'success',
+          lint: 'failure',
+          semgrep: 'failure',
+          format: 'failure',
+        }),
         true,
       );
       assert.equal(shouldRun({ [prerequisite]: 'failure' }), false);

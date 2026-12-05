@@ -183,7 +183,9 @@ if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-
   run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
   run_core_gate native-traceability node packages/react-native/scripts/check-foundation.mjs traceability
 fi
-run_core_gate packaging pnpm run packaging
+if [ "${1:-}" != --built ]; then
+  run_core_gate packaging pnpm run packaging
+fi
 (
   kimen_use_worktree_nx_graph
   if [ "$SCOPE" = full ]; then
