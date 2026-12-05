@@ -266,7 +266,10 @@ specs (002–026) and are unchanged by wrapping.
 - **FR-002**: The React wrapper MUST expose each component as an idiomatic
   typed component: manifest-typed props (enum unions preserved), `ki-*`
   custom events as typed callback props, and a ref path to the underlying
-  element.
+  element. On commit a supplied mutable prop is compared with the element's
+  live property. Other props compare with the previous render. Removing a prop
+  removes its authored attribute, restores its default, and releases control
+  of mutable state. A pending Select request is canceled on release.
 - **FR-003**: The Vue wrapper MUST expose idiomatic typed components with
   native event binding, and the form components MUST support `v-model`
   bound to their value/checked property through their own change events.

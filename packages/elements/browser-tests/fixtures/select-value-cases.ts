@@ -48,6 +48,18 @@ const empty = { selected: null, formValue: null };
 const pending = (value: string): Expected => ({ ...empty, pending: value });
 const selected = (id: string, formValue: string): Expected => ({ selected: id, formValue });
 
+export const pendingReleaseCase: SelectCase = {
+  name: 'S5 S25 S34 cancels a released pending value before its option arrives',
+  start: [],
+  initialValue: 'es',
+  expected: pending('es'),
+  steps: [
+    { operation: { kind: 'release' }, expected: empty },
+    { operation: { kind: 'insert', option: spain }, expected: empty },
+    { operation: { kind: 'request', value: 'es' }, expected: selected('es', 'es') },
+  ],
+};
+
 export function updateChoices(choices: readonly Choice[], op: Operation): readonly Choice[] {
   switch (op.kind) {
     case 'insert': {
@@ -74,6 +86,7 @@ export function updateChoices(choices: readonly Choice[], op: Operation): readon
 }
 
 export const selectValueCases: readonly SelectCase[] = [
+  pendingReleaseCase,
   {
     name: 'S5 S25 resolves a write in the same update as a roster replacement',
     start: [france, spain],

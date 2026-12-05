@@ -7,6 +7,11 @@ import { createElement, useLayoutEffect, useRef, version } from 'react';
 import { flushSync, version as domVersion } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- shared Select conformance data, not a package runtime import
+import {
+  pendingReleaseCase,
+  updateChoices,
+} from '../../elements/browser-tests/fixtures/select-value-cases.js';
 import { KiOption } from '../src/ki-option';
 import type { KiSelectEvents } from '../src/ki-select';
 import { createComponent } from '../src/runtime';
@@ -384,6 +389,62 @@ it(`S7 removes a React ${version} submitter value and restores an ordinary prop 
   expect(field?.variant).toBe('secondary');
   button()?.click();
   expect(entries).toEqual(['approve', '']);
+});
+
+it(`${pendingReleaseCase.name} in React ${version}`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiSelect } = await import('../src/ki-select');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  let value = pendingReleaseCase.initialValue;
+  let choices = pendingReleaseCase.start;
+  const changed = vi.fn();
+  fieldForm.addEventListener('input', changed);
+  fieldForm.addEventListener('change', changed);
+  const render = () => {
+    flushSync(() =>
+      root?.render(
+        <KiSelect
+          label="Country"
+          name="country"
+          placeholder={placeholder}
+          {...(value === undefined ? {} : { value })}
+        >
+          {choices.map((choice) => (
+            <KiOption
+              key={choice.id}
+              {...(choice.value === undefined ? {} : { value: choice.value })}
+            >
+              {choice.label}
+            </KiOption>
+          ))}
+        </KiSelect>,
+      ),
+    );
+  };
+  const check = async ({ selected, formValue }: typeof pendingReleaseCase.expected) => {
+    const option = choices.find(({ id }) => id === selected);
+    await expect.poll(() => labels(fieldForm)).toEqual([option?.label ?? placeholder]);
+    const field = fieldForm.querySelector('ki-select');
+    await expect
+      .poll(() => field?.shadowRoot?.querySelectorAll('[role="option"]').length)
+      .toBe(choices.length);
+    expect(new FormData(fieldForm).get('country')).toBe(formValue);
+    expect(changed).not.toHaveBeenCalled();
+  };
+
+  render();
+  await check(pendingReleaseCase.expected);
+  for (const { operation, expected } of pendingReleaseCase.steps) {
+    if (operation.kind === 'release') value = undefined;
+    if (operation.kind === 'request') value = operation.value;
+    choices = updateChoices(choices, operation);
+    render();
+    await check(expected);
+  }
 });
 
 it(`S25 releases a React ${version} option's explicit value when its prop is removed`, async () => {
