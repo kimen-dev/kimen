@@ -73,3 +73,18 @@ it('S1 rejects a dropped edit when the unselected choice is still visible', asyn
   await inspectEdits(screen.getByTestId('example'), choices, [], violations);
   expect(violations).toContain('edit: Assignee lost “Juan” on blur');
 });
+
+it('S1 rejects mounted glyph geometry without visible paint', async () => {
+  await render(
+    <View testID="example">
+      <Pressable accessibilityRole="button" accessibilityLabel="Rename">
+        <Svg width={24} height={24}>
+          <Path d="M4 20L20 4" fill="none" />
+        </Svg>
+      </Pressable>
+    </View>,
+  );
+  const violations: string[] = [];
+  inspectRenderedTree(screen.getByTestId('example'), fixture, '#ffffff', violations);
+  expect(violations).toContain('glyph: M4 20L20 4 has no visible paint');
+});

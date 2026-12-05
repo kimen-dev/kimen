@@ -280,6 +280,10 @@ export function inspectRenderedTree(
             ),
           ];
     const threshold = glyph ? 3 : 4.5;
+    if (glyph && inks.every((ink) => !ink || ink[3] === 0)) {
+      checked.glyphs += 1;
+      violations.push(`glyph: ${elementName(host)} has no visible paint`);
+    }
     for (const ink of inks) {
       if (!ink || ink[3] === 0) continue;
       if (glyph) checked.glyphs += 1;
