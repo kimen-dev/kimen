@@ -26,6 +26,8 @@ const buttonSlotGlyphs = new Map([
 const controlGlyphs = new Map([
   ['M9 3h2v6h6v2h-6v6H9v-6H3V9h6z', 'plus'],
   ['M6 3h12v18l-6-4-6 4z', 'bookmark'],
+  ['M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z', 'list'],
+  ['M2 2h4v12H2zm6 0h6v7H8z', 'layout-dashboard'],
 ]);
 const headingTag = /^h[1-6]$/u;
 const svgGeometry = new Map([
@@ -311,7 +313,10 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
-      const controlIcon = tag === 'ki-icon-button' || (tag === 'ki-fab' && slot === 'icon');
+      const controlIcon =
+        tag === 'ki-icon-button' ||
+        (tag === 'ki-fab' && slot === 'icon') ||
+        (tag === 'ki-segment' && slot === 'start');
       if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
         const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
         if (glyph) entry = { ...entry, props: { ...entry.props, nativeGlyph: glyph } };

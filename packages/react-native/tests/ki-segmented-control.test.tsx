@@ -3,10 +3,13 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import '@kimen/react-native/icons/layout-dashboard';
+import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiSegment } from '@kimen/react-native/ki-segment';
 import { KiSegmentedControl } from '@kimen/react-native/ki-segmented-control';
+import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-segmented-control';
-import { renderThemed, state, styles, themed } from './support.js';
+import { paint, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
 
@@ -57,4 +60,23 @@ it('S7 S8 S9 S12 S13 S14 styles one eligible selection and reconciles host chang
   await view.rerender(themed(component('grid', true), { groups }));
   expect(state(screen.getByRole('radio', { name: 'List' })).checked).toBe(true);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S13 uses the selected segment’s on-colour for its visible glyph', async () => {
+  const scheme = 'dark';
+  const theme = tokens.select({ scheme });
+  await renderThemed(
+    <KiSegmentedControl label="View" value="board">
+      <KiSegment value="board" start={<KiIcon name="layout-dashboard" />}>
+        Board
+      </KiSegment>
+    </KiSegmentedControl>,
+    { groups: [tokens, icon], scheme },
+  );
+  const board = screen.getByRole('radio', { name: 'Board' });
+  expect(styles(board).backgroundColor).toBe(theme['ki-segmented-selected-bg']);
+  const strokes = board.queryAll((host) => host.type.startsWith('RNSVGGroup'));
+  expect(strokes.map((host) => paint(host.props.stroke))).toContain(
+    paint(theme['ki-segmented-selected-fg']),
+  );
 });
