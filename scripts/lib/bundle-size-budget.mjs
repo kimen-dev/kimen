@@ -853,9 +853,11 @@ const SELECT_SCRIPTED_MOTION_SHARED_DELTAS = {
 
 // Integration train measurements with bundled zlib, with 64 B above each overrun.
 const TRAIN_SHARED_DELTAS = {
-  // The train measures 410,218 B raw and 95,973 B gzip after the focus fixes.
-  mcpAppsForm: { raw: 2201, gzip: 394, brotli: 633 },
+  // NJ1 brings the form document to 410,295 B raw on the train.
+  mcpAppsForm: { raw: 2278, gzip: 394, brotli: 633 },
   pages: { button: 138 },
+  // The merged SSR runtime brings the ten-component full-sheet page to 68,650 B Brotli.
+  fullSheetPages: { tenComponents: 79 },
   mcpApps: { raw: 848, brotli: 216 },
   mcpServer: { raw: 1562 },
 };
