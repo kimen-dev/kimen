@@ -432,7 +432,7 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
       const border = (selector: string) =>
         fixture.locator(selector).evaluate((node) => getComputedStyle(node).borderColor);
       const ring = (selector: string) =>
-        fixture.locator(selector).evaluate((node) => getComputedStyle(node).boxShadow);
+        fixture.locator(selector).evaluate((node) => getComputedStyle(node, '::before').boxShadow);
       const variantPaint = [];
       for (const tag of ['ki-input', 'ki-textarea']) {
         for (const appearance of ['filled', 'outlined']) {
@@ -444,6 +444,7 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
           variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
         }
       }
+      const invalidSelectRing = await ring('#country [part="trigger"]');
       return {
         corrections,
         variantPaint,
@@ -455,8 +456,8 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          (await ring('#country [part="trigger"]')) !==
-          (await ring('#valid-country [part="trigger"]')),
+          invalidSelectRing !== 'none' &&
+          invalidSelectRing !== (await ring('#valid-country [part="trigger"]')),
         groupPaint: await fixture
           .locator('#regions')
           .getByRole('group', { name: 'Regions', exact: true })
