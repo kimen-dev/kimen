@@ -57,3 +57,16 @@ test('every previously applicable device row links to an exercise on its page', 
   }
   assert.deepEqual(missing, []);
 });
+
+test('generation rejects an explicitly declared scenario that is not applicable on native', () => {
+  const tag = 'ki-icon';
+  const id = '069-ki-icon S12';
+  assert.throws(
+    () =>
+      deviceChecks(tag, manifest[tag].traceability, workspace, [{ id: 'default' }], {
+        '069-ki-icon S2': ['default'],
+        [id]: ['default'],
+      }),
+    /ki-icon.*069-ki-icon S12.*not applicable/iu,
+  );
+});

@@ -40,7 +40,10 @@ export function deviceChecks(tag, traceability, workspace, states, declarations 
     checks.push({ id, outcome: instruction, states: required });
   }
   for (const id of Object.keys(declarations)) {
-    if (!rows.has(id)) throw new Error(`${tag}: ${id} has no applicability matrix row`);
+    const row = rows.get(id);
+    if (!row) throw new Error(`${tag}: ${id} has no applicability matrix row`);
+    if (row.status === 'Not applicable')
+      throw new Error(`${tag}: ${id} is not applicable on native. ${row.outcome}`);
   }
   return checks;
 }
