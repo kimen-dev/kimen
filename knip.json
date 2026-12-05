@@ -37,14 +37,7 @@
       "ignoreDependencies": ["@babel/runtime"]
     },
     "packages/adapter-mcp-apps": {
-      "entry": [
-        "src/index.ts",
-        "src/view.ts",
-        "src/surface-artifact.ts",
-        "browser-tests/*.global-setup.mjs",
-        "scripts/generate-surface.mjs",
-        "*.config.{ts,mjs}"
-      ],
+      "entry": ["browser-tests/*.global-setup.mjs", "*.config.{ts,mjs}"],
       "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
       "stencil": false
     },
