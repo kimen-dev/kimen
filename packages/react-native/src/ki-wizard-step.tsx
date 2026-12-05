@@ -17,7 +17,7 @@ import type { KiWizardStepProps } from './generated/ki-wizard-step.js';
 import { KiForm } from './ki-form.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
-import { WizardPosition } from './wizard-owner.js';
+import { WizardPosition, wizardStepViews } from './wizard-owner.js';
 import type { WizardStepController } from './wizard-owner.js';
 
 export type {
@@ -129,3 +129,5 @@ export function KiWizardStep(props: KiWizardStepProps) {
     </View>
   );
 }
+
+wizardStepViews.add(KiWizardStep);

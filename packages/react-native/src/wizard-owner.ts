@@ -21,3 +21,6 @@ interface WizardPosition {
 }
 
 export const WizardPosition = createContext<WizardPosition | null>(null);
+
+/** Recognize an authored native step without importing the schema renderer. */
+export const wizardStepViews = new WeakSet();

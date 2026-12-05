@@ -6,6 +6,8 @@ import {
 } from '#kimen-shared/ki-wizard-state';
 import {
   isValidElement,
+  lazy,
+  Suspense,
   useCallback,
   useInsertionEffect,
   useLayoutEffect,
@@ -20,14 +22,13 @@ import type { KiNativeFormValues } from './form-controller.js';
 import { resolveKiWizardProps } from './generated/ki-wizard.js';
 import type { KiWizardProps } from './generated/ki-wizard.js';
 import { CompositeAction } from './composite-action.js';
-import { KiWizardStep } from './ki-wizard-step.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { formInk } from './form-contrast.js';
 import { useOverlayValue } from './overlay-value.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
-import { WizardPosition } from './wizard-owner.js';
+import { WizardPosition, wizardStepViews } from './wizard-owner.js';
 import type { WizardRegistration } from './wizard-owner.js';
 
 export type {
@@ -42,6 +43,10 @@ interface Transition {
   readonly step: WizardRegistration;
   readonly invalid: boolean;
 }
+
+const AuthoredStep = lazy(async () => ({
+  default: (await import('./ki-wizard-step.js')).KiWizardStep,
+}));
 
 export function KiWizard(props: KiWizardProps) {
   const options = resolveKiWizardProps(props);
@@ -230,20 +235,25 @@ export function KiWizard(props: KiWizardProps) {
       }).map(({ id, label, description, schema }) => ({
         key: id,
         node: (
-          <KiWizardStep
-            stepId={id}
-            label={label}
-            description={description}
-            schema={schema}
-            chooseLabel={options.chooseLabel}
-            integerLabel={options.integerLabel}
-            maxLengthLabel={options.maxLengthLabel}
-            minLengthLabel={options.minLengthLabel}
-          />
+          <Suspense fallback={null}>
+            <AuthoredStep
+              stepId={id}
+              label={label}
+              description={description}
+              schema={schema}
+              chooseLabel={options.chooseLabel}
+              integerLabel={options.integerLabel}
+              maxLengthLabel={options.maxLengthLabel}
+              minLengthLabel={options.minLengthLabel}
+            />
+          </Suspense>
         ),
       }))
     : overlayTextRuns(options.children).flatMap((run) =>
-        typeof run !== 'string' && isValidElement(run.node) && run.node.type === KiWizardStep
+        typeof run !== 'string' &&
+        isValidElement(run.node) &&
+        typeof run.node.type === 'function' &&
+        wizardStepViews.has(run.node.type)
           ? [run]
           : [],
       );

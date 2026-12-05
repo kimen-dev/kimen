@@ -80,6 +80,34 @@ it('S4 blocks progress and focuses the invalid required field', async () => {
   expect(focus).toHaveBeenCalledWith(705);
 });
 
+it('S1 S6 loads schema-authored steps and submits the answers from both steps', async () => {
+  const onKiFinish = jest.fn();
+  await renderOverlay(
+    <KiWizard
+      onKiFinish={onKiFinish}
+      steps={[
+        {
+          id: 'workspace',
+          label: 'Workspace',
+          schema: {
+            type: 'object',
+            properties: { workspace: { type: 'string', title: 'Workspace name' } },
+            required: ['workspace'],
+          },
+        },
+        { id: 'review', label: 'Review' },
+      ]}
+    />,
+  );
+  const workspace = await screen.findByLabelText('Workspace name Required');
+  await fireEvent.changeText(workspace, 'Studio');
+  await fireEvent.press(action('Next'));
+  expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
+  await fireEvent.press(action('Finish'));
+  expect(onKiFinish).toHaveBeenCalledTimes(1);
+  expect(onKiFinish).toHaveBeenCalledWith({ values: { workspace: 'Studio' } });
+});
+
 it('S5 respects the native footer boundary token and allows the status text to scale', async () => {
   await renderOverlay(
     <KiWizard statusLabel="Saved">
