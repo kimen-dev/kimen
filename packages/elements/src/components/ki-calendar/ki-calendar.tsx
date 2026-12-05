@@ -184,7 +184,8 @@ export class KiCalendar {
     if (this.#focusAfterRender) {
       const [day, action] = this.#focusAfterRender;
       this.#focusAfterRender = undefined;
-      const cell = this.host.shadowRoot?.querySelector<HTMLElement>(`[data-date="${day}"]`);
+      const root = this.host.shadowRoot;
+      const cell = root?.querySelector<HTMLElement>(`[data-date="${day}"]`);
       const target =
         action === undefined
           ? cell
@@ -195,7 +196,7 @@ export class KiCalendar {
         cell?.focus();
         popover.open = true;
       } else {
-        target?.focus();
+        (target ?? root?.querySelector<HTMLElement>('[data-date][tabindex="0"]'))?.focus();
       }
     }
     const range = this.#renderedRange;
