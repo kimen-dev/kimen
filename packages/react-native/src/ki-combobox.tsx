@@ -32,7 +32,7 @@ interface ComboChoice {
   description?: string | undefined;
   leading?: ReactNode;
   match?: readonly [number, number];
-  option?: { name: string | undefined; content: ReactNode };
+  option?: { name: string | undefined; content: ReactNode; hideCaption: boolean };
 }
 
 interface ChoiceLabel {
@@ -71,6 +71,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         label: text.display || value,
         option: {
           name: text.label,
+          hideCaption: text.hideCaption,
           content:
             typeof option.children === 'string' || option.children == null
               ? undefined
@@ -278,6 +279,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             <ChoiceRow
               key={choice.id}
               label={choice.option ? choice.option.name : choice.label}
+              hideCaption={choice.option?.hideCaption}
               description={choice.description}
               leading={choice.leading}
               selected={selected.includes(choice.value)}

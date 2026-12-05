@@ -20,8 +20,9 @@ import { useComponentTheme } from './theme-context.js';
 export interface OptionRow {
   identity: string;
   label: string;
-  accessibleLabel?: string | undefined;
+  accessibleLabel: string | undefined;
   content?: ReactNode;
+  hideCaption?: boolean | undefined;
   render?: (presentation: OptionContext) => ReactElement;
   value: string;
   disabled: boolean;
@@ -160,9 +161,7 @@ export function SelectControl({
         accessibilityHint={fieldHint(error ?? options.helpText)}
         accessibilityState={{ disabled: options.disabled, expanded: presented }}
         accessibilityValue={{
-          text: selected
-            ? (selected.accessibleLabel ?? (selected.label || undefined))
-            : options.placeholder,
+          text: selected ? selected.accessibleLabel : options.placeholder,
         }}
         onFocus={() => {
           setFocused(true);
@@ -293,8 +292,9 @@ export function SelectControl({
       >
         {roster.map((choice, index) => {
           const presentation: OptionContext = {
-            label: choice.accessibleLabel ?? (choice.label || undefined),
+            label: choice.accessibleLabel,
             children: choice.content ?? choice.label,
+            hideCaption: choice.hideCaption,
             surface: tokens['ki-select-listbox-bg'],
             selected: index === selectedIndex,
             highlighted: index === highlight,

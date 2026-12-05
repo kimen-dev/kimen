@@ -9,6 +9,7 @@ import { inlineLabel, resolveAccessibleName } from './inline-label.js';
 export interface OptionContext {
   readonly label: string | undefined;
   readonly children: ReactNode;
+  readonly hideCaption?: boolean | undefined;
   readonly surface: string;
   readonly selected: boolean;
   readonly highlighted: boolean;
@@ -32,19 +33,22 @@ export function optionContent({ children, value, label, accessibilityLabel }: Ki
   label: string | undefined;
   display: string;
   children: ReactNode;
+  hideCaption: boolean;
 } {
   const content = displayedContent(children);
   const present = content?.some((node) => typeof node !== 'string' || node.trim() !== '');
   const visible = inlineLabel(content, true).trim();
   const display = label ?? (visible || (present ? '' : (value ?? '')));
+  const name = resolveAccessibleName({
+    accessibilityLabel,
+    label,
+    children,
+    value: present ? undefined : value,
+  });
   return {
-    label: resolveAccessibleName({
-      accessibilityLabel,
-      label,
-      children,
-      value: present ? undefined : value,
-    }),
+    label: name,
     display,
     children: present ? content : display,
+    hideCaption: name === undefined && visible !== '',
   };
 }

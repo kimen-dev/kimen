@@ -27,7 +27,7 @@ import { tokens as list } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -308,3 +308,44 @@ it.each(cases)('$id $component names an action or option when $situation', async
     }
   }
 });
+
+it.each([
+  {
+    situation: 'all visible caption text is hidden from assistive technology',
+    accessibilityLabel: undefined,
+    expected: undefined,
+  },
+  {
+    situation: 'the host supplies an explicit spoken label for hidden caption text',
+    accessibilityLabel: 'Approved label',
+    expected: 'Approved label',
+  },
+])(
+  'S8 Select uses the same spoken name on the row and trigger when $situation',
+  async ({ accessibilityLabel, expected }) => {
+    await renderThemed(
+      <KiSelect label="Company">
+        <KiOption
+          value="opaque-id"
+          {...(accessibilityLabel === undefined ? {} : { accessibilityLabel })}
+        >
+          {privateText}
+        </KiOption>
+      </KiSelect>,
+      theme,
+    );
+    const field = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(field());
+    const row = screen.getByRole('option');
+    expect(within(row).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
+    if (expected === undefined) {
+      expect(row.props.accessibilityLabel).toBeUndefined();
+      expect(within(row).queryByText('Private')).toBeNull();
+    } else {
+      expect(row).toHaveAccessibleName(expected);
+    }
+    await fireEvent.press(row);
+    expect(within(field()).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(field().props.accessibilityValue).toEqual({ text: expected });
+  },
+);

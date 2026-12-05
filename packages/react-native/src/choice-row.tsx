@@ -14,6 +14,7 @@ interface ChoiceRowProps {
   readonly description?: string | undefined;
   readonly leading?: ReactNode;
   readonly children?: ReactNode;
+  readonly hideCaption?: boolean | undefined;
   readonly selected?: boolean;
   readonly highlighted?: boolean;
   readonly disabled?: boolean;
@@ -28,6 +29,7 @@ export function ChoiceRow({
   description,
   leading,
   children,
+  hideCaption,
   selected = false,
   highlighted = false,
   disabled = false,
@@ -96,6 +98,8 @@ export function ChoiceRow({
       )}
       <View style={{ flex: 1 }}>
         <Text
+          accessibilityElementsHidden={hideCaption}
+          importantForAccessibility={hideCaption ? 'no-hide-descendants' : undefined}
           style={{
             ...typography['body-1'],
             fontWeight: boldText

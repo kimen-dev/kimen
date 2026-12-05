@@ -28,6 +28,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       label: text.display,
       accessibleLabel: text.label,
       content: text.children,
+      hideCaption: text.hideCaption,
       render: (presentation) => (
         <NativeOption.Provider key={child.key} value={presentation}>
           {child}
