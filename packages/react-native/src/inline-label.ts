@@ -7,6 +7,9 @@ import { isAccessibilitySubtreeHidden, isDisplayHidden } from './accessibility-v
 
 type ExcludeLabelNode = (child: ReactElement<ViewProps>) => boolean;
 
+/** Marks components that render their authored children as a native caption. */
+export const nativeCaption = /* @__PURE__ */ Symbol();
+
 /** Reads authored inline text without entering custom components. */
 export function inlineLabel(
   children: ReactNode,

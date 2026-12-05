@@ -9,6 +9,7 @@ import {
   normalizeListItemText,
 } from '#kimen-shared/list-item-text';
 import {
+  Children,
   Fragment,
   cloneElement,
   isValidElement,
@@ -20,9 +21,10 @@ import {
   useState,
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
+import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import {
@@ -35,7 +37,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { resolveAccessibleName } from './inline-label.js';
+import { nativeCaption, resolveAccessibleName } from './inline-label.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
 import { ListRowContext } from './list-row.js';
@@ -65,6 +67,32 @@ function rowText(content: ReactNode): string {
   });
 }
 
+// Preserve names that React Native can compute from its own caption hosts.
+function hasNativeCaption(content: ReactNode): boolean {
+  return Children.toArray(content).some((child) => {
+    if (!isValidElement<ViewProps>(child))
+      return typeof child !== 'object' && String(child).trim() !== '';
+    const { type, props } = child;
+    if (isAccessibilitySubtreeHidden(props) || isAuthoredControl(child)) return false;
+    const icon = accessibleIconName(child);
+    if (icon !== undefined) return Boolean(icon);
+    const captionHost = typeof type === 'function' && Object.hasOwn(type, nativeCaption);
+    if (
+      type !== Image &&
+      type !== Text &&
+      type !== View &&
+      type !== ScrollView &&
+      type !== Fragment &&
+      !captionHost
+    )
+      return false;
+    return (
+      (props.importantForAccessibility !== 'no' && hasAuthoredName(props)) ||
+      hasNativeCaption(props.children)
+    );
+  });
+}
+
 function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
   if (Array.isArray(content))
     return content.map((child: ReactNode) => nameTrailingControl(child, rowLabel));
@@ -80,8 +108,12 @@ function nameTrailingControl(content: ReactNode, rowLabel: string): ReactNode {
   if (!isAuthoredControl(content) || content.type === KiLink || hasAuthoredName(content.props))
     return content;
 
+  const { children, label } = content.props;
+  if (!label?.trim() && countAuthoredControls(children) === 0 && hasNativeCaption(children))
+    return content;
   const name = resolveAccessibleName({
-    ...content.props,
+    children,
+    label,
     exclude: isAuthoredControl,
     defaultName: rowLabel,
   });

@@ -148,6 +148,13 @@ const cases: NameCase[] = [
   {
     id: 'S10',
     component: 'ListItem',
+    situation: 'textless custom caption falls back to the row',
+    children: <EmptyCaption />,
+    expected: 'North',
+  },
+  {
+    id: 'S10',
+    component: 'ListItem',
     situation: 'hidden caption falls back to the row',
     children: privateText,
     expected: 'North',
