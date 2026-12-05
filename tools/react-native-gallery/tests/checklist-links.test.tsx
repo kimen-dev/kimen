@@ -168,3 +168,28 @@ it('S4 reopens mounted notifications after each native dismissal', async () => {
     expect(screen.queryByText('Ana mentioned you')).toBeNull();
   }
 });
+
+it('S4 presents a disabled France between enabled countries for the S22 check', async () => {
+  measureOverlays();
+  await checklist('ki-select');
+  await fireEvent.press(screen.getByRole('button', { name: /^005-ki-select S22\. Open/u }));
+  const field = () => screen.getByRole('combobox', { name: 'Country' });
+  await fireEvent.press(field());
+  const example = screen.getByTestId('example:ki-select');
+  await layoutOverlay(example);
+  const options = screen.getAllByRole('option');
+  expect(options.map(({ props }) => props['accessibilityLabel'])).toEqual([
+    'Spain',
+    'France',
+    'Portugal',
+  ]);
+  const france = screen.getByRole('option', { name: 'France', disabled: true });
+  expect(france.props['focusable']).toBe(false);
+  await fireEvent.press(france);
+  expect(france).toBeVisible();
+  expect(field().props['accessibilityState'].expanded).toBe(true);
+  await fireEvent.press(screen.getByRole('option', { name: 'Portugal', disabled: false }));
+  await layoutOverlay(example);
+  expect(field().props['accessibilityState'].expanded).toBe(false);
+  expect(screen.getByText('Portugal')).toBeVisible();
+});

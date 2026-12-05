@@ -49,6 +49,17 @@ export function declareDeviceStates(examples) {
       state: { id: 'disabled', title: 'Disabled' },
     };
 
+  const [country] = examples['ki-select'];
+  examples['ki-select'].push({
+    ...country,
+    children: country.children.map((option) =>
+      option.tag === 'ki-option' && option.props.value === 'fr'
+        ? { ...option, props: { ...option.props, disabled: true } }
+        : option,
+    ),
+    state: { id: 'disabled-country', title: 'Country with a disabled option' },
+  });
+
   for (const [id, href] of [
     ['route-path', '/start'],
     ['route-fragment', '#start'],
