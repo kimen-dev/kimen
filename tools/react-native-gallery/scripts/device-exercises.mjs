@@ -42,7 +42,6 @@ const format = [
   focus(role('togglebutton', 'Italic')),
 ];
 const notification = text('Ana mentioned you');
-const dialog = text('Confirm changes');
 const share = text('Share incident');
 const chooseDate = press(button('Change date, 11/12/2025 – 11/16/2025'));
 const conversationMenu = press(button('Options for Release notes'));
@@ -255,14 +254,22 @@ const exercises = {
     ],
   },
   'ki-dialog': {
-    'modal-actions': modalContent(
+    '012-ki-dialog S6': modalContent('Confirm changes', {
+      op: 'modalEntry',
+      value: 'Confirm changes',
+    }),
+    '012-ki-dialog S7': modalContent(
       'Confirm changes',
+      focus(button('Close')),
       focus(button('Cancel')),
       focus(button('Confirm')),
-      press(button('Cancel')),
-      absent(dialog),
-      visible(button('Open example')),
+      focus(button('Close')),
     ),
+    '012-ki-dialog S8': modalContent('Confirm changes', {
+      op: 'modalReturn',
+      value: 'Open example',
+    }),
+    '012-ki-dialog S14': [{ op: 'dialogMotion', target: role('dialog', 'Confirm changes') }],
   },
   'ki-drawer': {
     '103-ki-drawer S5': modalContent('Share incident', swipe(2, 60), absent(share)),
@@ -632,6 +639,9 @@ const outcomes = new Set([
   'passive',
   'target',
   'focus',
+  'modalEntry',
+  'modalReturn',
+  'dialogMotion',
 ]);
 
 export function checklistExercise(tag, scenario, state) {

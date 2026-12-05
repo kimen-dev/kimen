@@ -1,10 +1,19 @@
 // @spec:295-react-native-expo-gallery
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, FlatList, Image, Platform, StyleSheet, View } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  FlatList,
+  Image,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { requireNativeModule } from 'expo';
 import type * as ReactNative from 'react-native';
 import type { TestInstance } from 'test-renderer';
+import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
 import { themes } from '../generated/registry';
 import { Gallery, pages } from '../src/Gallery';
 import { copy } from '../src/copy';
@@ -37,11 +46,75 @@ function bounds(x: number, y: number) {
   return { nativeEvent: { pageX: x, pageY: y, identifier: 0 } };
 }
 
+async function modalFocus(example: TestInstance, entry: boolean, label: string) {
+  const [modal] = example.queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error('Missing native Modal lifecycle');
+  const target = mockScreenReaderTarget(label);
+  try {
+    expect(target.focus).not.toHaveBeenCalled();
+    await fireEvent(modal, 'show');
+    if (!entry) {
+      const dismiss = modal.props['onDismiss'] as () => void;
+      await fireEvent.press(within(example).getByRole('button', { name: 'Close' }));
+      await layoutOverlay(example);
+      await act(dismiss);
+      expect(within(example).queryByRole('dialog')).toBeNull();
+    }
+    expect(target.focus).toHaveBeenCalledTimes(1);
+    expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+  } finally {
+    target.restore();
+  }
+}
+
+async function dialogMotion(example: TestInstance, name: string) {
+  const timing = jest.mocked(Animated.timing);
+  const scope = within(example);
+  const open = () => fireEvent.press(scope.getByRole('button', { name: copy.open }));
+  const close = () => fireEvent.press(scope.getByRole('button', { name: 'Close' }));
+  const panels = () =>
+    example.queryAll(
+      ({ props }) => props['role'] === 'dialog' && props['accessibilityLabel'] === name,
+    );
+  const opacity = () => StyleSheet.flatten(panels()[0]?.props['style'])?.opacity;
+  timing.mockClear();
+  await open();
+  expect(opacity()).toBe(0);
+  expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 1 }));
+  await layoutOverlay(example);
+  expect(opacity()).toBe(1);
+  const [modal] = example.queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error('Missing native Modal dismissal');
+  const dismiss = modal.props['onDismiss'] as () => void;
+  await close();
+  await layoutOverlay(example);
+  await act(dismiss);
+  expect(panels()).toHaveLength(0);
+
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  timing.mockClear();
+  await open();
+  expect(opacity()).toBe(1);
+  await close();
+  expect(panels()).toHaveLength(0);
+  expect(timing).not.toHaveBeenCalled();
+}
+
 async function runStep(
   example: TestInstance,
   step: ExerciseStep,
   scrollToEnd?: jest.SpiedFunction<typeof FlatList.prototype.scrollToEnd>,
 ) {
+  if (step.op === 'modalEntry' || step.op === 'modalReturn') {
+    await modalFocus(example, step.op === 'modalEntry', step.value);
+    return;
+  }
+  if (step.op === 'dialogMotion' && 'name' in step.target) {
+    await dialogMotion(example, step.target.name);
+    return;
+  }
   if (step.op === 'announcement') {
     const regular = jest.mocked(AccessibilityInfo.announceForAccessibility).mock.calls;
     const queued = jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions).mock.calls;
@@ -193,7 +266,7 @@ it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, 
   await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
   if (!title) throw new Error(`Missing linked state for ${tag} ${id}`);
   await fireEvent.press(screen.getByRole('button', { name: copy.openCheckState(id, title) }));
-  if (id !== '115-ki-conversation S17') {
+  if (id !== '115-ki-conversation S17' && id !== '012-ki-dialog S14') {
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
     await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
