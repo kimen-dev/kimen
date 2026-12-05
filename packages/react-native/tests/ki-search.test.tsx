@@ -470,3 +470,12 @@ it('S15 S16 submits the current query and resets to the starting query', async (
   await form.reset();
   expect(await form.entries()).toEqual([['q', '']]);
 });
+
+it('S15 submits the displayed query after an edit with no host echo', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input.props.value).toBe('Paris');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Paris' } });
+});

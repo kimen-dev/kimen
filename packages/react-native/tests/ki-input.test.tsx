@@ -249,13 +249,13 @@ it.each([false, true])(
   },
 );
 
-it('S14 validates the committed value when the host leaves a controlled field empty', async () => {
+it('S12 submits the text that remains visible before the host echoes it', async () => {
   const form = await renderAuthoredForm(
     <KiInput name="email" label="Email" required value="" onInput={jest.fn()} />,
     [tokens],
   );
   await fireEvent.changeText(screen.getByLabelText('Email (required)'), 'pending');
   await form.submit();
-  expect(form.submitted).not.toHaveBeenCalled();
-  expect(await form.entries()).toEqual([['email', '']]);
+  expect(form.submitted).toHaveBeenCalledWith({ values: { email: 'pending' } });
+  expect(await form.entries()).toEqual([['email', 'pending']]);
 });

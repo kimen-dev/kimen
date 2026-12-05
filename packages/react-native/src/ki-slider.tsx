@@ -113,7 +113,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     label,
     target: formTarget,
     disabled,
-    value: serializeSlider(authored, options.range),
+    value: serializeSlider(selection, options.range),
     reset: () => {
       pending.current = null;
       drag.current = null;

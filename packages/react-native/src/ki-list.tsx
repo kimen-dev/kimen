@@ -156,9 +156,8 @@ export function KiList(props: KiListProps): ReactElement {
       : [...state.rows.values()].filter((row) => row.selected).map((row) => row.id),
   );
 
-  const hostSelection = provided.value ? new Set(selectionValues(value)) : undefined;
   const values = inReadingOrder(state.rows).flatMap((row) =>
-    !row.disabled && (hostSelection?.has(row.value) ?? row.selected) ? [row.value] : [],
+    !row.disabled && row.selected ? [row.value] : [],
   );
   const field = useAuthoredField({
     name,

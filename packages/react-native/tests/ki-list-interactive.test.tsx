@@ -725,3 +725,17 @@ it('S10 S11 S12 submits selected list values in reading order and restores initi
   await form.reset();
   expect(await form.entries()).toEqual([['route', 'north']]);
 });
+
+it('S10 S11 submits the displayed list choice after an activation with no host echo', async () => {
+  const form = await renderAuthoredForm(
+    <KiList name="route" label="Route" value="north" selection="single" required>
+      <KiListItem value="north">North</KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'South' }));
+  expect(state(screen.getByRole('radio', { name: 'South' })).checked).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { route: 'south' } });
+});

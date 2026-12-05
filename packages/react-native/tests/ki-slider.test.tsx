@@ -18,7 +18,9 @@ const event = (pageX: number, pageY = 0) => ({
 });
 
 async function layout() {
-  const scale = hosts('View').find((view) => typeof view.props.onLayout === 'function');
+  const scale = hosts('View').find(
+    (view) => typeof view.props.onLayout === 'function' && styles(view).alignItems === 'center',
+  );
   if (!scale) throw new Error('Missing layout surface');
   await fireEvent(scale, 'layout', {
     nativeEvent: { layout: { width: 100, height: 100, x: 0, y: 0 } },
@@ -186,4 +188,15 @@ it('S12 inherits disabled fieldset state and contributes no form entry', async (
   expect(state(screen.getByRole('adjustable', { name: 'Choice' })).disabled).toBe(true);
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S5 submits the displayed slider position while a drag is active', async () => {
+  const form = await renderAuthoredForm(<KiSlider name="amount" value={20} />, groups);
+  await layout();
+  const thumb = screen.getByRole('adjustable');
+  await fireEvent(thumb, 'responderGrant', event(20));
+  await fireEvent(thumb, 'responderMove', event(65));
+  expect(thumb.props.accessibilityValue).toMatchObject({ now: 65 });
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { amount: 65 } });
 });

@@ -156,7 +156,6 @@ export function TextField(options: TextFieldProps): ReactElement {
     return invalid && (options.errorText ?? true);
   }
   const over = tooLong(draft);
-  const submitted = controlled ?? draft;
   const draftConstraint = (over || touched) && constraint(draft);
   const field = useAuthoredField({
     name: options.name,
@@ -164,8 +163,8 @@ export function TextField(options: TextFieldProps): ReactElement {
     disabled,
     target,
     layoutTarget,
-    value: submitted,
-    invalid: editable ? (custom.error ?? constraint(submitted)) : false,
+    value: draft,
+    invalid: editable ? (custom.error ?? constraint(draft)) : false,
     reset: () => {
       if (controlled === undefined) setLocal(initial.current);
       setEditSession(undefined);

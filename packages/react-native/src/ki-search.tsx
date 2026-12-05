@@ -103,7 +103,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     label: options.label,
     disabled,
     target: opener,
-    value: valueSource ?? value,
+    value,
     reset: () => {
       requests.cancel();
       lastEdit.current = null;
