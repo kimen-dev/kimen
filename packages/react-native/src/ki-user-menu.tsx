@@ -116,7 +116,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
         <MenuHostChecked.Provider value>
           <ActionMenu
             closeLabel={closeLabel}
-            label={menuLabel}
+            label={menuLabel.trim() ? menuLabel : undefined}
             {...(provided.open ? { open } : {})}
             placement="bottom-end"
             onKiSelect={report}

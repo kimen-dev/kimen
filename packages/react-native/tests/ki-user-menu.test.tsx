@@ -21,6 +21,16 @@ const { renderOverlay, overlayTheme } = accounts;
 const profile = () => action('Account: Mars Gotta, MG');
 const row = (name: string) => screen.getByRole('menuitem', { name });
 
+it.each(['', '   '])(
+  'S1 S9 uses the trigger name for a blank panel label %j',
+  async (menuLabel) => {
+    const name = 'Account: Studio Operator, SO';
+    await renderOverlay(<KiUserMenu name="Studio Operator" menuLabel={menuLabel} />);
+    await fireEvent.press(action(name));
+    expect(screen.getByTestId('kimen-composite-sheet')).toHaveProp('accessibilityLabel', name);
+  },
+);
+
 it('S1 S7 opens the account identity and puts plain actions before sign out', async () => {
   await renderOverlay(
     <KiUserMenu name="Mars Gotta" email="mars@example.test" workspace="Studio">
