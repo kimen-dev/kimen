@@ -16,6 +16,7 @@ export type KiSelectEvents = NonNullable<unknown>;
 
 export const KiSelect: StencilReactComponent<KiSelectElement, KiSelectEvents, Components.KiSelect, 'label'> = /*@__PURE__*/ createComponent<KiSelectElement, KiSelectEvents, Components.KiSelect, 'label'>({
     tagName: 'ki-select',
+    formValueProp: 'value',
     elementClass: KiSelectElement,
     events: {} as KiSelectEvents,
     defineCustomElement: defineKiSelect,

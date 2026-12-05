@@ -150,7 +150,7 @@ export function readComponentMetadataByTag(componentsRoot) {
   );
 }
 
-/** Vue and Angular listen to the same native form events. */
+/** Framework wrappers share the same native form value metadata. */
 export function readComponentFormBindings(componentsRoot) {
   const components = readComponentMetadataByTag(componentsRoot);
   return Object.entries(formBindings)

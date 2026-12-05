@@ -21,6 +21,7 @@ export type KiPromptInputEvents = {
 
 export const KiPromptInput: StencilReactComponent<KiPromptInputElement, KiPromptInputEvents, Components.KiPromptInput, 'label'> = /*@__PURE__*/ createComponent<KiPromptInputElement, KiPromptInputEvents, Components.KiPromptInput, 'label'>({
     tagName: 'ki-prompt-input',
+    formValueProp: 'value',
     elementClass: KiPromptInputElement,
     events: {
       onKiSuggest: 'ki-suggest',

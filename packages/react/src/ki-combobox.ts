@@ -19,6 +19,7 @@ export type KiComboboxEvents = {
 
 export const KiCombobox: StencilReactComponent<KiComboboxElement, KiComboboxEvents, Components.KiCombobox, 'label'> = /*@__PURE__*/ createComponent<KiComboboxElement, KiComboboxEvents, Components.KiCombobox, 'label'>({
     tagName: 'ki-combobox',
+    formValueProp: 'value',
     elementClass: KiComboboxElement,
     events: {
       onKiInput: 'ki-input'

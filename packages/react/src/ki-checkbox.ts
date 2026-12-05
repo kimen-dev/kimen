@@ -19,6 +19,7 @@ export type KiCheckboxEvents = {
 
 export const KiCheckbox: StencilReactComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox> = /*@__PURE__*/ createComponent<KiCheckboxElement, Required<KiCheckboxEvents>, Components.KiCheckbox>({
     tagName: 'ki-checkbox',
+    formValueProp: 'checked',
     elementClass: KiCheckboxElement,
     events: {
       onKiActivate: 'ki-activate'

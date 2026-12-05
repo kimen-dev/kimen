@@ -32,6 +32,23 @@ const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEff
 const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 
+/** Form values follow the live control; other properties follow React's prop edges. */
+export function shouldCommitProperty(
+  previous: Record<string, unknown>,
+  next: Record<string, unknown>,
+  host: Record<string, unknown>,
+  key: string,
+  formValueProp?: string,
+): boolean {
+  const value = next[key];
+  if (value != null && (key === 'value' || key === 'checked' || key === formValueProp)) {
+    return !Object.is(host[key], value);
+  }
+  return (
+    !Object.is(previous[key], value) || Object.hasOwn(previous, key) !== Object.hasOwn(next, key)
+  );
+}
+
 export function createComponent<
   I extends HTMLElement,
   E extends EventNames = NoEvents,
@@ -41,11 +58,13 @@ export function createComponent<
   tagName,
   elementClass,
   events,
+  formValueProp,
   defineCustomElement,
 }: {
   tagName: string;
   elementClass: { prototype: I };
   events: E;
+  formValueProp?: string;
   defineCustomElement: () => void;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
@@ -73,7 +92,9 @@ export function createComponent<
       const properties = node as unknown as Record<string, unknown>;
       const old = previous.current;
       const keys = new Set([...Object.keys(elementProps), ...Object.keys(old)]);
-      const commitDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
+      const deferDialogOpen = tagName === 'ki-dialog' && keys.delete('open');
+      const propChanged = (key: string) =>
+        shouldCommitProperty(old, elementProps, properties, key, formValueProp);
       // Property setters can dispatch synchronously during this commit.
       for (const key of keys) {
         const event = eventName(key);
@@ -100,7 +121,7 @@ export function createComponent<
         }
       }
       for (const key of keys) {
-        if (eventName(key)) continue;
+        if (eventName(key) || !propChanged(key)) continue;
         const value = elementProps[key];
         properties[key] = value;
         if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
@@ -115,7 +136,7 @@ export function createComponent<
         previousClass.current = nextClass;
       }
       // Opening can focus content and synchronously announce the decision.
-      if (commitDialogOpen) properties['open'] = elementProps['open'];
+      if (deferDialogOpen && propChanged('open')) properties['open'] = elementProps['open'];
       previous.current = elementProps;
     });
 

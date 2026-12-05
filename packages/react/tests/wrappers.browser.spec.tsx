@@ -142,7 +142,7 @@ describe('react wrapper', () => {
     alert.removeEventListener('ki-dismiss', dismiss);
   });
 
-  it('sets, updates and clears an object prop on the host without an attribute', async () => {
+  it('writes an object prop on mount, change and removal', async () => {
     const initial = { value: 'draft', focus: vi.fn() };
     const updated = { value: 'revision', focus: vi.fn() };
     const element = createRef<ComponentRef<typeof KiSuggestions>>();
@@ -151,6 +151,13 @@ describe('react wrapper', () => {
     const suggestions = element.current;
     assert.exists(suggestions);
     expect(suggestions.hasAttribute('composer')).toBe(false);
+
+    const imperative = { value: 'edited', focus: vi.fn() };
+    suggestions.composer = imperative;
+    flushSync(() =>
+      root?.render(<KiSuggestions label="Other prompts" ref={element} composer={initial} />),
+    );
+    expect(suggestions.composer).toBe(imperative);
 
     flushSync(() =>
       root?.render(<KiSuggestions label="Prompts" ref={element} composer={updated} />),
@@ -250,6 +257,22 @@ describe('react wrapper', () => {
     expect(seen).toEqual(['edited']);
     expect(input.value).toBe('edited');
     expect(surface.querySelector('output')?.textContent).toBe('edited');
+  });
+
+  it('S7 restores a controlled input after the parent rejects an edit', async () => {
+    const input = createRef<ComponentRef<typeof KiInput>>();
+    mountOnce(<KiInput ref={input} label="Decision" value="approved" />);
+    await expect.poll(() => input.current?.value).toBe('approved');
+    const field = input.current?.shadowRoot?.querySelector('input');
+    assert.exists(field);
+    field.value = 'rejected';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    expect(input.current?.value).toBe('rejected');
+
+    flushSync(() =>
+      root?.render(<KiInput ref={input} label="Reviewed decision" value="approved" />),
+    );
+    await expect.poll(() => field.value).toBe('approved');
   });
 
   // React assigns every prop as a property, on the children too, and inserts
