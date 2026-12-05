@@ -2,14 +2,20 @@ import type { Page, Route } from 'playwright';
 
 /** Leave intercepted requests registered until their final action has settled. */
 export async function holdBrowserRoute(page: Page, pattern: RegExp) {
-  const held = Promise.withResolvers<undefined>();
-  const started = Promise.withResolvers<string>();
+  let releaseRequests: () => void = () => undefined;
+  let reportRequest: (url: string) => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    releaseRequests = resolve;
+  });
+  const started = new Promise<string>((resolve) => {
+    reportRequest = resolve;
+  });
   const requests: Promise<{ error: unknown } | undefined>[] = [];
   let requested = false;
   const handler = async (route: Route) => {
     requested = true;
-    started.resolve(route.request().url());
-    const request = held.promise
+    reportRequest(route.request().url());
+    const request = held
       .then(async () => {
         await route.continue();
         return undefined;
@@ -24,9 +30,9 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp) {
     get requested() {
       return requested;
     },
-    started: started.promise,
+    started,
     async release() {
-      held.resolve(undefined);
+      releaseRequests();
       try {
         for (const request of requests) {
           const result = await request;
