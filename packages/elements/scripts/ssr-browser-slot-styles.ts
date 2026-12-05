@@ -81,6 +81,25 @@ function slotAppearance(keys: string[] | null) {
   return results.sort((left, right) => left.key.localeCompare(right.key));
 }
 
+function focusableDeferredActions() {
+  const focusable: string[] = [];
+  function visit(root: Document | ShadowRoot) {
+    for (const element of root.querySelectorAll<HTMLElement>('*')) {
+      const owner = element.getAttribute('data-ki-ssr-action');
+      if (owner && typeof element.focus === 'function') {
+        element.focus({ preventScroll: true });
+        if (root.activeElement === element) {
+          focusable.push(`${owner}: ${element.getAttribute('aria-label') ?? element.localName}`);
+          element.blur();
+        }
+      }
+      if (element.shadowRoot) visit(element.shadowRoot);
+    }
+  }
+  visit(document);
+  return focusable;
+}
+
 export const ssrSlotStyles = defineBrowserCommand(async ({ page }) =>
   withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
     const documents = await firstPaintDocuments(fixture);
@@ -88,9 +107,19 @@ export const ssrSlotStyles = defineBrowserCommand(async ({ page }) =>
     for (const { name, markup } of documentedExamples) {
       const input = composeExample(markup, true);
       await documents.render(input, 'declarative-shadow-dom');
+      assert.deepEqual(
+        await fixture.evaluate(focusableDeferredActions),
+        [],
+        `${name} (DSD tab stops)`,
+      );
       const dsd = await fixture.evaluate(slotAppearance, null);
       if (dsd.length === 0) continue;
       await documents.render(input, 'scoped');
+      assert.deepEqual(
+        await fixture.evaluate(focusableDeferredActions),
+        [],
+        `${name} (scoped tab stops)`,
+      );
       const scoped = await fixture.evaluate(
         slotAppearance,
         dsd.map(({ key }) => key),

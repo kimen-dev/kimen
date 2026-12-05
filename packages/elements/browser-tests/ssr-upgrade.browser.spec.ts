@@ -389,3 +389,13 @@ it.each(['expanded-tree-dsd', 'expanded-tree-scoped', 'expanded-tree-mixed'])(
     });
   },
 );
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrAlertDismiss: () => Promise<{ skipped: boolean; focused: boolean; errors: string[] }>;
+  }
+}
+
+it('S19: Dismiss leaves the tab order until its original action works', async () => {
+  expect(await commands.ssrAlertDismiss()).toEqual({ skipped: true, focused: true, errors: [] });
+});

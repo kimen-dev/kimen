@@ -786,7 +786,10 @@ test('S14 a green runner without executed acceptance tests fails discovery', asy
       'passed',
     ],
   ]);
-  const upgrade = spec('ssr-upgrade', formCases);
+  const upgrade = spec('ssr-upgrade', [
+    ...formCases,
+    ['S19: Dismiss leaves the tab order until its original action works', 'passed'],
+  ]);
   const forms = spec('ssr-forms', [
     [
       'S16: native forms keep their ownership, validity and submitted values without scripts',

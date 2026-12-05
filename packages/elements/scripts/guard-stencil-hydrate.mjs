@@ -71,17 +71,19 @@ export const guardStencilHydrate = {
         '        if (opts.clientHydrateAnnotations) {',
         `        // Scope ownership comes from the rendered tree, independently of
         // the annotations that clientHydrateAnnotations/staticComponents omit.
+        const rendered = win2.document.__kimenRenderedElements = new Map();
         const scopes = win2.document.__kimenScopedElements = new Map();
         for (const host of connectedElements) {
           const ref = getHostRef(host);
-          if (!(ref?.$cmpMeta$.$flags$ & 128) || host.shadowRoot || !host.isConnected) continue;
+          if (!ref || !host.isConnected) continue;
           const elements = [];
           const visit = (vnode) => {
             if (vnode.$elm$) elements.push(vnode.$elm$);
             for (const child of vnode.$children$ || []) if (child) visit(child);
           };
           for (const child of ref.$vnode$?.$children$ || []) if (child) visit(child);
-          scopes.set(host, elements);
+          rendered.set(host, elements);
+          if (!host.shadowRoot && ref.$cmpMeta$.$flags$ & 128) scopes.set(host, elements);
         }
         connectedElements.clear();
         if (opts.clientHydrateAnnotations) {`,

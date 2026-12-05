@@ -13,6 +13,7 @@ const requiredSsrTests = {
       (mode) => `S17: native form state in ${mode} mode (form)`,
     ),
     'S17: native form state in delayed mode (form-direct)',
+    'S19: Dismiss leaves the tab order until its original action works',
   ],
 };
 

@@ -182,6 +182,30 @@ async function withSsrFixture<T>(
   );
 }
 
+export const ssrAlertDismiss = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'alert-dismiss', async ({ fixture, errors, release }) => {
+    const dismiss = fixture.locator('ki-alert [part="dismiss"]');
+    await dismiss.waitFor({ state: 'attached' });
+    await fixture.locator('#before').focus();
+    await fixture.keyboard.press('Tab');
+    const skipped = await fixture
+      .locator('#after')
+      .evaluate((link) => link === document.activeElement);
+    const original = await dismiss.elementHandle();
+    release();
+    await waitForUpgrade(fixture, ['ki-alert']);
+    await fixture.locator('#before').focus();
+    await fixture.keyboard.press('Tab');
+    const focused = await dismiss.evaluate(
+      (button, previous) => button === previous && button.matches(':focus'),
+      original,
+    );
+    await fixture.keyboard.press('Enter');
+    await dismiss.waitFor({ state: 'detached' });
+    return { skipped, focused, errors };
+  }),
+);
+
 export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode) =>
   withSsrFixture(page, mode, 'badge', async ({ fixture, url, errors, release }) => {
     const host = fixture.locator('ki-badge');

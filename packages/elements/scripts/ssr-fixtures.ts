@@ -125,6 +125,15 @@ const expandedTree = `<ki-tree label="Project files">
 </ki-tree>`;
 
 export const browserFixtures = {
+  'alert-dismiss': {
+    document: fixtureDocument(
+      'alert-dismiss',
+      `<button id="before" tabindex="0">Previous control</button>
+       <ki-alert tone="danger" heading="Save failed" dismissible>Try again.</ki-alert>
+       <a id="after" href="#after">Read help</a>`,
+    ),
+    registration: lazyRegistration,
+  },
   'expanded-tree-dsd': {
     document: fixtureDocument('expanded-tree-dsd', expandedTree),
     registration: lazyRegistration,

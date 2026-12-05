@@ -1,5 +1,6 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
 import { idReferences } from './ssr-id-references.mjs';
+import { deferredAction, needsEnhancement } from './ssr-native-actions.mjs';
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
 const authoredReferences = [
@@ -216,6 +217,21 @@ export function checkFirstPaint(root, authored) {
         !nativeDisabled
       ) {
         failures.add(`enabled ${node.localName} in disabled component`);
+      }
+      const generated =
+        owner || Array.from(node.classList).some((name) => name.startsWith('sc-ki-'));
+      if (
+        authored &&
+        generated &&
+        !node.hasAttribute('data-ssr-source') &&
+        displayed &&
+        !inert &&
+        !disabled &&
+        !nativeDisabled &&
+        needsEnhancement(node) &&
+        !node.hasAttribute(deferredAction)
+      ) {
+        failures.add(`unavailable ${node.localName} is a tab stop`);
       }
       if (node.localName === 'template' && node.hasAttribute('shadowrootmode')) {
         inspectScope(node.content, disabled, displayed, inert, source);

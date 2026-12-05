@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { renderToString as stencilRender } from './renderer.mjs';
 import { idReferences } from './ssr-id-references.mjs';
+import { deferredAction, enhancementCss, needsEnhancement } from './ssr-native-actions.mjs';
 import { lightTableCss, tagSheets } from './token-sheets.mjs';
 
 export { serializeProperty } from './renderer.mjs';
@@ -112,6 +113,27 @@ function hideUnassignedContent(host, nodes) {
   }
 }
 
+function deferScriptedActions(document, fullDocument) {
+  const scoped = new Set();
+  for (const [host, nodes] of document.__kimenRenderedElements ?? []) {
+    const actions = nodes.filter((node) => node.nodeType === 1 && needsEnhancement(node));
+    if (!actions.length) continue;
+    for (const action of actions) action.setAttribute(deferredAction, host.localName);
+    if (host.shadowRoot) {
+      const style = document.createElement('style');
+      style.textContent = enhancementCss(`:host(:not(:defined)) [${deferredAction}]`);
+      host.shadowRoot.appendChild(style);
+    } else {
+      scoped.add(`${host.localName}:not(:defined) [${deferredAction}="${host.localName}"]`);
+    }
+  }
+  if (scoped.size) {
+    const style = document.createElement('style');
+    style.textContent = enhancementCss([...scoped].join(','));
+    (fullDocument ? document.head : document.body).prepend(style);
+  }
+}
+
 export async function renderToString(html, options) {
   const visibleTables = [];
   const authoredIds = new Set();
@@ -127,6 +149,7 @@ export async function renderToString(html, options) {
       // table during SSR, so restore the visibility captured before rendering.
       for (const table of visibleTables) table.removeAttribute('hidden');
       namespaceAnnotations(document, authoredIds);
+      deferScriptedActions(document, options?.fullDocument !== false);
       await options?.afterHydrate?.(document);
       if (options?.fullDocument !== false) return;
       const table = document.querySelector('ki-table');

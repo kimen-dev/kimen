@@ -18,6 +18,7 @@ import { ssrSlotStyles } from './scripts/ssr-browser-slot-styles.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
+  ssrAlertDismiss,
   ssrBooleans,
   ssrOpenDialog,
   ssrDisabledCheckboxGroup,
@@ -285,6 +286,7 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
+        ssrAlertDismiss,
         ssrBooleans,
         ssrOpenDialog,
         ssrDisabledCheckboxGroup,
