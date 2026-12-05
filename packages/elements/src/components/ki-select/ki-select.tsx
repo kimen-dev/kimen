@@ -532,6 +532,20 @@ export class KiSelect {
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
+    if (
+      request != null &&
+      request === this.selectedOption?.value &&
+      this.mutationObserver?.takeRecords().length === 0 &&
+      options.length === this.roster.length &&
+      this.roster.every(
+        (option, index) =>
+          option.identity === options[index] &&
+          option.value === optionValue(childValue(option.identity), option.label) &&
+          option.disabled === childDisabled(option.identity),
+      )
+    ) {
+      return;
+    }
     const activeElement = this.roster[this.highlightedIndex]?.identity;
 
     this.mutationObserver?.disconnect();
@@ -572,9 +586,8 @@ export class KiSelect {
       const activeIndex = this.roster.findIndex(
         (option) => option.identity === activeElement && !option.disabled,
       );
-      this.highlight(
-        activeIndex < 0 ? openHighlight(this.roster, this.selectedIndex) : activeIndex,
-      );
+      if (activeIndex >= 0) this.highlightedIndex = activeIndex;
+      else this.highlight(openHighlight(this.roster, this.selectedIndex));
     }
   }
 

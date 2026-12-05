@@ -1705,6 +1705,36 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('fr');
   });
 
+  it('S25 S34 preserves the open list scroll offset on an equal value write', async () => {
+    const markup = Array.from(
+      { length: 30 },
+      (_, index) => `<ki-option value="${String(index)}">Option ${String(index)}</ki-option>`,
+    ).join('');
+    const { el, form } = await mountForm('value="0"', markup);
+    const button = trigger(el);
+    const popup = el.shadowRoot?.querySelector<HTMLElement>('[role="listbox"]');
+    if (!popup) throw new Error('missing listbox');
+    const changed = vi.fn();
+    el.addEventListener('input', changed);
+    el.addEventListener('change', changed);
+    button.click();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    popup.scrollTop = popup.scrollHeight;
+    const offset = popup.scrollTop;
+    expect(offset).toBeGreaterThan(0);
+
+    const selectedValue = el.value;
+    el.value = selectedValue;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(popup.scrollTop).toBe(offset);
+    expect(button.getAttribute('aria-activedescendant')).toBe(rowAt(el, 0).id);
+    expect(rowAt(el, 0).getAttribute('aria-selected')).toBe('true');
+    expect(new FormData(form).get('country')).toBe('0');
+    expect(changed).not.toHaveBeenCalled();
+  });
+
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
     const el = await mountSelect('value="es"');
     const menu = document.createElement('ki-menu');
