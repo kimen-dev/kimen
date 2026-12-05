@@ -19,6 +19,7 @@ import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 import { fixtureNodes } from './model';
 
 type FixtureProps = Readonly<Record<string, unknown>>;
+const inlineTextViews = new Set(['ki-format-date', 'ki-format-number', 'ki-relative-time']);
 
 function metroImageUri() {
   const uri = Image.resolveAssetSource(hills)?.uri;
@@ -40,16 +41,22 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       : node.props;
   const clipboard =
     node.tag === 'ki-copy-button' || node.tag === 'ki-code-block' ? { writeClipboard } : undefined;
-  return createElement(
+  const example = createElement(
     Component,
     { key, ...props, ...slots, ...clipboard, ...overrides },
-    ...node.children.map((child, index) =>
+    ...node.children.map((child, index) => {
+      if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
+        return <GalleryText key={index}>{child}</GalleryText>;
+      }
       // The checkbox group identifies members by their native component type.
-      node.tag === 'ki-checkbox-group' && typeof child !== 'string' && child.tag === 'ki-checkbox'
+      return node.tag === 'ki-checkbox-group' &&
+        typeof child !== 'string' &&
+        child.tag === 'ki-checkbox'
         ? nativeExample(child, index)
-        : paint(child, index),
-    ),
+        : paint(child, index);
+    }),
   );
+  return inlineTextViews.has(node.tag) ? <GalleryText key={key}>{example}</GalleryText> : example;
 }
 
 function paint(node: Fixture, key: number): ReactNode {
