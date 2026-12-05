@@ -10,8 +10,11 @@ import {
   nativeName,
 } from './accessibility-props.js';
 
-/** Text that is available without rendering a custom component. */
-export function plainText(children: ReactNode): string | undefined {
+/** Read text without rendering opaque components. Native View names join child labels with a comma. */
+export function plainText(
+  children: ReactNode,
+  container: 'view' | 'text' = 'view',
+): string | undefined {
   const values: string[] = [];
   for (const child of Children.toArray(children)) {
     if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
@@ -27,12 +30,12 @@ export function plainText(children: ReactNode): string | undefined {
         readAccessibilityProp(props, nativeHidden)
       )
         return undefined;
-      const nested = plainText(child.props.children);
+      const nested = plainText(props.children, child.type === Text ? 'text' : container);
       if (nested === undefined) return undefined;
       values.push(nested);
     } else {
       return undefined;
     }
   }
-  return values.join('');
+  return container === 'text' ? values.join('') : values.filter(Boolean).join(', ');
 }

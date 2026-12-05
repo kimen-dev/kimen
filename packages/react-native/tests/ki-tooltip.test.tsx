@@ -81,6 +81,22 @@ it('S7 preserves one copy of an equal authored hint and appends a distinct toolt
   );
 });
 
+it('S7 keeps distinct text when a native trigger has separate Text children', async () => {
+  const render = (label: string) => (
+    <KiTooltip label={label}>
+      <Pressable accessibilityRole="button">
+        <Text>Change</Text>
+        <Text>settings</Text>
+      </Pressable>
+    </KiTooltip>
+  );
+  const view = await renderOverlay(render('Changesettings'));
+  const control = screen.getByRole('button', { name: /Change.*settings/ });
+  expect(control.props.accessibilityHint).toBe('Changesettings');
+  await view.rerender(overlayTheme(render('Change, settings')));
+  expect(control.props.accessibilityHint).toBeUndefined();
+});
+
 it('S7 retains a hint equal to visible text when an authored name takes precedence', async () => {
   const render = (label: string) => (
     <KiTooltip label="Deploy">

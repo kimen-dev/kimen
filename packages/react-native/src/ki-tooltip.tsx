@@ -57,6 +57,7 @@ export function KiTooltip(props: KiTooltipProps) {
     : undefined;
   const triggerType = trigger?.type;
   const triggerKey = trigger?.key;
+  const control = isOverlayControl(triggerType);
   const joined = group && group.anchor === candidate && group.presentation.joined;
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -75,12 +76,14 @@ export function KiTooltip(props: KiTooltipProps) {
   const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
   const authored = trigger?.props;
   const triggerText =
-    typeof authored?.children === 'function' ? undefined : plainText(authored?.children);
+    typeof authored?.children === 'function'
+      ? undefined
+      : plainText(authored?.children, control ? 'text' : 'view');
   const eligible =
     Boolean(hint) &&
     trigger !== undefined &&
     !isOverlayPressDisabled(trigger.props) &&
-    !(isOverlayControl(triggerType) && trigger.props.loading === true);
+    !(control && trigger.props.loading === true);
   const cancelHide = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
