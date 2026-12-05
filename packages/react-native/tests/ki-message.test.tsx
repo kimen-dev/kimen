@@ -64,3 +64,10 @@ it('S10 S13 streams a static caret and queues one full reply on completion', asy
   expect(spoken).toHaveBeenCalledWith('Assistant said. Build ready', { queue: true });
   expect(focus).not.toHaveBeenCalled();
 });
+
+it('S2 exposes a named author heading without an invisible text glyph', async () => {
+  await renderNavigation(<KiMessage author="Reviewer">Review complete</KiMessage>, messageGroups);
+  expect(screen.getByLabelText('Reviewer')).toHaveProp('role', 'heading');
+  expect(screen.queryByText('Reviewer')).toBeNull();
+  expect(screen.getByText('Review complete')).toBeVisible();
+});

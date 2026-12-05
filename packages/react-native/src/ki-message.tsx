@@ -185,23 +185,14 @@ export function KiMessage(props: KiMessageProps) {
         ))}
       {event && <View style={{ ...rule, flex: 1 }} />}
       <View style={{ flex: user ? undefined : 1, minWidth: zero, gap }}>
-        <Text
+        <View
           {...passiveAccessibility()}
           role="heading"
           accessibilityLabel={name}
           accessibilityState={{ busy: streaming }}
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            top: zero,
-            bottom: zero,
-            start: zero,
-            end: zero,
-            color: tokens['ki-text-none'],
-          }}
-        >
-          {name}
-        </Text>
+          style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+        />
         <View
           style={{
             flexDirection: 'row',
