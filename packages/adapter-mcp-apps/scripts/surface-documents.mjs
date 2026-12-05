@@ -308,13 +308,6 @@ async function bundleScript(tags, effective, icons) {
   const result = await build({
     absWorkingDir: packageRoot,
     bundle: true,
-    define: {
-      // The IIFE has no module URL. Its subdivision data comes from the embedded JSON.
-      'import.meta.url': 'undefined',
-      KIMEN_INLINE_SUBDIVISION_JSON: JSON.stringify(
-        await readFile(resolve(elementsComponents, 'ki-date-picker.subdivisions.json'), 'utf8'),
-      ),
-    },
     format: 'iife',
     legalComments: 'none',
     // A side-effect import that the elements package does not declare in

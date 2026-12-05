@@ -38,7 +38,7 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
-const subdivisionChunk = /\/ki-date-picker\.subdivisions(?:-[\w-]+)?\.json(?:\?|$)/u;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions\d*\.js(?:\?|$)/u;
 interface SubdivisionChunkHold {
   requested: boolean;
   release?: () => void;

@@ -1,5 +1,5 @@
 // @spec:124-ki-date-picker
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   calendarLocale,
   daysForMonth,
@@ -10,22 +10,6 @@ import {
 } from './ki-date-picker.dates';
 import { firstWeekday } from './ki-date-picker.week-data';
 import { prepareWeekData, webFirstWeekday } from './ki-date-picker.week-data.web';
-import { subdivisionCodes, subdivisionRegions } from './ki-date-picker.subdivision-data';
-
-function subdivisionResponse(): Response {
-  return Response.json({ subdivisionCodes, subdivisionRegions });
-}
-
-beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockImplementation(() => Promise.resolve(subdivisionResponse())),
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('date value', () => {
   it('treats a removed value attribute as empty', () => {
@@ -246,10 +230,9 @@ describe('localized entry', () => {
           [api] = api === 'getWeekInfo' ? () => info : info;
         },
       });
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockRejectedValue(new TypeError('Subdivision request aborted')),
-      );
+      vi.doMock('./ki-date-picker.subdivisions', () => {
+        throw new Error('Subdivision download failed');
+      });
       const tag = 'en-GB-u-rg-usca';
       try {
         const redraw = vi.fn();
@@ -259,6 +242,7 @@ describe('localized entry', () => {
         expect(week(tag)).toBe(0);
         expect(redraw).not.toHaveBeenCalled();
       } finally {
+        vi.doUnmock('./ki-date-picker.subdivisions');
         vi.unstubAllGlobals();
       }
     },
@@ -269,11 +253,9 @@ describe('localized entry', () => {
     async (owner) => {
       vi.resetModules();
       vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
-      const fetchAsset = vi
-        .fn<typeof fetch>()
-        .mockRejectedValueOnce(new TypeError('Subdivision request aborted'))
-        .mockResolvedValueOnce(subdivisionResponse());
-      vi.stubGlobal('fetch', fetchAsset);
+      vi.doMock('./ki-date-picker.subdivisions', () => {
+        throw new Error('Subdivision download failed');
+      });
       try {
         const { createWeekStart, prepareWeekData } = await import('./ki-date-picker.week-data.web');
         const tag = 'en-GB-u-rg-usca';
@@ -284,19 +266,21 @@ describe('localized entry', () => {
         expect(failed(tag)).toBe(1);
         expect(failedUpdate).not.toHaveBeenCalled();
 
+        vi.doUnmock('./ki-date-picker.subdivisions');
         expect(failed(tag)).toBe(1);
-        expect(fetchAsset).toHaveBeenCalledTimes(1);
+        await vi.dynamicImportSettled();
         expect(failedUpdate).not.toHaveBeenCalled();
         expect(failed(tag)).toBe(1);
 
         const week = owner === 'same' ? failed : createWeekStart(vi.fn());
         const next = 'en-GB-u-rg-caon';
         expect(week(next)).toBe(1);
-        await expect(prepareWeekData(next)).resolves.toBe(true);
+        await vi.dynamicImportSettled();
         expect(failedUpdate).toHaveBeenCalledTimes(1);
         expect(week(next)).toBe(0);
         expect(failed(tag)).toBe(0);
       } finally {
+        vi.doUnmock('./ki-date-picker.subdivisions');
         vi.unstubAllGlobals();
       }
     },
@@ -305,14 +289,11 @@ describe('localized entry', () => {
   it('S11 retries only after a trusted action and redraws everyone waiting for the same table', async () => {
     vi.resetModules();
     vi.stubGlobal('Intl', { getCanonicalLocales: Intl.getCanonicalLocales, Locale: undefined });
-    const fetchAsset = vi
-      .fn<typeof fetch>()
-      .mockRejectedValueOnce(new TypeError('Subdivision request aborted'))
-      .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(subdivisionResponse());
-    vi.stubGlobal('fetch', fetchAsset);
+    vi.doMock('./ki-date-picker.subdivisions', () => {
+      throw new Error('Subdivision download failed');
+    });
     try {
-      const { createWeekStart, prepareWeekData } = await import('./ki-date-picker.week-data.web');
+      const { createWeekStart } = await import('./ki-date-picker.week-data.web');
       const pickerUpdate = vi.fn();
       const calendarUpdate = vi.fn();
       const disconnectedUpdate = vi.fn();
@@ -323,34 +304,34 @@ describe('localized entry', () => {
       expect(picker(tag)).toBe(1);
       expect(calendar(tag)).toBe(1);
       expect(disconnected(tag)).toBe(1);
-      await expect(prepareWeekData(tag)).resolves.toBe(false);
-      expect(fetchAsset).toHaveBeenCalledTimes(1);
+      await vi.dynamicImportSettled();
       disconnected.disconnect();
+      vi.doUnmock('./ki-date-picker.subdivisions');
 
+      const failedRetry = vi.fn(() => {
+        throw new Error('Subdivision download still unavailable');
+      });
+      vi.doMock('./ki-date-picker.subdivisions', failedRetry);
       picker.retry({ isTrusted: true });
       picker.retry({ isTrusted: true });
-      await expect(prepareWeekData(tag)).resolves.toBe(false);
-      expect(fetchAsset).toHaveBeenCalledTimes(2);
+      await vi.dynamicImportSettled();
+      expect(failedRetry).toHaveBeenCalledTimes(1);
       expect(pickerUpdate).not.toHaveBeenCalled();
+      vi.doUnmock('./ki-date-picker.subdivisions');
 
       expect(picker(tag)).toBe(1);
       picker.retry({ isTrusted: false });
-      expect(fetchAsset).toHaveBeenCalledTimes(2);
+      await vi.dynamicImportSettled();
       expect(pickerUpdate).not.toHaveBeenCalled();
 
       picker.retry({ isTrusted: true });
-      await expect(prepareWeekData(tag)).resolves.toBe(true);
-      expect(fetchAsset).toHaveBeenCalledTimes(3);
-      for (const [url, options] of fetchAsset.mock.calls) {
-        expect(url).toBeInstanceOf(URL);
-        expect((url as URL).pathname).toMatch(/ki-date-picker\.subdivisions\.json$/u);
-        expect(options).toEqual({ cache: 'no-store' });
-      }
+      await vi.dynamicImportSettled();
       expect(pickerUpdate).toHaveBeenCalledTimes(1);
       expect(calendarUpdate).toHaveBeenCalledTimes(1);
       expect(disconnectedUpdate).not.toHaveBeenCalled();
       expect(picker(tag)).toBe(0);
     } finally {
+      vi.doUnmock('./ki-date-picker.subdivisions');
       vi.unstubAllGlobals();
     }
   });
