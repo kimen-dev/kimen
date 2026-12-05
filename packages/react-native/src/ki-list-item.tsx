@@ -299,10 +299,8 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
-  const captionIsPlain =
+  const captionLink =
     Boolean(destination) && isPlainCaption([children, secondary], isAuthoredControl, true);
-  const groupedLink = captionIsPlain && isPlainCaption([start, end], isAuthoredControl);
-  const captionLink = captionIsPlain && !groupedLink;
   const pressHandlers = {
     onPressIn: () => {
       setPressed(true);
@@ -441,7 +439,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
       </View>
     );
 
-  if (!destination || groupedLink) return semanticTarget(content, rowStyle);
+  if (!destination) return semanticTarget(content, rowStyle);
 
   // The row receives passive touches after any descendant responder.
   return (

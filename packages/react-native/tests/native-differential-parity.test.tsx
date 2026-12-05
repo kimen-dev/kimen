@@ -320,6 +320,42 @@ for (const os of ['ios', 'android'] as const) {
     });
   }
 }
+example('ListItem link host survives a badge and an independent trailing action', async () => {
+  const navigate = jest.fn();
+  const remove = jest.fn();
+  const row = (badge: boolean, trailing: boolean) => (
+    <KiListItem
+      href="/north"
+      start={badge ? <PassiveBadge /> : undefined}
+      end={
+        trailing ? (
+          <Pressable role="button" onPress={remove}>
+            <Text>Remove</Text>
+          </Pressable>
+        ) : undefined
+      }
+    >
+      North
+    </KiListItem>
+  );
+  const settings = { groups, theme: reducedMotionTheme, onNavigate: navigate };
+  const rendered = await renderThemed(row(false, false), settings);
+  const link = () => screen.getByRole('link', { name: 'North' });
+  const original = link();
+  await rendered.rerender(themed(row(true, false), settings));
+  const stableWithBadge = link() === original;
+  await rendered.rerender(themed(row(false, true), settings));
+  const stableWithAction = link() === original;
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  await rendered.rerender(themed(row(false, false), settings));
+  const stableAfterRemoval = link() === original;
+  await fireEvent(link(), 'accessibilityTap');
+  return {
+    readingTargets: { stableWithBadge, stableWithAction, stableAfterRemoval },
+    press: { remove: remove.mock.calls.length, navigate: navigate.mock.calls },
+  };
+});
+
 for (const kind of ['direct', 'composed'] as const) {
   example(`ListItem ${kind} action keeps its caption state when disabled`, async () => {
     const activate = jest.fn();

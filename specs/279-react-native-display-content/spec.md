@@ -101,6 +101,13 @@ Feature: Native display composites
     When the app disables and re-enables the action
     Then the edited caption remains throughout
     And tapping the disabled action neither activates it nor opens the row
+
+  # S16
+  Scenario: A linked row keeps its focus target while its accessory slots change
+    Given a focused North link in a list row
+    When the app adds and removes a leading badge and a trailing Remove action
+    Then focus stays on the same North link
+    And the Remove action can be activated independently when present
 ```
 
 ## Scenario Family Coverage
@@ -109,7 +116,7 @@ Feature: Native display composites
 | --- | --- | --- |
 | Core behavior | S4, S5, S8, S11, S12, S15 | |
 | Keyboard path | S6 | |
-| Assistive-tech outcome | S1, S2, S3, S6, S9, S10, S13, S14 | |
+| Assistive-tech outcome | S1, S2, S3, S6, S9, S10, S13, S14, S16 | |
 | Form participation | | The host owns forms and selected application values. |
 | Theming | S7 | Native font scaling also applies to the inherited theming scenarios. |
 

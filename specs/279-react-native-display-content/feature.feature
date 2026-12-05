@@ -94,3 +94,10 @@ Feature: Native display composites
     When the app disables and re-enables the action
     Then the edited caption remains throughout
     And tapping the disabled action neither activates it nor opens the row
+
+  # S16
+  Scenario: A linked row keeps its focus target while its accessory slots change
+    Given a focused North link in a list row
+    When the app adds and removes a leading badge and a trailing Remove action
+    Then focus stays on the same North link
+    And the Remove action can be activated independently when present

@@ -1491,6 +1491,22 @@
       "after": true,
       "scenario": "095/S2",
       "reason": "The picker keeps the authored empty-valued choice selected after activation."
+    },
+    {
+      "example": "ListItem link host survives a badge and an independent trailing action",
+      "field": "readingTargets",
+      "before": {
+        "stableWithBadge": true,
+        "stableWithAction": false,
+        "stableAfterRemoval": false
+      },
+      "after": {
+        "stableWithBadge": true,
+        "stableWithAction": true,
+        "stableAfterRemoval": true
+      },
+      "scenario": "279/S16",
+      "reason": "Adding or removing slot content preserves the existing native link host."
     }
   ]
 }

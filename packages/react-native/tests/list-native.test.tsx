@@ -16,11 +16,57 @@ import { KiList } from '@kimen/react-native/ki-list';
 import * as listItem from '@kimen/react-native/ki-list-item';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
-import { renderThemed, state, themed } from './support.js';
+import { hosts, renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
 const { KiListItem, KiListItemAction } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
+
+it('S14 S16 keeps the focused native link host when start and end content changes', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const navigate = jest.fn();
+  const remove = jest.fn();
+  const ring = '#7458d4';
+  const settings = { ...theme, onNavigate: navigate, tokens: { 'ki-focus-ring-color': ring } };
+  function Badge() {
+    return <Text>New</Text>;
+  }
+  const row = (badge: boolean, trailing: boolean) => (
+    <KiListItem
+      href="/north"
+      start={badge ? <Badge /> : undefined}
+      end={
+        trailing ? (
+          <Pressable role="button" onPress={remove}>
+            <Text>Remove</Text>
+          </Pressable>
+        ) : undefined
+      }
+    >
+      North
+    </KiListItem>
+  );
+  const mounted = await renderThemed(row(false, false), settings);
+  const link = () => screen.getByRole('link', { name: 'North' });
+  const target = link();
+  const hasFocusRing = () => hosts('View').some((host) => styles(host).borderColor === ring);
+  await fireEvent(target, 'focus');
+  expect(hasFocusRing()).toBe(true);
+  await mounted.rerender(themed(row(true, false), settings));
+  expect(link()).toBe(target);
+  expect(hasFocusRing()).toBe(true);
+  await mounted.rerender(themed(row(false, true), settings));
+  expect(link()).toBe(target);
+  expect(within(target).getByText('North')).toBeOnTheScreen();
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  await mounted.rerender(themed(row(false, false), settings));
+  expect(link()).toBe(target);
+  expect(hasFocusRing()).toBe(true);
+  await fireEvent(target, 'accessibilityTap');
+  expect(navigate.mock.calls).toEqual([['/north']]);
+});
 
 it.each(['button', 'link', 'switch', 'composed'] as const)(
   'S12 isolates passive trailing touches and enabled and disabled %s actions',
