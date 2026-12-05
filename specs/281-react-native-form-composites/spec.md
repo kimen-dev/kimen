@@ -341,7 +341,7 @@ Feature: Native form composites expose mobile actions
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
 | S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
 | S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence and use the explicit KiOption accessibilityLabel when provided. A result without a declared caption uses its value as a visible and spoken fallback. Explicitly hidden captions stay out of the option name. |
-| S9 | Applies | Each selected value has a separately named remove action. |
+| S9 | Applies | Each selected value has a separately named remove action sourced from its spoken label, visible caption or value. |
 | S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
 | S12 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
@@ -409,7 +409,7 @@ Feature: Native form composites expose mobile actions
 | S8 | Not applicable | The companion `ki-search` covers this scenario. |
 | S9 | Not applicable | The companion `ki-search` covers this scenario. |
 | S10 | Not applicable | The companion `ki-search` covers this scenario. |
-| S11 | Adapted | A separate remove control replaces the browser keyboard gesture and uses the suggestion’s authored caption, including text passed to a caption component. Selection and removal retain the submitted value. |
+| S11 | Adapted | A separate remove control replaces the browser keyboard gesture and uses the suggestion’s authored caption, including text passed to a caption component. A spoken label takes precedence and an item with a hidden caption uses its visible title or value for removal. Selection and removal retain the submitted value. |
 | S12 | Not applicable | The companion `ki-search` covers this scenario. |
 | S13 | Not applicable | The companion `ki-search` covers this scenario. |
 | S14 | Not applicable | The companion `ki-search` covers this scenario. |

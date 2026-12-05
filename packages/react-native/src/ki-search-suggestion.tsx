@@ -29,10 +29,8 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   const title = plainSlotText(options.children).trim();
   const value = options.value ?? title;
   const label = title || value;
-  const name = resolveAccessibleName({
-    children: options.children,
-    value: options.value,
-  });
+  const captionName = resolveAccessibleName({ children: options.children });
+  const name = captionName ?? options.value;
   if (!owner || !label || (options.recent && value === removed)) return null;
 
   const surface = tokens[owner.fullscreen ? 'ki-search-modal-bg' : 'ki-search-view-bg'];
@@ -50,7 +48,7 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
       <View style={{ flex: 1 }}>
         <ChoiceRow
           label={name}
-          hideCaption={name === undefined}
+          hideCaption={!name}
           description={options.description}
           surface={surface}
           pressedFill={press}
@@ -82,7 +80,7 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
       {options.recent && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={owner.removeLabel.replaceAll('{value}', () => name ?? '')}
+          accessibilityLabel={owner.removeLabel.replaceAll('{value}', () => captionName ?? label)}
           onPress={remove}
           onAccessibilityTap={remove}
           onFocus={() => {

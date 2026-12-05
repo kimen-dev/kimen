@@ -35,12 +35,10 @@ interface ComboChoice {
   description?: string | undefined;
   leading?: ReactNode;
   match?: readonly [number, number];
-  option?: {
-    name: string | undefined;
-    caption: string | undefined;
-    content: ReactNode;
-    hideCaption: boolean;
-  };
+  name?: string | undefined;
+  caption?: string | undefined;
+  content?: ReactNode;
+  hideCaption?: boolean;
 }
 
 interface ChoiceLabel {
@@ -71,19 +69,18 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     if (unique.has(value)) return [];
     unique.add(value);
     const text = optionContent(option);
-    const fallback = !text.display && !text.hideCaption ? value : undefined;
-    const plain = fallback !== undefined || isPlainCaption(text.children);
+    const fallback = text.display || text.hideCaption ? undefined : value;
+    const caption =
+      fallback ?? (isPlainCaption(text.children) ? plainSlotText(text.children) : undefined);
     return [
       {
-        id: value === 'custom' ? 'option:custom' : `option:${value}`,
+        id: `option:${value}`,
         value,
         label: text.display || value,
-        option: {
-          name: text.label ?? fallback,
-          hideCaption: text.hideCaption,
-          caption: plain ? (fallback ?? plainSlotText(text.children)) : undefined,
-          content: plain ? undefined : text.children,
-        },
+        name: text.label ?? fallback,
+        hideCaption: text.hideCaption,
+        caption,
+        content: caption === undefined ? text.children : undefined,
         disabled: option.disabled,
         description: option.description,
         leading: option.start,
@@ -93,12 +90,13 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   const controlled = options.provided.value;
   const value = controlled ? options.value : picked;
   const pickedEmpty = Array.isArray(picked) && picked[0] === '';
-  const firstValue = Array.isArray(value) ? value[0] : value;
-  const hasEmptyChoice = !options.multiple && unique.has('');
+  const arrayValue = Array.isArray(value);
+  const firstValue = arrayValue ? value[0] : value;
   const selected =
-    hasEmptyChoice &&
     firstValue === '' &&
-    (Array.isArray(value) || (controlled && (pickedEmpty || emptyChoiceFrom !== undefined)))
+    !options.multiple &&
+    unique.has('') &&
+    (arrayValue || (controlled && (pickedEmpty || emptyChoiceFrom !== undefined)))
       ? ['']
       : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
@@ -121,7 +119,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   const error = options.disabled ? undefined : custom.error;
   function labelFor(value: string): ChoiceLabel {
     const choice = roster.find((item) => item.value === value);
-    if (choice) return { display: choice.label, name: choice.option?.name };
+    if (choice) return { display: choice.label, name: choice.name };
     return labels.current.get(value) ?? { display: value, name: value };
   }
   const currentLabel = selected[0] === undefined ? undefined : labelFor(selected[0]);
@@ -268,7 +266,10 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                   removable: true,
                   disabled: options.disabled,
                   children: display,
-                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () => name ?? ''),
+                  removeAriaLabel: options.removeLabel.replaceAll(
+                    '{label}',
+                    () => name ?? (display || value),
+                  ),
                   onKiRemove: () => {
                     if (!options.disabled) {
                       commit(selected.filter((item) => item !== value));
@@ -309,15 +310,15 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           </Text>
         )}
         {choices.map((choice) => {
-          const caption = choice.option?.caption ?? choice.label;
+          const caption = choice.caption ?? choice.label;
           const [start, end] = (caption === choice.label
             ? choice.match
             : matchCaption(caption)) ?? [0, 0];
           return (
             <ChoiceRow
               key={choice.id}
-              label={choice.option ? choice.option.name : choice.label}
-              hideCaption={choice.option?.hideCaption}
+              label={choice.id === 'custom' ? choice.label : choice.name}
+              hideCaption={choice.hideCaption}
               description={choice.description}
               leading={choice.leading}
               selected={selected.includes(choice.value)}
@@ -328,7 +329,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                 choose(choice);
               }}
             >
-              {choice.option?.content ?? (
+              {choice.content ?? (
                 <>
                   {caption.slice(0, start)}
                   <Text style={{ color: tokens['ki-combobox-match-fg'] }}>

@@ -39,6 +39,29 @@ it.each([View, Caption])(
   },
 );
 
+it('S11 keeps recent removal actions distinct when their captions are hidden', async () => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiSearch mode="docked" open onKiRemoveRecent={remove}>
+      <KiSearchSuggestion recent>
+        <Text accessibilityElementsHidden>Paris</Text>
+      </KiSearchSuggestion>
+      <KiSearchSuggestion recent>
+        <Text accessibilityElementsHidden>Rome</Text>
+      </KiSearchSuggestion>
+      <KiSearchSuggestion recent value="">
+        <Text accessibilityElementsHidden>Berlin</Text>
+      </KiSearchSuggestion>
+    </KiSearch>,
+    { groups: [tokens] },
+  );
+  expect(screen.getByRole('button', { name: 'Remove Paris' })).toBeOnTheScreen();
+  expect(screen.queryByText('Berlin')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove Rome' }));
+  expect(remove.mock.calls).toEqual([[{ value: 'Rome' }]]);
+  expect(screen.queryByRole('button', { name: 'Remove Rome' })).toBeNull();
+});
+
 it('S5 S11 S21 highlights a label and exposes a separate touch-sized recent removal', async () => {
   const remove = jest.fn();
   await renderThemed(

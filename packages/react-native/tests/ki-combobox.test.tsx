@@ -334,6 +334,24 @@ it('S2 S8 displays and names the value when an undeclared caption renders nothin
   expect(change.mock.calls).toEqual([[{ value: 'company-001' }]]);
 });
 
+it('S7 S9 distinguishes removal actions when two option captions are hidden from speech', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Company" multiple value={['acme', 'globex']} onChange={change}>
+      <KiOption value="acme">
+        <Text accessibilityElementsHidden>Acme</Text>
+      </KiOption>
+      <KiOption value="globex">
+        <Text accessibilityElementsHidden>Globex</Text>
+      </KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  expect(screen.getByRole('button', { name: 'Remove Acme' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove Globex' }));
+  expect(change.mock.calls).toEqual([[{ value: ['acme'] }]]);
+});
+
 it('S4 S13 S14 S15 S16 loading replaces options and follows themed RTL surfaces', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const component = (loading: boolean) => (
