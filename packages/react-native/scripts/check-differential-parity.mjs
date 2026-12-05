@@ -9,11 +9,19 @@ import { nativeRoot, workspace } from './shared-logic.mjs';
 const require = createRequire(import.meta.url);
 const fixtures = [
   'tests/native-differential-parity.test.tsx',
+  'tests/native-differential-matrix.test.tsx',
   'tests/native-differential-timeline.test.tsx',
 ];
-const { revision, differences } = JSON.parse(
-  readFileSync(new URL('./fixtures/native-parity-allowlist.json', import.meta.url), 'utf8'),
-);
+function readFixture(name) {
+  return JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
+}
+
+const { revision, differences: scenarios } = readFixture('native-parity-allowlist');
+const matrix = readFixture('native-parity-matrix-allowlist');
+const differences = [
+  ...scenarios,
+  ...matrix.flatMap(({ examples, ...rule }) => examples.map((example) => ({ example, ...rule }))),
+];
 
 function run(file, args, cwd, env = process.env) {
   execFileSync(file, args, { cwd, env, stdio: 'inherit' });

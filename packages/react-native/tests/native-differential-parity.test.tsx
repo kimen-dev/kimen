@@ -6,15 +6,11 @@ import {
   computeAccessibleName,
   computeAriaChecked,
   computeAriaValue,
-  getRole,
-  isAccessibilityElement,
-  isHiddenFromAccessibility,
 } from '@testing-library/react-native/dist/helpers/accessibility';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { TestInstance } from 'test-renderer';
 
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
@@ -31,6 +27,7 @@ import * as paginationEntry from '@kimen/react-native/ki-pagination';
 import { KiProgress } from '@kimen/react-native/ki-progress';
 import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
 import { KiSelect } from '@kimen/react-native/ki-select';
+import { display, reading } from './native-parity-observation.js';
 import { announce, reducedMotionTheme, renderThemed, themed } from './support.js';
 import { markdownGroups } from './message-support.js';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
@@ -156,42 +153,6 @@ interface Observation {
   press?: unknown;
 }
 const results: Record<string, Observation> = {};
-
-function targets(root = screen.container) {
-  return root.queryAll((node) => !isHiddenFromAccessibility(node) && isAccessibilityElement(node));
-}
-
-function reading(root?: TestInstance) {
-  return targets(root).flatMap((node) => {
-    const name = computeAccessibleName(node);
-    if (!name) return [];
-    for (let parent = node.parent; parent; parent = parent.parent) {
-      // A caption grouped by a native link or option is read as part of that target.
-      if (getRole(node) === 'text' && isAccessibilityElement(parent)) return [];
-    }
-    return [{ role: getRole(node), name }];
-  });
-}
-
-function display(root = screen.container) {
-  function hidden(node: TestInstance) {
-    return StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)?.display === 'none';
-  }
-  function runs(node: TestInstance): string {
-    if (hidden(node)) return '';
-    return node.children.map((child) => (typeof child === 'string' ? child : runs(child))).join('');
-  }
-  return root
-    .queryAll((node) => {
-      if (node.type !== 'Text' || hidden(node)) return false;
-      for (let parent = node.parent; parent; parent = parent.parent) {
-        if (parent.type === 'Text' || hidden(parent)) return false;
-      }
-      return true;
-    })
-    .map(runs)
-    .filter(Boolean);
-}
 
 function mount(view: ReactElement, onNavigate?: (href: string) => void) {
   return renderThemed(view, {
