@@ -104,6 +104,7 @@ function CalendarEventMark({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
+      testID={`kimen-calendar-event-mark-${String(paint.keylines.length)}`}
       style={{ width: size, height: size }}
     >
       {paint.keylines.map((backgroundColor, index) => {

@@ -187,25 +187,72 @@ function paintedBackdrop(node: ReturnType<typeof screen.getByRole>) {
   return layers.reduce((canvas, color) => painted(color, canvas), paintColor('#ffffff').rgb);
 }
 
-function eventMarkPaint(event: ReturnType<typeof screen.getByRole>, size: unknown) {
+const markParts = (mark: PaintNode) => mark.queryAll((node) => node !== mark);
+
+function eventMarkPaint(
+  event: PaintNode,
+  size: number | undefined,
+  band: number,
+  readParts = markParts,
+) {
+  if (size === undefined || size <= 0) throw new Error('Expected a positive Calendar mark size');
   const surface = paintedBackdrop(event);
   const views = event.queryAll((node) => node.type.startsWith('View'));
   const mark = first(
-    views.filter(
-      (node) => node.props.accessibilityElementsHidden === true && styles(node).width === size,
+    views.filter((node) =>
+      /^kimen-calendar-event-mark-\d+$/u.test(
+        typeof node.props.testID === 'string' ? node.props.testID : '',
+      ),
     ),
   );
-  const colors = [mark, ...mark.queryAll((node) => node !== mark)]
-    .map((node) => styles(node).backgroundColor)
-    .filter((ink): ink is string => typeof ink === 'string');
+  expect(mark.props.accessibilityElementsHidden).toBe(true);
+  expect(styles(mark)).toMatchObject({ width: size, height: size });
+  const keylineCount = Number(String(mark.props.testID).split('-').at(-1));
+  const parts = readParts(mark);
+  const center = parts.at(-1);
+  if (!center || styles(center).borderRadius !== size / 2)
+    throw new Error('Expected the center disk of the Calendar event mark');
+  const { backgroundColor: centerColor } = styles(center);
+  expect(styles(center)).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    borderRadius: size / 2,
+  });
+  expect(paintColor(centerColor).opacity).toBeGreaterThan(0);
+  const keylines = parts.slice(0, -1);
+  if (keylines.length !== keylineCount)
+    throw new Error(
+      `Expected ${String(keylineCount)} Calendar mark keylines, found ${String(keylines.length)}`,
+    );
+  if (keylineCount > 0) expect(band).toBeGreaterThan(0);
   const fill = painted(styles(first(views)).backgroundColor, surface);
   let backdrop = fill;
-  const ratios = colors.map((color) => {
-    const ratio = contrast(color, backdrop);
-    backdrop = painted(color, backdrop);
+  const keylineRatios = keylines.map((keyline, index) => {
+    const outset = band * (keylineCount - index);
+    const paint = styles(keyline);
+    expect(paint).toMatchObject({
+      position: 'absolute',
+      top: -outset,
+      bottom: -outset,
+      start: -outset,
+      end: -outset,
+      borderRadius: size / 2 + outset,
+    });
+    expect(paintColor(paint.backgroundColor).opacity).toBeGreaterThan(0);
+    const ratio = contrast(paint.backgroundColor, backdrop);
+    backdrop = painted(paint.backgroundColor, backdrop);
     return ratio;
   });
-  return { colors, ratios, fill, surface };
+  return {
+    centerColor,
+    centerRatio: contrast(centerColor, backdrop),
+    keylineRatios,
+    fill,
+    surface,
+  };
 }
 
 it.each(appearanceProfiles)(
@@ -233,6 +280,7 @@ it.each(appearanceProfiles)(
     const heading = screen.getByRole('header');
     expect(contrast(styles(heading).color, paintedBackdrop(heading))).toBeGreaterThanOrEqual(4.5);
     const tokenValues = group.select({ scheme, ...settings });
+    const band = theme({ scheme, ...settings }).tokens['ki-control-border-width'];
     const pairs: [string, number][] = [];
     for (const [index, category] of categories.entries()) {
       const event = () => screen.getByRole('button', { name: `Review, All day, ${category}` });
@@ -240,16 +288,17 @@ it.each(appearanceProfiles)(
 
       for (const phase of ['rest', 'pressed']) {
         if (phase === 'pressed') await fireEvent(event(), 'pressIn');
-        const { colors, ratios, fill } = eventMarkPaint(
+        const { centerColor, centerRatio, keylineRatios, fill } = eventMarkPaint(
           event(),
           tokenValues['ki-calendar-event-mark-size'],
+          band,
         );
-        expect(colors.at(-1)).toBe(tokenValues[token]);
+        expect(centerColor).toBe(tokenValues[token]);
         const label = screen.getByText(`Review, All day, ${category}`);
         expect(contrast(styles(label).color, fill)).toBeGreaterThanOrEqual(4.5);
-        for (const [layer, ratio] of ratios.entries()) {
-          const pair = ratios.length === 1 ? 'mark / fill' : `paint layer ${String(layer + 1)}`;
-          pairs.push([`${token} at ${phase}: ${pair}`, ratio]);
+        pairs.push([`${token} at ${phase}: mark center`, centerRatio]);
+        for (const [layer, ratio] of keylineRatios.entries()) {
+          pairs.push([`${token} at ${phase}: keyline ${String(layer + 1)}`, ratio]);
         }
       }
       await fireEvent(event(), 'pressOut');
@@ -286,6 +335,7 @@ it('S5 meets non-text contrast over arbitrary host backgrounds', async () => {
   const event = () => screen.getByRole('button', { name: 'Review, All day, D' });
   await fireEvent(event(), 'pressIn');
   const size = calendar.select({ scheme: 'light' })['ki-calendar-event-mark-size'];
+  const band = themeSelector('onmars')({ scheme: 'light' }).tokens['ki-control-border-width'];
 
   await fc.assert(
     fc.asyncProperty(stacks, async ({ mark, fill, surface, page, canvas, host }) => {
@@ -301,9 +351,9 @@ it('S5 meets non-text contrast over arbitrary host backgrounds', async () => {
           },
         }),
       );
-      const result = eventMarkPaint(event(), size);
-      expect(result.ratios.length).toBeGreaterThan(0);
-      expect(Math.min(...result.ratios)).toBeGreaterThanOrEqual(3);
+      const result = eventMarkPaint(event(), size, band);
+      expect(result.centerRatio).toBeGreaterThanOrEqual(3);
+      expect(Math.min(...result.keylineRatios)).toBeGreaterThanOrEqual(3);
       expect(result.surface).toEqual(painted(surface, paintColor(canvas).rgb).map(Math.round));
       expect(result.fill).toEqual(painted(fill, result.surface));
     }),
@@ -532,6 +582,7 @@ function visibleStroke(width: unknown, color: unknown): boolean {
 async function verifyCalendarPalette(
   palette: (typeof paletteSweep)[number],
   readStyle: (node: PaintNode) => ReturnType<typeof styles> = styles,
+  readMarkParts = markParts,
 ): Promise<void> {
   const { scheme, background, base, ink, fill, mark, dark, light, host } = palette;
   const categories = ['D', 'A', 'B', 'Work'];
@@ -593,6 +644,7 @@ async function verifyCalendarPalette(
     expect(backing).toEqual(painted(background, opaqueBase).map(Math.round));
     expect(screen.getAllByRole('columnheader')).toHaveLength(7);
     const size = calendar.select({ scheme })['ki-calendar-event-mark-size'];
+    const markBand = themeSelector('onmars')({ scheme }).tokens['ki-control-border-width'];
     const failures = new Map<string, { ratio: number; minimum: number }>();
     function checkRatio(pair: string, ratio: number, minimum: number) {
       if (ratio < minimum && ratio < (failures.get(pair)?.ratio ?? minimum)) {
@@ -688,10 +740,10 @@ async function verifyCalendarPalette(
           expect(readStyle(control).backgroundColor).toBe(unselectedViewFill);
         }
         if (name.startsWith('Review')) {
-          const paint = eventMarkPaint(button(name), size);
-          expect(paint.ratios.length).toBeGreaterThan(0);
-          for (const [layer, ratio] of paint.ratios.entries()) {
-            checkRatio(`${name} ${phase} mark boundary ${String(layer)}`, ratio, 3);
+          const paint = eventMarkPaint(button(name), size, markBand, readMarkParts);
+          checkRatio(`${name} ${phase} mark center`, paint.centerRatio, 3);
+          for (const [layer, ratio] of paint.keylineRatios.entries()) {
+            checkRatio(`${name} ${phase} mark keyline ${String(layer + 1)}`, ratio, 3);
           }
         }
         if (phase === 'pressed') checkText();
@@ -780,6 +832,26 @@ it.each([
   await expect(verifyCalendarPalette(first(paletteSweep), corruptStroke)).rejects.toThrow(
     diagnostic,
   );
+});
+
+it('S5 sweep rejects a missing center disk even when the keylines are visible', async () => {
+  const omitCenter = (mark: PaintNode) => {
+    const parts = markParts(mark);
+    return parts.length > 1 ? parts.slice(0, -1) : parts;
+  };
+  await expect(verifyCalendarPalette(first(paletteSweep), styles, omitCenter)).rejects.toThrow(
+    /center disk/u,
+  );
+});
+
+it('S5 sweep rejects a missing keyline even when the center disk is visible', async () => {
+  const omitFirstKeyline = (mark: PaintNode) => {
+    const parts = markParts(mark);
+    return parts.length > 1 ? parts.slice(1) : parts;
+  };
+  await expect(
+    verifyCalendarPalette(first(paletteSweep), styles, omitFirstKeyline),
+  ).rejects.toThrow(/mark keylines/u);
 });
 
 it.each([
