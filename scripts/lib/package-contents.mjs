@@ -122,7 +122,9 @@ export const packageContentRules = Object.freeze({
     // Textarea validity, message guidance, and commit handling bring the
     // archive to 1,414,296 B with pinned fflate and 5,571,028 B unpacked.
     // Reserve 64 B.
-    budget: Object.freeze({ packed: 1_414_360, unpacked: 5_571_092 }),
+    // Textarea paste handling and localized errors bring the archive to
+    // 1,414,840 B with pinned fflate and 5,572,203 B unpacked. Reserve 64 B.
+    budget: Object.freeze({ packed: 1_414_904, unpacked: 5_572_267 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

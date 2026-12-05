@@ -1,6 +1,6 @@
 {
   "./genui": 73115,
-  "./genui/all": 196276,
+  "./genui/all": 196639,
   "genui:ten-tag-app": 117763,
   "./genui-inventory": 699,
   "./ki-avatar": 1675,
@@ -56,7 +56,7 @@
   "./ki-radio": 1475,
   "./ki-radio-group": 2818,
   "./ki-switch": 2425,
-  "./ki-textarea": 4531,
+  "./ki-textarea": 4838,
   "./theme/onmars/ki-checkbox": 1273,
   "./theme/onmars/ki-checkbox-group": 450,
   "./theme/onmars/ki-input": 1650,
