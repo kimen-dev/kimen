@@ -9,6 +9,7 @@ import {
   I18nManager,
   Image,
   Platform,
+  Pressable,
   StyleSheet,
   processColor,
 } from 'react-native';
@@ -20,7 +21,7 @@ import { ComponentPage, Gallery, pages } from '../src/Gallery';
 import { Presentation } from '../src/Presentation';
 import { copy } from '../src/copy';
 import type { Fixture, Page } from '../src/model';
-import { fixtureNodes, initialAppearance, schemes } from '../src/model';
+import { densities, fixtureNodes, initialAppearance, schemes } from '../src/model';
 import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
 import { inspectFixtureValue } from './fixture-value';
 import { layoutOverlay, measureOverlays } from './overlay-layout';
@@ -32,6 +33,7 @@ import {
   inspectFocus,
   inspectNamedGlyphs,
   inspectRenderedTree,
+  inspectTouchTargets,
   renderedText,
 } from './rendered-invariants';
 
@@ -75,13 +77,16 @@ function TestPage({ page }: { readonly page: Page }) {
 
 const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
 const combinations = pages.flatMap((page) =>
-  appearances.map(({ theme, scheme }) => ({
-    tag: page.tag,
-    themeId: theme.id,
-    theme,
-    scheme,
-    page,
-  })),
+  appearances.flatMap(({ theme, scheme }) =>
+    densities.map((density) => ({
+      tag: page.tag,
+      themeId: theme.id,
+      theme,
+      scheme,
+      density,
+      page,
+    })),
+  ),
 );
 
 afterAll(() => {
@@ -89,13 +94,13 @@ afterAll(() => {
 });
 
 it.each(combinations)(
-  'S1 renders every $tag state with $themeId $scheme without diagnostics',
-  async ({ theme, scheme, page }) => {
+  'S1 renders every $tag state with $themeId $scheme $density without diagnostics',
+  async ({ theme, scheme, density, page }) => {
     // Android exposes hardware focus paint in the host tree. iOS Full
     // Keyboard Access additionally paints indicators in the OS layer.
     jest.replaceProperty(Platform, 'OS', 'android');
     measureOverlays();
-    const options = { scheme };
+    const options = { scheme, density };
     const { tokens } = theme.select(options);
     const focusColors = new Set(
       [tokens, ...theme.groups.map((group) => group.select(options))].flatMap((group) =>
@@ -103,7 +108,7 @@ it.each(combinations)(
       ),
     );
     await render(
-      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme, density }}>
         <TestPage page={page} />
       </Presentation>,
     );
@@ -126,6 +131,7 @@ it.each(combinations)(
           tokens['ki-surface-base'],
           stateViolations,
         );
+        inspectTouchTargets(controls, stateViolations);
         await inspectFocus(controls, focusColors, stateViolations);
       };
       if (fixture.props['open'] === true) await layoutOverlay(example);
@@ -1175,4 +1181,35 @@ it('S1 connects authored card footer actions and the Projects header destination
   await advanceExamples(2);
   await fireEvent.press(screen.getByRole('link', { name: 'Projects' }));
   expect(screen.getByText('Opened /projects')).toBeVisible();
+});
+
+it('S1 rejects an undersized painted Contrast mode action and accepts usable hit slop', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  await advanceExamples(2);
+  const action = screen.getByRole('button', { name: 'Contrast mode' });
+  const actionStyle = action.props['style'];
+  const flatten = StyleSheet.flatten;
+  jest
+    .spyOn(StyleSheet, 'flatten')
+    .mockImplementation((style) =>
+      style === actionStyle ? { width: 24, height: 24 } : flatten(style),
+    );
+  const violations: string[] = [];
+  inspectTouchTargets([action], violations);
+  expect(violations).toEqual([
+    'target: Contrast mode resolves to 24 × 24 dp; expected at least 44 × 44 dp',
+  ]);
+
+  await render(
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Padded action"
+      hitSlop={10}
+      style={{ width: 24, height: 24 }}
+    />,
+  );
+  const paddedViolations: string[] = [];
+  inspectTouchTargets([screen.getByRole('button', { name: 'Padded action' })], paddedViolations);
+  expect(paddedViolations).toEqual([]);
 });

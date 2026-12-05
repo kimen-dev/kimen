@@ -146,7 +146,7 @@ export function KiConversationList(props: KiConversationListProps) {
   const gap = tokens['ki-layout-spacing-sm'];
   const field = {
     flex: 1,
-    minWidth: tokens['ki-layout-spacing-zero'],
+    minWidth: tokens['ki-layout-touch-target'],
     minHeight: tokens['ki-layout-touch-target'],
     paddingHorizontal: gap,
     borderWidth: tokens['ki-control-border-width'],

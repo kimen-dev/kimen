@@ -329,6 +329,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             ...typography['body-1'],
             flexGrow: 1,
             flexShrink: 1,
+            minWidth: tokens['ki-control-size-touch'],
             minHeight: Math.max(
               tokens['ki-control-size-touch'],
               tokens[modal ? 'ki-search-modal-bar-height' : 'ki-search-bar-height'],

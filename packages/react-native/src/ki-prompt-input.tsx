@@ -540,7 +540,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
         }}
         style={{
           ...textStyle,
-          minWidth: zero,
+          minWidth: tokens['ki-control-size-touch'],
           height: Math.max(minimum, Math.min(maximum, contentHeight)),
           paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
           paddingVertical: editorPad,

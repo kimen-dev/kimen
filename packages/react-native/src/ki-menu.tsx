@@ -245,6 +245,7 @@ export function KiMenu(props: KiMenuProps) {
                     }}
                     style={{
                       ...text,
+                      minWidth: tokens['ki-layout-touch-target'],
                       minHeight: tokens['ki-layout-touch-target'],
                       paddingHorizontal: tokens['ki-menu-inline-padding'],
                       borderColor: tokens['ki-outline-control'],

@@ -194,7 +194,10 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           const state = options.disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
           return {
             minHeight: target,
-            minWidth: tokens['ki-select-min-inline-size'],
+            minWidth: Math.max(
+              tokens['ki-control-size-touch'],
+              tokens['ki-select-min-inline-size'],
+            ),
             maxWidth: 'auto',
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -301,6 +304,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
                 borderColor: tokens['ki-select-rest-border'],
                 borderWidth: tokens['ki-select-border-width'],
                 borderRadius: tokens['ki-select-radius'],
+                minWidth: tokens['ki-control-size-touch'],
                 minHeight: target,
                 paddingStart: tokens['ki-select-padding-inline'],
                 paddingEnd: tokens['ki-select-padding-inline'],

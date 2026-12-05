@@ -982,6 +982,7 @@ function ChipRemovalExample({ node }: { readonly node: FixtureNode }) {
         style={{
           ...typography['body-1'],
           color: tokens['ki-text-high-em'],
+          minWidth: tokens['ki-layout-touch-target'],
           minHeight: tokens['ki-layout-touch-target'],
           ...focus.outline,
         }}

@@ -258,6 +258,8 @@ export const checked = {
   edits: 0,
   values: 0,
   focus: 0,
+  targets: 0,
+  presentations: 0,
 };
 
 export function inspectRenderedTree(
@@ -267,6 +269,7 @@ export function inspectRenderedTree(
   violations: string[],
 ) {
   const elements = example.queryAll(visible);
+  checked.presentations += 1;
   const base = rgba(baseColor);
   if (!base) throw new Error('Unresolved gallery base colour');
   const controls = elements.filter(control);
@@ -325,6 +328,81 @@ export function inspectRenderedTree(
     }
   }
   return controls;
+}
+
+function targetSize(host: TestInstance, dimension: 'width' | 'height'): number {
+  const paint = style(host);
+  const minimum = dimension === 'width' ? paint.minWidth : paint.minHeight;
+  const maximum = dimension === 'width' ? paint.maxWidth : paint.maxHeight;
+  const size = paint[dimension];
+  const percent = typeof size === 'string' && size.endsWith('%');
+  const parent = host.parent;
+  const container = parent ? style(parent) : undefined;
+  const padding =
+    dimension === 'width'
+      ? Number(container?.paddingStart ?? container?.paddingHorizontal ?? container?.padding ?? 0) +
+        Number(container?.paddingEnd ?? container?.paddingHorizontal ?? container?.padding ?? 0)
+      : Number(container?.paddingTop ?? container?.paddingVertical ?? container?.padding ?? 0) +
+        Number(container?.paddingBottom ?? container?.paddingVertical ?? container?.padding ?? 0);
+  const row = container?.flexDirection === 'row' || container?.flexDirection === 'row-reverse';
+  const crossAxis = row ? dimension === 'height' : dimension === 'width';
+  const stretched =
+    crossAxis && (paint.alignSelf ?? container?.alignItems ?? 'stretch') === 'stretch';
+  const filled = parent && (percent || (stretched && paint.position !== 'absolute'));
+  const available = filled ? Math.max(0, targetSize(parent, dimension) - padding) : 0;
+  const contents = host.children.reduce((largest, child) => {
+    if (typeof child === 'string') return largest;
+    const paint = style(child);
+    if (paint.position === 'absolute' || paint.display === 'none') return largest;
+    const fixed = paint[dimension];
+    const minimum = dimension === 'width' ? paint.minWidth : paint.minHeight;
+    return Math.max(
+      largest,
+      typeof fixed === 'number' ? fixed : 0,
+      typeof minimum === 'number' ? minimum : 0,
+    );
+  }, 0);
+  const resolvedSize =
+    typeof size === 'number'
+      ? size
+      : percent
+        ? (available * Number.parseFloat(size)) / 100
+        : Math.max(available, contents);
+  return Math.min(
+    Math.max(typeof minimum === 'number' ? minimum : 0, resolvedSize),
+    typeof maximum === 'number' ? maximum : Infinity,
+  );
+}
+
+export function inspectTouchTargets(controls: readonly TestInstance[], violations: string[]) {
+  for (const host of controls) {
+    if (disabled(host) || (!actionRoles.has(String(role(host))) && !editable(host))) continue;
+    const hitSlop = host.props['hitSlop'];
+    const padding = (first: string, last: string) =>
+      typeof hitSlop === 'number'
+        ? hitSlop * 2
+        : Number(hitSlop?.[first] ?? 0) + Number(hitSlop?.[last] ?? 0);
+    const effective = (dimension: 'width' | 'height', expansion: number) => {
+      const bounds = ancestry(host)
+        .slice(1)
+        .flatMap((parent, index) => {
+          const paint = style(parent);
+          const size =
+            paint[dimension] ?? (dimension === 'width' ? paint.maxWidth : paint.maxHeight);
+          return (index === 0 || paint.overflow === 'hidden') && typeof size === 'number'
+            ? [size]
+            : [];
+        });
+      return Math.min(targetSize(host, dimension) + expansion, ...bounds);
+    };
+    const width = effective('width', padding('left', 'right'));
+    const height = effective('height', padding('top', 'bottom'));
+    checked.targets += 1;
+    if (width < 44 || height < 44)
+      violations.push(
+        `target: ${elementName(host)} resolves to ${width} × ${height} dp; expected at least 44 × 44 dp`,
+      );
+  }
 }
 
 export async function inspectFocus(

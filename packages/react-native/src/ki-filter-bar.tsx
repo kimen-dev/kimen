@@ -264,6 +264,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             }}
             style={{
               ...typography['body-1'],
+              minWidth: target,
               minHeight: target,
               flexGrow: 1,
               flexShrink: 1,
