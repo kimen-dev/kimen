@@ -89,7 +89,15 @@ it('S16 keeps the edited primary caption and link focus when a secondary action 
   const settings = { ...theme, onNavigate: navigate, tokens: { 'ki-focus-ring-color': ring } };
   function Draft() {
     const [revision, edit] = useState(0);
-    return <Text onPress={() => { edit(revision + 1); }}>Draft {revision}</Text>;
+    return (
+      <Text
+        onPress={() => {
+          edit(revision + 1);
+        }}
+      >
+        Draft {revision}
+      </Text>
+    );
   }
   const row = (secondary: boolean) => (
     <KiListItem
@@ -125,6 +133,30 @@ it('S16 keeps the edited primary caption and link focus when a secondary action 
   expect(navigate).not.toHaveBeenCalled();
   await view.rerender(themed(row(false), settings));
   expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+});
+
+it('S14 names a generated link from its caption rather than its selection value', async () => {
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  function OpaqueCaption() {
+    return <Text>South</Text>;
+  }
+  const navigate = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem href="/north" value="north-001">
+        <Caption>North</Caption>
+      </KiListItem>
+      <KiListItem href="/south" value="south-001">
+        <OpaqueCaption />
+      </KiListItem>
+    </KiList>,
+    { ...theme, onNavigate: navigate },
+  );
+  await userEvent.setup().press(screen.getByRole('link', { name: 'North' }));
+  await userEvent.setup().press(screen.getByRole('link', { name: 'South' }));
+  expect(navigate.mock.calls).toEqual([['/north'], ['/south']]);
 });
 
 it.each(['button', 'link', 'switch', 'composed'] as const)(

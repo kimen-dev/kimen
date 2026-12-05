@@ -44,6 +44,23 @@ it('S2 S6 S8 restores and submits the primary value of a secondary-only row', as
   expect(onKiChange.mock.calls).toEqual([[{ value: '' }]]);
 });
 
+it('S2 S6 names a selectable row from authored caption text instead of its identifier', async () => {
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem value="north-001">
+        <Caption>North</Caption>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'North' }));
+  expect(change.mock.calls).toEqual([[{ value: 'north-001' }]]);
+});
+
 it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out of hardware focus', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const change = jest.fn(() => {

@@ -37,7 +37,7 @@ import { ContentFocus, useContentFocus } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { resolveAccessibleName } from './inline-label.js';
+import { inlineLabel, resolveAccessibleName } from './inline-label.js';
 import { ListRowContext } from './list-row.js';
 import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
@@ -168,7 +168,9 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const checked = option && (group?.selected.has(id) ?? false);
   const authored = isNativeLink(children) && children.props.href !== undefined;
   const caption = authored ? children.props.children : children;
-  const primary = normalizeListItemText(rowText(caption));
+  const primary = normalizeListItemText(
+    rowText(caption) || inlineLabel(caption, false, isAuthoredControl),
+  );
   const detail = normalizeListItemText(rowText(secondary));
   const label = listItemLabel(primary, detail);
   const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
@@ -293,8 +295,11 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     end: zero,
   };
   const role = option ? (mode === 'single' ? 'radio' : 'checkbox') : 'link';
+  const name = option
+    ? label || value
+    : primary || (!hasTextOrContent(caption) ? detail : undefined);
   const semantics = {
-    accessibilityLabel: resolveAccessibleName({ text: label, value }),
+    accessibilityLabel: name === '' ? undefined : name,
     accessibilityState: { disabled: unavailable, checked: option ? checked : undefined },
     accessibilityHint: primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
