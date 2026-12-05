@@ -226,17 +226,16 @@ describe('localized entry', () => {
     try {
       const { WebWeekData, prepareWeekData } = await import('./ki-date-picker.week-data.web');
       const tag = 'en-GB-u-rg-usca';
-      const failed = new WebWeekData();
       const failedUpdate = vi.fn();
-      failed.load(tag, undefined, failedUpdate);
+      const failed = new WebWeekData(failedUpdate);
+      expect(failed.firstDay(tag)).toBe(1);
       await expect(prepareWeekData(tag)).resolves.toBe(false);
       expect(failed.firstDay(tag)).toBe(1);
-      failed.load(tag, undefined, failedUpdate);
       expect(failedUpdate).not.toHaveBeenCalled();
 
       vi.doUnmock('./ki-date-picker.subdivisions');
-      const fresh = new WebWeekData();
-      fresh.load(tag, undefined, vi.fn());
+      const fresh = new WebWeekData(vi.fn());
+      expect(fresh.firstDay(tag)).toBe(1);
       await expect(prepareWeekData(tag)).resolves.toBe(true);
       expect(fresh.firstDay(tag)).toBe(0);
       expect(failed.firstDay(tag)).toBe(1);

@@ -6,6 +6,19 @@ let loading: Promise<boolean> | undefined;
 const ignoreSubdivision = () => undefined;
 const mayHaveSubdivisionOverride = /-(?:rg|sd)-/iu;
 
+function loadSubdivisionLookup(): Promise<boolean> {
+  return (loading ??= import('./ki-date-picker.subdivisions').then(
+    (module) => {
+      findSubdivision = module.findSubdivisionRegion;
+      return true;
+    },
+    () => {
+      loading = undefined;
+      return false;
+    },
+  ));
+}
+
 export function prepareWeekData(language: string, override?: number): Promise<boolean> | undefined {
   if (findSubdivision || !mayHaveSubdivisionOverride.test(language)) return undefined;
   let pending: Promise<boolean> | undefined;
@@ -14,16 +27,7 @@ export function prepareWeekData(language: string, override?: number): Promise<bo
     override,
     language,
     () => {
-      pending = loading ??= import('./ki-date-picker.subdivisions').then(
-        (module) => {
-          findSubdivision = module.findSubdivisionRegion;
-          return true;
-        },
-        () => {
-          loading = undefined;
-          return false;
-        },
-      );
+      pending = loadSubdivisionLookup();
       return undefined;
     },
     true,
@@ -31,32 +35,45 @@ export function prepareWeekData(language: string, override?: number): Promise<bo
   return pending;
 }
 
-export function webFirstWeekday(language: string, override?: number, fallbackOnly = false): number {
+export function webFirstWeekday(language: string, override?: number): number {
   return firstWeekday(
     language,
     override,
     language,
-    fallbackOnly ? ignoreSubdivision : (findSubdivision ?? ignoreSubdivision),
+    findSubdivision ?? ignoreSubdivision,
     mayHaveSubdivisionOverride.test(language),
   );
 }
 
 export class WebWeekData {
-  // Undefined means no request. False pins the fallback while pending and after failure.
-  #exact?: boolean;
+  // Keep the fallback while the request is pending and for this instance after failure.
+  #fallback = false;
+  #redraw: () => void;
 
-  firstDay(language: string, override?: number): number {
-    return webFirstWeekday(language, override, this.#exact === false);
+  constructor(redraw: () => void) {
+    this.#redraw = redraw;
   }
 
-  load(language: string, override: number | undefined, update: () => void): void {
-    if (this.#exact !== undefined) return;
-    const request = prepareWeekData(language, override);
-    if (!request) return;
-    this.#exact = false;
-    void request.then((loaded) => {
-      this.#exact = loaded;
-      if (loaded) update();
+  #resolve: SubdivisionLookup = (value, region, suffix) => {
+    if (this.#fallback) return undefined;
+    if (findSubdivision) return findSubdivision(value, region, suffix);
+    this.#fallback = true;
+    void loadSubdivisionLookup().then((loaded) => {
+      if (loaded) {
+        this.#fallback = false;
+        this.#redraw();
+      }
     });
+    return undefined;
+  };
+
+  firstDay(language: string, override?: number): number {
+    return firstWeekday(
+      language,
+      override,
+      language,
+      this.#resolve,
+      mayHaveSubdivisionOverride.test(language),
+    );
   }
 }

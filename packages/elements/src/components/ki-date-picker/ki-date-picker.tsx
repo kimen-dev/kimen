@@ -75,8 +75,11 @@ export class KiDatePicker {
   #input: HTMLInputElement | undefined;
   #trigger: HTMLButtonElement | undefined;
   #popup: HTMLElement | undefined;
-  #focusDayAfterRender = false;
-  #weekData = new WebWeekData();
+  #focusDayAfterRender: string | undefined;
+  #openingCalendar = false;
+  #weekData = new WebWeekData(() => {
+    if (this.#open && this.host.isConnected) forceUpdate(this);
+  });
   #renderedWeekStart = 1;
   // Whether the person's edit or a form reset withdrew `custom-error`.
   #customErrorWithdrawn = false;
@@ -173,10 +176,6 @@ export class KiDatePicker {
     return normalizeValue(this.value, this.mode, ...this.#bounds);
   }
 
-  get #weekStart(): number {
-    return this.#weekData.firstDay(this.#resolvedLocale, this.firstDayOfWeek);
-  }
-
   connectedCallback(): void {
     this.syncForm();
   }
@@ -186,9 +185,10 @@ export class KiDatePicker {
   }
 
   componentDidRender(): void {
-    if (this.#focusDayAfterRender && this.#popup) {
-      this.#focusDayAfterRender = false;
-      const day = this.#popup.querySelector<HTMLButtonElement>('.day[tabindex="0"]');
+    const date = this.#focusDayAfterRender;
+    this.#focusDayAfterRender = undefined;
+    if (date && this.#popup) {
+      const day = this.#popup.querySelector<HTMLButtonElement>(`[data-date="${date}"]`);
       (day ?? this.#popup).focus();
     }
   }
@@ -329,29 +329,17 @@ export class KiDatePicker {
   #onCalendarToggle = ({ newState }: Pick<ToggleEvent, 'newState'>): void => {
     if (newState === 'closed') {
       this.draft = undefined;
-      this.#focusDayAfterRender = false;
+      this.#focusDayAfterRender = undefined;
+      this.#openingCalendar = false;
       return;
     }
     this.#today = todayDate();
     const { draft, active } = calendarDraft(this.#savedValue, this.#today, ...this.#bounds);
     this.draft = draft;
     this.active = active;
-    this.#focusDayAfterRender = true;
-    this.#loadCalendarWeekData();
+    this.#openingCalendar = true;
+    this.#focusDayAfterRender = active;
   };
-
-  @Watch('firstDayOfWeek')
-  protected weekStartChanged(): void {
-    if (this.#open) this.#loadCalendarWeekData();
-  }
-
-  #loadCalendarWeekData(): void {
-    this.#weekData.load(this.#resolvedLocale, this.firstDayOfWeek, () => {
-      if (this.#open && this.host.isConnected && this.#renderedWeekStart !== this.#weekStart) {
-        forceUpdate(this);
-      }
-    });
-  }
 
   #closeCalendar(focus?: HTMLElement): void {
     if (!this.#open) return;
@@ -394,7 +382,7 @@ export class KiDatePicker {
 
   #focusDay(date: string): void {
     if (date === this.active) return;
-    this.#focusDayAfterRender = true;
+    this.#focusDayAfterRender = date;
     this.active = date;
   }
 
@@ -437,7 +425,15 @@ export class KiDatePicker {
   }
 
   #renderCalendar(formats: ReturnType<typeof calendarFormats>) {
-    const first = this.#weekStart;
+    const first = this.#weekData.firstDay(this.#resolvedLocale, this.firstDayOfWeek);
+    if (this.#openingCalendar) {
+      this.#openingCalendar = false;
+    } else {
+      const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
+      if (!this.#popup?.contains(focused)) this.#focusDayAfterRender = undefined;
+      else if (first !== this.#renderedWeekStart)
+        this.#focusDayAfterRender ??= focused?.dataset.date;
+    }
     this.#renderedWeekStart = first;
     const [min, max] = this.#bounds;
     const previous = clampDate(addMonths(this.active, -1), min, max);
