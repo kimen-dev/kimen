@@ -1,7 +1,7 @@
 // @spec:112-input-variants
 // @spec:004-ki-textarea
 // @spec:156-field-custom-error
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { KiTextarea } from './ki-textarea';
 
 vi.mock('@stencil/core', () => ({
@@ -19,8 +19,9 @@ const trustedEvent = { isTrusted: true };
 function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
-    handleInput(event: Pick<Event, 'isTrusted'>): void;
+    handleInput(event: InputEvent): void;
     handlePaste(event: ClipboardEvent): void;
+    handleBeforeInput(event: InputEvent): void;
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
     customErrorChanged(): void;
@@ -30,12 +31,7 @@ function textareaFixture() {
     value: '',
     selectionStart: 0,
     selectionEnd: 0,
-    setRangeText(value: string) {
-      this.value = value;
-    },
-    dispatchEvent: vi.fn((event: Event) => {
-      handlers.handleInput(event);
-    }),
+    setSelectionRange: vi.fn(),
     validity: { customError: false, valueMissing: false, tooShort: false, tooLong: false },
     validationMessage: '',
     setCustomValidity: vi.fn(),
@@ -53,33 +49,84 @@ function textareaFixture() {
   return { field, handlers, host, control, internals };
 }
 
-afterEach(() => vi.unstubAllGlobals());
-
 function pasteEvent(text: string, isTrusted = true): ClipboardEvent {
-  return {
-    isTrusted,
+  const event = new Event('paste', { cancelable: true });
+  return Object.assign(Object.defineProperty(event, 'isTrusted', { value: isTrusted }), {
     clipboardData: { getData: () => text },
-    cancelable: true,
-    preventDefault: vi.fn(),
-  } as unknown as ClipboardEvent;
+  }) as unknown as ClipboardEvent;
 }
+
+function editingEvent(type: string, inputType: string): InputEvent {
+  const event = new Event(type, { cancelable: type === 'beforeinput' });
+  return Object.assign(Object.defineProperty(event, 'isTrusted', { value: true }), {
+    inputType,
+  }) as InputEvent;
+}
+
+function pasteInto(
+  fixture: ReturnType<typeof textareaFixture>,
+  clipboard: string,
+  nativeText: string,
+) {
+  const { control, handlers } = fixture;
+  handlers.handlePaste(pasteEvent(clipboard));
+  const before = editingEvent('beforeinput', 'insertFromPaste');
+  handlers.handleBeforeInput(before);
+  if (!before.defaultPrevented) {
+    control.value = nativeText;
+    handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+  }
+  return before;
+}
+
+it('S8 S9 leaves clipping to a paste that clears beforeinput cancellation', () => {
+  const { field, handlers, control } = textareaFixture();
+  field.maxlength = 3;
+  field.maxlengthMode = 'hard';
+  const clipboard = pasteEvent('ABCD');
+
+  handlers.handlePaste(clipboard);
+
+  expect(clipboard.defaultPrevented).toBe(false);
+  expect(control.value).toBe('');
+  const before = editingEvent('beforeinput', 'insertFromPaste');
+  handlers.handleBeforeInput(before);
+  before.preventDefault();
+  expect(control.value).toBe('');
+  expect(field.value).toBe('');
+});
+
+it.for([
+  ['native fit', 'ABC', []],
+  ['different browser fit', 'ABCD', [[3, 3]]],
+] as const)('S9 applies the accepted paste once with %s', ([, nativeText, selectionChanges]) => {
+  const fixture = textareaFixture();
+  const { field, control, internals } = fixture;
+  field.maxlength = 3;
+  field.maxlengthMode = 'hard';
+
+  expect(pasteInto(fixture, 'ABCD', nativeText).defaultPrevented).toBe(false);
+
+  expect(control.value).toBe('ABC');
+  expect(field.value).toBe('ABC');
+  expect(internals.setFormValue).toHaveBeenCalledExactlyOnceWith('ABC');
+  expect(control.setSelectionRange.mock.calls).toEqual(selectionChanges);
+});
 
 it('S9 ignores a paste dispatched by a script', () => {
   const { field, handlers, host, control } = textareaFixture();
-  vi.stubGlobal('InputEvent', Event);
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
   handlers.handlePaste(pasteEvent('ABCD', false));
   expect(control.value).toBe('');
   expect(field.value).toBe('');
-  expect(control.dispatchEvent).not.toHaveBeenCalled();
   handlers.handleBlur(trustedEvent);
   expect(host.dispatchEvent).not.toHaveBeenCalled();
 });
 
 it('S2 S6 preserves the custom error when a fitted paste leaves the value unchanged', () => {
-  const { field, handlers, control } = textareaFixture();
-  vi.stubGlobal('InputEvent', Event);
+  const fixture = textareaFixture();
+  const { field, handlers, control, internals } = fixture;
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
   field.value = 'ABC';
@@ -87,12 +134,13 @@ it('S2 S6 preserves the custom error when a fitted paste leaves the value unchan
   field.customError = 'Server rejected ABC';
   handlers.customErrorChanged();
   control.selectionEnd = 3;
+  internals.setFormValue.mockClear();
 
-  handlers.handlePaste(pasteEvent('ABCD'));
+  expect(pasteInto(fixture, 'ABCD', 'ABC').defaultPrevented).toBe(true);
 
   expect(control.value).toBe('ABC');
   expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
-  expect(control.dispatchEvent).not.toHaveBeenCalled();
+  expect(internals.setFormValue).not.toHaveBeenCalled();
 });
 
 it.for([
@@ -100,11 +148,11 @@ it.for([
   ['host replacement', 'XYZ', 0],
   ['host write of the current text', 'ABC', 1],
 ] as const)('S20 blur commits against the baseline after %s', ([, assigned, commits]) => {
-  const { field, handlers, host, control } = textareaFixture();
-  vi.stubGlobal('InputEvent', Event);
+  const fixture = textareaFixture();
+  const { field, handlers, host, control } = fixture;
   field.maxlength = 3;
   field.maxlengthMode = 'hard';
-  handlers.handlePaste(pasteEvent('ABCD'));
+  pasteInto(fixture, 'ABCD', 'ABC');
   expect(control.value).toBe('ABC');
   if (assigned !== undefined) {
     field.value = assigned;
@@ -123,7 +171,7 @@ it('S6 computes minimum validity after a fitted edit and after a normalized host
   field.minlength = 3;
   field.maxlength = 3;
   control.value = 'AB';
-  handlers.handleInput(trustedEvent);
+  handlers.handleInput(editingEvent('input', 'insertText'));
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true, tooLong: false }),
     'Enter at least 3 characters.',
@@ -151,7 +199,7 @@ it('S6 preserves the browser minimum message and honors a localized host overrid
   control.value = 'AB';
   control.validity.tooShort = true;
   control.validationMessage = 'Escribe al menos 3 caracteres.';
-  handlers.handleInput(trustedEvent);
+  handlers.handleInput(editingEvent('input', 'insertText'));
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true }),
     control.validationMessage,

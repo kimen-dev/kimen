@@ -564,6 +564,43 @@ it('S2 S6 a clipped paste of the same answer preserves the custom error and bloc
   expect(submit).not.toHaveBeenCalled();
 });
 
+it('S8 S9 lets an ancestor cancel a clipped paste and keeps undo for an accepted paste', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A" maxlength="3"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  const before = vi.fn((event: Event) => {
+    if ((event as InputEvent).inputType === 'insertFromPaste') event.preventDefault();
+  });
+  const input = vi.fn();
+  form.addEventListener('beforeinput', before);
+  host.addEventListener('input', input);
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 1);
+  await pasteText(fixture, control, 'BCDE');
+  expect(before).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  expect(input).not.toHaveBeenCalled();
+  await expect.element(textbox).toHaveValue('A');
+
+  form.removeEventListener('beforeinput', before);
+  await pasteText(fixture, control, 'BCDE');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(input).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ inputType: 'insertFromPaste', isTrusted: true }),
+  );
+  const modifier = navigator.platform.includes('Mac') ? 'Meta' : 'Control';
+  await userEvent.keyboard(`{${modifier}>}z{/${modifier}}`);
+  await expect.element(textbox).toHaveValue('A');
+  expect(new FormData(form).get('draft')).toBe('A');
+});
+
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`
     <form>

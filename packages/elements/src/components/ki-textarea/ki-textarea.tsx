@@ -283,6 +283,8 @@ export class KiTextarea {
   private text = '';
   private updatingFromInput = false;
   private commitBaseline = '';
+  private clipboardPaste: { event: ClipboardEvent; text: string } | undefined;
+  private fittedPaste: { before: InputEvent; value: string; caret: number } | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -432,8 +434,23 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (event: Event): void => {
-    if (event.isTrusted && !this.applyInput()) event.stopPropagation();
+  private readonly handleInput = (event: InputEvent): void => {
+    if (!event.isTrusted) return;
+    const paste = this.fittedPaste;
+    this.fittedPaste = undefined;
+    this.clipboardPaste = undefined;
+    const control = this.textarea;
+    if (
+      paste &&
+      control &&
+      event.inputType === 'insertFromPaste' &&
+      !paste.before.defaultPrevented &&
+      control.value !== paste.value
+    ) {
+      control.value = paste.value;
+      control.setSelectionRange(paste.caret, paste.caret);
+    }
+    if (!this.applyInput()) event.stopPropagation();
   };
 
   private applyInput(): boolean {
@@ -468,16 +485,27 @@ export class KiTextarea {
 
   private readonly handlePaste = (event: ClipboardEvent): void => {
     if (!event.isTrusted) return;
+    const text = event.clipboardData?.getData('text/plain');
+    this.clipboardPaste = text ? { event, text } : undefined;
+    this.fittedPaste = undefined;
+  };
+
+  private readonly handleBeforeInput = (event: InputEvent): void => {
+    if (!event.isTrusted) return;
+    const clipboard = this.clipboardPaste;
+    this.clipboardPaste = undefined;
+    this.fittedPaste = undefined;
     const control = this.textarea;
     const maximum = this.nativeMaximum;
-    const insertion = event.clipboardData?.getData('text/plain');
+    const insertion = clipboard?.text ?? event.data ?? event.dataTransfer?.getData('text/plain');
     if (
+      event.inputType !== 'insertFromPaste' ||
       maximum === undefined ||
       !control ||
       control.disabled ||
       control.readOnly ||
       event.defaultPrevented ||
-      !event.cancelable ||
+      clipboard?.event.defaultPrevented ||
       !insertion
     )
       return;
@@ -489,20 +517,20 @@ export class KiTextarea {
       insertion,
       maximum,
     );
-    if (fitted === insertion) return;
-    event.preventDefault();
-    if (fitted === undefined || fitted === value.slice(selectionStart, selectionEnd)) return;
-
-    control.setRangeText(fitted, selectionStart, selectionEnd, 'end');
-    this.applyInput();
-    control.dispatchEvent(
-      new InputEvent('input', {
-        bubbles: true,
-        composed: true,
-        inputType: 'insertFromPaste',
-        data: fitted,
-      }),
-    );
+    const unchanged = fitted === undefined || fitted === value.slice(selectionStart, selectionEnd);
+    if (unchanged && event.cancelable) {
+      event.preventDefault();
+      return;
+    }
+    // Let the browser complete the accepted paste and keep its undo step.
+    // The following trusted input can repair a different native fit.
+    this.fittedPaste = {
+      before: event,
+      value: unchanged
+        ? value
+        : value.slice(0, selectionStart) + fitted + value.slice(selectionEnd),
+      caret: unchanged ? selectionEnd : selectionStart + fitted.length,
+    };
   };
 
   private syncTextareaValue(): void {
@@ -649,6 +677,7 @@ export class KiTextarea {
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
             onPaste={this.handlePaste}
+            onBeforeInput={this.handleBeforeInput}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}
           />
