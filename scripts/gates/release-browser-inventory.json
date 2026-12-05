@@ -1817,6 +1817,7 @@
         "packages/elements/browser-tests/field-label-hint.browser.spec.ts",
         "packages/elements/browser-tests/field-validation.browser.spec.ts",
         "packages/elements/browser-tests/flows.browser.spec.ts",
+        "packages/elements/browser-tests/forced-colors.browser.spec.ts",
         "packages/elements/browser-tests/heading-font-family.browser.spec.ts",
         "packages/elements/browser-tests/hidden-attribute.browser.spec.ts",
         "packages/elements/browser-tests/initial-open-pre-registration.browser.spec.ts",

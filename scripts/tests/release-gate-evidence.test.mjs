@@ -114,22 +114,24 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
   const file = 'packages/elements/browser-tests/forced-colors.browser.spec.ts';
   const title = 'S7 preserves the input boundary and the slotted action focus ring';
   const { reason, proof } = browserExclusions['forced-palette'];
+  const suite = 'forced colors under the onmars theme';
   const inapplicable = {
     status: 'skipped',
     title,
-    fullName: `Forced colors > ${title}`,
+    ancestorTitles: [suite],
+    fullName: `${suite} ${title}`,
     meta: {
       browserApplicability: {
         status: 'not-applicable',
         engine: 'webkit',
-        scenario: title,
+        scenario: `${suite} > ${title}`,
         key: 'forced-palette',
         reason,
         proof,
       },
     },
   };
-  const passed = { status: 'passed', fullName: '123 S14 uses forced-colors CSS' };
+  const passed = { status: 'passed', title: '123 S14 uses forced-colors CSS', ancestorTitles: [] };
   const makeReport = (assertionResults, numPassedTests = 1) => ({
     success: true,
     numTotalTests: assertionResults.length,
@@ -139,9 +141,24 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
     numTodoTests: 0,
     testResults: [{ name: file, status: 'passed', assertionResults }],
   });
+  const count = (report, engine) =>
+    countExecutedTests(
+      report,
+      'vitest',
+      engine,
+      browserResults(
+        [
+          {
+            ...registeredFile(file, `${engine}-light`),
+            cases: [passed.title, `${suite} > ${title}`],
+          },
+        ],
+        engine,
+      ).manifest,
+    );
   const report = makeReport([passed, inapplicable]);
-  assert.equal(countExecutedTests(report, 'vitest', 'webkit'), 1);
-  assert.throws(() => countExecutedTests(report, 'vitest', 'chromium'), /skip/u);
+  assert.equal(count(report, 'webkit'), 1);
+  assert.throws(() => count(report, 'chromium'), /skip/u);
   const mismatched = makeReport([
     passed,
     {
@@ -151,13 +168,13 @@ test('S13 release execution distinguishes an inapplicable platform assertion fro
       },
     },
   ]);
-  assert.throws(() => countExecutedTests(mismatched, 'vitest', 'webkit'), /skip/u);
+  assert.throws(() => count(mismatched, 'webkit'), /skip/u);
   for (const field of ['key', 'reason', 'proof', 'scenario', 'engine', 'status']) {
     const browserApplicability = Object.fromEntries(
       Object.entries(inapplicable.meta.browserApplicability).filter(([key]) => key !== field),
     );
     const invalid = makeReport([passed, { ...inapplicable, meta: { browserApplicability } }]);
-    assert.throws(() => countExecutedTests(invalid, 'vitest', 'webkit'), /skip/u);
+    assert.throws(() => count(invalid, 'webkit'), /skip/u);
   }
   assert.throws(
     () => countExecutedTests(makeReport([inapplicable], 0), 'vitest', 'webkit'),
@@ -294,11 +311,13 @@ test('S13 release checks each browser shard’s actual collection and execution 
 test('235 S4 requires a trusted swipe outcome and records unavailable touch injection', () => {
   const mouse = {
     status: 'passed',
+    ancestorTitles: [],
     title: 'S4: a trusted mouse swipe advances the viewer by one image',
   };
   const title = 'S4: a trusted touch swipe advances the viewer by one image';
   const { reason, proof } = browserExclusions['trusted-touch-swipe'];
   const unavailableTouch = (engine) => ({
+    ancestorTitles: [],
     status: 'skipped',
     title,
     fullName: title,
@@ -328,19 +347,28 @@ test('235 S4 requires a trusted swipe outcome and records unavailable touch inje
       },
     ],
   });
-  for (const engine of ['firefox', 'webkit']) {
-    assert.equal(
-      countExecutedTests(report([mouse, unavailableTouch(engine)]), 'vitest', engine),
-      1,
+  const count = (assertions, engine) =>
+    countExecutedTests(
+      report(assertions),
+      'vitest',
+      engine,
+      browserResults(
+        [
+          {
+            ...registeredFile(report(assertions).testResults[0].name, `${engine}-light`),
+            cases: assertions.map(({ title }) => title),
+          },
+        ],
+        engine,
+      ).manifest,
     );
-    assert.throws(() => countExecutedTests(report([mouse]), 'vitest', engine), /235 S4/u);
+  for (const engine of ['firefox', 'webkit']) {
+    assert.equal(count([mouse, unavailableTouch(engine)], engine), 1);
+    assert.throws(() => count([mouse], engine), /235 S4/u);
   }
-  assert.equal(
-    countExecutedTests(report([mouse, { status: 'passed', title }]), 'vitest', 'chromium'),
-    2,
-  );
+  assert.equal(count([mouse, { status: 'passed', title, ancestorTitles: [] }], 'chromium'), 2);
   assert.throws(
-    () => countExecutedTests(report([mouse, unavailableTouch('chromium')]), 'vitest', 'chromium'),
+    () => count([mouse, unavailableTouch('chromium')], 'chromium'),
     /undeclared platform exclusion/u,
   );
 });

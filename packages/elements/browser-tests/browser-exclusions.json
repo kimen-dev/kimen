@@ -138,15 +138,15 @@
         "keeps the authored spacing steps with a coarse primary pointer"
       ],
       "packages/elements/browser-tests/touch-field-text.browser.spec.ts": [
-        "S1 on a touch screen the text of a material3 ki-input is at least 16 pixels",
-        "S1 on a touch screen the text of a material3 ki-textarea is at least 16 pixels",
-        "S1 on a touch screen the text of a onmars ki-input is at least 16 pixels",
-        "S1 on a touch screen the text of a onmars ki-textarea is at least 16 pixels",
-        "S3 the label and the help text keep their size on a touch screen",
-        "S4 reassigning the touch text size restyles the field on a touch screen"
+        "text fields on a touch screen (spec 048) > S1 on a touch screen the text of a material3 ki-input is at least 16 pixels",
+        "text fields on a touch screen (spec 048) > S1 on a touch screen the text of a material3 ki-textarea is at least 16 pixels",
+        "text fields on a touch screen (spec 048) > S1 on a touch screen the text of a onmars ki-input is at least 16 pixels",
+        "text fields on a touch screen (spec 048) > S1 on a touch screen the text of a onmars ki-textarea is at least 16 pixels",
+        "text fields on a touch screen (spec 048) > S3 the label and the help text keep their size on a touch screen",
+        "text fields on a touch screen (spec 048) > S4 reassigning the touch text size restyles the field on a touch screen"
       ],
       "packages/elements/browser-tests/touch-size-field-text.browser.spec.ts": [
-        "S16 on a touch screen a small field has 16px text and a large field keeps its 18px"
+        "sized text fields on a touch screen (spec 050) > S16 on a touch screen a small field has 16px text and a large field keeps its 18px"
       ],
       "packages/elements/src/components/ki-ai-label/ki-ai-label.pointer.browser.spec.ts": [
         "S13 grows the interactive target in touch density on a coarse-pointer page"
@@ -312,48 +312,81 @@
     "proof": "https://playwright.dev/docs/api/class-page#page-emulate-media",
     "scenarios": {
       "packages/elements/browser-tests/forced-colors.browser.spec.ts": [
-        "S10 preserves Stepper glyphs and distinct current and upcoming edges",
-        "S14: ki-details keeps its edge and keyboard focus under forced colors",
-        "S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
-        "S5 ki-dialog is an opaque surface with an edge",
-        "S5 ki-select tells the selected option, the active option and the rest apart",
-        "S5 ki-tab distinguishes selected text and indicator in primary",
-        "S5 ki-tab distinguishes selected text and indicator in secondary",
-        "S5 ki-tooltip is an opaque surface with an edge",
-        "S7 preserves the input boundary and the slotted action focus ring",
-        "S7 preserves variant boundaries and focus in the forced palette",
-        "distinguishes the held Process marker and caption from the stage",
-        "ki-alert keeps an edge against the page",
-        "ki-badge keeps an edge against the page",
-        "ki-card keeps an edge against the page",
-        "ki-checkbox paints a disabled box, mark and label in GrayText",
-        "ki-counter preserves a visible dot and readable count",
-        "ki-divider paints its rule",
-        "ki-indicator draws every resting dot and paints the current one differently",
-        "ki-link keeps its underline and focus ring visible",
-        "ki-menu preserves its popup boundary, focus ring and checkmark",
-        "ki-progress draws its rail when empty and fills it with something else",
-        "ki-radio paints a disabled ring, dot and label in GrayText",
-        "ki-radio paints the dot of the checked option and none on the others",
-        "ki-status paints the danger dot",
-        "ki-status paints the info dot",
-        "ki-status paints the neutral dot",
-        "ki-status paints the success dot",
-        "ki-status paints the warning dot",
-        "ki-switch paints a disabled track, thumb and label in GrayText",
-        "ki-switch paints its thumb in both positions",
-        "ki-switch shows its focus ring only while focused",
-        "ki-tooltip paints the arrow it points with",
-        "leaves layout surfaces transparent and keeps slotted controls in order"
+        "Animation under the material3 forced palette > distinguishes the held Process marker and caption from the stage",
+        "Animation under the onmars forced palette > distinguishes the held Process marker and caption from the stage",
+        "forced colors under the material3 theme > S10 preserves Stepper glyphs and distinct current and upcoming edges",
+        "forced colors under the material3 theme > S14: ki-details keeps its edge and keyboard focus under forced colors",
+        "forced colors under the material3 theme > S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
+        "forced colors under the material3 theme > S5 ki-dialog is an opaque surface with an edge",
+        "forced colors under the material3 theme > S5 ki-select tells the selected option, the active option and the rest apart",
+        "forced colors under the material3 theme > S5 ki-tab distinguishes selected text and indicator in primary",
+        "forced colors under the material3 theme > S5 ki-tab distinguishes selected text and indicator in secondary",
+        "forced colors under the material3 theme > S5 ki-tooltip is an opaque surface with an edge",
+        "forced colors under the material3 theme > S7 preserves the input boundary and the slotted action focus ring",
+        "forced colors under the material3 theme > S7 preserves variant boundaries and focus in the forced palette",
+        "forced colors under the material3 theme > ki-alert keeps an edge against the page",
+        "forced colors under the material3 theme > ki-badge keeps an edge against the page",
+        "forced colors under the material3 theme > ki-card keeps an edge against the page",
+        "forced colors under the material3 theme > ki-checkbox paints a disabled box, mark and label in GrayText",
+        "forced colors under the material3 theme > ki-counter preserves a visible dot and readable count",
+        "forced colors under the material3 theme > ki-divider paints its rule",
+        "forced colors under the material3 theme > ki-indicator draws every resting dot and paints the current one differently",
+        "forced colors under the material3 theme > ki-link keeps its underline and focus ring visible",
+        "forced colors under the material3 theme > ki-menu preserves its popup boundary, focus ring and checkmark",
+        "forced colors under the material3 theme > ki-progress draws its rail when empty and fills it with something else",
+        "forced colors under the material3 theme > ki-radio paints a disabled ring, dot and label in GrayText",
+        "forced colors under the material3 theme > ki-radio paints the dot of the checked option and none on the others",
+        "forced colors under the material3 theme > ki-status paints the danger dot",
+        "forced colors under the material3 theme > ki-status paints the info dot",
+        "forced colors under the material3 theme > ki-status paints the neutral dot",
+        "forced colors under the material3 theme > ki-status paints the success dot",
+        "forced colors under the material3 theme > ki-status paints the warning dot",
+        "forced colors under the material3 theme > ki-switch paints a disabled track, thumb and label in GrayText",
+        "forced colors under the material3 theme > ki-switch paints its thumb in both positions",
+        "forced colors under the material3 theme > ki-switch shows its focus ring only while focused",
+        "forced colors under the material3 theme > ki-tooltip paints the arrow it points with",
+        "forced colors under the material3 theme > leaves layout surfaces transparent and keeps slotted controls in order",
+        "forced colors under the onmars theme > S10 preserves Stepper glyphs and distinct current and upcoming edges",
+        "forced colors under the onmars theme > S14: ki-details keeps its edge and keyboard focus under forced colors",
+        "forced colors under the onmars theme > S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
+        "forced colors under the onmars theme > S5 ki-dialog is an opaque surface with an edge",
+        "forced colors under the onmars theme > S5 ki-select tells the selected option, the active option and the rest apart",
+        "forced colors under the onmars theme > S5 ki-tab distinguishes selected text and indicator in primary",
+        "forced colors under the onmars theme > S5 ki-tab distinguishes selected text and indicator in secondary",
+        "forced colors under the onmars theme > S5 ki-tooltip is an opaque surface with an edge",
+        "forced colors under the onmars theme > S7 preserves the input boundary and the slotted action focus ring",
+        "forced colors under the onmars theme > S7 preserves variant boundaries and focus in the forced palette",
+        "forced colors under the onmars theme > ki-alert keeps an edge against the page",
+        "forced colors under the onmars theme > ki-badge keeps an edge against the page",
+        "forced colors under the onmars theme > ki-card keeps an edge against the page",
+        "forced colors under the onmars theme > ki-checkbox paints a disabled box, mark and label in GrayText",
+        "forced colors under the onmars theme > ki-counter preserves a visible dot and readable count",
+        "forced colors under the onmars theme > ki-divider paints its rule",
+        "forced colors under the onmars theme > ki-indicator draws every resting dot and paints the current one differently",
+        "forced colors under the onmars theme > ki-link keeps its underline and focus ring visible",
+        "forced colors under the onmars theme > ki-menu preserves its popup boundary, focus ring and checkmark",
+        "forced colors under the onmars theme > ki-progress draws its rail when empty and fills it with something else",
+        "forced colors under the onmars theme > ki-radio paints a disabled ring, dot and label in GrayText",
+        "forced colors under the onmars theme > ki-radio paints the dot of the checked option and none on the others",
+        "forced colors under the onmars theme > ki-status paints the danger dot",
+        "forced colors under the onmars theme > ki-status paints the info dot",
+        "forced colors under the onmars theme > ki-status paints the neutral dot",
+        "forced colors under the onmars theme > ki-status paints the success dot",
+        "forced colors under the onmars theme > ki-status paints the warning dot",
+        "forced colors under the onmars theme > ki-switch paints a disabled track, thumb and label in GrayText",
+        "forced colors under the onmars theme > ki-switch paints its thumb in both positions",
+        "forced colors under the onmars theme > ki-switch shows its focus ring only while focused",
+        "forced colors under the onmars theme > ki-tooltip paints the arrow it points with",
+        "forced colors under the onmars theme > leaves layout surfaces transparent and keeps slotted controls in order"
       ],
       "packages/animation/browser-tests/ki-scene-funnel.browser.spec.ts": [
         "S26 draws the loss bracket in forced colours"
       ],
       "packages/elements/browser-tests/dialog-trigger.browser.spec.ts": [
-        "S5 exposes the modal and keyboard focus indicator in forced colors"
+        "dialog invoker commands > S5 exposes the modal and keyboard focus indicator in forced colors"
       ],
       "packages/elements/browser-tests/ki-alert.browser.spec.ts": [
-        "S33 under forced colors the alert keeps its edge and a visible icon"
+        "ki-alert card, icon and actions > S33 under forced colors the alert keeps its edge and a visible icon"
       ],
       "packages/elements/browser-tests/ki-breadcrumb.browser.spec.ts": [
         "S10 keeps the focused menu destination visible in forced colors with reduced motion"
@@ -362,8 +395,8 @@
         "S9 retains the border and full-card keyboard outline in forced colours"
       ],
       "packages/elements/browser-tests/ki-toast.browser.spec.ts": [
-        "S42 keeps its edge and a visible icon under forced colors",
-        "uses the forced button color for the dismiss glyph"
+        "ki-toast theming > S42 keeps its edge and a visible icon under forced colors",
+        "ki-toast theming > uses the forced button color for the dismiss glyph"
       ],
       "packages/elements/browser-tests/ki-toggle-button.browser.spec.ts": [
         "S7 ki-button has distinct selected paint in forced colors",
@@ -373,7 +406,7 @@
         "S11 preserves the outlines of the mark and panel in forced colors"
       ],
       "packages/elements/src/components/ki-button-group/ki-button-group.browser.spec.ts": [
-        "keeps a visible frame and keyboard focus under forced colours"
+        "ki-button-group > keeps a visible frame and keyboard focus under forced colours"
       ],
       "packages/elements/src/components/ki-carousel/ki-carousel.browser.spec.ts": [
         "S14 retains forced-color control boundaries and glyphs"
@@ -411,7 +444,7 @@
         "keeps the filter row and clear button focus visible in forced colors"
       ],
       "packages/elements/src/components/ki-message/ki-message.browser.spec.ts": [
-        "S14 preserves an outline and the caret under forced colors"
+        "system preferences > S14 preserves an outline and the caret under forced colors"
       ],
       "packages/elements/src/components/ki-meter/ki-meter.browser.spec.ts": [
         "paints the bullet reference with system colors distinct from the filled bar"
@@ -435,7 +468,7 @@
         "S9 draws a static visible outline in a forced palette"
       ],
       "packages/elements/src/components/ki-slider/ki-slider.browser.spec.ts": [
-        "S16 paints enabled and disabled rail boundaries with forced-colors system colors"
+        "ki-slider > S16 paints enabled and disabled rail boundaries with forced-colors system colors"
       ],
       "packages/elements/src/components/ki-table/ki-table.browser.spec.ts": [
         "S16: keeps a visible row selection and keyboard focus in forced colors"
@@ -457,49 +490,82 @@
     "proof": "https://playwright.dev/docs/api/class-page#page-emulate-media",
     "scenarios": {
       "packages/elements/browser-tests/field-help-error.browser.spec.ts": [
-        "S17 under forced colors the error is marked by a symbol, not by color alone"
+        "help and error restyle through semantic tokens alone > S17 under forced colors the error is marked by a symbol, not by color alone"
       ],
       "packages/elements/browser-tests/field-label-hint.browser.spec.ts": [
-        "S17 under forced colors the label hint of a disabled ki-checkbox takes the forced ink of its label",
-        "S17 under forced colors the label hint of an enabled ki-input takes the forced ink of its label"
+        "the label hint reads clearly in every theme and mode > S17 under forced colors the label hint of a disabled ki-checkbox takes the forced ink of its label",
+        "the label hint reads clearly in every theme and mode > S17 under forced colors the label hint of an enabled ki-input takes the forced ink of its label"
       ],
       "packages/elements/browser-tests/forced-colors.browser.spec.ts": [
-        "S10 preserves Stepper glyphs and distinct current and upcoming edges",
-        "S14: ki-details keeps its edge and keyboard focus under forced colors",
-        "S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
-        "S5 ki-dialog is an opaque surface with an edge",
-        "S5 ki-select tells the selected option, the active option and the rest apart",
-        "S5 ki-tab distinguishes selected text and indicator in primary",
-        "S5 ki-tab distinguishes selected text and indicator in secondary",
-        "S5 ki-tooltip is an opaque surface with an edge",
-        "S7 preserves the input boundary and the slotted action focus ring",
-        "S7 preserves variant boundaries and focus in the forced palette",
-        "distinguishes the held Process marker and caption from the stage",
-        "ki-alert keeps an edge against the page",
-        "ki-badge keeps an edge against the page",
-        "ki-card keeps an edge against the page",
-        "ki-checkbox paints a disabled box, mark and label in GrayText",
-        "ki-counter preserves a visible dot and readable count",
-        "ki-divider paints its rule",
-        "ki-indicator draws every resting dot and paints the current one differently",
-        "ki-link keeps its underline and focus ring visible",
-        "ki-menu preserves its popup boundary, focus ring and checkmark",
-        "ki-progress draws its rail when empty and fills it with something else",
-        "ki-radio paints a disabled ring, dot and label in GrayText",
-        "ki-radio paints the dot of the checked option and none on the others",
-        "ki-status paints the danger dot",
-        "ki-status paints the info dot",
-        "ki-status paints the neutral dot",
-        "ki-status paints the success dot",
-        "ki-status paints the warning dot",
-        "ki-switch paints a disabled track, thumb and label in GrayText",
-        "ki-switch paints its thumb in both positions",
-        "ki-switch shows its focus ring only while focused",
-        "ki-tooltip paints the arrow it points with",
-        "leaves layout surfaces transparent and keeps slotted controls in order"
+        "Animation under the material3 forced palette > distinguishes the held Process marker and caption from the stage",
+        "Animation under the onmars forced palette > distinguishes the held Process marker and caption from the stage",
+        "forced colors under the material3 theme > S10 preserves Stepper glyphs and distinct current and upcoming edges",
+        "forced colors under the material3 theme > S14: ki-details keeps its edge and keyboard focus under forced colors",
+        "forced colors under the material3 theme > S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
+        "forced colors under the material3 theme > S5 ki-dialog is an opaque surface with an edge",
+        "forced colors under the material3 theme > S5 ki-select tells the selected option, the active option and the rest apart",
+        "forced colors under the material3 theme > S5 ki-tab distinguishes selected text and indicator in primary",
+        "forced colors under the material3 theme > S5 ki-tab distinguishes selected text and indicator in secondary",
+        "forced colors under the material3 theme > S5 ki-tooltip is an opaque surface with an edge",
+        "forced colors under the material3 theme > S7 preserves the input boundary and the slotted action focus ring",
+        "forced colors under the material3 theme > S7 preserves variant boundaries and focus in the forced palette",
+        "forced colors under the material3 theme > ki-alert keeps an edge against the page",
+        "forced colors under the material3 theme > ki-badge keeps an edge against the page",
+        "forced colors under the material3 theme > ki-card keeps an edge against the page",
+        "forced colors under the material3 theme > ki-checkbox paints a disabled box, mark and label in GrayText",
+        "forced colors under the material3 theme > ki-counter preserves a visible dot and readable count",
+        "forced colors under the material3 theme > ki-divider paints its rule",
+        "forced colors under the material3 theme > ki-indicator draws every resting dot and paints the current one differently",
+        "forced colors under the material3 theme > ki-link keeps its underline and focus ring visible",
+        "forced colors under the material3 theme > ki-menu preserves its popup boundary, focus ring and checkmark",
+        "forced colors under the material3 theme > ki-progress draws its rail when empty and fills it with something else",
+        "forced colors under the material3 theme > ki-radio paints a disabled ring, dot and label in GrayText",
+        "forced colors under the material3 theme > ki-radio paints the dot of the checked option and none on the others",
+        "forced colors under the material3 theme > ki-status paints the danger dot",
+        "forced colors under the material3 theme > ki-status paints the info dot",
+        "forced colors under the material3 theme > ki-status paints the neutral dot",
+        "forced colors under the material3 theme > ki-status paints the success dot",
+        "forced colors under the material3 theme > ki-status paints the warning dot",
+        "forced colors under the material3 theme > ki-switch paints a disabled track, thumb and label in GrayText",
+        "forced colors under the material3 theme > ki-switch paints its thumb in both positions",
+        "forced colors under the material3 theme > ki-switch shows its focus ring only while focused",
+        "forced colors under the material3 theme > ki-tooltip paints the arrow it points with",
+        "forced colors under the material3 theme > leaves layout surfaces transparent and keeps slotted controls in order",
+        "forced colors under the onmars theme > S10 preserves Stepper glyphs and distinct current and upcoming edges",
+        "forced colors under the onmars theme > S14: ki-details keeps its edge and keyboard focus under forced colors",
+        "forced colors under the onmars theme > S16 ki-fab keeps its edge, ink and focus ring in the forced palette",
+        "forced colors under the onmars theme > S5 ki-dialog is an opaque surface with an edge",
+        "forced colors under the onmars theme > S5 ki-select tells the selected option, the active option and the rest apart",
+        "forced colors under the onmars theme > S5 ki-tab distinguishes selected text and indicator in primary",
+        "forced colors under the onmars theme > S5 ki-tab distinguishes selected text and indicator in secondary",
+        "forced colors under the onmars theme > S5 ki-tooltip is an opaque surface with an edge",
+        "forced colors under the onmars theme > S7 preserves the input boundary and the slotted action focus ring",
+        "forced colors under the onmars theme > S7 preserves variant boundaries and focus in the forced palette",
+        "forced colors under the onmars theme > ki-alert keeps an edge against the page",
+        "forced colors under the onmars theme > ki-badge keeps an edge against the page",
+        "forced colors under the onmars theme > ki-card keeps an edge against the page",
+        "forced colors under the onmars theme > ki-checkbox paints a disabled box, mark and label in GrayText",
+        "forced colors under the onmars theme > ki-counter preserves a visible dot and readable count",
+        "forced colors under the onmars theme > ki-divider paints its rule",
+        "forced colors under the onmars theme > ki-indicator draws every resting dot and paints the current one differently",
+        "forced colors under the onmars theme > ki-link keeps its underline and focus ring visible",
+        "forced colors under the onmars theme > ki-menu preserves its popup boundary, focus ring and checkmark",
+        "forced colors under the onmars theme > ki-progress draws its rail when empty and fills it with something else",
+        "forced colors under the onmars theme > ki-radio paints a disabled ring, dot and label in GrayText",
+        "forced colors under the onmars theme > ki-radio paints the dot of the checked option and none on the others",
+        "forced colors under the onmars theme > ki-status paints the danger dot",
+        "forced colors under the onmars theme > ki-status paints the info dot",
+        "forced colors under the onmars theme > ki-status paints the neutral dot",
+        "forced colors under the onmars theme > ki-status paints the success dot",
+        "forced colors under the onmars theme > ki-status paints the warning dot",
+        "forced colors under the onmars theme > ki-switch paints a disabled track, thumb and label in GrayText",
+        "forced colors under the onmars theme > ki-switch paints its thumb in both positions",
+        "forced colors under the onmars theme > ki-switch shows its focus ring only while focused",
+        "forced colors under the onmars theme > ki-tooltip paints the arrow it points with",
+        "forced colors under the onmars theme > leaves layout surfaces transparent and keeps slotted controls in order"
       ],
       "packages/elements/browser-tests/ki-button-loading.browser.spec.ts": [
-        "S19 under forced colors the spinner is painted in the forced text color"
+        "the loading state restyles through tokens > S19 under forced colors the spinner is painted in the forced text color"
       ],
       "packages/elements/browser-tests/ki-format-number.browser.spec.ts": [
         "S11 remains visible in forced colors with the surrounding ink"
@@ -576,36 +642,36 @@
     "proof": "https://playwright.dev/docs/api/class-page#page-emulate-media",
     "scenarios": {
       "packages/elements/browser-tests/contrast-more.browser.spec.ts": [
-        "S10: a themed region inside a page that declares more contrast keeps it",
-        "S11: a themed region can declare more contrast on its own",
-        "S12: a page's own value for a strengthened token wins under more contrast",
-        "S13: more contrast applies over a theme of the page's own",
-        "S14: a declared contrast applies over a theme of the page's own",
-        "S15: a theme of the page's own chooses its more-contrast values",
-        "S1: secondary text reaches enhanced contrast under the system preference",
-        "S2: control boundaries strengthen under the system preference",
-        "S3: separators and container edges become visible under the system preference",
-        "S4: the keyboard focus indicator of a material3 text field thickens too",
-        "S4: the keyboard focus indicator thickens under the system preference",
-        "S5: every neutral text, boundary and separator meets the enhanced thresholds in material3 dark",
-        "S5: every neutral text, boundary and separator meets the enhanced thresholds in material3 light",
-        "S5: every neutral text, boundary and separator meets the enhanced thresholds in onmars dark",
-        "S5: every neutral text, boundary and separator meets the enhanced thresholds in onmars light",
-        "S6: text on brand and tone fills keeps at least the standard contrast",
-        "S7: a page can declare more contrast without the system preference",
-        "S8: without the preference or a declaration the standard appearance is unchanged",
-        "S9: disabled controls keep their standard appearance under more contrast"
+        "043 more contrast declared by the page > S10: a themed region inside a page that declares more contrast keeps it",
+        "043 more contrast declared by the page > S11: a themed region can declare more contrast on its own",
+        "043 more contrast declared by the page > S12: a page's own value for a strengthened token wins under more contrast",
+        "043 more contrast declared by the page > S7: a page can declare more contrast without the system preference",
+        "043 more contrast declared by the page > S8: without the preference or a declaration the standard appearance is unchanged",
+        "043 more contrast over a theme of the page's own > S13: more contrast applies over a theme of the page's own",
+        "043 more contrast over a theme of the page's own > S14: a declared contrast applies over a theme of the page's own",
+        "043 more contrast over a theme of the page's own > S15: a theme of the page's own chooses its more-contrast values",
+        "043 more contrast under the system preference > S1: secondary text reaches enhanced contrast under the system preference",
+        "043 more contrast under the system preference > S2: control boundaries strengthen under the system preference",
+        "043 more contrast under the system preference > S3: separators and container edges become visible under the system preference",
+        "043 more contrast under the system preference > S4: the keyboard focus indicator of a material3 text field thickens too",
+        "043 more contrast under the system preference > S4: the keyboard focus indicator thickens under the system preference",
+        "043 more contrast under the system preference > S5: enhanced contrast holds in material3 dark > S5: every neutral text, boundary and separator meets the enhanced thresholds in material3 dark",
+        "043 more contrast under the system preference > S5: enhanced contrast holds in material3 light > S5: every neutral text, boundary and separator meets the enhanced thresholds in material3 light",
+        "043 more contrast under the system preference > S5: enhanced contrast holds in onmars dark > S5: every neutral text, boundary and separator meets the enhanced thresholds in onmars dark",
+        "043 more contrast under the system preference > S5: enhanced contrast holds in onmars light > S5: every neutral text, boundary and separator meets the enhanced thresholds in onmars light",
+        "043 more contrast under the system preference > S6: text on brand and tone fills keeps at least the standard contrast",
+        "043 more contrast under the system preference > S9: disabled controls keep their standard appearance under more contrast"
       ],
       "packages/elements/browser-tests/nav-anchor-child.browser.spec.ts": [
         "has no axe violations across all native navigation rows in material3 / more contrast",
         "has no axe violations across all native navigation rows in onmars / more contrast"
       ],
       "packages/elements/browser-tests/reduced-transparency.browser.spec.ts": [
-        "S7: more contrast also removes transparency",
-        "S8: without a preference or a declaration glass is unchanged"
+        "044 reduced transparency from other activations > S7: more contrast also removes transparency",
+        "044 reduced transparency from other activations > S8: without a preference or a declaration glass is unchanged"
       ],
       "packages/elements/browser-tests/token-sheets.browser.spec.ts": [
-        "S7 more contrast reaches the component tokens of a split sheet"
+        "themes, preference modes and overrides restyle a split page as a full one > S7 more contrast reaches the component tokens of a split sheet"
       ],
       "packages/elements/src/components/ki-link/ki-link.browser.spec.ts": [
         "S16 exposes one named native link and passes axe in more contrast"
@@ -621,29 +687,29 @@
         "S5 turns the filter off under the system reduced-transparency preference"
       ],
       "packages/elements/browser-tests/ki-alert.browser.spec.ts": [
-        "S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation"
+        "ki-alert card, icon and actions > S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation"
       ],
       "packages/elements/browser-tests/ki-toast.browser.spec.ts": [
-        "S41 stays opaque and raised under reduced transparency"
+        "ki-toast theming > S41 stays opaque and raised under reduced transparency"
       ],
       "packages/elements/browser-tests/reduced-transparency.browser.spec.ts": [
-        "S10: a themed region inside a page that declares reduced transparency keeps it",
-        "S11: a page's own opaque value for a glass surface wins",
-        "S12: reduced transparency applies over a theme of the page's own",
-        "S13: a declared transparency applies over a theme of the page's own",
-        "S14: a theme of the page's own chooses its reduced-transparency values",
-        "S1: glass surfaces become opaque under the system preference",
-        "S2: tinted alerts and badges keep their tone on an opaque surface",
-        "S3: a floating surface stays distinguishable from the page",
-        "S4: a dialog becomes opaque while its backdrop still dims the page",
-        "S5: every glass component paints opaque, unblurred, readable surfaces in material3 dark",
-        "S5: every glass component paints opaque, unblurred, readable surfaces in material3 light",
-        "S5: every glass component paints opaque, unblurred, readable surfaces in onmars dark",
-        "S5: every glass component paints opaque, unblurred, readable surfaces in onmars light",
-        "S5: the video play control loses its blur and keeps an opaque container",
-        "S6: a page can declare reduced transparency without the system preference",
-        "S8: without a preference or a declaration glass is unchanged",
-        "S9: hover and press washes keep tinting the control they sit on"
+        "044 reduced transparency from other activations > S10: a themed region inside a page that declares reduced transparency keeps it",
+        "044 reduced transparency from other activations > S11: a page's own opaque value for a glass surface wins",
+        "044 reduced transparency from other activations > S6: a page can declare reduced transparency without the system preference",
+        "044 reduced transparency from other activations > S8: without a preference or a declaration glass is unchanged",
+        "044 reduced transparency over a theme of the page's own > S12: reduced transparency applies over a theme of the page's own",
+        "044 reduced transparency over a theme of the page's own > S13: a declared transparency applies over a theme of the page's own",
+        "044 reduced transparency over a theme of the page's own > S14: a theme of the page's own chooses its reduced-transparency values",
+        "044 reduced transparency under the system preference > S1: glass surfaces become opaque under the system preference",
+        "044 reduced transparency under the system preference > S2: tinted alerts and badges keep their tone on an opaque surface",
+        "044 reduced transparency under the system preference > S3: a floating surface stays distinguishable from the page",
+        "044 reduced transparency under the system preference > S4: a dialog becomes opaque while its backdrop still dims the page",
+        "044 reduced transparency under the system preference > S5: every content surface is opaque in material3 dark > S5: every glass component paints opaque, unblurred, readable surfaces in material3 dark",
+        "044 reduced transparency under the system preference > S5: every content surface is opaque in material3 light > S5: every glass component paints opaque, unblurred, readable surfaces in material3 light",
+        "044 reduced transparency under the system preference > S5: every content surface is opaque in onmars dark > S5: every glass component paints opaque, unblurred, readable surfaces in onmars dark",
+        "044 reduced transparency under the system preference > S5: every content surface is opaque in onmars light > S5: every glass component paints opaque, unblurred, readable surfaces in onmars light",
+        "044 reduced transparency under the system preference > S5: the video play control loses its blur and keeps an opaque container",
+        "044 reduced transparency under the system preference > S9: hover and press washes keep tinting the control they sit on"
       ]
     }
   },

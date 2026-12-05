@@ -15,11 +15,13 @@ export function markBrowserNotApplicable(
   if (!rule.engines.includes(server.browser)) {
     throw new Error(`Browser exclusion ${key} is unavailable on ${server.browser}`);
   }
+  const path = [context.task.name];
+  for (let suite = context.task.suite; suite; suite = suite.suite) path.unshift(suite.name);
   Object.assign(context.task.meta, {
     browserApplicability: {
       status: 'not-applicable',
       engine: server.browser,
-      scenario: context.task.name,
+      scenario: path.join(' > '),
       key,
       reason: rule.reason,
       proof: rule.proof,

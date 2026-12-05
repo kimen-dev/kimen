@@ -5,6 +5,8 @@ import browserExclusions from '../../packages/elements/browser-tests/browser-exc
   type: 'json',
 };
 
+import releaseInventory from './release-browser-inventory.json' with { type: 'json' };
+
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
 const keyFor = ({ project, path }) => JSON.stringify([project, path]);
 const labelFor = ({ project, path }) => `${project} ${path}`;
@@ -110,7 +112,13 @@ function requireLightboxSwipeEvidence(files, engine) {
   }
 }
 
-function verifyExclusion(test, engine, path) {
+function verifyExclusion(test, engine, path, project) {
+  const parts = [...(Array.isArray(test.ancestorTitles) ? test.ancestorTitles : []), test.title];
+  const fullName = parts.join(' > ');
+  const projects = Object.values(releaseInventory[engine] ?? {})
+    .flatMap(Object.entries)
+    .filter(([, files]) => files.includes(path))
+    .map(([name]) => name);
   const evidence = test?.meta?.browserApplicability;
   const key = evidence?.key;
   const rule =
@@ -121,22 +129,27 @@ function verifyExclusion(test, engine, path) {
     evidence?.status !== 'not-applicable' ||
     evidence.engine !== engine ||
     !rule?.engines.includes(engine) ||
-    !nonempty(test.fullName) ||
+    projects.length !== 1 ||
+    projects[0] !== project ||
+    !Array.isArray(test.ancestorTitles) ||
+    !test.ancestorTitles.every(nonempty) ||
+    test.fullName !== parts.join(' ') ||
     !nonempty(test.title) ||
     !nonempty(rule.reason) ||
     !nonempty(rule.proof) ||
-    evidence.scenario !== test.title ||
+    evidence.scenario !== fullName ||
     evidence.reason !== rule.reason ||
     evidence.proof !== rule.proof ||
-    !rule.scenarios[path]?.includes(test.title)
+    !rule.scenarios[path]?.includes(fullName)
   ) {
     throw new Error(
-      `undeclared platform exclusion for skipped browser assertion ${engine} ${path}: ${test.title} (${evidence?.key ?? 'missing key'})`,
+      `undeclared platform exclusion for skipped browser assertion ${engine} ${project} ${path}: ${fullName} (${evidence?.key ?? 'missing key'})`,
     );
   }
 }
 
-function explicitPlatformExclusions(report, engine, workspace) {
+function explicitPlatformExclusions(report, engine, expected) {
+  const workspace = expected?.workspace ?? process.cwd();
   const files = report?.testResults;
   if (
     !Array.isArray(files) ||
@@ -147,13 +160,13 @@ function explicitPlatformExclusions(report, engine, workspace) {
 
   let passed = 0;
   let excluded = 0;
-  for (const { name, assertionResults } of files) {
+  for (const [index, { name, assertionResults }] of files.entries()) {
     for (const test of assertionResults) {
       if (test?.status === 'passed' && test.meta?.browserApplicability === undefined) {
         passed += 1;
       } else if (test?.status === 'skipped') {
         const path = nonempty(name) ? relative(workspace, resolve(workspace, name)) : '';
-        verifyExclusion(test, engine, path);
+        verifyExclusion(test, engine, path, expected?.reported?.[index]?.project);
         excluded += 1;
       } else {
         throw new Error('Vitest report contains a failed or pending test');
@@ -189,10 +202,7 @@ export function countExecutedTests(report, runner, engine, expected) {
   if (runner !== 'vitest' && runner !== 'node') {
     throw new Error(`unknown browser test reporter: ${runner}`);
   }
-  const excluded =
-    runner === 'vitest'
-      ? explicitPlatformExclusions(report, engine, expected?.workspace ?? process.cwd())
-      : 0;
+  const excluded = runner === 'vitest' ? explicitPlatformExclusions(report, engine, expected) : 0;
   if (total !== passed + excluded || pending !== excluded) {
     throw new Error('report counts do not match executed tests and declared platform exclusions');
   }

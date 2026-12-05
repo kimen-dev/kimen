@@ -948,7 +948,6 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
-            ...(browser === 'webkit' ? ['browser-tests/forced-colors.browser.spec.ts'] : []),
             overlayArrowSpec,
             ...visualExcludes,
           ],

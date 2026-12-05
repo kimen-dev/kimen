@@ -399,7 +399,8 @@ Use `--check` to verify the configured discovery against the recorded list.
 
 Tests record platform exclusions by key from the
 [browser exclusion registry](../packages/elements/browser-tests/browser-exclusions.json).
-Each key names its engines, approved assertions, reason and proof.
+Each key names its engines, approved full suite paths, reason and proof.
+The reported project must also match the file’s versioned inventory entry.
 
 `validate-core` has `contents: read`. The workspace build supplies the
 deterministic core, package entry-point checks and tarball validation.

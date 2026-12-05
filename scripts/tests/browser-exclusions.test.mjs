@@ -13,7 +13,26 @@ import { countExecutedTests } from '../gates/check-browser-execution.mjs';
 const details = 'packages/elements/src/components/ki-details/ki-details.browser.spec.ts';
 const search = 'S10 reveals the matching marked answer during native text search';
 
-function reportWithExclusion(path, title, engine, exclusion) {
+function collection(report, project, workspace = process.cwd()) {
+  const identity = { project, path: report.testResults[0].name };
+  return {
+    workspace,
+    planned: [identity],
+    reported: [identity],
+    specs: [
+      {
+        ...identity,
+        cases: report.testResults[0].assertionResults.map(({ ancestorTitles, title }) =>
+          [...ancestorTitles, title].join(' > '),
+        ),
+      },
+    ],
+  };
+}
+const count = (report, engine, project = `${engine}-light`) =>
+  countExecutedTests(report, 'vitest', engine, collection(report, project));
+
+function reportWithExclusion(path, title, engine, exclusion, ancestorTitles = []) {
   return {
     success: true,
     numTotalTests: 2,
@@ -26,16 +45,17 @@ function reportWithExclusion(path, title, engine, exclusion) {
         status: 'passed',
         name: path,
         assertionResults: [
-          { status: 'passed', title: 'Control' },
+          { status: 'passed', title: 'Control', ancestorTitles: [] },
           {
             status: 'skipped',
             title,
-            fullName: title,
+            ancestorTitles,
+            fullName: [...ancestorTitles, title].join(' '),
             meta: {
               browserApplicability: {
                 status: 'not-applicable',
                 engine,
-                scenario: title,
+                scenario: [...ancestorTitles, title].join(' > '),
                 ...exclusion,
               },
             },
@@ -58,10 +78,10 @@ test('S13 an exclusion is bound to the exact engine, assertion, spec and registr
   const key = 'chromium-ax-tree';
   const { reason, proof } = exclusions[key];
   const evidence = { key, reason, proof };
-  const count = (path, scenario, engine, row) =>
-    countExecutedTests(reportWithExclusion(path, scenario, engine, row), 'vitest', engine);
+  const attempt = (path, scenario, engine, row) =>
+    count(reportWithExclusion(path, scenario, engine, row), engine);
 
-  assert.equal(count(details, title, 'webkit', evidence), 1);
+  assert.equal(attempt(details, title, 'webkit', evidence), 1);
   for (const [path, scenario, engine, row] of [
     [details, search, 'webkit', evidence],
     ['other/ki-details.browser.spec.ts', title, 'webkit', evidence],
@@ -71,7 +91,7 @@ test('S13 an exclusion is bound to the exact engine, assertion, spec and registr
     [details, title, 'webkit', { ...evidence, key: 'toString' }],
     [details, title, 'webkit', { ...evidence, key: [key] }],
   ]) {
-    assert.throws(() => count(path, scenario, engine, row), /undeclared platform exclusion/u);
+    assert.throws(() => attempt(path, scenario, engine, row), /undeclared platform exclusion/u);
   }
 });
 
@@ -82,7 +102,7 @@ test('S13 a hover-capable run can report the registered Message assertion as ina
   const { reason, proof } = exclusions[key];
   const evidence = { key, reason, proof };
   const report = reportWithExclusion(file, title, 'firefox', evidence);
-  assert.equal(countExecutedTests(report, 'vitest', 'firefox'), 1);
+  assert.equal(count(report, 'firefox'), 1);
   assert.throws(
     () =>
       countExecutedTests(
@@ -101,6 +121,10 @@ test('S13 missing registry reasons or proof cannot authorize an exclusion', asyn
   const registry = join(workspace, 'packages/elements/browser-tests/browser-exclusions.json');
   await Promise.all([cli, registry].map((path) => mkdir(dirname(path), { recursive: true })));
   await copyFile(new URL('../gates/check-browser-execution.mjs', import.meta.url), cli);
+  await copyFile(
+    new URL('../gates/release-browser-inventory.json', import.meta.url),
+    join(workspace, 'scripts/gates/release-browser-inventory.json'),
+  );
 
   const key = 'chromium-ax-tree';
   const [title] = exclusions[key].scenarios[details];
@@ -112,11 +136,35 @@ test('S13 missing registry reasons or proof cannot authorize an exclusion', asyn
     const reportPath = join(workspace, 'report.json');
     await writeFile(registry, JSON.stringify({ [key]: rule }));
     await writeFile(reportPath, JSON.stringify(report));
-    const result = spawnSync(process.execPath, [cli, 'vitest', reportPath, 'webkit'], {
+    const manifest = collection(report, 'webkit-light', workspace);
+    const script = `
+      import { countExecutedTests } from './scripts/gates/check-browser-execution.mjs';
+      import { readFileSync } from 'node:fs';
+      const report = JSON.parse(readFileSync('report.json', 'utf8'));
+      countExecutedTests(report, 'vitest', 'webkit', ${JSON.stringify(manifest)});
+    `;
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
       cwd: workspace,
       encoding: 'utf8',
     });
     assert.equal(result.status, 1, `missing registry ${field}: ${result.stdout + result.stderr}`);
     assert.match(result.stderr, /undeclared platform exclusion/u);
   }
+});
+
+test('S13 the same leaf title cannot carry an approved skip into a different suite or project', () => {
+  const path = 'packages/elements/browser-tests/forced-colors.browser.spec.ts';
+  const title = 'S7 preserves the input boundary and the slotted action focus ring';
+  const key = 'forced-palette';
+  const { reason, proof } = exclusions[key];
+  const attempt = (suite, project = 'webkit-light') =>
+    count(
+      reportWithExclusion(path, title, 'webkit', { key, reason, proof }, [suite]),
+      'webkit',
+      project,
+    );
+  assert.equal(attempt('forced colors under the onmars theme'), 1);
+  assert.equal(attempt('forced colors under the material3 theme'), 1);
+  assert.throws(() => attempt('unapproved suite'), /exclusion/u);
+  assert.throws(() => attempt('forced colors under the onmars theme', 'webkit-dark'), /exclusion/u);
 });
