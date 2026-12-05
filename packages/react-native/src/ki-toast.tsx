@@ -12,6 +12,8 @@ import { Control } from './control.js';
 import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
+import { legacyElevation } from './legacy-elevation.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiToastProps } from './generated/ki-toast.js';
 import { KiButton } from './ki-button.js';
 import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
@@ -75,7 +77,8 @@ export function KiToast(props: KiToastProps) {
     queued,
     tone: requestedTone,
   } = resolveKiToastProps(props);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-toast');
+  const { direction, increasedContrast, reducedMotion, reducedTransparency, tokens } =
+    useComponentTheme('ki-toast');
   const stack = use(ToastStack);
   const [dismissed, setDismissed] = useState(requested === true);
   const [previous, setPrevious] = useState(requested);
@@ -131,6 +134,8 @@ export function KiToast(props: KiToastProps) {
   if (!present || queued) return null;
 
   const ink = tokens['ki-toast-fg'];
+  const shadow = tokens['ki-toast-shadow'];
+  const elevation = legacyElevation(shadow);
   const gap = tokens['ki-toast-gap'];
   const padding = tokens['ki-toast-padding'];
   const iconSize = tokens['ki-toast-icon-size'];
@@ -171,12 +176,21 @@ export function KiToast(props: KiToastProps) {
         borderColor: tokens['ki-toast-border'],
         borderWidth: tokens['ki-toast-border-width'],
         backgroundColor: tokens['ki-toast-bg'],
-        boxShadow: [...tokens['ki-toast-shadow']],
+        experimental_backgroundImage:
+          increasedContrast || reducedTransparency
+            ? undefined
+            : gradientPaint(tokens['ki-toast-bg-image'], ink),
+        elevation,
+        boxShadow: elevation === undefined ? [...shadow] : undefined,
       }}
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Svg width={iconSize} height={iconSize} viewBox="0 0 20 20" accessible={false}>
-          <Path d={TONE_GLYPHS[tone]} fill={tokens[`ki-toast-${tone}-icon`]} fillRule="evenodd" />
+          <Path
+            d={TONE_GLYPHS[tone]}
+            fill={increasedContrast ? ink : tokens[`ki-toast-${tone}-icon`]}
+            fillRule="evenodd"
+          />
         </Svg>
       </View>
       <View style={{ flex: 1, gap }}>

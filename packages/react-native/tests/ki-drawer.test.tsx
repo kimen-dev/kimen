@@ -1,5 +1,7 @@
 // @native:ki-drawer
 // @spec:103-ki-drawer
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Platform, Pressable, Text, View } from 'react-native';
@@ -165,4 +167,28 @@ it('S16 a scrim touch that ends inside the measured drawer never reaches the clo
   expect(close).not.toHaveBeenCalled();
   await fireEvent.press(scrim(), { nativeEvent: { locationX: 25, locationY: 110 } });
   expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
+});
+
+it('S12 keeps the sheet boundary and Close label visible in increased contrast', async () => {
+  await renderOverlay(drawer(), { theme: increasedTheme });
+  const dialog = styles(
+    first(
+      hosts('View').filter(
+        ({ props }) =>
+          props.role === 'dialog' && props.accessibilityLabel === heading && props.style,
+      ),
+    ),
+  );
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(Number(dialog.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(dialog.borderColor), String(dialog.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(
+      String(styles(screen.getByText('Close')).color),
+      String(dialog.backgroundColor),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(3);
 });

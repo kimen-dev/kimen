@@ -32,6 +32,10 @@ import { tokens as fields } from '@kimen/react-native/theme/onmars/ki-descriptio
 - **KiEmptyState** uses `heading`, `children` and optional `actions`. Set `announce` when the result changes in response to an interaction. The heading and description are announced together. Supply `media` to replace the glyph. Register a supplied `iconName` with a side-effect import such as `import '@kimen/react-native/icons/inbox';`. Add the `ki-card` token group for `surface="card"`.
 - **KiImage** needs a meaningful `alt` or `decorative`. Explicit ratios keep the frame stable before load. `ratio="auto"` starts at 16:9 and uses the loaded dimensions. Resolve app-relative asset paths as needed before passing `src`. The app controls when the image mounts. The name remains available on failure and `onKiError` fires once per attempt. Supply `onEnlarge={(source, restoreFocus) => openViewer(source, restoreFocus)}` for loaded informative images. Call `restoreFocus()` after the viewer closes to return screen-reader focus to the current invoker.
 
+The [viewport image example](../tests/fixtures/viewport-images.tsx) reserves each
+frame and uses React Native list viewability to start the image request
+when its row becomes visible.
+
 ## Lists and choices
 
 Use `KiList` with direct `KiListItem` children. Import the `ki-list` token group for both. Supply `start`, `secondary` and `end` for accessories. A passive row can contain a trailing control, and a navigation row uses `href` or an authored `KiLink`. Relative destinations use the app router. An authored accessory and a row destination keep separate targets. Give them distinct names when their purposes differ.

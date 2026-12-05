@@ -1,5 +1,7 @@
 // @native:ki-alert
 // @spec:011-ki-alert
+import { brushColor, increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Pressable } from 'react-native';
@@ -133,4 +135,33 @@ it('S13 S14 S15 S31 S32 S34 follows the current theme and direction and keeps it
   expect(styles(card()).boxShadow).toBeDefined();
   expect(paint(styles(card()).backgroundColor)).toBeDefined();
   expect(hosts('View').some((node) => styles(node).padding === 0)).toBe(true);
+});
+
+it('S33 keeps both the info edge and its icon visible in increased contrast', async () => {
+  await renderOverlay(
+    <KiAlert tone="info" icon={<KiIcon name="circle" />}>
+      {message}
+    </KiAlert>,
+    {
+      theme: increasedTheme,
+    },
+  );
+  const style = styles(card());
+  const tokens = increasedTheme().tokens;
+  expect(Number(style.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(
+      String(style.borderColor),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
+  const glyph = hosts('RNSVGGroup')[0];
+  expect(
+    formContrast(
+      brushColor(glyph?.props.stroke),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
 });

@@ -1,6 +1,7 @@
 // @native:ki-rating
 // @spec:120-ki-rating
 
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -198,4 +199,24 @@ it.each([
   expect(rating.props.accessibilityValue).toMatchObject({ now: value });
   expect(activate).not.toHaveBeenCalled();
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S15 preserves three filled stars and two visible outlined stars in increased contrast', async () => {
+  await renderThemed(<KiRating label="Quality" value={3} max={5} />, {
+    groups: themeGroups('onmars', 'ki-rating'),
+    theme: increasedTheme,
+  });
+  const marks = hosts('RNSVGGroup');
+  const palette = themeGroups('onmars', 'ki-rating')[0]?.select({ increasedContrast: true });
+  const off = palette?.['ki-rating-off-fg'];
+  const on = palette?.['ki-rating-on-fg'];
+  expect(marks).toHaveLength(5);
+  expect(marks.map(({ props }) => paint(props.fill))).toEqual([
+    paint(on),
+    paint(on),
+    paint(on),
+    paint('transparent'),
+    paint('transparent'),
+  ]);
+  expect(marks.slice(3).map(({ props }) => paint(props.stroke))).toEqual([paint(off), paint(off)]);
 });

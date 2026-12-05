@@ -1,9 +1,11 @@
 // @native:ki-code-block
 // @spec:127-ki-code-block
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
+import { first, announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
 import { themeGroups, themeSelector } from './theme-support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -167,3 +169,27 @@ it.each(['light', 'dark'] as const)(
     expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
   },
 );
+
+it('S9 keeps the selected line marker and focused code viewport visible in increased contrast', async () => {
+  await renderThemed(
+    <KiCodeBlock label="Excerpt" lineNumbers highlight="2">
+      {'first\nsecond'}
+    </KiCodeBlock>,
+    {
+      ...options,
+      theme: increasedTheme,
+    },
+  );
+  const viewport = first(hosts('RCTScrollView'));
+  await fireEvent(viewport, 'focus');
+  const row = screen.getByText('second').parent;
+  if (!row) throw new Error('Expected the highlighted line');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const marker = styles(row);
+  expect(Number(marker.borderStartWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(marker.borderStartColor), String(marker.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(Number(styles(viewport).outlineWidth)).toBeGreaterThan(0);
+  expect(formContrast(String(styles(viewport).outlineColor), page, page)).toBeGreaterThanOrEqual(3);
+});

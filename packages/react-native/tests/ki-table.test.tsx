@@ -9,6 +9,7 @@ import { I18nManager, Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
+import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 const columns: KiTableColumn[] = [
   { label: 'Name', rowHeader: true, sortKey: 'name', sortDirection: 'ascending' },
@@ -202,4 +203,21 @@ it('S7 removes the native pin when stickyHeader changes on the mounted table', a
   expect(pinned()).toEqual([0]);
   await view.rerender(dataView(services({ stickyHeader: false }), [table]));
   expect(pinned() ?? []).toEqual([]);
+});
+
+it('S15 layers the frame and sticky header gradients over their independent fills', async () => {
+  await renderData(services({ stickyHeader: true }), [table], {
+    tokens: {
+      'ki-table-bg': '#223344',
+      'ki-table-bg-image': gradient,
+      'ki-table-header-bg': '#334455',
+      'ki-table-header-bg-image': gradient,
+    },
+  });
+  expect(screen.getByLabelText('Services')).toHaveStyle({
+    backgroundColor: '#223344',
+    experimental_backgroundImage: backgroundImage,
+  });
+  const header = first(hosts('View').filter((node) => styles(node).backgroundColor === '#334455'));
+  expect(header).toHaveStyle({ experimental_backgroundImage: backgroundImage });
 });

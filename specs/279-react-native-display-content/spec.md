@@ -202,7 +202,7 @@ behind the default-off imperative-focus flag.
 | S10 | Applies | Unnamed informative media uses the fallback. |
 | S11 | Applies | The theme repaints the fallback. |
 | S12 | Adapted | Increased contrast keeps the fallback recognizable. |
-| S13 | Adapted | Native resize mode maps fit. Loading is scheduled by the host. |
+| S13 | Applies | A mounted image is requested immediately with native contain fitting. A native list can defer mounting until a measured row enters its viewport. |
 | S14 | Not applicable | Catalog rendering belongs to a later lot. |
 
 ### ki-list

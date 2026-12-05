@@ -107,7 +107,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
 | S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
-| S12 | Not applicable | The web gallery is outside the pilot. Native gallery evidence belongs to the gallery lot. |
+| S12 | Applies | Native gallery fixtures verify meaningful and decorative glyphs, sizes and ink in both schemes of onmars and Material 3. |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
@@ -231,7 +231,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
 | S17 | Adapted | Paint the indicator in the button foreground. |
 | S18 | Adapted | Use the overridden component spinner-size token. |
-| S19 | Not applicable | System forced colors is specific to the web contract. |
+| S19 | Applies | The loading ring uses the primary button ink in increased contrast. |
 
 ### ki-icon-button loading
 
@@ -257,7 +257,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
 | S17 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
 | S18 | Adapted | Use the overridden component spinner-size token. |
-| S19 | Not applicable | System forced colors is specific to the web contract. |
+| S19 | Applies | The loading ring uses the primary icon-button ink in increased contrast. |
 
 ## Excluded web and desktop surfaces
 

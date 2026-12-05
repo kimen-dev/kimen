@@ -22,6 +22,7 @@ import { conversationMessage } from './conversation-markers.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
 import { nativeContent } from './native-content.js';
@@ -55,7 +56,8 @@ export function KiMessage(props: KiMessageProps) {
     showActionsLabel,
     streaming,
   } = resolveKiMessageProps(props);
-  const { direction, increasedContrast, tokens } = useComponentTheme('ki-conversation');
+  const { direction, increasedContrast, reducedTransparency, tokens } =
+    useComponentTheme('ki-conversation');
   const earlier = use(ConversationTranscript);
   const [disclosed, setDisclosed] = useState(false);
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
@@ -151,6 +153,10 @@ export function KiMessage(props: KiMessageProps) {
           ? {
               direction,
               backgroundColor: surface,
+              experimental_backgroundImage:
+                increasedContrast || reducedTransparency
+                  ? undefined
+                  : gradientPaint(tokens['ki-message-user-bg-image'], ink),
               alignSelf: 'flex-end',
               maxWidth: tokens['ki-layout-conversation-user-max-width'] as ViewStyle['maxWidth'],
               borderRadius: tokens['ki-message-radius'],

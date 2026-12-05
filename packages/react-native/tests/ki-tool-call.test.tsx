@@ -1,5 +1,7 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
@@ -325,4 +327,29 @@ it('S19 S20 discloses a failed passive call with either an error message or Retr
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
   expect(onKiToolRetry).toHaveBeenCalledWith({ name: 'deploy' });
+});
+
+it('S9 keeps the focused call outline and running status legible in increased contrast', async () => {
+  await renderThemed(<KiToolCall name="run_tests" status="running" />, {
+    ...options,
+    theme: increasedTheme,
+  });
+  const summary = screen.getByRole('button', { name: 'run_tests Running' });
+  await fireEvent(summary, 'focus');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const style = styles(summary);
+  expect(
+    formContrast(
+      String(style.outlineColor),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(
+      String(styles(screen.getByText('Running')).color),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
 });

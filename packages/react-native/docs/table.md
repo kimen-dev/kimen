@@ -38,3 +38,8 @@ Give the table a bounded height when placing it inside another scrolling
 screen. The platform traverses sortable headers and selection checkboxes.
 Review loading, compact rows and the mixed bulk state in both schemes and
 in increased contrast. Text can wrap and grow at the system text size.
+The native table accepts linear-gradient theme values through
+`ki-table-bg-image` on its frame and `ki-table-header-bg-image` on its
+sticky header. Each uses a `NativeGradient` with an angle in degrees and
+offsets from 0 to 1. Increased Contrast and Reduce Transparency use the
+frame and header fill colors.

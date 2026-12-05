@@ -1,5 +1,7 @@
 // @native:ki-suggestion
 // @spec:117-ki-suggestions
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -90,4 +92,25 @@ it('S6 S7 S8 S13 S14 S15 styles a pressed card and suppresses its dip under redu
   );
   await fireEvent(button(), 'pressIn');
   expect(styles(button()).transform).toBeUndefined();
+});
+
+it('S7 keeps the focused card boundary and indicator visible in increased contrast', async () => {
+  await renderThemed(
+    <KiSuggestions label="Suggestions" variant="cards">
+      <KiSuggestion>Draft</KiSuggestion>
+    </KiSuggestions>,
+    {
+      ...options,
+      theme: increasedTheme,
+    },
+  );
+  const button = screen.getByRole('button', { name: 'Draft' });
+  await fireEvent(button, 'focus');
+  const style = styles(button);
+  const page = increasedTheme().tokens['ki-surface-base'];
+  for (const ink of [style.borderColor, style.outlineColor]) {
+    expect(formContrast(String(ink), String(style.backgroundColor), page)).toBeGreaterThanOrEqual(
+      3,
+    );
+  }
 });

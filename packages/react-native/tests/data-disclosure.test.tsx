@@ -33,11 +33,12 @@ it('S4 S9 opens and closes calendar overflow through explicit Android actions', 
   await renderData(
     <KiCalendar
       date="2026-11-18"
+      locale="en-US"
       events={['One', 'Two', 'Three'].map((title) => ({ id: title, title, start: '2026-11-18' }))}
     />,
     [calendar],
   );
-  await exerciseDisclosure('+1 more', 'Three, All day', 'button');
+  await exerciseDisclosure('+1 more', 'Three, All day, November 18, 2026', 'button');
 });
 
 it('S5 opens and closes timeline details through explicit Android actions', async () => {

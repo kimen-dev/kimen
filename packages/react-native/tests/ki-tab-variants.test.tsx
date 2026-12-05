@@ -1,6 +1,7 @@
 // @native:ki-tab
 // @native:ki-tab-panel
 // @spec:113-tabs-variants
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Text } from 'react-native';
@@ -85,3 +86,23 @@ it('S2 S3 S4 keeps icons decorative and excludes icon-only tabs from selection',
   expect(state(screen.getByRole('tab', { name: 'Sent' })).selected).toBe(true);
   expect(screen.queryByText('Inbox panel')).toBeNull();
 });
+
+it.each(['primary', 'secondary'] as const)(
+  'S5 distinguishes the selected %s tab by both its indicator and ink in increased contrast',
+  async (variant) => {
+    await renderNavigation(roster(variant), groups, { theme: increasedTheme });
+    const sent = screen.getByRole('tab', { name: 'Sent' });
+    await fireEvent.press(sent);
+    const palette = tab.select({ increasedContrast: true });
+    const indicatorInk = palette['ki-tab-indicator-color'];
+    const indicator = (label: string) =>
+      screen
+        .getByRole('tab', { name: label })
+        .queryAll((node) => styles(node).backgroundColor === indicatorInk);
+    expect(indicator('Sent')).toHaveLength(1);
+    expect(indicator('Inbox')).toHaveLength(0);
+    expect(styles(screen.getByText('Sent')).color).not.toBe(
+      styles(screen.getByText('Inbox')).color,
+    );
+  },
+);

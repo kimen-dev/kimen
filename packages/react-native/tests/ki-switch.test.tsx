@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -106,3 +106,27 @@ it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty vis
   expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Email notifications')).toBeNull();
 });
+
+it.each([false, true])(
+  'S26 maps the authored thumb shadow to Android 24 elevation when checked=%s',
+  async (checked) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderFields(<KiSwitch checked={checked}>Email notifications</KiSwitch>, [tokens], {
+      tokens: {
+        'ki-switch-thumb-shadow': [
+          {
+            offsetX: 2,
+            offsetY: 3,
+            blurRadius: 6,
+            spreadDistance: 0,
+            color: '#000000',
+            inset: false,
+          },
+        ],
+      },
+    });
+    const thumb = first(hosts('View').filter((node) => styles(node).elevation === 6));
+    expect(styles(thumb).boxShadow).toBeUndefined();
+  },
+);

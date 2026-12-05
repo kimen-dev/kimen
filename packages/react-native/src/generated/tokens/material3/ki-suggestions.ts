@@ -36,7 +36,7 @@ const data = { base: [{
   "ki-suggestions-font-family": "Roboto",
   "ki-suggestions-gap": 8,
 }, {}], dark: [{"ki-suggestion-border":"#938f99","ki-suggestion-card-bg":"#141218","ki-suggestion-card-border":"#36343b","ki-suggestion-card-description-bg":"#141218","ki-suggestion-card-description-fg":"#cac4d0","ki-suggestion-card-fg":"#e6e0e9","ki-suggestion-card-pressed-bg":"#211f26","ki-suggestion-card-pressed-description-bg":"#211f26","ki-suggestion-card-pressed-description-fg":"#cac4d0","ki-suggestion-card-pressed-fg":"#e6e0e9","ki-suggestion-fg":"#e6e0e9","ki-suggestion-pressed-bg":"#2b2930","ki-suggestion-pressed-fg":"#e6e0e9"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-suggestion-border":"#000000a3","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-suggestion-border":"#ffffffa3","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
+  "light/default/contrast-more": [{"ki-suggestion-border":"#000000a3","ki-suggestion-card-border":"#000000a3","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-suggestion-border":"#ffffffa3","ki-suggestion-card-border":"#ffffffa3","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-suggestions", data);

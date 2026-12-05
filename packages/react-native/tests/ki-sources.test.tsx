@@ -6,6 +6,9 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
+import { formContrast } from '../src/form-contrast.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { KiCitation } from '@kimen/react-native/ki-citation';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
 
@@ -106,4 +109,25 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
       expect(screen.getByText('1 source').props.selectable).not.toBe(true);
     }
   }
+});
+
+it('S12 keeps the citation underline and open source card boundary in increased contrast', async () => {
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="study"
+        citationSources={[{ id: 'study', href: '/study', sourceTitle: 'Study' }]}
+      />
+      <KiSources open>
+        <KiSource sourceTitle="Study" href="/study" />
+      </KiSources>
+    </>,
+    { groups: themeGroups('onmars', ...tags, 'ki-popover'), theme: increasedTheme },
+  );
+  expect(screen.getByText('1')).toHaveStyle({ textDecorationLine: 'underline' });
+  const style = styles(screen.getByRole('link', { name: 'Study' }));
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
 });

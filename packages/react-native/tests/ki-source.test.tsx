@@ -1,5 +1,7 @@
 // @native:ki-source
 // @spec:110-ki-sources
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { URL as NodeURL } from 'node:url';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -98,3 +100,16 @@ async function checkSourceURL(...[input, web, native]: (typeof standardSourceURL
 it.each(standardSourceURLs)('S2 S4 shows the hostname it dispatches for %s', checkSourceURL);
 it.each(specialAuthorityURLs)('S2 S4 serializes special authority forms for %s', checkSourceURL);
 it.each(malformedSourceURLs)('S2 S4 S22 excludes the malformed A-label in %s', checkSourceURL);
+
+it('S12 keeps the source card boundary visible in increased contrast', async () => {
+  await renderThemed(<KiSource sourceTitle="Study" href="/study" />, {
+    ...options,
+    theme: increasedTheme,
+  });
+  const style = styles(screen.getByRole('link', { name: 'Study' }));
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(Number(style.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+});

@@ -43,6 +43,10 @@ completed streams announce the author and text inside a transcript. Native
 text inside views is included. Supply `announcementText` when a custom
 component renders content the transcript cannot read from its children.
 
+The conversation theme can layer a `NativeGradient` over the user message fill
+with `ki-message-user-bg-image`. Increased Contrast and Reduce Transparency
+use the bubble fill color.
+
 ## Composer
 
 Provide the prompt-input token group. Give the editor a visible or accessible

@@ -95,7 +95,7 @@ Feature: Inspect and act on native data composites
 | S12 | Adapted | A caption names the table. Android exposes both header types as native headings for TalkBack. iOS retains column and row header roles. Activating a sortable heading requests sorting, with the current direction exposed as words. HTML scope associations are unavailable in the native tree. |
 | S13 | Applies | Both selection labels use the supplied text. |
 | S14 | Adapted | Density sets minimum heights. Rows grow with text, and numeric cells align at the logical end. |
-| S15 | Adapted | Native sticky headers use a generated surface. CSS background images and backdrop filters have no native equivalent here. |
+| S15 | Applies | The sticky table uses separate fill and linear-gradient tokens for the frame and heading row. |
 | S16 | Adapted | Token-backed focus and selection indicators remain distinct in native increased contrast. |
 | S17 | Applies | The placeholder is static. |
 | S18 | Adapted | Native sort and selection surfaces have a minimum 44 dp target. |

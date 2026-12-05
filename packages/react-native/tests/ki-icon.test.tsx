@@ -1,13 +1,15 @@
 // @native:ki-icon
 // @spec:069-ki-icon
 import { expect, it, jest } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { execFileSync } from 'node:child_process';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiButton } from '@kimen/react-native/ki-button';
 import '@kimen/react-native/icons/x';
 import '@kimen/react-native/icons/circle';
 import { renderThemed, themed, hosts, paint, svgHost } from './support.js';
+import { IconGallery } from './fixtures/icon-gallery.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 
 it('S1 changes actual geometry when the registered name changes', async () => {
@@ -106,3 +108,32 @@ it('S10 a production consumer bundle contains just its selected glyph registrati
   expect(bytes).toBeLessThanOrEqual(200);
   expect(inputs.filter((path) => path.includes('/icons/'))).toEqual(['dist/icons/x.js']);
 });
+
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+] as const)(
+  'S12 renders the %s %s gallery with meaningful and decorative glyphs',
+  async (name, scheme) => {
+    await render(<IconGallery theme={name} scheme={scheme} />);
+    const groups = themeGroups(name, 'ki-icon');
+    const profile = themeSelector(name)({ scheme });
+    const settings = { scheme };
+    const small = groups[0]?.select(settings)['ki-icon-size-sm'];
+    const large = groups[0]?.select(settings)['ki-icon-size-lg'];
+    expect(screen.getAllByRole('image').map(({ props }) => props.accessibilityLabel)).toEqual([
+      'Close',
+      'Circle',
+    ]);
+    expect(hosts('RNSVGSvgView').map(({ props }) => props.bbWidth)).toEqual([
+      small,
+      large,
+      profile.tokens['ki-typography-size-body'],
+    ]);
+    expect(hosts('RNSVGGroup').map(({ props }) => paint(props.stroke))).toEqual(
+      Array(3).fill(paint(profile.tokens['ki-text-high-em'])),
+    );
+  },
+);

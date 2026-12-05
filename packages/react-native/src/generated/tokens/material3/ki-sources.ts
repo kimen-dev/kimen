@@ -41,6 +41,7 @@ const data = { base: [{
   "ki-sources-summary-pressed-scale": null,
   "ki-sources-summary-radius": 0,
 }, {}], dark: [{"ki-citation-bg":"#211f26","ki-citation-fg":"#e6e0e9","ki-citation-preview-bg":"#141218","ki-citation-preview-border":"#36343b","ki-citation-preview-fg":"#e6e0e9","ki-source-card-bg":"#141218","ki-source-card-border":"#36343b","ki-source-card-fg":"#e6e0e9","ki-source-number-bg":"#211f26","ki-source-number-fg":"#e6e0e9","ki-sources-summary-bg":"#141218","ki-sources-summary-border":"#00000000","ki-sources-summary-fg":"#e6e0e9"},{}], profiles: {
-
+  "light/default/contrast-more": [{"ki-source-card-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-source-card-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-sources", data);

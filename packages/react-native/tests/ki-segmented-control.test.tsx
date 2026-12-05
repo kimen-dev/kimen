@@ -1,12 +1,14 @@
 // @native:ki-segmented-control
 // @spec:082-ki-segmented-control
 
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiSegment } from '@kimen/react-native/ki-segment';
 import { KiSegmentedControl } from '@kimen/react-native/ki-segmented-control';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-segmented-control';
-import { renderThemed, state, styles, themed } from './support.js';
+import { first, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
 
@@ -57,4 +59,22 @@ it('S7 S8 S9 S12 S13 S14 styles one eligible selection and reconciles host chang
   await view.rerender(themed(component('grid', true), { groups }));
   expect(state(screen.getByRole('radio', { name: 'List' })).checked).toBe(true);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S8 preserves a distinct selected edge when increased contrast is enabled', async () => {
+  await renderThemed(
+    <KiSegmentedControl label="Range" value="week">
+      <KiSegment value="day">Day</KiSegment>
+      <KiSegment value="week">Week</KiSegment>
+    </KiSegmentedControl>,
+    { groups, theme: increasedTheme },
+  );
+  const week = screen.getByRole('radio', { name: 'Week' });
+  const day = screen.getByRole('radio', { name: 'Day' });
+  const track = first(groups).select({ increasedContrast: true })['ki-segmented-track-bg'];
+  expect(Number(styles(week).borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(styles(week).borderColor), String(track), '#ffffff'),
+  ).toBeGreaterThanOrEqual(3);
+  expect(styles(day).borderColor).toBeUndefined();
 });

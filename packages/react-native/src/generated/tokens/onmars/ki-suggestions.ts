@@ -37,8 +37,8 @@ const data = { base: [{
   "ki-suggestions-gap": 8,
 }, {}], dark: [{"ki-suggestion-bg":"#282623","ki-suggestion-border":"rgba(255, 250, 240, 0.14)","ki-suggestion-card-bg":"#1b1916","ki-suggestion-card-border":"rgba(255, 250, 240, 0.10)","ki-suggestion-card-description-bg":"#1b1916","ki-suggestion-card-description-fg":"#bfbcb6","ki-suggestion-card-fg":"#edebe7","ki-suggestion-card-pressed-bg":"#282623","ki-suggestion-card-pressed-description-bg":"#282623","ki-suggestion-card-pressed-description-fg":"#bfbcb6","ki-suggestion-card-pressed-fg":"#edebe7","ki-suggestion-fg":"#edebe7","ki-suggestion-pressed-bg":"#312f2b","ki-suggestion-pressed-fg":"#edebe7"},{}], profiles: {
   "light/default/reduced-transparency": [{"ki-suggestion-bg":"#f3f0eb"},{}],
-  "light/default/contrast-more": [{"ki-suggestion-bg":"#f3f0eb","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
+  "light/default/contrast-more": [{"ki-suggestion-bg":"#f3f0eb","ki-suggestion-border":"#000000a3","ki-suggestion-card-border":"#000000a3","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
   "dark/default/reduced-transparency": [{"ki-suggestion-bg":"#312f2b"},{}],
-  "dark/default/contrast-more": [{"ki-suggestion-bg":"#312f2b","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
+  "dark/default/contrast-more": [{"ki-suggestion-bg":"#312f2b","ki-suggestion-border":"#ffffffa3","ki-suggestion-card-border":"#ffffffa3","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-suggestions", data);

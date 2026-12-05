@@ -3,6 +3,7 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-toast-bg": "#f9f7f4",
+  "ki-toast-bg-image": null,
   "ki-toast-border": "rgba(24, 22, 19, 0.1)",
   "ki-toast-border-width": 1,
   "ki-toast-danger-icon": "#c21a45",
@@ -21,6 +22,7 @@ const data = { base: [{
   "ki-toast-warning-icon": "#945b05",
   "ki-toast-width": 360,
 }, {}], dark: [{"ki-toast-bg":"#22201d","ki-toast-border":"rgba(255, 250, 240, 0.10)","ki-toast-danger-icon":"#f1989f","ki-toast-dismiss-fg":"#edebe7","ki-toast-fg":"#edebe7","ki-toast-info-icon":"#71d5f4","ki-toast-message-fg":"#bfbcb6","ki-toast-neutral-icon":"#edebe7","ki-toast-shadow":[{"offsetX":0,"offsetY":4,"blurRadius":12,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false},{"offsetX":0,"offsetY":20,"blurRadius":44,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":18,"blurRadius":40,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.55)","inset":false}],"ki-toast-success-icon":"#9cda9b","ki-toast-warning-icon":"#fbcb84"},{}], profiles: {
-
+  "light/default/contrast-more": [{"ki-toast-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-toast-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-toast", data);

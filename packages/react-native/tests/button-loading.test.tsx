@@ -357,3 +357,29 @@ it.each(buttonThemes)(
     await view.unmount();
   },
 );
+
+it.each(buttonThemes)(
+  'S19 paints both loading rings with their control ink in increased contrast for $name $scheme',
+  async ({ name, scheme }) => {
+    const selector = themeSelector(name);
+    const groups = themeGroups(name, 'ki-button', 'ki-icon-button', 'ki-spinner', 'ki-icon');
+    const theme = () => selector({ scheme, increasedContrast: true, reducedMotion: true });
+    const button = first(groups.filter((group) => group.component === 'ki-button'));
+    const ink = button.select({ scheme, increasedContrast: true })[
+      'ki-button-primary-neutral-rest-fg'
+    ];
+    await renderThemed(
+      <>
+        <KiButton variant="primary" loading>
+          Save
+        </KiButton>
+        <KiIconButton variant="primary" label="Save file" loading />
+      </>,
+      { theme, groups, scheme },
+    );
+    for (const control of screen.getAllByRole('button')) {
+      const [, ring] = control.queryAll(({ type }) => type === 'RNSVGCircle');
+      expect(paint(ring?.props.stroke)).toBe(paint(ink));
+    }
+  },
+);

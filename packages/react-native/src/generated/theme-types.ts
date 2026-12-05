@@ -1859,6 +1859,7 @@ export interface NativeComponentTokens {
   readonly "ki-message-event-fg": string;
   readonly "ki-message-radius": number;
   readonly "ki-message-user-bg": string;
+  readonly "ki-message-user-bg-image": NativeGradient | null;
   readonly "ki-message-user-fg": string;
   readonly "ki-meter-bullet-radius": number;
   readonly "ki-meter-bullet-size": number;
@@ -2602,6 +2603,7 @@ export interface NativeComponentTokens {
   readonly "ki-tab-xs-line-height": number;
   readonly "ki-tab-xs-min-block-size": number;
   readonly "ki-table-bg": string;
+  readonly "ki-table-bg-image": NativeGradient | null;
   readonly "ki-table-border": string;
   readonly "ki-table-border-width": number;
   readonly "ki-table-caption-font-family": string;
@@ -2612,6 +2614,7 @@ export interface NativeComponentTokens {
   readonly "ki-table-focus-ring-offset": number;
   readonly "ki-table-focus-ring-width": number;
   readonly "ki-table-header-bg": string;
+  readonly "ki-table-header-bg-image": NativeGradient | null;
   readonly "ki-table-header-fg": string;
   readonly "ki-table-header-height": number;
   readonly "ki-table-meta-bg": string;
@@ -2750,6 +2753,7 @@ export interface NativeComponentTokens {
   readonly "ki-timeline-time-bg": string;
   readonly "ki-timeline-time-fg": string;
   readonly "ki-toast-bg": string;
+  readonly "ki-toast-bg-image": NativeGradient | null;
   readonly "ki-toast-border": string;
   readonly "ki-toast-border-width": number;
   readonly "ki-toast-danger-icon": string;

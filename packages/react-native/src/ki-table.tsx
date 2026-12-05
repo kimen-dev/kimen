@@ -17,6 +17,7 @@ import { FlatList, Platform, ScrollView, Text, View, useWindowDimensions } from 
 import type { ViewStyle } from 'react-native';
 import { DataAction } from './data-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiTableProps } from './generated/ki-table.js';
 import type { KiTableProps, KiTableSortDirection } from './generated/ki-table.js';
 import { nativeContent } from './native-content.js';
@@ -64,7 +65,8 @@ const noRows: readonly KiTableRow[] = [];
 /** Renders authored data in a horizontally scrollable native table. */
 export function KiTable(props: KiTableProps): ReactElement | null {
   const options = resolveKiTableProps(props);
-  const { direction, tokens, typography } = useComponentTheme('ki-table');
+  const { direction, increasedContrast, reducedTransparency, tokens, typography } =
+    useComponentTheme('ki-table');
   const window = useWindowDimensions();
   const android = Platform.OS === 'android';
   const columnHeaderRole = android ? 'heading' : 'columnheader';
@@ -129,6 +131,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   const border = tokens['ki-text-high-em'];
   const separator = separatorBoundary(tokens['ki-table-border-width'], border);
   const bg = tokens['ki-table-bg'];
+  const useGradient = !increasedContrast && !reducedTransparency;
   const selectionStatus = selectionState(records, selected);
   const cell: ViewStyle = {
     width: columnWidth,
@@ -256,7 +259,15 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   }
 
   const headings = (
-    <View role="rowgroup" style={{ backgroundColor: tokens['ki-table-header-bg'] }}>
+    <View
+      role="rowgroup"
+      style={{
+        backgroundColor: tokens['ki-table-header-bg'],
+        experimental_backgroundImage: useGradient
+          ? gradientPaint(tokens['ki-table-header-bg-image'], header.color)
+          : undefined,
+      }}
+    >
       <View role="row" style={{ flexDirection: 'row', direction }}>
         {options.selectable && checkbox(null, selectionStatus, options.selectAllLabel)}
         {columns.map(({ label, sortKey, sortDirection, numeric }, index) => {
@@ -313,6 +324,9 @@ export function KiTable(props: KiTableProps): ReactElement | null {
         maxHeight: window.height,
         flexShrink: 1,
         backgroundColor: bg,
+        experimental_backgroundImage: useGradient
+          ? gradientPaint(tokens['ki-table-bg-image'], tokens['ki-table-fg'])
+          : undefined,
         borderRadius: tokens['ki-table-radius'],
       }}
     >

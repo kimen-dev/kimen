@@ -14,7 +14,7 @@ const data = { base: [{
   "ki-reasoning-shimmer-fg": "#1d1b20",
   "ki-reasoning-summary-gap": 4,
 }, {}], dark: [{"ki-reasoning-border":"#49454f","ki-reasoning-fg":"#cac4d0","ki-reasoning-shimmer-fg":"#e6e0e9"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-reasoning-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-reasoning-fg":"#ffffffb8"},{}],
+  "light/default/contrast-more": [{"ki-reasoning-border":"#000000a3","ki-reasoning-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-reasoning-border":"#ffffffa3","ki-reasoning-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-reasoning", data);

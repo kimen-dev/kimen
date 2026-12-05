@@ -1,6 +1,8 @@
 // @native:ki-stepper
 // @native:ki-step
 // @spec:092-ki-stepper
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Pressable, Text } from 'react-native';
@@ -10,7 +12,7 @@ import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
 import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { android } from './review-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, paint, state, styles } from './support.js';
 
 const groups = [stepper, step];
 const steps = [
@@ -138,3 +140,44 @@ it.each(['ios', 'android'])(
     ).toHaveLength(1);
   },
 );
+
+it('S10 keeps both status glyphs and distinct current and upcoming marker outlines in increased contrast', async () => {
+  await renderNavigation(vertical(), groups, { theme: increasedTheme });
+  const palette = stepper.select({ increasedContrast: true });
+  const current = palette['ki-stepper-current-border'];
+  const upcoming = palette['ki-stepper-upcoming-border'];
+  const marks = hosts('View')
+    .map(styles)
+    .filter((node) => node.borderWidth === palette['ki-stepper-stroke']);
+  expect(marks).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        borderColor: current,
+        backgroundColor: palette['ki-stepper-current-bg'],
+      }),
+      expect.objectContaining({
+        borderColor: upcoming,
+        backgroundColor: palette['ki-stepper-upcoming-bg'],
+      }),
+    ]),
+  );
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const currentMark = marks.find(
+    ({ borderColor, backgroundColor }) =>
+      borderColor === current && backgroundColor === palette['ki-stepper-current-bg'],
+  );
+  const upcomingMark = marks.find(({ borderColor }) => borderColor === upcoming);
+  expect(
+    formContrast(String(current), String(currentMark?.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(String(upcoming), String(upcomingMark?.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(current).not.toBe(upcoming);
+  expect(hosts('RNSVGPath')).toHaveLength(1);
+  expect(hosts('RNSVGCircle')).toHaveLength(1);
+  expect(hosts('RNSVGGroup').map(({ props }) => paint(props.stroke))).toEqual([
+    paint(palette['ki-stepper-done-fg']),
+    paint(palette['ki-stepper-error-fg']),
+  ]);
+});

@@ -3,6 +3,7 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-table-bg": "#fef7ff",
+  "ki-table-bg-image": null,
   "ki-table-border": "#e7e0ec",
   "ki-table-border-width": 1,
   "ki-table-caption-font-family": "Roboto",
@@ -13,6 +14,7 @@ const data = { base: [{
   "ki-table-focus-ring-offset": 2,
   "ki-table-focus-ring-width": 2,
   "ki-table-header-bg": "#f7f2fa",
+  "ki-table-header-bg-image": null,
   "ki-table-header-fg": "#49454f",
   "ki-table-header-height": 40,
   "ki-table-meta-bg": "#fef7ff",
