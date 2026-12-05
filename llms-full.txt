@@ -14313,7 +14313,7 @@ inline with it.
 
 Attributes:
 - `disabled` (boolean, default false): Prevents selection by every modality and exposes the unavailable state.
-- `selected` (boolean, default false): Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+- `selected` (boolean, default false): Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab-panel`. The first tab with a value owns it; later duplicates render but are not selectable.
 
 Slots:
@@ -15663,7 +15663,7 @@ Attributes:
 - `dismissible` (boolean, default true): Shows the dismiss button, a ghost `ki-icon-button` named by `dismiss-label`. Escape still dismisses a focused toast without it. When to use: keep it on unless the toast leaves on its own and the page offers no other way to read it again. When NOT to use: do not turn it off on a toast that waits for the person.
 - `duration` (number | undefined, minimum 0): How long the toast stays, in milliseconds, before it leaves on its own; `0` keeps it until it is dismissed. Ignored (treated as `0`) when the toast holds an action or its tone is `danger`. Unset, or not a finite number of zero or more, it is 5000. The time stops while the pointer rests on the toaster, while focus is inside it, or while the page is hidden, and continues with what was left. Changing it restarts the time. When to use: give a longer message more time. When NOT to use: do not shorten it below what a person needs to read the message.
 - `heading` (string | undefined): Optional bold first line, inside the live region. Empty strings render no heading. It is a `strong` element, never a document heading. When to use: a short label for the event ("Changes saved"). When NOT to use: do not use it for page structure.
-- `queued` (boolean, default false): Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+- `queued` (boolean, default false): State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Picks the icon and its ink, and the live-region urgency: `danger` exposes `role="alert"` and never leaves on its own; `neutral`, `info`, `success`, `warning`, absent and unrecognized values expose `role="status"`. The surface and the text look the same in every tone. Unknown values render neutral. When to use: choose the tone that describes what happened. When NOT to use: do not use tone for emphasis; a lasting failure belongs in `ki-alert`.
 
 Slots:

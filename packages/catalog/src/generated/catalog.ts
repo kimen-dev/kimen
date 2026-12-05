@@ -7834,7 +7834,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly selected: {
           readonly type: "boolean";
-          readonly description: "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.";
+          readonly description: "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.";
           readonly default: false;
         };
         readonly value: {
@@ -8510,7 +8510,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly queued: {
           readonly type: "boolean";
-          readonly description: "Output-only state written by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.";
+          readonly description: "State written only by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.";
           readonly default: false;
         };
         readonly tone: {

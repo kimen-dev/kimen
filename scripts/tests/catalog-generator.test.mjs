@@ -128,6 +128,7 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
     'Use img-based logos when composing branding.',
     'Use img-only logos.',
     'Use img-based-only logos.',
+    'Use output-only status.',
     'Use strong-wrapped copy for emphasis.',
     'Use the FIGCAPTION’s content.',
   ]) {

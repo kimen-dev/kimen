@@ -7336,7 +7336,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+          * Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
           * @default false
          */
         "selected": boolean;
@@ -8007,7 +8007,7 @@ export namespace Components {
          */
         "heading"?: string;
         /**
-          * Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+          * State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
           * @default false
          */
         "queued": boolean;
@@ -20405,7 +20405,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+          * Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
           * @default false
          */
         "selected"?: boolean;
@@ -21120,7 +21120,7 @@ declare namespace LocalJSX {
          */
         "onKi-dismiss"?: (event: KiToastCustomEvent<KiToastDismissDetail>) => void;
         /**
-          * Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+          * State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
           * @default false
          */
         "queued"?: boolean;

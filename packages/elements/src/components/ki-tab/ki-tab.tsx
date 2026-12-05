@@ -40,7 +40,7 @@ export class KiTab {
   @Prop({ reflect: true }) disabled = false;
 
   /**
-   * Output-only selected state written by `ki-tabs`. Set the group's `value`
+   * Selected state written only by `ki-tabs`. Set the group's `value`
    * to choose an initial tab; author-set `selected` is overwritten.
    *
    * @default false
