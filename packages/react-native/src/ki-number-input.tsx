@@ -60,24 +60,26 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   const disabled = useFormDisabled(options.disabled);
   const [min, max] = numberBounds(options.min, options.max);
   const invalid = candidate === undefined && Boolean(draft?.trim());
+  const outsideRange =
+    candidate !== undefined &&
+    ((min !== undefined && candidate < min) || (max !== undefined && candidate > max));
   const message =
     touched && invalid
       ? (fieldHint(options.errorText) ?? options.invalidNumberMessage)
       : touched && options.required && candidate === undefined
         ? options.errorText?.trim()
         : undefined;
-  const submitted = hostOwned ? value : clampNumber(candidate, min, max);
   const field = useAuthoredField({
     name: options.name,
     label: options.label,
     disabled,
     target: formTarget,
-    value: submitted,
+    value: outsideRange ? undefined : candidate,
     invalid:
       custom.error ??
-      (invalid
+      (invalid || outsideRange
         ? (options.errorText ?? options.invalidNumberMessage)
-        : options.required && submitted === undefined
+        : options.required && candidate === undefined
           ? (options.errorText ?? true)
           : false),
     reset: () => {

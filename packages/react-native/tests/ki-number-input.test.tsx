@@ -1,6 +1,9 @@
 // @native:ki-number-input
 // @spec:091-ki-number-input
 
+import { KiForm } from '@kimen/react-native/ki-form';
+import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { renderThemed, themed } from './support.js';
 import { KiFormFieldset } from '@kimen/react-native/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
@@ -207,4 +210,51 @@ it('S7 respects an explicitly empty controlled number when the host declines a s
   await form.submit();
   expect(form.submitted).not.toHaveBeenCalled();
   expect(await form.entries()).toEqual([]);
+});
+
+it('S7 blocks out-of-range drafts until the visible editor value is corrected', async () => {
+  const form = await renderAuthoredForm(
+    <KiNumberInput
+      name="quantity"
+      label="Quantity"
+      min={1}
+      max={10}
+      errorText="Enter 1 through 10"
+    />,
+    [tokens],
+  );
+  const input = screen.getByLabelText('Quantity');
+  for (const invalid of ['0', '100']) {
+    await fireEvent.changeText(input, invalid);
+    expect(input.props.value).toBe(invalid);
+    await form.submit();
+    expect(form.submitted).not.toHaveBeenCalled();
+    expect(await form.entries()).toEqual([]);
+  }
+  await fireEvent(input, 'blur');
+  expect(input.props.value).toBe('10');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { quantity: 10 } });
+});
+
+it('S7 validates the displayed controlled number when a bound changes', async () => {
+  const submit = jest.fn();
+  const groups = [tokens, formTokens];
+  const form = (max: number) => (
+    <KiForm onKiSubmit={submit}>
+      <KiNumberInput
+        name="quantity"
+        label="Quantity"
+        value={100}
+        max={max}
+        errorText="Outside the range"
+      />
+    </KiForm>
+  );
+  const view = await renderThemed(form(150), { groups });
+  await view.rerender(themed(form(10), { groups }));
+  expect(screen.getByLabelText('Quantity').props.value).toBe('100');
+  await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  expect(submit).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Quantity: Outside the range' })).toBeTruthy();
 });
