@@ -7,6 +7,8 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 
+import { swipeImages } from './gallery';
+
 interface Point {
   x: number;
   y: number;
@@ -51,6 +53,34 @@ function gallery(index = 0, invoker = false) {
   const viewer = fixture.querySelector('ki-lightbox');
   if (!viewer) throw new Error('Missing lightbox');
   return viewer;
+}
+
+function swipeGallery() {
+  fixture.innerHTML = `<ki-lightbox open>${swipeImages
+    .map(
+      ({ id, src, alt }) =>
+        `<ki-lightbox-item id="${id}" src="${src}" alt="${alt}"></ki-lightbox-item>`,
+    )
+    .join('')}</ki-lightbox>`;
+  const viewer = fixture.querySelector('ki-lightbox');
+  if (!viewer) throw new Error('Missing swipe gallery');
+  const changes: number[] = [];
+  viewer.addEventListener('kiImageChange', (event) => {
+    changes.push((event as CustomEvent<{ index: number }>).detail.index);
+  });
+  return { viewer, changes };
+}
+
+async function expectOneAdvance(viewer: HTMLElement, changes: readonly number[]) {
+  const middle = swipeImages[1];
+  await displayed(viewer, middle.alt, middle.src);
+  await expect
+    .element(page.getByRole('button', { name: middle.alt }))
+    .toHaveAttribute('aria-current', 'true');
+  await expect
+    .element(page.getByRole('status').filter({ hasText: '2 of 3' }))
+    .toHaveTextContent('2 of 3');
+  expect(changes).toEqual([1]);
 }
 
 function stageOf(viewer: HTMLElement): HTMLDivElement {
@@ -109,8 +139,8 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
 });
 
 it('S4: a trusted mouse swipe advances the viewer by one image', async () => {
-  const viewer = gallery();
-  await displayed(viewer, 'Dunes', hills);
+  const { viewer, changes } = swipeGallery();
+  await displayed(viewer, swipeImages[0].alt, swipeImages[0].src);
   const stage = stageOf(viewer);
   const { left, top, width, height } = stage.getBoundingClientRect();
   const y = top + height / 2;
@@ -123,7 +153,7 @@ it('S4: a trusted mouse swipe advances the viewer by one image', async () => {
     { x: left + width * 0.25, y },
   );
   expect(capturedMouse).toBe(true);
-  await displayed(viewer, 'Coast', coast);
+  await expectOneAdvance(viewer, changes);
 });
 
 it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
@@ -133,8 +163,8 @@ it('S4: a trusted touch swipe advances the viewer by one image', async (context)
     // for the trusted touch gesture on Firefox and Safari hardware.
     markBrowserNotApplicable(context, 'trusted-touch-swipe');
   }
-  const viewer = gallery();
-  await displayed(viewer, 'Dunes', hills);
+  const { viewer, changes } = swipeGallery();
+  await displayed(viewer, swipeImages[0].alt, swipeImages[0].src);
   expect(await browser.emulateHoverCapability('none')).toBe(true);
   const stage = stageOf(viewer);
   let capturedTouch = false;
@@ -144,7 +174,7 @@ it('S4: a trusted touch swipe advances the viewer by one image', async (context)
   try {
     await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
     expect(capturedTouch).toBe(true);
-    await displayed(viewer, 'Coast', coast);
+    await expectOneAdvance(viewer, changes);
   } finally {
     await browser.emulateHoverCapability(null);
   }

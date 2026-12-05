@@ -363,9 +363,9 @@ story. For a local Storybook server, open
 
 - [ ] Firefox on Android. Start at “Low green hills.” Swipe left across
   the unzoomed image with one finger. The viewer shows “Wide coastal view”
-  exactly once and reports `2 of 2`.
+  and reports `2 of 3`. One swipe should leave that middle image selected.
 - [ ] Safari on iOS. Start at “Low green hills.” Repeat the one-finger swipe
-  and confirm “Wide coastal view” is shown exactly once at `2 of 2`.
+  and confirm “Wide coastal view” is shown at `2 of 3`. The third image is “Process diagram.”
 
 The pinned Playwright `Touchscreen` can tap with `hasTouch`. Page-dispatched
 touch events are untrusted. The automated trusted touch movement uses Chromium

@@ -922,25 +922,22 @@ test('Time Slot Picker registers its hover overlay assertion on every pointer', 
 });
 
 test('235 S4 points the device checklist at the Open Gallery story with its actual labels', async () => {
-  const [guide, story] = await Promise.all([
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [guide, story, gallery] = await Promise.all([
     readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
-    readFile(
-      join(repositoryRoot, 'packages/elements/src/components/ki-lightbox/ki-lightbox.stories.tsx'),
-      'utf8',
-    ),
+    readFile(new URL('ki-lightbox.stories.tsx', lightbox), 'utf8'),
+    readFile(new URL('gallery.ts', lightbox), 'utf8'),
   ]);
   assert.match(
     guide,
     /\[Open Gallery\]\(https:\/\/kimen\.dev\/storybook\/iframe\.html\?id=elements-ki-lightbox--open-gallery\)/u,
   );
-  const labels = [...story.matchAll(/<ki-lightbox-item[^>]+alt="([^"]+)"/gu)].map(
-    ([, label]) => label,
-  );
-  assert.equal(labels.length, 2);
-  assert.match(story, /OpenGallery: Story = \{ render: \(\) => viewer\(true, false\) \}/u);
+  const labels = [...gallery.matchAll(/alt: '([^']+)'/gu)].map(([, label]) => label);
+  assert.equal(labels.length, 3);
+  assert.match(story, /OpenGallery: Story = \{ render: \(\) => viewer\(true, swipeImages\) \}/u);
   const checklist = guide.split('## Founder’s device checklist')[1].split('For Details')[0];
   for (const label of labels) assert.ok(checklist.includes(label));
-  assert.ok(checklist.includes('`2 of 2`'));
+  assert.ok(checklist.includes('`2 of 3`'));
 });
 
 test('085 S10 searches ordinary and until-found answers in separate collapsed runs', async () => {
@@ -966,4 +963,20 @@ test('085 S10 searches ordinary and until-found answers in separate collapsed ru
   assert.match(spec, /verifyDetailsTextSearch\(kind\)/u);
   assert.match(spec, /toggles: \[true\],\s+open: true,\s+reflected: true/u);
   assert.match(config, /kind === 'marked' && !capability\.beforematch/u);
+});
+
+test('235 S4 checks one change against a shared three-image gallery', async () => {
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [gallery, spec, story] = await Promise.all(
+    ['gallery.ts', 'ki-lightbox.browser.spec.ts', 'ki-lightbox.stories.tsx'].map((file) =>
+      readFile(new URL(file, lightbox), 'utf8'),
+    ),
+  );
+  const swipeImages = /export const swipeImages = \[([\s\S]*?)\] as const/u.exec(gallery);
+  assert.ok(swipeImages);
+  assert.equal([...swipeImages[1].matchAll(/alt:/gu)].length, 3);
+  assert.match(story, /OpenGallery[\s\S]*swipeImages/u);
+  assert.match(spec, /addEventListener\('kiImageChange'/u);
+  assert.match(spec, /expect\(changes\)\.toEqual\(\[1\]\)/u);
+  assert.match(spec, /2 of 3/u);
 });
