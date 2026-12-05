@@ -1012,3 +1012,21 @@ it('S3 previews textarea line height and row geometry at 200 percent once', asyn
   expect(scaled.lineHeight).toBe(2 * before.lineHeight);
   expect(scaled.minHeight).toBe(3 * scaled.lineHeight + 2 * before.paddingVertical);
 });
+
+it.each([
+  ['ki-chip', 1],
+  ['ki-chip-group', 0],
+] as const)(
+  'S1 toggles the authored Design selection on %s in both directions',
+  async (tag, index) => {
+    await render(<Gallery />);
+    await openComponent(tag);
+    await advanceExamples(index);
+    const design = () => screen.getByRole('togglebutton', { name: 'Design' });
+    expect(design().props['accessibilityState']).toMatchObject({ checked: true });
+    await fireEvent.press(design());
+    expect(design().props['accessibilityState']).toMatchObject({ checked: false });
+    await fireEvent.press(design());
+    expect(design().props['accessibilityState']).toMatchObject({ checked: true });
+  },
+);

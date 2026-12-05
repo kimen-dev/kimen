@@ -1,3 +1,5 @@
+import type { KiChipProps } from '@kimen/react-native/ki-chip';
+import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiIconButtonProps } from '@kimen/react-native/ki-icon-button';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
@@ -64,12 +66,12 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;
       }
-      // The checkbox group identifies members by their native component type.
-      return node.tag === 'ki-checkbox-group' &&
+      // These collections identify members by their native component types.
+      const directMember =
         typeof child !== 'string' &&
-        child.tag === 'ki-checkbox'
-        ? nativeExample(child, index)
-        : paint(child, index);
+        ((node.tag === 'ki-checkbox-group' && child.tag === 'ki-checkbox') ||
+          (node.tag === 'ki-chip-group' && child.tag === 'ki-chip'));
+      return directMember ? nativeExample(child, index) : paint(child, index);
     }),
   );
   return inlineTextViews.has(node.tag) ? <GalleryText key={key}>{example}</GalleryText> : example;
@@ -83,6 +85,10 @@ function paint(node: Fixture, key: number): ReactNode {
     case 'ki-checkbox':
     case 'ki-switch':
       return <CheckedExample key={key} node={node} />;
+    case 'ki-chip-group':
+      return <ChipGroupExample key={key} node={node} />;
+    case 'ki-fab-menu':
+      return <FabMenuExample key={key} node={node} />;
     case 'ki-pagination':
       return <PaginationExample key={key} node={node} />;
     case 'table':
@@ -113,8 +119,91 @@ function paint(node: Fixture, key: number): ReactNode {
     default:
       if (hasValueEvent(node.tag))
         return <ValueExample key={key} node={node} event={valueEvents[node.tag]} />;
+      if (hasSelection(node)) return <SelectionExample key={key} node={node} />;
+      if (hasOpenEvent(node.tag))
+        return <DisclosureExample key={key} node={node} event={openEvents[node.tag]} />;
       return nativeExample(node, key);
   }
+}
+
+function hasSelection(node: FixtureNode) {
+  return (
+    (node.tag === 'ki-chip' && (node.props['type'] ?? 'filter') === 'filter') ||
+    ((node.tag === 'ki-button' || node.tag === 'ki-icon-button') && node.props['toggle'] === true)
+  );
+}
+
+function selectionProps(
+  selected: boolean,
+  choose: (selected: boolean) => void,
+): Pick<KiChipProps, 'selected' | 'onKiChange'> {
+  return { selected, onKiChange: (detail) => choose(detail.selected) };
+}
+
+function SelectionExample({ node }: { readonly node: FixtureNode }) {
+  const [selected, setSelected] = useState(node.props['selected'] === true);
+  return nativeExample(node, 0, selectionProps(selected, setSelected));
+}
+
+function ChipGroupExample({ node }: { readonly node: FixtureNode }) {
+  const [selected, setSelected] = useState<ReadonlyMap<number, boolean>>(() => new Map());
+  const children = node.children.map((child, index) => {
+    if (
+      typeof child === 'string' ||
+      child.tag !== 'ki-chip' ||
+      (child.props['type'] ?? node.props['type'] ?? 'filter') !== 'filter'
+    )
+      return child;
+    const control = selectionProps(
+      selected.get(index) ?? child.props['selected'] === true,
+      (next) => setSelected((previous) => new Map(previous).set(index, next)),
+    );
+    return { ...child, props: { ...child.props, ...control } };
+  });
+  return nativeExample({ ...node, children }, 0);
+}
+
+type OpenEvent = 'onKiToggle' | 'onKiToolToggle';
+const openEvents = {
+  'ki-details': 'onKiToggle',
+  'ki-reasoning': 'onKiToggle',
+  'ki-show-more': 'onKiToggle',
+  'ki-tool-call': 'onKiToolToggle',
+} satisfies {
+  [Tag in keyof typeof components]?: Extract<
+    keyof ComponentProps<(typeof components)[Tag]>,
+    OpenEvent
+  >;
+};
+
+function hasOpenEvent(tag: string): tag is keyof typeof openEvents {
+  return Object.hasOwn(openEvents, tag);
+}
+
+function DisclosureExample({
+  node,
+  event,
+}: {
+  readonly node: FixtureNode;
+  readonly event: OpenEvent;
+}) {
+  const [open, setOpen] = useState(node.props['open'] === true);
+  return nativeExample(node, 0, {
+    open,
+    [event]: (detail: { readonly open: boolean }) => {
+      setOpen(detail.open);
+    },
+  });
+}
+
+function FabMenuExample({ node }: { readonly node: FixtureNode }) {
+  const [open, setOpen] = useState(node.props['open'] === true);
+  const control: Pick<KiFabMenuProps, 'open' | 'onKiOpen' | 'onKiClose'> = {
+    open,
+    onKiOpen: () => setOpen(true),
+    onKiClose: () => setOpen(false),
+  };
+  return nativeExample(node, 0, control);
 }
 
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
