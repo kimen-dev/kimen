@@ -4,7 +4,7 @@ import { isToastTone, TONE_GLYPHS } from '#kimen-shared/ki-toast-glyphs';
 import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timing';
 import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { Animated, Text, View } from 'react-native';
+import { Animated, Platform, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { canonicalGenUiViews } from './genui-registry.js';
@@ -129,7 +129,7 @@ export function KiToast(props: KiToastProps) {
   function leave(reason: KiToastDismissDetail['reason']) {
     if (!active || leaving.current) return;
     leaving.current = reason;
-    if (focused) {
+    if (focused || (Platform.OS === 'ios' && reason !== 'timeout')) {
       if (stack) stack.onDismissFocused();
       else restoreFocus.current = true;
     }

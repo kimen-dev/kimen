@@ -283,7 +283,10 @@ larger text.
 ### Keyboard and screen-reader focus
 
 Pass `onDismissFocus` to an inline `KiAlert` or standalone `KiToast` to focus the
-next control owned by the screen when dismissal removes a focused action.
+next control owned by the screen. On iOS, an explicit dismiss action or
+VoiceOver escape on a toast requests the handoff even without a focus event.
+When the app dismisses an alert by changing its prop, the app owns the handoff
+if iOS has supplied no focus event. [React Native iOS focus events](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1739)
 `KiToaster` requests screen-reader focus on the next visible dismiss action and
 calls the same hook for the screen-owned keyboard handoff, even when a
 dismiss action remains. An editor target can use its React Native

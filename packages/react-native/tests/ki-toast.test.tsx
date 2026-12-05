@@ -143,6 +143,27 @@ it('S22 S25 S30 S43 exposes the two actions in order with native touch targets a
   expect(close).toHaveBeenCalledWith({ reason: 'escape' });
 });
 
+it.each(['action', 'button'] as const)(
+  'S26 hands off after the iOS %s dismissal without a focus event',
+  async (reason) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const onKiDismiss = jest.fn();
+    const onDismissFocus = jest.fn(() => {
+      expect(screen.queryByText(title)).toBeNull();
+    });
+    await renderOverlay(
+      toast({
+        action: <Pressable accessibilityRole="button" accessibilityLabel="Undo" />,
+        onDismissFocus,
+        onKiDismiss,
+      }),
+    );
+    await fireEvent.press(action(reason === 'action' ? 'Undo' : 'Dismiss'));
+    expect(onDismissFocus).toHaveBeenCalledTimes(1);
+    expect(onKiDismiss.mock.calls).toEqual([[{ reason }]]);
+  },
+);
+
 it('S27 S28 S29 queues only polite text and announces danger immediately', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const queue = queuedSpeech();

@@ -125,7 +125,7 @@ to measure and clamp to the resulting content area.
 | S6 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S7 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
 | S8 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S16 | Applies | The app supplies the successor through onDismissFocus. The callback runs after the focused dismiss control leaves. |
+| S16 | Applies | The app supplies the successor through onDismissFocus. On iOS, activating Dismiss requests it after the alert leaves even without a focus event. |
 | S9 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S10 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S17 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
@@ -144,7 +144,7 @@ to measure and clamp to the resulting content area.
 | S26 | Applies | Every tone keeps the same anatomy and wears its own colors. |
 | S35 | Applies | Without an icon the heading leaves room for the dismiss control. |
 | S27 | Adapted | Use native focusable buttons and native activation. Hardware traversal is checked on device. |
-| S28 | Applies | A prop-driven dismissal from a focused authored action requests the same successor without emitting ki-dismiss. |
+| S28 | Adapted | When a focus event identified the authored action, prop-driven dismissal requests the successor without emitting ki-dismiss. On stock iOS the host owns that handoff because generic view focus events are feature-gated. [iOS focus events](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1739) [Default flags](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L151) |
 | S29 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S30 | Adapted | Expose a native live message separately from the interactive controls and decorative glyph. |
 | S31 | Applies | A theme flattens the shell and the card into one box through tokens alone. |
@@ -271,7 +271,7 @@ to measure and clamp to the resulting content area.
 | S22 | Adapted | Native controls retain reading order and support platform activation. |
 | S23 | Adapted | Pause remaining time for native interaction or when the app leaves the foreground. |
 | S24 | Not applicable | The toaster owns this stack behavior. See its matrix. |
-| S25 | Applies | Android Back and VoiceOver escape dismiss the focused toast once. The named Dismiss control is also available. |
+| S25 | Applies | Android Back dismisses the focused toast once. VoiceOver escape dismisses it and requests the successor even without a focus event. The named Dismiss control is also available. |
 | S26 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S44 | Not applicable | The toaster owns this stack behavior. See its matrix. |
 | S45 | Not applicable | The toaster owns this stack behavior. See its matrix. |
@@ -324,8 +324,8 @@ to measure and clamp to the resulting content area.
 | S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S23 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S24 | Not applicable | The Expo Go baseline has no global F6 shortcut. |
-| S25 | Adapted | After Escape, the next visible dismiss action receives screen-reader focus and the outlet calls the screen-owned keyboard handoff. |
-| S26 | Adapted | After the queue commits, the outlet requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. |
+| S25 | Adapted | Android Back or VoiceOver escape requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. VoiceOver escape works without a focus event. |
+| S26 | Adapted | After the queue commits an explicit iOS dismissal or a dismissal with recorded focus, the outlet requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. |
 | S44 | Adapted | Pin the focused native toast until its control loses focus. |
 | S45 | Adapted | Pin the focused native toast until its control loses focus. |
 | S27 | Not applicable | The individual toast owns this behavior. See its matrix. |

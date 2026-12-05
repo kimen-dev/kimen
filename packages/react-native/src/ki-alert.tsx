@@ -39,7 +39,7 @@ export function KiAlert(props: KiAlertProps) {
   const focused = useRef(false);
   useLayoutEffect(() => {
     if (!dismissed) return;
-    if (focused.current) {
+    if (focused.current || (Platform.OS === 'ios' && closePending.current)) {
       focused.current = false;
       onDismissFocus?.();
     }

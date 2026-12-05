@@ -125,18 +125,27 @@ it('S15 S16 S17 S21 S31 S32 S37 S38 lays out the named outlet independently of s
   expect(styles(box())).toMatchObject({ justifyContent: 'flex-end', alignItems: 'center' });
 });
 
-it('S25 dismisses an active message through accessibility escape without consuming the next one', async () => {
-  await renderOverlay(
-    <KiToaster>
-      {notice('One')}
-      {notice('Two')}
-    </KiToaster>,
-  );
-  const firstItem = first(
-    hosts('View').filter((node) => typeof node.props.onAccessibilityEscape === 'function'),
-  );
-  await fireEvent(firstItem, 'accessibilityEscape');
-  expect(names()).toEqual(['Two']);
+it('S25 S26 hands off after iOS accessibility escape without a focus event', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const onDismissFocus = jest.fn();
+  const reader = mockScreenReaderTarget('Dismiss Two');
+  try {
+    await renderOverlay(
+      <KiToaster onDismissFocus={onDismissFocus}>
+        {notice('One')}
+        {notice('Two')}
+      </KiToaster>,
+    );
+    const firstItem = first(
+      hosts('View').filter((node) => typeof node.props.onAccessibilityEscape === 'function'),
+    );
+    await fireEvent(firstItem, 'accessibilityEscape');
+    expect(names()).toEqual(['Two']);
+    expect(reader.focus.mock.calls).toEqual([[reader.nativeTag]]);
+    expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  } finally {
+    reader.restore();
+  }
 });
 
 it('S26 requests the next dismiss action for the screen reader and delegates keyboard handoff', async () => {

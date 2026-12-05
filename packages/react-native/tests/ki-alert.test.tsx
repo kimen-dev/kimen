@@ -3,7 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Pressable } from 'react-native';
+import { I18nManager, Platform, Pressable } from 'react-native';
 
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -174,5 +174,21 @@ it('S16 S28 hands focus to the screen after either focused action disappears', a
   await fireEvent(action('Undo'), 'focusCapture');
   await fireEvent.press(action('Undo'));
   expect(onDismissFocus).toHaveBeenCalledTimes(2);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('S16 hands off after iOS accessibility activation of Dismiss without a focus event', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn(() => {
+    expect(screen.queryByText(message)).toBeNull();
+  });
+  await renderOverlay(
+    <KiAlert dismissible onDismissFocus={onDismissFocus} onKiDismiss={onKiDismiss}>
+      {message}
+    </KiAlert>,
+  );
+  await fireEvent(action('Dismiss'), 'accessibilityTap');
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
   expect(onKiDismiss).toHaveBeenCalledTimes(1);
 });
