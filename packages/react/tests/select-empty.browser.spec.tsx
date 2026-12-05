@@ -598,6 +598,56 @@ it(`${pendingReleaseCase.name} in React ${version}`, async () => {
   }
 });
 
+it.each([
+  { value: '', label: 'All', writeAfterRelease: true },
+  { value: 'fr', label: 'France', writeAfterRelease: true },
+  { value: '', label: placeholder, writeAfterRelease: false },
+  { value: 'fr', label: placeholder, writeAfterRelease: false },
+])(
+  `S5 S25 S34 orders a bare value write after early React ${version} release ($value, $writeAfterRelease)`,
+  async ({ value, label, writeAfterRelease }) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    const { KiSelect } = await import('../src/ki-select');
+    const fieldForm = document.createElement('form');
+    document.body.append(fieldForm);
+    form = fieldForm;
+    root = createRoot(fieldForm);
+    const changed = vi.fn();
+    fieldForm.addEventListener('input', changed);
+    fieldForm.addEventListener('change', changed);
+    const render = (supplied?: string, ready = false) => {
+      flushSync(() =>
+        root?.render(
+          <KiSelect
+            label="Country"
+            name="country"
+            placeholder={placeholder}
+            {...(supplied === undefined ? {} : { value: supplied })}
+          >
+            {ready && options}
+          </KiSelect>,
+        ),
+      );
+    };
+    render(value);
+    const field = fieldForm.querySelector('ki-select');
+    if (!field) throw new Error('missing Select');
+    expect(field.shadowRoot?.querySelector('[part="value"]') ?? null).toBeNull();
+    render();
+    if (writeAfterRelease) field.value = value;
+    await expect.poll(() => labels(fieldForm)).toEqual([placeholder]);
+    render(undefined, true);
+
+    await expect
+      .poll(() => field.shadowRoot?.querySelectorAll('[role="option"]').length)
+      .toBe(options.length);
+    await expect.poll(() => labels(fieldForm)).toEqual([label]);
+    expect(new FormData(fieldForm).get('country')).toBe(writeAfterRelease ? value : null);
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
+
 it.each([false, true])(
   `S7 cancels React ${version} CheckboxGroup requests for late options (authored check: %s)`,
   async (authored) => {

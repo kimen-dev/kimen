@@ -10,7 +10,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { onControlRelease } from '../../utils/controlled-property-release';
+import { onControlRelease, selectValueSequence } from '../../utils/controlled-property-release';
 import { childDisabled, childValue } from '../../utils/child-props';
 import {
   FieldMessage,
@@ -99,7 +99,10 @@ interface CommitState {
   formAssociated: true,
 })
 export class KiSelect {
-  @Element() private readonly host!: HTMLElement & { [selectFormValueKey]?: string | null };
+  @Element() private readonly host!: HTMLElement & {
+    [selectFormValueKey]?: string | null;
+    [selectValueSequence]?: number;
+  };
   @AttachInternals() private readonly internals!: ElementInternals;
 
   /**
@@ -408,13 +411,16 @@ export class KiSelect {
   private captureSelectValueRequest(
     next: string | null | undefined,
     previous: string | undefined,
+    replay = false,
   ): void {
     // Stencil wires the default into its setter during host registration,
     // before it attaches internals. Later writes can follow an undefined prop.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil calls the hook during construction
     if (!this.internals || this.projecting) return;
-    if (!this.listboxElement) this.requestValue(next);
-    else if (next === '' && next === previous) this.valueChanged(next);
+    if (!this.listboxElement) {
+      if (!replay) this.host[selectValueSequence] = (this.host[selectValueSequence] ?? 0) + 1;
+      this.requestValue(next);
+    } else if (next === '' && next === previous) this.valueChanged(next);
     else if (next === previous) this.requestValue(next);
   }
 
@@ -430,7 +436,10 @@ export class KiSelect {
     }
 
     // Stencil can drop attribute writes equal to the current projection.
-    if (value === this.value) this.requestValue(value);
+    if (value === this.value) {
+      if (this.listboxElement) this.requestValue(value);
+      else this.captureSelectValueRequest(value, value);
+    }
     return value;
   }
 

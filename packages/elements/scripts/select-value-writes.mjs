@@ -27,7 +27,11 @@ export function recognizeSelectEmptyWrites(source) {
       [
         'if (propName === "value") {',
         `if (${valueInstance[1]}.lazyLoad && !instance) {`,
-        'if (cmpMeta.$tagName$ === "ki-select") hostRef.$selectValueRequest$ = newVal;',
+        'if (cmpMeta.$tagName$ === "ki-select") {',
+        'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
+        'elm[sequence] = (elm[sequence] ?? 0) + 1;',
+        'hostRef.$selectValueRequest$ = newVal;',
+        '}',
         '} else instance?.captureSelectValueRequest?.(newVal, oldVal);',
         '}',
         branch,
@@ -65,7 +69,7 @@ export function recognizeSelectEmptyWrites(source) {
         ready,
         // Internals are attached now and the component has yet to render.
         'if (cmpMeta.$tagName$ === "ki-select" && hostRef.$selectValueRequest$ !== void 0) {',
-        'hostRef.$lazyInstance$?.captureSelectValueRequest?.(hostRef.$selectValueRequest$, void 0);',
+        'hostRef.$lazyInstance$?.captureSelectValueRequest?.(hostRef.$selectValueRequest$, void 0, true);',
         'hostRef.$selectValueRequest$ = void 0;',
         '}',
       ].join(' '),

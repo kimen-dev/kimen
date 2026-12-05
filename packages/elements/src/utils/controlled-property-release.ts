@@ -1,10 +1,14 @@
 // Private bridge for client wrappers. Each control owns its pending state and
 // registers the same release operation for a property that can defer a request.
 const controlReleaseKey = Symbol.for('kimen.control-release.v1');
-type Release = (() => void) | { value: unknown };
+export const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
+type Release = (() => void) | { value: unknown; sequence?: number };
 
 export function onControlRelease(
-  host: HTMLElement & { [controlReleaseKey]?: Map<string, Release> },
+  host: HTMLElement & {
+    [controlReleaseKey]?: Map<string, Release>;
+    [selectValueSequence]?: number;
+  },
   property: string,
   cancel: () => void,
 ): boolean {
@@ -17,7 +21,9 @@ export function onControlRelease(
   const released =
     early !== undefined &&
     typeof early !== 'function' &&
-    Object.is(early.value, Reflect.get(host, property));
+    (early.sequence === undefined
+      ? Object.is(early.value, Reflect.get(host, property))
+      : early.sequence === (host[selectValueSequence] ?? 0));
   if (released) cancel();
   return released;
 }

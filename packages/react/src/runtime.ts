@@ -30,7 +30,8 @@ const reactOnly = new Set(['children', 'localName', 'style']);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
 const controlReleaseKey = Symbol.for('kimen.control-release.v1');
-type Release = (() => void) | { value: unknown };
+const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
+type Release = (() => void) | { value: unknown; sequence?: number };
 
 export function createComponent<
   I extends HTMLElement,
@@ -79,7 +80,10 @@ export function createComponent<
       const node = host.current;
       if (!node) return;
       const properties = node as unknown as Record<PropertyKey, unknown>;
-      const releaseHost = node as I & { [controlReleaseKey]?: Map<string, Release> };
+      const releaseHost = node as I & {
+        [controlReleaseKey]?: Map<string, Release>;
+        [selectValueSequence]?: number;
+      };
       const old = previous.current;
       for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
         const value = elementProps[key];
@@ -108,7 +112,12 @@ export function createComponent<
               releaseHost[controlReleaseKey] = handlers;
               const release = handlers.get(key);
               if (typeof release === 'function') release();
-              else handlers.set(key, { value: properties[key] });
+              else if (tagName === 'ki-select' && key === 'value') {
+                handlers.set(key, {
+                  value: properties[key],
+                  sequence: releaseHost[selectValueSequence] ?? 0,
+                });
+              } else handlers.set(key, { value: properties[key] });
               continue;
             }
             const builtIn = key in HTMLElement.prototype;
