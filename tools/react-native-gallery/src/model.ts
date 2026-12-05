@@ -27,7 +27,7 @@ export interface DeviceCheck {
   readonly states?: readonly string[];
 }
 
-export interface FixtureState {
+interface FixtureState {
   readonly id: string;
   readonly title: string;
   readonly demo?: 'loading' | 'routing';
