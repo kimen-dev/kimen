@@ -608,6 +608,32 @@ async function advanceExamples(count: number) {
     await fireEvent.press(screen.getByRole('button', { name: copy.next }));
 }
 
+it('S1 preserves the named, icon-bearing Formatting controls and their authored states', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button-group');
+  await advanceExamples(3);
+  expect(screen.getByRole('toolbar', { name: 'Formatting' })).toBeOnTheScreen();
+  const bold = screen.getByRole('togglebutton', { name: 'Bold' });
+  const italic = screen.getByRole('togglebutton', { name: 'Italic' });
+  const underline = screen.getByRole('button', { name: 'Underline', disabled: true });
+  const list = screen.getByRole('button', { name: 'Bulleted list' });
+  expect(bold.props['accessibilityState']).toMatchObject({ checked: true });
+  expect(italic.props['accessibilityState']).toMatchObject({ checked: false });
+  expect(bold).toHaveProp('accessibilityHint', 'Bold');
+  for (const [button, shape] of [
+    [bold, { d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' }],
+    [italic, { x1: '19', x2: '10' }],
+    [underline, { d: 'M6 4v6a6 6 0 0 0 12 0V4' }],
+    [list, { d: 'M8 5h13' }],
+  ] as const) {
+    expect(
+      button.queryAll((node) =>
+        Object.entries(shape).every(([key, value]) => String(node.props[key]) === value),
+      )[0],
+    ).toBeOnTheScreen();
+  }
+});
+
 it('S1 follows a page request in the numbered pagination fixture', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 800 });
   await render(<Gallery />);

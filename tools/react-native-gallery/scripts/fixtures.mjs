@@ -301,9 +301,6 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       slots.anchor = [trigger(anchors.get(attributes.anchor))];
     if ((tag === 'ki-tooltip' || tag === 'ki-popover') && anchors.has(attributes.for))
       slots.for = [trigger(anchors.get(attributes.for))];
-    if (tag === 'ki-tooltip' && !slots.for && content.length) {
-      content.splice(0, content.length, trigger(textOf(node)));
-    }
     if (tag === 'ki-icon-button' && !content.length)
       content.push({ tag: 'ki-icon', props: { name: 'plus' }, children: [], slots: {} });
     return { tag, props, slots, children: contract.has('children') ? content : [] };
