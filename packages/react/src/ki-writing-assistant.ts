@@ -23,6 +23,32 @@ export type KiWritingAssistantEvents = {
 
 export const KiWritingAssistant: StencilReactComponent<KiWritingAssistantElement, KiWritingAssistantEvents, Components.KiWritingAssistant> = /*@__PURE__*/ createComponent<KiWritingAssistantElement, KiWritingAssistantEvents, Components.KiWritingAssistant>({
     tagName: 'ki-writing-assistant',
+    mutableProps: ["suggestion"],
+    propAttributes: {"target":"for"},
+    propDefaults: () => ({
+      "acceptLabel": "Accept suggestion",
+      "aiLabel": "AI",
+      "aiPopoverLabel": "About this content",
+      "aiTriggerLabel": "AI-generated: about this content",
+      "backLabel": "Back to writing actions",
+      "fixLabel": "Fix spelling and grammar",
+      "friendlyLabel": "Friendly",
+      "improveLabel": "Improve writing",
+      "loading": false,
+      "menuLabel": "Writing assistant",
+      "nextLabel": "Next version",
+      "originalLabel": "Original",
+      "previousLabel": "Previous version",
+      "professionalLabel": "Professional",
+      "rejectLabel": "Reject suggestion",
+      "rewriteLabel": "Suggested rewrite",
+      "shorterLabel": "Make it shorter",
+      "stopLabel": "Stop",
+      "toneLabel": "Change tone",
+      "translateLabel": "Translate",
+      "versionLabel": "Version {version} of {total}",
+      "writingLabel": "Writing…"
+    }),
     elementClass: KiWritingAssistantElement,
     events: {
       onKiWritingAction: 'ki-writing-action',

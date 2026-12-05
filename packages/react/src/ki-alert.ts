@@ -19,6 +19,14 @@ export type KiAlertEvents = {
 
 export const KiAlert: StencilReactComponent<KiAlertElement, KiAlertEvents, Components.KiAlert> = /*@__PURE__*/ createComponent<KiAlertElement, KiAlertEvents, Components.KiAlert>({
     tagName: 'ki-alert',
+    mutableProps: ["dismissed"],
+    propDefaults: () => ({
+      "dismissLabel": "Dismiss",
+      "dismissed": false,
+      "dismissible": false,
+      "layout": "inline",
+      "tone": "neutral"
+    }),
     elementClass: KiAlertElement,
     events: {
       onKiDismiss: 'ki-dismiss'

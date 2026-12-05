@@ -16,6 +16,16 @@ export type KiStackTraceEvents = NonNullable<unknown>;
 
 export const KiStackTrace: StencilReactComponent<KiStackTraceElement, KiStackTraceEvents, Components.KiStackTrace> = /*@__PURE__*/ createComponent<KiStackTraceElement, KiStackTraceEvents, Components.KiStackTrace>({
     tagName: 'ki-stack-trace',
+    propAttributes: {"resolveFrameHref":null},
+    propDefaults: () => ({
+      "copiedLabel": "Copied",
+      "copyErrorLabel": "Could not copy the stack trace",
+      "copyLabel": "Copy stack trace",
+      "hideInternalLabel": "Hide internal frames",
+      "label": "Stack trace",
+      "showInternalLabel": "Show {count} internal frames",
+      "trace": ""
+    }),
     elementClass: KiStackTraceElement,
     events: {} as KiStackTraceEvents,
     defineCustomElement: defineKiStackTrace,

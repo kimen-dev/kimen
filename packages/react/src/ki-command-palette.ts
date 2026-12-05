@@ -19,6 +19,23 @@ export type KiCommandPaletteEvents = {
 
 export const KiCommandPalette: StencilReactComponent<KiCommandPaletteElement, KiCommandPaletteEvents, Components.KiCommandPalette> = /*@__PURE__*/ createComponent<KiCommandPaletteElement, KiCommandPaletteEvents, Components.KiCommandPalette>({
     tagName: 'ki-command-palette',
+    mutableProps: ["open","value"],
+    propAttributes: {"commands":null},
+    propDefaults: () => ({
+      "closeLabel": "Close",
+      "emptyLabel": "No commands match.",
+      "escapeLabel": "Esc",
+      "heading": "Command palette",
+      "moveLabel": "Move",
+      "open": false,
+      "placeholder": "Type a command or search…",
+      "recentLabel": "Recent",
+      "resultsLabel": "Commands",
+      "runLabel": "Run",
+      "searchLabel": "Command",
+      "shortcut": "Mod+K",
+      "value": ""
+    }),
     elementClass: KiCommandPaletteElement,
     events: {
       onKiCommand: 'ki-command'

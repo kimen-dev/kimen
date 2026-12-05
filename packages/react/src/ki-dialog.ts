@@ -20,6 +20,13 @@ export type KiDialogEvents = {
 
 export const KiDialog: StencilReactComponent<KiDialogElement, KiDialogEvents, Components.KiDialog, 'heading'> = /*@__PURE__*/ createComponent<KiDialogElement, KiDialogEvents, Components.KiDialog, 'heading'>({
     tagName: 'ki-dialog',
+    mutableProps: ["closeOnBackdrop","open"],
+    propDefaults: () => ({
+      "closeLabel": "Close",
+      "closeOnBackdrop": false,
+      "fullscreen": "never",
+      "open": false
+    }),
     elementClass: KiDialogElement,
     events: {
       onKiClose: 'ki-close',

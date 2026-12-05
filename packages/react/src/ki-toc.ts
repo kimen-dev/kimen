@@ -16,6 +16,12 @@ export type KiTocEvents = NonNullable<unknown>;
 
 export const KiToc: StencilReactComponent<KiTocElement, KiTocEvents, Components.KiToc> = /*@__PURE__*/ createComponent<KiTocElement, KiTocEvents, Components.KiToc>({
     tagName: 'ki-toc',
+    propAttributes: {"htmlFor":"for"},
+    propDefaults: () => ({
+      "htmlFor": "",
+      "label": "On this page",
+      "levels": "2-3"
+    }),
     elementClass: KiTocElement,
     events: {} as KiTocEvents,
     defineCustomElement: defineKiToc,

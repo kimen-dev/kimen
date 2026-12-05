@@ -16,6 +16,10 @@ export type KiGridEvents = NonNullable<unknown>;
 
 export const KiGrid: StencilReactComponent<KiGridElement, KiGridEvents, Components.KiGrid> = /*@__PURE__*/ createComponent<KiGridElement, KiGridEvents, Components.KiGrid>({
     tagName: 'ki-grid',
+    propDefaults: () => ({
+      "gap": "xl",
+      "minColumn": "15rem"
+    }),
     elementClass: KiGridElement,
     events: {} as KiGridEvents,
     defineCustomElement: defineKiGrid,

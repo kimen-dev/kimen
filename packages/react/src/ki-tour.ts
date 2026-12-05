@@ -20,6 +20,19 @@ export type KiTourEvents = {
 
 export const KiTour: StencilReactComponent<KiTourElement, KiTourEvents, Components.KiTour> = /*@__PURE__*/ createComponent<KiTourElement, KiTourEvents, Components.KiTour>({
     tagName: 'ki-tour',
+    mutableProps: ["current","open","value"],
+    propAttributes: {"steps":null},
+    propDefaults: () => ({
+      "backLabel": "Back",
+      "current": 0,
+      "finishLabel": "Finish",
+      "indicatorLabel": "Tour progress",
+      "nextLabel": "Next",
+      "open": false,
+      "progressLabel": "Step {step} of {total}",
+      "skipLabel": "Skip tour",
+      "value": ""
+    }),
     elementClass: KiTourElement,
     events: {
       onKiStepChange: 'ki-step-change',

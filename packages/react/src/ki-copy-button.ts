@@ -20,6 +20,15 @@ export type KiCopyButtonEvents = {
 
 export const KiCopyButton: StencilReactComponent<KiCopyButtonElement, KiCopyButtonEvents, Components.KiCopyButton> = /*@__PURE__*/ createComponent<KiCopyButtonElement, KiCopyButtonEvents, Components.KiCopyButton>({
     tagName: 'ki-copy-button',
+    propAttributes: {"writeClipboard":null},
+    propDefaults: () => ({
+      "copiedLabel": "Copied",
+      "copyErrorLabel": "Couldn't copy",
+      "feedbackDuration": 1500,
+      "label": "Copy",
+      "size": "md",
+      "variant": "quaternary"
+    }),
     elementClass: KiCopyButtonElement,
     events: {
       onKiCopy: 'ki-copy',

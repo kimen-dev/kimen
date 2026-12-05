@@ -16,6 +16,12 @@ export type KiProgressEvents = NonNullable<unknown>;
 
 export const KiProgress: StencilReactComponent<KiProgressElement, KiProgressEvents, Components.KiProgress, 'label'> = /*@__PURE__*/ createComponent<KiProgressElement, KiProgressEvents, Components.KiProgress, 'label'>({
     tagName: 'ki-progress',
+    propDefaults: () => ({
+      "indeterminate": false,
+      "max": 100,
+      "shape": "linear",
+      "value": 0
+    }),
     elementClass: KiProgressElement,
     events: {} as KiProgressEvents,
     defineCustomElement: defineKiProgress,

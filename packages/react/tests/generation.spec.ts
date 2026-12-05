@@ -51,16 +51,27 @@ function publishedTags(): string[] {
 
 describe('wrapper generation', () => {
   it.each([
-    ['ki-input', 'value'],
-    ['ki-select', 'value'],
-    ['ki-checkbox', 'checked'],
-    ['ki-option', undefined],
-    ['ki-dialog', undefined],
-  ])('S7 generates the form property for %s', (tag, formValue) => {
-    const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
-    if (formValue) expect(wrapper).toContain(`formValue: '${formValue}',`);
-    else expect(wrapper).not.toContain('formValue:');
-  });
+    { tag: 'ki-input', mutable: ['value'], defaults: ['"value": ""'] },
+    { tag: 'ki-select', mutable: ['value'], defaults: ['"value": ""'] },
+    { tag: 'ki-checkbox', mutable: ['checked', 'indeterminate'], defaults: ['"checked": false'] },
+    { tag: 'ki-option', mutable: [], defaults: [] },
+    {
+      tag: 'ki-button',
+      mutable: ['selected'],
+      defaults: ['"variant": "secondary"'],
+      omittedDefaults: ['value'],
+    },
+    { tag: 'ki-dialog', mutable: ['closeOnBackdrop', 'open'], defaults: ['"open": false'] },
+  ])(
+    'S7 generates exact mutable props and reset defaults for $tag',
+    ({ tag, mutable, defaults, omittedDefaults }) => {
+      const wrapper = readFileSync(join(repoRoot, `packages/react/src/${tag}.ts`), 'utf8');
+      const mutableDeclaration = /mutableProps: (\[[^\n]*\])/u.exec(wrapper);
+      expect(mutableDeclaration?.[1] ?? '[]').toBe(JSON.stringify(mutable));
+      for (const reset of defaults) expect(wrapper).toContain(reset);
+      for (const prop of omittedDefaults ?? []) expect(wrapper).not.toContain(`"${prop}":`);
+    },
+  );
 
   it('S8 exports every published component from every wrapper', () => {
     const tags = publishedTags();

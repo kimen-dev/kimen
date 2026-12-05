@@ -20,6 +20,18 @@ export type KiCodeBlockEvents = {
 
 export const KiCodeBlock: StencilReactComponent<KiCodeBlockElement, KiCodeBlockEvents, Components.KiCodeBlock> = /*@__PURE__*/ createComponent<KiCodeBlockElement, KiCodeBlockEvents, Components.KiCodeBlock>({
     tagName: 'ki-code-block',
+    propAttributes: {"writeClipboard":null},
+    propDefaults: () => ({
+      "copiedLabel": "Copied",
+      "copyErrorLabel": "Couldn't copy",
+      "copyLabel": "Copy code",
+      "copyable": true,
+      "headerHidden": false,
+      "highlightLabel": "Highlighted lines",
+      "label": "Code",
+      "lineNumbers": false,
+      "wrap": false
+    }),
     elementClass: KiCodeBlockElement,
     events: {
       onKiCopy: 'ki-copy',

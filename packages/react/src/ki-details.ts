@@ -19,6 +19,11 @@ export type KiDetailsEvents = {
 
 export const KiDetails: StencilReactComponent<KiDetailsElement, KiDetailsEvents, Components.KiDetails> = /*@__PURE__*/ createComponent<KiDetailsElement, KiDetailsEvents, Components.KiDetails>({
     tagName: 'ki-details',
+    mutableProps: ["open"],
+    propDefaults: () => ({
+      "disabled": false,
+      "open": false
+    }),
     elementClass: KiDetailsElement,
     events: {
       onKiToggle: 'ki-toggle'

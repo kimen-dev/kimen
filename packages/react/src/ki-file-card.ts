@@ -19,6 +19,16 @@ export type KiFileCardEvents = {
 
 export const KiFileCard: StencilReactComponent<KiFileCardElement, KiFileCardEvents, Components.KiFileCard> = /*@__PURE__*/ createComponent<KiFileCardElement, KiFileCardEvents, Components.KiFileCard>({
     tagName: 'ki-file-card',
+    propDefaults: () => ({
+      "action": "none",
+      "downloadLabel": "Download",
+      "errorLabel": "Upload failed",
+      "name": "",
+      "removeLabel": "Remove",
+      "state": "ready",
+      "type": "",
+      "uploadingLabel": "Uploading"
+    }),
     elementClass: KiFileCardElement,
     events: {
       onKiFileAction: 'ki-file-action'

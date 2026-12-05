@@ -20,6 +20,15 @@ export type KiPopoverEvents = {
 
 export const KiPopover: StencilReactComponent<KiPopoverElement, KiPopoverEvents, Components.KiPopover> = /*@__PURE__*/ createComponent<KiPopoverElement, KiPopoverEvents, Components.KiPopover>({
     tagName: 'ki-popover',
+    mutableProps: ["arrow","open"],
+    propDefaults: () => ({
+      "appearance": "default",
+      "arrow": true,
+      "kind": "dialog",
+      "label": "Popover",
+      "open": false,
+      "placement": "bottom-start"
+    }),
     elementClass: KiPopoverElement,
     events: {
       onKiOpen: 'ki-open',

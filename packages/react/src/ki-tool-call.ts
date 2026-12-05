@@ -21,6 +21,23 @@ export type KiToolCallEvents = {
 
 export const KiToolCall: StencilReactComponent<KiToolCallElement, KiToolCallEvents, Components.KiToolCall, 'name'> = /*@__PURE__*/ createComponent<KiToolCallElement, KiToolCallEvents, Components.KiToolCall, 'name'>({
     tagName: 'ki-tool-call',
+    mutableProps: ["open"],
+    propAttributes: {"toolTitle":"title"},
+    propDefaults: () => ({
+      "approvalLabel": "Needs approval",
+      "doneLabel": "Done",
+      "errorLabel": "Error",
+      "failedLabel": "Failed",
+      "inputLabel": "Input",
+      "locale": "en",
+      "outputLabel": "Output",
+      "passive": false,
+      "pendingLabel": "Pending",
+      "retryLabel": "Retry",
+      "retryable": false,
+      "runningLabel": "Running",
+      "status": "pending"
+    }),
     elementClass: KiToolCallElement,
     events: {
       onKiToolStatusChange: 'ki-tool-status-change',

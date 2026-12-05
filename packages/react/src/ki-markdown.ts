@@ -16,6 +16,11 @@ export type KiMarkdownEvents = NonNullable<unknown>;
 
 export const KiMarkdown: StencilReactComponent<KiMarkdownElement, KiMarkdownEvents, Components.KiMarkdown> = /*@__PURE__*/ createComponent<KiMarkdownElement, KiMarkdownEvents, Components.KiMarkdown>({
     tagName: 'ki-markdown',
+    propDefaults: () => ({
+      "allowImages": false,
+      "headingOffset": 2,
+      "streaming": false
+    }),
     elementClass: KiMarkdownElement,
     events: {} as KiMarkdownEvents,
     defineCustomElement: defineKiMarkdown,

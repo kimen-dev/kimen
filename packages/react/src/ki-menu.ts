@@ -19,6 +19,15 @@ export type KiMenuEvents = {
 
 export const KiMenu: StencilReactComponent<KiMenuElement, KiMenuEvents, Components.KiMenu> = /*@__PURE__*/ createComponent<KiMenuElement, KiMenuEvents, Components.KiMenu>({
     tagName: 'ki-menu',
+    mutableProps: ["open"],
+    propDefaults: () => ({
+      "anchor": "",
+      "clearLabel": "Clear filter",
+      "filterLabel": "",
+      "filterResultsLabel": "Matching actions: {count}",
+      "open": false,
+      "placement": "bottom-start"
+    }),
     elementClass: KiMenuElement,
     events: {
       onKiSelect: 'ki-select'

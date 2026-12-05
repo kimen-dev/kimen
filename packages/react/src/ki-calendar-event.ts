@@ -16,6 +16,10 @@ export type KiCalendarEventEvents = NonNullable<unknown>;
 
 export const KiCalendarEvent: StencilReactComponent<KiCalendarEventElement, KiCalendarEventEvents, Components.KiCalendarEvent> = /*@__PURE__*/ createComponent<KiCalendarEventElement, KiCalendarEventEvents, Components.KiCalendarEvent>({
     tagName: 'ki-calendar-event',
+    propDefaults: () => ({
+      "heading": "",
+      "start": ""
+    }),
     elementClass: KiCalendarEventElement,
     events: {} as KiCalendarEventEvents,
     defineCustomElement: defineKiCalendarEvent,

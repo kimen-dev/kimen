@@ -20,7 +20,15 @@ export type KiCodeInputEvents = {
 
 export const KiCodeInput: StencilReactComponent<KiCodeInputElement, KiCodeInputEvents, Components.KiCodeInput, 'label'> = /*@__PURE__*/ createComponent<KiCodeInputElement, KiCodeInputEvents, Components.KiCodeInput, 'label'>({
     tagName: 'ki-code-input',
-    formValue: 'value',
+    mutableProps: ["value"],
+    propDefaults: () => ({
+      "disabled": false,
+      "length": 6,
+      "required": false,
+      "size": "md",
+      "type": "numeric",
+      "value": ""
+    }),
     elementClass: KiCodeInputElement,
     events: {
       onKiInput: 'ki-input',

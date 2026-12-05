@@ -16,6 +16,9 @@ export type KiTabPanelEvents = NonNullable<unknown>;
 
 export const KiTabPanel: StencilReactComponent<KiTabPanelElement, KiTabPanelEvents, Components.KiTabPanel> = /*@__PURE__*/ createComponent<KiTabPanelElement, KiTabPanelEvents, Components.KiTabPanel>({
     tagName: 'ki-tab-panel',
+    propDefaults: () => ({
+      "value": ""
+    }),
     elementClass: KiTabPanelElement,
     events: {} as KiTabPanelEvents,
     defineCustomElement: defineKiTabPanel,

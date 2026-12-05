@@ -22,6 +22,20 @@ export type KiAudioEvents = {
 
 export const KiAudio: StencilReactComponent<KiAudioElement, KiAudioEvents, Components.KiAudio, 'src'> = /*@__PURE__*/ createComponent<KiAudioElement, KiAudioEvents, Components.KiAudio, 'src'>({
     tagName: 'ki-audio',
+    propAttributes: {"audioTitle":"title"},
+    propDefaults: () => ({
+      "audioTitle": "Audio player",
+      "errorLabel": "Audio could not be played",
+      "muteLabel": "Mute",
+      "pauseLabel": "Pause",
+      "playLabel": "Play",
+      "rates": "0.75,1,1.25,1.5,2",
+      "seekLabel": "Seek",
+      "speedLabel": "Playback speed",
+      "timeLabel": "{elapsed} of {duration}",
+      "transcriptLabel": "Read the transcript",
+      "unmuteLabel": "Unmute"
+    }),
     elementClass: KiAudioElement,
     events: {
       onPlay: 'play',

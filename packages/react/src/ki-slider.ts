@@ -16,7 +16,22 @@ export type KiSliderEvents = NonNullable<unknown>;
 
 export const KiSlider: StencilReactComponent<KiSliderElement, KiSliderEvents, Components.KiSlider> = /*@__PURE__*/ createComponent<KiSliderElement, KiSliderEvents, Components.KiSlider>({
     tagName: 'ki-slider',
-    formValue: 'value',
+    mutableProps: ["value"],
+    propDefaults: () => ({
+      "centered": false,
+      "currency": "EUR",
+      "disabled": false,
+      "format": "number",
+      "label": "Slider",
+      "marks": 0,
+      "max": 100,
+      "maximumLabel": "maximum",
+      "min": 0,
+      "minimumLabel": "minimum",
+      "orientation": "horizontal",
+      "range": false,
+      "step": 1
+    }),
     elementClass: KiSliderElement,
     events: {} as KiSliderEvents,
     defineCustomElement: defineKiSlider,

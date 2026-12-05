@@ -16,6 +16,10 @@ export type KiTourStepEvents = NonNullable<unknown>;
 
 export const KiTourStep: StencilReactComponent<KiTourStepElement, KiTourStepEvents, Components.KiTourStep> = /*@__PURE__*/ createComponent<KiTourStepElement, KiTourStepEvents, Components.KiTourStep>({
     tagName: 'ki-tour-step',
+    propDefaults: () => ({
+      "for": "",
+      "heading": ""
+    }),
     elementClass: KiTourStepElement,
     events: {} as KiTourStepEvents,
     defineCustomElement: defineKiTourStep,

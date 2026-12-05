@@ -19,6 +19,10 @@ export type KiTreeEvents = {
 
 export const KiTree: StencilReactComponent<KiTreeElement, KiTreeEvents, Components.KiTree> = /*@__PURE__*/ createComponent<KiTreeElement, KiTreeEvents, Components.KiTree>({
     tagName: 'ki-tree',
+    propDefaults: () => ({
+      "label": "Tree",
+      "selection": "single"
+    }),
     elementClass: KiTreeElement,
     events: {
       onKiSelectionChange: 'ki-selection-change'

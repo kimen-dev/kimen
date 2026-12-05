@@ -20,6 +20,23 @@ export type KiTimeSlotPickerEvents = {
 
 export const KiTimeSlotPicker: StencilReactComponent<KiTimeSlotPickerElement, KiTimeSlotPickerEvents, Components.KiTimeSlotPicker> = /*@__PURE__*/ createComponent<KiTimeSlotPickerElement, KiTimeSlotPickerEvents, Components.KiTimeSlotPicker>({
     tagName: 'ki-time-slot-picker',
+    mutableProps: ["timeZone","value"],
+    propAttributes: {"slots":null},
+    propDefaults: () => ({
+      "confirmLabel": "Confirm",
+      "dayLabel": "Day",
+      "disabled": false,
+      "duration": 30,
+      "emptyLabel": "No available times",
+      "invalidLabel": "Choose an available time.",
+      "label": "Choose a time",
+      "required": false,
+      "slotsLabel": "Times on {date}",
+      "timeZone": "UTC",
+      "timeZoneLabel": "Time zone",
+      "timeZones": "",
+      "value": ""
+    }),
     elementClass: KiTimeSlotPickerElement,
     events: {
       onKiChange: 'ki-change',

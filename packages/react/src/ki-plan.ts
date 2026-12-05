@@ -21,6 +21,19 @@ export type KiPlanEvents = {
 
 export const KiPlan: StencilReactComponent<KiPlanElement, KiPlanEvents, Components.KiPlan> = /*@__PURE__*/ createComponent<KiPlanElement, KiPlanEvents, Components.KiPlan>({
     tagName: 'ki-plan',
+    propAttributes: {"steps":null,"stepsJson":"steps"},
+    propDefaults: () => ({
+      "approvalLabel": "Needs approval",
+      "approveLabel": "Approve {plan}",
+      "countLabel": "{done} of {total} done",
+      "editLabel": "Edit {plan}",
+      "heading": "Plan",
+      "progressLabel": "Plan progress",
+      "rejectLabel": "Reject {plan}",
+      "runningLabel": "Running: {step} ({number}/{total})",
+      "state": "running",
+      "updatesLabel": "Plan updates"
+    }),
     elementClass: KiPlanElement,
     events: {
       onKiPlanApprove: 'ki-plan-approve',

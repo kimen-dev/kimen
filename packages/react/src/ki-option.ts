@@ -16,6 +16,9 @@ export type KiOptionEvents = NonNullable<unknown>;
 
 export const KiOption: StencilReactComponent<KiOptionElement, KiOptionEvents, Components.KiOption> = /*@__PURE__*/ createComponent<KiOptionElement, KiOptionEvents, Components.KiOption>({
     tagName: 'ki-option',
+    propDefaults: () => ({
+      "disabled": false
+    }),
     elementClass: KiOptionElement,
     events: {} as KiOptionEvents,
     defineCustomElement: defineKiOption,

@@ -19,6 +19,21 @@ export type KiTranscriptEvents = {
 
 export const KiTranscript: StencilReactComponent<KiTranscriptElement, KiTranscriptEvents, Components.KiTranscript> = /*@__PURE__*/ createComponent<KiTranscriptElement, KiTranscriptEvents, Components.KiTranscript>({
     tagName: 'ki-transcript',
+    propAttributes: {"target":"for"},
+    propDefaults: () => ({
+      "copiedLabel": "Copied",
+      "copyErrorLabel": "Could not copy the transcript",
+      "copyLabel": "Copy transcript",
+      "emptyLabel": "No transcript available",
+      "errorLabel": "Could not load the transcript",
+      "heading": "Transcript",
+      "loadingLabel": "Loading transcript",
+      "noResultsLabel": "No matching transcript segments",
+      "searchLabel": "Search the transcript",
+      "searchPlaceholderLabel": "Search",
+      "searchable": false,
+      "seekLabel": "Play from {time}"
+    }),
     elementClass: KiTranscriptElement,
     events: {
       onKiSeek: 'ki-seek'

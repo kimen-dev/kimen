@@ -16,6 +16,9 @@ export type KiScrollerEvents = NonNullable<unknown>;
 
 export const KiScroller: StencilReactComponent<KiScrollerElement, KiScrollerEvents, Components.KiScroller, 'label'> = /*@__PURE__*/ createComponent<KiScrollerElement, KiScrollerEvents, Components.KiScroller, 'label'>({
     tagName: 'ki-scroller',
+    propDefaults: () => ({
+      "orientation": "vertical"
+    }),
     elementClass: KiScrollerElement,
     events: {} as KiScrollerEvents,
     defineCustomElement: defineKiScroller,

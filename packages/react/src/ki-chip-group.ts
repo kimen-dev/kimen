@@ -19,6 +19,12 @@ export type KiChipGroupEvents = {
 
 export const KiChipGroup: StencilReactComponent<KiChipGroupElement, KiChipGroupEvents, Components.KiChipGroup> = /*@__PURE__*/ createComponent<KiChipGroupElement, KiChipGroupEvents, Components.KiChipGroup>({
     tagName: 'ki-chip-group',
+    propDefaults: () => ({
+      "label": "",
+      "reorderAnnouncement": "{label} moved to position {position} of {total}.",
+      "reorderable": false,
+      "type": "filter"
+    }),
     elementClass: KiChipGroupElement,
     events: {
       onKiReorder: 'ki-reorder'

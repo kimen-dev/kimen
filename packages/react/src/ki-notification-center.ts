@@ -19,6 +19,25 @@ export type KiNotificationCenterEvents = {
 
 export const KiNotificationCenter: StencilReactComponent<KiNotificationCenterElement, KiNotificationCenterEvents, Components.KiNotificationCenter> = /*@__PURE__*/ createComponent<KiNotificationCenterElement, KiNotificationCenterEvents, Components.KiNotificationCenter>({
     tagName: 'ki-notification-center',
+    mutableProps: ["filter","open","value"],
+    propAttributes: {"items":null},
+    propDefaults: () => ({
+      "allLabel": "All",
+      "emptyLabel": "No notifications.",
+      "filter": "all",
+      "filterLabel": "Show notifications",
+      "heading": "Notifications",
+      "markAllLabel": "Mark all as read",
+      "markedLabel": "Notifications marked as read: {count}.",
+      "mentionsLabel": "Mentions",
+      "open": false,
+      "settingsLabel": "",
+      "triggerLabel": "{heading}, {count} unread",
+      "unreadFilterLabel": "Unread · {count}",
+      "unreadLabel": "{title}, unread",
+      "value": "",
+      "viewAllLabel": ""
+    }),
     elementClass: KiNotificationCenterElement,
     events: {
       onKiSelect: 'ki-select'

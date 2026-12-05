@@ -1,5 +1,6 @@
 // @spec:005-ki-select
 // @spec:034-framework-wrappers
+// @spec:002-ki-button
 import type { Components } from '@kimen/elements/components';
 import { KiSelect as SelectElement } from '@kimen/elements/components/ki-select.js';
 import { createElement, useLayoutEffect, useRef, version } from 'react';
@@ -20,6 +21,7 @@ const BeforeUpgradeSelect = createComponent<
 >({
   tagName: 'ki-select',
   elementClass: SelectElement,
+  mutableProps: ['value'],
   events: {},
   defineCustomElement: () => undefined,
 });
@@ -346,6 +348,42 @@ it(`S7 restores a rejected KiInput edit on a React ${version} parent commit`, as
   render('After');
   await expect.poll(() => input()?.value).toBe('approved');
   expect(new FormData(fieldForm).get('entry')).toBe('approved');
+});
+
+it(`S7 removes a React ${version} submitter value and restores an ordinary prop default`, async () => {
+  expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+  const { KiButton } = await import('../src/ki-button');
+  const fieldForm = document.createElement('form');
+  document.body.append(fieldForm);
+  form = fieldForm;
+  root = createRoot(fieldForm);
+  const entries: (FormDataEntryValue | null)[] = [];
+  fieldForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    entries.push(new FormData(fieldForm, event.submitter).get('action'));
+  });
+  const render = (supplied: boolean) => {
+    flushSync(() =>
+      root?.render(
+        <KiButton name="action" {...(supplied ? { value: 'approve', variant: 'primary' } : {})}>
+          Submit
+        </KiButton>,
+      ),
+    );
+  };
+  render(true);
+  const field = fieldForm.querySelector('ki-button');
+  const button = () => field?.shadowRoot?.querySelector('button');
+  await expect.poll(button).toBeTruthy();
+  button()?.click();
+  expect(entries).toEqual(['approve']);
+
+  render(false);
+  await expect.poll(() => field?.hasAttribute('value')).toBe(false);
+  expect(field?.variant).toBe('secondary');
+  button()?.click();
+  expect(entries).toEqual(['approve', '']);
 });
 
 it(`S25 releases a React ${version} option's explicit value when its prop is removed`, async () => {

@@ -19,6 +19,15 @@ export type KiShowMoreEvents = {
 
 export const KiShowMore: StencilReactComponent<KiShowMoreElement, KiShowMoreEvents, Components.KiShowMore> = /*@__PURE__*/ createComponent<KiShowMoreElement, KiShowMoreEvents, Components.KiShowMore>({
     tagName: 'ki-show-more',
+    mutableProps: ["open"],
+    propDefaults: () => ({
+      "allLinesLabel": "Show all {count} lines",
+      "codePreviewLabel": "Code preview",
+      "lessLabel": "Show less",
+      "moreLabel": "Show more",
+      "open": false,
+      "variant": "text"
+    }),
     elementClass: KiShowMoreElement,
     events: {
       onKiToggle: 'ki-toggle'

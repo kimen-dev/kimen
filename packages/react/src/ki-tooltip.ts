@@ -16,6 +16,10 @@ export type KiTooltipEvents = NonNullable<unknown>;
 
 export const KiTooltip: StencilReactComponent<KiTooltipElement, KiTooltipEvents, Components.KiTooltip> = /*@__PURE__*/ createComponent<KiTooltipElement, KiTooltipEvents, Components.KiTooltip>({
     tagName: 'ki-tooltip',
+    propDefaults: () => ({
+      "label": "",
+      "placement": "top"
+    }),
     elementClass: KiTooltipElement,
     events: {} as KiTooltipEvents,
     defineCustomElement: defineKiTooltip,

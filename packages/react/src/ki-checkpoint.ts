@@ -19,6 +19,12 @@ export type KiCheckpointEvents = {
 
 export const KiCheckpoint: StencilReactComponent<KiCheckpointElement, KiCheckpointEvents, Components.KiCheckpoint, 'label'> = /*@__PURE__*/ createComponent<KiCheckpointElement, KiCheckpointEvents, Components.KiCheckpoint, 'label'>({
     tagName: 'ki-checkpoint',
+    propDefaults: () => ({
+      "cancelLabel": "Cancel",
+      "confirmationLabel": "Restore this checkpoint?",
+      "restorable": false,
+      "restoreLabel": "Restore"
+    }),
     elementClass: KiCheckpointElement,
     events: {
       onKiRestore: 'ki-restore'

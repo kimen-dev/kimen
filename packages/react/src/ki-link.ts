@@ -16,6 +16,12 @@ export type KiLinkEvents = NonNullable<unknown>;
 
 export const KiLink: StencilReactComponent<KiLinkElement, KiLinkEvents, Components.KiLink> = /*@__PURE__*/ createComponent<KiLinkElement, KiLinkEvents, Components.KiLink>({
     tagName: 'ki-link',
+    propDefaults: () => ({
+      "external": false,
+      "externalLabel": "(opens in a new tab)",
+      "underline": "always",
+      "variant": "primary"
+    }),
     elementClass: KiLinkElement,
     events: {} as KiLinkEvents,
     defineCustomElement: defineKiLink,

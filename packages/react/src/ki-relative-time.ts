@@ -16,6 +16,10 @@ export type KiRelativeTimeEvents = NonNullable<unknown>;
 
 export const KiRelativeTime: StencilReactComponent<KiRelativeTimeElement, KiRelativeTimeEvents, Components.KiRelativeTime> = /*@__PURE__*/ createComponent<KiRelativeTimeElement, KiRelativeTimeEvents, Components.KiRelativeTime>({
     tagName: 'ki-relative-time',
+    propDefaults: () => ({
+      "numeric": "auto",
+      "sync": false
+    }),
     elementClass: KiRelativeTimeElement,
     events: {} as KiRelativeTimeEvents,
     defineCustomElement: defineKiRelativeTime,

@@ -16,6 +16,9 @@ export type KiDividerEvents = NonNullable<unknown>;
 
 export const KiDivider: StencilReactComponent<KiDividerElement, KiDividerEvents, Components.KiDivider> = /*@__PURE__*/ createComponent<KiDividerElement, KiDividerEvents, Components.KiDivider>({
     tagName: 'ki-divider',
+    propDefaults: () => ({
+      "orientation": "horizontal"
+    }),
     elementClass: KiDividerElement,
     events: {} as KiDividerEvents,
     defineCustomElement: defineKiDivider,

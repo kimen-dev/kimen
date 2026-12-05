@@ -19,6 +19,15 @@ export type KiReasoningEvents = {
 
 export const KiReasoning: StencilReactComponent<KiReasoningElement, KiReasoningEvents, Components.KiReasoning> = /*@__PURE__*/ createComponent<KiReasoningElement, KiReasoningEvents, Components.KiReasoning>({
     tagName: 'ki-reasoning',
+    mutableProps: ["open"],
+    propDefaults: () => ({
+      "doneLabel": "Thought",
+      "durationLabel": "Thought for {seconds} seconds",
+      "open": false,
+      "singularDurationLabel": "Thought for {seconds} second",
+      "status": "thinking",
+      "thinkingLabel": "Thinking…"
+    }),
     elementClass: KiReasoningElement,
     events: {
       onKiToggle: 'ki-toggle'

@@ -16,7 +16,18 @@ export type KiNumberInputEvents = NonNullable<unknown>;
 
 export const KiNumberInput: StencilReactComponent<KiNumberInputElement, KiNumberInputEvents, Components.KiNumberInput, 'label'> = /*@__PURE__*/ createComponent<KiNumberInputElement, KiNumberInputEvents, Components.KiNumberInput, 'label'>({
     tagName: 'ki-number-input',
-    formValue: 'value',
+    mutableProps: ["value"],
+    propDefaults: () => ({
+      "decreaseLabel": "Decrease {label}",
+      "disabled": false,
+      "increaseLabel": "Increase {label}",
+      "invalidNumberMessage": "Enter a number.",
+      "maximumMessage": "Value adjusted to the maximum of {value}.",
+      "minimumMessage": "Value adjusted to the minimum of {value}.",
+      "required": false,
+      "step": 1,
+      "steppers": false
+    }),
     elementClass: KiNumberInputElement,
     events: {} as KiNumberInputEvents,
     defineCustomElement: defineKiNumberInput,

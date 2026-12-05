@@ -16,6 +16,17 @@ export type KiWorkflowNodeEvents = NonNullable<unknown>;
 
 export const KiWorkflowNode: StencilReactComponent<KiWorkflowNodeElement, KiWorkflowNodeEvents, Components.KiWorkflowNode> = /*@__PURE__*/ createComponent<KiWorkflowNodeElement, KiWorkflowNodeEvents, Components.KiWorkflowNode>({
     tagName: 'ki-workflow-node',
+    propDefaults: () => ({
+      "doneLabel": "Done",
+      "failedLabel": "Failed",
+      "heading": "",
+      "iconName": "square-dashed",
+      "runningLabel": "Running",
+      "selected": false,
+      "stepId": "",
+      "type": "",
+      "waitingLabel": "Waiting"
+    }),
     elementClass: KiWorkflowNodeElement,
     events: {} as KiWorkflowNodeEvents,
     defineCustomElement: defineKiWorkflowNode,

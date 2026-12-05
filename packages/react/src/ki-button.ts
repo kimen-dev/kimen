@@ -20,6 +20,21 @@ export type KiButtonEvents = {
 
 export const KiButton: StencilReactComponent<KiButtonElement, Required<KiButtonEvents>, Components.KiButton> = /*@__PURE__*/ createComponent<KiButtonElement, Required<KiButtonEvents>, Components.KiButton>({
     tagName: 'ki-button',
+    mutableProps: ["selected"],
+    propAttributes: {"controls":"aria-controls","expanded":"aria-expanded"},
+    propDefaults: () => ({
+      "controlled": false,
+      "current": false,
+      "disabled": false,
+      "loading": false,
+      "loadingLabel": "Loading",
+      "selected": false,
+      "size": "md",
+      "toggle": false,
+      "tone": "neutral",
+      "type": "submit",
+      "variant": "secondary"
+    }),
     elementClass: KiButtonElement,
     events: {
       onKiActivate: 'ki-activate',

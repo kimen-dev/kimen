@@ -19,6 +19,9 @@ export type KiFabMenuItemEvents = {
 
 export const KiFabMenuItem: StencilReactComponent<KiFabMenuItemElement, KiFabMenuItemEvents, Components.KiFabMenuItem> = /*@__PURE__*/ createComponent<KiFabMenuItemElement, KiFabMenuItemEvents, Components.KiFabMenuItem>({
     tagName: 'ki-fab-menu-item',
+    propDefaults: () => ({
+      "variant": "secondary"
+    }),
     elementClass: KiFabMenuItemElement,
     events: {
       onKiSelect: 'ki-select'

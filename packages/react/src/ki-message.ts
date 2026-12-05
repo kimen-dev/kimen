@@ -21,6 +21,15 @@ export type KiMessageEvents = {
 
 export const KiMessage: StencilReactComponent<KiMessageElement, KiMessageEvents, Components.KiMessage> = /*@__PURE__*/ createComponent<KiMessageElement, KiMessageEvents, Components.KiMessage>({
     tagName: 'ki-message',
+    mutableProps: ["feedback","messageRole"],
+    propDefaults: () => ({
+      "branchCount": 1,
+      "branchIndex": 1,
+      "branchStatusLabel": "Response {index} of {count}",
+      "nextBranchLabel": "Next response",
+      "previousBranchLabel": "Previous response",
+      "streaming": false
+    }),
     elementClass: KiMessageElement,
     events: {
       onKiBranchChange: 'ki-branch-change',

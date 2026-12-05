@@ -19,6 +19,15 @@ export type KiImageEvents = {
 
 export const KiImage: StencilReactComponent<KiImageElement, KiImageEvents, Components.KiImage, 'src'> = /*@__PURE__*/ createComponent<KiImageElement, KiImageEvents, Components.KiImage, 'src'>({
     tagName: 'ki-image',
+    propDefaults: () => ({
+      "decorative": false,
+      "fallbackLabel": "Image unavailable",
+      "fit": "cover",
+      "loading": "lazy",
+      "openImageLabel": "Open image: {alt}",
+      "radius": "lg",
+      "ratio": "auto"
+    }),
     elementClass: KiImageElement,
     events: {
       onKiError: 'ki-error'

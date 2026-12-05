@@ -16,6 +16,9 @@ export type KiStepEvents = NonNullable<unknown>;
 
 export const KiStep: StencilReactComponent<KiStepElement, KiStepEvents, Components.KiStep> = /*@__PURE__*/ createComponent<KiStepElement, KiStepEvents, Components.KiStep>({
     tagName: 'ki-step',
+    propDefaults: () => ({
+      "state": "upcoming"
+    }),
     elementClass: KiStepElement,
     events: {} as KiStepEvents,
     defineCustomElement: defineKiStep,

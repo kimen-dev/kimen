@@ -16,6 +16,14 @@ export type KiPlanStepEvents = NonNullable<unknown>;
 
 export const KiPlanStep: StencilReactComponent<KiPlanStepElement, KiPlanStepEvents, Components.KiPlanStep> = /*@__PURE__*/ createComponent<KiPlanStepElement, KiPlanStepEvents, Components.KiPlanStep>({
     tagName: 'ki-plan-step',
+    propDefaults: () => ({
+      "doneLabel": "Done",
+      "failedLabel": "Failed",
+      "pendingLabel": "To do",
+      "runningLabel": "Running",
+      "skippedLabel": "Skipped",
+      "state": "pending"
+    }),
     elementClass: KiPlanStepElement,
     events: {} as KiPlanStepEvents,
     defineCustomElement: defineKiPlanStep,

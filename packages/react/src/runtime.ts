@@ -40,16 +40,19 @@ export function createComponent<
   elementClass,
   events,
   defineCustomElement,
-  formValue,
+  mutableProps = [],
+  propAttributes = {},
+  propDefaults,
 }: {
   tagName: string;
-  elementClass: { prototype: I; formAssociated?: boolean };
+  elementClass: { prototype: I };
   events: E;
   defineCustomElement: () => void;
-  formValue?: string;
+  mutableProps?: readonly string[];
+  propAttributes?: Readonly<Record<string, string | null>>;
+  propDefaults?: () => Readonly<Record<string, unknown>>;
 }): StencilReactComponent<I, E, C, R> {
   defineCustomElement();
-  const formAssociated = elementClass.formAssociated === true;
   const eventNames: EventNames = events;
   const eventName = (key: string) => (Object.hasOwn(events, key) ? eventNames[key] : undefined);
 
@@ -92,8 +95,20 @@ export function createComponent<
             listeners.current.delete(event);
           }
         } else {
-          const controlled =
-            key === formValue || (formAssociated && (key === 'value' || key === 'checked'));
+          const controlled = mutableProps.includes(key);
+          if (value === undefined) {
+            if (old[key] === undefined || controlled) continue;
+            const builtIn = key in HTMLElement.prototype;
+            const attribute = Object.hasOwn(propAttributes, key)
+              ? propAttributes[key]
+              : builtIn && !key.startsWith('aria')
+                ? key
+                : key.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+            if (attribute != null) node.removeAttribute(attribute);
+            const initial = propDefaults?.()[key];
+            if (!builtIn || initial !== undefined) properties[key] = initial;
+            continue;
+          }
           if (controlled) {
             // Select projects both an empty option and no selection as `''`.
             const live = properties[key];
@@ -101,10 +116,10 @@ export function createComponent<
               key === 'value' && tagName === 'ki-select' && live === ''
                 ? properties[selectFormValueKey]
                 : live;
-            if (value == null || Object.is(value, current)) continue;
+            if (Object.is(value, current)) continue;
           } else if (Object.is(value, old[key])) continue;
           properties[key] = value;
-          if (value == null && key in HTMLElement.prototype) node.removeAttribute(key);
+          if (value === null && key in HTMLElement.prototype) node.removeAttribute(key);
         }
       }
       previous.current = elementProps;

@@ -16,6 +16,11 @@ export type KiSparklineEvents = NonNullable<unknown>;
 
 export const KiSparkline: StencilReactComponent<KiSparklineElement, KiSparklineEvents, Components.KiSparkline, 'values'> = /*@__PURE__*/ createComponent<KiSparklineElement, KiSparklineEvents, Components.KiSparkline, 'values'>({
     tagName: 'ki-sparkline',
+    propDefaults: () => ({
+      "area": false,
+      "height": 28,
+      "tone": "primary"
+    }),
     elementClass: KiSparklineElement,
     events: {} as KiSparklineEvents,
     defineCustomElement: defineKiSparkline,

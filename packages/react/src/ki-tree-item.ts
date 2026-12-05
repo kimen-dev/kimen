@@ -21,6 +21,14 @@ export type KiTreeItemEvents = {
 
 export const KiTreeItem: StencilReactComponent<KiTreeItemElement, KiTreeItemEvents, Components.KiTreeItem> = /*@__PURE__*/ createComponent<KiTreeItemElement, KiTreeItemEvents, Components.KiTreeItem>({
     tagName: 'ki-tree-item',
+    mutableProps: ["expanded","selected"],
+    propDefaults: () => ({
+      "disabled": false,
+      "expanded": false,
+      "lazy": false,
+      "loadingLabel": "Loading",
+      "selected": false
+    }),
     elementClass: KiTreeItemElement,
     events: {
       onKiExpand: 'ki-expand',

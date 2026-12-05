@@ -16,6 +16,11 @@ export type KiDescriptionListEvents = NonNullable<unknown>;
 
 export const KiDescriptionList: StencilReactComponent<KiDescriptionListElement, KiDescriptionListEvents, Components.KiDescriptionList> = /*@__PURE__*/ createComponent<KiDescriptionListElement, KiDescriptionListEvents, Components.KiDescriptionList>({
     tagName: 'ki-description-list',
+    propDefaults: () => ({
+      "density": "default",
+      "label": "",
+      "layout": "rows"
+    }),
     elementClass: KiDescriptionListElement,
     events: {} as KiDescriptionListEvents,
     defineCustomElement: defineKiDescriptionList,

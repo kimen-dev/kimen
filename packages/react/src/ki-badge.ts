@@ -16,6 +16,10 @@ export type KiBadgeEvents = NonNullable<unknown>;
 
 export const KiBadge: StencilReactComponent<KiBadgeElement, KiBadgeEvents, Components.KiBadge> = /*@__PURE__*/ createComponent<KiBadgeElement, KiBadgeEvents, Components.KiBadge>({
     tagName: 'ki-badge',
+    propDefaults: () => ({
+      "size": "md",
+      "tone": "neutral"
+    }),
     elementClass: KiBadgeElement,
     events: {} as KiBadgeEvents,
     defineCustomElement: defineKiBadge,

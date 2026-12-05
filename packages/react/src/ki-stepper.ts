@@ -16,6 +16,15 @@ export type KiStepperEvents = NonNullable<unknown>;
 
 export const KiStepper: StencilReactComponent<KiStepperElement, KiStepperEvents, Components.KiStepper, 'label'> = /*@__PURE__*/ createComponent<KiStepperElement, KiStepperEvents, Components.KiStepper, 'label'>({
     tagName: 'ki-stepper',
+    propDefaults: () => ({
+      "countLabel": "Steps ({total})",
+      "currentLabel": "Current",
+      "doneLabel": "Completed",
+      "errorLabel": "Error",
+      "orientation": "horizontal",
+      "summaryLabel": "Step {current} of {total}",
+      "upcomingLabel": "Not started"
+    }),
     elementClass: KiStepperElement,
     events: {} as KiStepperEvents,
     defineCustomElement: defineKiStepper,

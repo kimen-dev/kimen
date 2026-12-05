@@ -19,6 +19,14 @@ export type KiBoardEvents = {
 
 export const KiBoard: StencilReactComponent<KiBoardElement, KiBoardEvents, Components.KiBoard> = /*@__PURE__*/ createComponent<KiBoardElement, KiBoardEvents, Components.KiBoard>({
     tagName: 'ki-board',
+    propAttributes: {"cards":null,"columns":null},
+    propDefaults: () => ({
+      "cancelLabel": "Move cancelled: {card}",
+      "destinationLabel": "{column}, position {position}",
+      "label": "Board",
+      "pickupLabel": "Picked up {card}",
+      "requestLabel": "Move requested: {card} to {column}, position {position}"
+    }),
     elementClass: KiBoardElement,
     events: {
       onKiCardMove: 'ki-card-move'

@@ -16,6 +16,10 @@ export type KiButtonGroupEvents = NonNullable<unknown>;
 
 export const KiButtonGroup: StencilReactComponent<KiButtonGroupElement, KiButtonGroupEvents, Components.KiButtonGroup, 'label'> = /*@__PURE__*/ createComponent<KiButtonGroupElement, KiButtonGroupEvents, Components.KiButtonGroup, 'label'>({
     tagName: 'ki-button-group',
+    propDefaults: () => ({
+      "attached": false,
+      "toolbar": false
+    }),
     elementClass: KiButtonGroupElement,
     events: {} as KiButtonGroupEvents,
     defineCustomElement: defineKiButtonGroup,

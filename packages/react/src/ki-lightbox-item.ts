@@ -16,6 +16,10 @@ export type KiLightboxItemEvents = NonNullable<unknown>;
 
 export const KiLightboxItem: StencilReactComponent<KiLightboxItemElement, KiLightboxItemEvents, Components.KiLightboxItem> = /*@__PURE__*/ createComponent<KiLightboxItemElement, KiLightboxItemEvents, Components.KiLightboxItem>({
     tagName: 'ki-lightbox-item',
+    propDefaults: () => ({
+      "alt": "",
+      "src": ""
+    }),
     elementClass: KiLightboxItemElement,
     events: {} as KiLightboxItemEvents,
     defineCustomElement: defineKiLightboxItem,

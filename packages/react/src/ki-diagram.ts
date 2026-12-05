@@ -16,6 +16,22 @@ export type KiDiagramEvents = NonNullable<unknown>;
 
 export const KiDiagram: StencilReactComponent<KiDiagramElement, KiDiagramEvents, Components.KiDiagram> = /*@__PURE__*/ createComponent<KiDiagramElement, KiDiagramEvents, Components.KiDiagram>({
     tagName: 'ki-diagram',
+    mutableProps: ["view"],
+    propDefaults: () => ({
+      "copiedLabel": "Copied",
+      "copyErrorLabel": "Couldn't copy source",
+      "copyLabel": "Copy source",
+      "diagramLabel": "Diagram",
+      "downloadLabel": "Download SVG",
+      "errorLineLabel": "Line {line}",
+      "headingLevel": 3,
+      "invalidSourceLabel": "Unsupported or incomplete diagram syntax.",
+      "missingMetadataLabel": "Provide a diagram heading and description.",
+      "sourceLabel": "Source",
+      "sourceLimitLabel": "The diagram source is too long.",
+      "view": "diagram",
+      "viewLabel": "Show"
+    }),
     elementClass: KiDiagramElement,
     events: {} as KiDiagramEvents,
     defineCustomElement: defineKiDiagram,
