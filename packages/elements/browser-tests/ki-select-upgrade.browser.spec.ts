@@ -317,15 +317,30 @@ it.each(Object.entries(entrypoints))(
               case 'imperative':
                 imperative = operation.value;
                 kimen.setCustomValidity(imperative);
+                native.setCustomValidity(declarative || imperative);
+                expect(kimen.validity.customError).toBe(native.validity.customError);
+                expect(kimen.validationMessage).toBe(native.validationMessage);
+                expect(kimenForm.checkValidity()).toBe(nativeForm.checkValidity());
                 break;
-              case 'declarative':
-                declarative = operation.value;
-                if (declarative) kimen.setAttribute('custom-error', declarative);
-                else kimen.removeAttribute('custom-error');
+              case 'declarative': {
+                const previous = native.getAttribute('custom-error');
+                for (const field of [native, kimen]) {
+                  if (operation.value) field.setAttribute('custom-error', operation.value);
+                  else field.removeAttribute('custom-error');
+                }
+                const authored = native.getAttribute('custom-error');
+                // Reset withdraws the overlay and leaves its authored text in
+                // place. Rewriting that text does not issue a new error.
+                if (authored !== previous) {
+                  declarative = authored ?? '';
+                  native.setCustomValidity(declarative || imperative);
+                }
                 break;
+              }
               case 'reset':
                 nativeForm.reset();
                 kimenForm.reset();
+                if (declarative) native.setCustomValidity(imperative);
                 declarative = '';
                 break;
               case 'add':
@@ -346,12 +361,6 @@ it.each(Object.entries(entrypoints))(
                   }
                 }
                 break;
-            }
-            native.setCustomValidity(declarative || imperative);
-            if (operation.kind === 'imperative') {
-              expect(kimen.validity.customError).toBe(native.validity.customError);
-              expect(kimen.validationMessage).toBe(native.validationMessage);
-              expect(kimenForm.checkValidity()).toBe(nativeForm.checkValidity());
             }
           }
 
@@ -389,8 +398,10 @@ it.each(Object.entries(entrypoints))(
           }
           await compare(`${timing}: reset followed by ${JSON.stringify(requested)}`);
 
-          const live: Operation[] = [
-            { kind: 'declarative', value: 'Server error' },
+          const live: (Operation & { nativeMessage?: string })[] = [
+            { kind: 'declarative', value: 'Server error', nativeMessage: 'Application error' },
+            { kind: 'declarative', value: '' },
+            { kind: 'declarative', value: 'Server error', nativeMessage: 'Server error' },
             { kind: 'declarative', value: '' },
             { kind: 'imperative', value: '' },
             { kind: 'required', value: false },
@@ -405,9 +416,12 @@ it.each(Object.entries(entrypoints))(
           ];
           for (const [index, operation] of live.entries()) {
             apply(operation, index);
+            if (operation.nativeMessage !== undefined) {
+              expect(native.validationMessage).toBe(operation.nativeMessage);
+            }
             const removedChoice = operation.kind === 'remove' || operation.kind === 'replace';
             await compare(
-              `live: ${operation.kind}`,
+              `live: ${String(index + 1)} ${operation.kind}`,
               removedChoice ? 'removedSelection' : undefined,
             );
           }
