@@ -22,6 +22,11 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 
 For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
 
+On devices with a mouse or trackpad, the component token groups provide the
+same hover paints for native controls. Tooltips also support focus and long
+press. Hovering a citation or chart category previews its content. Activation
+opens the citation details or selects the chart datum.
+
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.

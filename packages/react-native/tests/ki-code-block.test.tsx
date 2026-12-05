@@ -3,7 +3,8 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, first, hosts, renderThemed, styles, svgHost, themed } from './support.js';
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -140,4 +141,32 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
   expect(onKiCopy).not.toHaveBeenCalled();
   expect(onKiCopyError).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
+});
+
+it('S21 matches quaternary copy and reference paint before and during hover', async () => {
+  await renderThemed(
+    <>
+      <KiCodeBlock>code</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = screen.getByRole('button', { name: 'Copy code' });
+  const reference = screen.getByRole('button', { name: 'Reference' });
+  const face = (control: typeof copy) =>
+    styles(first(control.queryAll((node) => styles(node).borderWidth !== undefined)));
+  const match = () => {
+    expect(face(copy)).toMatchObject({
+      backgroundColor: face(reference).backgroundColor,
+      borderColor: face(reference).borderColor,
+      boxShadow: face(reference).boxShadow,
+    });
+    expect(svgHost().props.color).toBe(styles(screen.getByText('Reference')).color);
+  };
+  match();
+  const rest = face(copy);
+  await fireEvent(copy, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(face(copy)).not.toEqual(rest);
+  await fireEvent(reference, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  match();
 });

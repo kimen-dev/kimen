@@ -4,6 +4,8 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-citation-bg": "#f3f0eb",
   "ki-citation-fg": "#181613",
+  "ki-citation-hover-bg": "#ebe7e1",
+  "ki-citation-hover-fg": "#181613",
   "ki-citation-padding": 4,
   "ki-citation-preview-bg": "#ffffff",
   "ki-citation-preview-border": "rgba(24, 22, 19, 0.1)",
@@ -36,11 +38,13 @@ const data = { base: [{
   "ki-sources-summary-font-weight": 600,
   "ki-sources-summary-gap": 6,
   "ki-sources-summary-height": 32,
+  "ki-sources-summary-hover-bg": "#f3f0eb",
+  "ki-sources-summary-hover-overlay": "#00000008",
   "ki-sources-summary-label-padding-inline": 4,
   "ki-sources-summary-padding-inline": 8,
   "ki-sources-summary-pressed-scale": 0.98,
   "ki-sources-summary-radius": 8,
-}, {}], dark: [{"ki-citation-bg":"#282623","ki-citation-fg":"#edebe7","ki-citation-preview-bg":"#1b1916","ki-citation-preview-border":"rgba(255, 250, 240, 0.10)","ki-citation-preview-fg":"#edebe7","ki-citation-preview-shadow":[{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":10,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":3,"blurRadius":8,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.35)","inset":false}],"ki-source-card-bg":"#1b1916","ki-source-card-border":"rgba(255, 250, 240, 0.10)","ki-source-card-fg":"#edebe7","ki-source-number-bg":"#282623","ki-source-number-fg":"#edebe7","ki-sources-summary-bg":"#282623","ki-sources-summary-border":"rgba(255, 250, 240, 0.14)","ki-sources-summary-fg":"#edebe7"},{}], profiles: {
+}, {}], dark: [{"ki-citation-bg":"#282623","ki-citation-fg":"#edebe7","ki-citation-hover-bg":"#312f2b","ki-citation-hover-fg":"#edebe7","ki-citation-preview-bg":"#1b1916","ki-citation-preview-border":"rgba(255, 250, 240, 0.10)","ki-citation-preview-fg":"#edebe7","ki-citation-preview-shadow":[{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":10,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":3,"blurRadius":8,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.35)","inset":false}],"ki-source-card-bg":"#1b1916","ki-source-card-border":"rgba(255, 250, 240, 0.10)","ki-source-card-fg":"#edebe7","ki-source-number-bg":"#282623","ki-source-number-fg":"#edebe7","ki-sources-summary-bg":"#282623","ki-sources-summary-border":"rgba(255, 250, 240, 0.14)","ki-sources-summary-fg":"#edebe7","ki-sources-summary-hover-bg":"#312f2b","ki-sources-summary-hover-overlay":"#ffffff08"},{}], profiles: {
   "light/default/reduced-transparency": [{"ki-sources-summary-bg":"#f3f0eb"},{}],
   "light/default/contrast-more": [{"ki-sources-summary-bg":"#f3f0eb"},{}],
   "dark/default/reduced-transparency": [{"ki-sources-summary-bg":"#312f2b"},{}],

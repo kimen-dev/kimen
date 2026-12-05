@@ -8,6 +8,8 @@ import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { KiCitation } from '@kimen/react-native/ki-citation';
+import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
 import { tokens as KiButtononmars } from '@kimen/react-native/theme/onmars/ki-button';
@@ -130,4 +132,53 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
       expect(screen.getByText('1 source').props.selectable).not.toBe(true);
     }
   }
+});
+
+it('S19 shows the configured summary hover layer without opening the source list', async () => {
+  const [theme, groups] = themes[0];
+  await renderThemed(
+    <KiSources>
+      <KiSource sourceTitle="Methods" href="https://example.org" />
+    </KiSources>,
+    {
+      theme,
+      groups,
+      tokens: {
+        'ki-sources-summary-hover-bg': '#223344',
+        'ki-sources-summary-hover-overlay': '#334455',
+      },
+    },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  await fireEvent(summary, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(summary).backgroundColor).toBe('#223344');
+  expect(
+    summary.queryAll((node) => styles(node).backgroundColor === '#334455').length,
+  ).toBeGreaterThan(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 previews resolved source metadata without opening the source list or a modal', async () => {
+  const [theme, groups] = themes[0];
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="methods"
+        citationSources={[
+          { id: 'methods', sourceTitle: 'Methods', href: 'https://example.org/study' },
+        ]}
+      />
+      <KiSources>
+        <KiSource sourceTitle="Methods" href="https://example.org/study" />
+      </KiSources>
+    </>,
+    { theme, groups: [...groups, popover] },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  const marker = screen.getByRole('button', { name: 'Source 1: Methods' });
+  expect(screen.queryAllByText('example.org', { includeHiddenElements: true })).toHaveLength(1);
+  await fireEvent(marker, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.getAllByText('example.org', { includeHiddenElements: true })).toHaveLength(2);
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
 });

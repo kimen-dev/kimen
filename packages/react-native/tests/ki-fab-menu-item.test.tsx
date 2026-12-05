@@ -57,3 +57,32 @@ it('S10 S25 S26 S27 S28 exposes safe themed links', async () => {
   );
   expect(styles(link()).backgroundColor).not.toBe(fill);
 });
+
+it('S19 S22 uses the hovered link variant before press and restores its paint on leave', async () => {
+  await renderOverlay(
+    <KiFabMenu label="Create" open>
+      <KiFabMenuItem variant="surface" href="/reference">
+        Reference
+      </KiFabMenuItem>
+      <KiFabMenuItem>New issue</KiFabMenuItem>
+    </KiFabMenu>,
+    {
+      tokens: {
+        'ki-fab-menu-item-surface-hover-bg': '#224466',
+        'ki-fab-menu-item-surface-hover-overlay': '#335577',
+      },
+    },
+  );
+  const row = screen.getByRole('link', { name: 'Reference' });
+  const rest = styles(row);
+  await fireEvent(row, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(row)).toMatchObject({
+    backgroundColor: '#224466',
+    boxShadow: fabMenuItemBase.select({})['ki-fab-menu-item-hover-shadow'],
+  });
+  expect(row.queryAll((node) => styles(node).backgroundColor === '#335577').length).toBeGreaterThan(
+    0,
+  );
+  await fireEvent(row, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(row)).toEqual(rest);
+});

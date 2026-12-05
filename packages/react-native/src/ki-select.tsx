@@ -22,6 +22,7 @@ import { NativeOption } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
 
@@ -38,6 +39,7 @@ interface OptionRow {
 export function KiSelect(props: KiSelectProps): ReactElement {
   const options = resolveKiSelectProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const { hovered, pointer } = usePointerHover();
   const opener = useRef<ComponentRef<typeof View>>(null);
   const externalOpener = options.openerRef;
   const bindOpener = useCallback(
@@ -84,6 +86,13 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const presentation = usePickerPresentation(presented);
   const text = selected?.label ?? options.placeholder;
   const error = options.disabled ? undefined : custom.error;
+  const visual = options.disabled
+    ? 'disabled'
+    : focused || presented
+      ? 'focus'
+      : hovered
+        ? 'hover'
+        : 'rest';
   const name = fieldName(
     options.label,
     options.requiredInstruction ?? fieldHint(options.labelHint),
@@ -152,14 +161,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : tokens['ki-select-label-font-weight'],
-          color:
-            tokens[
-              options.disabled
-                ? 'ki-select-disabled-label-fg'
-                : focused
-                  ? 'ki-select-focus-label-fg'
-                  : 'ki-select-rest-label-fg'
-            ],
+          color: tokens[`ki-select-${visual}-label-fg`],
         }}
       >
         {options.label}
@@ -169,6 +171,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       </Text>
       <Pressable
         ref={bindOpener}
+        {...pointer}
         accessible={Platform.OS !== 'android' || !options.disabled}
         screenReaderFocusable={options.disabled && Platform.OS === 'android'}
         importantForAccessibility="yes"
@@ -188,7 +191,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
         onPress={activate}
         onAccessibilityTap={activate}
         style={({ pressed }) => {
-          const state = options.disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
+          const state = pressed && visual === 'hover' ? 'rest' : visual;
           return {
             minHeight: target,
             minWidth: tokens['ki-select-min-inline-size'],
@@ -237,9 +240,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
                   ? 'ki-select-disabled-fg'
                   : !selected
                     ? 'ki-select-placeholder-fg'
-                    : focused
-                      ? 'ki-select-focus-fg'
-                      : 'ki-select-rest-fg'
+                    : (`ki-select-${visual}-fg` as const)
               ],
           }}
         >

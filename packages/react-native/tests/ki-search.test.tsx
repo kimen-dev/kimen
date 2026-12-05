@@ -5,6 +5,8 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { startTransition, useState } from 'react';
 import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { KiSearch } from '@kimen/react-native/ki-search';
 import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-search';
@@ -459,4 +461,30 @@ it('S10 S14 honors a host close after the host echoed a local search opening', a
   await view.rerender(themed(sample(true), { groups }));
   await view.rerender(themed(sample(false), { groups }));
   expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S28 repaints the docked search bar and a medium input with matching hover fill and edge', async () => {
+  const surface = (field: ReturnType<typeof searchEditor>) => {
+    let node = field.parent;
+    while (node && !styles(node).borderColor) node = node.parent;
+    if (!node) throw new Error('Expected the editor surface');
+    return node;
+  };
+  await renderThemed(
+    <>
+      <KiSearch mode="docked" />
+      <KiInput label="Reference" size="md" />
+    </>,
+    { groups: [tokens, inputTokens] },
+  );
+  const search = surface(searchEditor('docked'));
+  const input = surface(screen.getByLabelText('Reference'));
+  const rest = styles(search).borderColor;
+  await fireEvent(search, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(search).borderColor).not.toBe(rest);
+  await fireEvent(input, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(search)).toMatchObject({
+    backgroundColor: styles(input).backgroundColor,
+    borderColor: styles(input).borderColor,
+  });
 });

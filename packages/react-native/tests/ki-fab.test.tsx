@@ -91,3 +91,33 @@ it('S8 S25 S26 S27 S28 routes one safe activation and preserves the accessible l
     external.mockRestore();
   }
 });
+
+it('S17 S21 S22 S24 uses the hover fill, layer and elevation of each FAB variant', async () => {
+  const view = await renderOverlay(<KiFab label="Compose" />);
+  const base = fabBase.select({});
+  for (const variant of ['secondary', 'primary', 'surface'] as const) {
+    await view.rerender(overlayTheme(<KiFab label="Compose" variant={variant} />));
+    const control = action('Compose');
+    const rest = styles(control);
+    const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
+    await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+    expect(styles(control).boxShadow).toEqual(base['ki-fab-hover-shadow']);
+    expect(styles(control).backgroundColor).toBe(base[`${prefix}-hover-bg`]);
+    expect(
+      control.queryAll((node) => styles(node).backgroundColor === base[`${prefix}-hover-overlay`])
+        .length,
+    ).toBeGreaterThan(0);
+    await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+    expect(styles(control)).toEqual(rest);
+  }
+  await view.rerender(
+    overlayTheme(<KiFab label="Compose" />, {
+      tokens: { 'ki-fab-hover-bg': '#224455', 'ki-fab-hover-overlay': '#446688' },
+    }),
+  );
+  await fireEvent(action('Compose'), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(action('Compose')).backgroundColor).toBe('#224455');
+  expect(
+    action('Compose').queryAll((node) => styles(node).backgroundColor === '#446688').length,
+  ).toBeGreaterThan(0);
+});

@@ -8,7 +8,7 @@ import { tokens as materialPopover } from '@kimen/react-native/theme/material3/k
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Linking } from 'react-native';
+import { AccessibilityInfo, I18nManager, Linking } from 'react-native';
 import {
   action,
   first,
@@ -92,4 +92,29 @@ it('S3 S7 S8 S9 S10 S11 S12 S13 S14 opens the named touch panel and follows the 
   await fireEvent.press(screen.getByRole('link', { name: 'Methods' }));
   expect(open).toHaveBeenCalledTimes(1);
   expect(open).toHaveBeenCalledWith('https://example.org/study');
+});
+
+it('S3 previews the source on hover without expanding, following the link or moving accessibility focus', async () => {
+  const follow = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus');
+  measureFrames([40, 100, 44, 44]);
+  await renderOverlay(
+    <KiCitation citationRef="methods" citationSources={sources} citationOrder={['methods']} />,
+  );
+  const trigger = action('Source 1: Methods');
+  await fireEvent(trigger, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  const preview = screen.getByText('example.org', { includeHiddenElements: true });
+  expect(screen.getByText('Methods', { includeHiddenElements: true })).toBeOnTheScreen();
+  const surface = preview.parent;
+  if (!surface) throw new Error('Expected the native preview surface');
+  await fireEvent(surface, 'layout', layout(160, 68));
+  expect(Number(styles(surface).top)).toBeLessThan(0);
+  expect(styles(surface).opacity).toBeUndefined();
+  expect(preview).toBeOnTheScreen();
+  expect(trigger.props.accessibilityState).toMatchObject({ expanded: false });
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(focus).not.toHaveBeenCalled();
+  expect(follow).not.toHaveBeenCalled();
+  await fireEvent(trigger, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.queryByText('example.org', { includeHiddenElements: true })).toBeNull();
 });

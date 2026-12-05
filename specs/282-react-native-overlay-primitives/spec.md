@@ -275,7 +275,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S42 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
 | S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
-| S48 | Adapted | Match native resting and press paint. Browser hover has no touch equivalent. |
+| S48 | Applies | Dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |
 
 ### ki-toaster
 
@@ -334,15 +334,15 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
-| S2 | Adapted | Release or losing focus clears the touch preview. |
+| S1 | Applies | The pointer reveals supplementary text after the themed show delay. |
+| S2 | Applies | Leaving both the trigger and bubble hides the tooltip after the themed hide delay. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
+| S12 | Applies | Moving the pointer onto the bubble holds it open. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S4 | Applies | Hardware focus on the trigger reveals the tooltip. |
 | S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
-| S6 | Adapted | Release or losing focus clears the touch preview. |
+| S6 | Applies | Moving focus away hides a focus-revealed tooltip. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
 | S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |

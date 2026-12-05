@@ -250,7 +250,7 @@ Feature: Native form composites expose mobile actions
 | S17 | Adapted | The generated native theme supplies all styling. |
 | S18 | Adapted | The host selects a dark theme profile. |
 | S19 | Adapted | The native direction follows the platform. |
-| S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
+| S29 | Applies | The trigger uses the themed hover background. |
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
 
@@ -350,7 +350,7 @@ Feature: Native form composites expose mobile actions
 | S25 | Adapted | A native input and its actions have touch targets. |
 | S26 | Adapted | The native bar uses token-backed focus paint. |
 | S27 | Adapted | Clear and Back actions use native control corner tokens. |
-| S28 | Not applicable | A hover-only treatment does not apply to native touch. |
+| S28 | Applies | The search bar and medium input use matching onmars pointer hover fill and border. |
 | S29 | Adapted | The focused native bar uses the focus surface token. |
 | S30 | Adapted | Search applies its generated text size, line height and weight. |
 | S31 | Adapted | Search adjusts from native density tokens. |

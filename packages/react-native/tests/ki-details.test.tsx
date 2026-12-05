@@ -105,3 +105,34 @@ it('S16 named peers share exclusivity within a theme scope', async () => {
   expect(screen.getByText('Other answer')).toBeOnTheScreen();
   expect(close.mock.calls).toEqual([[{ open: false }]]);
 });
+
+it('S11 paints the configured summary and gradient while the pointer is over it', async () => {
+  const onKiToggle = jest.fn();
+  await renderNavigation(
+    <KiDetails summary={question} onKiToggle={onKiToggle}>
+      <Text>Settings</Text>
+    </KiDetails>,
+    groups,
+    {
+      tokens: {
+        'ki-details-summary-hover-bg': '#223344',
+        'ki-details-summary-hover-fg': '#334455',
+        'ki-details-bg-image': {
+          angle: 90,
+          stops: [
+            { offset: 0, color: '#112233' },
+            { offset: 1, color: '#445566' },
+          ],
+        },
+      },
+    },
+  );
+  const summary = screen.getByRole('button', { name: question });
+  await fireEvent(summary, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(summary).backgroundColor).toBe('#223344');
+  expect(styles(screen.getByText(question)).color).toBe('#334455');
+  expect(
+    hosts('View').some((node) => styles(node).experimental_backgroundImage !== undefined),
+  ).toBe(true);
+  expect(onKiToggle).not.toHaveBeenCalled();
+});

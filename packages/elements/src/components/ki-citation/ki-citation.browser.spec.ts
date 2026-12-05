@@ -31,11 +31,16 @@ async function tabToCitation(): Promise<void> {
 
 it('S3 shows the referenced title and hostname on hover and remains open over the preview', async () => {
   answer();
+  const first = page.getByRole('button', { name: 'First control' });
+  await expect.element(first).toBeVisible();
+  first.element().focus();
   await link().hover();
   await expect.element(preview()).toBeVisible();
   expect(preview().element().matches(':popover-open')).toBe(true);
   await expect.element(preview().getByText('Methods', { exact: true })).toBeVisible();
   await expect.element(preview().getByText('example.org', { exact: true })).toBeVisible();
+  expect(document.activeElement).toBe(first.element());
+  expect(fixture.querySelector('ki-sources')?.hasAttribute('open')).toBe(false);
   await expect.element(preview()).toHaveAccessibleName('example.org');
   await preview().hover();
   await expect.element(preview()).toBeVisible();

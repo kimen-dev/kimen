@@ -214,6 +214,9 @@ describe('ki-tooltip pointer path in a real browser', () => {
     await nextFrame();
 
     await expect.element(page.getByRole('tooltip', { name: 'Send immediately' })).toBeVisible();
+    await userEvent.unhover(tooltip);
+
+    await expect.element(tooltip).not.toBeVisible();
   });
 
   it('S1 honors tokenized hover-intent and linger delays with fake timers', async () => {

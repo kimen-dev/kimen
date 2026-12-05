@@ -139,6 +139,8 @@ export function KiChart(props: KiChartProps): ReactElement {
     if (selection?.detail) options.onKiSelect?.(selection.detail);
   }, [selection, options.onKiSelect]);
 
+  const [preview, setPreview] = useState<{ model: typeof model; index: number }>();
+  const hovered = preview?.model === model ? (preview?.index ?? -1) : -1;
   const active = selection?.model === model ? (selection?.index ?? -1) : -1;
   const preparedX = model?.x;
   const preparedY = model?.y;
@@ -165,7 +167,16 @@ export function KiChart(props: KiChartProps): ReactElement {
       : undefined;
   const plot =
     context && preparedX && preparedY && hasMarks && !ranked
-      ? drawPlot(context, options, preparedX, preparedY, active, donut, model, minimum)
+      ? drawPlot(
+          context,
+          options,
+          preparedX,
+          preparedY,
+          hovered < 0 ? active : hovered,
+          donut,
+          model,
+          minimum,
+        )
       : undefined;
   const targets: PlotTarget[] =
     ranked?.map(({ category, values }) => ({
@@ -203,6 +214,9 @@ export function KiChart(props: KiChartProps): ReactElement {
   const fontScale = Math.max(1, window.fontScale);
   const displayWidth = plotWidth * fontScale;
   const activeTarget = targets[active];
+  const previewTarget = hovered !== active ? targets[hovered] : undefined;
+  const targetAt = (x: number, y: number) =>
+    hitTest(targets, x / fontScale, y / fontScale, type === 'line' || type === 'area');
   function inspect(index: number, datum = targets[index]?.values[0]) {
     if (!targets[index]) return;
     setSelection({ model, index, detail: chartSelection(datum) });
@@ -358,6 +372,14 @@ export function KiChart(props: KiChartProps): ReactElement {
                 width={displayWidth}
                 height={height * fontScale}
                 viewBox={`0 0 ${String(plotWidth)} ${String(height)}`}
+                onPointerMove={({ nativeEvent }) => {
+                  if (nativeEvent.pointerType === 'touch') return;
+                  const index = targetAt(nativeEvent.offsetX, nativeEvent.offsetY);
+                  if (index !== hovered) setPreview(index < 0 ? undefined : { model, index });
+                }}
+                onPointerLeave={({ nativeEvent }) => {
+                  if (nativeEvent.pointerType !== 'touch') setPreview(undefined);
+                }}
               >
                 <Rect
                   width={plotWidth}
@@ -365,14 +387,7 @@ export function KiChart(props: KiChartProps): ReactElement {
                   fill={tokens['ki-surface-transparent']}
                   onPress={(event) => {
                     const { locationX, locationY } = event.nativeEvent;
-                    inspect(
-                      hitTest(
-                        targets,
-                        locationX / fontScale,
-                        locationY / fontScale,
-                        type === 'line' || type === 'area',
-                      ),
-                    );
+                    inspect(targetAt(locationX, locationY));
                   }}
                 />
                 {[plot.grid, plot.marks, plot.crosshair].map((layer, index) =>
@@ -389,6 +404,16 @@ export function KiChart(props: KiChartProps): ReactElement {
           <Text style={text}>{grid?.tooDense ? options.denseLabel : options.emptyLabel}</Text>
         )}
       </View>
+      {previewTarget && (
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={text}
+        >
+          {targetLabel(previewTarget)}
+        </Text>
+      )}
       {activeTarget && (
         <Text accessibilityLiveRegion="polite" style={text}>
           {targetLabel(activeTarget)}

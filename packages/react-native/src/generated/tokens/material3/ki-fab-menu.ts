@@ -9,7 +9,9 @@ const data = { base: [{
   "ki-fab-menu-trigger-bg": "#eaddff",
   "ki-fab-menu-trigger-fg": "#4f378b",
   "ki-fab-menu-trigger-gap": 8,
-}, {}], dark: [{"ki-fab-menu-trigger-active-bg":"#4f378b","ki-fab-menu-trigger-active-overlay":"#e6e0e91f","ki-fab-menu-trigger-bg":"#4f378b","ki-fab-menu-trigger-fg":"#eaddff"},{}], profiles: {
+  "ki-fab-menu-trigger-hover-bg": "#eaddff",
+  "ki-fab-menu-trigger-hover-overlay": "#1d1b2014",
+}, {}], dark: [{"ki-fab-menu-trigger-active-bg":"#4f378b","ki-fab-menu-trigger-active-overlay":"#e6e0e91f","ki-fab-menu-trigger-bg":"#4f378b","ki-fab-menu-trigger-fg":"#eaddff","ki-fab-menu-trigger-hover-bg":"#4f378b","ki-fab-menu-trigger-hover-overlay":"#e6e0e914"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-fab-menu", data);

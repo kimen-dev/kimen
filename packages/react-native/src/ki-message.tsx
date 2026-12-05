@@ -25,6 +25,7 @@ import type { KiMessageProps } from './generated/ki-message.js';
 import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useOverlayValue } from './overlay-value.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMessageFeedback, KiMessageProps } from './generated/ki-message.js';
@@ -56,6 +57,7 @@ export function KiMessage(props: KiMessageProps) {
   const { direction, increasedContrast, tokens } = useComponentTheme('ki-conversation');
   const earlier = use(ConversationTranscript);
   const [disclosed, setDisclosed] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
   const name = messageAuthor(role, author);
@@ -64,7 +66,7 @@ export function KiMessage(props: KiMessageProps) {
   const toolbar = assistant && actionsLabel?.trim();
   const branches = assistant ? replyBranches(branchIndex ?? 1, branchCount ?? 1) : undefined;
   const status = branches ? replyBranchStatus(branches, branchStatusLabel ?? '') : '';
-  const shown = !earlier || disclosed || (!toolbar && !branches);
+  const shown = !earlier || hovered || disclosed || (!toolbar && !branches);
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -143,6 +145,7 @@ export function KiMessage(props: KiMessageProps) {
         user ? 'kimen-message-user' : event ? 'kimen-message-event' : 'kimen-message-assistant'
       }
       role="article"
+      {...(earlier && assistant ? pointer : undefined)}
       style={
         user
           ? {

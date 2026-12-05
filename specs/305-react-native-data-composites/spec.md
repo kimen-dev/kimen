@@ -48,7 +48,7 @@ Feature: Inspect and act on native data composites
 | S1 | Applies | SVG draws vertical, grouped, stacked and horizontal bars. |
 | S2 | Applies | Line, area and scatter geometry use the shared axes. |
 | S3 | Applies | The ring, total and named shares identify the parts. |
-| S4 | Adapted | Tap inspects and selects in one action. Values appear inline without hover. |
+| S4 | Applies | Pointing previews category values. Activation commits the datum and emits the selection. |
 | S5 | Adapted | The platform traverses individually named values in View data. Activation selects. |
 | S6 | Adapted | View data toggles a named native list of values. |
 | S7 | Applies | The app resolves the named dataset. |

@@ -209,14 +209,14 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S13 | Applies | With reduced motion the change to icon-only is immediate. |
 | S14 | Applies | Compact density preserves a roomy touch target. |
 | S16 | Adapted | Native increased contrast styles boundaries and focus. |
-| S17 | Not applicable | Web pointer hover is outside the touch contract. |
+| S17 | Applies | A hovering pointer shows the variant hover fill, layer and elevation. |
 | S18 | Adapted | Native pressed tokens supply the held state. |
 | S19 | Adapted | Each authored shape keeps the native minimum target. |
 | S20 | Applies | Material 3 preserves the default FAB geometry. |
-| S21 | Adapted | Native pressed paint follows theme tokens. |
-| S22 | Not applicable | Web pointer hover is outside the touch contract. |
+| S21 | Applies | The variant uses its configured hover and pressed fills and layers. |
+| S22 | Applies | The onmars primary and surface variants use the matching button hover fill and floating elevation. |
 | S23 | Adapted | Platform keyboard press supplies feedback where the OS dispatches the press. |
-| S24 | Not applicable | Web pointer hover is outside the touch contract. |
+| S24 | Applies | The onmars secondary variant keeps its darker tint on hover and raises its elevation. |
 | S25 | Adapted | Destinations use href or a separately authored native link. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A native destination exposes link semantics. |
@@ -244,11 +244,11 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
-| S18 | Adapted | A held touch shows the trigger variant’s active fill and layer. Web hover and scale are outside the native control states. |
-| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
+| S18 | Applies | The trigger raises and shades on hover. Press paint scales when motion is allowed. |
+| S19 | Applies | Commands and links show their hover layer and elevation. Press paint scales when motion is allowed. |
 | S20 | Applies | Each theme uses its own menu geometry. |
-| S21 | Adapted | Closed secondary uses the menu trigger tokens. Closed primary and surface use their FAB variant tokens. All open triggers use primary. |
-| S22 | Adapted | Commands and links use the active fill and layer tokens for their own variant. |
+| S21 | Applies | Closed secondary uses menu trigger tokens. Closed primary and surface use their FAB variant tokens. The open trigger uses primary. |
+| S22 | Applies | Commands and links use the state fill and layer tokens for their own variants. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
 | S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
@@ -283,10 +283,10 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S16 | Adapted | The action itself maintains the native touch minimum. |
 | S17 | Not applicable | The containing composite owns this behavior. |
 | S18 | Not applicable | The containing composite owns this behavior. |
-| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
+| S19 | Applies | The command or link shows the hover layer and elevation. Press paint scales when motion is allowed. |
 | S20 | Not applicable | The containing composite owns this behavior. |
 | S21 | Not applicable | The containing composite owns this behavior. |
-| S22 | Adapted | Native pressed paint follows the action variant. |
+| S22 | Applies | The action uses its variant hover and pressed fill and layer. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
 | S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
 | S25 | Adapted | Use href on a native item for link semantics. |

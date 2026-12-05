@@ -158,12 +158,12 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S24 | Not applicable | Native links have no browser form owner. |
 | S25 | Adapted | Native tokens style the link presentation. |
 | S26 | Adapted | Alignment themes position content at logical start. |
-| S27 | Not applicable | Pointer hover is outside the touch baseline. |
-| S28 | Not applicable | Pointer hover is outside the touch baseline. |
-| S29 | Not applicable | Pointer hover is outside the touch baseline. |
-| S30 | Not applicable | Hover wash is outside the touch baseline. |
+| S27 | Applies | An enabled outline action changes its paint on pointer hover. |
+| S28 | Applies | Every unselected variant paints on pointer hover. |
+| S29 | Applies | Selected toggles preserve their selection surface on hover. |
+| S30 | Applies | Outline hover uses the configured background, foreground and border. |
 | S31 | Adapted | Theme override changes the selected outline ink. |
-| S32 | Not applicable | Hover wash is outside the touch baseline. |
+| S32 | Applies | An unselected non-outline toggle uses the configured hover wash. |
 | S33 | Adapted | Theme glyph context sets the slot icon size. |
 | S34 | Adapted | Overriding the glyph-size token resizes it. |
 | S35 | Adapted | A supported theme layout value stretches both native action modes. |
@@ -194,14 +194,14 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S17 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle keeps selection and emits the change once. |
 | S20 | Adapted | Expose explicit false for both optional pressed and expanded states, and remove both accessibility states when their props are removed. |
-| S21 | Not applicable | Pointer hover is outside the touch baseline. |
-| S22 | Not applicable | Pointer hover is outside the touch baseline. |
-| S23 | Not applicable | Hover wash is outside the touch baseline. |
+| S21 | Applies | Every unselected icon toggle variant paints on pointer hover. |
+| S22 | Applies | Selected icon toggles preserve their selection surface on hover. |
+| S23 | Applies | Outline hover uses the configured background, icon foreground and border. |
 | S24 | Adapted | Theme override changes the selected outline ink. |
-| S25 | Not applicable | Hover wash is outside the touch baseline. |
+| S25 | Applies | An unselected non-outline icon toggle uses the configured hover wash. |
 | S26 | Adapted | Size tokens set the native glyph diameter. |
 | S27 | Adapted | Override the shared glyph-size token in both selections. |
-| S28 | Not applicable | Pointer hover is outside the touch baseline. |
+| S28 | Applies | An enabled outline icon action changes its paint on pointer hover. |
 | S29 | Applies | Disabled paint follows tone. |
 | S30 | Applies | Holding uses the shared pressed palette. |
 

@@ -63,3 +63,24 @@ it('S1 S2 S3 S4 S9 S10 S11 S12 S14 owns composer changes only after an uncancell
   expect(composer.value).toBe('Draft');
   expect(composer.focus).toHaveBeenCalledTimes(2);
 });
+
+it('S16 applies secondary hover fill and layer to chips authored in the group', async () => {
+  await renderThemed(
+    <KiSuggestions label="Starters">
+      <KiSuggestion>Start here</KiSuggestion>
+    </KiSuggestions>,
+    options,
+  );
+  const chip = screen.getByRole('button', { name: 'Start here' });
+  const rest = styles(chip).backgroundColor;
+  const secondary = KiButtonTokens.select({});
+  await fireEvent(chip, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(chip).backgroundColor).toBe(secondary['ki-button-secondary-neutral-hover-bg']);
+  expect(
+    chip.queryAll(
+      (node) => styles(node).backgroundColor === secondary['ki-button-secondary-hover-overlay'],
+    ).length,
+  ).toBeGreaterThan(0);
+  await fireEvent(chip, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(chip).backgroundColor).toBe(rest);
+});

@@ -11,6 +11,8 @@ const data = { base: [{
   "ki-search-bar-focus-ring-offset": 0,
   "ki-search-bar-focus-shadow": [],
   "ki-search-bar-height": 56,
+  "ki-search-bar-hover-bg": null,
+  "ki-search-bar-hover-border": "#00000000",
   "ki-search-bar-padding-inline-end": 8,
   "ki-search-bar-padding-inline-start": 4,
   "ki-search-bar-placeholder": "#49454f",

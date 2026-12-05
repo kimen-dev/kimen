@@ -138,3 +138,26 @@ it('S9 replaces an authored rating on activation and accepts a later host update
   expect(state(rating('Bad response')).checked).toBe(false);
   expect(feedback).toHaveBeenCalledTimes(1);
 });
+
+it('S2 reveals an earlier reply toolbar for a pointer without activating it', async () => {
+  const onKiFeedback = jest.fn();
+  await renderNavigation(
+    <KiConversation>
+      <KiMessage actionsLabel="Earlier" messageActions={ratingActions} onKiFeedback={onKiFeedback}>
+        First reply
+      </KiMessage>
+      <KiMessage>Latest reply</KiMessage>
+    </KiConversation>,
+    messageGroups,
+  );
+  const [earlier] = screen.getAllByTestId('kimen-message-assistant');
+  expect(earlier).toBeDefined();
+  if (!earlier) throw new Error('Expected the earlier reply');
+  expect(screen.queryByRole('togglebutton', { name: 'Good response' })).toBeNull();
+  await fireEvent(earlier, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(rating('Good response')).toBeOnTheScreen();
+  expect(onKiFeedback).not.toHaveBeenCalled();
+  await fireEvent(earlier, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.queryByRole('togglebutton', { name: 'Good response' })).toBeNull();
+  expect(action('Show reply actions')).toBeOnTheScreen();
+});

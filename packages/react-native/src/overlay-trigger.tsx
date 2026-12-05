@@ -12,7 +12,8 @@ interface TriggerProps extends PressableProps, OverlayPressProps {
   onAccessibilityTap?: () => void;
 }
 
-interface OverlayTriggerProps extends Pick<ViewProps, 'onLayout'> {
+interface OverlayTriggerProps
+  extends Pick<ViewProps, 'onLayout' | 'onPointerEnter' | 'onPointerLeave' | 'onFocus' | 'onBlur'> {
   children: ReactNode;
   anchorRef: Ref<OverlayFocusTarget>;
   triggerRef?: Ref<OverlayFocusTarget> | undefined;
@@ -35,6 +36,10 @@ export function OverlayTrigger({
   onHold,
   onRelease,
   onLayout,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
 }: OverlayTriggerProps) {
   const element = isValidElement<TriggerProps>(children) ? children : null;
   const originalRef = element?.props.ref;
@@ -77,8 +82,21 @@ export function OverlayTrigger({
             original.onPressOut?.(event);
             onRelease?.();
           },
+        }
+      : {}),
+    ...(!disabled && onFocus
+      ? {
+          onFocus: (event: Parameters<NonNullable<PressableProps['onFocus']>>[0]) => {
+            original.onFocus?.(event);
+            onFocus(event);
+          },
+        }
+      : {}),
+    ...(!disabled && (onBlur || onRelease)
+      ? {
           onBlur: (event: Parameters<NonNullable<PressableProps['onBlur']>>[0]) => {
             original.onBlur?.(event);
+            onBlur?.(event);
             onRelease?.();
           },
         }
@@ -89,6 +107,10 @@ export function OverlayTrigger({
       collapsable={false}
       ref={anchorRef}
       onLayout={onLayout}
+      onPointerEnter={disabled ? undefined : onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onFocus={disabled ? undefined : onFocus}
+      onBlur={onBlur}
       style={{ alignSelf: 'flex-start' }}
     >
       {enhanced}

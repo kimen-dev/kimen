@@ -7,6 +7,7 @@ import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 type Variant = NonNullable<KiButtonProps['variant']>;
@@ -98,6 +99,7 @@ export function Control({
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
@@ -105,9 +107,11 @@ export function Control({
   const interacting = pressed && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
-  const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const showHover = hovered && !blocked && !interacting && !selected;
+  const paint = disabled ? 'disabled' : active ? 'active' : showHover ? 'hover' : 'rest';
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
+  const outlinePaint = showHover ? (`${prefix}-outline-hover` as const) : 'ki-button-outline-rest';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
   const colorPair =
@@ -115,14 +119,14 @@ export function Control({
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
-        ? 'ki-button-outline-rest'
+        ? outlinePaint
         : (`${palette}-${paint}` as const));
   const ink = tokens[`${colorPair}-fg`];
   const backgroundColor = tokens[`${colorPair}-bg`];
   const borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
-      : tokens['ki-button-outline-rest-border']
+      : tokens[`${outlinePaint}-border`]
     : tokens[`${palette}-${paint}-border`];
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
@@ -145,8 +149,18 @@ export function Control({
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
-  const overlay = !active
+  const hoverOverlay = outlineRest
     ? undefined
+    : toggle
+      ? tokens[`${prefix}-toggle-unselected-hover-overlay`]
+      : variant === 'primary' ||
+          ((variant === 'secondary' || variant === 'tertiary') && tone === 'neutral')
+        ? tokens[`ki-button-${variant}-hover-overlay`]
+        : undefined;
+  const overlay = !active
+    ? showHover
+      ? hoverOverlay
+      : undefined
     : variant === 'primary'
       ? tokens['ki-button-primary-active-overlay']
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
@@ -174,6 +188,7 @@ export function Control({
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
       {...group?.host}
+      {...pointer}
       onFocus={() => {
         setFocused(true);
       }}

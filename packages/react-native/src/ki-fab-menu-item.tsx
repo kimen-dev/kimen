@@ -16,7 +16,7 @@ export type { KiFabMenuItemProps, KiFabMenuSelectDetail } from './generated/ki-f
 
 export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const { children, href, iconName, onKiSelect, value, variant } = resolveKiFabMenuItemProps(props);
-  const { increasedContrast, tokens } = useComponentTheme('ki-fab-menu-item');
+  const { increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-fab-menu-item');
   const { route } = useThemeContext();
   const report = use(FabMenuSelection);
   const name = feedbackText(children);
@@ -38,6 +38,11 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
       paint={{
         fill: tokens[`${prefix}-bg`],
         ink: tokens[`${prefix}-fg`],
+        hoverFill: tokens[`${prefix}-hover-bg`],
+        hoverOverlay: tokens[`${prefix}-hover-overlay`],
+        shadow: tokens['ki-fab-menu-item-shadow'],
+        hoverShadow: tokens['ki-fab-menu-item-hover-shadow'],
+        ...(reducedMotion ? {} : { pressedScale: tokens['ki-motion-scale-pressed'] }),
         pressedFill: tokens[`${prefix}-active-bg`],
         pressedOverlay: tokens[`${prefix}-active-overlay`],
       }}
@@ -52,7 +57,6 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
         borderWidth: tokens[outlined ? 'ki-control-border-width' : 'ki-fab-menu-item-border-width'],
         borderColor: tokens[outlined ? 'ki-outline-control' : 'ki-fab-menu-item-border-color'],
         gap: tokens['ki-fab-menu-item-content-gap'],
-        boxShadow: [...tokens['ki-fab-menu-item-shadow']],
       }}
     >
       {(ink) => (

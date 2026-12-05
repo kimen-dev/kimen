@@ -124,6 +124,27 @@ it('S11 uses quaternary paint in both brands and schemes', async () => {
           { theme, groups, scheme },
         ),
       );
+      const copy = screen.getByRole('button', { name: 'Copy' });
+      const reference = screen.getByRole('button', { name: 'Reference' });
+      const face = (control: typeof copy) =>
+        styles(
+          control.children.find((child) => typeof child !== 'string') as Parameters<
+            typeof styles
+          >[0],
+        );
+      const ink = () => svgHost().props.color;
+      const rest = face(copy);
+      await fireEvent(copy, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+      expect(face(copy)).not.toEqual(rest);
+      await fireEvent(reference, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+      expect(face(copy)).toMatchObject({
+        backgroundColor: face(reference).backgroundColor,
+        borderColor: face(reference).borderColor,
+        boxShadow: face(reference).boxShadow,
+      });
+      expect(ink()).toBe(styles(screen.getByText('Reference')).color);
+      await fireEvent(copy, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+      await fireEvent(reference, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
       for (const event of [undefined, 'pressIn', 'pressOut']) {
         if (event) {
           await fireEvent(screen.getByRole('button', { name: 'Copy' }), event);

@@ -277,3 +277,59 @@ it('S36 S37 uses active paint and shadow, and applies the disabled tone palette'
   );
   expect(painted().backgroundColor).toBe('#334455');
 });
+
+it('S27 S28 S29 S30 S32 paints enabled hover, leaves selection fixed, and honors outline and toggle tokens', async () => {
+  const sample = (
+    variant: 'outline' | 'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost',
+    toggle = false,
+    selected = false,
+  ) => (
+    <KiButton variant={variant} toggle={toggle} selected={selected}>
+      {name}
+    </KiButton>
+  );
+  const settings = {
+    tokens: {
+      'ki-button-outline-hover-bg': '#223344',
+      'ki-button-outline-hover-fg': '#334455',
+      'ki-button-outline-hover-border': '#445566',
+      'ki-button-toggle-unselected-hover-overlay': '#556677',
+    },
+  };
+  const view = await renderThemed(sample('outline'), settings);
+  const rest = painted();
+  await fireEvent(button(), 'pointerEnter', { nativeEvent: { pointerType: 'touch' } });
+  expect(painted()).toEqual(rest);
+  await fireEvent(button(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(painted()).toMatchObject({ backgroundColor: '#223344', borderColor: '#445566' });
+  expect(styles(screen.getByText(name)).color).toBe('#334455');
+  await fireEvent(button(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(painted()).toEqual(rest);
+  for (const variant of [
+    'primary',
+    'secondary',
+    'tertiary',
+    'quaternary',
+    'ghost',
+    'outline',
+  ] as const) {
+    await view.rerender(themed(sample(variant, true), settings));
+    const control = screen.getByRole('togglebutton');
+    await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+    expect(
+      control.queryAll(
+        (child) =>
+          styles(child).backgroundColor === (variant === 'outline' ? '#223344' : '#556677'),
+      ).length,
+    ).toBeGreaterThan(0);
+    await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+    await view.rerender(themed(sample(variant, true, true), settings));
+    const selectedPaint = painted('togglebutton');
+    await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+    expect(painted('togglebutton')).toEqual(selectedPaint);
+    expect(control.queryAll((child) => styles(child).backgroundColor === '#556677')).toHaveLength(
+      0,
+    );
+    await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  }
+});

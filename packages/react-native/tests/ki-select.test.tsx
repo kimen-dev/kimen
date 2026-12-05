@@ -284,3 +284,16 @@ it('S1 S25 resolves a controlled duplicate whose live value no longer matches', 
   });
   expect(change.mock.calls).toEqual([[{ value: 'x' }]]);
 });
+
+it('S29 uses the themed trigger fill while the pointer is over it', async () => {
+  await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
+    groups,
+    tokens: { 'ki-select-hover-bg': '#332244' },
+  });
+  const control = screen.getByLabelText('Region');
+  const rest = styles(control).backgroundColor;
+  await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(control).backgroundColor).toBe('#332244');
+  await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(control).backgroundColor).toBe(rest);
+});

@@ -122,7 +122,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The latest assistant reply shows its toolbar even when followed by a user message. |
-| S2 | Adapted | Earlier toolbars open from a named disclosure on touch and through assistive technology. |
+| S2 | Applies | Hovering an earlier reply reveals its authored toolbar. A named disclosure also supports touch and assistive technology. |
 | S3 | Applies | Regenerate requests a reply once. |
 | S4 | Applies | Branch activation requests an index and waits for the host to display it. |
 | S5 | Applies | The outer branch controls expose disabled state and suppress requests. |
