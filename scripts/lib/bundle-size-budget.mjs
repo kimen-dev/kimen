@@ -741,6 +741,15 @@ const DIALOG_ENTRY_FOCUS_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 83 },
 };
 
+// Settled entry and document-order Tab boundaries, measured with bundled zlib.
+// Each exceeded cap gets 64 B above the round 15 measurement.
+const DIALOG_SEQUENTIAL_FOCUS_SHARED_DELTAS = {
+  mcpApps: { raw: 647, gzip: 192, brotli: 181 },
+  mcpServer: { raw: 647, gzip: 228, brotli: 80 },
+  pages: { tenComponents: 174 },
+  fullSheetPages: { tenComponents: 174 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -812,6 +821,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DIALOG_DEFERRED_RENDER_SHARED_DELTAS,
     DIALOG_DISMISSAL_MERGE_SHARED_DELTAS,
     DIALOG_ENTRY_FOCUS_SHARED_DELTAS,
+    DIALOG_SEQUENTIAL_FOCUS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

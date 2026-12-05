@@ -133,7 +133,8 @@ export const packageContentRules = Object.freeze({
     // Closing dialog reentry and the Stencil 4.45.6 merge measure 1,374,741 B
     // packed in S7 and 5,574,369 B unpacked. Keep 64 B above each measurement.
     // Bounded dialog entry focus measures 5,574,726 B unpacked. Keep 64 B of headroom.
-    budget: Object.freeze({ packed: 1_374_805, unpacked: 5_574_790 }),
+    // Settled entry and Tab boundaries measure 1,374,958 B packed and 5,575,373 B unpacked.
+    budget: Object.freeze({ packed: 1_375_022, unpacked: 5_575_437 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -202,7 +203,9 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // Local runtime: release tarball of 45,584 B and 335,811 B unpacked,
     // plus 3 % headroom.
-    budget: Object.freeze({ packed: 65_571, unpacked: 494_916 }),
+    // Generated prop reset metadata and its source maps measure 92,238 B
+    // packed and 606,100 B unpacked. Keep 64 B above each measurement.
+    budget: Object.freeze({ packed: 92_302, unpacked: 606_164 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
