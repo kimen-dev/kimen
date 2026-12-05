@@ -17,6 +17,9 @@ import { whileKeyHeld } from './keyboard';
 import { moveToNewParent } from './reconnect';
 
 type CloseReason = 'method' | 'escape' | 'backdrop';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
+
 type KiCloseEvent = CustomEvent<{ reason: CloseReason }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
@@ -360,7 +363,9 @@ describe('ki-dialog in a real browser', () => {
 
     await userEvent.click(cancel);
 
-    await expect.element(page.getByRole('dialog', { name: 'Delete account?' })).not.toBeVisible();
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
     await expect.poll(() => events.map(({ detail }) => detail.reason)).toEqual(['method']);
     expect(internalDialog(el).open).toBe(false);
     expect(el.open).toBe(false);
@@ -428,7 +433,9 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
     await waitFor(() => events.length === 1, 'method close emitted once');
     expect(events).toEqual(['method']);
-    await expect.element(page.getByRole('dialog', { name: 'Delete account?' })).not.toBeVisible();
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
     expect(internalDialog(el).matches(':modal')).toBe(false);
 
     await el.close();
@@ -924,7 +931,9 @@ describe('ki-dialog in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     await closed;
 
-    await expect.element(page.getByRole('dialog', { name: 'Delete account?' })).not.toBeVisible();
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
     await expect.element(opener).toHaveFocus();
     expect(el.open).toBe(false);
     expect(internalDialog(el).matches(':modal')).toBe(false);
@@ -1014,34 +1023,31 @@ describe('ki-dialog in a real browser', () => {
   it('S11 material3 restyles the dialog surface and backdrop through tokens alone', async () => {
     cleanup();
     ensureTokens();
-    const baseline = await mountDialog();
-    await openDialog(baseline);
-    const baselineDialog = internalDialog(baseline);
-    const onmarsBg = getComputedStyle(baselineDialog).backgroundColor;
-    const onmarsRadius = getComputedStyle(baselineDialog).borderRadius;
-    await baseline.close();
-    baseline.remove();
-
     ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
     const el = await mountDialog();
     await openDialog(el);
     const dialog = internalDialog(el);
-    // Both themes paint a solid surface after #343. Check the fill change.
-    await waitFor(
-      () => getComputedStyle(dialog).backgroundColor !== onmarsBg,
-      'dialog surface repainted for material3',
-    );
-    const styles = getComputedStyle(dialog);
-    const backdrop = getComputedStyle(dialog, '::backdrop');
-
-    expect(styles.backgroundImage).toBe('none');
-    expect(styles.borderRadius).not.toBe(onmarsRadius);
+    const onmarsRadius = getComputedStyle(dialog).borderRadius;
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        const styles = getComputedStyle(dialog);
+        expect(styles.backgroundColor, `${theme} ${scheme} surface`).toBe(
+          resolvedColorToken('--ki-dialog-bg', scheme),
+        );
+        expect(styles.backgroundImage).toBe('none');
+        expect(
+          getComputedStyle(dialog, '::backdrop').backgroundColor,
+          `${theme} ${scheme} backdrop`,
+        ).toBe(resolvedColorToken('--ki-dialog-backdrop-bg', scheme));
+      }
+    }
+    expect(getComputedStyle(dialog).borderRadius).not.toBe(onmarsRadius);
     const footerStyle = getComputedStyle(requireEl(dialog, '[part="footer"]'));
     expect(footerStyle.paddingBlockStart).toBe('0px');
     expect(footerStyle.paddingBlockEnd).toBe('24px');
-    // The page behind stays dimmed under the second theme too.
-    expect(backdrop.backgroundColor).not.toMatch(/, 0\)$/u);
+    await el.close();
   });
 
   it('S1 S3 renders the solid onmars modal surface, typography, and centering', async () => {

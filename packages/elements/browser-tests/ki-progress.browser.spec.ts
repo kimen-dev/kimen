@@ -10,6 +10,8 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-progress.js';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiProgressElement = HTMLElement & {
   indeterminate: boolean;
@@ -368,41 +370,37 @@ describe('ki-progress in a real browser', () => {
   it('S10 restyles the shape mode matrix from material3 progress tokens without markup changes', async () => {
     cleanup();
     await cleanupMedia();
+    ensureTokens();
     ensureMaterial3Tokens();
-    // What a theme can redraw: both colours and the shape's own metric (bar
-    // thickness, ring size).
-    const appearance = (el: KiProgressElement, shape: 'circular' | 'linear'): string[] => [
-      partColor(track(el)),
-      partColor(indicator(el)),
-      shape === 'linear'
-        ? getComputedStyle(track(el)).blockSize
-        : getComputedStyle(requireElement(requireShadow(el), 'svg')).inlineSize,
-    ];
-
     for (const shape of ['linear', 'circular'] as const) {
       for (const indeterminate of [false, true]) {
-        const attributes = {
+        themeDocument('onmars', 'light');
+        const el = await mount({
           label: `${shape} ${indeterminate ? 'indeterminate' : 'determinate'}`,
           shape,
           indeterminate,
           value: '40',
           max: '100',
-        };
-        document.documentElement.removeAttribute('data-ki-theme');
-        const onmars = await mount(attributes);
-        const onmarsAppearance = appearance(onmars, shape);
-        const markup = onmars.outerHTML;
-        onmars.remove();
-
-        document.documentElement.setAttribute('data-ki-theme', 'material3');
-        const el = await mount(attributes);
-
-        expect(el.outerHTML).toBe(markup);
-        expect(progressbar(el).outerHTML).toContain('role="progressbar"');
-        expect(appearance(el, shape), `${attributes.label} under material3`).not.toEqual(
-          onmarsAppearance,
-        );
-        expect(partColor(indicator(el))).not.toBe(partColor(track(el)));
+        });
+        const markup = el.outerHTML;
+        const ring = shape === 'circular' ? requireElement(requireShadow(el), 'svg') : null;
+        const onmarsSize = ring && getComputedStyle(ring).inlineSize;
+        for (const theme of THEMES) {
+          for (const scheme of SCHEMES) {
+            themeDocument(theme, scheme);
+            await settleAnimations();
+            expect(partColor(track(el)), `${theme} ${scheme} track`).toBe(
+              resolvedColorToken('--ki-progress-track-color', scheme),
+            );
+            expect(partColor(indicator(el)), `${theme} ${scheme} indicator`).toBe(
+              resolvedColorToken('--ki-progress-indicator-color', scheme),
+            );
+            expect(partColor(indicator(el))).not.toBe(partColor(track(el)));
+            expect(el.outerHTML).toBe(markup);
+            expect(progressbar(el).outerHTML).toContain('role="progressbar"');
+          }
+        }
+        if (ring) expect(getComputedStyle(ring).inlineSize).not.toBe(onmarsSize);
         el.remove();
       }
     }

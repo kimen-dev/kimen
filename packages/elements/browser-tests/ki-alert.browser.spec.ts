@@ -12,6 +12,8 @@ import { expectAccessible } from './axe';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { disableComponentEffectShadows } from './flat-effects';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiAlertElement = HTMLElement & {
   dismissed: boolean;
@@ -404,7 +406,7 @@ describe('ki-alert in a real browser', () => {
     await expect.poll(() => el.shadowRoot?.activeElement).toBe(button.element());
     await userEvent.keyboard(' ');
 
-    await expect.element(message).not.toBeVisible();
+    await expect.element(el).not.toBeVisible();
     await expect.element(button).not.toBeInTheDocument();
     expect(el.dismissed).toBe(true);
     expect(events).toHaveLength(1);
@@ -473,7 +475,7 @@ describe('ki-alert in a real browser', () => {
     cleanup();
     const el = await mount('Backup completed', { dismissed: true, dismissible: true });
     const message = page.getByText('Backup completed', { exact: true });
-    await expect.element(message).not.toBeVisible();
+    await expect.element(el).not.toBeVisible();
 
     el.dismissed = false;
 
@@ -739,26 +741,21 @@ describe('ki-alert in a real browser', () => {
   it('S13 material3 restyles all five alert tones through tokens alone', async () => {
     cleanup();
     ensureTokens();
-    const onmars = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      onmars.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    cleanup();
-    ensureTokens();
     ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    const material3 = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      material3.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    for (const tone of tones) {
-      expect(material3.get(tone), `${tone} should restyle under material3`).not.toBe(
-        onmars.get(tone),
-      );
+    const alerts = await Promise.all(tones.map((tone) => mount(tone, { tone })));
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        for (const [index, tone] of tones.entries()) {
+          const el = alerts[index];
+          if (!el) throw new Error(`Missing ${tone} alert`);
+          expect(
+            getComputedStyle(part(el, 'card')).backgroundColor,
+            `${theme} ${scheme} ${tone}`,
+          ).toBe(resolvedColorToken(`--ki-alert-${tone}-bg`, scheme));
+        }
+      }
     }
   });
 

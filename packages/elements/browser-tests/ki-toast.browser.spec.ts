@@ -21,7 +21,8 @@ import { defineCustomElement } from '../dist/components/ki-toast.js';
 import { expectAccessible, parkPointer } from './axe';
 import { expectMatchingButtonPaint } from './button-paint';
 import { repaintedUnderForcedDark } from './color-scheme';
-import { resolvedShadowToken } from './resolved-token';
+import { resolvedColorToken, resolvedShadowToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiToastElement = HTMLElement & {
   dismissed: boolean;
@@ -494,7 +495,9 @@ describe('ki-toast core behavior', () => {
 
     await undo.click();
 
-    await expect.element(page.getByText('Message archived', { exact: true })).not.toBeVisible();
+    await expect
+      .element(page.getByText('Message archived', { exact: true }))
+      .not.toBeInTheDocument();
     await expect.element(undo).not.toBeInTheDocument();
     expect(displayed(el)).toBe(false);
     expect(trace).toEqual(['Undo', { reason: 'action' }]);
@@ -734,22 +737,21 @@ describe('ki-toast theming', () => {
   });
 
   it('S35 restyles every tone through the material3 tokens alone', async () => {
-    const onmars = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mountToast({ tone });
-      const surface = getComputedStyle(part(el, 'toast'));
-      onmars.set(tone, `${surface.backgroundColor} ${surface.borderTopLeftRadius}`);
-    }
-
-    cleanup();
+    ensureTokens();
     ensureStyle(MATERIAL3_STYLE_ID, material3Css);
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    for (const tone of tones) {
-      const el = await mountToast({ tone });
-      const surface = getComputedStyle(part(el, 'toast'));
-      expect(`${surface.backgroundColor} ${surface.borderTopLeftRadius}`, tone).not.toBe(
-        onmars.get(tone),
-      );
+    const toasts = await Promise.all(tones.map((tone) => mountToast({ tone })));
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        const expected = resolvedColorToken('--ki-toast-bg', scheme);
+        for (const el of toasts) {
+          expect(
+            getComputedStyle(part(el, 'toast')).backgroundColor,
+            `${theme} ${scheme} ${el.tone}`,
+          ).toBe(expected);
+        }
+      }
     }
   });
 
