@@ -116,6 +116,43 @@ test('S8 the PR packed consumer reports both quickstart and loader failures', as
   );
 });
 
+test('S8 a missing shipped install recipe does not block the fixed packed loader install', async (t) => {
+  const fixture = await createConsumerFixture(t, { installCommands: [] });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const runContract = (inputs) =>
+    executeConsumerContract(inputs, {
+      bundleLoaderApplications: async (input) => {
+        const { dependencies } = JSON.parse(
+          await readFile(join(input.consumerDirectory, 'package.json'), 'utf8'),
+        );
+        assert.deepEqual(Object.keys(dependencies), ['@kimen/elements']);
+        return bundleLoaderApplications(input);
+      },
+      runLoaderBundleSmoke: async ({ bundles }) => {
+        const failures = bundles.map(({ bundler }) => `${bundler}: injected loader failure`);
+        throw new Error(failures.join('\n'));
+      },
+    });
+
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract }),
+    /no observed installation example[\s\S]*esbuild: injected loader failure[\s\S]*vite: injected loader failure/u,
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'quickstart' }, { verify, runContract }),
+    (error) =>
+      /no observed installation example/u.test(error.message) &&
+      !/injected loader failure/u.test(error.message),
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'loader' }, { verify, runContract }),
+    (error) =>
+      /esbuild: injected loader failure[\s\S]*vite: injected loader failure/u.test(error.message) &&
+      !/no observed installation example/u.test(error.message),
+  );
+});
+
 test('S8 a failed esbuild build still runs the browser probe on the successful Vite bundle', async (t) => {
   const fixture = await createConsumerFixture(t);
   await assert.rejects(
@@ -766,6 +803,11 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
       schemaVersion: 1,
       installationExamples: [{ command, packages }],
       installationRuns: [{ command, manager, status: 'passed' }],
+      loaderInstallation: {
+        command: 'npm install @kimen/elements',
+        manager: 'npm',
+        status: 'passed',
+      },
       packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
       snippets: [{ index: 1, language: 'ts', status: 'passed' }],
       loader: ['esbuild', 'vite'].map((bundler) => ({
@@ -798,12 +840,11 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
     await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
     evidence('npm'),
   );
-  const { loader: bothBundles, ...quickstart } = evidence('npm');
-  const { schemaVersion, installationExamples, installationRuns, packages } = quickstart;
+  const { loader: bothBundles, loaderInstallation, ...quickstart } = evidence('npm');
+  const { schemaVersion, packages } = quickstart;
   const loaderReport = {
     schemaVersion,
-    installationExamples,
-    installationRuns,
+    loaderInstallation,
     packages: packages.slice(0, 1),
     loader: bothBundles,
   };
@@ -893,7 +934,10 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
   }).then(
     () => assert.fail('loader should reject the inlined dialog'),
     (error) =>
-      assert.match(error.message, /^pnpm add .*: inlined dialog rejected by both bundlers$/u),
+      assert.match(
+        error.message,
+        /^Packed Elements loader: inlined dialog rejected by both bundlers$/u,
+      ),
   );
 });
 
