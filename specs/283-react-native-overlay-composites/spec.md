@@ -94,7 +94,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S11 | Applies | Filtering announces the number of matches. |
 | S12 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
 | S13 | Adapted | The row exposes disabled state and cannot activate. Platform traversal decides whether to visit it. |
-| S14 | Adapted | The invoker exposes iOS expanded state or a labeled Android disclosure action. The native surface exposes its menu role. |
+| S14 | Adapted | The invoker exposes iOS expanded state or a labeled Android disclosure action. The native surface exposes its menu role and uses the invoker’s resolved name when the menu has no label. This includes text produced by a Pressable render function. |
 | S15 | Applies | The menu surface follows the theme. |
 | S16 | Applies | The menu flips when the preferred side has no room. |
 | S17 | Applies | The menu aligns to the logical inline edge. |

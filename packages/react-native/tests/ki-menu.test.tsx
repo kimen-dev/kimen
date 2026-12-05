@@ -85,6 +85,33 @@ it('omits disclosure actions when a menu wraps a native link', async () => {
   expect(state(link).expanded).toBeUndefined();
 });
 
+it.each(['text', 'render prop'] as const)(
+  'S14 follows the implicit name of a %s trigger on the open menu',
+  async (kind) => {
+    const menu = (name: string) => (
+      <KiMenu
+        anchor={
+          <Pressable accessibilityRole="button">
+            {kind === 'render prop' ? () => <Text>{name}</Text> : <Text>{name}</Text>}
+          </Pressable>
+        }
+      >
+        {choices}
+      </KiMenu>
+    );
+    const view = await renderOverlay(menu('File actions'));
+    const trigger = action('File actions');
+    await fireEvent.press(trigger);
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    expect(panel.props.accessibilityLabel).toBe('File actions');
+
+    await view.rerender(overlayTheme(menu('Report actions')));
+    expect(action('Report actions')).toBe(trigger);
+    expect(screen.getByTestId('kimen-composite-sheet')).toBe(panel);
+    expect(panel.props.accessibilityLabel).toBe('Report actions');
+  },
+);
+
 it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const activate = jest.fn();
@@ -100,7 +127,9 @@ it('S14 opens an Android menu through a render-prop disclosure trigger', async (
     </KiMenu>,
   );
   const anchor = action('File actions');
-  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Expand' }]);
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand File actions' },
+  ]);
   await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
   expect(row('Open file')).toBeOnTheScreen();
   expect(activate).toHaveBeenCalledTimes(1);

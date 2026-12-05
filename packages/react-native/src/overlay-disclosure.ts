@@ -22,6 +22,7 @@ export function prepareOverlayDisclosure(
   expanded: boolean,
   requestOpen: (open: boolean) => void,
   disclosureLabels: DisclosureLabels,
+  resolvedName: string | undefined,
 ): ReactElement<TriggerProps> {
   const original = element.props;
   const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
@@ -31,6 +32,7 @@ export function prepareOverlayDisclosure(
   const android = Platform.OS === 'android';
   const triggerLabel =
     readAccessibilityProp(original, nativeName) ??
+    resolvedName ??
     (typeof original.children === 'function' ? undefined : plainText(original.children));
   const action =
     android && !unavailable

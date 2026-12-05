@@ -214,7 +214,7 @@ it('S1 S2 S6 runs authored Android presses for disclosure and honors cancellatio
 it('S1 S6 exposes Android disclosure on a render-prop anchor through availability changes', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const activate = jest.fn();
-  const options = { disclosureLabels: { expand: 'Abrir filtros', collapse: 'Cerrar filtros' } };
+  const options = { disclosureLabels: { expand: 'Abrir {name}', collapse: 'Cerrar {name}' } };
   const render = (disabled: boolean) =>
     popover({
       for: (
@@ -227,7 +227,7 @@ it('S1 S6 exposes Android disclosure on a render-prop anchor through availabilit
   const anchor = action('Filters');
   const expand = { nativeEvent: { actionName: 'kimen-expand' } };
   expect(anchor.props.accessibilityActions).toEqual([
-    { name: 'kimen-expand', label: 'Abrir filtros' },
+    { name: 'kimen-expand', label: 'Abrir Filters' },
   ]);
   await view.rerender(overlayTheme(render(true), options));
   expect(action('Filters')).toBe(anchor);
@@ -240,7 +240,7 @@ it('S1 S6 exposes Android disclosure on a render-prop anchor through availabilit
   expect(modalContainer().props.accessibilityLabel).toBe(label);
   expect(activate).toHaveBeenCalledTimes(1);
   expect(anchor.props.accessibilityActions).toEqual([
-    { name: 'kimen-collapse', label: 'Cerrar filtros' },
+    { name: 'kimen-collapse', label: 'Cerrar Filters' },
   ]);
 });
 

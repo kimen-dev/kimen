@@ -4,8 +4,6 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
-import { readAccessibilityProp, nativeName } from './accessibility-props.js';
-import type { NativeAccessibilityProps } from './accessibility-props.js';
 import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
@@ -17,6 +15,7 @@ import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
+import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -75,7 +74,8 @@ export function CompositeSheet({
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const external = isValidElement<NativeAccessibilityProps>(trigger);
+  const external = isValidElement(trigger);
+  const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const ownRef = useRef<OverlayFocusTarget>(null);
   const [anchorReady, setAnchorReady] = useState(false);
   const awaitingAnchor = useRef(false);
@@ -143,7 +143,7 @@ export function CompositeSheet({
     if (next) setOpen(true);
     else close();
   };
-  const name = label ?? (external ? readAccessibilityProp(trigger.props, nativeName) : undefined);
+  const name = label ?? triggerName;
 
   return (
     <>
@@ -153,13 +153,20 @@ export function CompositeSheet({
           triggerRef={ownRef}
           onLayout={anchor.measure}
           prepare={(control, pilot) =>
-            prepareOverlayDisclosure(control, pilot, open, requestOpen, disclosureLabels)
+            prepareOverlayDisclosure(
+              control,
+              pilot,
+              open,
+              requestOpen,
+              disclosureLabels,
+              triggerName,
+            )
           }
           onActivate={() => {
             requestOpen(!open);
           }}
         >
-          {trigger}
+          {namedTrigger}
         </Trigger>
       )}
       <OverlayModal

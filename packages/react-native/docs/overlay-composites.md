@@ -12,6 +12,11 @@ Use `KiMenu` with `KiMenuItem` and optional `KiMenuGroup` children. Include the
 bottom of the usable window. Supply stable, distinct `value` strings for
 checkable items that retain their state across presentations.
 
+When the menu has no explicit `label`, it uses the anchor’s accessible name.
+Plain React Native `Text` can supply that name, including text returned by a
+`Pressable` render function. Give the anchor an explicit accessible name or
+set the menu’s `label` when its content is opaque to React Native text reading.
+
 ```tsx
 <KiMenu
   anchor={<Pressable accessibilityRole="button" accessibilityLabel="Sort"><Text>Sort</Text></Pressable>}

@@ -20,6 +20,7 @@ import { useOverlayMotion } from './overlay-motion.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
+import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 /** Present the resolved Popover with an optional composite state callback. */
@@ -79,6 +80,7 @@ export function usePopoverView(
   }, [open, message]);
 
   const { disclosureLabels } = useThemeContext();
+  const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const opener = useRef<OverlayFocusTarget>(null);
   const { window, insets } = useOverlayInsets();
   const windowBounds = insetWindow(window, insets, direction);
@@ -144,11 +146,11 @@ export function usePopoverView(
       triggerRef={opener}
       onLayout={measureAnchor}
       prepare={(control, pilot) =>
-        prepareOverlayDisclosure(control, pilot, open, setVisible, disclosureLabels)
+        prepareOverlayDisclosure(control, pilot, open, setVisible, disclosureLabels, triggerName)
       }
       onActivate={toggle}
     >
-      {trigger}
+      {namedTrigger}
     </OverlayTrigger>
   );
   const arrowElement = arrow && position && (
