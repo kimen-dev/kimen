@@ -23,6 +23,11 @@ it('S3 formats decimal, currency, percent, unit and compact numbers in the page 
     ],
     ['23', 'format-style="unit" unit="celsius"', { style: 'unit', unit: 'celsius' }],
     ['59320', 'notation="compact"', { notation: 'compact' }],
+    [
+      '59320',
+      'format-style="unit" unit="meter" notation="compact" maximum-fraction-digits="0"',
+      { style: 'unit', unit: 'meter', notation: 'compact', maximumFractionDigits: 0 },
+    ],
   ] satisfies [string, string, Intl.NumberFormatOptions][];
   const main = mountFormat(
     formats

@@ -156,9 +156,11 @@ export function formatNumberWithFallback(
   locale?: string,
 ): string | undefined {
   const { notation, unit, ...standard } = options;
+  let originalUnitReading: string | undefined;
   try {
     const formatter = new Intl.NumberFormat(locale, options);
     if (notation !== 'compact') return formatter.format(value);
+    if (options.style === 'unit') originalUnitReading = formatter.format(value);
     const probe = options.style === 'percent' ? 123.456 : 12_345.6;
     if (
       formatter.format(probe) !== new Intl.NumberFormat(locale, { ...standard, unit }).format(probe)
@@ -168,7 +170,7 @@ export function formatNumberWithFallback(
       // Old Android can return a compact suffix but ignore fraction settings.
       const expected = explicitPrecision ? compactNumber(probe, locale, options) : undefined;
       if (expected === undefined || formatter.format(probe) === expected)
-        return formatter.format(value);
+        return originalUnitReading ?? formatter.format(value);
     }
   } catch {
     // Older Hermes backends reject wide fractions and Android can reject a percent unit.
@@ -179,13 +181,15 @@ export function formatNumberWithFallback(
       ? { ...options, style: 'percent' as const, unit: undefined }
       : options;
     const number = percentUnit ? value / 100 : value;
-    if (notation === 'compact') return compactNumber(number, locale, adjusted);
+    if (notation === 'compact')
+      return compactNumber(number, locale, adjusted) ?? originalUnitReading;
     if ((options.minimumFractionDigits ?? 0) > 20 || (options.maximumFractionDigits ?? 0) > 20) {
       return wideFraction(number, locale, adjusted);
     }
     if (percentUnit) return new Intl.NumberFormat(locale, adjusted).format(number);
   } catch {
-    return undefined;
+    // Foundation can convert the unit before the compact digits can be composed.
+    return originalUnitReading;
   }
   return undefined;
 }

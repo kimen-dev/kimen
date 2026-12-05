@@ -297,6 +297,8 @@ Import each view from its own entry. Add the following groups from your selected
 
 Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device. Relative time with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date.
 
+On iOS Hermes, `KiFormatNumber` can display the platform’s converted measurement when Foundation prevents compact formatting in the requested unit. A US device can show `37 mi` for `59320` meters with compact notation and zero fraction digits.
+
 Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement against a benchmark. Pass `label` to name the reading and `unit` for the displayed unit. For a supporting trend, use a short sequence in `KiSparkline` and describe the period and finding. Its neutral ink follows the selected theme scheme.
 
 ```tsx

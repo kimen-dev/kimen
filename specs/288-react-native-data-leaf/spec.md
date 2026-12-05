@@ -50,9 +50,15 @@ Feature: Native data and time views
 
 React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The DOM-free number formatter detects ignored compact notation and fills the reported precision and percent-unit gaps with locale-aware output. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
 
+For unit formatting, iOS Hermes delegates to Foundation without exposing its `providedUnit` option. Foundation can convert the quantity and unit before Kimen can compose the compact reading. When composition fails, the view keeps the original platform measurement. [Hermes Apple formatter](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2516-L2539) · [Foundation measurement unit options](https://developer.apple.com/documentation/foundation/measurementformatter/unitoptions-swift.property)
+
 Hermes has no `Intl.RelativeTimeFormat`. RelativeTime and Timeline use platform `Intl` and display the localized absolute date when relative formatting is unavailable or rejects the call. When the constructor is missing, neither view subscribes to a relative refresh clock. RelativeTime exposes the absolute date as its accessible name. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
+
+## Device checklist
+
+- On stock iOS Hermes with US measurement settings, display `59320` meters with compact notation and zero maximum fraction digits. Verify that the platform reading, such as `37 mi`, stays visible when Foundation converts the unit.
 
 ## Weekday lookup and web parity
 
@@ -86,7 +92,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Applies | Compact notation, wide fraction precision and the percent unit have locale-aware fallbacks when the device formatter cannot apply the options. |
+| S3 | Adapted | Compact notation, wide fraction precision and the percent unit have locale-aware fallbacks. If iOS Hermes converts a measurement and compact composition fails, the original platform reading stays visible. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Not applicable | This scenario covers another view in the web feature. |

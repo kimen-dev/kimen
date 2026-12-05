@@ -62,6 +62,29 @@ it('S3 uses browser compact notation when the platform ignores the option', asyn
   expect(screen.getByText('59K')).toBeOnTheScreen();
 });
 
+it('S3 keeps the original compact measurement visible when Hermes converts the unit', async () => {
+  const NumberFormat = Intl.NumberFormat;
+  jest.spyOn(Intl, 'NumberFormat').mockImplementation((locale, options) => {
+    if (options?.style === 'unit' && options.unit === 'meter') {
+      const miles = new NumberFormat('en-US', { ...options, notation: 'standard', unit: 'mile' });
+      return Object.defineProperty(new NumberFormat('en-US', options), 'format', {
+        value: (meters: number) => miles.format(meters / 1_609.344),
+      });
+    }
+    return new NumberFormat(locale, options);
+  });
+  await renderData(
+    <KiFormatNumber
+      value={59_320}
+      formatStyle="unit"
+      unit="meter"
+      notation="compact"
+      maximumFractionDigits={0}
+    />,
+  );
+  expect(screen.getByText('37 mi')).toBeOnTheScreen();
+});
+
 it('S3 preserves precision and percent measurement when Hermes rejects the options', async () => {
   const NumberFormat = Intl.NumberFormat;
   const formatter = jest.spyOn(Intl, 'NumberFormat').mockImplementation((locale, options) => {
