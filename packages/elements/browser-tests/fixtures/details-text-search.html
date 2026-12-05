@@ -4,7 +4,7 @@
   <title>Details search verification</title>
   <a href="#:~:text=Guests%20inherit%20workspace%20permissions">Find the answer by text</a>
   <ki-details summary="Permissions">
-    <p hidden="until-found">Guests inherit workspace permissions</p>
+    <p>Guests inherit workspace permissions</p>
   </ki-details>
   <output aria-label="Reveal evidence"></output>
   <script type="module">
@@ -13,6 +13,9 @@
     const host = document.querySelector('ki-details');
     const answer = host.querySelector('p');
     const output = document.querySelector('output');
+    if (new URL(location.href).searchParams.get('answer') === 'marked') {
+      answer.setAttribute('hidden', 'until-found');
+    }
     const beforematch = [];
     const toggles = [];
     function record() {

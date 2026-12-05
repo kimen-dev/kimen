@@ -283,9 +283,9 @@ test('085 S10 checks native text search separately from element fragment navigat
     readFile(browserConfig, 'utf8'),
     readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
   ]);
-  assert.match(source, /S10 reveals the matching answer during native text search/u);
+  assert.match(source, /S10 reveals the matching \$kind answer during native text search/u);
   assert.match(fixture, /href="#:~:text=/u);
-  assert.match(fixture, /hidden="until-found"/u);
+  assert.match(fixture, /answer\.setAttribute\('hidden', 'until-found'\)/u);
   assert.match(fixture, /addEventListener\('beforematch'/u);
   assert.match(fixture, /addEventListener\('ki-toggle'/u);
   assert.match(config, /verifyDetailsTextSearch: defineBrowserCommand/u);
@@ -860,4 +860,29 @@ test('235 S4 points the device checklist at the Open Gallery story with its actu
   const checklist = guide.split('## Founder’s device checklist')[1].split('For Details')[0];
   for (const label of labels) assert.ok(checklist.includes(label));
   assert.ok(checklist.includes('`2 of 2`'));
+});
+
+test('085 S10 searches ordinary and until-found answers in separate collapsed runs', async () => {
+  const [fixture, spec, config] = await Promise.all([
+    readFile(
+      join(repositoryRoot, 'packages/elements/browser-tests/fixtures/details-text-search.html'),
+      'utf8',
+    ),
+    readFile(
+      join(
+        repositoryRoot,
+        'packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      ),
+      'utf8',
+    ),
+    readFile(browserConfig, 'utf8'),
+  ]);
+  assert.match(fixture, /<p>Guests inherit workspace permissions<\/p>/u);
+  assert.match(fixture, /searchParams\.get\('answer'\) === 'marked'/u);
+  assert.match(fixture, /answer\.setAttribute\('hidden', 'until-found'\)/u);
+  assert.match(spec, /kind: 'ordinary', hidden: null, beforematch: \[\]/u);
+  assert.match(spec, /kind: 'marked', hidden: 'until-found', beforematch: \[true\]/u);
+  assert.match(spec, /verifyDetailsTextSearch\(kind\)/u);
+  assert.match(spec, /toggles: \[true\],\s+open: true,\s+reflected: true/u);
+  assert.match(config, /kind === 'marked' && !capability\.beforematch/u);
 });

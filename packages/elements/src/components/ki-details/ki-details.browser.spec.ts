@@ -15,7 +15,9 @@ const fixture = document.createElement('main');
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
-  verifyDetailsTextSearch: () => Promise<
+  verifyDetailsTextSearch: (
+    kind: 'ordinary' | 'marked',
+  ) => Promise<
     | { unsupported: string }
     | { match: string; initialOpen: string | null; initialHidden: string | null; evidence: string }
   >;
@@ -290,19 +292,25 @@ it('S10 reveals a closed native disclosure during fragment navigation', async ()
   }
 });
 
-it('S10 reveals the matching answer during native text search', async (context) => {
-  const result = await browserCommands.verifyDetailsTextSearch();
-  if ('unsupported' in result) markBrowserNotApplicable(context, result.unsupported);
-  expect(result.initialOpen).toBeNull();
-  expect(result.initialHidden).toBe('until-found');
-  expect(result.match).toBe('Guests inherit workspace permissions');
-  expect(JSON.parse(result.evidence)).toEqual({
-    beforematch: [true],
-    toggles: [true],
-    open: true,
-    reflected: true,
-  });
-});
+it.for([
+  { kind: 'ordinary', hidden: null, beforematch: [] },
+  { kind: 'marked', hidden: 'until-found', beforematch: [true] },
+] as const)(
+  'S10 reveals the matching $kind answer during native text search',
+  async ({ kind, hidden, beforematch }, context) => {
+    const result = await browserCommands.verifyDetailsTextSearch(kind);
+    if ('unsupported' in result) markBrowserNotApplicable(context, result.unsupported);
+    expect(result.initialOpen).toBeNull();
+    expect(result.initialHidden).toBe(hidden);
+    expect(result.match).toBe('Guests inherit workspace permissions');
+    expect(JSON.parse(result.evidence)).toEqual({
+      beforematch,
+      toggles: [true],
+      open: true,
+      reflected: true,
+    });
+  },
+);
 
 it('S11 reads the surface, backdrop and hover color from theme tokens', async () => {
   const image = 'linear-gradient(rgb(255, 255, 255), rgb(220, 220, 220))';
