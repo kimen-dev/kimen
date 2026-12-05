@@ -6,6 +6,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
+import { KiCitation } from '@kimen/react-native/ki-citation';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
 
@@ -106,4 +107,50 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
       expect(screen.getByText('1 source').props.selectable).not.toBe(true);
     }
   }
+});
+
+it('S19 shows the configured summary hover layer without opening the source list', async () => {
+  await renderThemed(
+    <KiSources>
+      <KiSource sourceTitle="Methods" href="https://example.org" />
+    </KiSources>,
+    {
+      ...options,
+      tokens: {
+        'ki-sources-summary-hover-bg': '#223344',
+        'ki-sources-summary-hover-overlay': '#334455',
+      },
+    },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  await fireEvent(summary, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(summary).backgroundColor).toBe('#223344');
+  expect(
+    summary.queryAll((node) => styles(node).backgroundColor === '#334455').length,
+  ).toBeGreaterThan(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 previews resolved source metadata without opening the source list or a modal', async () => {
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="methods"
+        citationSources={[
+          { id: 'methods', sourceTitle: 'Methods', href: 'https://example.org/study' },
+        ]}
+      />
+      <KiSources>
+        <KiSource sourceTitle="Methods" href="https://example.org/study" />
+      </KiSources>
+    </>,
+    { groups: themeGroups('onmars', ...tags, 'ki-popover') },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  const marker = screen.getByRole('button', { name: 'Source 1: Methods' });
+  expect(screen.queryAllByText('example.org', { includeHiddenElements: true })).toHaveLength(1);
+  await fireEvent(marker, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.getAllByText('example.org', { includeHiddenElements: true })).toHaveLength(2);
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
 });

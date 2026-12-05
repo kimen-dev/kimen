@@ -82,6 +82,8 @@ Feature: Native AI views use application-owned capabilities
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 Keyboard activation uses each platform’s focus engine. Disclosure views in
 this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
@@ -113,7 +115,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S8 | Not applicable | Native copy controls have no HTML form association. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
-| S11 | Adapted | Native copy controls use quaternary paint at rest and while pressed. Pointer hover uses the same paint on builds that dispatch native pointer events. Default React Native 0.88 Android and iOS builds omit pointer hover. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
+| S11 | Adapted | With native pointer delivery enabled, the copy controls and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
 | S13 | Applies | The callback receives the exact value. The control uses the explicit accessibilityLabel or label, accessible caption text, or the localized default name. |
 | S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
@@ -142,7 +144,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S18 | Adapted | Hiding the header leaves plain monospace source. |
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
 | S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
-| S21 | Adapted | Native copy controls use quaternary paint at rest and while pressed. Pointer hover uses the same paint on builds that dispatch native pointer events. Default React Native 0.88 Android and iOS builds omit pointer hover. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
+| S21 | Adapted | With native pointer delivery enabled, the code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
 
@@ -226,7 +228,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | --- | --- | --- |
 | S1 | Not applicable | Citation markers and citation-driven ordering belong to phase B. |
 | S2 | Adapted | Both links show the parsed hostname and any supplied snippets. The list passes each parsed result to its card for display and dispatch. International hosts follow the ki-source matrix. |
-| S3 | Not applicable | Citation hover belongs to phase B. |
+| S3 | Adapted | With native pointer delivery enabled, a citation previews the source title and domain on hover without focus transfer or a modal. Activation opens citation details on a stock host. |
 | S4 | Adapted | Disallowed destinations and international labels outside the validated subset are omitted from the native list and count. This includes malformed A-labels. Citation rendering belongs to phase B. |
 | S5 | Not applicable | Streamed citation numbering belongs to phase B. |
 | S6 | Not applicable | Citation numbering belongs to phase B. |
@@ -242,7 +244,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S14 | Adapted | The summary and links use 44 dp native targets. Citation activation belongs to phase B. |
 | S17 | Adapted | Two native activations leave the summary closed with nonselectable text. |
 | S18 | Applies | It shows the count in a small rounded control with a hairline border. |
-| S19 | Adapted | Native pressed paint and motion apply. Pointer hover is a web interaction. |
+| S19 | Adapted | The summary shows its hover layer when the host enables pointer delivery. It dips on press when movement is allowed. |
 | S20 | Adapted | Native activation rotates the chevron immediately with reduced motion. |
 | S21 | Adapted | Material 3 uses its own native summary tokens and chevron. |
 | S22 | Adapted | Destination and name are passed through href and sourceTitle. |
@@ -303,7 +305,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S13 | Not applicable | Item paint is covered by ki-suggestion. |
 | S14 | Adapted | Group variants propagate to the native items. |
 | S15 | Not applicable | Item paint is covered by ki-suggestion. |
-| S16 | Not applicable | Pointer hover is a web interaction. |
+| S16 | Adapted | With native pointer delivery enabled, hovered onmars chips use the secondary button hover fill and layer. |
 
 ### ki-suggestion
 
@@ -321,10 +323,10 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S10 | Adapted | The item is at least 44 dp in both directions. |
 | S11 | Applies | One selection reports "Review the changes". |
 | S12 | Adapted | A synchronous false from the group callback prevents composer changes. |
-| S13 | Adapted | Rest and pressed native description tokens apply; hover is a web interaction. |
+| S13 | Adapted | The card description uses its resting and pressed paint. Hosts that enable native pointer delivery also show the hover paint. |
 | S14 | Applies | The chip uses small neutral secondary button styling. |
 | S15 | Applies | The painted surface scales down to 98 percent. |
-| S16 | Not applicable | Pointer hover is a web interaction. |
+| S16 | Adapted | With native pointer delivery enabled, the onmars chip uses the secondary hover fill and layer. |
 
 ### ki-checkpoint
 

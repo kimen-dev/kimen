@@ -93,14 +93,27 @@ export function isQuaternaryHoverToken(name) {
   );
 }
 
+const pointerPaint = [
+  /^ki-link-(?:neutral-)?hover-fg$/u,
+  /^ki-button-(?:primary|secondary|tertiary|quaternary|ghost)-(?:neutral|success|danger)-hover-(?:bg|fg|border)$/u,
+  /^ki-button-(?:primary|secondary|tertiary|quaternary|ghost)-hover-(?:overlay|shadow)$/u,
+  /^ki-(?:icon-)?button-(?:outline-hover-(?:bg|fg|border)|toggle-unselected-hover-overlay)$/u,
+  /^ki-fab(?:-menu-trigger|-menu-item)?(?:-primary|-surface)?-hover-(?:bg|overlay|shadow)$/u,
+  /^ki-(?:input|select)-hover-(?:bg|fg|border|label-fg|placeholder-fg)$/u,
+  /^ki-(?:details-summary|search-bar)-hover-(?:bg|fg|border)$/u,
+  /^ki-sources-summary-hover-(?:bg|overlay)$/u,
+  /^ki-suggestion(?:-card)?-hover-(?:bg|fg|overlay|description-bg|description-fg)$/u,
+  /^ki-(?:ai-label-hover-overlay|citation-hover-(?:bg|fg))$/u,
+];
+
 function convert(name, type, value, resolveMix, fontSize) {
-  const nativeLinkHover = name === 'ki-link-hover-fg' || name === 'ki-link-neutral-hover-fg';
   if (
     /-backdrop-/u.test(name) ||
-    (/(?:^|-)hover(?:-|$)/u.test(name) && !nativeLinkHover && !isQuaternaryHoverToken(name))
+    (/(?:^|-)hover(?:-|$)/u.test(name) && !pointerPaint.some((pattern) => pattern.test(name)))
   )
     return null;
-  if (nativeLinkHover && value === 'inherit') return value;
+  if (name.startsWith('ki-link-') && name.endsWith('-hover-fg') && value === 'inherit')
+    return value;
   if (name === 'ki-link-font-weight') return value === 'inherit' ? value : fontWeight(value);
   if (/(?:^|-)transform(?:-|$)/u.test(name) && typeof value === 'string') {
     if (value === 'none') return [];

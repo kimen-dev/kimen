@@ -24,6 +24,10 @@ const data = { base: [{
   "ki-select-font-weight": 400,
   "ki-select-gap": 4,
   "ki-select-height": 48,
+  "ki-select-hover-bg": "#ece6f0",
+  "ki-select-hover-border": "#49454f",
+  "ki-select-hover-fg": "#1d1b20",
+  "ki-select-hover-label-fg": "#1d1b20",
   "ki-select-indicator-glyph-size": 8,
   "ki-select-indicator-size": 18,
   "ki-select-label-font-size": 11,
@@ -81,8 +85,8 @@ const data = { base: [{
   "ki-select-xs-line-height": 16,
   "ki-select-xs-padding-inline": 6,
   "ki-select-xs-radius": 4,
-}, {}], dark: [{"ki-contrast-more-select-placeholder-fg":"#cac4d0","ki-select-disabled-bg":"#ffffff14","ki-select-disabled-border":"#36343b","ki-select-disabled-fg":"#938f99","ki-select-disabled-label-fg":"#938f99","ki-select-focus-bg":"#211f26","ki-select-focus-border":"#d0bcff","ki-select-focus-fg":"#e6e0e9","ki-select-focus-label-fg":"#d0bcff","ki-select-focus-ring-color":"#d0bcff","ki-select-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"#d0bcff29","inset":false}],"ki-select-label-hint-fg":"#cac4d0","ki-select-listbox-bg":"#211f26","ki-select-placeholder-fg":"#cac4d0","ki-select-rest-bg":"#211f26","ki-select-rest-border":"#938f99","ki-select-rest-fg":"#e6e0e9","ki-select-rest-label-fg":"#cac4d0"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-contrast-more-select-placeholder-fg":"#000000b8","ki-select-focus-ring-width":3,"ki-select-label-hint-fg":"#000000b8","ki-select-placeholder-fg":"#000000b8","ki-select-rest-border":"#000000a3","ki-select-rest-label-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-contrast-more-select-placeholder-fg":"#ffffffb8","ki-select-focus-ring-width":3,"ki-select-label-hint-fg":"#ffffffb8","ki-select-placeholder-fg":"#ffffffb8","ki-select-rest-border":"#ffffffa3","ki-select-rest-label-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-contrast-more-select-placeholder-fg":"#cac4d0","ki-select-disabled-bg":"#ffffff14","ki-select-disabled-border":"#36343b","ki-select-disabled-fg":"#938f99","ki-select-disabled-label-fg":"#938f99","ki-select-focus-bg":"#211f26","ki-select-focus-border":"#d0bcff","ki-select-focus-fg":"#e6e0e9","ki-select-focus-label-fg":"#d0bcff","ki-select-focus-ring-color":"#d0bcff","ki-select-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"#d0bcff29","inset":false}],"ki-select-hover-bg":"#2b2930","ki-select-hover-border":"#cac4d0","ki-select-hover-fg":"#e6e0e9","ki-select-hover-label-fg":"#e6e0e9","ki-select-label-hint-fg":"#cac4d0","ki-select-listbox-bg":"#211f26","ki-select-placeholder-fg":"#cac4d0","ki-select-rest-bg":"#211f26","ki-select-rest-border":"#938f99","ki-select-rest-fg":"#e6e0e9","ki-select-rest-label-fg":"#cac4d0"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-contrast-more-select-placeholder-fg":"#000000b8","ki-select-focus-ring-width":3,"ki-select-hover-border":"#000000b8","ki-select-label-hint-fg":"#000000b8","ki-select-placeholder-fg":"#000000b8","ki-select-rest-border":"#000000a3","ki-select-rest-label-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-contrast-more-select-placeholder-fg":"#ffffffb8","ki-select-focus-ring-width":3,"ki-select-hover-border":"#ffffffb8","ki-select-label-hint-fg":"#ffffffb8","ki-select-placeholder-fg":"#ffffffb8","ki-select-rest-border":"#ffffffa3","ki-select-rest-label-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-select", data);

@@ -167,10 +167,13 @@ it('S4 inspects and clicks the empty space in a category band', async () => {
   const bar = chart.shadowRoot?.querySelector('path.bar')?.getBoundingClientRect();
   if (!bar) throw new Error('No bar');
   const position = { x: bar.x + bar.width / 2 - plot.getBoundingClientRect().x, y: 17 };
+  const previousFocus = document.activeElement;
   await page.elementLocator(plot).hover({ position });
   await expect
     .element(page.elementLocator(chart).getByText('1,250', { exact: true }))
     .toBeVisible();
+  expect(selected).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(previousFocus);
   await page.elementLocator(plot).click({ position });
   const event = selected.mock.calls[0]?.[0] as
     | CustomEvent<{ datum: { period: string; value: number } }>

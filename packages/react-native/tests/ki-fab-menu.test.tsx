@@ -466,3 +466,33 @@ it('S30 keeps page focus when the menu is initially expanded in a host portal', 
     target.restore();
   }
 });
+
+it('S18 S19 S21 S22 paints the closed and open triggers and the menu actions on hover', async () => {
+  await renderOverlay(
+    <KiFabMenu label="Create">
+      <KiFabMenuItem>New issue</KiFabMenuItem>
+      <KiFabMenuItem variant="primary">New comment</KiFabMenuItem>
+    </KiFabMenu>,
+    {
+      tokens: {
+        'ki-fab-menu-trigger-hover-bg': '#223344',
+        'ki-fab-primary-hover-bg': '#334455',
+        'ki-fab-menu-item-hover-bg': '#445566',
+        'ki-fab-menu-item-primary-hover-bg': '#556677',
+      },
+    },
+  );
+  const closed = action('Create');
+  await fireEvent(closed, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(closed).backgroundColor).toBe('#223344');
+  await fireEvent.press(closed);
+  const expanded = first(expandedFab());
+  await fireEvent(expanded, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(expanded).backgroundColor).toBe('#334455');
+  const issue = screen.getByRole('menuitem', { name: 'New issue' });
+  await fireEvent(issue, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(issue).backgroundColor).toBe('#445566');
+  const comment = screen.getByRole('menuitem', { name: 'New comment' });
+  await fireEvent(comment, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(comment).backgroundColor).toBe('#556677');
+});

@@ -102,6 +102,8 @@ Feature: Native form composites expose mobile actions
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-chip
 
 **Adapted iOS focus.** Full Keyboard Access paints focus for chip, reorder and remove controls. Where native view focus events are available, the generated theme supplies the custom rings.
@@ -293,7 +295,7 @@ Feature: Native form composites expose mobile actions
 | S17 | Adapted | The generated native theme supplies all styling. |
 | S18 | Adapted | The host selects a dark theme profile. |
 | S19 | Adapted | The native direction follows the platform. |
-| S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
+| S29 | Adapted | With native pointer delivery enabled, the trigger uses the themed hover background. The default host retains its focus and press paint. |
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
 | S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
@@ -402,7 +404,7 @@ Feature: Native form composites expose mobile actions
 | S25 | Adapted | A native input and its actions have touch targets. |
 | S26 | Adapted | The native bar uses token-backed focus paint. |
 | S27 | Adapted | Clear and Back actions use native control corner tokens. |
-| S28 | Not applicable | A hover-only treatment does not apply to native touch. |
+| S28 | Adapted | With native pointer delivery enabled, the search bar and medium input use matching onmars pointer hover fill and border. The default host uses its resting and focus paint. |
 | S29 | Adapted | The focused native bar uses the focus surface token. |
 | S30 | Adapted | Search applies its generated text size, line height and weight. |
 | S31 | Adapted | Search adjusts from native density tokens. |

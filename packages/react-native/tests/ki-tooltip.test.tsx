@@ -9,6 +9,7 @@ import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
 
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
+import { tokens as tooltipTokens } from '@kimen/react-native/theme/onmars/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
   action,
@@ -24,6 +25,9 @@ import {
 import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 
 const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
+const delays = tooltipTokens.select({});
+const showDelay = Number(delays['ki-tooltip-show-delay']);
+const hideDelay = Number(delays['ki-tooltip-hide-delay']);
 
 const trigger = (onPress?: () => void) => (
   <Pressable accessibilityRole="button" accessibilityLabel="Graph" onPress={onPress}>
@@ -166,6 +170,10 @@ it.each([
     expect(hasPreview()).toBeNull();
 
     await dispatchPointer(graph, 'pointerEnter', pointerType);
+    expect(hasPreview()).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(showDelay - 1));
+    expect(hasPreview()).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(1));
     await fireEvent(preview(), 'layout', layout(60, 30));
     expect(styles(preview()).opacity).toBe(1);
     const bridge = screen.getByTestId('kimen-tooltip-hover-bridge', {
@@ -180,7 +188,7 @@ it.each([
       });
     };
     await leaveChild(graph);
-    await act(() => jest.advanceTimersByTimeAsync(350));
+    await act(() => jest.advanceTimersByTimeAsync(hideDelay + 1));
     expect(styles(preview()).opacity).toBe(1);
     expect(bridge.props.pointerEvents).toBe('box-only');
     const gap = styles(bridge);
@@ -191,12 +199,15 @@ it.each([
     expect(Number(gap.start) + Number(gap.width)).toBeGreaterThanOrEqual(44);
     // Fabric leaves and enters individual children, without leaving their common parent.
     await dispatchPointer(bridge, 'pointerEnter', pointerType);
-    await act(() => jest.advanceTimersByTimeAsync(1000));
+    await act(() => jest.advanceTimersByTimeAsync(2 * hideDelay));
     await leaveChild(bridge);
     await dispatchPointer(preview(), 'pointerEnter', pointerType);
     expect(styles(preview()).opacity).toBe(1);
     await leaveChild(preview());
     await dispatchPointer(region, 'pointerLeave', pointerType);
+    await act(() => jest.advanceTimersByTimeAsync(hideDelay - 1));
+    expect(styles(preview()).opacity).toBe(1);
+    await act(() => jest.advanceTimersByTimeAsync(1));
     expect(hasPreview()).toBeNull();
   },
 );
@@ -302,6 +313,7 @@ it('S16 the Android modal dismisses a tooltip first and stays open until the nex
       {tooltip()}
     </KiDialog>,
   );
+  await fireEvent(modal(), 'show');
   await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
   expect(hasPreview()).not.toBeNull();
   await fireEvent(modal(), 'requestClose');
@@ -309,7 +321,7 @@ it('S16 the Android modal dismisses a tooltip first and stays open until the nex
   expect(action('Graph')).toBeOnTheScreen();
   expect(close).not.toHaveBeenCalled();
   await fireEvent(modal(), 'requestClose');
-  await act(() => jest.runOnlyPendingTimersAsync());
+  await act(() => jest.advanceTimersByTimeAsync(17));
   expect(close).toHaveBeenCalledTimes(1);
 });
 
@@ -373,3 +385,45 @@ it.each(['replacement', 'disabled', 'loading'] as const)(
     await focus('Graph');
   },
 );
+
+it('S1 S2 S12 keeps the tooltip open during a slow crossing longer than the hide delay', async () => {
+  jest.useFakeTimers();
+  enablePressabilityPointerHover();
+  measureFrames([60, 200, 44, 44]);
+  await renderOverlay(tooltip(), { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } });
+  const graph = action('Graph');
+  await dispatchPointer(graph, 'pointerEnter', 'touch');
+  await act(() => jest.advanceTimersByTimeAsync(showDelay));
+  expect(hasPreview()).toBeNull();
+  await dispatchPointer(graph, 'pointerEnter', 'mouse');
+  await act(() => jest.advanceTimersByTimeAsync(showDelay));
+  await fireEvent(preview(), 'layout', layout(106, 34));
+  expect(styles(preview()).opacity).toBe(1);
+  const bridge = screen.getByTestId('kimen-tooltip-hover-bridge', {
+    includeHiddenElements: true,
+  });
+  const region = first([bridge.parent].filter((node) => node !== null));
+  await dispatchPointer(graph, 'pointerLeave', 'mouse');
+  await dispatchPointer(bridge, 'pointerEnter', 'mouse');
+  await act(() => jest.advanceTimersByTimeAsync(2 * hideDelay));
+  expect(styles(preview()).opacity).toBe(1);
+  await dispatchPointer(bridge, 'pointerLeave', 'mouse');
+  await dispatchPointer(preview(), 'pointerEnter', 'mouse');
+  await act(() => jest.advanceTimersByTimeAsync(2 * hideDelay));
+  expect(styles(preview()).opacity).toBe(1);
+  await dispatchPointer(preview(), 'pointerLeave', 'mouse');
+  await dispatchPointer(region, 'pointerLeave', 'mouse');
+  await act(() => jest.advanceTimersByTimeAsync(hideDelay));
+  expect(hasPreview()).toBeNull();
+});
+
+it('S4 S6 shows supplementary text while the trigger has focus', async () => {
+  jest.useFakeTimers();
+  await renderOverlay(tooltip());
+  await fireEvent(action('Graph'), 'focus');
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(hasPreview()).not.toBeNull();
+  await fireEvent(action('Graph'), 'blur');
+  await act(() => jest.runOnlyPendingTimersAsync());
+  expect(hasPreview()).toBeNull();
+});

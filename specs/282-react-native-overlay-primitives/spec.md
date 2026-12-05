@@ -137,6 +137,8 @@ to measure and clamp to the resulting content area.
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-alert
 
 | Web S-ID | Native applicability | Outcome or reason |
@@ -346,7 +348,7 @@ to measure and clamp to the resulting content area.
 | S42 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
 | S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
-| S48 | Adapted | Match native resting and press paint. Browser hover has no touch equivalent. |
+| S48 | Adapted | With native pointer delivery enabled, dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |
 
 ### ki-toaster
 
@@ -405,10 +407,10 @@ to measure and clamp to the resulting content area.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Mouse or pen entry reveals supplementary content on hosts that deliver pointer events. Android hardware focus, long press, and the accessibility hint support the native touch and focus paths. |
-| S2 | Adapted | Mouse or pen exit from the trigger and preview dismisses the hovered preview. Releasing a touch hold or moving Android hardware focus dismisses the corresponding preview. |
+| S1 | Adapted | With native pointer delivery enabled, the pointer reveals supplementary text after the themed show delay. Touch hold or supported hardware focus reveals the hint on a stock host. |
+| S2 | Adapted | With native pointer delivery enabled, leaving the hover region hides the tooltip after the themed hide delay. On a stock host, releasing the touch or moving focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Adapted | On hosts that deliver pointer events, the trigger, gap, and preview form one continuous hover area for mouse and pen. The touch and focus previews stay passive. |
+| S12 | Adapted | With native pointer delivery enabled, the trigger, crossing area and bubble form a continuous hover region. Slow crossings and hovering the bubble keep the preview open. On a stock host, the preview is available through touch hold or supported focus. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |

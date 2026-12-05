@@ -47,7 +47,7 @@ export function FabControl({
   paintOverride,
   controlRef,
 }: FabControlProps) {
-  const { tokens } = useComponentTheme('ki-fab');
+  const { tokens, reducedMotion } = useComponentTheme('ki-fab');
   const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
   const geometry = size === 'md' ? 'ki-fab' : (`ki-fab-${size}` as const);
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
@@ -67,7 +67,6 @@ export function FabControl({
     gap: tokens['ki-fab-gap'],
     borderWidth: outline || legacyAndroid ? tokens['ki-control-border-width'] : undefined,
     borderColor: outline ?? (legacyAndroid ? tokens['ki-outline-control'] : undefined),
-    boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
 
   return (
@@ -80,14 +79,18 @@ export function FabControl({
       accessibilityRole={role ?? 'button'}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       radius={tokens[`${geometry}-radius`]}
-      paint={
-        paintOverride ?? {
-          fill: tokens[`${prefix}-bg`],
-          ink: tokens[`${prefix}-fg`],
-          pressedFill: tokens[`${prefix}-active-bg`],
-          pressedOverlay: tokens[`${prefix}-active-overlay`],
-        }
-      }
+      paint={{
+        fill: tokens[`${prefix}-bg`],
+        ink: tokens[`${prefix}-fg`],
+        hoverFill: tokens[`${prefix}-hover-bg`],
+        hoverOverlay: tokens[`${prefix}-hover-overlay`],
+        shadow: tokens['ki-fab-shadow'],
+        hoverShadow: tokens['ki-fab-hover-shadow'],
+        ...(reducedMotion ? {} : { pressedScale: tokens['ki-motion-scale-pressed'] }),
+        pressedFill: tokens[`${prefix}-active-bg`],
+        pressedOverlay: tokens[`${prefix}-active-overlay`],
+        ...paintOverride,
+      }}
       style={style}
     >
       {(ink) => (

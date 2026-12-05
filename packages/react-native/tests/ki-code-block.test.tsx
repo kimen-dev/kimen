@@ -3,11 +3,11 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { themeGroups } from './theme-support.js';
 import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 import {
   announce,
   controlPaint,
+  first,
   hosts,
   paint,
   renderThemed,
@@ -16,6 +16,7 @@ import {
   themed,
 } from './support.js';
 import { KiButton } from '@kimen/react-native/ki-button';
+import { themeGroups } from './theme-support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -217,3 +218,31 @@ it.each(['light', 'dark'] as const)(
     expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
   },
 );
+
+it('S21 matches quaternary copy and reference paint before and during hover', async () => {
+  await renderThemed(
+    <>
+      <KiCodeBlock>code</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = screen.getByRole('button', { name: 'Copy code' });
+  const reference = screen.getByRole('button', { name: 'Reference' });
+  const face = (control: typeof copy) =>
+    styles(first(control.queryAll((node) => styles(node).borderWidth !== undefined)));
+  const match = () => {
+    expect(face(copy)).toMatchObject({
+      backgroundColor: face(reference).backgroundColor,
+      borderColor: face(reference).borderColor,
+      boxShadow: face(reference).boxShadow,
+    });
+    expect(svgHost().props.color).toBe(styles(screen.getByText('Reference')).color);
+  };
+  match();
+  const rest = face(copy);
+  await fireEvent(copy, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(face(copy)).not.toEqual(rest);
+  await fireEvent(reference, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  match();
+});

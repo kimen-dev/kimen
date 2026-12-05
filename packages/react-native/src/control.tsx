@@ -3,7 +3,6 @@ import { use, useMemo, useEffect, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
 import type {
-  PointerEvent,
   AccessibilityRole,
   AccessibilityState,
   NativeSyntheticEvent,
@@ -17,7 +16,7 @@ import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
-import { isDirectHoverPointer } from './hover-pointer.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 type Variant = NonNullable<KiButtonProps['variant']>;
@@ -120,8 +119,8 @@ export function Control({
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [keyPressed, setKeyPressed] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const { focused, focusEvents } = useNativeFocus(!disabled);
+  const { hovered, pointer } = usePointerHover();
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
@@ -129,16 +128,13 @@ export function Control({
   const interacting = (pressed || keyPressed) && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
-  const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
-  const paintsHover = variant === 'quaternary' && !toggle;
-  const hoverPalette =
-    paintsHover && hovered && !blocked && !active
-      ? (`ki-button-quaternary-${tone}-hover` as const)
-      : undefined;
-  const basePalette = `${palette}-${paint}` as const;
-  const statePalette = hoverPalette ?? basePalette;
+  const showHover = hovered && !blocked && !interacting && !selected;
+  const paint = disabled ? 'disabled' : active ? 'active' : showHover ? 'hover' : 'rest';
+  const fallbackPaint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const basePalette = `${palette}-${fallbackPaint}` as const;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
+  const outlinePaint = showHover ? (`${prefix}-outline-hover` as const) : 'ki-button-outline-rest';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
   const colorPair =
@@ -146,16 +142,16 @@ export function Control({
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
-        ? 'ki-button-outline-rest'
-        : statePalette);
+        ? outlinePaint
+        : (`${palette}-${paint}` as const));
   let ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
   let backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
   let outlineColor = tokens['ki-button-focus-ring-color'];
   let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
-      : tokens['ki-button-outline-rest-border']
-    : (tokens[`${statePalette}-border`] ?? tokens[`${basePalette}-border`]);
+      : tokens[`${outlinePaint}-border`]
+    : (tokens[`${palette}-${paint}-border`] ?? tokens[`${basePalette}-border`]);
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -177,18 +173,28 @@ export function Control({
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
-  const overlay = !active
+  const hoverOverlay = outlineRest
     ? undefined
+    : toggle
+      ? tokens[`${prefix}-toggle-unselected-hover-overlay`]
+      : variant === 'primary' ||
+          ((variant === 'secondary' || variant === 'tertiary') && tone === 'neutral')
+        ? tokens[`ki-button-${variant}-hover-overlay`]
+        : undefined;
+  const overlay = !active
+    ? showHover
+      ? hoverOverlay
+      : undefined
     : variant === 'primary'
       ? tokens['ki-button-primary-active-overlay']
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
-  const hoverShadow = hoverPalette && tokens['ki-button-quaternary-hover-shadow'];
   const shadow =
     variant === 'outline'
       ? undefined
-      : (hoverShadow ?? tokens[`ki-button-${variant}-${paint}-shadow`]);
+      : (tokens[`ki-button-${variant}-${paint}-shadow`] ??
+        tokens[`ki-button-${variant}-${fallbackPaint}-shadow`]);
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
@@ -216,11 +222,6 @@ export function Control({
 
   function activate(): void {
     if (!blocked) onActivate();
-  }
-
-  // Capture keeps the typed pointer payload when Pressability owns the target phase.
-  function updateHover(event: PointerEvent, hovering: boolean) {
-    if (isDirectHoverPointer(event)) setHovered(hovering);
   }
 
   // Android owns the native click on key release. Key events add feedback only.
@@ -252,6 +253,7 @@ export function Control({
       focusable={!disabled}
       {...disclosure}
       {...group?.host}
+      {...pointer}
       {...focusEvents}
       onBlur={() => {
         focusEvents.onBlur();
@@ -265,12 +267,6 @@ export function Control({
           updateKey(event, false);
         },
       })}
-      onPointerEnterCapture={(event) => {
-        updateHover(event, true);
-      }}
-      onPointerLeaveCapture={(event) => {
-        updateHover(event, false);
-      }}
       onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);

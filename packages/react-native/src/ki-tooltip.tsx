@@ -18,7 +18,6 @@ import { Animated, Platform, Text, View } from 'react-native';
 import type { KiTooltipProps } from './generated/ki-tooltip.js';
 import { resolveKiTooltipProps } from './generated/ki-tooltip.js';
 import { GroupedAnchorPresentation, markGroupedAnchor } from './grouped-anchor.js';
-import { isDirectHoverPointer } from './hover-pointer.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
 import type { Frame } from './overlay-anchor.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
@@ -38,6 +37,7 @@ import {
 } from './accessibility-props.js';
 import { plainText } from './plain-text.js';
 import { useComponentTheme } from './theme-context.js';
+import { isDirectHoverPointer } from './pointer-hover.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
 
@@ -88,6 +88,7 @@ export function KiTooltip(props: KiTooltipProps) {
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const title = heading?.trim();
   const rich = slot === 'for';
@@ -115,12 +116,19 @@ export function KiTooltip(props: KiTooltipProps) {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
   }, []);
+  const cancelHoverTimer = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = undefined;
+  }, []);
   useLayoutEffect(() => {
     setHeld(false);
     setFocused(false);
     setHovered(false);
-    return cancelHide;
-  }, [triggerType, triggerKey, eligible, cancelHide]);
+    return () => {
+      cancelHide();
+      cancelHoverTimer();
+    };
+  }, [triggerType, triggerKey, eligible, cancelHide, cancelHoverTimer]);
 
   const open = eligible && (focused || held || hovered);
   const { present, opacity } = useOverlayMotion(
@@ -136,6 +144,7 @@ export function KiTooltip(props: KiTooltipProps) {
   const { panel, onLayout } = usePanelLayout(present);
   const zero = tokens['ki-layout-spacing-zero'];
   const arrowSize = tokens['ki-tooltip-arrow-size'];
+  const gap = tokens['ki-tooltip-offset'];
   const position =
     anchor.frame && panel && usable
       ? inlineAnchorPosition(
@@ -144,7 +153,7 @@ export function KiTooltip(props: KiTooltipProps) {
           usable,
           normalizePlacement(placement),
           direction,
-          tokens['ki-tooltip-offset'],
+          gap,
         )
       : undefined;
   const maxWidth = Math.min(
@@ -160,20 +169,42 @@ export function KiTooltip(props: KiTooltipProps) {
 
   const dismiss = useCallback(() => {
     cancelHide();
+    cancelHoverTimer();
     setHeld(false);
     setFocused(false);
     setHovered(false);
-  }, [cancelHide]);
+  }, [cancelHide, cancelHoverTimer]);
   useOverlayEscape(open, dismiss);
 
+  const showDelay = parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`);
   const hideDelay = parseDelay(`${String(tokens['ki-tooltip-hide-delay'])}ms`);
+
   function enterHover(event: PointerEvent): void {
     if (!isDirectHoverPointer(event) || event.defaultPrevented === true) return;
-    setHovered(true);
+    cancelHoverTimer();
+    if (!hovered) {
+      hoverTimer.current = setTimeout(() => {
+        hoverTimer.current = undefined;
+        setHovered(true);
+      }, showDelay);
+    }
   }
 
-  function leaveHover(event: PointerEvent): void {
-    if (isDirectHoverPointer(event)) setHovered(false);
+  function keepHover(event: PointerEvent): void {
+    if (hovered && isDirectHoverPointer(event)) cancelHoverTimer();
+  }
+
+  function leaveHoverRegion(event: PointerEvent): void {
+    // Child exits also reach this capture handler. Only leaving the common
+    // region starts dismissal, so the gap and bubble can be hovered indefinitely.
+    if (!isDirectHoverPointer(event)) return;
+    cancelHoverTimer();
+    if (hovered) {
+      hoverTimer.current = setTimeout(() => {
+        hoverTimer.current = undefined;
+        setHovered(false);
+      }, hideDelay);
+    }
   }
 
   function prepareTrigger(trigger: ReactElement<TriggerProps>, pilot: boolean) {
@@ -228,8 +259,11 @@ export function KiTooltip(props: KiTooltipProps) {
               original.onPointerEnterCapture?.(event);
               enterHover(event);
             },
-            delayLongPress:
-              original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
+            onPointerLeaveCapture: (event: PointerEvent) => {
+              original.onPointerLeaveCapture?.(event);
+              if (!hovered && isDirectHoverPointer(event)) cancelHoverTimer();
+            },
+            delayLongPress: original.delayLongPress ?? showDelay,
             onLongPress: (event: GestureResponderEvent) => {
               original.onLongPress?.(event);
               if (event.defaultPrevented === true) return;
@@ -252,7 +286,8 @@ export function KiTooltip(props: KiTooltipProps) {
   return (
     <View
       pointerEvents="box-none"
-      onPointerLeaveCapture={leaveHover}
+      onPointerEnterCapture={keepHover}
+      onPointerLeaveCapture={leaveHoverRegion}
       style={{
         direction,
         alignSelf: joined ? 'stretch' : 'flex-start',
@@ -262,6 +297,7 @@ export function KiTooltip(props: KiTooltipProps) {
       {bridge && (
         <View
           testID="kimen-tooltip-hover-bridge"
+          onPointerEnterCapture={keepHover}
           collapsable={false}
           pointerEvents="box-only"
           accessibilityElementsHidden
@@ -288,6 +324,7 @@ export function KiTooltip(props: KiTooltipProps) {
       {present && (
         <Animated.View
           pointerEvents={hovered && position ? 'auto' : 'none'}
+          onPointerEnterCapture={keepHover}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           testID="kimen-tooltip-preview"

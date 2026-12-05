@@ -732,3 +732,16 @@ it('S16 inherits disabled fieldset state and contributes no form entry', async (
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
+
+it('S29 uses the themed trigger fill while the pointer is over it', async () => {
+  await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
+    groups,
+    tokens: { 'ki-select-hover-bg': '#332244' },
+  });
+  const control = screen.getByLabelText('Region');
+  const rest = styles(control).backgroundColor;
+  await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(control).backgroundColor).toBe('#332244');
+  await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(control).backgroundColor).toBe(rest);
+});

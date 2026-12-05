@@ -64,6 +64,8 @@ Feature: Native AI and content composites
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-ai-label
 
 [Web contract](../089-ki-ai-label/feature.feature)
@@ -84,7 +86,7 @@ Feature: Native AI and content composites
 | S12 | Applies | The existing overlay respects reduced motion. |
 | S13 | Adapted | The actionable surface provides a 44 dp target independently of the painted mark. |
 | S14 | Applies | The painted small mark uses the extra-small dimensions and radius. |
-| S15 | Not applicable | The native touch interaction uses a pressed layer. Web hover is not required. |
+| S15 | Adapted | With native pointer delivery enabled, an interactive disclosure uses the secondary hover layer. |
 | S16 | Adapted | Motion preference controls the dip while the pressed fill remains visible. |
 
 ### ki-citation
@@ -95,7 +97,7 @@ Feature: Native AI and content composites
 | --- | --- | --- |
 | S1 | Adapted | Pass the ordered references and declared sources from the same answer. The shared model numbers repeated references consistently. |
 | S2 | Not applicable | The source-count disclosure is KiSources behavior. |
-| S3 | Adapted | Activation shows the title and domain in a native reference panel. |
+| S3 | Adapted | With native pointer delivery enabled, the reference previews its title and domain on hover without focus transfer or a modal. Activation opens citation details on a stock host. |
 | S4 | Adapted | Missing references and rejected URLs create no action. |
 | S5 | Adapted | New reference order updates existing markers on the same mounted answer. |
 | S6 | Adapted | Each citation reads only the source set and reference order supplied by its answer. |

@@ -37,6 +37,7 @@ import { focusOverlayField } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 import { overlayTextRuns, plainSlotText } from './overlay-text.js';
 
@@ -50,6 +51,7 @@ interface AcceptedRemoval {
 export function KiSearch(props: KiSearchProps): ReactElement {
   const options = resolveKiSearchProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-search');
+  const { hovered, pointer } = usePointerHover();
   const { width } = useWindowDimensions();
   const fullscreen =
     options.mode === 'fullscreen' ||
@@ -291,17 +293,19 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   }
 
   function bar(modal: boolean) {
+    const showHover = hovered && !focused;
     return (
       <View
+        {...pointer}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           borderRadius: tokens['ki-search-bar-radius'],
           borderWidth: tokens['ki-search-bar-border-width'],
-          borderColor: tokens['ki-search-bar-border'],
+          borderColor: tokens[showHover ? 'ki-search-bar-hover-border' : 'ki-search-bar-border'],
           backgroundColor: focused
             ? (tokens['ki-search-bar-focus-bg'] ?? tokens['ki-search-bar-bg'])
-            : tokens['ki-search-bar-bg'],
+            : ((showHover ? tokens['ki-search-bar-hover-bg'] : null) ?? tokens['ki-search-bar-bg']),
           paddingStart: tokens['ki-search-bar-padding-inline-start'],
           paddingEnd: tokens['ki-search-bar-padding-inline-end'],
           outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,

@@ -30,9 +30,9 @@ it.each([
   ['./ki-link', 2_447],
   ['./ki-markdown', 13_742],
   ['./ki-skeleton', 1_625],
-  // Keep the larger approved source cap after combining the lots.
-  ['./ki-source', 4_094],
-  ['./ki-sources', 5_638],
+  // Rebase sources after merging shared hover controls.
+  ['./ki-source', 4_355],
+  ['./ki-sources', 5_924],
   ['./ki-spinner', 1_677],
   ['./ki-status', 1_300],
   ['./ki-suggestions', 700],

@@ -20,6 +20,9 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
   if (!title) return null;
   const description = normalizeSuggestionTitle(resolved.description ?? '');
   const card = variant === 'cards';
+  const prefix = card ? 'ki-suggestion-card' : 'ki-suggestion';
+  const interaction = (pressed: boolean, hovered: boolean) =>
+    pressed ? '-pressed' : hovered ? '-hover' : '';
   const scale = tokens['ki-suggestion-pressed-scale'];
   const inset = card ? tokens['ki-suggestion-card-inset'] : tokens['ki-suggestion-inset'];
   const touch = tokens['ki-control-size-touch'];
@@ -41,14 +44,13 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
         paddingHorizontal: inset,
         paddingVertical: tokens['ki-layout-spacing-xxs'],
       }}
-      paint={(pressed) => ({
-        backgroundColor: card
-          ? tokens[pressed ? 'ki-suggestion-card-pressed-bg' : 'ki-suggestion-card-bg']
-          : tokens[pressed ? 'ki-suggestion-pressed-bg' : 'ki-suggestion-bg'],
+      hoverOverlay={card ? null : tokens['ki-suggestion-hover-overlay']}
+      paint={(pressed, hovered) => ({
+        backgroundColor: tokens[`${prefix}${interaction(pressed, hovered)}-bg`],
         transform: pressed && !reducedMotion && scale !== null ? [{ scale }] : undefined,
       })}
     >
-      {(pressed) => (
+      {(pressed, hovered) => (
         <>
           <Text
             style={{
@@ -58,9 +60,7 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
               fontWeight: card
                 ? tokens['ki-suggestion-card-weight']
                 : tokens['ki-suggestion-weight'],
-              color: card
-                ? tokens[pressed ? 'ki-suggestion-card-pressed-fg' : 'ki-suggestion-card-fg']
-                : tokens[pressed ? 'ki-suggestion-pressed-fg' : 'ki-suggestion-fg'],
+              color: tokens[`${prefix}${interaction(pressed, hovered)}-fg`],
             }}
           >
             {title}
@@ -72,18 +72,9 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
                 fontSize: tokens['ki-suggestion-description-size'],
                 lineHeight: tokens['ki-suggestion-description-line-height'],
                 fontWeight: tokens['ki-suggestion-description-weight'],
-                color:
-                  tokens[
-                    pressed
-                      ? 'ki-suggestion-card-pressed-description-fg'
-                      : 'ki-suggestion-card-description-fg'
-                  ],
+                color: tokens[`ki-suggestion-card${interaction(pressed, hovered)}-description-fg`],
                 backgroundColor:
-                  tokens[
-                    pressed
-                      ? 'ki-suggestion-card-pressed-description-bg'
-                      : 'ki-suggestion-card-description-bg'
-                  ],
+                  tokens[`ki-suggestion-card${interaction(pressed, hovered)}-description-bg`],
               }}
             >
               {description}

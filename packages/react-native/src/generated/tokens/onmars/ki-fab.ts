@@ -14,6 +14,9 @@ const data = { base: [{
   "ki-fab-font-weight": 600,
   "ki-fab-forced-colors-border-width": 1,
   "ki-fab-gap": 6,
+  "ki-fab-hover-bg": "#ffebe5",
+  "ki-fab-hover-overlay": "#00000008",
+  "ki-fab-hover-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.05)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.09)","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"transparent","inset":false}],
   "ki-fab-icon-size": 20,
   "ki-fab-lg-font-size": 18,
   "ki-fab-lg-font-weight": 600,
@@ -35,6 +38,8 @@ const data = { base: [{
   "ki-fab-primary-active-overlay": "#ffffff14",
   "ki-fab-primary-bg": "#1d1a16",
   "ki-fab-primary-fg": "#ffffff",
+  "ki-fab-primary-hover-bg": "#35322e",
+  "ki-fab-primary-hover-overlay": "#ffffff0d",
   "ki-fab-radius": 12,
   "ki-fab-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.05)","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":10,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.06)","inset":false},{"offsetX":0,"offsetY":3,"blurRadius":8,"spreadDistance":0,"color":"transparent","inset":false}],
   "ki-fab-size": 48,
@@ -43,10 +48,12 @@ const data = { base: [{
   "ki-fab-surface-active-overlay": "#0000000d",
   "ki-fab-surface-bg": "#f9f7f4",
   "ki-fab-surface-fg": "#ad411c",
+  "ki-fab-surface-hover-bg": "#f3f0eb",
+  "ki-fab-surface-hover-overlay": "#00000008",
   "ki-fab-xl-icon-size": 24,
   "ki-fab-xl-radius": 14,
   "ki-fab-xl-size": 56,
-}, {}], dark: [{"ki-fab-active-bg":"#452319","ki-fab-active-overlay":"#ffffff0d","ki-fab-bg":"#452319","ki-fab-fg":"#dca594","ki-fab-primary-active-bg":"#edebe7","ki-fab-primary-active-overlay":"#00000014","ki-fab-primary-bg":"#edebe7","ki-fab-primary-fg":"#1b1916","ki-fab-shadow":[{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":10,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":3,"blurRadius":8,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.35)","inset":false}],"ki-fab-surface-active-bg":"#22201d","ki-fab-surface-active-overlay":"#ffffff0d","ki-fab-surface-bg":"#22201d","ki-fab-surface-fg":"#dd9781"},{}], profiles: {
+}, {}], dark: [{"ki-fab-active-bg":"#452319","ki-fab-active-overlay":"#ffffff0d","ki-fab-bg":"#452319","ki-fab-fg":"#dca594","ki-fab-hover-bg":"#452319","ki-fab-hover-overlay":"#ffffff08","ki-fab-hover-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}],"ki-fab-primary-active-bg":"#edebe7","ki-fab-primary-active-overlay":"#00000014","ki-fab-primary-bg":"#edebe7","ki-fab-primary-fg":"#1b1916","ki-fab-primary-hover-bg":"#ffffff","ki-fab-primary-hover-overlay":"#0000000d","ki-fab-shadow":[{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":10,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":3,"blurRadius":8,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.35)","inset":false}],"ki-fab-surface-active-bg":"#22201d","ki-fab-surface-active-overlay":"#ffffff0d","ki-fab-surface-bg":"#22201d","ki-fab-surface-fg":"#dd9781","ki-fab-surface-hover-bg":"#312f2b","ki-fab-surface-hover-overlay":"#ffffff08"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-fab", data);

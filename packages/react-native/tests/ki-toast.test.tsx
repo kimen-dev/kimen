@@ -218,6 +218,21 @@ it('S47 S48 shares default dismiss ink and uses the pilot quaternary control pai
   const paintFor = (name: string) =>
     styles(first(action(name).queryAll((node) => styles(node).borderWidth !== undefined)));
   expect(paintFor('Dismiss toast')).toEqual(paintFor('Quaternary'));
+  const rest = paintFor('Dismiss toast');
+  await fireEvent(action('Dismiss toast'), 'pointerEnterCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
+  expect(paintFor('Dismiss toast')).not.toEqual(rest);
+  await fireEvent(action('Quaternary'), 'pointerEnterCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
+  expect(paintFor('Dismiss toast')).toEqual(paintFor('Quaternary'));
+  await fireEvent(action('Dismiss toast'), 'pointerLeaveCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
+  await fireEvent(action('Quaternary'), 'pointerLeaveCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
   await fireEvent(action('Dismiss toast'), 'pressIn');
   await fireEvent(action('Quaternary'), 'pressIn');
   expect(paintFor('Dismiss toast')).toEqual(paintFor('Quaternary'));

@@ -41,6 +41,8 @@ Feature: Inspect and act on native data composites
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-chart
 
 | Web S-ID | Native applicability | Outcome or reason |
@@ -48,7 +50,7 @@ Feature: Inspect and act on native data composites
 | S1 | Applies | SVG draws vertical, grouped, stacked and horizontal bars. |
 | S2 | Applies | Line, area and scatter geometry use the shared axes. |
 | S3 | Applies | The ring, total and named shares identify the parts. |
-| S4 | Adapted | Tap inspects and selects in one action. Values appear inline without hover. |
+| S4 | Adapted | With native pointer delivery enabled, pointing previews category values. Activation commits the datum and emits the selection. On a stock host, tapping a band renders the selected reading and emits the selection. |
 | S5 | Adapted | The platform traverses individually named values in View data. Activation selects. |
 | S6 | Adapted | View data toggles a named native list of values. |
 | S7 | Applies | The app resolves the named dataset. |

@@ -13,6 +13,7 @@ import type { AccessibilityProps, TextInputProps, TextStyle } from 'react-native
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
 import { useAuthoredField, useFormDisabled } from './form-controller.js';
+import { usePointerHover } from './pointer-hover.js';
 import { textFieldAppearance } from './text-field-appearance.js';
 import type { FieldSize, FieldTag } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
@@ -191,6 +192,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   const androidReadonly = Platform.OS === 'android' && options.readonly;
   const iosReadonly = Platform.OS === 'ios' && options.readonly && tag === 'ki-input';
   const [touched, setTouched] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const [announcement, setAnnouncement] = useState<string>();
   const custom = useFieldError(options.customError);
   if (previous !== controlled) {
@@ -275,6 +277,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? minControl
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
+  const showHover = tag === 'ki-input' && state === 'rest' && hovered;
   const count = options.showCount && max !== undefined ? countText(length, max) : undefined;
 
   const accessibility = {
@@ -295,7 +298,7 @@ export function TextField(options: TextFieldProps): ReactElement {
         ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
         : tokens[`${metric}-font-size`],
     lineHeight,
-    color: paint.ink,
+    color: showHover ? tokens['ki-input-hover-fg'] : paint.ink,
     minHeight:
       options.rows === undefined
         ? minHeight
@@ -365,7 +368,7 @@ export function TextField(options: TextFieldProps): ReactElement {
       keyboardType={options.keyboardType}
       secureTextEntry={options.secureTextEntry}
       placeholder={options.placeholder}
-      placeholderTextColor={paint.placeholder}
+      placeholderTextColor={showHover ? tokens['ki-input-hover-placeholder-fg'] : paint.placeholder}
       maxLength={options.softMaxlength ? undefined : nativeMax}
       multiline={multiline}
       submitBehavior={multiline ? 'newline' : field.submitOnEditing ? 'submit' : 'blurAndSubmit'}
@@ -404,7 +407,9 @@ export function TextField(options: TextFieldProps): ReactElement {
               fontWeight: boldText
                 ? tokens['ki-typography-weight-body-bold']
                 : tokens[`${tag}-label-font-weight`],
-              color: tokens[`${tag}-${state}-label-fg`],
+              color: showHover
+                ? tokens['ki-input-hover-label-fg']
+                : tokens[`${tag}-${state}-label-fg`],
               flexShrink: 1,
             }}
           >
@@ -420,6 +425,7 @@ export function TextField(options: TextFieldProps): ReactElement {
         </View>
       )}
       <View
+        {...(tag === 'ki-input' ? pointer : undefined)}
         style={{
           direction,
           flexDirection: 'row',
@@ -427,6 +433,10 @@ export function TextField(options: TextFieldProps): ReactElement {
           gap: tag === 'ki-input' ? tokens['ki-input-gap'] : undefined,
           minHeight,
           ...paint.shell,
+          ...(showHover && {
+            backgroundColor: tokens['ki-input-hover-bg'],
+            borderColor: tokens['ki-input-hover-border'],
+          }),
         }}
       >
         <FieldAffix>{options.start}</FieldAffix>

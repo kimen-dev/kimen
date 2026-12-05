@@ -207,6 +207,8 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 ? {
                     fill: tokens['ki-fab-menu-trigger-bg'],
                     ink: tokens['ki-fab-menu-trigger-fg'],
+                    hoverFill: tokens['ki-fab-menu-trigger-hover-bg'],
+                    hoverOverlay: tokens['ki-fab-menu-trigger-hover-overlay'],
                     pressedFill: tokens['ki-fab-menu-trigger-active-bg'],
                     pressedOverlay: tokens['ki-fab-menu-trigger-active-overlay'],
                   }

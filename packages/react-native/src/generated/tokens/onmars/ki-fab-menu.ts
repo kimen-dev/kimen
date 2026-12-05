@@ -9,7 +9,9 @@ const data = { base: [{
   "ki-fab-menu-trigger-bg": "#1d1a16",
   "ki-fab-menu-trigger-fg": "#ffffff",
   "ki-fab-menu-trigger-gap": 8,
-}, {}], dark: [{"ki-fab-menu-scrim-bg":"rgba(0, 0, 0, 0.55)","ki-fab-menu-trigger-active-bg":"#edebe7","ki-fab-menu-trigger-active-overlay":"#00000014","ki-fab-menu-trigger-bg":"#edebe7","ki-fab-menu-trigger-fg":"#1b1916"},{}], profiles: {
+  "ki-fab-menu-trigger-hover-bg": "#35322e",
+  "ki-fab-menu-trigger-hover-overlay": "#ffffff0d",
+}, {}], dark: [{"ki-fab-menu-scrim-bg":"rgba(0, 0, 0, 0.55)","ki-fab-menu-trigger-active-bg":"#edebe7","ki-fab-menu-trigger-active-overlay":"#00000014","ki-fab-menu-trigger-bg":"#edebe7","ki-fab-menu-trigger-fg":"#1b1916","ki-fab-menu-trigger-hover-bg":"#ffffff","ki-fab-menu-trigger-hover-overlay":"#0000000d"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-fab-menu", data);

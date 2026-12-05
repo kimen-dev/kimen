@@ -7,6 +7,7 @@ import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
 import { material, styles } from './overlay-support.js';
+import { themeGroups } from './theme-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
@@ -46,4 +47,35 @@ it('S10 S25 S26 S27 S28 exposes safe themed links', async () => {
     }),
   );
   expect(styles(link()).backgroundColor).not.toBe(fill);
+});
+
+it('S19 S22 uses the hovered link variant before press and restores its paint on leave', async () => {
+  await renderOverlay(
+    <KiFabMenu label="Create" open>
+      <KiFabMenuItem variant="surface" href="/reference">
+        Reference
+      </KiFabMenuItem>
+      <KiFabMenuItem>New issue</KiFabMenuItem>
+    </KiFabMenu>,
+    {
+      tokens: {
+        'ki-fab-menu-item-surface-hover-bg': '#224466',
+        'ki-fab-menu-item-surface-hover-overlay': '#335577',
+      },
+    },
+  );
+  const row = screen.getByRole('link', { name: 'Reference' });
+  const rest = styles(row);
+  await fireEvent(row, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(row)).toMatchObject({
+    backgroundColor: '#224466',
+    boxShadow: themeGroups('onmars', 'ki-fab-menu-item')[0]?.select({})[
+      'ki-fab-menu-item-hover-shadow'
+    ],
+  });
+  expect(row.queryAll((node) => styles(node).backgroundColor === '#335577').length).toBeGreaterThan(
+    0,
+  );
+  await fireEvent(row, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(row)).toEqual(rest);
 });

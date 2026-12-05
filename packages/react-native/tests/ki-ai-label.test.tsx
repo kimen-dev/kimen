@@ -134,3 +134,16 @@ it('S7 exposes the host provenance and help as a hint without changing the field
   expect(field.props.accessibilityHint).toEqual(expect.stringContaining('Use a short summary.'));
   expect(field.props.accessibilityLabel).toBe('Subject');
 });
+
+it('S15 shows the disclosure hover layer without opening the explanation', async () => {
+  await renderOverlay(<KiAiLabel explanation="Machine assistance" />, {
+    tokens: { 'ki-ai-label-hover-overlay': '#223344' },
+  });
+  await fireEvent(trigger(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(
+    trigger().queryAll((node) => styles(node).backgroundColor === '#223344').length,
+  ).toBeGreaterThan(0);
+  expect(trigger().props.accessibilityState).toMatchObject({ expanded: false });
+  await fireEvent(trigger(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(trigger().queryAll((node) => styles(node).backgroundColor === '#223344')).toHaveLength(0);
+});

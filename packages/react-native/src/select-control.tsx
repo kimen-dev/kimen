@@ -23,6 +23,7 @@ import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 export interface OptionRow {
@@ -61,6 +62,7 @@ export function SelectControl({
   }));
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const [typed, setTyped] = useState('');
   const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
@@ -82,6 +84,13 @@ export function SelectControl({
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
   const highlight = match < 0 ? first : match;
   const presented = open && !disabled;
+  const visual = disabled
+    ? 'disabled'
+    : focused || presented
+      ? 'focus'
+      : hovered
+        ? 'hover'
+        : 'rest';
   const presentation = usePickerPresentation(presented);
   const text = selected ? selected.label || selected.content : options.placeholder;
   const field = useAuthoredField(
@@ -171,13 +180,11 @@ export function SelectControl({
         : tokens['ki-select-font-weight'],
       color:
         tokens[
-          options.disabled
+          disabled
             ? 'ki-select-disabled-fg'
             : !selected
               ? 'ki-select-placeholder-fg'
-              : focused
-                ? 'ki-select-focus-fg'
-                : 'ki-select-rest-fg'
+              : (`ki-select-${visual}-fg` as const)
         ],
     },
     children: text,
@@ -195,14 +202,7 @@ export function SelectControl({
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : tokens['ki-select-label-font-weight'],
-          color:
-            tokens[
-              disabled
-                ? 'ki-select-disabled-label-fg'
-                : focused
-                  ? 'ki-select-focus-label-fg'
-                  : 'ki-select-rest-label-fg'
-            ],
+          color: tokens[`ki-select-${visual}-label-fg`],
         }}
       >
         {options.label}
@@ -212,6 +212,7 @@ export function SelectControl({
       </Text>
       <Pressable
         ref={bindOpener}
+        {...pointer}
         onLayout={field.onLayout}
         accessible={Platform.OS !== 'android' || !disabled}
         screenReaderFocusable={disabled && Platform.OS === 'android'}
@@ -234,7 +235,7 @@ export function SelectControl({
         onPress={activate}
         onAccessibilityTap={activate}
         style={({ pressed }) => {
-          const state = disabled ? 'disabled' : focused || presented ? 'focus' : 'rest';
+          const state = pressed && visual === 'hover' ? 'rest' : visual;
           return {
             minHeight: target,
             minWidth: tokens['ki-select-min-inline-size'],

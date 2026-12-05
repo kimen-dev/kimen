@@ -9,6 +9,7 @@ import { resolveKiAiLabelProps } from './generated/ki-ai-label.js';
 import type { KiAiLabelProps } from './generated/ki-ai-label.js';
 import { DisclosurePopover } from './popover-view.js';
 import { OverlayAction } from './overlay-content.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiAiLabelProps } from './generated/ki-ai-label.js';
@@ -24,6 +25,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const explanation = provenanceText(resolved.explanation);
   const stockDisclosure = !resolved.provided.label && !resolved.provided.triggerLabel;
   const name =
@@ -45,7 +47,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const transform = tokens['ki-ai-label-active-transform'];
   const detail = { ...typography['body-1'], color: tokens['ki-popover-fg'] };
 
-  function mark(pressed = false) {
+  function mark(pressed = false, hover = false) {
     return (
       <View
         style={{
@@ -63,7 +65,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
           transform: pressed && !reducedMotion ? [...transform] : undefined,
         }}
       >
-        {pressed && (
+        {(pressed || hover) && (
           <View
             pointerEvents="none"
             accessibilityElementsHidden
@@ -71,9 +73,10 @@ export function KiAiLabel(props: KiAiLabelProps) {
             style={{
               position: 'absolute',
               inset: tokens['ki-layout-spacing-zero'],
-              backgroundColor: tokens['ki-ai-label-active-overlay'],
+              backgroundColor:
+                tokens[pressed ? 'ki-ai-label-active-overlay' : 'ki-ai-label-hover-overlay'],
               borderRadius: radius,
-              borderWidth,
+              borderWidth: pressed ? borderWidth : undefined,
               borderColor: ink,
             }}
           />
@@ -109,6 +112,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
       }}
       for={
         <Pressable
+          {...pointer}
           accessibilityRole="button"
           accessibilityLabel={name}
           focusable
@@ -137,7 +141,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
             outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
           }}
         >
-          {mark(pressed)}
+          {mark(pressed, hovered)}
         </Pressable>
       }
     >

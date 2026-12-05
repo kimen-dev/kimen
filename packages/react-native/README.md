@@ -98,6 +98,25 @@ The optional `expanded` and `collapsed` entries localize announcements of
 standalone button state changes. A button with a destination keeps link
 semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
 
+## Pointer hover
+
+Mouse, trackpad and pen hover depends on native W3C pointer dispatch. Stock
+React Native mobile builds have dispatch disabled. Touch activation, long
+press and focus work through the existing native paths. [Android flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt#L15-L24), [iOS flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Base/RCTConstants.m#L29-L41)
+
+To opt in, set the flag in the app's native startup code **before creating
+the React Native surface**, then rebuild the app.
+
+- Android sets `com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true` before the activity creates its React surface. [Android surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactSurfaceView.kt#L71-L76)
+- iOS calls `RCTSetDispatchW3CPointerEvents(YES)` from Objective-C startup code using `<React/RCTConstants.h>`. [iOS surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L148-L165)
+- Expo Go uses the native settings built into its binary. Use an Expo development build to set the startup flag. [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/)
+
+With dispatch enabled, eligible controls use theme hover paint, tooltips
+use theme show and hide delays and stay open over the crossing area and
+bubble. Citations and charts show passive previews, and earlier replies
+reveal their actions. Activating a
+citation opens its details. Activating a chart datum selects it.
+
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also

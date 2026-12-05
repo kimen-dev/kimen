@@ -148,6 +148,7 @@ it('S11 matches quaternary rest, hover and press paint in both brands and scheme
         expect(paint(svgHost().props.color)).toEqual(
           paint(styles(screen.getByText('Reference')).color),
         );
+        if (event === 'pointerLeave') expect(backgroundColor).toBe(restFill);
         if (event === 'pointerEnter') {
           expect(backgroundColor).not.toBe(restFill);
           expect(backgroundColor).toBe(buttonTokens['ki-button-quaternary-neutral-hover-bg']);

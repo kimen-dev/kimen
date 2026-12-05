@@ -61,6 +61,8 @@ Feature: Native conversation and composition
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-conversation
 
 [Web contract](../115-ki-conversation/feature.feature)
@@ -139,7 +141,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The latest assistant reply shows its toolbar even when followed by a user message. |
-| S2 | Adapted | Earlier toolbars open from a named disclosure on touch and through assistive technology. |
+| S2 | Adapted | With native pointer delivery enabled, hovering an earlier reply reveals its authored toolbar. A named disclosure also supports touch and assistive technology. The named disclosure reveals the toolbar on touch and through assistive technology on a stock host. |
 | S3 | Applies | Regenerate requests a reply once. |
 | S4 | Applies | Branch activation requests an index and waits for the host to display it. |
 | S5 | Applies | The outer branch controls expose disabled state and suppress requests. |

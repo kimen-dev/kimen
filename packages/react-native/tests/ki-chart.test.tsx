@@ -606,3 +606,27 @@ it('S5 S6 S12 discloses a separate named action for each series in a category', 
     [{ datum: actual, category: 'April', series: 'Actual', value: 52 }],
   ]);
 });
+
+it('S4 previews a category independently of selection and clears the preview on pointer exit', async () => {
+  const onKiSelect = jest.fn();
+  await renderData(<KiChart {...props} onKiSelect={onKiSelect} />, [nativeTokenGroup]);
+  const plot = svgHost();
+  await fireEvent(plot, 'pointerMove', {
+    nativeEvent: { pointerType: 'touch', offsetX: 120, offsetY: 72 },
+  });
+  expect(screen.queryByText(/April.*revenue.*52/i, { includeHiddenElements: true })).toBeNull();
+  await fireEvent(plot, 'pointerMove', {
+    nativeEvent: { pointerType: 'mouse', offsetX: 120, offsetY: 72 },
+  });
+  expect(
+    screen.getByText(/April.*revenue.*52/i, { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(onKiSelect).not.toHaveBeenCalled();
+  await fireEvent(plot, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.queryByText(/April.*revenue.*52/i, { includeHiddenElements: true })).toBeNull();
+  const target = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
+  await fireEvent.press(target, { nativeEvent: { locationX: 120, locationY: 72 } });
+  expect(onKiSelect).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/April.*revenue.*52/i)).toBeOnTheScreen();
+});

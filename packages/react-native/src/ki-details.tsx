@@ -17,6 +17,8 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { textSegments } from './text-segments.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
+import { gradientPaint } from './gradient-paint.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
@@ -29,6 +31,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   const group = use(DisclosureGroup);
   const [expanded, setExpanded] = useState(open);
   const [focused, setFocused] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const current = useRef(open);
   const committed = useRef(open);
   const notification = useRef<boolean | undefined>(undefined);
@@ -102,6 +105,8 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
   const scale = tokens['ki-density-space-scale'];
   const padding = tokens['ki-details-padding'] * scale;
   const ink = disabled ? tokens['ki-details-disabled-fg'] : tokens['ki-details-fg'];
+  const hover = hovered && !disabled;
+  const summaryInk = hover ? tokens['ki-details-summary-hover-fg'] : ink;
   const fallbackSummary = summarySlot ?? summary;
   const summaryStyle: ViewStyle = {
     direction,
@@ -119,7 +124,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
     <>
       <View style={{ flexShrink: 1 }}>
         {textSegments(fallbackSummary, {
-          color: ink,
+          color: summaryInk,
           fontFamily: tokens['ki-typography-family-body'],
           fontSize: tokens['ki-typography-size-body-1'],
           lineHeight: tokens['ki-typography-line-height-body-1'],
@@ -129,7 +134,9 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         })}
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <GlyphPresentationContext.Provider value={{ color: ink, size: tokens['ki-icon-size-md'] }}>
+        <GlyphPresentationContext.Provider
+          value={{ color: summaryInk, size: tokens['ki-icon-size-md'] }}
+        >
           <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
         </GlyphPresentationContext.Provider>
       </View>
@@ -143,6 +150,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
       style={{
         direction,
         backgroundColor: tokens['ki-details-bg'],
+        experimental_backgroundImage: gradientPaint(tokens['ki-details-bg-image'], ink),
         borderColor: tokens['ki-details-border'],
         borderWidth: border,
         minWidth: border === undefined ? target : target + border * 2,
@@ -161,6 +169,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
         </View>
       ) : (
         <Pressable
+          {...pointer}
           accessibilityRole="button"
           accessibilityState={{ disabled, expanded }}
           disabled={disabled}
@@ -176,7 +185,12 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
           }}
           style={({ pressed }) => ({
             ...summaryStyle,
-            backgroundColor: pressed && !disabled ? tokens['ki-state-layer-pressed'] : undefined,
+            backgroundColor:
+              pressed && !disabled
+                ? tokens['ki-state-layer-pressed']
+                : hover
+                  ? tokens['ki-details-summary-hover-bg']
+                  : undefined,
             outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
             outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
             outlineOffset: -tokens['ki-focus-ring-width'],
