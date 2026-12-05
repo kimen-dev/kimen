@@ -91,7 +91,7 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_553],
+  ['./ki-checkbox', 6_279, 2_524],
   ['./ki-number-input', 10_684, 4_300],
   ['./ki-radio-group', 7_221, 2_725],
   ['./ki-switch', 5_924, 2_425],
@@ -107,6 +107,10 @@ it.each([
     expect(budgets[entry]).toBe(gzipCap);
   },
 );
+
+it('preserves the original CheckboxGroup gzip cap', () => {
+  expect(budgets['./ki-checkbox-group']).toBe(3_246);
+});
 
 it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
