@@ -788,6 +788,16 @@ const SELECT_REENTRANT_COMMIT_SHARED_DELTAS = {
   mcpServer: { raw: 383, gzip: 88 },
 };
 
+// Select identity and shared control release measure 2,004,025 / 481,231 /
+// 360,061 B for full MCP Apps, 399,847 / 92,500 / 77,662 B for the form
+// profile and 4,446,673 / 1,053,832 B raw / gzip for startup. Set each
+// exceeded cap to the measured bytes plus 64 with bundled zlib.
+const SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS = {
+  mcpApps: { raw: 1572, gzip: 563, brotli: 258 },
+  mcpAppsForm: { raw: 1072, gzip: 385, brotli: 382 },
+  mcpServer: { raw: 1572, gzip: 585 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -865,6 +875,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_ATOMIC_COMMIT_SHARED_DELTAS,
     SELECT_SETTLED_COMMIT_SHARED_DELTAS,
     SELECT_REENTRANT_COMMIT_SHARED_DELTAS,
+    SELECT_IDENTITY_AND_CONTROL_RELEASE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
