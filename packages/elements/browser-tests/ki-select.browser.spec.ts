@@ -1913,7 +1913,7 @@ describe('ki-select in a real browser', () => {
     { overflowAnchor: 'none', partiallyVisible: false },
     { overflowAnchor: 'none', partiallyVisible: true },
   ])(
-    'S7 S22 S25 reveals the same highlighted option after insertion (overflow-anchor: $overflowAnchor, partially visible: $partiallyVisible)',
+    'S7 S22 S25 S33 preserves metadata-only scrolling and reveals the highlight after insertion (overflow-anchor: $overflowAnchor, partially visible: $partiallyVisible)',
     async ({ overflowAnchor, partiallyVisible }) => {
       const { el, form } = await mountForm('value="es"');
       el.style.setProperty('--ki-select-listbox-max-block-size', '120px');
@@ -1944,6 +1944,16 @@ describe('ki-select in a real browser', () => {
         popup.scrollTop += bounds.top - top + bounds.height / 2;
         expect(france.getBoundingClientRect().top).toBeLessThan(top);
         expect(france.getBoundingClientRect().bottom).toBeGreaterThan(top);
+
+        const offset = popup.scrollTop;
+        const authored = el.querySelector('ki-option[value="fr"]');
+        if (!authored) throw new Error('missing French option');
+        authored.setAttribute('lang', 'fr');
+        authored.setAttribute('dir', 'ltr');
+        await expect.element(france).toHaveAttribute('lang', 'fr');
+        expect(france.querySelector('span')?.dir).toBe('ltr');
+        expect(popup.scrollTop).toBe(offset);
+        expect(control.getAttribute('aria-activedescendant')).toBe(france.id);
       }
       el.prepend(
         ...Array.from({ length: 10 }, (_, index) =>

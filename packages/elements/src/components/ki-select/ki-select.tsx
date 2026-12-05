@@ -49,6 +49,13 @@ type RosterOption = SelectOptionRecord & {
   language: { lang?: string; dir?: string };
 };
 
+interface HighlightGeometry {
+  row: HTMLElement;
+  bounds: readonly number[];
+  fullyVisible: boolean;
+  partiallyVisible: boolean;
+}
+
 type CommitRequest =
   | { kind: 'value'; value: string | null | undefined; sequence: number }
   | { kind: 'reset'; value: string | null; sequence: number }
@@ -231,7 +238,7 @@ export class KiSelect {
   private readonly listboxId = 'listbox';
   private readonly optionIds = new WeakMap<HTMLElement, string>();
   private nextOptionId = 0;
-  private revealRosterHighlight = false;
+  private revealRosterHighlight: HighlightGeometry | undefined;
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
@@ -381,10 +388,17 @@ export class KiSelect {
 
   private componentDidRender(): void {
     this.syncDisclosureAttributes();
-    if (this.revealRosterHighlight) {
-      this.revealRosterHighlight = false;
-      const active = this.activeRow;
-      if (active && !this.rowIsVisible(active, 'full')) active.scrollIntoView({ block: 'nearest' });
+    const before = this.revealRosterHighlight;
+    this.revealRosterHighlight = undefined;
+    if (!before) return;
+    const after = this.highlightGeometry();
+    if (
+      after &&
+      !after.fullyVisible &&
+      (after.row.id !== before.row.id ||
+        after.bounds.some((edge, index) => edge !== before.bounds[index]))
+    ) {
+      after.row.scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -607,12 +621,10 @@ export class KiSelect {
     ) {
       return;
     }
-    const activeRow = this.activeRow;
-    if (activeRow && this.rowIsVisible(activeRow, 'partial')) this.revealRosterHighlight = true;
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(this.handleSlotChange);
 
-    this.roster = options.map((element) => {
+    const roster = options.map((element) => {
       let id = this.optionIds.get(element);
       if (id === undefined) {
         id = `option-${String(this.nextOptionId++)}`;
@@ -640,6 +652,21 @@ export class KiSelect {
         disabled: childDisabled(element),
       };
     });
+
+    // Language and direction mirrors do not change navigation. Only an
+    // inserted, removed, reordered, or relabelled row can arm a reveal here.
+    if (
+      this.open &&
+      (roster.length !== this.roster.length ||
+        roster.some((next, index) => {
+          const previous = this.roster[index];
+          return next.identity !== previous?.identity || next.label !== previous.label;
+        }))
+    ) {
+      const geometry = this.highlightGeometry();
+      if (geometry?.partiallyVisible) this.revealRosterHighlight ??= geometry;
+    }
+    this.roster = roster;
 
     const state =
       request === undefined ? this.selection : selectRequest(request, this.selection, this.roster);
@@ -838,15 +865,26 @@ export class KiSelect {
     requestAnimationFrame(() => this.activeRow?.scrollIntoView({ block: 'nearest' }));
   }
 
-  private rowIsVisible(row: HTMLElement, visibility: 'full' | 'partial'): boolean {
+  private highlightGeometry(): HighlightGeometry | undefined {
+    const row = this.activeRow;
     const popup = this.listboxElement;
-    if (!popup) return false;
-    const top = popup.getBoundingClientRect().top + popup.clientTop;
-    const bounds = row.getBoundingClientRect();
+    if (!row || !popup) return undefined;
+    const viewport = popup.getBoundingClientRect();
+    const top = viewport.top + popup.clientTop;
     const bottom = top + popup.clientHeight;
-    return visibility === 'full'
-      ? bounds.top >= top && bounds.bottom <= bottom
-      : bounds.bottom > top && bounds.top < bottom;
+    const bounds = row.getBoundingClientRect();
+    // List-relative coordinates ignore page movement and the user's scrolling.
+    return {
+      row,
+      bounds: [
+        bounds.left - viewport.left + popup.scrollLeft,
+        bounds.top - top + popup.scrollTop,
+        bounds.width,
+        bounds.height,
+      ],
+      fullyVisible: bounds.top >= top && bounds.bottom <= bottom,
+      partiallyVisible: bounds.bottom > top && bounds.top < bottom,
+    };
   }
 
   private syncValidity(): void {
