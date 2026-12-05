@@ -24,6 +24,7 @@ import {
   verifiesHtmlTextContrast,
   verifiesNativeSwitchMark,
 } from './contracts';
+import { verifiesWorkflowPaint } from './workflow-paint';
 
 export { settleEntryMotion } from './axe-motion';
 
@@ -339,7 +340,8 @@ export async function expectAccessible(
     if (
       !allowed &&
       !(overlap instanceof HTMLButtonElement && (await hasVerifiedTooltipOverlap(overlap))) &&
-      !verifiesHtmlTextContrast(overlap)
+      !verifiesHtmlTextContrast(overlap) &&
+      !(key === 'color-contrast/bgOverlap' && overlap && (await verifiesWorkflowPaint(overlap)))
     ) {
       untriaged.push({ key, target });
     }

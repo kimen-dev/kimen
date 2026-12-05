@@ -12,6 +12,7 @@ import {
   verifiesHtmlTextContrast,
 } from './contracts';
 import { auditExampleAccessibility } from './doc-example-axe';
+import { verifiesWorkflowPaint } from './workflow-paint';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -201,6 +202,26 @@ it('S3: measures below-the-fold ink through a transparent layout box', () => {
   box.style.backgroundColor = 'black';
   expect(verifiesHtmlTextContrast(label)).toBe(false);
   expect(window.scrollY).toBe(before);
+});
+
+it('S3: measures Workflow ink over a patterned backdrop and rejects a covered word', async () => {
+  fixture.innerHTML = `
+    <ki-workflow style="display:block; position:relative; width:max-content; margin-block-start:120vh;
+      background:repeating-linear-gradient(90deg, white 0 1px, #eee 1px 5px)">
+      <p style="margin:0;color:black"><bdi>Review</bdi></p>
+      <div hidden style="position:absolute;inset:0;pointer-events:none;background:black"></div>
+    </ki-workflow>`;
+  const label = fixture.querySelector('bdi');
+  const cover = fixture.querySelector<HTMLElement>('[hidden]');
+  if (!label || !cover) throw new Error('Missing workflow paint fixture');
+  const before = window.scrollY;
+  expect(await verifiesWorkflowPaint(label)).toBe(true);
+  expect(window.scrollY).toBe(before);
+  label.style.color = 'lightgray';
+  expect(await verifiesWorkflowPaint(label)).toBe(false);
+  label.style.color = 'black';
+  cover.hidden = false;
+  expect(await verifiesWorkflowPaint(label)).toBe(false);
 });
 
 it('S3: reviews the visible ink of a partially obscured documentation line', async () => {

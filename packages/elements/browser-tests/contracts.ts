@@ -35,7 +35,7 @@ function deepElements(root: Element): HTMLElement[] {
 }
 
 /** The element that paints behind `node`: its slot, its parent or its host. */
-function flatParent(node: Element): Element | null {
+export function flatParent(node: Element): Element | null {
   const slot = (node as HTMLElement).assignedSlot;
   if (slot !== null) {
     return slot;
@@ -105,9 +105,9 @@ export function hasVisibleShadow(shadows: string): boolean {
  * The WCAG contrast ratio between two computed paints: `background` is laid
  * over white when it is translucent, and `foreground` over that.
  */
-export function paintContrast(foreground: string, background: string): number {
+export function paintContrast(foreground: string, background: string, opacity = 1): number {
   const ground = over(parseColor(background), WHITE);
-  return contrast(over(parseColor(foreground), ground), ground);
+  return contrast(over(parseColor(foreground), ground, opacity), ground);
 }
 
 /**
@@ -171,7 +171,7 @@ function isPainted(element: Element): boolean {
   });
 }
 
-function opacityOf(element: Element): number {
+export function opacityOf(element: Element): number {
   let opacity = 1;
   let node: Element | null = element;
   while (node !== null) {
@@ -196,7 +196,7 @@ function describe(element: Element): string {
   return `${host}${element.localName}${part === null ? '' : `[part=${part}]`}`;
 }
 
-function requiredTextContrast(style: CSSStyleDeclaration, scale = 1): number {
+export function requiredTextContrast(style: CSSStyleDeclaration, scale = 1): number {
   const size = Number.parseFloat(style.fontSize) * scale;
   const weight = Number(style.fontWeight);
   return size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
