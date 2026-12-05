@@ -14,7 +14,7 @@ import {
   registration,
   tag,
 } from './fixtures/genui-consumer.js';
-import { renderThemed } from './support.js';
+import { renderThemed, themed } from './support.js';
 
 const destination = 'https://docs.example/delivery';
 const actions = ['confirm-delivery'];
@@ -69,25 +69,40 @@ it.each([
   ],
 ])('S3 rejects %s before mounting any native view', async (_, consumer) => {
   const component = jest.fn(DeliveryCard);
+  const parent = jest.fn(DeliveryCard);
+  const parentTag = 'example-delivery-group';
+  const catalogEntry = { ...registration.consumer.catalogEntry, tag: parentTag };
   const registry = {
     [tag]: { ...registration, component, consumer },
+    [parentTag]: {
+      ...registration,
+      component: parent,
+      consumer: { ...registration.consumer, catalogEntry },
+    },
   };
-  const broken = { ...options, registry };
+  const catalog = {
+    ...options.catalog,
+    components: { ...options.catalog.components, [parentTag]: catalogEntry },
+  };
+  const broken = { ...options, catalog, registry };
   const onDiagnostic = jest.fn();
-  const root = { ...delivery, props: { heading: 'Outer delivery' }, slots: { '': [delivery] } };
+  const validParent = { component: parentTag, props: { heading: 'Delivery group' } };
+  expect(createGenUiStream(broken).push(validParent).ok).toBe(true);
+  const root = { ...validParent, slots: { '': [delivery] } };
   await renderThemed(
     <KiGenUiView spec={{ ...spec, root }} options={broken} onDiagnostic={onDiagnostic} />,
     { groups },
   );
   const rejection = { rule: 'incompatible-native-registration', value: tag };
   expect(onDiagnostic).toHaveBeenCalledWith(
-    expect.objectContaining({ ...rejection, path: 'root.component' }),
+    expect.objectContaining({ ...rejection, path: 'root.slots.[0].component' }),
   );
   expect(component).not.toHaveBeenCalled();
+  expect(parent).not.toHaveBeenCalled();
   expect(createGenUiStream({ ...broken, actions }).push(root)).toMatchObject({
     ok: false,
     diagnostics: expect.arrayContaining([
-      expect.objectContaining({ ...rejection, path: 'stream[0].component' }),
+      expect.objectContaining({ ...rejection, path: 'stream[0].slots.[0].component' }),
     ]),
   });
 });
@@ -133,6 +148,19 @@ it('S4 rejects missing theme groups before full or buffered content can mount', 
   );
   expect(component).not.toHaveBeenCalled();
   expect(stream.push(delivery).ok).toBe(false);
+
+  const connected = createGenUiStream({ ...settings, actions });
+  onDiagnostic.mockClear();
+  await renderThemed(<KiGenUiStreamView stream={connected} onDiagnostic={onDiagnostic} />, {
+    groups: [],
+  });
+  await act(() => {
+    expect(connected.push(delivery)).toMatchObject({ ok: false, diagnostics: [rejection] });
+  });
+  expect(onDiagnostic).toHaveBeenCalledWith(
+    expect.objectContaining({ ...rejection, path: 'stream[0].component' }),
+  );
+  expect(component).not.toHaveBeenCalled();
 });
 
 it('S4 diagnoses a missing provider for consumer slot text with semantic tokens alone', async () => {
@@ -209,10 +237,13 @@ it.each([
     allowedUrlOrigins: ['https://docs.example'],
     budgets: { maxNodes: 2 },
   };
-  await renderThemed(
-    <KiGenUiView spec={{ ...spec, root }} options={guarded} onDiagnostic={onDiagnostic} />,
-    { groups },
+  const view = (node: unknown) => (
+    <KiGenUiView spec={{ ...spec, root: node }} options={guarded} onDiagnostic={onDiagnostic} />
   );
+  const rendered = await renderThemed(view(delivery), { groups });
+  expect(screen.getByRole('header', { name: 'Delivery window' })).toBeVisible();
+  expect(createGenUiStream({ ...guarded, actions }).push(delivery).ok).toBe(true);
+  await rendered.rerender(themed(view(root), { groups }));
   expect(screen.toJSON()).toBeNull();
   expect(onDiagnostic).toHaveBeenCalledWith(expect.objectContaining({ rule }));
   expect(createGenUiStream({ ...guarded, actions }).push(root)).toMatchObject({
@@ -221,58 +252,60 @@ it.each([
   });
 });
 
-it.each(['neutral', 'extra'])(
-  'S7 retains the canonical Kimen vocabulary for mixed trees: %s',
-  async (tone) => {
-    const result = createCatalog({
-      components: {
-        [tag]: definition,
-        'ki-badge': {
-          ...definition,
-          tag: 'ki-badge',
-          props: {
-            tone: { type: 'enum', values: ['neutral', 'extra'], description: 'Badge color.' },
-          },
-          slots: {},
-          events: {},
-          actionDetails: {},
+it('S7 accepts a canonical badge and rejects a widened color in the same mixed tree', async () => {
+  const result = createCatalog({
+    components: {
+      [tag]: definition,
+      'ki-badge': {
+        ...definition,
+        tag: 'ki-badge',
+        props: {
+          tone: { type: 'enum', values: ['neutral', 'extra'], description: 'Badge color.' },
         },
+        slots: {},
+        events: {},
+        actionDetails: {},
       },
-    });
-    if (!result.ok) throw new Error(JSON.stringify(result.issues));
-    const catalogEntry = result.catalog.components[tag];
-    if (!catalogEntry) throw new Error('Missing delivery catalog entry.');
-    const component = jest.fn(DeliveryCard);
-    const settings = {
-      catalog: result.catalog,
-      registry: {
-        [tag]: {
-          ...registration,
-          component,
-          consumer: { ...registration.consumer, catalogEntry },
-        },
-        'ki-badge': { component: KiBadge, themeGroups: ['ki-badge'] as const },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  const catalogEntry = result.catalog.components[tag];
+  if (!catalogEntry) throw new Error('Missing delivery catalog entry.');
+  const component = jest.fn(DeliveryCard);
+  const settings = {
+    catalog: result.catalog,
+    registry: {
+      [tag]: {
+        ...registration,
+        component,
+        consumer: { ...registration.consumer, catalogEntry },
       },
-    };
-    const root = { ...delivery, slots: { '': [{ component: 'ki-badge', props: { tone } }] } };
-    const onDiagnostic = jest.fn();
-    await renderThemed(
-      <KiGenUiView spec={{ ...spec, root }} options={settings} onDiagnostic={onDiagnostic} />,
-      { groups },
-    );
-    const streamed = createGenUiStream({ ...settings, actions }).push(root);
-    if (tone === 'neutral') {
-      expect(screen.getByRole('header', { name: 'Delivery window' })).toBeVisible();
-      expect(streamed.ok).toBe(true);
-    } else {
-      expect(onDiagnostic).toHaveBeenCalledWith(
-        expect.objectContaining({ path: 'root.slots.[0].props.tone', value: tone }),
-      );
-      expect(streamed.ok).toBe(false);
-      expect(component).not.toHaveBeenCalled();
-    }
-  },
-);
+      'ki-badge': { component: KiBadge, themeGroups: ['ki-badge'] as const },
+    },
+  };
+  const root = (tone: string) => ({
+    ...delivery,
+    slots: { '': [{ component: 'ki-badge', props: { tone } }] },
+  });
+  const onDiagnostic = jest.fn();
+  const view = (tone: string) => (
+    <KiGenUiView
+      spec={{ ...spec, root: root(tone) }}
+      options={settings}
+      onDiagnostic={onDiagnostic}
+    />
+  );
+  const rendered = await renderThemed(view('neutral'), { groups });
+  expect(screen.getByRole('header', { name: 'Delivery window' })).toBeVisible();
+  expect(createGenUiStream({ ...settings, actions }).push(root('neutral')).ok).toBe(true);
+  component.mockClear();
+  await rendered.rerender(themed(view('extra'), { groups }));
+  expect(onDiagnostic).toHaveBeenCalledWith(
+    expect.objectContaining({ path: 'root.slots.[0].props.tone', value: 'extra' }),
+  );
+  expect(createGenUiStream({ ...settings, actions }).push(root('extra')).ok).toBe(false);
+  expect(component).not.toHaveBeenCalled();
+});
 
 it('S8 preserves accepted content and halts a stream when the node budget is spent', async () => {
   const stream = createGenUiStream({ ...options, actions, budgets: { maxNodes: 1 } });
