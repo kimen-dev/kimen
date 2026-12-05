@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   validate-core:
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The browser suite runs in the browser shards. What this job still runs
     # (core gates, packaging, the candidate) took about 10 min of dry run

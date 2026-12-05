@@ -222,12 +222,12 @@ test('browser shards prepare a browser only for planned suites', async () => {
       step,
     );
   }
-  // Neither part may be skipped as a whole: `quality` reads a skipped part as
-  // a failure, so a part with nothing to do has to run and succeed.
+  // Cancellation is the only job-level guard. A shard with no planned
+  // suites must still complete so quality sees an outcome.
   for (const name of ['core', 'browser']) {
     const job = workflow.slice(workflow.indexOf(`\n  ${name}:\n`) + 1);
     const header = job.slice(0, job.indexOf('    steps:'));
-    assert.doesNotMatch(header, /^ {4}if:/mu, name);
+    assert.deepEqual(header.match(/^ {4}if: .+$/gmu), ['    if: ${{ !cancelled() }}'], name);
   }
 });
 

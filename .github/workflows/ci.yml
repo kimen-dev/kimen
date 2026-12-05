@@ -42,6 +42,7 @@ concurrency:
 
 jobs:
   core:
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
