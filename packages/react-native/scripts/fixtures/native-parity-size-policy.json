@@ -1,8 +1,8 @@
 {
   "./genui/all": {
     "main": 187514,
-    "measured": 189934,
-    "cause": "Includes authored control names, picker labels, slot presence and reply routing across the registered native views."
+    "measured": 190037,
+    "cause": "Includes constrained trailing responders, stable disabled-action boundaries, controlled picker echo and native caption name resolution in the registered views."
   },
   "genui:ten-tag-app": {
     "main": 113529,
