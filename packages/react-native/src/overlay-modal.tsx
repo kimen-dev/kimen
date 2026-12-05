@@ -17,6 +17,9 @@ import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useThemeContext } from './theme-context.js';
 
+// UIKit intersects the modal's mask with the application's supported orientations.
+const iosOrientations = ['portrait', 'portrait-upside-down', 'landscape'] as const;
+
 interface OverlayModalProps {
   present: boolean;
   interactive?: boolean;
@@ -110,6 +113,7 @@ export function OverlayModal({
       navigationBarTranslucent={translucent}
       animationType="none"
       presentationStyle="overFullScreen"
+      supportedOrientations={Platform.OS === 'ios' ? iosOrientations : undefined}
       allowSwipeDismissal={false}
       onShow={focus.onShow}
       onDismiss={focus.onDismiss}

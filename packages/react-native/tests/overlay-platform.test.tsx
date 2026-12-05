@@ -308,103 +308,70 @@ it.each([
   },
 );
 
-it.each(['native', 'host'] as const)(
-  'S9 keeps an inline popover inside the %s safe area as the screen rotates',
+it.each(['system', 'host'] as const)(
+  'S9 keeps the iOS drawer inside the %s safe area when its modal rotates',
   async (source) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     jest.replaceProperty(I18nManager, 'isRTL', false);
-    const { renderOverlay, overlayTheme } = overlayTests([basePopover, popoverMaterial]);
-    const popover = (
-      <KiPopover
-        open
-        kind="toggletip"
-        arrow={false}
-        for={<Pressable accessibilityRole="button" accessibilityLabel="Filters" />}
-      >
-        Filter options
-      </KiPopover>
-    );
+    const { renderOverlay, overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+    const drawer = <KiDrawer heading="Archive report" open placement="bottom" />;
     const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
     const rotated = { ...portrait, width: 600, height: 320 };
-    const portraitInsets: NativeSafeAreaInsets = { top: 24, bottom: 34, start: 0, end: 0 };
-    const rotatedInsets: NativeSafeAreaInsets = { top: 0, bottom: 20, start: 48, end: 48 };
+    const portraitInsets = { top: 24, bottom: 34, start: 0, end: 0 };
+    const rotatedInsets = { top: 0, bottom: 20, start: 48, end: 36 };
+    const settings = (insets: NativeSafeAreaInsets) =>
+      source === 'host' ? { safeAreaInsets: insets } : undefined;
     const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-    Dimensions.set({ window: portrait, screen: portrait });
-    try {
-      const measure = measureFrames([40, 510, 44, 44]);
-      const { rerender } = await renderOverlay(
-        popover,
-        source === 'host' ? { safeAreaInsets: portraitInsets } : undefined,
-      );
-      const panel = () =>
-        first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
-      const viewport = () =>
-        screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
-      const area = () => first([viewport().parent].filter((node) => node !== null));
 
-      async function layoutSafeArea(size: typeof portrait, insets: Required<NativeSafeAreaInsets>) {
-        const rendered = styles(area());
-        expect(rendered).toMatchObject({ width: size.width, height: size.height });
-        const systemPadding = {
+    await act(() => {
+      Dimensions.set({ window: portrait, screen: portrait });
+    });
+    try {
+      const { rerender } = await renderOverlay(drawer, settings(portraitInsets));
+      expect(modal().props.supportedOrientations).toEqual([
+        'portrait',
+        'portrait-upside-down',
+        'landscape',
+      ]);
+
+      function checkBounds(insets: NativeSafeAreaInsets) {
+        const root = modalContainer();
+        const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+        const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+        const placement = first([panel.parent].filter((node) => node !== null));
+        expect(area.type).toBe(source === 'system' ? 'SafeAreaView' : 'View');
+        const padding = {
           paddingTop: insets.top,
           paddingBottom: insets.bottom,
           paddingStart: insets.start,
           paddingEnd: insets.end,
         };
-        // The native test renderer omits UIKit's padding on the core SafeAreaView.
-        // For the host path the padding comes entirely from the rendered component.
-        const padding = source === 'native' ? systemPadding : rendered;
-        if (source === 'host') expect(padding).toMatchObject(systemPadding);
+        if (source === 'host') expect(styles(area)).toMatchObject(padding);
         const probe = process.env.KIMEN_NOTE_YOGA;
-        const expected = {
-          x: insets.start,
-          y: insets.top,
-          width: size.width - insets.start - insets.end,
-          height: size.height - insets.top - insets.bottom,
-        };
-        const frame = probe
-          ? first(
-              measureYoga(probe, size.width, size.height, [
-                yogaNode(-1, { ...rendered, ...padding }),
-                yogaNode(0, styles(viewport())),
-              ]).slice(1),
-            )
-          : expected;
-        expect(frame).toEqual(expected);
-        measure.mockImplementationOnce((callback) => {
-          callback(frame.x, frame.y, frame.width, frame.height);
-        });
-        await fireEvent(viewport(), 'layout', layout(frame.width, frame.height));
-        return frame;
+        if (!probe) return;
+        // Jest omits UIKit's padding. Model it at the native SafeAreaView boundary.
+        const areaStyle = source === 'system' ? { ...styles(area), ...padding } : styles(area);
+        const { width, height } = Dimensions.get('window');
+        const [, , , frame] = measureYoga(probe, width, height, [
+          yogaNode(-1, styles(root)),
+          yogaNode(0, areaStyle),
+          yogaNode(1, styles(placement)),
+          yogaNode(2, { ...styles(panel), minHeight: 100 }),
+        ]);
+        if (!frame) throw new Error('Yoga did not report the drawer bounds');
+        expect(frame.x).toBe(insets.start);
+        expect(frame.x + frame.width).toBe(width - insets.end);
+        expect(frame.y).toBeGreaterThanOrEqual(insets.top);
+        expect(frame.y + frame.height).toBe(height - insets.bottom);
+        expect(frame.height).toBeGreaterThan(0);
       }
 
-      expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
-      const available = await layoutSafeArea(portrait, portraitInsets);
-      await fireEvent(panel(), 'layout', layout(100, 40));
-      expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
-      expect(Number(styles(panel()).top) + 510 + 40).toBeLessThanOrEqual(
-        available.y + available.height,
-      );
-
-      measure.mockImplementationOnce((callback) => {
-        callback(40, 220, 44, 44);
-      });
+      checkBounds(portraitInsets);
       await act(() => {
         Dimensions.set({ window: rotated, screen: rotated });
       });
-      await rerender(
-        overlayTheme(popover, source === 'host' ? { safeAreaInsets: rotatedInsets } : undefined),
-      );
-      const landscape = await layoutSafeArea(rotated, rotatedInsets);
-      const placed = styles(panel());
-      expect(placed).toMatchObject({
-        opacity: 1,
-        start: landscape.x - 40,
-        maxHeight: landscape.height,
-      });
-      const top = Number(placed.top) + 220;
-      expect(top).toBeGreaterThanOrEqual(landscape.y);
-      expect(top + 40).toBeLessThanOrEqual(landscape.y + landscape.height);
+      await rerender(overlayTheme(drawer, settings(rotatedInsets)));
+      checkBounds(rotatedInsets);
     } finally {
       await act(() => {
         Dimensions.set(previous);
