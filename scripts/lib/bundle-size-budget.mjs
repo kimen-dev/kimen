@@ -710,9 +710,9 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
 // within its allowance. With bundled zlib, keep 64 B above the measured
 // document and startup overruns.
 const SSR_INVARIANTS_SHARED_DELTAS = {
-  mcpApps: { raw: 256, gzip: 159, brotli: 77 },
-  mcpAppsForm: { brotli: 71 },
-  mcpServer: { raw: 256, gzip: 151 },
+  mcpApps: { raw: 356, gzip: 159, brotli: 77 },
+  mcpAppsForm: { brotli: 154 },
+  mcpServer: { raw: 356, gzip: 151 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
