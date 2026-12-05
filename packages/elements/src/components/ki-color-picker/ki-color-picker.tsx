@@ -418,10 +418,12 @@ export class KiColorPicker {
         }}
       >
         <span class="chip" aria-hidden="true" style={{ backgroundColor: color }} />
-        <span id="value">{color || this.chooseLabel}</span>
+        <span id="value" class="value">
+          {color || this.chooseLabel}
+        </span>
         <ki-icon name="chevron-down" aria-hidden="true" />
       </button>,
-      <span role="status" id="error">
+      <span role="status" id="error" class="error">
         {error}
       </span>,
       <ki-popover for="trigger" label={this.label} arrow={false}>

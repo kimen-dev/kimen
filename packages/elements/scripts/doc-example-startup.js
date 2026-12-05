@@ -1,7 +1,8 @@
-// Playwright installs this classic script before the example's parser runs.
+// The example document loads this classic script before its own markup.
 (() => {
-  const { window, location } = globalThis;
+  const { window, location, performance } = globalThis;
   if (window !== window.top) return;
+  const instrumentUrl = window.document?.currentScript?.src;
   const nativeTimeout = window.setTimeout.bind(window);
   const nativeInterval = window.setInterval.bind(window);
   const nativeFrame = window.requestAnimationFrame.bind(window);
@@ -12,43 +13,53 @@
   const frames = new Set();
   const startupLimit = 5000;
   let tracking = true;
+  let ready;
 
-  function fromExample() {
-    if (!tracking) return false;
+  function timerSource() {
+    if (!tracking) return undefined;
     // The first HTTP frame identifies who scheduled the work. Classify that
     // caller so imported helpers are covered without walking the import graph.
-    const caller = new Error().stack?.match(/(https?:\/\/[^\s)]+):\d+:\d+/u)?.[1];
-    if (!caller) return true;
+    const stack = new Error().stack ?? '';
+    const caller = [...stack.matchAll(/(https?:\/\/[^\s)]+):\d+:\d+/gu)].find(
+      ([, url]) => url !== instrumentUrl,
+    )?.[1];
+    if (!caller) return 'example';
     const { origin, pathname } = new URL(caller);
-    return (
-      origin === location.origin &&
-      !pathname.startsWith('/dist/components/') &&
-      !pathname.startsWith('/icons/') &&
-      !window.kimenDocExampleInput?.animationRuntimePrefixes?.some((prefix) =>
+    if (
+      origin !== location.origin ||
+      pathname.startsWith('/icons/') ||
+      pathname === '/@vite/client'
+    )
+      return undefined;
+    return pathname.startsWith('/dist/components/') ||
+      window.kimenDocExampleInput?.animationRuntimePrefixes?.some((prefix) =>
         pathname.startsWith(prefix),
-      ) &&
-      pathname !== '/@vite/client'
-    );
+      )
+      ? 'component'
+      : 'example';
   }
 
   function scheduleTimer(schedule, kind, callback, delay, args) {
-    if (!fromExample()) return schedule(callback, delay, ...args);
-    let id;
-    const work = { kind, delay: Number(delay) || 0 };
-    if (typeof callback === 'function') {
-      id = schedule(
-        function (...parameters) {
-          // For intervals the first tick completes the startup obligation.
-          timers.delete(id);
-          callback.apply(this, parameters);
-        },
-        delay,
-        ...args,
-      );
-    } else {
-      id = schedule(callback, delay, ...args);
-      work.completion = nativeTimeout(() => timers.delete(id), delay);
-    }
+    const source = timerSource();
+    const milliseconds = Number(delay) || 0;
+    if (!source || (source === 'component' && milliseconds > startupLimit))
+      return schedule(callback, delay, ...args);
+    const work = { kind, delay: milliseconds, source, ticked: false };
+    const tick = () => {
+      work.ticked = true;
+      if (kind === 'setTimeout') timers.delete(id);
+    };
+    const id = schedule(
+      typeof callback === 'function'
+        ? function (...parameters) {
+            tick();
+            callback.apply(this, parameters);
+          }
+        : callback,
+      delay,
+      ...args,
+    );
+    if (typeof callback !== 'function') work.completion = nativeTimeout(tick, delay);
     timers.set(id, work);
     return id;
   }
@@ -68,7 +79,7 @@
     clearTimeout: (handle) => clearTimer(nativeClearTimeout, handle),
     clearInterval: (handle) => clearTimer(nativeClearInterval, handle),
     requestAnimationFrame: (callback) => {
-      if (!fromExample()) return nativeFrame(callback);
+      if (timerSource() !== 'example') return nativeFrame(callback);
       const id = nativeFrame((time) => {
         frames.delete(id);
         callback(time);
@@ -81,31 +92,42 @@
       nativeCancelFrame(handle);
     },
     kimenDocExampleStartup: {
+      get ready() {
+        return ready;
+      },
       async finish(setup) {
-        let capped = false;
-        let deadline;
+        const end = performance.now() + startupLimit;
+        const pending = () => timers.size > 0 || frames.size > 0;
+        let notifyReady;
+        ready = new Promise((resolve) => {
+          notifyReady = resolve;
+        });
+        let expired = false;
+        let timeout;
         const cap = new Promise((resolve) => {
-          deadline = nativeTimeout(() => {
-            capped = true;
-            resolve();
+          timeout = nativeTimeout(() => {
+            expired = true;
+            resolve(false);
           }, startupLimit);
         });
         try {
-          await Promise.race([setup, cap]);
-          while (!capped && (timers.size || frames.size)) {
+          const prepared = await Promise.race([setup.then(() => true), cap]);
+          notifyReady(prepared && pending() ? Math.max(0, Math.ceil(end - performance.now())) : 0);
+          while (!expired && pending()) {
             await Promise.race([new Promise((resolve) => nativeTimeout(resolve, 20)), cap]);
           }
-          if (!capped) return [];
-          const issues = [...timers.values()].map(
-            ({ kind, delay }) => `Detached startup work: ${kind} (${String(delay)} ms)`,
-          );
+          if (!expired) return [];
+          const issues = [...timers.values()]
+            .filter(({ source, ticked }) => source === 'example' && !ticked)
+            .map(({ kind, delay }) => `Detached startup work: ${kind} (${String(delay)} ms)`);
           if (frames.size) issues.push('Detached startup work: requestAnimationFrame (next frame)');
-          if (!issues.length)
+          if (!prepared && !issues.length)
             issues.push(`Detached startup work: setup exceeded ${startupLimit} ms`);
           return issues;
         } finally {
+          notifyReady(0);
           tracking = false;
-          nativeClearTimeout(deadline);
+          nativeClearTimeout(timeout);
         }
       },
     },

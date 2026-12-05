@@ -161,6 +161,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S12 | Not applicable | This scenario covers another view in the web feature. |
 | S13 | Not applicable | This scenario covers another view in the web feature. |
 | S14 | Not applicable | This scenario covers another view in the web feature. |
+| S15 | Adapted | The shared native announcement delivers the committed summary from the dialog surface. |
 
 ### ki-timeline-item
 
@@ -182,6 +183,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |
 | S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+| S15 | Not applicable | The timeline owns batch announcements. |
 
 ### ki-pagination
 
@@ -204,11 +206,12 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S13 | Applies | Directional glyphs mirror without reversing page semantics. |
 | S14 | Adapted | Arrows and page actions share resting and pressed treatment. |
 | S15 | Applies | The directional control centers the medium chevron in either layout. |
-| S16 | Applies | Authored React elements replace generated controls even when a slot component returns `null`. Omit the element at the slot boundary with `{show && <Authored />}` to keep generated controls when the slot is empty. |
+| S16 | Applies | Rendered authored controls replace generated controls. |
 | S17 | Adapted | Authored actions follow platform traversal in reading order. |
 | S18 | Applies | Authored controls own their names and selection state. |
 | S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
 | S20 | Not applicable | Native rendering requires JavaScript. |
+| S21 | Adapted | Fragments contribute each of their children independently. A supplied child stays present until removed or hidden with `usePaginationSlotPresence(false)`. Generated controls return when no child remains present. The web uses its DOM slot contract. |
 
 ### ki-calendar
 

@@ -6,9 +6,6 @@ import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialDate } from '@kimen/react-native/theme/material3/ki-date-picker';
-import { tokens as materialInput } from '@kimen/react-native/theme/material3/ki-input';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { tokens as date } from '@kimen/react-native/theme/onmars/ki-date-picker';
@@ -22,6 +19,7 @@ import { formContrast } from '../src/form-contrast.js';
 import { dataView, renderData } from './data-support.js';
 import { modal, modalContainer } from './overlay-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const groups = [calendar, date, form, input];
 const november = { locale: 'en-GB', min: '2026-11-01', max: '2026-11-30' };
@@ -92,18 +90,11 @@ function measurePanelBounds(
   return { dialog, list, close, action };
 }
 
-const todayProfiles = [
-  { name: 'onmars', theme: selectNativeTheme, groups },
-  { name: 'material3', theme: material, groups: [materialDate, materialInput] },
-].flatMap(({ name, theme, groups: themeGroups }) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].flatMap((increasedContrast) =>
-      [
-        { position: 'endpoint', start: 12, other: 16 },
-        { position: 'interior', start: 10, other: 13 },
-      ].map((range) => ({ name, theme, themeGroups, scheme, increasedContrast, ...range })),
-    ),
-  ),
+const todayProfiles = themeProfiles.flatMap((profile) =>
+  [
+    { position: 'endpoint', start: 12, other: 16 },
+    { position: 'interior', start: 10, other: 13 },
+  ].map((range) => ({ ...profile, ...range })),
 );
 
 it('S1 S8 activates a date once and closes after an accessibility tap', async () => {
@@ -481,12 +472,14 @@ it('S10 S17 S18 announces the month and paints today in an unanimated modal', as
 
 it.each(todayProfiles)(
   'S17 preserves the today border at the range $position in $name $scheme (increased=$increasedContrast)',
-  async ({ theme, themeGroups, scheme, increasedContrast, start, other }) => {
+  async ({ name, scheme, increasedContrast, start, other }) => {
+    const theme = themeSelector(name);
+    const groups = themeGroups(name, 'ki-calendar', 'ki-date-picker', 'ki-input');
     jest.useFakeTimers({ now: new Date(2026, 10, 12, 12) });
     const palette = theme({ scheme, increasedContrast });
     try {
       await render(
-        <KimenThemeProvider scheme={scheme} theme={() => palette} groups={themeGroups}>
+        <KimenThemeProvider scheme={scheme} theme={() => palette} groups={groups}>
           <KiDatePicker
             label="Departure"
             {...november}

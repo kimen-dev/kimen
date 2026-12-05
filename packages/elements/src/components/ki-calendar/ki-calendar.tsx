@@ -14,6 +14,7 @@ import {
   type VNode,
 } from '@stencil/core';
 
+import { isRtl, isServer } from '../../utils/is-server';
 import { createGridActivation } from '../../utils/grid-activation';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
@@ -29,7 +30,7 @@ import {
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
-import { createWeekStart } from '../ki-date-picker/ki-date-picker.week-data.web';
+import { createWeekStart, webFirstWeekday } from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -167,6 +168,10 @@ export class KiCalendar {
   #renderedWeekStart = 1;
 
   connectedCallback(): void {
+    if (isServer) {
+      this.#readDeclarations();
+      return;
+    }
     this.#declarationsObserver = new MutationObserver(this.#readDeclarations);
     this.#declarationsObserver.observe(this.host, {
       childList: true,
@@ -268,13 +273,7 @@ export class KiCalendar {
     const pageKey = event.key === 'PageUp' || event.key === 'PageDown';
     const target = pageKey
       ? changeCalendarPeriod(day, this.#mode, event.key === 'PageUp' ? -1 : 1)
-      : moveDate(
-          day,
-          event.key,
-          this.#renderedWeekStart,
-          event.shiftKey,
-          getComputedStyle(this.host).direction === 'rtl',
-        );
+      : moveDate(day, event.key, this.#renderedWeekStart, event.shiftKey, isRtl(this.host));
     if (!target) return;
     event.preventDefault();
     if (target !== day) {
@@ -415,7 +414,9 @@ export class KiCalendar {
     const mode = this.#mode;
     const first = this.#gridActivation.deferRedraw()
       ? this.#renderedWeekStart
-      : this.#weekData(locale, this.firstDayOfWeek);
+      : isServer
+        ? webFirstWeekday(locale, this.firstDayOfWeek)
+        : this.#weekData(locale, this.firstDayOfWeek);
     const focused = this.host.shadowRoot?.activeElement as HTMLElement | null;
     const focusedDay = focused?.closest<HTMLElement>('[data-date]')?.dataset.date;
     if (!focusedDay) this.#focusAfterRender = undefined;
@@ -430,7 +431,7 @@ export class KiCalendar {
     const events = (this.events ?? this.declarations).flatMap(
       (event) => parseCalendarEvent(event) ?? [],
     );
-    const rtl = getComputedStyle(this.host).direction === 'rtl';
+    const rtl = isRtl(this.host);
     return (
       <div class="calendar">
         <div class="toolbar">

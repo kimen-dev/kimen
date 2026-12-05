@@ -1,6 +1,7 @@
 import '../../../icons/search.js';
 import '../../../icons/x.js';
 import {
+  Build,
   Component,
   Element,
   Event,
@@ -162,7 +163,7 @@ export class KiMenu {
   }
 
   private connect(): void {
-    if (!this.host.isConnected) return;
+    if (!Build.isBrowser || !this.host.isConnected) return;
     if (!this.host.id) {
       do {
         this.host.id = `ki-menu-${String(++nextId)}`;
@@ -527,11 +528,14 @@ export class KiMenu {
   }
 
   render() {
+    const initialAnchor =
+      !Build.isBrowser && this.open && this.anchor && resolveOverlayAnchor(this.host, this.anchor);
+    const inFlow = initialAnchor && initialAnchor !== this.host;
     return (
       <div
         key="popup"
         part="popup"
-        popover="manual"
+        {...(!inFlow && { popover: 'manual' as const })}
         ref={(panel) => {
           this.panel = panel;
         }}

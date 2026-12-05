@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { access, copyFile, cp, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { isDeepStrictEqual, promisify } from 'node:util';
 
@@ -113,8 +113,8 @@ export function verifyMcpBundleNotices(bundle, notice) {
   return packages;
 }
 
-async function probeStdio(command, cwd, env, version) {
-  const child = spawn(command, [], {
+async function probeStdio(command, args, cwd, env, version) {
+  const child = spawn(command, args, {
     cwd,
     env,
     killSignal: 'SIGKILL',
@@ -188,6 +188,46 @@ async function probeStdio(command, cwd, env, version) {
   }
 }
 
+const mcpEvidence = () => ({ name: MCP_PACKAGE, source: 'tarball', workspaceLinked: false });
+
+async function checkAnimationAssets(directory) {
+  await Promise.all(
+    ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
+      access(join(directory, animation, file)),
+    ),
+  );
+}
+
+// The independent verifier already checked the names and types with its TAR
+// parser. The build separately exercises npm installation and its bin link.
+export async function verifyMcpFiles(files, version) {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kimen-mcp-verify-')));
+  try {
+    for (const [name, bytes] of files) {
+      if (!name.startsWith('package/')) throw new Error(`Unexpected MCP archive path ${name}`);
+      const path = join(root, name);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, bytes, { flag: 'wx' });
+    }
+    const installed = join(root, 'package');
+    await checkAnimationAssets(installed);
+    await probeStdio(
+      process.execPath,
+      [join(installed, MCP_BINARY)],
+      root,
+      {
+        HOME: root,
+        LC_ALL: 'C',
+        PATH: process.env.PATH,
+      },
+      version,
+    );
+    return mcpEvidence();
+  } finally {
+    await rm(root, { force: true, recursive: true });
+  }
+}
+
 export async function verifyMcpTarball(bytes, version) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'kimen-mcp-consumer-')));
   try {
@@ -227,13 +267,9 @@ export async function verifyMcpTarball(bytes, version) {
     ) {
       throw new Error(`${bin} must resolve to the locally installed tarball binary`);
     }
-    await probeStdio(command, root, env, version);
-    await Promise.all(
-      ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
-        access(join(installed, animation, file)),
-      ),
-    );
-    return { name: MCP_PACKAGE, source: 'tarball', workspaceLinked: false };
+    await probeStdio(command, [], root, env, version);
+    await checkAnimationAssets(installed);
+    return mcpEvidence();
   } finally {
     await rm(root, { force: true, recursive: true });
   }

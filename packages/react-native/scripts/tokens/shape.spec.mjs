@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 import manifest from '../../native-components.json' with { type: 'json' };
+import { themeRegistry } from '../../../tokens/style-dictionary.config.mjs';
 import { resolveNativeComposition } from './native-values.mjs';
 
 const token = (name, value, type) => ({
@@ -59,6 +60,24 @@ it('selects the scheme of a light-dark color through an alias', () => {
   ).toBe('#dd6f48');
 });
 
+it('resolves a scheme branch that references a scheme-dependent palette token', () => {
+  const dictionary = {
+    allTokens: [
+      token('palette', 'light-dark(#bc4c26, #dd6f48)', 'color'),
+      token('series', 'light-dark(#b78515, var(--palette))', 'color'),
+      token('ink', '{series}', 'color'),
+    ],
+  };
+  const names = new Set(['ink']);
+  const identity = (value) => value;
+  expect(resolveNativeComposition(dictionary, 'default', identity, names, 'light').tokens.ink).toBe(
+    '#b78515',
+  );
+  expect(resolveNativeComposition(dictionary, 'default', identity, names, 'dark').tokens.ink).toBe(
+    '#dd6f48',
+  );
+});
+
 it('ships independently selectable semantic and component entries, including meaningful deltas', async () => {
   const { selectNativeTheme: onmars } = await import('../../dist/theme/onmars.js');
   const { selectNativeTheme: material } = await import('../../dist/theme/material3.js');
@@ -85,10 +104,10 @@ it('ships independently selectable semantic and component entries, including mea
     fontWeight: 500,
     lineHeight: 24,
   });
-  for (const [brand, theme] of [
-    ['onmars', onmars],
-    ['material3', material],
-  ]) {
+  for (const brand of Object.keys(themeRegistry)) {
+    const { selectNativeTheme: theme } = await import(
+      new URL(`../../dist/theme/${brand}.js`, import.meta.url).href
+    );
     const groupDirectory = new URL(`../../dist/theme/${brand}/`, import.meta.url);
     const groups = await Promise.all(
       readdirSync(groupDirectory)
@@ -105,7 +124,7 @@ it('ships independently selectable semantic and component entries, including mea
             const tokens = select({ scheme, density, ...mode });
             expect(Object.keys(tokens).sort()).toEqual(keys);
             expect(JSON.stringify(tokens)).not.toMatch(
-              /(?:fit-content|color-mix\(|var\(|blur\(|scale\(|linear-gradient\()/u,
+              /(?:fit-content|color-mix\(|var\(|blur\(|scale\(|linear-gradient\(|light-dark\()/u,
             );
           }
         }

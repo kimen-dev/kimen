@@ -12,6 +12,7 @@
   },
   "files": [
     "dist/index.js",
+    "dist/hydrate",
     "dist/components",
     "dist/types",
     "icons",
@@ -26,11 +27,11 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "node scripts/generate-icons.mjs && node scripts/generate-subdivision-retry.mjs && stencil build && node scripts/write-loader.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs",
+    "build": "node scripts/generate-icons.mjs && node scripts/generate-subdivision-retry.mjs && stencil build && node scripts/write-hydrate-entry.mjs && node scripts/write-loader.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/write-react-next.mjs",
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
-    "test-browser": "vitest run --config vitest.browser.config.ts",
-    "test:coverage": "vitest run --coverage --config vitest.browser.config.ts",
-    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs",
+    "test-browser": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --config vitest.browser.config.ts",
+    "test:coverage": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --coverage --config vitest.browser.config.ts",
+    "size": "node scripts/run-size-limit.mjs && node scripts/page-weight.mjs && node --test scripts/ssr-built.test.mjs scripts/ssr-process.test.mjs scripts/ssr-layout.test.mjs scripts/ssr-open-state.test.mjs scripts/ssr-table.test.mjs scripts/ssr-dialog.test.mjs scripts/ssr-toast.test.mjs scripts/ssr-validation.test.mjs scripts/ssr-route-budget.test.mjs scripts/ssr-scoped-fragment.test.mjs scripts/ssr-equivalence.test.mjs scripts/ssr-managed-slots.test.mjs && node --test --test-name-pattern 'existing release build|paired client enforcement' scripts/ssr-probe.test.mjs && node scripts/ssr-size.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -117,7 +118,13 @@
         "inputs": [
           "default",
           "^default",
-          "componentBudget"
+          "componentBudget",
+          "{workspaceRoot}/docs/**/*.{md,mdx}",
+          "{workspaceRoot}/plugins/kimen/**/*.{md,mdx}",
+          "{workspaceRoot}/site/docs/src/content/docs/**/*.{md,mdx}",
+          "{workspaceRoot}/packages/catalog/src/generated/catalog-structure.ts",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/baselines.json",
+          "{workspaceRoot}/specs/309-web-ssr-progressive-enhancement/release-baseline.json"
         ]
       },
       "storybook": {
@@ -166,6 +173,12 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./hydrate": {
+      "types": "./dist/hydrate/index.d.mts",
+      "node": {
+        "import": "./dist/hydrate/index.mjs"
+      }
     },
     "./loader": {
       "types": "./loader/index.d.ts",

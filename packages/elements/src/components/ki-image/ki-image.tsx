@@ -1,4 +1,14 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import {
@@ -125,6 +135,7 @@ export class KiImage {
   @Watch('lightbox')
   @Watch('lightboxItem')
   protected watchGallery(): void {
+    if (!Build.isBrowser) return;
     this.disconnectGallery();
     this.syncGalleryReference();
     if (!this.lightbox || !this.lightboxItem || !this.host.isConnected) return;

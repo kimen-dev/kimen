@@ -1,4 +1,5 @@
 // @spec:099-ki-search
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -395,22 +396,24 @@ it('S18 puts the modal Back button at inline start in RTL', async () => {
   );
 });
 
-it('S19 shows a visible keyboard outline in forced colors', async (context) => {
-  const active = await browser.emulateForcedColors('active');
-  if (!active && !matchMedia('(forced-colors: active)').matches) {
-    context.skip('Forced-colors emulation is unavailable in this engine');
-  }
-  try {
-    const search = await mount();
-    await userEvent.tab();
-    await expectShadowFocus(search, combobox());
-    const style = getComputedStyle(part(search, 'bar'));
-    expect(style.outlineStyle).toBe('solid');
-    expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-  } finally {
-    await browser.emulateForcedColors(null);
-  }
-});
+if (browserCheckApplies('forced-colors')) {
+  it('S19 shows a visible keyboard outline in forced colors', async (context) => {
+    const active = await browser.emulateForcedColors('active');
+    if (!active && !matchMedia('(forced-colors: active)').matches) {
+      context.skip('Forced-colors emulation is unavailable in this engine');
+    }
+    try {
+      const search = await mount();
+      await userEvent.tab();
+      await expectShadowFocus(search, combobox());
+      const style = getComputedStyle(part(search, 'bar'));
+      expect(style.outlineStyle).toBe('solid');
+      expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+    } finally {
+      await browser.emulateForcedColors(null);
+    }
+  });
+}
 
 it('S20 shows the open view without motion when reduced motion is requested', async () => {
   await browser.emulateReducedMotion('reduce');

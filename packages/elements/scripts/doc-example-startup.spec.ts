@@ -10,7 +10,7 @@ const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
 function install() {
   vi.useFakeTimers();
   const fired = vi.fn<(kind: string) => void>();
-  const context = createContext({ Event, EventTarget, URL, location: url, fired });
+  const context = createContext({ Event, EventTarget, URL, location: url, performance, fired });
   const window = {
     top: context,
     setTimeout: (callback: () => void, delay: number): number =>
@@ -131,13 +131,13 @@ it.each(['/examples/icons/delayed.js', '/examples/dist/components/delayed.js'])(
   },
 );
 
-it('S4: completes startup before a later component event runs its example listener', async () => {
+it('S4: keeps startup open for work scheduled by a component timer listener', async () => {
   const startup = install();
   startup.run(`
     const tour = new EventTarget();
     tour.addEventListener('ki-tour-end', () => {
       fired('tour ended');
-      setTimeout(() => fired('listener timer'), 6000);
+      setTimeout(() => { throw new Error('tour listener failed'); }, 50);
     });
   `);
   startup.run(
@@ -147,13 +147,31 @@ it('S4: completes startup before a later component event runs its example listen
 
   const completed = vi.fn<(issues: string[]) => void>();
   const result = startup.finish(Promise.resolve()).then(completed);
-  await vi.advanceTimersByTimeAsync(0);
+  await vi.advanceTimersByTimeAsync(1049);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('tour ended');
+  expect(completed).not.toHaveBeenCalled();
+  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('tour listener failed');
+  await vi.advanceTimersByTimeAsync(20);
   expect(completed).toHaveBeenCalledExactlyOnceWith([]);
-  expect(startup.fired).not.toHaveBeenCalled();
   await result;
+});
 
-  await vi.advanceTimersByTimeAsync(1000);
-  expect(startup.fired.mock.calls).toEqual([['tour ended']]);
-  await vi.advanceTimersByTimeAsync(6000);
-  expect(startup.fired.mock.calls).toEqual([['tour ended'], ['listener timer']]);
+it('S4: observes a later tick and bounds an interval that keeps repeating', async () => {
+  const startup = install();
+  startup.run(`
+    let ticks = 0;
+    setInterval(() => {
+      fired('tick');
+      if (++ticks === 2) throw new Error('second tick failed');
+    }, 1000);
+  `);
+  const completed = vi.fn<(issues: string[]) => void>();
+  const result = startup.finish(Promise.resolve()).then(completed);
+  await vi.advanceTimersByTimeAsync(1999);
+  expect(completed).not.toHaveBeenCalled();
+  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('second tick failed');
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(startup.fired).toHaveBeenCalledTimes(5);
+  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  await result;
 });

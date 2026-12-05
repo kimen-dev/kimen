@@ -2387,7 +2387,7 @@ child of the card. Load `@kimen/tokens/css/base` so the heading inherits the car
 Attributes:
 - `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
-- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
 
 Slots:
 - (default): Body region for supporting text or arbitrary composed content.
@@ -4505,6 +4505,24 @@ Set `current` to the open conversation ID and replace the `items` array when the
 ```html
 <ki-conversation-list label="Chats" current="release" searchable items='[{"id":"release","title":"Release notes","updated":"2026-11-30T12:00:00Z","pinned":true},{"id":"chart","title":"Chart review","updated":"2026-11-29T12:00:00Z","running":true}]'></ki-conversation-list>
 ```
+
+Set `href` on a typed item to make the row a link. Use `metadata` for optional plain text such as a date and author. Host code can merge another page by ID into the array. Search covers the loaded rows.
+
+```ts
+history.items = [
+  {
+    id: 'release',
+    title: 'Release notes',
+    updated: '2026-12-04T12:00:00Z',
+    href: '/chats/release',
+    metadata: '4 Dec · Ada',
+  },
+];
+history.current = 'release';
+history.readOnly = true;
+```
+
+A link follows its destination. Rows without a supported destination emit `ki-open-conversation`. Use the JavaScript `items` property for destinations. HTML and GenUI JSON items use open buttons.
 
 Attributes:
 - `cancel-label` (string, default 'Cancel'): Visible cancel action label.
@@ -7538,9 +7556,12 @@ An icon button in the dialog footer can dismiss it by ID. The dialog must be
 in the same document or shadow root as the icon button.
 
 ```html
-<ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
-</ki-icon-button>
+<ki-dialog id="details" heading="Details">
+  <p>Review the entry.</p>
+  <ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
+  </ki-icon-button>
+</ki-dialog>
 ```
 
 While the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default "Loading") as a polite status message:
@@ -9234,6 +9255,7 @@ Examples:
 Provide a group label and place menu items or dividers in its default slot. A group scopes its own exclusive radio selection.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-group label="Edit"><ki-menu-item value="rename">Rename</ki-menu-item></ki-menu-group>
 </ki-menu>
@@ -9283,6 +9305,7 @@ Examples:
 Give each item a value and a visible label. Use `type="checkbox"` for independent toggles or `type="radio"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-item value="pin" type="checkbox" checked>Pin to sidebar</ki-menu-item>
 </ki-menu>
@@ -14993,8 +15016,9 @@ Attributes:
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: what to write, or how long. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
-- `maxlength` (number | undefined, minimum 0, maximum 2147483647): Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+- `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
 - `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+- `maxlength-mode` ("hard" | "soft" | undefined, default 'soft'): Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
 - `name` (string | undefined): Form-data key used when the textarea submits with a form. When to use: provide for fields whose text must be included in FormData. When NOT to use: omit for display-only or client-only fields.
 - `placeholder` (string | undefined): Hint shown while the textarea is empty. When to use: add an example or short formatting hint. When NOT to use: do not use placeholder as the accessible name or required instruction.
@@ -17428,7 +17452,8 @@ CSS custom properties:
 - `--ki-workflow-grid-color`: Canvas grid dots. Default: `var(--ki-outline-med-em)`.
 - `--ki-workflow-grid-dot`: Grid dot radius. Default: `var(--ki-size-border-hairline)`.
 - `--ki-workflow-grid-gap`: Grid pitch. Default: `var(--ki-space-3xl)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-list-step-radius`: Corner of a step in the accessible list. Default: `var(--ki-radius-component-sm)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
 
@@ -17518,10 +17543,11 @@ CSS custom properties:
 - `--ki-workflow-node-bg`: Step surface. Default: `var(--ki-card-bg)`.
 - `--ki-workflow-node-border`: Step outline. Default: onmars `var(--ki-card-outlined-border)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-workflow-node-fg`: Step text. Default: `var(--ki-text-high-em)`.
+- `--ki-workflow-node-icon-radius`: Corner of the step icon surface. Default: `var(--ki-radius-component-xs)`.
 - `--ki-workflow-node-port-color`: Port ring ink. Default: `var(--ki-outline-control)`.
 - `--ki-workflow-node-port-ring`: Port ring width. Default: `var(--ki-status-ring-width)`.
-- `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-button-md-radius)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-space-lg)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-workflow-node-selected-marker-width`: Selection marker width. Default: `var(--ki-size-border-medium)`.

@@ -1,5 +1,6 @@
 import {
   AttrDeserialize,
+  Build,
   Component,
   Element,
   Event,
@@ -117,6 +118,7 @@ export class KiForm {
 
   @Watch('schema')
   syncFormOwner(): void {
+    if (!Build.isBrowser) return;
     if (this.schema) {
       this.disconnectedCallback();
     } else if (this.host.isConnected && !this.authoredForm) {
@@ -147,7 +149,7 @@ export class KiForm {
   }
 
   private syncContent(data?: FormData): void {
-    if (!this.schema || !this.schemaForm) return;
+    if (!Build.isBrowser || !this.schema || !this.schemaForm) return;
     this.updatingValue = true;
     try {
       this.value = schemaContent(this.schema, data ?? new FormData(this.schemaForm));

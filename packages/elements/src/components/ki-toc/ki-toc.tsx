@@ -1,4 +1,4 @@
-import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { endKeyboardPress, KEYBOARD_PRESSED_ATTRIBUTE } from '../../utils/keyboard-press';
@@ -72,14 +72,16 @@ export class KiToc {
 
   connectedCallback(): void {
     this.root = this.host.getRootNode() as Document | ShadowRoot;
-    this.rootObserver = new MutationObserver(this.connectTarget);
-    this.rootObserver.observe(this.root, {
-      childList: true,
-      subtree: true,
-      attributeFilter: ['id'],
-    });
-    window.addEventListener('scroll', this.scheduleCurrent, { passive: true });
-    window.addEventListener('resize', this.scheduleCurrent);
+    if (Build.isBrowser) {
+      this.rootObserver = new MutationObserver(this.connectTarget);
+      this.rootObserver.observe(this.root, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['id'],
+      });
+      window.addEventListener('scroll', this.scheduleCurrent, { passive: true });
+      window.addEventListener('resize', this.scheduleCurrent);
+    }
     this.connectTarget();
   }
 
@@ -118,7 +120,7 @@ export class KiToc {
     this.resizeObserver?.disconnect();
     this.target = target;
 
-    if (target) {
+    if (Build.isBrowser && target) {
       this.contentObserver ??= new MutationObserver(this.collectEntries);
       this.contentObserver.observe(target, {
         subtree: true,
@@ -154,7 +156,7 @@ export class KiToc {
   };
 
   private readonly scheduleCurrent = (): void => {
-    if (this.frame) return;
+    if (!Build.isBrowser || this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
       this.updateCurrent();
@@ -172,6 +174,7 @@ export class KiToc {
   }
 
   private updateCurrent(): void {
+    if (!Build.isBrowser) return;
     const viewport = scrollViewport(this.target);
     this.observeViewport(viewport);
     const scroller = viewport ?? this.host.ownerDocument.scrollingElement;

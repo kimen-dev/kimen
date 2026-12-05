@@ -130,8 +130,9 @@ export class KiTree {
     return itemChildren(parent?.item ?? this.host).map((item) => {
       // Direct nested items use a managed slot so the row's own label and
       // the branch's accessible group occupy separate shadow elements.
-      if (parent && item.slot !== CHILDREN_SLOT) item.slot = CHILDREN_SLOT;
-      if (!parent && item.slot === CHILDREN_SLOT) item.removeAttribute('slot');
+      if (parent && item.getAttribute('slot') !== CHILDREN_SLOT)
+        item.setAttribute('slot', CHILDREN_SLOT);
+      if (!parent && item.getAttribute('slot') === CHILDREN_SLOT) item.removeAttribute('slot');
 
       const row: Row = {
         item,

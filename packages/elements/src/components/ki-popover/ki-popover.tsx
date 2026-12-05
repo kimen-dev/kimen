@@ -1,4 +1,14 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import type { OverlayPlacement } from '../../utils/anchored-overlay-position';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
@@ -88,176 +98,178 @@ export class KiPopover {
 
   @State() private announcement = '';
 
-  #overlay = new AnchoredOverlay();
-  #popup: HTMLDivElement | undefined;
-  #trigger: HTMLElement | undefined;
-  #control: TriggerState | undefined;
-  #treeObserver = new MutationObserver(() => {
-    this.#bindTrigger();
-  });
-  #controlObserver?: MutationObserver;
-  #triggerListeners: AbortController | undefined;
-  #shown = false;
+  private overlay = new AnchoredOverlay();
+  private popup: HTMLDivElement | undefined;
+  private trigger: HTMLElement | undefined;
+  private control: TriggerState | undefined;
+  private treeObserver?: MutationObserver;
+  private controlObserver?: MutationObserver;
+  private triggerListeners: AbortController | undefined;
+  private shown = false;
 
   connectedCallback(): void {
-    if (this.#popup) {
-      this.#connect();
+    if (this.popup) {
+      this.connect();
     }
   }
 
   componentDidLoad(): void {
-    this.#popup?.addEventListener('toggle', this.#syncVisibility);
-    this.#connect();
+    this.popup?.addEventListener('toggle', this.syncVisibility);
+    this.connect();
   }
 
   disconnectedCallback(): void {
-    this.#treeObserver.disconnect();
-    this.#unbindTrigger();
-    this.#shown = false;
+    this.treeObserver?.disconnect();
+    this.unbindTrigger();
+    this.shown = false;
     this.announcement = '';
-    this.#overlay.hide();
+    this.overlay.hide();
   }
 
   @Watch('for')
   updateAnchor(): void {
-    if (this.#popup?.isConnected) {
-      this.#bindTrigger();
+    if (this.popup?.isConnected) {
+      this.bindTrigger();
     }
   }
 
   @Watch('open')
   updateOpen(): void {
-    if (!this.#popup?.isConnected) {
+    if (!this.popup?.isConnected) {
       return;
     }
-    if (this.open && this.#trigger) {
-      this.#show();
+    if (this.open && this.trigger) {
+      this.show();
     } else {
-      this.#close();
+      this.close();
     }
   }
 
   @Watch('placement')
   updatePlacement(): void {
-    if (this.#popup?.matches(':popover-open')) {
-      this.#show();
+    if (this.popup?.matches(':popover-open')) {
+      this.show();
     }
   }
 
   @Watch('kind')
   @Watch('appearance')
   updateKind(): void {
-    this.#updateTrigger();
-    this.#updateAnnouncement();
+    this.updateTrigger();
+    this.updateAnnouncement();
   }
 
-  get #isTextToggletip(): boolean {
+  private get isTextToggletip(): boolean {
     return this.kind === 'toggletip' && this.appearance !== 'rich';
   }
 
-  get #isRichToggletip(): boolean {
+  private get isRichToggletip(): boolean {
     return this.kind === 'toggletip' && this.appearance === 'rich';
   }
 
-  #connect(): void {
-    this.#treeObserver.observe(this.host.getRootNode(), {
+  private connect(): void {
+    if (!Build.isBrowser) return;
+    this.treeObserver ??= new MutationObserver(() => {
+      this.bindTrigger();
+    });
+    this.treeObserver.observe(this.host.getRootNode(), {
       childList: true,
       subtree: true,
       attributeFilter: ['id'],
     });
-    this.#bindTrigger();
+    this.bindTrigger();
     this.updateOpen();
   }
 
-  #bindTrigger(): void {
+  private bindTrigger(): void {
     const anchor = this.for ? resolveOverlayAnchor(this.host, this.for) : null;
-    if ((anchor ?? undefined) === this.#trigger) {
+    if ((anchor ?? undefined) === this.trigger) {
       return;
     }
-    if (this.#shown) {
-      this.#close();
+    if (this.shown) {
+      this.close();
     }
-    this.#unbindTrigger();
+    this.unbindTrigger();
     if (!(anchor instanceof HTMLElement) || anchor === this.host || this.host.contains(anchor)) {
       return;
     }
-    this.#trigger = anchor;
-    this.#triggerListeners = new AbortController();
-    const options = { signal: this.#triggerListeners.signal };
-    anchor.addEventListener('click', this.#handleActivation, options);
-    this.#observeControl(anchor);
+    this.trigger = anchor;
+    this.triggerListeners = new AbortController();
+    const options = { signal: this.triggerListeners.signal };
+    anchor.addEventListener('click', this.handleActivation, options);
+    this.observeControl(anchor);
     if (anchor.localName.includes('-') && !customElements.get(anchor.localName)) {
       void customElements.whenDefined(anchor.localName).then(() => {
-        if (this.#trigger === anchor) {
-          this.#observeControl(anchor);
+        if (this.trigger === anchor) {
+          this.observeControl(anchor);
         }
       });
     }
   }
 
-  #observeControl(anchor: HTMLElement): void {
-    this.#controlObserver?.disconnect();
+  private observeControl(anchor: HTMLElement): void {
+    this.controlObserver?.disconnect();
     if (anchor.shadowRoot) {
-      this.#controlObserver = new MutationObserver(this.#bindControl);
-      this.#controlObserver.observe(anchor.shadowRoot, {
+      this.controlObserver = new MutationObserver(this.bindControl);
+      this.controlObserver.observe(anchor.shadowRoot, {
         childList: true,
         subtree: true,
         attributeFilter: ['tabindex'],
       });
     }
-    this.#bindControl();
+    this.bindControl();
   }
 
-  #bindControl = (): void => {
-    const trigger = this.#trigger;
+  private bindControl = (): void => {
+    const trigger = this.trigger;
     // ARIA belongs to the button exposed to assistive technology. Kimen's
     // focus-delegating host has no button role of its own.
     const target = trigger?.matches('button, input[type="button"], [role="button"]')
       ? trigger
       : trigger && shadowFocusTarget(trigger);
-    if ((target ?? undefined) !== this.#control?.element) {
-      if (this.#control) {
-        restoreTrigger(this.#control);
+    if ((target ?? undefined) !== this.control?.element) {
+      if (this.control) {
+        restoreTrigger(this.control);
       }
-      this.#control = target ? captureTrigger(target) : undefined;
+      this.control = target ? captureTrigger(target) : undefined;
     }
-    this.#updateTrigger();
+    this.updateTrigger();
   };
 
-  #unbindTrigger(): void {
-    this.#controlObserver?.disconnect();
-    this.#triggerListeners?.abort();
-    if (this.#control) {
-      restoreTrigger(this.#control);
+  private unbindTrigger(): void {
+    this.controlObserver?.disconnect();
+    this.triggerListeners?.abort();
+    if (this.control) {
+      restoreTrigger(this.control);
     }
-    this.#trigger = undefined;
-    this.#control = undefined;
+    this.trigger = undefined;
+    this.control = undefined;
   }
 
-  #updateTrigger(): void {
-    const state = this.#control;
+  private updateTrigger(): void {
+    const state = this.control;
     if (state) {
-      state.element.ariaExpanded = String(this.#shown);
-      state.element.ariaHasPopup = this.#isTextToggletip ? state.hasPopup : 'dialog';
+      state.element.ariaExpanded = String(this.shown);
+      state.element.ariaHasPopup = this.isTextToggletip ? state.hasPopup : 'dialog';
     }
   }
 
-  #handleActivation = (event: MouseEvent): void => {
-    const trigger = this.#control?.element ?? this.#trigger;
+  private handleActivation = (event: MouseEvent): void => {
+    const trigger = this.control?.element ?? this.trigger;
     if (event.defaultPrevented || trigger?.matches(':disabled, [aria-disabled="true"]')) {
       return;
     }
-    this.open = !this.#shown;
+    this.open = !this.shown;
   };
 
-  #show(): void {
-    const trigger = this.#trigger;
-    const popup = this.#popup;
+  private show(): void {
+    const trigger = this.trigger;
+    const popup = this.popup;
     if (!trigger || !popup) {
       return;
     }
-    const source = this.#control?.element ?? trigger;
-    this.#overlay.show(popup, trigger, {
+    const source = this.control?.element ?? trigger;
+    this.overlay.show(popup, trigger, {
       source,
       outsidePointer: true,
       escape: true,
@@ -280,62 +292,66 @@ export class KiPopover {
         },
       }),
       onDismiss: (reason) => {
-        if (reason === 'escape') this.#overlay.hide(true);
-        this.#close();
+        if (reason === 'escape') this.overlay.hide(true);
+        this.close();
       },
     });
-    this.#syncVisibility();
+    this.syncVisibility();
   }
 
-  #close(): void {
-    this.#overlay.hide();
-    this.#syncVisibility();
+  private close(): void {
+    this.overlay.hide();
+    this.syncVisibility();
   }
 
-  #updateAnnouncement(): void {
+  private updateAnnouncement(): void {
     const content: Node = this.host;
     this.announcement =
-      this.#shown && this.#isTextToggletip ? (content.textContent?.trim() ?? '') : '';
+      this.shown && this.isTextToggletip ? (content.textContent?.trim() ?? '') : '';
   }
 
-  #syncVisibility = (): void => {
-    const visible = this.#popup?.matches(':popover-open') === true;
-    const changed = this.#shown !== visible;
-    this.#shown = visible;
+  private syncVisibility = (): void => {
+    const visible = this.popup?.matches(':popover-open') === true;
+    const changed = this.shown !== visible;
+    this.shown = visible;
     if (this.open !== visible) {
       this.open = visible;
     }
     if (!changed) {
       return;
     }
-    this.#updateTrigger();
-    this.#updateAnnouncement();
+    this.updateTrigger();
+    this.updateAnnouncement();
     if (visible) {
-      if (!this.#isTextToggletip) {
+      if (!this.isTextToggletip) {
         const focusTarget =
-          resolvePopoverFocus(this.host) ?? (this.#isRichToggletip ? this.#popup : undefined);
+          resolvePopoverFocus(this.host) ?? (this.isRichToggletip ? this.popup : undefined);
         focusTarget?.focus();
       }
       this.kiOpen.emit();
     } else {
-      this.#overlay.hide();
+      this.overlay.hide();
       this.kiClose.emit();
     }
   };
 
   render() {
-    const toggletip = this.#isTextToggletip;
+    const initialAnchor =
+      !Build.isBrowser && this.open && this.for && resolveOverlayAnchor(this.host, this.for);
+    const inFlow =
+      initialAnchor && initialAnchor !== this.host && !this.host.contains(initialAnchor);
+    const toggletip = this.isTextToggletip;
     const label = this.label?.trim() ?? '';
     return [
       <div
         class={{ popup: true, rich: this.appearance === 'rich' }}
         part="surface"
-        popover="manual"
+        {...(!inFlow && { popover: 'manual' as const })}
         role={toggletip ? 'presentation' : 'dialog'}
         aria-label={toggletip ? undefined : label || 'Popover'}
-        {...(this.#isRichToggletip ? { tabIndex: -1 } : {})}
+        {...(this.isRichToggletip ? { tabIndex: -1 } : {})}
         ref={(element) => {
-          this.#popup = element;
+          this.popup = element;
         }}
       >
         <div class="content" inert={toggletip}>

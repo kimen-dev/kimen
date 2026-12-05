@@ -7,6 +7,10 @@ export interface KiConversationHistoryItem {
     updated: string | number;
     pinned?: boolean;
     running?: boolean;
+    /** Optional destination. The component uses it only on typed host items. */
+    href?: string;
+    /** Plain text, such as a date and author already formatted by the host. */
+    metadata?: string;
 }
 
 /**
@@ -47,6 +51,8 @@ export interface KiConversationListProps {
   emptyLabel?: string;
   /**
    * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+   * Each item can supply a destination through `href` and plain text through
+   * `metadata`, such as a date and author formatted by the host.
    */
   items?: readonly KiConversationHistoryItem[] | undefined;
   /**

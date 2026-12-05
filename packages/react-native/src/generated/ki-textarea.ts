@@ -86,9 +86,7 @@ export interface KiTextareaProps {
    */
   labelHint?: string | undefined;
   /**
-   * Soft maximum in UTF-16 code units. Longer user edits and assigned values
-   * are preserved and fail form validation with `validity.tooLong`.
-   * When to use: let people revise an over-limit draft without losing text.
+   * Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode caps user edits. Both modes keep host-supplied drafts and expose a length error when the draft exceeds the maximum. The application owns submission.
    */
   maxlength?: number | undefined;
   /**
@@ -99,6 +97,13 @@ export interface KiTextareaProps {
    * @defaultValue 'Shorten the text to fit the character limit.'
    */
   maxlengthErrorText?: string | undefined;
+  /**
+   * Controls how the maximum applies to user edits. Use `hard` to cap
+   * typing and pasting, or `soft` to let users revise longer text.
+   *
+   * @defaultValue 'soft'
+   */
+  maxlengthMode?: "hard" | "soft" | undefined;
   /**
    * Native minimum length in UTF-16 code units for a nonempty user edit.
    * When to use: require a minimum number of characters in an answer.
@@ -175,6 +180,7 @@ const KiTextareaDefaults = {
   appearance: "default",
   disabled: false,
   maxlengthErrorText: "Shorten the text to fit the character limit.",
+  maxlengthMode: "soft",
   readonly: false,
   required: false,
   rows: 2,

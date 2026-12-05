@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Event,
@@ -572,7 +573,13 @@ export class KiDatePicker {
     const name = saved
       ? this.changeLabel.replace('{date}', formatValue(saved, locale, formats.short))
       : this.chooseLabel;
-    const error = this.showError ? this.internals.validationMessage : '';
+    const error = Build.isBrowser
+      ? this.showError
+        ? this.internals.validationMessage
+        : ''
+      : disabled
+        ? ''
+        : (this.customError?.trim() ?? '');
     const help = this.helpText?.trim();
     return [
       <label key="label" part="label" htmlFor="input">

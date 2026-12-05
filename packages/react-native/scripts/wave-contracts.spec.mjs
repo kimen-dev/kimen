@@ -295,3 +295,10 @@ it('records the shared weekday resolver and opt-in native validation', () => {
   expect(decision).toContain('CLDR 49');
   expect(decision).toContain('registerLocaleSubdivisions()');
 });
+
+it('records the implemented ButtonGroup tooltip focus outcome as applying on native', () => {
+  const matrix = read('specs/284-react-native-navigation/spec.md')
+    .split(/^### /mu)
+    .find((section) => section.startsWith('ki-button-group\n'));
+  expect(matrix).toMatch(/^\| S10 \| Applies \|/mu);
+});

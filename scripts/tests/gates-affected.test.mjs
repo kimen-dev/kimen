@@ -35,7 +35,12 @@ async function fixture(t) {
       symlink(join(repository, 'scripts/gates', name), join(gates, name)),
     ),
   );
-  for (const entry of ['gates-core.sh', 'gates-browser.sh', 'cross-device-tmpdir.sh']) {
+  for (const entry of [
+    'gates-core.sh',
+    'gates-tarballs.sh',
+    'gates-browser.sh',
+    'cross-device-tmpdir.sh',
+  ]) {
     const command =
       entry === 'cross-device-tmpdir.sh'
         ? 'shift; exec "$@"'
@@ -84,12 +89,12 @@ test('S7 affected mode delegates changed projects and dependents to Nx without f
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /limited verification.*release evidence/iu);
   const commands = await readFile(local.log, 'utf8');
-  assert.match(commands, new RegExp(`nx affected -t build test size --base=${local.base}`, 'u'));
-  assert.match(
+  assert.ok(commands.includes(`nx affected -t build test size --base=${local.base}`), commands);
+  assert.ok(
+    commands.includes(`nx affected -t test-browser test-browser-wrapper --base=${local.base}`),
     commands,
-    new RegExp(`nx affected -t test-browser test-browser-wrapper --base=${local.base}`, 'u'),
   );
-  assert.doesNotMatch(commands, /gates-core\.sh|gates-browser\.sh|nx run-many/u);
+  assert.doesNotMatch(commands, /gates-core\.sh|gates-tarballs\.sh|gates-browser\.sh|nx run-many/u);
 });
 
 test('S7 shared inputs run the full suite, and CI and sandbox reject affected mode', async (t) => {
@@ -104,5 +109,8 @@ test('S7 shared inputs run the full suite, and CI and sandbox reject affected mo
   const result = local.run();
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /shared input .*tsconfig\.base\.json.*full suite/u);
-  assert.equal(await readFile(local.log, 'utf8'), 'gates-core.sh \ngates-browser.sh chromium\n');
+  assert.equal(
+    await readFile(local.log, 'utf8'),
+    'gates-core.sh \ngates-tarballs.sh \ngates-browser.sh chromium\n',
+  );
 });

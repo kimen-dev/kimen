@@ -13,6 +13,7 @@ import { catalogData, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import { catalogPrompt, type EmitterTarget, uiSpecJsonSchema } from '../src/index.js';
+import { rootSchema } from '../src/schema.js';
 
 function compile(artifact: Record<string, unknown>) {
   const ajv = new Ajv2020({ allErrors: false, strict: false });
@@ -193,7 +194,7 @@ describe('uiSpecJsonSchema', () => {
         'acme-limit-b': entry('acme-limit-b'),
       },
     };
-    const derivation = uiSpecJsonSchema(synthetic, { target: 'openai-strict' });
+    const derivation = rootSchema(synthetic, { target: 'openai-strict' });
     expect(derivation.ok).toBe(false);
     if (!derivation.ok) {
       const issue = derivation.issues[0];
@@ -320,7 +321,7 @@ describe('uiSpecJsonSchema', () => {
       catalogSchemaVersion: catalogData.catalogSchemaVersion,
       components: { 'ki-x': null } as unknown as Catalog['components'],
     };
-    const nullEntry = uiSpecJsonSchema(withNullEntry);
+    const nullEntry = rootSchema(withNullEntry, {});
     expect(nullEntry.ok).toBe(false);
     expect(!nullEntry.ok && nullEntry.issues[0]?.code).toBe('malformed-catalog');
     expect(!nullEntry.ok && nullEntry.issues[0]?.value).toBe('ki-x');
@@ -527,7 +528,7 @@ describe('uiSpecJsonSchema', () => {
         ),
       },
     };
-    const derivation = uiSpecJsonSchema(synthetic, { target: 'openai-strict' });
+    const derivation = rootSchema(synthetic, { target: 'openai-strict' });
     expect(derivation.ok).toBe(false);
     if (!derivation.ok) {
       const chars = derivation.issues.find((issue) => issue.message.includes('nameAndEnumChars'));
@@ -553,7 +554,7 @@ describe('uiSpecJsonSchema', () => {
       catalogSchemaVersion: catalogData.catalogSchemaVersion,
       components,
     } as unknown as Catalog;
-    const derivation = uiSpecJsonSchema(synthetic, { target: 'openai-strict' });
+    const derivation = rootSchema(synthetic, { target: 'openai-strict' });
     expect(derivation.ok).toBe(false);
     if (!derivation.ok) {
       expect(derivation.issues.some((issue) => issue.message.includes('properties'))).toBe(true);

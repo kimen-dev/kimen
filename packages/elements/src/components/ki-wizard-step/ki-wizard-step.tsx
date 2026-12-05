@@ -1,4 +1,14 @@
-import { AttrDeserialize, Component, Element, Listen, Method, Prop, Watch, h } from '@stencil/core';
+import {
+  AttrDeserialize,
+  Build,
+  Component,
+  Element,
+  Listen,
+  Method,
+  Prop,
+  Watch,
+  h,
+} from '@stencil/core';
 import { implicitSubmitHandlers } from '../../utils/implicit-submit';
 import { type KiFormSchema, checkSchemaFields, renderSchemaField } from '../ki-form/ki-form.schema';
 import { AuthoredForm, isFieldEnter } from '../ki-form/ki-form.owner';
@@ -68,6 +78,7 @@ export class KiWizardStep {
 
   @Watch('schema')
   syncFormOwner(): void {
+    if (!Build.isBrowser) return;
     if (this.schema) {
       this.disconnectedCallback();
     } else if (this.host.isConnected && !this.authoredForm) {

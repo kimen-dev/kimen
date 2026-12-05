@@ -4,6 +4,7 @@ import '../../../icons/arrow-up-down.js';
 import '../../../icons/ellipsis.js';
 import '../../../icons/search.js';
 import {
+  Build,
   Component,
   Element,
   Event,
@@ -53,7 +54,7 @@ function defineWhenUsed(
   tag: string,
   load: () => Promise<{ defineCustomElement: () => void }>,
 ): Promise<void> | undefined {
-  if (customElements.get(tag)) return undefined;
+  if (!Build.isBrowser || customElements.get(tag)) return undefined;
   const pending = pendingDefinitions.get(tag);
   if (pending) return pending;
   const loading = load().then(

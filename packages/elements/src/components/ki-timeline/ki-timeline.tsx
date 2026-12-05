@@ -102,10 +102,10 @@ export class KiTimeline {
   private release(row: TimelineRow): void {
     if (assignments.get(row.node) !== row) return;
     assignments.delete(row.node);
-    if (row.node.slot !== row.slot) return;
+    if (row.node.getAttribute('slot') !== row.slot) return;
 
     if (row.originalSlot === null) row.node.removeAttribute('slot');
-    else row.node.slot = row.originalSlot;
+    else row.node.setAttribute('slot', row.originalSlot);
   }
 
   private syncRows(announce = this.ready): void {
@@ -125,7 +125,7 @@ export class KiTimeline {
         if (announce) this.pending.add(node);
       }
 
-      if (node.slot !== row.slot) node.slot = row.slot;
+      if (node.getAttribute('slot') !== row.slot) node.setAttribute('slot', row.slot);
       entries.set(node, row);
     }
     for (const [node, row] of this.entries) {

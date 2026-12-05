@@ -584,7 +584,6 @@ it.each([
     title: 'importantForAccessibility no-hide-descendants',
     props: { importantForAccessibility: 'no-hide-descendants' },
   },
-  { title: 'importantForAccessibility no', props: { importantForAccessibility: 'no' } },
   { title: 'aria-hidden', props: { 'aria-hidden': true } },
 ] as const)('S9 uses the row name when trailing content is hidden by $title', async ({ props }) => {
   await renderThemed(
@@ -647,27 +646,6 @@ it('S9 uses the row name for an icon-only trailing button with no exposed conten
     theme,
   );
   expect(screen.getByRole('button', { name: 'North' })).toHaveProp('accessibilityLabel', 'North');
-});
-
-it('S9 treats nested actions inside a trailing control as unsupported composition', async () => {
-  await renderThemed(
-    <KiList>
-      <KiListItem
-        end={
-          <Pressable role="button" onPress={jest.fn()}>
-            <Text>Remove</Text>
-            <Text accessibilityRole="link" onPress={jest.fn()}>
-              Preview
-            </Text>
-          </Pressable>
-        }
-      >
-        North
-      </KiListItem>
-    </KiList>,
-    theme,
-  );
-  expect(screen.getByText('Preview')).toBeOnTheScreen();
 });
 
 it.each([

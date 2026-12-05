@@ -5,13 +5,19 @@
 # required check cannot disagree about what was scanned. `.semgrep/` is pinned
 # in-tree, so this needs no network at scan time.
 #
-# Usage: semgrep-scan.sh
+# Usage: semgrep-scan.sh [--preflight]
 #   Runs `semgrep` from PATH; falls back to `uvx` so a machine without it
 #   installed still gets the real verdict rather than a skip.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 SEMGREP_VERSION='1.185.0'
+preflight=false
+case "$#:${1:-}" in
+  0:) ;;
+  1:--preflight) preflight=true ;;
+  *) echo 'usage: semgrep-scan.sh [--preflight]' >&2; exit 2 ;;
+esac
 
 # Semgrep initializes local state even for --version. Give each run writable
 # config, logs and a version-cache path before probing either launcher.
@@ -48,7 +54,14 @@ installed_version() {
 found="$(installed_version)"
 
 if [ "$found" = "$SEMGREP_VERSION" ]; then
+  if [ "$preflight" = true ]; then
+    printf 'Semgrep %s is ready for offline release validation\n' "$found"
+    exit 0
+  fi
   runner=(semgrep)
+elif [ "$preflight" = true ] || [ "${KIMEN_OFFLINE_RELEASE:-}" = 1 ]; then
+  printf 'GATE semgrep: FAIL. The offline release requires prepared Semgrep %s on PATH. See docs/releasing.md.\n' "$SEMGREP_VERSION" >&2
+  exit 1
 elif command -v uvx >/dev/null 2>&1; then
   # Standalone invocations get the same private cache layout as the suite.
   runner=(bash scripts/gates/cache-env.sh -- bash -c '

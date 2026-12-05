@@ -116,7 +116,7 @@ describe('element size-budget mutation boundary', () => {
       {
         name: 'paired worst case (full Stencil runtime)',
         path: '/tmp/paired.ts',
-        limit: '12199 B',
+        limit: '15274 B',
       },
       {
         name: 'ki-gamma marginal cost (runtime excluded)',
@@ -127,7 +127,7 @@ describe('element size-budget mutation boundary', () => {
       {
         name: 'ki-gamma worst case (full Stencil runtime)',
         path: '/workspace/elements/dist/components/ki-gamma.js',
-        limit: '12199 B',
+        limit: '15274 B',
       },
       {
         name: 'ki-zeta marginal cost (runtime excluded)',
@@ -138,7 +138,7 @@ describe('element size-budget mutation boundary', () => {
       {
         name: 'ki-zeta worst case (full Stencil runtime)',
         path: '/workspace/elements/dist/components/ki-zeta.js',
-        limit: '12199 B',
+        limit: '15274 B',
       },
     ]);
   });
@@ -156,9 +156,9 @@ describe('element size-budget mutation boundary', () => {
       .map(({ name, limit }) => [name.split(' ')[0], limit]);
 
     expect(Object.fromEntries(limits)).toEqual({
-      paired: '14000 B',
-      'ki-gamma': '12199 B',
-      'ki-zeta': '12199 B',
+      paired: '17075 B',
+      'ki-gamma': '15274 B',
+      'ki-zeta': '15274 B',
     });
     const exceptionalGamma = new Map([
       ['ki-gamma', { sizeBudget: { worstCase: { brotli: 12_200 } } }],
@@ -170,7 +170,7 @@ describe('element size-budget mutation boundary', () => {
         onlyTag: 'ki-gamma',
         metadataByTag: exceptionalGamma,
       })[1].limit,
-    ).toBe('12200 B');
+    ).toBe('15275 B');
   });
 
   it('uses member paths when no generated composite entry is supplied', () => {

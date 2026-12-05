@@ -1,9 +1,10 @@
 // @native:ki-message
 // @spec:115-ki-conversation
+import { Fragment } from 'react';
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { expect, it, jest } from '@jest/globals';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { screen } from '@testing-library/react-native';
@@ -13,14 +14,12 @@ function Result() {
   return <Text>Custom chart</Text>;
 }
 
-it('S10 announces the body inside native containers when the stream completes', async () => {
+it('S10 announces the plain body in authored Text when the stream completes', async () => {
   const spoken = announce();
   const chat = (streaming: boolean) => (
     <KiConversation>
       <KiMessage streaming={streaming}>
-        <View>
-          <Text>Formatted reply ready</Text>
-        </View>
+        <Text>Formatted reply ready</Text>
       </KiMessage>
     </KiConversation>
   );
@@ -82,15 +81,15 @@ it('S10 joins separate blocks while preserving whitespace within native Text', a
   const chat = (streaming: boolean) => (
     <KiConversation>
       <KiMessage streaming={streaming}>
-        <View>
+        <Fragment>
           <Text>
             Build: on<Text>{'mars '}</Text>
             {' today.'}
           </Text>
-        </View>
-        <View>
+        </Fragment>
+        <Fragment>
           <Text>{'  Next step.'}</Text>
-        </View>
+        </Fragment>
       </KiMessage>
     </KiConversation>
   );

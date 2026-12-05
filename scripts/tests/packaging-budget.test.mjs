@@ -12,6 +12,7 @@ import {
   renderCompositeEntry,
   runSizeLimit,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
@@ -28,12 +29,58 @@ const components = ['ki-alpha', 'ki-beta', 'ki-gamma'].map((tag) => ({
 }));
 const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 
+test('packaging-budget scenario labels refer to the component discovery contract', async () => {
+  const [feature, source] = await Promise.all([
+    readFile(join(workspaceRoot, 'specs/068-component-discovery/feature.feature'), 'utf8'),
+    readFile(new URL(import.meta.url), 'utf8'),
+  ]);
+  const declared = new Set([...feature.matchAll(/^\s*# (S\d+)$/gmu)].map(([, id]) => id));
+  for (const [, id] of source.matchAll(/\btest\(['"](S\d+)\b/gu)) {
+    assert.ok(declared.has(id), `spec 068 has no ${id}`);
+  }
+});
+
 test('ATTW component entrypoints are derived and sorted from inventory', () => {
   const plan = createAttwPlan(components);
 
   assert.deepEqual(plan.componentEntrypoints, ['./ki-alpha', './ki-beta', './ki-gamma']);
   assert.deepEqual(plan.rootEntrypoints, ['.']);
   assert.deepEqual(plan.loaderEntrypoints, ['./loader', './register']);
+});
+
+test('the generated explainer data does not ship a duplicate copy in a source map', async () => {
+  const module = 'dist/generated/scenes/explainer.js';
+  const generated = join(workspaceRoot, 'packages/catalog', module);
+  assert.match(await readFile(generated, 'utf8'), /export const entry/u);
+  assert.doesNotMatch(await readFile(generated, 'utf8'), /sourceMappingURL/u);
+  assert.equal(existsSync(`${generated}.map`), false);
+  assert.ok(packageContentRules['@kimen/catalog'].unmappedModules.includes(module));
+});
+
+test('the release guide points to the source-map rules and explains the explainer exception', async () => {
+  const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
+  assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
+  assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+});
+
+test('packaging reports both publint failures and still checks Angular types', async () => {
+  const calls = [];
+  await assert.rejects(
+    checkPackaging({
+      workspaceRoot,
+      checkInventory: () => undefined,
+      discoverInventory: () => components,
+      discoverAnimationEntrypoints: () => ['./ki-scene-process'],
+      execute(_command, args) {
+        calls.push(args);
+        if (args[1] === 'publint' && ['packages/tokens', 'packages/react'].includes(args[2])) {
+          throw new Error(`publint failed for ${args[2]}`);
+        }
+      },
+    }),
+    /publint failed for packages\/tokens[\s\S]*publint failed for packages\/react/u,
+  );
+  assert.ok(calls.some((args) => args[1] === 'attw' && args[3] === 'packages/angular/dist'));
 });
 
 test('S1: packaging invokes publint once per publishable package and checks every component in one ATTW batch', async () => {
@@ -48,6 +95,7 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   assert.deepEqual(
     calls.filter(({ args }) => args[1] === 'publint').map(({ args }) => args[2]),
     [
+      'packages/react-native',
       'packages/tokens',
       'packages/elements',
       'packages/catalog',
@@ -61,6 +109,19 @@ test('S1: packaging invokes publint once per publishable package and checks ever
       'packages/vue',
       'packages/angular/dist',
     ],
+  );
+  const native = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/react-native/package.json'), 'utf8'),
+  );
+  const nativeAttw = calls.find(
+    ({ args }) => args[1] === 'attw' && args[3] === 'packages/react-native',
+  );
+  assert.ok(nativeAttw);
+  assert.deepEqual(
+    nativeAttw.args.slice(nativeAttw.args.indexOf('--entrypoints') + 1),
+    Object.keys(native.exports).filter(
+      (entry) => entry === './theme' || entry.startsWith('./theme/'),
+    ),
   );
   const animationAttw = calls.filter(
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
@@ -89,6 +150,12 @@ test('S1: packaging invokes publint once per publishable package and checks ever
         args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
     ),
   );
+  assert.ok(
+    calls.some(
+      ({ args }) => args[1] === 'attw' && args[3] === 'packages/react' && args.includes('./next'),
+    ),
+  );
+  assert.ok(calls.some(({ args }) => args.includes('scripts/tests/react-packed.test.mjs')));
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(
@@ -140,17 +207,16 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
   const elementsAttw = calls.filter(
     ({ args }) => args[1] === 'attw' && args.includes('packages/elements'),
   );
-  assert.equal(elementsAttw.length, 3);
-  const entrypoints = elementsAttw.map(({ args }) => args.slice(args.indexOf('--entrypoints') + 1));
-  assert.deepEqual(entrypoints.slice(0, 2), [['.'], ['./loader', './register']]);
-  assert.ok(entrypoints[2].some((path) => path.startsWith('./ki-')));
+  assert.equal(elementsAttw.length, 1);
+  const { args } = elementsAttw[0];
+  const entrypoints = args.slice(args.indexOf('--entrypoints') + 1);
+  assert.deepEqual(entrypoints.slice(0, 3), ['.', './loader', './register']);
+  assert.ok(entrypoints.some((path) => path.startsWith('./ki-')));
   assert.deepEqual(
-    entrypoints[2].filter((path) => path.startsWith('./icons/')),
+    entrypoints.filter((path) => path.startsWith('./icons/')),
     ['./icons/circle-check', './icons/alert-triangle'],
   );
-  for (const { args } of elementsAttw) {
-    assert.equal(args.includes('--ignore-rules'), false, args.join(' '));
-  }
+  assert.equal(args.includes('--ignore-rules'), false, args.join(' '));
 });
 
 test('S4: a component with no size allowance leaves every shipped limit unchanged', () => {
@@ -408,13 +474,19 @@ test('the legacy Elements loader application has zero bundle size growth', async
     write: false,
     outdir: 'dist',
   };
-  const measure = ({ outputFiles }) => {
+  const measure = async ({ outputFiles }) => {
     const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
     assert.ok(entry, 'the loader application has an entry chunk');
+    // esbuild assigns short names from the full split graph. Compare the entry
+    // with names assigned again from that entry alone.
+    const { code } = await esbuild.transform(entry.text, {
+      format: 'esm',
+      minifyIdentifiers: true,
+    });
     return {
       minified: entry.contents.length,
-      gzip: gzipSync(entry.contents).length,
-      brotli: brotliCompressSync(entry.contents).length,
+      gzip: gzipSync(code).length,
+      brotli: brotliCompressSync(code).length,
     };
   };
   const reference = await esbuild.build({
@@ -453,7 +525,7 @@ test('size budgets derive defaults and one entry per declared composite group', 
   );
   assert.deepEqual(config[0].path, ['dist/components/ki-alpha.js', 'dist/components/ki-beta.js']);
   assert.equal(config[0].limit, '8700 B');
-  assert.equal(config[1].limit, '12199 B');
+  assert.equal(config[1].limit, '15274 B');
 });
 
 test('a composite takes its largest reviewed marginal ceiling without changing other ceilings', () => {
@@ -467,16 +539,86 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
 
   assert.deepEqual(
     config.map(({ limit }) => limit),
-    ['9200 B', '12199 B', '8700 B', '12199 B'],
+    ['9200 B', '15274 B', '8700 B', '15274 B'],
   );
 });
 
+test('a gzip ceiling declared outside Select produces an enforced check', () => {
+  const config = createSizeLimitConfig({
+    components: [{ tag: 'ki-popover', budgetGroup: 'default' }],
+    groups: [],
+    metadataByTag: new Map([['ki-popover', { sizeBudget: { marginal: { gzip: 1 } } }]]),
+  });
+
+  assert.deepEqual(
+    config.find((check) => check.gzip),
+    {
+      name: 'ki-popover marginal gzip (runtime excluded)',
+      path: 'dist/components/ki-popover.js',
+      ignore: ['./stencil-client.js'],
+      gzip: true,
+      limit: '1 B',
+    },
+  );
+});
+
+test('Spec 005 caps the startup pair and managed-position entry independently', () => {
+  const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
+  const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
+  const config = createSizeLimitConfig({
+    components,
+    groups,
+    compositeEntries: { 'ki-select': '/tmp/ki-select-composite.ts' },
+    metadataByTag: new Map([
+      [
+        'ki-select',
+        {
+          sizeBudget: {
+            marginal: { brotli: 6_200, gzip: 9_500, managedPositionFallbackGzip: 3_240 },
+            worstCase: { brotli: 12_824 },
+          },
+        },
+      ],
+    ]),
+  });
+
+  assert.equal(config[0].limit, '6200 B');
+  assert.equal(config[1].limit, `${12_824 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+  const gzip = config.filter((check) => check.gzip);
+  assert.deepEqual(
+    gzip.map(({ path, entry, ignore, limit }) => ({ path, entry, ignore, limit })),
+    [
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-composite'],
+        ignore: ['./stencil-client.js'],
+        limit: '9000 B',
+      },
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-managed-position'],
+        ignore: ['./stencil-client.js'],
+        limit: '3240 B',
+      },
+    ],
+  );
+});
+
+test('Number Input Brotli caps reject the audited regression with the SSR runtime allowance', () => {
+  const [marginal, standalone] = createSizeLimitConfig({
+    components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
+    groups: [],
+  });
+  assert.equal(marginal.limit, '5825 B');
+  assert.equal(standalone.limit, `${12_182 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+});
+
 const approvedStartupCaps = new Map([
-  ['ki-form', [35_927, 42_429]],
-  ['ki-wizard', [36_720, 43_036]],
+  ['ki-form', [37_181, 46_404]],
+  ['ki-wizard', [38_014, 47_263]],
 ]);
 
-for (const tag of ['ki-calendar', 'ki-select', ...approvedStartupCaps.keys()]) {
+for (const tag of ['ki-calendar', 'ki-date-picker', ...approvedStartupCaps.keys()]) {
   test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
     const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
     assert.equal(results.length, 2);
@@ -573,4 +715,22 @@ test('size budget derivation fails closed on orphaned or partial groups', () => 
       }),
     /unknown.*ki-missing/iu,
   );
+});
+
+test('@spec:309-web-ssr-progressive-enhancement S15: Elements size checks built SSR without rebuilding the probe or packing', async () => {
+  const elements = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/elements/package.json')),
+  );
+  const size = elements.scripts.size;
+  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
+  assert.match(size, /ssr-process\.test\.mjs/u);
+  assert.match(size, /ssr-route-budget\.test\.mjs/u);
+  assert.match(size, /ssr-equivalence\.test\.mjs/u);
+  assert.match(size, /ssr-managed-slots\.test\.mjs/u);
+  assert.match(size, /node scripts\/ssr-size\.mjs/u);
+  assert.match(
+    size,
+    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
+  );
+  assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });
