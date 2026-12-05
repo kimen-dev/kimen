@@ -96,5 +96,6 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6513);
+  // Timeline Item includes the shared hover paint in its action bundle.
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_669);
 });
