@@ -751,6 +751,15 @@ const SELECT_RECONCILIATION_SHARED_DELTAS = {
   mcpAppsForm: { raw: 128, brotli: 69 },
 };
 
+// Resolving Select requests against the live options brings the MCP Apps gzip
+// document to 480,345 B, the form document to 397,539 B raw and 91,781 B gzip,
+// and MCP startup to 1,052,925 B gzip with bundled zlib. Allow 64 B above each.
+const SELECT_LIVE_VALUE_SHARED_DELTAS = {
+  mcpApps: { gzip: 90 },
+  mcpAppsForm: { raw: 201, gzip: 102 },
+  mcpServer: { gzip: 87 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -824,6 +833,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
     SELECT_RECONCILIATION_SHARED_DELTAS,
+    SELECT_LIVE_VALUE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -132,7 +132,9 @@ export const packageContentRules = Object.freeze({
     // The merged ceiling retains both branches' allowances above their common base.
     // Select localization and managed layout unpack to 5,572,684 B. Allow 64 B.
     // Shared Select reconciliation unpacks to 5,572,812 B. Allow 64 B.
-    budget: Object.freeze({ packed: 1_374_414, unpacked: 5_572_876 }),
+    // Live Select value resolution now packs to 1,374,426 B and unpacks to
+    // 5,573,013 B with bundled zlib. Allow 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_374_490, unpacked: 5_573_077 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
