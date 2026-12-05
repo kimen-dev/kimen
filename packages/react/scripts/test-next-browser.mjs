@@ -5,6 +5,9 @@ import { clearTimeout, setTimeout } from 'node:timers';
 import { fileURLToPath } from 'node:url';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
+const reporter = fileURLToPath(
+  new URL('../../../scripts/lib/required-node-browser-tests.mjs', import.meta.url),
+);
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' };
 const run = (args, cwd, runEnv = env) =>
   execFileSync(process.execPath, args, { cwd, env: runEnv, stdio: 'inherit' });
@@ -43,7 +46,18 @@ try {
       });
     });
     // The smoke test uses the same prepared Playwright engine as the workspace gate.
-    run(['--test', 'tests/next.browser.spec.mjs'], packageRoot, { ...env, KIMEN_NEXT_URL: url });
+    run(
+      [
+        '--test',
+        '--test-reporter=spec',
+        '--test-reporter-destination=stdout',
+        `--test-reporter=${reporter}`,
+        '--test-reporter-destination=stderr',
+        'tests/next.browser.spec.mjs',
+      ],
+      packageRoot,
+      { ...env, KIMEN_NEXT_URL: url },
+    );
   }
 } finally {
   if (server && server.exitCode === null && server.signalCode === null) {

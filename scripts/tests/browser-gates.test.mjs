@@ -26,6 +26,39 @@ const nodeConfig = join(repositoryRoot, 'packages/elements/vitest.node.config.ts
 const suiteGate = join(repositoryRoot, 'scripts/gates/gates-suite.sh');
 const temporaryRoot = await realpath(tmpdir());
 
+test('the Next gate rejects an empty Node test file', async () => {
+  const fixture = await mkdtemp(join(temporaryRoot, 'next-empty-tests-'));
+  const path = join(fixture, 'next.browser.spec.mjs');
+  const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      {
+        encoding: 'utf8',
+        env,
+      },
+    );
+  try {
+    const runner = await readFile(
+      join(repositoryRoot, 'packages/react/scripts/test-next-browser.mjs'),
+      'utf8',
+    );
+    assert.match(runner, /--test-reporter=/u);
+    await writeFile(path, '');
+    const empty = run();
+    assert.equal(empty.status, 1, empty.stderr);
+    assert.match(empty.stderr, /ran zero tests/u);
+    await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
+    const executed = run();
+    assert.equal(executed.status, 0, executed.stderr);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
 const executableScript = [
   'import { chromium, firefox, webkit } from',
   "  './packages/elements/node_modules/playwright/index.mjs';",
