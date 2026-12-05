@@ -84,7 +84,10 @@ export function expectFixture(example: TestInstance, fixture: FixtureNode) {
 
 export function authoredSvgShapes(fixture: Fixture): readonly FixtureSvgShape[] {
   if (typeof fixture === 'string') return [];
-  if (fixture.tag === 'svg') return fixture.props['shapes'] as readonly FixtureSvgShape[];
+  if (fixture.tag === 'svg')
+    return fixture.props['nativeGlyph']
+      ? []
+      : (fixture.props['shapes'] as readonly FixtureSvgShape[]);
   return [...fixture.children, ...Object.values(fixture.slots).flat()].flatMap(authoredSvgShapes);
 }
 

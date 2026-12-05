@@ -66,7 +66,8 @@ function collectIcons(node) {
   if (typeof node === 'string') return;
   for (const [name, value] of Object.entries(node.props)) {
     if (
-      (name === 'icon' ||
+      (name === 'nativeGlyph' ||
+        name === 'icon' ||
         name.endsWith('Icon') ||
         name.endsWith('IconName') ||
         name === 'iconName' ||

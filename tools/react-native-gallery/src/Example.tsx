@@ -1,3 +1,4 @@
+import { KiIcon } from '@kimen/react-native/ki-icon';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiSwitchProps } from '@kimen/react-native/ki-switch';
 import { KiTableContent } from '@kimen/react-native/ki-table';
@@ -157,6 +158,8 @@ const svgShapes = { circle: Circle, path: Path, rect: Rect };
 function Media({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  const nativeGlyph = node.props['nativeGlyph'];
+  if (typeof nativeGlyph === 'string') return <KiIcon name={nativeGlyph} />;
   if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
     return (
       <Image

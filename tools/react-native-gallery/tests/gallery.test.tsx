@@ -356,6 +356,27 @@ function contrast(ink: ReactNative.ColorValue, fill: ReactNative.ColorValue): nu
   return Math.max(light, dark) / Math.min(light, dark);
 }
 
+it.each(appearances)(
+  'S1 keeps the Add glyph legible within its control in $theme.id $scheme',
+  async ({ theme, scheme }) => {
+    const page = pages.find(({ tag }) => tag === 'ki-icon-button');
+    if (!page) throw new Error('Missing icon button page');
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
+    const button = screen.getByRole('button', { name: 'Add' });
+    const [glyph] = button.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+    expect(glyph).toBeOnTheScreen();
+    const [surface] = button.queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    const fill = StyleSheet.flatten(surface?.props['style'])?.backgroundColor;
+    expect(contrast(glyph?.props['color'], fill)).toBeGreaterThanOrEqual(3);
+  },
+);
+
 it('S1 gives a projected tooltip anchor a full touch target and preserves its long press', async () => {
   await render(<Gallery />);
   await openComponent('ki-tooltip');
