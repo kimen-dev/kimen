@@ -291,6 +291,7 @@ function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base:
     const inside = backdrop(lineage, base);
     const opacity = lineage.reduce((alpha, parent) => alpha * (style(parent).opacity ?? 1), 1);
     const indicator = (
+      kind: 'outline' | 'border' | 'shadow',
       color: unknown,
       width: number | undefined,
       surfaces: readonly RGBA[],
@@ -302,6 +303,7 @@ function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base:
       return [
         {
           host,
+          kind,
           color,
           width,
           contrast: Math.max(...surfaces.map((surface) => paintRatio(resolved, surface))),
@@ -311,11 +313,13 @@ function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base:
     const outlineOffset = paint.outlineOffset ?? 0;
     return [
       ...indicator(
+        'outline',
         paint.outlineColor,
         paint.outlineWidth,
         outlineOffset < 0 ? [inside] : outlineOffset > 0 ? [outside] : [outside, inside],
       ),
       ...indicator(
+        'border',
         paint.borderColor,
         paint.borderWidth,
         [outside, inside],
@@ -323,7 +327,7 @@ function focusPaint(node: TestInstance, focusColors: ReadonlySet<unknown>, base:
       ),
       ...(Array.isArray(paint.boxShadow)
         ? paint.boxShadow.flatMap(({ color, spreadDistance, inset }) =>
-            indicator(color, spreadDistance, [inset ? inside : outside]),
+            indicator('shadow', color, spreadDistance, [inset ? inside : outside]),
           )
         : []),
     ];
@@ -544,14 +548,17 @@ export async function inspectFocus(
     await fireEvent(host, 'blur');
     const blurred = focusPaint(host, focusColors, base);
     const signature = (items: typeof focused) =>
-      JSON.stringify(items.map(({ color, width, contrast }) => [color, width, contrast]));
+      JSON.stringify(
+        items.map(({ kind, color, width, contrast }) => [kind, color, width, contrast]),
+      );
     if (
       !focused.some(
-        ({ host, color, width, contrast }) =>
+        ({ host, kind, color, width, contrast }) =>
           contrast >= 3 &&
           !before.some(
             (item) =>
               item.host === host &&
+              item.kind === kind &&
               item.color === color &&
               item.width === width &&
               item.contrast >= 3,

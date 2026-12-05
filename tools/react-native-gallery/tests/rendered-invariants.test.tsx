@@ -35,7 +35,12 @@ function FocusProbe({ ink, sticky }: { readonly ink: string; readonly sticky: bo
         accessibilityLabel="Focus probe"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(sticky)}
-        style={{ outlineColor: ink, outlineWidth: focused ? 2 : 0 }}
+        style={{
+          borderColor: ink,
+          borderWidth: 2,
+          outlineColor: ink,
+          outlineWidth: focused ? 2 : 0,
+        }}
       />
     </View>
   );
