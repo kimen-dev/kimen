@@ -652,6 +652,14 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
+// Root catalog provenance and the chart label paint order bring MCP startup to
+// 4,439,553 B raw, 1,051,166 B gzip and 759,237 B Brotli with bundled zlib.
+// The full MCP Apps document is 478,686 B gzip. Allow 64 B above each.
+const GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS = {
+  mcpServer: { raw: 67, gzip: 470, brotli: 175 },
+  mcpApps: { gzip: 177 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -714,6 +722,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     STENCIL_4456_RUNTIME_SHARED_DELTAS,
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    GATE_BLIND_SPOTS_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
