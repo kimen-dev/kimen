@@ -1,5 +1,5 @@
 // @spec:301-catalog-host-options
-import { catalogData, createCatalog } from '@kimen/catalog';
+import { catalogData, createCatalog, validateUiSpec } from '@kimen/catalog';
 import { animationCatalog } from '@kimen/catalog/animation';
 import { expect, it, vi } from 'vitest';
 import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
@@ -149,6 +149,47 @@ it('S13 refuses a reconstructed chart with a hand-narrowed plot contract', () =>
     expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
   }
   expectUnverifiedCatalog(structuredClone(candidate));
+});
+
+it('S13 routes a standalone histogram registration to artifacts that advertise only its plots', () => {
+  const chart = catalogData.components['ki-chart'];
+  const registration = createCatalog({
+    components: {
+      'ki-chart': {
+        ...chart,
+        props: { ...chart.props, type: { ...chart.props.type, values: ['histogram'] } },
+      },
+    },
+  });
+  if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
+  const { catalog } = registration;
+  const validate = (type: string) =>
+    validateUiSpec(
+      {
+        version: 1,
+        root: {
+          component: 'ki-chart',
+          props: {
+            type,
+            heading: 'Runs',
+            description: 'Daily runs',
+            data: { rows: [{ runs: 1 }] },
+            x: { field: 'runs', type: 'quantitative' },
+          },
+        },
+      },
+      { catalog },
+    );
+  expect(validate('histogram').ok).toBe(true);
+  expect(validate('heatmap').ok).toBe(false);
+  for (const [derive, subpath] of rootDerivations) {
+    const outcome = derive(catalog);
+    expect(outcome).toMatchObject({ ok: false, issues: [{ code: 'restricted-catalog' }] });
+    expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+  const schema = JSON.stringify(hostSchema(catalog));
+  expect(schema).toContain('"const":"histogram"');
+  expect(schema).not.toContain('"const":"heatmap"');
 });
 
 it('S13 checks the component map again when a previously accepted catalog is edited', () => {

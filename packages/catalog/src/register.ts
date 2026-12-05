@@ -20,7 +20,12 @@ import {
   type ScalarDetailField,
   validActionDetails,
 } from './action-detail.js';
-import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
+import {
+  chartPlotContracts,
+  chartPropKinds,
+  chartProperty,
+  type ChartPropKind,
+} from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { captureCatalogBase, freezeCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
@@ -692,6 +697,16 @@ export function createCatalog(
     });
   }
 
+  const chart = components['ki-chart'];
+  if (chart) {
+    restricted ||= chartPlotContracts().some(
+      ([plot, { required, optional }]) =>
+        chart.props['type']?.values?.includes(plot) !== true ||
+        [...Object.keys(required), ...Object.keys(optional)].some(
+          (name) => !Object.hasOwn(chart.props, name),
+        ),
+    );
+  }
   const catalog: Catalog = {
     catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
     components: sortedRecord(Object.entries(components)),
