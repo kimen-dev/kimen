@@ -20,6 +20,8 @@ import {
   styles,
 } from './overlay-support.js';
 
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
+
 const { overlayTheme, renderOverlay } = overlayTests([baseTooltip, tooltipMaterial]);
 
 const trigger = (onPress?: () => void) => (
@@ -130,6 +132,41 @@ it('S7 leaves a composed button name to native and keeps its tooltip hint', asyn
   expect(action('Delete budget.csv').props.accessibilityLabel).toBeUndefined();
   expect(action('Delete budget.csv').props.accessibilityHint).toBe('Delete');
 });
+
+it.each([
+  ['android', 'mouse'],
+  ['ios', 'pen'],
+] as const)(
+  'S1 S2 S12 follows %s %s hover from the trigger to the preview and dismisses on exit',
+  async (platform, pointerType) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    jest.useFakeTimers();
+    enablePressabilityPointerHover();
+    measureFrames([40, 200, 44, 44], [40, 200, 44, 44]);
+    await renderOverlay(tooltip(), { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } });
+    const graph = action('Graph');
+    await dispatchPointer(graph, 'pointerEnter', 'touch');
+    expect(hasPreview()).toBeNull();
+
+    await dispatchPointer(graph, 'pointerEnter', pointerType);
+    await fireEvent(preview(), 'layout', layout(60, 30));
+    expect(styles(preview()).opacity).toBe(1);
+    await dispatchPointer(graph, 'pointerLeave', pointerType);
+    await act(() => jest.runOnlyPendingTimersAsync());
+    expect(hasPreview()).toBeNull();
+
+    await dispatchPointer(graph, 'pointerEnter', pointerType);
+    await fireEvent(preview(), 'layout', layout(60, 30));
+    expect(preview().props.pointerEvents).toBe('auto');
+    await dispatchPointer(graph, 'pointerLeave', pointerType);
+    await dispatchPointer(preview(), 'pointerEnter', pointerType);
+    await act(() => jest.runOnlyPendingTimersAsync());
+    expect(styles(preview()).opacity).toBe(1);
+    await dispatchPointer(preview(), 'pointerLeave', pointerType);
+    await act(() => jest.runOnlyPendingTimersAsync());
+    expect(hasPreview()).toBeNull();
+  },
+);
 
 it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');

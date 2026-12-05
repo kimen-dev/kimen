@@ -370,10 +370,10 @@ to measure and clamp to the resulting content area.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Android hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
-| S2 | Adapted | Releasing the held trigger or moving Android hardware focus dismisses the corresponding preview. |
+| S1 | Adapted | Mouse or pen entry reveals supplementary content on hosts that deliver pointer events. Android hardware focus, long press, and the accessibility hint support the native touch and focus paths. |
+| S2 | Adapted | Mouse or pen exit from the trigger and preview dismisses the hovered preview. Releasing a touch hold or moving Android hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
+| S12 | Adapted | A mouse or pen can move from the trigger onto the preview on hosts that deliver pointer events. The touch and focus previews stay passive. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | Android hardware focus reveals the tooltip. On iOS, long press reveals it and the trigger retains its accessibility hint. iPhone Fabric gates View focus events behind the internal `enableImperativeFocus` flag. |

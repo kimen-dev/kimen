@@ -8,6 +8,7 @@ import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { isDirectHoverPointer } from './hover-pointer.js';
 import { useComponentTheme } from './theme-context.js';
 
 type Variant = NonNullable<KiButtonProps['variant']>;
@@ -196,13 +197,7 @@ export function Control({
 
   // Capture keeps the typed pointer payload when Pressability owns the target phase.
   function updateHover(event: PointerEvent, hovering: boolean) {
-    const { pointerType } = event.nativeEvent;
-    if (
-      event.target === event.currentTarget &&
-      (pointerType === 'mouse' || pointerType === 'pen')
-    ) {
-      setHovered(hovering);
-    }
+    if (isDirectHoverPointer(event)) setHovered(hovering);
   }
 
   const control = (

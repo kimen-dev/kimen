@@ -249,8 +249,10 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. A touch hold reveals the preview. Android
-  hardware focus also reveals it. A tap runs the original action. The tooltip also accepts a
+  and a supplementary `label`. A touch hold or Android hardware focus reveals
+  the preview. On hosts that deliver pointer events, mouse and pen hover also
+  reveal it. Moving onto the preview keeps it visible until the pointer leaves.
+  A tap runs the original action. The tooltip also accepts a
   `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
