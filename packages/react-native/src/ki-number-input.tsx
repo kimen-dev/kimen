@@ -15,6 +15,7 @@ import type { AccessibilityActionInfo } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { useAnnouncement } from './activity.js';
+import { useFocusOutline } from './content-focus.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
 import type { KiNumberInputProps } from './generated/ki-number-input.js';
@@ -72,6 +73,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     !disabled &&
     increase !== candidate &&
     (max === undefined || candidate === undefined || candidate < max);
+  const decrementFocus = useFocusOutline(!canDecrease);
+  const incrementFocus = useFocusOutline(!canIncrease);
   const target = tokens['ki-control-size-touch'];
   const actions: AccessibilityActionInfo[] = [];
   if (canDecrease) actions.push({ name: 'decrement' });
@@ -122,6 +125,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     const ink =
       tokens[available ? 'ki-number-input-stepper-fg' : 'ki-number-input-stepper-disabled-fg'];
     const glyphSize = tokens['ki-typography-size-body'];
+    const focus = up ? incrementFocus : decrementFocus;
     const activate = () => {
       step(next, available);
     };
@@ -132,6 +136,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
         accessibilityState={{ disabled: !available }}
         disabled={!available}
         focusable={available}
+        onFocus={focus.onFocus}
+        onBlur={focus.onBlur}
         onPress={activate}
         onAccessibilityTap={activate}
         style={{
@@ -142,6 +148,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           paddingStart: tokens['ki-number-input-stepper-padding-inline'],
           paddingEnd: tokens['ki-number-input-stepper-padding-inline'],
           backgroundColor: tokens['ki-number-input-stepper-bg'],
+          ...focus.outline,
         }}
       >
         {glyph && (

@@ -50,6 +50,23 @@ export function useContentFocus() {
   return { focused: android && focused, focusEvents };
 }
 
+export function useFocusOutline(disabled = false) {
+  const { tokens } = useThemeContext().value;
+  const [focused, setFocused] = useState(false);
+  return {
+    onFocus: () => { setFocused(!disabled); },
+    onBlur: () => { setFocused(false); },
+    outline:
+      focused && !disabled
+        ? {
+            outlineColor: tokens['ki-focus-ring-color'],
+            outlineWidth: tokens['ki-focus-ring-width'],
+            outlineOffset: tokens['ki-focus-ring-offset'],
+          }
+        : undefined,
+  };
+}
+
 /** Focus paint for a content action, including Android versions without outset shadows. */
 export function ContentFocus({ radius }: { readonly radius: number }): ReactElement {
   const { tokens } = useThemeContext().value;
