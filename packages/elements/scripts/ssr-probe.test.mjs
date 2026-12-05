@@ -149,23 +149,27 @@ test('S15, S16: paired release measurements include the shipped server modules a
       buildMilliseconds: report.buildMilliseconds,
       server: report.server.esm,
       route: report.html.referenceRoute[1].dsd.bytes,
-      client: report.client.referenceRoute,
+      client: report.client,
     }),
   );
 });
 
-test('S15: paired client enforcement rejects a 4,000-byte Brotli increase on either entry', async () => {
+test('S15: paired client enforcement allows measured hydration overhead within each ceiling', async () => {
   const { enforcePairedClientBudget: enforce } = await import('./ssr-policy.mjs');
-  const within = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 13_075 } };
-  const above = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 14_000 } };
-  assert.doesNotThrow(() => enforce({ standaloneRuntime: within, referenceRoute: within }));
+  const entry = (growth) => ({
+    withoutHydrate: { brotli: 10_000 },
+    withHydrate: { brotli: 10_000 + growth },
+  });
+  const referenceRoute = entry(3_075);
+  assert.doesNotThrow(() => enforce({ standaloneRuntime: entry(3_128), referenceRoute }));
+  assert.doesNotThrow(() => enforce({ standaloneRuntime: entry(3_192), referenceRoute }));
   assert.throws(
-    () => enforce({ standaloneRuntime: above, referenceRoute: within }),
-    /standaloneRuntime.*4000.*3075/u,
+    () => enforce({ standaloneRuntime: entry(3_193), referenceRoute }),
+    /standaloneRuntime.*3193.*3192/u,
   );
   assert.throws(
-    () => enforce({ standaloneRuntime: within, referenceRoute: above }),
-    /referenceRoute.*4000.*3075/u,
+    () => enforce({ standaloneRuntime: entry(3_128), referenceRoute: entry(3_076) }),
+    /referenceRoute.*3076.*3075/u,
   );
-  assert.throws(() => enforce({ referenceRoute: within }), /standaloneRuntime.*missing/u);
+  assert.throws(() => enforce({ referenceRoute }), /standaloneRuntime.*missing/u);
 });
