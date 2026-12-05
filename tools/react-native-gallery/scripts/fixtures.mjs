@@ -298,11 +298,17 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       props.valueJson = attributes.value;
     }
     if (deprecatedVariants.has(tag) && props.variant === 'tertiary') props.variant = 'secondary';
-    if (tag === 'ki-chart')
-      Object.assign(
-        props,
-        chartData.chartExamples[attributes['data-example']] ?? chartData.advancedCharts[props.type],
-      );
+    if (tag === 'ki-chart') {
+      const name = attributes['data-example'];
+      const fixture = Object.hasOwn(chartData.chartExamples, name)
+        ? chartData.chartExamples[name]
+        : Object.hasOwn(chartData.advancedCharts, props.type)
+          ? chartData.advancedCharts[props.type]
+          : undefined;
+      for (const [key, value] of Object.entries(fixture ?? {})) {
+        if (contract.has(key)) props[key] = value;
+      }
+    }
     if (tag === 'ki-markdown') {
       const source = children(node)
         .map((child) => child.value ?? '')
