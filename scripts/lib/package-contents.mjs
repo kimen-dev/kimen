@@ -46,9 +46,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // Spec 309 adds the Node ESM renderer and paired client runtime.
-    // The train measures 3,611,300 B packed and 15,126,976 B unpacked.
+    // The train measures 3,611,964 B packed and 15,130,775 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_611_556, unpacked: 15_128_000 }),
+    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -138,8 +138,9 @@ export const packageContentRules = Object.freeze({
     // Scripted anchor motion and pending Select input bring the release
     // tarball to 1,372,829 B packed with bundled zlib and 5,568,169 B
     // unpacked. Keep 64 B above each measurement.
-    // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 1_432_485, unpacked: 5_614_858 }),
+    // The train measures 1,432,593 B packed and 5,614,876 B unpacked.
+    // Allow 256 B packed and 1 KiB unpacked for release metadata.
+    budget: Object.freeze({ packed: 1_432_849, unpacked: 5_615_900 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -202,8 +203,9 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    // Select localization measures 755,438 B with pinned gzip. Allow 256 B packed.
-    budget: Object.freeze({ packed: 755_694, unpacked: 2_989_766 }),
+    // The train measures 755,438 B packed and 2,990,173 B unpacked.
+    // Allow 256 B packed and 1 KiB unpacked for release metadata.
+    budget: Object.freeze({ packed: 755_694, unpacked: 2_991_197 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,

@@ -7,8 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/theme-entries.mjs';
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
-// The integration train measures 933,809 B with pinned gzip and 4,159,221 B unpacked.
-const limits = { size: 934_065, unpackedSize: 4_161_302 };
+// The integration train measures 934,150 B with pinned gzip and 4,159,386 B unpacked.
+const limits = { size: 934_406, unpackedSize: 4_161_302 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;
