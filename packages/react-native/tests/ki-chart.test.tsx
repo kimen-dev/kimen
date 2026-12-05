@@ -194,11 +194,20 @@ it.each(['line', 'area', 'scatter'] as const)(
     expectMeasureScale(coordinates(line));
     if (type === 'area') {
       const area = first(paths.filter((path) => path.endsWith('Z')));
-      const [left, , , , right, lastY] = coordinates(line);
-      const [rightEdge, rightBase, leftEdge, leftBase] = coordinates(area).slice(6);
-      expect([rightEdge, leftEdge]).toEqual([right, left]);
-      expect(rightBase).toBe(leftBase);
-      expect(rightBase).toBeGreaterThan(Number(lastY));
+      const lineVertices = coordinates(line);
+      const fillVertices = coordinates(area);
+      expect(fillVertices).toHaveLength(lineVertices.length + 4);
+      expect(fillVertices.slice(0, lineVertices.length)).toEqual(lineVertices);
+
+      const [left, , , , right] = lineVertices;
+      const [rightEdge, rightBase, leftEdge, leftBase] = fillVertices.slice(lineVertices.length);
+      expect(rightEdge).toBeCloseTo(Number(right), 2);
+      expect(leftEdge).toBeCloseTo(Number(left), 2);
+      const zero = hosts('RNSVGLine').at(-1)?.props;
+      expect(Number(zero?.y1)).toBeCloseTo(labelCoordinate('0', 'y'));
+      expect(rightBase).toBe(Number(zero?.y1));
+      expect(leftBase).toBe(Number(zero?.y2));
+      expect(rightBase).toBeGreaterThan(Math.max(...lineVertices.filter((_, index) => index % 2)));
     }
   },
 );
