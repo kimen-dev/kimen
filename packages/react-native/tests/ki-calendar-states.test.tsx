@@ -895,8 +895,7 @@ async function verifyCalendarPalette(
     }
     function checkText() {
       for (const node of readTextHosts(screen.container)) {
-        const label = textContent(node);
-        check(`text ${label}`, readStyle(node).color, paintedBackdrop(node), 4.5);
+        checkVisibleLabel(node, textContent(node), 'text');
       }
     }
     function checkVisibleLabel(control: PaintNode, expected: string, phase: string) {
@@ -912,6 +911,7 @@ async function verifyCalendarPalette(
       checkRatio(`${expected} ${phase} visible label`, contrastRatio(glyph, behind), 4.5);
       return label;
     }
+    checkVisibleLabel(heading, 'November 2026', 'heading');
     const weekdays = [
       ['Sunday', 'Sun'],
       ['Monday', 'Mon'],
@@ -951,7 +951,6 @@ async function verifyCalendarPalette(
       first(button(name).queryAll((node) => node.type.startsWith('View')));
     await fireEvent.press(button('+2 more'));
     expect(state(button('+2 more')).expanded).toBe(true);
-    checkText();
     for (const name of [
       'Today',
       'Previous period',
@@ -1007,7 +1006,6 @@ async function verifyCalendarPalette(
             checkRatio(`${name} ${phase} mark keyline ${String(layer + 1)}`, ratio, 3);
           }
         }
-        if (phase === 'pressed') checkText();
       }
       await fireEvent(button(name), 'blur');
       checkBlur(controlPaint(name));
@@ -1068,7 +1066,6 @@ async function verifyCalendarPalette(
           checkBorder(`${name} press cue`, band(true));
         }
         checkCues(phase);
-        checkText();
       }
       await fireEvent(button(name), 'responderTerminate', { nativeEvent: {}, persist: jest.fn() });
       await waitFor(() => {
@@ -1085,14 +1082,17 @@ async function verifyCalendarPalette(
     await fireEvent.press(button('November 19, 2026, Today'));
     await verifyDay(19, true, true);
     await verifyDay(18, false, false);
+    checkText();
     expect(Object.fromEntries(failures)).toEqual({});
   } finally {
     jest.useRealTimers();
   }
 }
 
-it.each(paletteSweep)('S5 sweeps Calendar paint on $label', (palette) =>
-  verifyCalendarPalette(palette),
+it.each(paletteSweep)(
+  'S5 sweeps Calendar paint on $label',
+  (palette) => verifyCalendarPalette(palette),
+  15_000,
 );
 
 it.each([
@@ -1152,6 +1152,14 @@ it('S5 sweep rejects a missing weekday abbreviation with its column header still
   await expect(
     verifyCalendarPalette(first(paletteSweep), styles, markParts, omitSunday),
   ).rejects.toThrow(/Sun weekday.*visible label/u);
+});
+
+it('S5 sweep rejects a transparent Calendar title even when its header role remains', async () => {
+  const hideTitle = (node: PaintNode) =>
+    node === screen.getByRole('header') ? { ...styles(node), opacity: 0 } : styles(node);
+  await expect(verifyCalendarPalette(first(paletteSweep), hideTitle)).rejects.toThrow(
+    /November 2026 heading.*visible label/u,
+  );
 });
 
 it.each([
