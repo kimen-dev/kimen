@@ -3,7 +3,7 @@ import type { Frame, FrameLocator, Page } from 'playwright';
 import type {
   SelectAccessibilityInspection,
   SelectAccessibilityTree,
-} from '../browser-tests/chromium-atk-text';
+} from '../browser-tests/chromium-select-accessibility';
 
 export async function testerFrame(iframe: FrameLocator): Promise<Frame> {
   const owner = await iframe.owner().elementHandle({ timeout: 3000 });
@@ -117,6 +117,15 @@ export async function inspectSelectAccessibility(
     await trigger.press('ArrowDown');
     const row = probe.getByRole('option', { name: 'All countries', exact: true });
     await row.waitFor({ state: 'visible', timeout: 3000 });
+    await row.evaluate((option) => {
+      const control = option.getRootNode() as ShadowRoot;
+      if (
+        control.querySelector('[part="trigger"]')?.getAttribute('aria-activedescendant') !==
+        option.id
+      ) {
+        throw new Error('the platform option is not the active Select descendant');
+      }
+    });
     const open = await capture();
 
     await row.evaluate((option) => option.removeAttribute('lang'));
@@ -139,7 +148,20 @@ export async function inspectSelectAccessibility(
 
     await probe.locator('[part="value"]').evaluate((value) => value.removeAttribute('lang'));
     const inheritedValue = await capture();
-    return { format, trees: { open, inheritedOption, committed, inheritedValue } };
+    await probe.evaluate(() => {
+      const control = document
+        .querySelector('ki-select')
+        ?.shadowRoot?.querySelector('[part="trigger"]');
+      const value = control?.querySelector('[part="value"]');
+      if (!control || !value) throw new Error('missing committed Select text');
+      const detached = document.createElement('span');
+      detached.lang = 'en';
+      detached.textContent = value.textContent;
+      document.body.append(detached);
+      control.setAttribute('role', 'button');
+    });
+    const detachedValue = await capture();
+    return { format, trees: { open, inheritedOption, committed, inheritedValue, detachedValue } };
   } finally {
     await Promise.all([inspector?.close(), probe?.close(), browserSession.detach()]);
   }

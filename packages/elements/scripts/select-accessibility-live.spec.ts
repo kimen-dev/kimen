@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { inspectSelectAccessibility } from './select-accessibility-browser-command';
 
 it.skipIf(process.platform !== 'linux' && process.platform !== 'darwin')(
-  'S33 collects all four platform trees from the focused live Select',
+  'S33 collects platform trees and the detached-value control from the focused live Select',
   async () => {
     const actions: string[] = [];
     let api = 'blink';
@@ -47,7 +47,13 @@ it.skipIf(process.platform !== 'linux' && process.platform !== 'darwin')(
       press: mark,
       evaluate: () => true,
     };
-    const option = { waitFor: vi.fn(), evaluate: () => mark('change option mirror') };
+    const option = {
+      waitFor: vi.fn(),
+      evaluate: vi
+        .fn()
+        .mockImplementationOnce(() => mark('assert active option'))
+        .mockImplementation(() => mark('change option mirror')),
+    };
     const value = { evaluate: () => mark('change committed mirror') };
     const probe = {
       route: (_url: string, handler: (route: unknown) => void) =>
@@ -61,6 +67,7 @@ it.skipIf(process.platform !== 'linux' && process.platform !== 'darwin')(
       close: vi.fn(),
       waitForFunction: vi.fn(),
       getByRole: () => option,
+      evaluate: () => mark('detach the matching text from the value'),
       locator: (selector: string) => (selector.includes('trigger') ? trigger : value),
     };
     const mockedPages = [probe, inspector];
@@ -93,6 +100,7 @@ it.skipIf(process.platform !== 'linux' && process.platform !== 'darwin')(
     expect(actions).toEqual([
       'focus',
       'ArrowDown',
+      'assert active option',
       'blink',
       native,
       'change option mirror',
@@ -103,6 +111,9 @@ it.skipIf(process.platform !== 'linux' && process.platform !== 'darwin')(
       'blink',
       native,
       'change committed mirror',
+      'blink',
+      native,
+      'detach the matching text from the value',
       'blink',
       native,
     ]);

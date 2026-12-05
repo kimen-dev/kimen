@@ -14,10 +14,11 @@ import { defineCustomElement as defineKiOption } from '../dist/components/ki-opt
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
 import { expectAccessible } from './axe';
 import {
-  atkTextLanguages,
+  selectPlatformLanguages,
+  type SelectPart,
   type SelectAccessibilityInspection,
   type SelectAccessibilityTree,
-} from './chromium-atk-text';
+} from './chromium-select-accessibility';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { selectValueCases, type Choice } from './fixtures/select-value-cases';
@@ -154,30 +155,21 @@ function blinkLanguages(tree: string[], role: RegExp, name: string): string[] {
   return [...new Set(nodes.map((line) => /\blanguage='([^']+)'/u.exec(line)?.[1] ?? ''))];
 }
 
-function macLanguages(tree: string[], text: string): (string | null)[] {
-  const matches = tree.filter(
-    (line) =>
-      ['AXTitle', 'AXDescription', 'AXLabel'].some((key) => line.includes(`${key}='${text}'`)) ||
-      (line.includes(`AXValue='${text}'`) && !line.includes('AXComboBox')),
-  );
-  return [...new Set(matches.map((line) => /\bAXLanguage='([^']+)'/u.exec(line)?.[1] ?? null))];
-}
-
 function expectChromiumLanguages(
   tree: SelectAccessibilityTree,
   format: SelectAccessibilityInspection['format'],
-  ...runs: [role: RegExp, text: string, language: string][]
+  ...runs: [part: SelectPart, role: RegExp, text: string, language: string][]
 ): void {
   const { blink, platform, focused } = tree;
   expect(focused).toBe(true);
-  const actual = runs.map(([role, text]) => ({
+  const actual = runs.map(([part, role, text]) => ({
     blink: blinkLanguages(blink, role, text),
-    platform: format === 'linux' ? atkTextLanguages(platform, text) : macLanguages(platform, text),
+    platform: selectPlatformLanguages(platform, format, part, 'País', text),
   }));
-  const expected = runs.map(([, , language]) => ({ blink: [language], platform: [language] }));
+  const expected = runs.map(([, , , language]) => ({ blink: [language], platform: [language] }));
   expect(
     actual,
-    JSON.stringify({ format, runs: runs.map((run) => run.slice(1)), blink, platform }),
+    JSON.stringify({ format, runs: runs.map((run) => run.slice(2)), blink, platform }),
   ).toEqual(expected);
 }
 
@@ -1520,8 +1512,9 @@ describe('ki-select in a real browser', () => {
         if (inspection) {
           const { trees, format } = inspection;
           const optionRun = /^(?:listBoxOption|menuListOption|staticText)$/u;
-          expectChromiumLanguages(trees.open, format, [optionRun, 'All countries', 'en']);
+          expectChromiumLanguages(trees.open, format, ['option', optionRun, 'All countries', 'en']);
           expectChromiumLanguages(trees.inheritedOption, format, [
+            'option',
             optionRun,
             'All countries',
             'es',
@@ -1529,14 +1522,29 @@ describe('ki-select in a real browser', () => {
           expectChromiumLanguages(
             trees.committed,
             format,
-            [/^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
-            [/^staticText$/u, 'All countries', 'en'],
+            ['label', /^(?:comboBox\w*|labelText|staticText)$/u, 'País', 'es'],
+            ['value', /^staticText$/u, 'All countries', 'en'],
           );
           expectChromiumLanguages(trees.inheritedValue, format, [
+            'value',
             /^staticText$/u,
             'All countries',
             'es',
           ]);
+          expect(trees.detachedValue.focused).toBe(true);
+          expect(
+            blinkLanguages(trees.detachedValue.blink, /^staticText$/u, 'All countries'),
+          ).toContain('en');
+          expect(
+            selectPlatformLanguages(
+              trees.detachedValue.platform,
+              format,
+              'value',
+              'País',
+              'All countries',
+            ),
+            JSON.stringify(trees.detachedValue.platform),
+          ).toEqual([]);
         }
       }
     } finally {
@@ -1544,7 +1552,7 @@ describe('ki-select in a real browser', () => {
       else root.removeAttribute('lang');
       cleanup();
     }
-  }, 30_000);
+  }, 45_000);
 
   it('S33 keeps the selected mark at the trailing edge of an RTL list with LTR text', async () => {
     const el = await mountSelect(
