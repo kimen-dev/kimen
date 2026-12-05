@@ -780,33 +780,36 @@ export class KiDialog {
     this.syncFooterVisibility();
     const attempt: PresentationAttempt = { invoker: this.invoker };
     this.presentationAttempt = attempt;
-    let interrupted: boolean;
     try {
       dialog.showModal();
-    } finally {
-      interrupted = this.presentationAttempt !== attempt;
-      if (interrupted) {
+      if (this.presentationAttempt !== attempt) {
         // The native call can still be on the stack when disconnection cancels it.
         dialog.removeAttribute('open');
-      } else {
-        this.confirmPresentation();
-        this.presentationAttempt = undefined;
-        if (dialog.open && dialog.matches(':modal')) {
-          this.actual = 'open';
-          this.releaseModal = registerOverlayModal(dialog);
-        } else if (!this.dismissal) {
-          this.actual = 'closed';
-          this.opening = undefined;
-          this.open = false;
-        }
+        return;
+      }
+
+      this.confirmPresentation();
+      if (dialog.open && dialog.matches(':modal')) {
+        this.actual = 'open';
+        this.releaseModal = registerOverlayModal(dialog);
+        this.observeBody();
+        if (this.desiredOpen) this.assistFocusEntry(dialog);
+      } else if (!this.dismissal) {
+        this.actual = 'closed';
+        this.opening = undefined;
+        this.open = false;
+      }
+
+      if (this.presentationAttempt === attempt && attempt.opening) {
+        this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
+      }
+    } finally {
+      if (this.presentationAttempt === attempt) this.presentationAttempt = undefined;
+      if (this.actual === 'opening') {
+        this.actual = 'closed';
+        this.open = false;
       }
     }
-    if (interrupted) return;
-
-    const opening = this.opening;
-    if (opening && this.releaseModal) this.observeBody();
-    if (attempt.opening) this.emitLifecycle(this.kiOpen, { openingId: attempt.opening.id });
-    if (opening && this.desiredOpen && this.releaseModal) this.assistFocusEntry(opening);
   }
 
   private confirmPresentation(): void {
@@ -827,75 +830,18 @@ export class KiDialog {
     ]);
   }
 
-  private assistFocusEntry(opening: Opening): void {
-    const dialog = this.dialog;
-    if (!dialog) {
-      return;
+  private assistFocusEntry(dialog: HTMLDialogElement): void {
+    if (topOverlayModal(dialog.ownerDocument) !== dialog) return;
+    const fullscreen = dialog.hasAttribute('data-fullscreen');
+    const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
+    const target =
+      resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm)) ??
+      resolveDialogFocusTarget(confirm ?? dialog.querySelector('button[data-close]'), dialog);
+    if (target) {
+      if (activeElementThroughShadow(dialog.ownerDocument) !== target) target.focus();
+    } else if (!dialog.matches(':focus-within')) {
+      dialog.focus();
     }
-    const nativeEntry = activeElementThroughShadow(dialog.ownerDocument);
-
-    // Native showModal() focuses the dialog surface when it cannot find a
-    // focusable in its flat-tree traversal — which happens for slotted actions
-    // whose control lives one shadow deeper (e.g. ki-button). That native
-    // focus settles asynchronously, so the corrective focus is deferred to
-    // win over it (FR-005 / S6: entry focus reaches the action).
-    //
-    // Retry across a bounded run of frames because slotted custom controls
-    // can still be rendering their focus targets when the dialog opens.
-    const apply = (allowInternalFallback = false): boolean => {
-      if (
-        !dialog.open ||
-        this.opening !== opening ||
-        topOverlayModal(dialog.ownerDocument) !== dialog
-      ) {
-        return true;
-      }
-      // An application or keyboard gesture may already have focused a child
-      // while the default entry target was still rendering.
-      const active = activeElementThroughShadow(dialog.ownerDocument);
-      if (
-        active &&
-        active !== nativeEntry &&
-        active !== dialog &&
-        isWithinOverlay(active, dialog)
-      ) {
-        return true;
-      }
-      const fullscreen = dialog.hasAttribute('data-fullscreen');
-      const confirm = dialog.querySelector<HTMLElement>('[data-confirm]:defined');
-      const target = resolveEntryFocusTarget(this.host, dialog, fullscreen || Boolean(confirm));
-      const fallback = resolveDialogFocusTarget(
-        confirm ?? dialog.querySelector('button[data-close]'),
-        dialog,
-      );
-      if (!target && fallback) {
-        // Slotted custom fields may still be upgrading. Give them the entry window.
-        if (allowInternalFallback) fallback.focus();
-        return allowInternalFallback;
-      }
-      if (!target) {
-        // Nested shadow controls can hold focus without appearing among the
-        // dialog's light-DOM focus targets.
-        if (dialog.matches(':focus-within')) return active !== dialog;
-        dialog.focus();
-        return false;
-      }
-      if (active === target) return true;
-      target.focus();
-      return activeElementThroughShadow(dialog.ownerDocument) === target;
-    };
-
-    if (apply()) {
-      return;
-    }
-    let remainingFrames = 10;
-    const retry = (): void => {
-      remainingFrames -= 1;
-      if (!apply(remainingFrames === 0) && remainingFrames > 0) {
-        requestAnimationFrame(retry);
-      }
-    };
-    requestAnimationFrame(retry);
   }
 
   private moveHostFallbackFocusToBody(): void {

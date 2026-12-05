@@ -768,7 +768,13 @@ describe('ki-dialog in a real browser', () => {
     const closed = vi.fn();
     el.addEventListener('ki-open', opened);
     el.addEventListener('ki-close', closed);
-    dialog.addEventListener('beforetoggle', () => { el.remove(); }, { once: true });
+    dialog.addEventListener(
+      'beforetoggle',
+      () => {
+        el.remove();
+      },
+      { once: true },
+    );
 
     await el.show();
     expect(el.isConnected).toBe(false);
@@ -1158,6 +1164,31 @@ describe('ki-dialog in a real browser', () => {
 
   // A candidate that cannot take focus must never win the entry: focusing it is
   // a no-op that strands the dialog with nothing focused.
+  it('S6 S19 leaves focus where a ki-open listener placed it', async () => {
+    cleanup();
+    const el = await mountDialog(
+      {},
+      document.body,
+      '<button id="initial" autofocus>Initial action</button><input id="chosen" aria-label="Chosen field">',
+    );
+    const initial = requireEl(el, '#initial');
+    const chosen = requireEl(el, '#chosen');
+    let focusedAtOpen: Element | null = null;
+    el.addEventListener(
+      'ki-open',
+      () => {
+        focusedAtOpen = activeElementDeep();
+        chosen.focus();
+      },
+      { once: true },
+    );
+
+    await openDialog(el);
+    expect(focusedAtOpen).toBe(initial);
+    expect(activeElementDeep()).toBe(chosen);
+    await el.close();
+  });
+
   it('S6 entry focus skips controls that cannot take focus and lands on the first real action', async () => {
     cleanup();
     const el = await mountDialog(
