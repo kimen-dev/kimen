@@ -1,4 +1,5 @@
 import { Component, Element, Host, Prop, Watch, h } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import { observeCounterAnchor } from './ki-counter.anchor';
 import { formatCount } from './ki-counter.count';
 
@@ -77,6 +78,7 @@ export class KiCounter {
   @Watch('value')
   @Watch('dot')
   protected syncAnchor(): void {
+    if (isServer) return;
     const targetId =
       this.host.isConnected && (this.dot || this.count !== undefined) ? this.for : undefined;
     if (targetId === this.observedFor) return;
