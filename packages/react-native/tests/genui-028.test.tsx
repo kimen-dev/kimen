@@ -3,6 +3,14 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Linking, Text } from 'react-native';
 
+import { readHttpSource } from '#kimen-shared/sources-hostname';
+import {
+  invalidJoinerHost,
+  numericSiblingOrigin,
+  numericSiblingUrls,
+  uncheckedJoinerOrigin,
+} from '../../elements/browser-tests/fixtures/idna-hosts.js';
+
 import { KiGenUiStreamView } from '@kimen/react-native/genui';
 import {
   createTestGenUiStream as createGenUiStream,
@@ -359,6 +367,10 @@ it.each([
   ['https://cdn.example.com@tracker.example.net?size=2', false],
   ['https://cdn.example.com:65536?size=2', false],
   ...internationalAvatarUrls,
+  ...numericSiblingUrls.map((url) => [url, true] as const),
+  ['https://نامه‌ای.example?size=2', true],
+  ['https://نامه%E2%80%8Cای.example?size=2', true],
+  [`https://${invalidJoinerHost}?size=2`, false],
 ] as const)(
   'S23 applies the origin allowlist to %s with the native URL runtime',
   async (source, allowed) => {
@@ -371,11 +383,20 @@ it.each([
     const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');
     Object.defineProperty(globalThis, 'URL', { configurable: true, value: NativeURL });
     try {
+      if (source.includes(invalidJoinerHost)) expect(readHttpSource(source)).toBeUndefined();
       const onDiagnostic = jest.fn();
       await renderThemed(
         <KiGenUiView
           spec={{ version: 1, root: avatar(source) }}
-          options={{ allowedUrlOrigins: [...allowedUrlOrigins, internationalOrigin] }}
+          options={{
+            allowedUrlOrigins: [
+              ...allowedUrlOrigins,
+              internationalOrigin,
+              numericSiblingOrigin,
+              'https://xn--mgba3gch31f060k.example',
+              uncheckedJoinerOrigin,
+            ],
+          }}
           onDiagnostic={onDiagnostic}
         />,
         { groups },

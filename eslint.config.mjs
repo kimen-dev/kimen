@@ -328,6 +328,7 @@ export default tseslint.config(
     files: [
       'packages/react-native/tests/**/*.{ts,tsx}',
       'packages/react-native/scripts/fixtures/genui-ten-tags.ts',
+      'packages/react-native/scripts/idna-bundle.spec.mjs',
     ],
     rules: {
       '@nx/enforce-module-boundaries': [
@@ -340,6 +341,7 @@ export default tseslint.config(
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
             // App fixtures use the built catalog's registration and entry types.
             '^(?:\\.\\./){2,3}catalog/dist/(?:register|validate)\\.js$',
+            '^\\.\\./\\.\\./elements/browser-tests/fixtures/idna-hosts\\.js$',
             '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],
         },

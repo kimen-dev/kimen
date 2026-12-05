@@ -373,5 +373,6 @@
   "./theme/material3/ki-citation": 495,
   "./theme/material3/ki-file-card": 655,
   "./theme/material3/ki-markdown": 677,
-  "./theme/material3/ki-transcript": 610
+  "./theme/material3/ki-transcript": 610,
+  "chunk:idna": 25471
 }

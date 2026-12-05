@@ -331,7 +331,7 @@ it('S8 does not route declarative or unsupported destinations', async () => {
 
 it.each([
   'https://example.com:99999/help',
-  'https://xn--a.example/help',
+  'https://xn--tešla.example/help',
   '\u0001//example.org/chart',
 ])('S8 keeps the malformed destination %s on the native open action', async (href) => {
   await withNativeURL(async () => {

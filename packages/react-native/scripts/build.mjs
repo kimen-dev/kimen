@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
@@ -48,6 +48,7 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
 }
 // Append optional data after the existing entries to preserve their chunk layout.
 entries['locale-subdivisions'] = join(nativeRoot, 'src/locale-subdivisions.ts');
+const idnaSource = join(workspace, 'packages/elements/src/components/ki-sources/idna.ts');
 const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
@@ -107,13 +108,51 @@ const buildOptions = {
   alias: sharedAliases,
 };
 
-export function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
-  return build({
-    ...buildOptions,
-    outdir,
-    metafile: true,
-    plugins: [...plugins, ...buildOptions.plugins],
-  });
+export async function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
+  const loaderImport = './idna-loader.cjs';
+  const loader = resolve(outdir, 'chunks', loaderImport);
+  const idna = join(outdir, 'chunks/idna.js');
+  const deferredIdna = {
+    name: 'deferred-native-idna',
+    setup(builder) {
+      builder.onResolve({ filter: /\/idna\.js$/ }, ({ importer }) =>
+        importer === sharedAliases['#kimen-shared/sources-hostname']
+          ? { path: loaderImport, external: true }
+          : undefined,
+      );
+    },
+  };
+  await mkdir(join(outdir, 'chunks'), { recursive: true });
+  const [result] = await Promise.all([
+    build({
+      ...buildOptions,
+      outdir,
+      plugins: [...plugins, deferredIdna, ...buildOptions.plugins],
+    }),
+    // Metro must see a literal require inside the callable CommonJS bridge.
+    writeFile(
+      loader,
+      "exports.domainToAscii = (domain) => require('./idna.js').domainToAscii(domain);\n",
+    ),
+    build({
+      ...buildOptions,
+      entryPoints: [idnaSource],
+      outfile: idna,
+      splitting: false,
+      minify: true,
+    }),
+  ]);
+  // The host parser is shared by multiple entries and lives in chunks/.
+  // Check that every emitted reference can resolve after the package is moved.
+  for (const [file, { imports }] of Object.entries(result.metafile.outputs)) {
+    if (
+      imports.some(({ path }) => path === loaderImport) &&
+      resolve(nativeRoot, dirname(file), loaderImport) !== loader
+    ) {
+      throw new Error(`The native IDNA loader is unreachable from ${file}`);
+    }
+  }
+  return result;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

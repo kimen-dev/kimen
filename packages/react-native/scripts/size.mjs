@@ -12,6 +12,7 @@ const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), '
 const pkg = read('../package.json');
 const entries = Object.keys(pkg.exports);
 const genUiExample = 'genui:ten-tag-app';
+const idnaChunk = join(nativeRoot, 'dist/chunks/idna.js');
 // Match the packed-size compressor. Rebase an exceeded cap to the measured size plus 64 B.
 const shared = {
   absWorkingDir: nativeRoot,
@@ -24,7 +25,9 @@ const shared = {
   tsconfigRaw: {},
   platform: 'neutral',
   logOverride: { 'ignored-bare-import': 'silent' },
-  external: Object.keys(pkg.peerDependencies),
+  // Include the synchronous loader in every startup measurement. Budget the
+  // module reached by its conditional require once, as a separate chunk.
+  external: [...Object.keys(pkg.peerDependencies), idnaChunk],
   define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"' },
 };
 export function bundleNativeConsumer(contents, { metafile = false, splitting = false } = {}) {
@@ -129,6 +132,7 @@ export function measureSizes(compress = gzip) {
       .filter((entry) => entry !== './icons/*')
       .map((entry) => [entry, compress(bundleNativeEntry(entry).outputFiles[0].contents)]),
   );
+  sizes['chunk:idna'] = gzip(readFileSync(idnaChunk));
   const example = buildSync({
     ...shared,
     entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],

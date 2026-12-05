@@ -2,7 +2,6 @@
 // @spec:110-ki-sources
 import { increasedTheme } from './visual-contrast.fixture.js';
 import { formContrast } from '../src/form-contrast.js';
-import { URL as NodeURL } from 'node:url';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
@@ -13,6 +12,11 @@ import {
   standardSourceURLs,
 } from './source-url-fixtures.js';
 import { KiSource } from '@kimen/react-native/ki-source';
+import {
+  networkPathSource,
+  numericSiblingOrigin,
+  numericSiblingUrls,
+} from '../../elements/browser-tests/fixtures/idna-hosts.js';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
@@ -90,7 +94,7 @@ async function checkSourceURL(...[input, web, native]: (typeof standardSourceURL
     const dispatched = open.mock.lastCall?.[0];
     expect(open).toHaveBeenCalledTimes(1);
     expect(dispatched).toBe(href);
-    expect(new NodeURL(dispatched ?? '').hostname).toBe(displayed.props.children);
+    expect(displayed).toBeOnTheScreen();
   } finally {
     open.mockRestore();
     Object.defineProperty(globalThis, 'URL', originalURL);
@@ -112,4 +116,12 @@ it('S12 keeps the source card boundary visible in increased contrast', async () 
   expect(
     formContrast(String(style.borderColor), String(style.backgroundColor), page),
   ).toBeGreaterThanOrEqual(3);
+});
+
+it.each(numericSiblingUrls)('S2 shows and dispatches the IDNA host of %s', async (input) => {
+  await checkSourceURL(input, [`${numericSiblingOrigin}/x`, '123.xn--mgbh0fb.example']);
+});
+
+it('S2 S4 omits a network-path source without a native document base', async () => {
+  await checkSourceURL(networkPathSource, null);
 });

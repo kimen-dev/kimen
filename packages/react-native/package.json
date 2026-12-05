@@ -1579,6 +1579,8 @@
           "{workspaceRoot}/specs/311-native-genui-consumer-entries/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
           "{workspaceRoot}/packages/elements/browser-tests/fixtures/select-value-cases.ts",
+          "{workspaceRoot}/packages/elements/browser-tests/fixtures/idna-hosts.ts",
+          "{workspaceRoot}/packages/elements/browser-tests/fixtures/wpt/*.json",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*",
