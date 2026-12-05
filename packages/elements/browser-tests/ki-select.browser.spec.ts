@@ -1197,6 +1197,7 @@ describe('ki-select in a real browser', () => {
       const sibling = document.createElement('div');
       sibling.style.cssText = 'flex:none;inline-size:20px';
       el.style.cssText = 'flex:none;min-inline-size:0;inline-size:100px;position:relative';
+      el.style.insetInlineStart = '0px';
       el.before(pane);
       row.append(sibling, el);
       pane.append(row);
@@ -1442,7 +1443,9 @@ describe('ki-select in a real browser', () => {
     );
     const control = trigger(el);
     control.focus();
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowDown}');
     const france = rowAt(el, 1);
     await expect.element(control).toHaveAttribute('aria-activedescendant', france.id);
 
