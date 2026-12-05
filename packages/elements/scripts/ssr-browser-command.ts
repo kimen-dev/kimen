@@ -275,6 +275,8 @@ export const ssrForm = defineBrowserCommand(
       if (mode === 'delayed') {
         if (inert !== SENTINEL_INERT)
           throw new Error('Enhancement ran before the native field edits');
+        if (!(await text.evaluate((field) => document.activeElement === field)))
+          throw new Error('The edited native field lost focus before registration');
         release();
         await fixture.locator(contract.ready).waitFor({ state: 'attached' });
       }
