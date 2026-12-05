@@ -972,3 +972,17 @@ it('S1 the drawer Copy link action writes the demo destination', async () => {
   expect(write).toHaveBeenCalledWith('https://example.com/incidents/demo', {});
   expect(screen.getByText('Incident link copied.')).toBeVisible();
 });
+
+it('S3 previews textarea line height and row geometry at 200 percent once', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-textarea');
+  const metrics = () => StyleSheet.flatten(screen.getByLabelText('Notes').props['style']);
+  const before = metrics();
+  expect(before.minHeight).toBe(3 * before.lineHeight + 2 * before.paddingVertical);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  const scaled = metrics();
+  expect(scaled.lineHeight).toBe(2 * before.lineHeight);
+  expect(scaled.minHeight).toBe(3 * scaled.lineHeight + 2 * before.paddingVertical);
+});

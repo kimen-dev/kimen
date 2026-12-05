@@ -62,7 +62,6 @@ export function Presentation({
         ...resolved,
         typography,
         tokens: scaledTokens(resolved.tokens, factor),
-        fontScale: 2,
       };
     },
     [theme, settings.increasedContrast, settings.reducedMotion, settings.largeText, factor],
