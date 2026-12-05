@@ -972,6 +972,19 @@ const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
   mcpServer: { raw: 89 },
 };
 
+// The merged chart validation brings MCP startup to 4,485,972 raw bytes and
+// the Catalog host to 272,935 raw, 64,242 gzip and 55,226 Brotli.
+// The full, data and form MCP Apps documents measure 2,040,138, 255,406
+// and 411,890 raw bytes respectively.
+// Each raised cap allows 64 B above the bundled-zlib measurement.
+const REGISTERED_CHART_MERGE_SHARED_DELTAS = {
+  mcpServer: { raw: 1513 },
+  mcpApps: { raw: 763 },
+  mcpAppsData: { raw: 578 },
+  mcpAppsForm: { raw: 273 },
+  genuiHost: { raw: 73, gzip: 78, brotli: 97 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1068,6 +1081,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_RECONCILIATION_SHARED_DELTAS,
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
     STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
+    REGISTERED_CHART_MERGE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

@@ -25,9 +25,9 @@
     "brotli": 85687
   },
   "adapterOptIn": {
-    "raw": 682079,
-    "gzip": 169960,
-    "brotli": 133335
+    "raw": 914850,
+    "gzip": 198173,
+    "brotli": 154417
   },
   "player": {
     "raw": 33200,
