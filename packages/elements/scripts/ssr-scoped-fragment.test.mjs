@@ -216,3 +216,28 @@ test('S2: native shadow buttons do not serialize references to outside dialog ho
     false,
   );
 });
+
+test('S2: independently rendered ratings keep separate native radio groups', async () => {
+  const options = { fullDocument: false, serializeShadowRoot: 'scoped' };
+  const rating = (value) => `<ki-rating label="Score" value="${value}"></ki-rating>`;
+  const first = await renderToString(rating(2), options);
+  const second = await renderToString(rating(4), options);
+  for (const html of [
+    first.html + second.html,
+    (await renderToString(rating(2) + rating(4), options)).html,
+  ]) {
+    const ratings = createFragment(html).querySelectorAll('ki-rating');
+    const groups = ratings.map((host) => {
+      const fields = host.querySelectorAll('input[type="radio"]');
+      const names = new Set(fields.map((field) => field.getAttribute('name')));
+      assert.equal(names.size, 1, 'Every radio inside a rating must share one name');
+      assert.ok([...names][0]);
+      return [...names][0];
+    });
+    assert.notEqual(groups[0], groups[1]);
+    assert.deepEqual(
+      ratings.map((host) => host.querySelector('input[checked]')?.getAttribute('value')),
+      ['2', '4'],
+    );
+  }
+});

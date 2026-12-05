@@ -32,11 +32,18 @@ test('the Next gate rejects an empty Node test file', async () => {
   const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const run = () =>
+  const run = (...selection) =>
     spawnSync(
       process.execPath,
-      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      [
+        '--test',
+        `--test-reporter=${reporter}`,
+        '--test-reporter-destination=stderr',
+        ...selection,
+        './next.browser.spec.mjs',
+      ],
       {
+        cwd: fixture,
         encoding: 'utf8',
         env,
       },
@@ -54,6 +61,13 @@ test('the Next gate rejects an empty Node test file', async () => {
     await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
     const executed = run();
     assert.equal(executed.status, 0, executed.stderr);
+    assert.equal(run('--test-name-pattern=missing title').status, 1);
+    await writeFile(
+      path,
+      "import { test } from 'node:test';\ntest('SSR scenario', () => {});\ntest.skip('compiled matrix', () => {});\n",
+    );
+    assert.match(run().stderr, /compiled matrix/u);
+    assert.equal(run().status, 1);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
@@ -794,18 +808,82 @@ test('S14 the last shard requires a separate SSR run and verifies discovery', as
 });
 
 test('S14 a green runner without executed acceptance tests fails discovery', async () => {
-  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
-  const spec = (name, state) => ({
-    relativeModuleId: `browser-tests/${name}.browser.spec.ts`,
-    children: { allTests: () => [{ result: () => ({ state }) }] },
+  const { default: Reporter, verifyBrowserDiscovery } = await import(
+    '../lib/required-browser-tests.mjs'
+  );
+  const spec = (file, results) => ({
+    id: file,
+    relativeModuleId: `browser-tests/${file}.browser.spec.ts`,
+    children: {
+      allTests: () =>
+        results.map(([name, state]) => ({ id: name, name, result: () => ({ state }) })),
+    },
   });
-  const unrelated = spec('input', 'passed');
-  const badge = spec('ssr-badge', 'passed');
-  const skipped = spec('ssr-upgrade', 'skipped');
-  const upgrade = spec('ssr-upgrade', 'passed');
-  assert.match(verifyBrowserDiscovery([skipped]), /ran zero tests/u);
-  assert.match(verifyBrowserDiscovery([unrelated, badge, skipped], true), /ssr-upgrade/u);
-  assert.equal(verifyBrowserDiscovery([badge, upgrade], true), undefined);
+  const badge = spec('ssr-badge', [['badge pilot', 'passed']]);
+  const styles = spec('ssr-slot-styles', [['projection styles', 'passed']]);
+  const forms = spec('ssr-forms', [['native form ownership', 'passed']]);
+  const cases = ['disabled form', 'delayed form', 'normal form', 'open dialog', 'date invoker'];
+  const upgrade = spec(
+    'ssr-upgrade',
+    cases.map((name) => [name, 'passed']),
+  );
+  const complete = [badge, upgrade, forms, styles];
+  const reporter = new Reporter();
+  reporter.onTestRunStart([]);
+  for (const module of complete) reporter.onTestModuleCollected(module);
+  const verify = (modules) => verifyBrowserDiscovery(modules, true, [], reporter.registrations);
+  assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
+  assert.match(verify([badge, forms, styles]), /ssr-upgrade/u);
+  assert.equal(verify(complete), undefined);
+  for (const name of cases) {
+    const skipped = spec(
+      'ssr-upgrade',
+      cases.map((title) => [title, title === name ? 'skipped' : 'passed']),
+    );
+    const missing = spec(
+      'ssr-upgrade',
+      cases.filter((title) => title !== name).map((title) => [title, 'passed']),
+    );
+    assert.ok(verify([badge, skipped, forms, styles])?.includes(name));
+    assert.ok(verify([badge, missing, forms, styles])?.includes(name));
+  }
+  assert.match(
+    verifyBrowserDiscovery(complete, true, [], new Map()),
+    /registered zero SSR scenarios/u,
+  );
+});
+
+test('a browser file must finish the scenarios it registered for execution', async () => {
+  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
+  const project = {};
+  const run = { name: 'performed', options: { mode: 'run' }, result: () => ({ state: 'passed' }) };
+  const lost = {
+    name: 'never reached',
+    options: { mode: 'run' },
+    result: () => ({ state: 'pending' }),
+  };
+  const module = {
+    project,
+    moduleId: '/browser-tests/controls.ts',
+    relativeModuleId: 'browser-tests/controls.ts',
+    children: { allTests: () => [run, lost] },
+  };
+  assert.match(verifyBrowserDiscovery([module]), /never reached/u);
+  assert.match(
+    verifyBrowserDiscovery([module, { ...module, children: { allTests: () => [] } }]),
+    /registered zero tests/u,
+  );
+  const missing = { project, moduleId: '/browser-tests/missing.ts' };
+  assert.match(verifyBrowserDiscovery([module], false, [missing]), /missing\.ts/u);
+  const capabilitySkip = {
+    ...lost,
+    options: { mode: 'skip' },
+    result: () => ({ state: 'skipped' }),
+  };
+  assert.equal(
+    verifyBrowserDiscovery([{ ...module, children: { allTests: () => [run, capabilitySkip] } }]),
+    undefined,
+  );
 });
 
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {

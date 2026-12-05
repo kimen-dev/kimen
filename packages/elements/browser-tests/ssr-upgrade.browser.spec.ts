@@ -1,5 +1,6 @@
 // @spec:309-web-ssr-progressive-enhancement
 // @spec:122-ki-tree
+// @spec:120-ki-rating
 import { commands } from 'vitest/browser';
 import { expect, it } from 'vitest';
 
@@ -73,14 +74,14 @@ declare module 'vitest/browser' {
       mode: 'disabled' | 'normal',
     ) => Promise<{
       cold: {
-        appearance: string[] | null;
+        appearance: string[];
         inlineStyles: number;
         links: number;
         parserMs: number;
         shadowRequests: number[];
       };
       warm: {
-        appearance: string[] | null;
+        appearance: string[];
         inlineStyles: number;
         links: number;
         parserMs: number;
@@ -97,6 +98,7 @@ it('S16: records cold and cached shadow stylesheet behavior on the repeated cont
   const linked = await commands.ssrCssExperiment('linked', 'disabled');
   const linkedUpgraded = await commands.ssrCssExperiment('linked', 'normal');
   expect(inline.cold.inlineStyles).toBeGreaterThan(0);
+  expect(linked.cold.links).toBeGreaterThan(0);
   expect(inline.cold.appearance).toEqual(inlineUpgraded.cold.appearance);
   expect(inline.errors).toEqual([]);
   expect(inlineUpgraded.errors).toEqual([]);
@@ -386,6 +388,70 @@ it.each(['expanded-tree-dsd', 'expanded-tree-scoped', 'expanded-tree-mixed'])(
       expanded: 'true',
       ownsGroup: true,
       childLinks: ['/overview', '/settings'],
+      errors: [],
+    });
+  },
+);
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrAlertDismiss: () => Promise<{ skipped: boolean; focused: boolean; errors: string[] }>;
+  }
+}
+
+it('S19: Dismiss leaves the tab order until its original action works', async () => {
+  expect(await commands.ssrAlertDismiss()).toEqual({ skipped: true, focused: true, errors: [] });
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrEarlyNativeControls: () => Promise<unknown>;
+  }
+}
+
+it('S17: edited native component fields retain their nodes, state and form values on upgrade', async () => {
+  expect(await commands.ssrEarlyNativeControls()).toEqual({
+    before: [],
+    after: [
+      ['updates', 'yes'],
+      ['topic', 'Early edit'],
+      ['region', 'eu'],
+      ['choice', 'two'],
+    ],
+    reset: [
+      ['notify', 'on'],
+      ['topic', 'Original'],
+      ['region', 'us'],
+      ['choice', 'one'],
+    ],
+    same: [true, true, true, true, true],
+    focused: true,
+    selection: [1, 5],
+    checked: [true, false, true],
+    errors: [],
+  });
+});
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrRatingUpgrade: (name: string) => Promise<{
+      same: boolean;
+      checked: boolean;
+      submitted: FormDataEntryValue | null;
+      reset: FormDataEntryValue | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['rating-dsd', 'rating-scoped'])(
+  'S17, S10, S12: Rating keeps the native choice through upgrade and submits it in %s',
+  async (name) => {
+    expect(await commands.ssrRatingUpgrade(name)).toEqual({
+      same: true,
+      checked: true,
+      submitted: '3',
+      reset: '2',
       errors: [],
     });
   },

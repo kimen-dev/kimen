@@ -8,10 +8,8 @@ test('S15: the release workflow runs the paired SSR measurements', async () => {
     new URL('../../.github/workflows/release.yml', import.meta.url),
     'utf8',
   );
-  assert.match(
-    release,
-    /--test-name-pattern 'paired release measurements' packages\/elements\/scripts\/ssr-probe\.test\.mjs/u,
-  );
+  assert.match(release, /run: node packages\/elements\/scripts\/ssr-probe\.mjs --release\s*$/mu);
+  assert.doesNotMatch(release, /--test-name-pattern[^\n]*paired release/u);
 });
 
 test('S15: Elements size checks the built SSR output without rebuilding the probe or packing', async () => {
@@ -19,13 +17,17 @@ test('S15: Elements size checks the built SSR output without rebuilding the prob
     await readFile(new URL('../../packages/elements/package.json', import.meta.url), 'utf8'),
   );
   const size = elements.scripts.size;
-  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
+  const testCommands = size.split(' && ').filter((command) => command.startsWith('node --test '));
+  assert.equal(testCommands.length, 2);
+  for (const command of testCommands)
+    assert.match(command, /--test-reporter=\S*required-node-browser-tests\.mjs/u);
+  assert.match(testCommands[0], / scripts\/ssr-built\.test\.mjs\b/u);
   assert.match(size, /ssr-process\.test\.mjs/u);
   assert.match(size, /ssr-route-budget\.test\.mjs/u);
   assert.match(size, /node scripts\/ssr-size\.mjs/u);
   assert.match(
     size,
-    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
+    /--test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
   );
   assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });

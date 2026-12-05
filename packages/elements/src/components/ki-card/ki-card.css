@@ -114,7 +114,7 @@ slot[name="header"]::slotted(a[href])::after {
 }
 
 [part="trigger"]:focus-visible,
-slot[name="header"]::slotted(a[href]:focus-visible) {
+:host(:defined) slot[name="header"]::slotted(a[href]:focus-visible) {
   outline: none;
 }
 

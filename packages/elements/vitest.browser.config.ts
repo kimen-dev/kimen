@@ -19,9 +19,18 @@ import {
   type NativeControlProbe,
   nativeControlsWithoutJavaScript,
 } from './scripts/native-controls-browser-command.ts';
+import {
+  ssrNativeForms,
+  ssrRadioGroups,
+  ssrScriptedActionContent,
+} from './scripts/ssr-browser-forms.ts';
+import { ssrSlotStyles } from './scripts/ssr-browser-slot-styles.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
+  ssrAlertDismiss,
+  ssrRatingUpgrade,
+  ssrEarlyNativeControls,
   ssrBooleans,
   ssrOpenDialog,
   ssrDisabledCheckboxGroup,
@@ -319,6 +328,9 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
+        ssrAlertDismiss,
+        ssrRatingUpgrade,
+        ssrEarlyNativeControls,
         ssrBooleans,
         ssrOpenDialog,
         ssrDisabledCheckboxGroup,
@@ -369,6 +381,10 @@ export default defineConfig({
           subdivisionChunkHolds.delete(page);
           await hold?.release();
         }),
+        ssrNativeForms,
+        ssrRadioGroups,
+        ssrScriptedActionContent,
+        ssrSlotStyles,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([

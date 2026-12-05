@@ -283,22 +283,29 @@ test('native-affecting file changes keep Jest in the affected project set', asyn
   );
 });
 
-test('published guide and plugin edits invalidate and select the Elements size sweep', {
+test('published examples and URL policy edits select the Elements sweep without a build cycle', {
   timeout: 30_000,
-}, () => {
+}, async (t) => {
   const options = {
     cwd: repository,
     encoding: 'utf8',
     env: { ...process.env, NX_DAEMON: 'false', NX_TUI: 'false' },
   };
   const project = '@kimen/elements';
-  const docs = [
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-ssr-graph-'));
+  t.after(() => rm(directory, { force: true, recursive: true }));
+  const graphPath = join(directory, 'graph.json');
+  execFileSync('pnpm', ['exec', 'nx', 'graph', `--file=${graphPath}`], options);
+  const { graph } = JSON.parse(await readFile(graphPath, 'utf8'));
+  assert.ok(graph.dependencies[project].every(({ target }) => target !== '@kimen/react'));
+  const inputs = [
+    'packages/react/src/slot-url-policy.ts',
     'docs/guides/web-ssr.md',
     'site/docs/src/content/docs/guides/react.mdx',
     'plugins/kimen/skills/kimen-genui/references/react.md',
   ];
   assert.deepEqual(
-    docs.map((file) => {
+    inputs.map((file) => {
       const affected = JSON.parse(
         execFileSync(
           'pnpm',
@@ -313,7 +320,7 @@ test('published guide and plugin edits invalidate and select the Elements size s
       );
       return [file, affected.includes(project), input.status === 0];
     }),
-    docs.map((file) => [file, true, true]),
+    inputs.map((file) => [file, true, true]),
   );
 });
 

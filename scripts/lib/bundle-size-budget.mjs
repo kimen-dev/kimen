@@ -985,6 +985,22 @@ const REGISTERED_CHART_MERGE_SHARED_DELTAS = {
   genuiHost: { raw: 73, gzip: 78, brotli: 97 },
 };
 
+// The first-paint direction and slot styles measure 763,020 B Brotli for
+// MCP startup with bundled zlib. Keep 64 B above the measured size.
+const SSR_FIRST_PAINT_STYLE_SHARED_DELTAS = {
+  mcpServer: { brotli: 152 },
+};
+
+// Merged SSR control adoption raises the embedded document and startup sizes.
+// Each exceeded metric keeps 64 B above the bundled-zlib measurement.
+const SSR_NATIVE_CONTROL_SHARED_DELTAS = {
+  mcpApps: { raw: 2503, gzip: 618, brotli: 420 },
+  mcpAppsForm: { raw: 1681, gzip: 421, brotli: 96 },
+  mcpServer: { raw: 2503 },
+  pages: { tenComponents: 432 },
+  fullSheetPages: { tenComponents: 335 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1082,6 +1098,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
     STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
     REGISTERED_CHART_MERGE_SHARED_DELTAS,
+    SSR_FIRST_PAINT_STYLE_SHARED_DELTAS,
+    SSR_NATIVE_CONTROL_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

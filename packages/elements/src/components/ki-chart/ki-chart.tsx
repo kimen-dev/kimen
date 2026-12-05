@@ -15,6 +15,7 @@ import {
 } from '@stencil/core';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
+import { isServer } from '../../utils/is-server';
 import { rankedRows } from './chart-bar-list';
 import { chartColor, type Datum } from './chart-data';
 import { donutParts } from './chart-donut';
@@ -448,7 +449,7 @@ export class KiChart {
     const tracker = type === 'tracker';
     const list = type === 'bar-list';
     const ranked = list && model ? rankedRows(model) : undefined;
-    const rtl = this.host.matches(':dir(rtl)');
+    const rtl = !isServer && this.host.matches(':dir(rtl)');
     const locale = formatLocale(this.host);
     const xText = x ? channelFormatter(x, locale) : String;
     const yText = y ? channelFormatter(y, locale) : String;
@@ -738,7 +739,6 @@ export class KiChart {
                     ...(plotWidth > width ? { inlineSize: `${String(plotWidth)}px` } : {}),
                   }}
                   aria-hidden="true"
-                  direction={rtl ? 'rtl' : 'ltr'}
                 >
                   {(((type === 'bar' || type === 'combo') &&
                     fields.length > (type === 'combo' ? 2 : 1)) ||

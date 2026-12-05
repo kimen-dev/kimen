@@ -445,6 +445,40 @@ const symbolKinds = (symbol, typeOnly, label) => {
   return kinds;
 };
 
+function reachableModuleSignatures(declarations, checker, packageRoot) {
+  const seen = new Set(declarations);
+  function visit(node) {
+    const name = ts.isTypeReferenceNode(node)
+      ? node.typeName
+      : ts.isExpressionWithTypeArguments(node)
+        ? node.expression
+        : ts.isTypeQueryNode(node)
+          ? node.exprName
+          : ts.isImportTypeNode(node)
+            ? node.qualifier
+            : undefined;
+    const reference = name && checker.getSymbolAtLocation(name);
+    const symbol =
+      reference?.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(reference) : reference;
+    for (const declaration of symbol?.declarations ?? []) {
+      if (
+        seen.has(declaration) ||
+        !resolve(declaration.getSourceFile().fileName).startsWith(packageRoot + '/')
+      )
+        continue;
+      seen.add(declaration);
+      visit(declaration);
+    }
+    ts.forEachChild(node, visit);
+  }
+  declarations.forEach(visit);
+  return [...seen]
+    .slice(declarations.length)
+    .map((declaration) => printSignature(declaration, checker, packageRoot))
+    .filter(Boolean)
+    .sort(compareText);
+}
+
 const publicModuleSymbols = ({ checker, inheritedRoot, sourceFile, label }) => {
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile) ?? sourceFile.symbol;
   if (!moduleSymbol) throw new Error(`${label} declaration is not an external module`);
@@ -477,7 +511,12 @@ const publicModuleSymbols = ({ checker, inheritedRoot, sourceFile, label }) => {
         nonEmptyString(exportedSymbol.name, `${label} symbol name`),
         {
           kinds: symbolKinds(symbol, typeOnly, `${label} symbol ${exportedSymbol.name}`),
-          signature: signatures.join('\n'),
+          signature: [
+            ...signatures,
+            ...(inheritedRoot
+              ? reachableModuleSignatures(declarations, checker, inheritedRoot)
+              : []),
+          ].join('\n'),
         },
       ];
     }),

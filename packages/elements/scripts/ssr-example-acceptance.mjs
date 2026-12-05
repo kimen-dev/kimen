@@ -9,7 +9,7 @@ import {
   exampleFixtures,
 } from './ssr-example-fixtures.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
-import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { nativeFormValidity, receivingFormValidity } from './ssr-form-validity.mjs';
 import { observeSsrBatch } from './ssr-observed-render.mjs';
 import {
   checkFirstPaint,
@@ -164,7 +164,7 @@ function assertComponentChoices(authored, output) {
       assert.ok(host, tag);
       if (tag === 'ki-select') {
         assert.equal(
-          renderedPart(host, '[part="value"]')?.textContent?.trim(),
+          renderedPart(host, 'select > option[selected]')?.textContent?.trim(),
           optionName(control, value),
           tag,
         );
@@ -279,22 +279,28 @@ function renderCases(markup) {
 }
 
 export async function assertSsrMatrix(renderBatch) {
-  const formWindow = new Window({
-    settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
-  });
+  let formWindow;
   const seen = new Set();
   const failures = [];
   const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
   const fixtures = [...exampleFixtures, ...stateFixtures];
   let nativeFormsChecked = 0;
+  let receivingFormsChecked = 0;
   let renders = 0;
   try {
     for (const { name, markup } of fixtures) {
+      // Form checks repeatedly attach parsed fragments. Close their document
+      // at each example so the DOM emulator can release detached trees.
+      await formWindow?.happyDOM.close();
+      formWindow = new Window({
+        settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
+      });
       const authored = createFragment(markup);
       const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
       for (const tag of tags) seen.add(tag);
       const dsdTrees = new Map();
       const cases = renderCases(markup);
+      let receiverBaseline;
       const responses = await renderBatch(
         cases.map(({ input, renderOptions }) => ({ input, options: renderOptions })),
       );
@@ -320,6 +326,13 @@ export async function assertSsrMatrix(renderBatch) {
             } catch (error) {
               violations.push(error.message);
             }
+          }
+          if (!fullDocument) {
+            const document = formWindow.document;
+            receiverBaseline ??= receivingFormValidity(document, input);
+            const received = receivingFormValidity(document, result.html);
+            assert.deepEqual(received, receiverBaseline, 'A fragment changed its receiving form');
+            receivingFormsChecked += 1;
           }
           const tree = flattenedTree(output);
           const representation = `${fullDocument}:${annotations}`;
@@ -377,7 +390,7 @@ export async function assertSsrMatrix(renderBatch) {
       }
     }
   } finally {
-    await formWindow.happyDOM.close();
+    await formWindow?.happyDOM.close();
   }
 
   const required = [
@@ -392,7 +405,7 @@ export async function assertSsrMatrix(renderBatch) {
     'Every catalog and published tag needs a real example',
   );
   if (failures.length) throw new Error(failures.join('\n'));
-  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`;
+  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms, ${String(receivingFormsChecked)} receiving forms)`;
 }
 
 if (import.meta.main) {

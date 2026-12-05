@@ -67,12 +67,7 @@ export class KiSparkline {
     const width = this.available > 0 ? this.available : (this.width ?? 96);
     const height = Number.isFinite(this.height) && this.height > 0 ? this.height : 28;
     if (!name || values.length < 2) return null;
-    const { line, area, end } = sparklinePath(
-      values,
-      Math.max(1, width),
-      height,
-      this.host.matches(':dir(rtl)'),
-    );
+    const { line, area, end } = sparklinePath(values, Math.max(1, width), height, false);
     return (
       <Host style={{ inlineSize: this.width && this.width > 0 ? `${String(this.width)}px` : '' }}>
         <svg

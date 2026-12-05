@@ -20,6 +20,21 @@ const nodeTests = [
   '--test-reporter-destination=stderr',
 ];
 
+const compiledScenarios = {
+  'next-in-process.test.mjs': [
+    'S18: the compiled App Router page renders the open sources and citation',
+    'S14, S18: the transpiled route passes every documented example and metadata state',
+  ],
+  'next-lowered-client.test.mjs': [
+    'S19: a direct element adopts its state when a bundler lowers fields to assignments',
+  ],
+};
+const browserScenarios = {
+  'next.browser.spec.mjs': [
+    'S18: the App Router hydrates React and upgrades the original Stencil host and nested root',
+  ],
+};
+
 let fixture;
 let server;
 try {
@@ -35,7 +50,12 @@ try {
     run(
       [...nodeTests, 'tests/next-in-process.test.mjs', 'tests/next-lowered-client.test.mjs'],
       packageRoot,
-      { ...env, NODE_ENV: 'production', KIMEN_NEXT_FIXTURE: fixture },
+      {
+        ...env,
+        NODE_ENV: 'production',
+        KIMEN_NEXT_FIXTURE: fixture,
+        KIMEN_REQUIRED_NODE_TESTS: JSON.stringify(compiledScenarios),
+      },
     );
   }
   if (!process.argv.includes('--build-only') && !process.argv.includes('--in-process')) {
@@ -64,6 +84,7 @@ try {
     run([...nodeTests, 'tests/next.browser.spec.mjs'], packageRoot, {
       ...env,
       KIMEN_NEXT_URL: url,
+      KIMEN_REQUIRED_NODE_TESTS: JSON.stringify(browserScenarios),
     });
   }
 } finally {

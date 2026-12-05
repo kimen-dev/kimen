@@ -1,5 +1,30 @@
 const shell = new Set(['style', 'script', 'meta', 'base']);
 
+const inline = new Set([
+  'a',
+  'abbr',
+  'b',
+  'bdi',
+  'bdo',
+  'cite',
+  'code',
+  'em',
+  'i',
+  'kbd',
+  'mark',
+  'q',
+  's',
+  'samp',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'time',
+  'u',
+  'var',
+]);
+
 function hidden(node) {
   return (
     node.hasAttribute('hidden') ||
@@ -104,7 +129,13 @@ export function flattenedTree(root) {
     return preserveText || transparent
       ? result
       : result
-          .map((item) => (typeof item === 'string' ? item.replace(/\s+/gu, ' ').trim() : item))
+          .map((item, index) => {
+            if (typeof item !== 'string') return item;
+            let text = item.replace(/\s+/gu, ' ');
+            if (!inline.has(result[index - 1]?.[0])) text = text.trimStart();
+            if (!inline.has(result[index + 1]?.[0])) text = text.trimEnd();
+            return text;
+          })
           .filter((item) => item !== '');
   }
   return children(root.childNodes, undefined, true, false, false);
