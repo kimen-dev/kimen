@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { useAnnouncement } from './activity.js';
+import { standaloneDisclosure } from './clearable-disclosure.js';
 import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiButtonProps } from './generated/ki-button.js';
@@ -44,6 +45,15 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
+  const label =
+    (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel ??
+    (textContent(children) || undefined);
+  const disclosure = standaloneDisclosure(
+    expanded === undefined || destination ? undefined : expanded === 'true',
+    disabled || loading,
+    label,
+    onClick,
+  );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
@@ -52,18 +62,13 @@ export function KiButton(props: KiButtonProps): ReactElement {
       size={resolvedSize}
       role={destination ? 'link' : interactiveToggle ? 'togglebutton' : 'button'}
       hint={accessibilityHint}
-      label={
-        (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel ??
-        (textContent(children) || undefined)
-      }
-      state={
-        destination
-          ? { selected: current }
-          : {
-              ...(interactiveToggle ? { checked: selection.selected } : {}),
-              ...(expanded === undefined ? {} : { expanded: expanded === 'true' }),
-            }
-      }
+      label={label}
+      disclosure={disclosure.handlers}
+      state={{
+        checked: interactiveToggle ? selection.selected : undefined,
+        expanded: disclosure.expanded,
+        selected: destination ? current : undefined,
+      }}
       disabled={disabled}
       loading={loading}
       selected={selection.selected}

@@ -856,6 +856,10 @@
         "text": "Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.",
         "reason": "Reflect native activation and unavailable state."
       },
+      "prop:expanded": {
+        "text": "App-owned disclosure state for a button that opens a menu or panel. iOS exposes expanded accessibility state. Android offers a removable accessibility action named by the button label when an activation callback is provided.",
+        "reason": "Describe disclosure on native and how the host supplies its action name."
+      },
       "prop:loading": {
         "text": "Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.",
         "reason": "Describe native busy state, focus and announcement behavior."
@@ -3740,7 +3744,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:expanded": {
-        "text": "App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.",
+        "text": "App-owned disclosure state for an action that opens a menu or panel. iOS exposes an expanded accessibility state. Android offers a removable accessibility action named by the button label when an activation callback is provided.",
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {

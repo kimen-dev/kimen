@@ -68,7 +68,7 @@ Feature: Native AI and content composites
 | S3 | Applies | Revert asks the host once and closes the explanation. |
 | S4 | Adapted | Platform activation opens the modal. Android Back or Escape, and iOS Close, outside press or Accessibility Escape dismiss it. The overlay restores screen-reader focus. Hardware focus belongs to the platform. |
 | S5 | Adapted | The platform traverses the open modal in reading order. Dismissal returns to the surrounding controls. |
-| S6 | Adapted | The stock button exposes “AI-generated: about this content” and its expanded state. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
+| S6 | Adapted | The stock button exposes “AI-generated: about this content” and the platform’s disclosure semantics. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
 | S7 | Adapted | The host includes the provenance in the field hint and can place the mark beside the field. |
 | S8 | Not applicable | The mark declares no native form value. The web submission scenario belongs to the field. |
 | S9 | Adapted | The generated component theme controls the fill and ink. |
@@ -94,7 +94,7 @@ Feature: Native AI and content composites
 | S6 | Adapted | Each citation reads only the source set and reference order supplied by its answer. |
 | S7 | Adapted | Platform focus reaches the marker. Activate to preview, then dismiss via Android Back or Escape, or iOS Close, outside press or Accessibility Escape. Screen-reader focus returns to the marker. |
 | S8 | Adapted | Platform activation opens a native panel with a named reference action instead of opening a separate list. |
-| S9 | Adapted | The named marker is a button with expanded state. A destination in the panel is a named link. |
+| S9 | Adapted | The named marker is a button with iOS expanded state or a labeled Android disclosure action. A destination in the panel is a named link. |
 | S10 | Adapted | The generated citation surface token paints the marker. |
 | S11 | Applies | The number starts the native citation trigger in either direction. |
 | S12 | Adapted | Native increased contrast paints the named marker and panel. |

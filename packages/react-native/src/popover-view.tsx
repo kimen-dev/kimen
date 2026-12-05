@@ -142,7 +142,9 @@ export function usePopoverView(
       anchorRef={anchorRef}
       triggerRef={opener}
       onLayout={measureAnchor}
-      prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, setVisible)}
+      prepare={(control, pilot) =>
+        prepareOverlayDisclosure(control, pilot, open, setVisible, closeLabel)
+      }
       onActivate={toggle}
     >
       {trigger}

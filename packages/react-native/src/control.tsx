@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
 import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
 
+import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
@@ -64,6 +65,7 @@ interface ControlProps {
   readonly role: AccessibilityRole;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
+  readonly disclosure?: DisclosureHandlers | undefined;
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -88,6 +90,7 @@ export function Control({
   role,
   hint,
   label,
+  disclosure,
   state,
   disabled,
   loading,
@@ -201,6 +204,8 @@ export function Control({
       // iOS sets an accessibility trait. On Android, disabling the view clears focus.
       accessibilityState={{
         ...state,
+        expanded: state?.expanded,
+        selected: state?.selected,
         disabled: Platform.OS === 'ios' ? blocked : !!disabled,
         busy: pending,
       }}
@@ -208,6 +213,7 @@ export function Control({
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
+      {...disclosure}
       {...group?.host}
       onFocus={() => {
         setFocused(true);

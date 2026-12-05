@@ -62,9 +62,11 @@ it('S2 closes the native reference panel from Android Back without opening a URL
   );
   const button = () => action('Source 1: Methods');
   await fireEvent.press(button());
-  expect(button().props.accessibilityState).toMatchObject({ expanded: true });
+  expect(button().props.accessibilityActions).toEqual([{ name: 'kimen-collapse', label: 'Close' }]);
   await fireEvent(modal(), 'requestClose');
-  expect(button().props.accessibilityState).toMatchObject({ expanded: false });
+  expect(button().props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Source 1: Methods' },
+  ]);
   expect(open).not.toHaveBeenCalled();
 });
 

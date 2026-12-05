@@ -3,6 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Animated, Platform, View } from 'react-native';
+import { androidDisclosureNode } from './android-disclosure-node.js';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -186,6 +187,30 @@ it('S10 shows the tooltip on focus while keeping the toggle named and pressed on
   expect(screen.queryByTestId('kimen-tooltip-preview', { includeHiddenElements: true })).toBeNull();
 });
 
+it('S10 shows the grouped tooltip on an iOS touch hold without selecting the toggle', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay } = overlayTests([tokens, tokensMaterial], [tooltip, tooltipMaterial]);
+  measureFrames([40, 100, 44, 44]);
+  await renderOverlay(
+    <KiButtonGroup label="Formatting" attached>
+      <KiTooltip label="Bold type">
+        <KiIconButton label="Bold" toggle>
+          <KiIcon name="bold" />
+        </KiIconButton>
+      </KiTooltip>
+    </KiButtonGroup>,
+    { safeAreaInsets: { top: 20, bottom: 20, start: 0, end: 0 } },
+  );
+  const bold = screen.getByRole('togglebutton', { name: 'Bold' });
+  await fireEvent(bold, 'longPress', { defaultPrevented: false });
+  const preview = screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
+  await fireEvent(preview, 'layout', layout(70, 30));
+  expect(styles(preview).opacity).toBe(1);
+  expect(state(bold).checked).toBe(false);
+  await fireEvent(bold, 'blur');
+  expect(screen.queryByTestId('kimen-tooltip-preview', { includeHiddenElements: true })).toBeNull();
+});
+
 it('S4 opens and collapses the split menu through TalkBack without invoking Save', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const { renderOverlay } = overlayTests(
@@ -198,23 +223,30 @@ it('S4 opens and collapses the split menu through TalkBack without invoking Save
   await renderOverlay(
     <KiButtonGroup label="Saving" attached>
       <KiButton onClick={save}>Save</KiButton>
-      <KiMenu anchor={<KiIconButton label="More save options" onClick={anchorPress} />}>
+      <KiMenu
+        anchor={<KiIconButton label="More save options" onClick={anchorPress} />}
+        closeLabel="Close menu"
+      >
         <KiMenuItem value="copy">Save a copy</KiMenuItem>
       </KiMenu>
     </KiButtonGroup>,
   );
   const trigger = () => screen.getByRole('button', { name: 'More save options' });
-  const expand = { nativeEvent: { actionName: 'expand' } };
-  const collapse = { nativeEvent: { actionName: 'collapse' } };
-  expect(trigger().props.accessibilityActions).toEqual([{ name: 'expand' }]);
+  const expand = { nativeEvent: { actionName: 'kimen-expand' } };
+  const collapse = { nativeEvent: { actionName: 'kimen-collapse' } };
+  expect(trigger().props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'More save options' },
+  ]);
   await fireEvent(trigger(), 'accessibilityAction', expand);
   await fireEvent(trigger(), 'accessibilityAction', expand);
-  expect(state(trigger()).expanded).toBe(true);
+  expect(state(trigger()).expanded).toBeUndefined();
   expect(screen.getByRole('menuitem', { name: 'Save a copy' })).toBeOnTheScreen();
-  expect(trigger().props.accessibilityActions).toEqual([{ name: 'collapse' }]);
+  expect(trigger().props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Close menu' },
+  ]);
   await fireEvent(trigger(), 'accessibilityAction', collapse);
   await fireEvent(trigger(), 'accessibilityAction', collapse);
-  expect(state(trigger()).expanded).toBe(false);
+  expect(state(trigger()).expanded).toBeUndefined();
   expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
   expect(save).not.toHaveBeenCalled();
   expect(anchorPress).not.toHaveBeenCalled();
@@ -249,6 +281,9 @@ it.each(['disabled', 'loading'] as const)(
     const findTrigger = () =>
       first(hosts('View').filter(({ props }) => props.accessibilityLabel === 'More save options'));
     const original = findTrigger();
+    const node = androidDisclosureNode();
+    const [activeAction] = node.actions(original.props);
+    expect(activeAction).toBeDefined();
     // Read the ref target bound by the overlay. The public IconButton does not expose a ref prop.
     const hostRef: unknown = original.unstable_fiber?.stateNode;
     expect(hostRef).toBeDefined();
@@ -262,9 +297,16 @@ it.each(['disabled', 'loading'] as const)(
       expect(trigger.props.focusable).toBe(true);
       expect(controlPaint(trigger).outlineColor).toBe(outline);
     }
+    expect(node.actions(trigger.props)).toEqual([]);
     expect(trigger.props.accessibilityActions).toEqual([]);
     expect(state(trigger).expanded).toBeUndefined();
-    await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
+    if (activeAction) {
+      node.perform(activeAction);
+      await fireEvent(trigger, 'accessibilityAction', {
+        nativeEvent: { actionName: activeAction },
+      });
+    }
+    expect(node.actions(trigger.props)).toEqual([]);
     expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
     await view.rerender(overlayTheme(group(true)));
     expect(findTrigger().unstable_fiber?.stateNode === hostRef).toBe(true);

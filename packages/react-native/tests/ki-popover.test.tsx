@@ -67,12 +67,14 @@ it('S1 S2 applies repeated Android Expand requests made before the next render',
   const handler = action('Filters').props.onAccessibilityAction as (
     event: AccessibilityActionEvent,
   ) => void;
-  const event = { nativeEvent: { actionName: 'expand' } } as AccessibilityActionEvent;
+  const event = { nativeEvent: { actionName: 'kimen-expand' } } as AccessibilityActionEvent;
   await act(() => {
     handler(event);
     handler(event);
   });
-  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(action('Filters').props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Close' },
+  ]);
   expect(modalContainer().props.accessibilityLabel).toBe(label);
 });
 

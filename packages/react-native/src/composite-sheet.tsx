@@ -147,7 +147,9 @@ export function CompositeSheet({
           anchorRef={anchor.ref}
           triggerRef={ownRef}
           onLayout={anchor.measure}
-          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, requestOpen)}
+          prepare={(control, pilot) =>
+            prepareOverlayDisclosure(control, pilot, open, requestOpen, closeLabel)
+          }
           onActivate={() => {
             requestOpen(!open);
           }}

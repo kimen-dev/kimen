@@ -150,8 +150,9 @@ export function CopyInvite({
 }
 ```
 
-All disclosure actions expose expanded state and keep their summary independently
-focusable. Suggestions and sources follow platform reading order. Clipboard
+Disclosure summaries stay independently focusable. iOS exposes expanded state
+on panel triggers, and Android offers named actions to open and close the
+panel. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
 Collapsed disclosure bodies stay mounted to preserve child state. A React Native

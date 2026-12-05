@@ -51,17 +51,20 @@ it('S5 opens and closes timeline details through explicit Android actions', asyn
 it('withholds expanded state and actions on the same Android control', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const control = (disabled = false) => (
-    <KiIconButton label="Details" expanded disabled={disabled} />
+    <KiIconButton label="Details" expanded disabled={disabled} onClick={() => undefined} />
   );
   const view = await renderData(control());
   const enabled = screen.getByRole('button', { name: 'Details' });
-  expect(state(enabled).expanded).toBe(true);
+  expect(state(enabled).expanded).toBeUndefined();
+  expect(enabled.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Details' },
+  ]);
 
   await view.rerender(dataView(control(true)));
   const button = screen.getByRole('button', { name: 'Details' });
   expect(button === enabled).toBe(true);
   expect(state(button)).toEqual({ disabled: true, busy: false });
-  expect(button.props.accessibilityActions).toBeUndefined();
+  expect(button.props.accessibilityActions).toEqual([]);
 });
 
 it('only prepares Android disclosure props and reuses them for stable handlers', () => {

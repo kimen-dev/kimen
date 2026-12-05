@@ -74,7 +74,13 @@ it.each([
         accessibilityRespondsToUserInteraction: true,
         accessibilityState: { disabled: loading && unavailableWhileLoading, busy: loading },
       });
-      expect(state(control).expanded).toBe(kind === 'KiIconButton' ? true : undefined);
+      const discloses = kind === 'KiIconButton' && !loading;
+      expect(state(control).expanded).toBe(os === 'ios' && discloses ? true : undefined);
+      if (os === 'android') {
+        expect(control.props.accessibilityActions).toEqual(
+          discloses ? [{ name: 'kimen-collapse', label }] : [],
+        );
+      }
       expect(outline()).toEqual(focused);
       await fireEvent.press(control);
       await fireEvent(control, 'click', { nativeEvent: {} });
