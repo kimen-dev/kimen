@@ -10,7 +10,7 @@ import type { MarkdownBlock } from '#kimen-shared/ki-markdown-behavior';
 import type { MarkdownInline } from '#kimen-shared/ki-markdown-inline';
 import { markdownCodeContent, markdownSource } from '#kimen-shared/ki-markdown-routing';
 import { absoluteHttpOrigin, offendingScheme } from '#kimen-shared/url-scheme';
-import { Fragment, useState } from 'react';
+import { Fragment, lazy, Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
@@ -22,8 +22,6 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';
 import type { KiMarkdownProps } from './generated/ki-markdown.js';
 import { KiDivider } from './ki-divider.js';
-import { KiNote } from './ki-note.js';
-import { MarkdownCode } from './markdown-code.js';
 import { navigateNative } from './navigation.js';
 import { separatorBoundary } from './separator-paint.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
@@ -32,6 +30,11 @@ export type { KiMarkdownProps } from './generated/ki-markdown.js';
 
 const unorderedMarker = '•';
 const headings = ['heading-2', 'heading-1', 'title-2', 'title-2', 'title-1', 'title-1'] as const;
+
+const MarkdownNote = lazy(async () => ({ default: (await import('./ki-note.js')).KiNote }));
+const MarkdownCode = lazy(async () => ({
+  default: (await import('./markdown-code.js')).MarkdownCode,
+}));
 
 interface InlineRun {
   node: ReactNode;
@@ -310,7 +313,11 @@ export function KiMarkdown(props: KiMarkdownProps) {
     switch (block.type) {
       case 'code': {
         const { language, text } = markdownCodeContent(block);
-        return <MarkdownCode language={language} source={text} writeClipboard={writeClipboard} />;
+        return (
+          <Suspense fallback={null}>
+            <MarkdownCode language={language} source={text} writeClipboard={writeClipboard} />
+          </Suspense>
+        );
       }
       case 'heading': {
         const role = headings[headingLevel(block.depth, headingOffset) - 1] ?? headings[0];
@@ -347,9 +354,11 @@ export function KiMarkdown(props: KiMarkdownProps) {
         );
       case 'note':
         return (
-          <KiNote tone={block.tone}>
-            <View style={{ gap }}>{renderBlocks(block.tokens)}</View>
-          </KiNote>
+          <Suspense fallback={null}>
+            <MarkdownNote tone={block.tone}>
+              <View style={{ gap }}>{renderBlocks(block.tokens)}</View>
+            </MarkdownNote>
+          </Suspense>
         );
       case 'blockquote':
         return (
