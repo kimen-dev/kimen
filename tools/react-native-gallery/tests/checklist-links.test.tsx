@@ -217,3 +217,23 @@ it('S4 scrolls the transcript back, then jumps inside its own native viewport', 
   await scrollTranscript(example, true);
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
 });
+
+it.each([
+  ['ki-menu', 'Actions', 'Rename'],
+  ['ki-fab-menu', 'Create', 'New message'],
+] as const)(
+  'S4 reports the authored %s command after it closes the menu',
+  async (tag, opener, command) => {
+    measureOverlays();
+    await checklist(tag);
+    await fireEvent.press(screen.getByRole('button', { name: copy.examples }));
+    const example = screen.getByTestId(`example:${tag}`);
+    const item = () => screen.queryByRole('menuitem', { name: command });
+    if (!item()) await fireEvent.press(screen.getByRole('button', { name: opener }));
+    await layoutOverlay(example);
+    await fireEvent.press(screen.getByRole('menuitem', { name: command }));
+    await layoutOverlay(example);
+    expect(item()).toBeNull();
+    expect(screen.getByText(`Activated ${command}`)).toBeVisible();
+  },
+);

@@ -25,7 +25,15 @@ import type {
 import type { KiTreeProps } from '@kimen/react-native/ki-tree';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import type { NativeComponentTag } from '@kimen/react-native/theme';
-import { createContext, createElement, use, useLayoutEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  createElement,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
 import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
@@ -940,7 +948,6 @@ function ProgrammaticOpenExample({ node }: { readonly node: FixtureNode }) {
 }
 
 function TraversalExample({ node }: { readonly node: FixtureNode }) {
-  const feedback = use(ActionFeedback);
   const [selected, setSelected] = useState<string>();
   const [toolbar, setToolbar] = useState(true);
   const toggle = node.state?.demo === 'toggle-toolbar';
@@ -958,15 +965,7 @@ function TraversalExample({ node }: { readonly node: FixtureNode }) {
         />
       )}
       {stop(copy.earlierControl)}
-      {nativeExample(
-        node,
-        0,
-        node.tag === 'ki-fab'
-          ? { onClick: () => feedback?.(String(node.props['label'] ?? node.children[0])) }
-          : toggle
-            ? { toolbar }
-            : undefined,
-      )}
+      {nativeExample(node, 0, toggle ? { toolbar } : undefined)}
       {node.tag !== 'ki-fab' && stop(copy.laterControl)}
     </>
   );
@@ -1067,15 +1066,6 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   if (node.tag === 'ki-menu') return <MenuExample node={node} />;
   if (node.tag === 'ki-popover') return <PopoverExample node={node} />;
   if (node.tag === 'ki-card') return <CardExample node={node} />;
-  const label = String(node.props['label'] ?? node.children[0] ?? node.tag);
-  if (node.tag === 'ki-button' || node.tag === 'ki-icon-button' || node.tag === 'ki-fab') {
-    const props = node.props['href']
-      ? node.props
-      : { ...node.props, onClick: () => feedback?.(label) };
-    return <>{paint({ ...node, props }, 0)}</>;
-  }
-  if (node.tag === 'ki-fab-menu-item')
-    return nativeExample(node, 0, { onKiSelect: () => feedback?.(label) });
   if (node.tag === 'ki-prompt-input')
     return (
       <>
@@ -1113,16 +1103,60 @@ function CardExample({ node }: { readonly node: FixtureNode }) {
   });
 }
 
+function fixtureLabel(node: FixtureNode): string {
+  const text = node.children
+    .filter((child) => typeof child === 'string')
+    .join(' ')
+    .trim();
+  return String(node.props['label'] ?? (text || node.tag));
+}
+
+const authoredClicks = new Set(['ki-button', 'ki-icon-button', 'ki-fab', 'ki-menu-item']);
+
+function bindFixtureActions(node: FixtureNode, feedback: (label: string) => void): FixtureNode {
+  const bind = (child: Fixture) =>
+    typeof child === 'string' ? child : bindFixtureActions(child, feedback);
+  let props = node.props;
+  if (!props['href'] && !props['onClick'] && authoredClicks.has(node.tag)) {
+    props = { ...props, onClick: () => feedback(fixtureLabel(node)) };
+  }
+  if (node.tag === 'ki-fab-menu-item' && !props['href']) {
+    props = { ...props, onKiSelect: () => feedback(fixtureLabel(node)) };
+  }
+  if (node.tag === 'ki-fab-menu') {
+    const handler: KiFabMenuProps['onKiSelect'] = ({ value }) => {
+      const item = node.children.find(
+        (child): child is FixtureNode =>
+          typeof child !== 'string' && (child.props['value'] ?? fixtureLabel(child)) === value,
+      );
+      feedback(item ? fixtureLabel(item) : value);
+    };
+    props = { ...props, onKiSelect: handler };
+  }
+  return {
+    ...node,
+    props,
+    children: node.children.map(bind),
+    slots: Object.fromEntries(
+      Object.entries(node.slots).map(([name, slot]) => [name, slot.map(bind)]),
+    ),
+  };
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
   const theme = useKimenTheme();
   const [feedback, setFeedback] = useState('');
+  const prepared = useMemo(
+    () => bindFixtureActions(node, (label) => setFeedback(copy.activated(label))),
+    [node],
+  );
   return (
     <KimenThemeProvider
       theme={() => theme}
       onNavigate={(href) => setFeedback(copy.openedRoute(href))}
     >
       <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>
-        <ExampleContent node={node} />
+        <ExampleContent node={prepared} />
         {feedback && (
           <View accessibilityLiveRegion="polite">
             <GalleryText>{feedback}</GalleryText>

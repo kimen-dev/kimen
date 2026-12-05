@@ -274,6 +274,13 @@ const exercises = {
     ],
   },
   'ki-fab-menu': {
+    '128-ki-fab-menu S24': [
+      fab,
+      focus(role('menuitem', 'New message')),
+      press(role('menuitem', 'New message')),
+      absent(button('Close menu')),
+      activated('New message'),
+    ],
     'insufficient-actions': [
       disabled(button('Create')),
       press(button('Create')),
@@ -360,6 +367,12 @@ const exercises = {
     ],
   },
   'ki-menu': {
+    '081-ki-menu S6': [
+      focus(role('menuitem', 'Rename')),
+      press(role('menuitem', 'Rename')),
+      absent(role('menuitem', 'Rename')),
+      activated('Rename'),
+    ],
     '081-ki-menu S10': [
       focus(label('Filter actions')),
       type(label('Filter actions'), 'Rename'),
@@ -568,8 +581,9 @@ const exercises = {
   'ki-tooltip': {
     'state-2': [
       { op: 'longPress', target: button('Retention') },
-      visible(text('Retention')),
+      visible(text('Deleted projects stay restorable for 30 days.')),
       event(button('Retention'), 'blur'),
+      absent(text('Deleted projects stay restorable for 30 days.')),
     ],
   },
   'ki-tree': { 'state-2': toggles(role('checkbox', 'Summary'), true) },
