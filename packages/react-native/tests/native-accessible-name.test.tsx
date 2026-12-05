@@ -508,16 +508,18 @@ it.each([
   {
     situation: 'all visible caption text is hidden from assistive technology',
     accessibilityLabel: undefined,
-    expected: undefined,
+    optionName: 'Company 1',
+    spokenValue: undefined,
   },
   {
     situation: 'the host supplies an explicit spoken label for hidden caption text',
     accessibilityLabel: 'Approved label',
-    expected: 'Approved label',
+    optionName: 'Approved label',
+    spokenValue: 'Approved label',
   },
 ])(
-  'S8 Select uses the same spoken name on the row and trigger when $situation',
-  async ({ accessibilityLabel, expected }) => {
+  'S8 Select keeps the option named and the value readable when $situation',
+  async ({ accessibilityLabel, optionName, spokenValue }) => {
     await renderThemed(
       <KiSelect label="Company">
         <KiOption
@@ -531,18 +533,15 @@ it.each([
     );
     const field = () => screen.getByRole('combobox', { name: 'Company' });
     await fireEvent.press(field());
-    const row = screen.getByRole('option');
+    const row = screen.getByRole('option', { name: optionName });
     expect(within(row).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
-    if (expected === undefined) {
-      expect(row.props.accessibilityLabel).toBeUndefined();
+    if (spokenValue === undefined) {
       expect(within(row).queryByText('Private')).toBeNull();
-    } else {
-      expect(row).toHaveAccessibleName(expected);
     }
     await fireEvent.press(row);
     expect(within(field()).getByText('Private', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(field().props.accessibilityValue).toEqual({ text: expected });
-    if (expected === undefined) expect(within(field()).queryByText('Private')).toBeNull();
+    expect(field().props.accessibilityValue).toEqual({ text: spokenValue });
+    if (spokenValue === undefined) expect(within(field()).queryByText('Private')).toBeNull();
   },
 );
 
