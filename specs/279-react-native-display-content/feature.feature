@@ -87,6 +87,7 @@ Feature: Native display composites
     Given a linked North row with a caption in a passive native view and a separate Remove action
     When assistive technology traverses the row
     Then North is exposed once as a link and Remove is a separate action
+    And secondary text beside an independent action is read only in its own position
 
   # S15
   Scenario: Disabling a linked-row action preserves its caption state

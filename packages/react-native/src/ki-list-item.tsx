@@ -298,14 +298,14 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const name = option
     ? label || value
     : primary || (!hasTextOrContent(caption) ? detail : undefined);
+  const groupPrimary = primaryControls === 0;
+  const groupSecondary = groupPrimary && secondaryControls === 0;
   const semantics = {
     accessibilityLabel: name === '' ? undefined : name,
     accessibilityState: { disabled: unavailable, checked: option ? checked : undefined },
-    accessibilityHint: primary && detail ? detail : undefined,
+    accessibilityHint: (option || groupSecondary) && primary && detail ? detail : undefined,
     importantForAccessibility: 'yes' as const,
   };
-  const groupPrimary = primaryControls === 0;
-  const groupSecondary = groupPrimary && secondaryControls === 0;
   const pressHandlers = {
     onPressIn: () => {
       setPressed(true);

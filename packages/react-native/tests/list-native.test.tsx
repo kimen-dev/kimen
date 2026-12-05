@@ -135,6 +135,33 @@ it('S16 keeps the edited primary caption and link focus when a secondary action 
   expect(screen.getByText('Draft 1')).toBeOnTheScreen();
 });
 
+it('S14 exposes secondary text once when it is beside an independent action', async () => {
+  const preview = jest.fn();
+  const navigate = jest.fn();
+  await renderThemed(
+    <KiListItem
+      href="/north"
+      secondary={
+        <>
+          <Text>North district</Text>
+          <Pressable role="button" onPress={preview}>
+            <Text>Preview</Text>
+          </Pressable>
+        </>
+      }
+    >
+      North
+    </KiListItem>,
+    { ...theme, onNavigate: navigate },
+  );
+  const link = screen.getByRole('link', { name: 'North' });
+  expect(link.props.accessibilityHint).toBeUndefined();
+  expect(screen.getByText('North district')).toBeOnTheScreen();
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Preview' }));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+});
+
 it('S14 names a generated link from its caption rather than its selection value', async () => {
   function Caption({ children }: { children: string }) {
     return <Text>{children}</Text>;
