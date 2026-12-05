@@ -62,6 +62,7 @@ export function sameSource(a: NumberedSource | undefined, b: NumberedSource | un
     a?.id === b?.id &&
     a?.number === b?.number &&
     a?.href === b?.href &&
+    a?.domain === b?.domain &&
     a?.title === b?.title &&
     a?.snippet === b?.snippet &&
     a?.authored?.anchor === b?.authored?.anchor
@@ -88,8 +89,7 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
   const title = label?.length
     ? label
     : (anchor?.textContent ?? element.getAttribute('title'))?.trim();
-  const href =
-    (Build.isBrowser ? anchor?.href : anchor?.getAttribute('href')) ?? element.getAttribute('href');
+  const href = anchor?.getAttribute('href') ?? element.getAttribute('href');
   const snippet = element.getAttribute('snippet') ?? '';
   const base = Build.isBrowser ? element.baseURI : element.ownerDocument.baseURI;
   const destination = href === null ? undefined : readSourceUrl(href, base);
@@ -105,11 +105,10 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
     id,
     title,
     snippet,
-    ...(destination && { href: Build.isBrowser ? destination.href : (href ?? destination.href) }),
     ...(destination &&
-      (Build.isBrowser || /^([a-z]+:)?\/\//iu.test(href ?? '')) && {
-        domain: destination.domain,
-      }),
+      (Build.isBrowser || /^([a-z]+:)?\/\//iu.test(destination.href)
+        ? destination
+        : { href: destination.href })),
     ...(anchor ? { authored: { element, anchor } } : {}),
   };
 }
