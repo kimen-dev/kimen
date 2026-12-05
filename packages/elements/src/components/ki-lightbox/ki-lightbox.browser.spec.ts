@@ -128,10 +128,12 @@ it('S4: a trusted mouse swipe advances the viewer by one image', async () => {
 
 it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
   if (server.browser !== 'chromium') {
-    // https://playwright.dev/docs/api/class-touchscreen
+    // The pinned Touchscreen exposes tap even with hasTouch enabled.
+    // A dispatched TouchEvent is untrusted. See the release device checklist
+    // for the trusted touch gesture on Firefox and Safari hardware.
     markBrowserNotApplicable(
       context,
-      'Playwright Touchscreen can only tap. Trusted touch movement uses Chromium CDP',
+      'Playwright Touchscreen can only tap with hasTouch. Dispatched TouchEvents are untrusted and trusted touch movement uses Chromium CDP',
     );
   }
   const viewer = gallery();

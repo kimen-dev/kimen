@@ -13,6 +13,7 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, matchesGlob } from 'node:path';
 import test from 'node:test';
@@ -261,6 +262,30 @@ test('085 S10 checks real fragment navigation on every release engine', async ()
   assert.match(fragment, /getByRole\('link'/u);
   assert.doesNotMatch(fragment, /markBrowserNotApplicable|server\.browser|\.skip/u);
   assert.match(source, /S10 native fragment navigation reveals a slotted answer/u);
+});
+
+test('235 S4 records the pinned trusted touch driver limit and a physical swipe on both devices', async () => {
+  const fromElements = createRequire(join(repositoryRoot, 'packages/elements/package.json'));
+  const fromPlaywright = createRequire(fromElements.resolve('playwright/package.json'));
+  const core = dirname(fromPlaywright.resolve('playwright-core/package.json'));
+  const types = await readFile(join(core, 'types/types.d.ts'), 'utf8');
+  const touchscreen = /^export interface Touchscreen \{([\s\S]*?)^\}/mu.exec(types)?.[1];
+  assert.ok(touchscreen);
+  assert.deepEqual(
+    [...touchscreen.matchAll(/^ {2}(\w+)\(/gmu)].map(([, method]) => method),
+    ['tap'],
+  );
+  assert.match(types, /CDP sessions are only supported on Chromium-based browsers/u);
+
+  const guide = await readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8');
+  const checklist = guide
+    .split(/^## /mu)
+    .find((section) => section.startsWith('Founder’s device checklist\n'));
+  assert.ok(checklist, 'missing device checklist');
+  assert.match(checklist, /235 S4/u);
+  assert.match(checklist, /Firefox on Android/u);
+  assert.match(checklist, /Safari on iOS/u);
+  assert.match(checklist, /one finger[\s\S]*Coast/u);
 });
 
 test('235 S4 registers trusted mouse and touch swipe outcomes in the browser suite', async () => {
