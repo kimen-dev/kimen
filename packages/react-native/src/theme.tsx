@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type {
   NativeComponentTag,
   NativeDensity,
@@ -19,7 +20,7 @@ import type {
 } from './generated/theme-types.js';
 
 import { Theme, useThemeContext } from './theme-context.js';
-import type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
+import type { DisclosureLabels, KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
 
 export type * from './generated/theme-types.js';
 export type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
@@ -34,10 +35,21 @@ export interface KimenThemeProviderProps {
   readonly onNavigate?: (href: string) => void;
   /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
-  /** Localized Android disclosure labels for buttons without a plain-text name. */
+  /** Localized Android disclosure labels for triggers without a plain-text name. */
   readonly disclosureLabels?: { readonly expand: string; readonly collapse: string };
   readonly typography?: Partial<NativeTypography>;
   readonly children?: ReactNode;
+}
+
+const { expandLabel, collapseLabel } = resolveKiTreeItemProps({ itemKey: '' });
+const defaultDisclosureLabels: DisclosureLabels = { expand: expandLabel, collapse: collapseLabel };
+
+function resolveDisclosureLabels(labels: DisclosureLabels | undefined): DisclosureLabels {
+  if (!labels) return defaultDisclosureLabels;
+  return {
+    expand: labels.expand.trim() ? labels.expand : defaultDisclosureLabels.expand,
+    collapse: labels.collapse.trim() ? labels.collapse : defaultDisclosureLabels.collapse,
+  };
 }
 
 type PreferenceEvent = Parameters<typeof AccessibilityInfo.addEventListener>[0];
@@ -169,7 +181,9 @@ export function KimenThemeProvider({
       groups: selectedGroups,
       route: onNavigate ?? context?.route,
       safeAreaInsets: safeAreaInsets ?? context?.safeAreaInsets,
-      disclosureLabels: disclosureLabels ?? context?.disclosureLabels,
+      disclosureLabels: disclosureLabels
+        ? resolveDisclosureLabels(disclosureLabels)
+        : (context?.disclosureLabels ?? defaultDisclosureLabels),
     };
   }, [
     theme,

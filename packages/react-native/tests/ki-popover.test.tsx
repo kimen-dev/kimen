@@ -207,6 +207,37 @@ it('S1 S2 S6 runs authored Android presses for disclosure and honors cancellatio
   expect(tap).not.toHaveBeenCalled();
 });
 
+it('S1 S6 exposes Android disclosure on a render-prop anchor through availability changes', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  const options = { disclosureLabels: { expand: 'Abrir filtros', collapse: 'Cerrar filtros' } };
+  const render = (disabled: boolean) =>
+    popover({
+      for: (
+        <Pressable accessibilityRole="button" disabled={disabled} onPress={activate}>
+          {() => <Text>Filters</Text>}
+        </Pressable>
+      ),
+    });
+  const view = await renderOverlay(render(false), options);
+  const anchor = action('Filters');
+  const expand = { nativeEvent: { actionName: 'kimen-expand' } };
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Abrir filtros' },
+  ]);
+  await view.rerender(overlayTheme(render(true), options));
+  expect(action('Filters')).toBe(anchor);
+  expect(anchor.props.accessibilityActions).toEqual([]);
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(activate).not.toHaveBeenCalled();
+  await view.rerender(overlayTheme(render(false), options));
+  expect(action('Filters')).toBe(anchor);
+  await fireEvent(anchor, 'accessibilityAction', expand);
+  expect(modalContainer().props.accessibilityLabel).toBe(label);
+  expect(activate).toHaveBeenCalledTimes(1);
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-collapse', label: 'Close' }]);
+});
+
 it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderOverlay(popover());

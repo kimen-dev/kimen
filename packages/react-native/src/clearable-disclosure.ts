@@ -1,20 +1,24 @@
 import { Platform } from 'react-native';
 import type { ViewProps } from 'react-native';
 
-import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import { useThemeContext } from './theme-context.js';
+import type { DisclosureLabels } from './theme-context.js';
 
 export type DisclosureHandlers = Pick<ViewProps, 'accessibilityActions' | 'onAccessibilityAction'>;
 
 export function clearableDisclosureAction(
   expanded: boolean,
-  label: string,
+  label: string | undefined,
+  labels: DisclosureLabels,
 ): {
   name: string;
   label: string;
 } {
   // RN Android persists the expanded tag for the standard action IDs.
-  return { name: expanded ? 'kimen-collapse' : 'kimen-expand', label };
+  return {
+    name: expanded ? 'kimen-collapse' : 'kimen-expand',
+    label: label?.trim() ? label : expanded ? labels.collapse : labels.expand,
+  };
 }
 
 export function useStandaloneDisclosure(
@@ -28,15 +32,7 @@ export function useStandaloneDisclosure(
   if (Platform.OS !== 'android') {
     return { expanded: available ? expanded : undefined, handlers: undefined };
   }
-  const action = available
-    ? clearableDisclosureAction(expanded, label?.trim() ? label : fallbackLabel(expanded))
-    : null;
-  function fallbackLabel(open: boolean) {
-    const localized = open ? disclosureLabels?.collapse : disclosureLabels?.expand;
-    if (localized?.trim()) return localized;
-    const defaults = resolveKiTreeItemProps({ itemKey: '' });
-    return open ? defaults.collapseLabel : defaults.expandLabel;
-  }
+  const action = available ? clearableDisclosureAction(expanded, label, disclosureLabels) : null;
   return {
     expanded: undefined,
     handlers: {

@@ -64,7 +64,10 @@ export function CompositeSheet({
   surface,
 }: CompositeSheetProps) {
   const moveFocus = useSheetEntryFocus(open);
-  const { direction, reducedMotion, tokens } = useThemeContext().value;
+  const {
+    value: { direction, reducedMotion, tokens },
+    disclosureLabels,
+  } = useThemeContext();
   const { window, insets } = useOverlayInsets();
   const { present, opacity } = useOverlayMotion(
     open,
@@ -150,7 +153,14 @@ export function CompositeSheet({
           triggerRef={ownRef}
           onLayout={anchor.measure}
           prepare={(control, pilot) =>
-            prepareOverlayDisclosure(control, pilot, open, requestOpen, closeLabel)
+            prepareOverlayDisclosure(
+              control,
+              pilot,
+              open,
+              requestOpen,
+              closeLabel,
+              disclosureLabels,
+            )
           }
           onActivate={() => {
             requestOpen(!open);

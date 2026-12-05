@@ -12,7 +12,8 @@ import {
 import { clearableDisclosureAction } from './clearable-disclosure.js';
 import { activateOverlayDisclosure, isOverlayPressDisabled } from './overlay-activation.js';
 import type { TriggerProps } from './overlay-trigger.js';
-import { textContent } from './text-content.js';
+import { plainText } from './plain-text.js';
+import type { DisclosureLabels } from './theme-context.js';
 
 export function prepareOverlayDisclosure(
   element: ReactElement<TriggerProps>,
@@ -20,6 +21,7 @@ export function prepareOverlayDisclosure(
   expanded: boolean,
   requestOpen: (open: boolean) => void,
   closeLabel: string,
+  disclosureLabels: DisclosureLabels,
 ): ReactElement<TriggerProps> {
   const original = element.props;
   const loading = pilot && readAccessibilityProp(original, nativeBusy) === true;
@@ -27,10 +29,10 @@ export function prepareOverlayDisclosure(
   const android = Platform.OS === 'android';
   const triggerLabel =
     readAccessibilityProp(original, nativeName) ??
-    (typeof original.children === 'function' ? undefined : textContent(original.children));
-  const label = expanded ? closeLabel || triggerLabel : triggerLabel;
+    (typeof original.children === 'function' ? undefined : plainText(original.children));
+  const label = expanded && closeLabel.trim() ? closeLabel : triggerLabel;
   const action =
-    android && !unavailable && label ? clearableDisclosureAction(expanded, label) : null;
+    android && !unavailable ? clearableDisclosureAction(expanded, label, disclosureLabels) : null;
   const extraActions = original.accessibilityActions?.filter(({ name }) => !isDisclosure(name));
   return cloneElement(element, {
     'aria-expanded': undefined,

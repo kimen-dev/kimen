@@ -172,3 +172,11 @@ it.each(['./ki-card', './ki-description'])(
     expect(text).not.toContain('aria-expanded');
   },
 );
+
+it.each(['./ki-button', './ki-popover', './ki-menu'])(
+  'keeps the TreeItem resolver out of the %s disclosure bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toContain('Level {level}');
+  },
+);

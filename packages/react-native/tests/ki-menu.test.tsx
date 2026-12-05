@@ -2,7 +2,7 @@
 // @spec:081-ki-menu
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
@@ -64,6 +64,27 @@ it('S23 names the menu independently of the invoker and updates the label while 
   expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
     'Native actions',
   );
+});
+
+it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <Pressable accessibilityRole="button" onPress={activate}>
+          {() => <Text>File actions</Text>}
+        </Pressable>
+      }
+    >
+      {choices}
+    </KiMenu>,
+  );
+  const anchor = action('File actions');
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Expand' }]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(activate).toHaveBeenCalledTimes(1);
 });
 
 it('S1 S5 S6 S7 S13 S14 exposes authored order and guards the item and invoker activation paths', async () => {

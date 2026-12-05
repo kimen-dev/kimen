@@ -73,7 +73,8 @@ An enabled `KiButton` or `KiIconButton` with `expanded` exposes disclosure
 actions on Android. A composed button keeps the accessible name calculated by
 React Native. For localized disclosure action labels when a name cannot be read
 from plain text, set `disclosureLabels={{ expand, collapse }}` on
-`KimenThemeProvider`.
+`KimenThemeProvider`. Menu and Popover use the same fallback with composed
+triggers, including render functions. Their `closeLabel` labels the collapse action.
 
 ## Form fields
 
