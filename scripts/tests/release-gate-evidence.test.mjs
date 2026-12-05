@@ -36,7 +36,12 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', 'config-typecheck', 'green'],
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
-    ...(index === count ? [['browser', `test-next-browser:${engine}`, 'green']] : []),
+    ...(index === count
+      ? [
+          ['browser', `test-browser-ssr:${engine}`, 'green'],
+          ['browser', `test-next-browser:${engine}`, 'green'],
+        ]
+      : []),
     ...(engine === 'chromium' && index === count
       ? [
           ['browser', 'consumer-contract-browser', 'green'],
@@ -193,6 +198,20 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'no Next SSR evidence in the final WebKit shard',
       replacing('webkit', 4, shardEvidence('webkit', 4).replace(/^.*test-next-browser.*\n/mu, '')),
       /must record one Next SSR suite for webkit/u,
+    ],
+    [
+      'no Elements SSR evidence in the final WebKit shard',
+      replacing('webkit', 4, shardEvidence('webkit', 4).replace(/^.*test-browser-ssr.*\n/gmu, '')),
+      /must record one Elements SSR suite for webkit/u,
+    ],
+    [
+      'Elements SSR evidence before the final shard',
+      replacing(
+        'firefox',
+        1,
+        shardEvidence('firefox', 1) + tsv([['browser', 'test-browser-ssr:firefox', 'green']]),
+      ),
+      /records Elements SSR outside the final shard/u,
     ],
     [
       'Next SSR evidence before the final shard',
@@ -353,7 +372,7 @@ test('@spec:018-project-integrity-hardening S6 the real gate shards of every eng
   await writeFile(
     join(bin, 'pnpm'),
     `#!/usr/bin/env bash
-if [[ " $* " == *" @kimen/elements:test-browser "* ]]; then
+if [[ " $* " == *" @kimen/elements:test-browser "* && " $* " != *" ssr- "* ]]; then
   cat "$FIXTURE_VISUAL_RECEIPTS" >"$KIMEN_RELEASE_VISUAL_RECEIPTS"
 fi
 report=
