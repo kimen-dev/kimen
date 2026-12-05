@@ -602,6 +602,18 @@ const TEXTAREA_BROWSER_DIFF_SHARED_DELTAS = {
   mcpServer: { raw: 412, gzip: 948, brotli: 390 },
 };
 
+// Selection-aware textarea fitting and IME handling ship in the full and Form
+// documents and in the server startup bundle. Raw and Brotli matched on Node
+// 26.5.0 and 24.23.0. Gzip uses bundled zlib on 24.23.0. Reserve 64 B each.
+const TEXTAREA_SELECTION_AND_IME_SHARED_DELTAS = {
+  // Full Apps: 2,001,849 B raw, 480,660 B gzip, 359,615 B Brotli.
+  mcpApps: { raw: 1362, gzip: 427, brotli: 445 },
+  // Form Apps: 391,324 B raw, 89,596 B gzip, 75,281 B Brotli.
+  mcpAppsForm: { raw: 1359, gzip: 353, brotli: 365 },
+  // Server startup: 4,444,742 B raw, 1,053,375 B gzip, 760,719 B Brotli.
+  mcpServer: { raw: 1362, gzip: 458, brotli: 151 },
+};
+
 // Lot I8. Measured from the complete bundles with bundled zlib. Each
 // delta raises an exceeded limit to measured bytes plus 64.
 const CONTROL_STATE_SHARED_DELTAS = {
@@ -734,6 +746,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TEXTAREA_CONVERSATION_FILE_SHARED_DELTAS,
     CONVERSATION_DESTINATION_FOCUS_SHARED_DELTAS,
     TEXTAREA_BROWSER_DIFF_SHARED_DELTAS,
+    TEXTAREA_SELECTION_AND_IME_SHARED_DELTAS,
     CONTROL_STATE_SHARED_DELTAS,
     CONTROL_STATE_REVIEW_SHARED_DELTAS,
     CONTROL_STATE_BROWSER_SHARED_DELTAS,
