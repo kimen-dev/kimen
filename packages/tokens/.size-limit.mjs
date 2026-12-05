@@ -33,11 +33,6 @@ export default [
     limit: `${tokenStylesheets.material3} B`,
   },
   {
-    name: 'orbit tokens stylesheet',
-    path: 'dist/css/tokens.orbit.css',
-    limit: `${tokenStylesheets.orbit} B`,
-  },
-  {
     name: 'page contract stylesheet',
     path: 'dist/css/base.css',
     limit: `${tokenStylesheets.base} B`,
@@ -46,6 +41,21 @@ export default [
     name: 'native anchor button stylesheet',
     path: 'css/anchor-button.css',
     limit: `${tokenSheets.anchorButton} B`,
+  },
+  {
+    name: 'native fields stylesheet',
+    path: 'css/native-fields.css',
+    limit: `${tokenSheets.nativeFields} B`,
+  },
+  {
+    name: 'native chip stylesheet',
+    path: 'css/native-chip.css',
+    limit: `${tokenSheets.nativeChip} B`,
+  },
+  {
+    name: 'native choices stylesheet',
+    path: 'css/native-choices.css',
+    limit: `${tokenSheets.nativeChoices} B`,
   },
   {
     name: 'core tokens stylesheet',

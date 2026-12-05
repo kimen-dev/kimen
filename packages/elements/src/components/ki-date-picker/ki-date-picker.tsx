@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   Element,
@@ -20,7 +21,6 @@ import {
   clampDate,
   type DatePickerMode,
   daysForMonth,
-  firstWeekday,
   fromIso,
   formatValue,
   inBounds,
@@ -31,6 +31,7 @@ import {
   todayDate,
   weekdayDates,
 } from './ki-date-picker.dates';
+import { prepareWeekData, webFirstWeekday } from './ki-date-picker.week-data.web';
 import { calendarDraft, completedDateDraft, pickDate } from './ki-date-picker.selection';
 
 /** ISO date or date range committed by the user. */
@@ -75,6 +76,8 @@ export class KiDatePicker {
   #trigger: HTMLButtonElement | undefined;
   #popup: HTMLElement | undefined;
   #focusDayAfterRender = false;
+  #weekDataRequest: Promise<void> | undefined;
+  #pendingKeys: Pick<KeyboardEvent, 'key' | 'shiftKey'>[] = [];
   // Whether the person's edit or a form reset withdrew `custom-error`.
   #customErrorWithdrawn = false;
   #today = '';
@@ -85,6 +88,7 @@ export class KiDatePicker {
   @State() private entry: string | undefined;
   @State() private active = '';
   @State() private draft: string | undefined;
+  @State() private weekDataPending = false;
 
   /** Visible text and accessible name of the date field. Provide a label for every field. */
   @Prop({ reflect: true }) label!: string;
@@ -171,7 +175,11 @@ export class KiDatePicker {
   }
 
   get #weekStart(): number {
-    return firstWeekday(this.#resolvedLocale, this.firstDayOfWeek);
+    return webFirstWeekday(this.#resolvedLocale, this.firstDayOfWeek);
+  }
+
+  connectedCallback(): void {
+    this.syncForm();
   }
 
   componentDidLoad(): void {
@@ -323,14 +331,51 @@ export class KiDatePicker {
     if (newState === 'closed') {
       this.draft = undefined;
       this.#focusDayAfterRender = false;
+      this.#weekDataRequest = undefined;
+      this.weekDataPending = false;
       return;
     }
+    this.#pendingKeys.length = 0;
     this.#today = todayDate();
     const { draft, active } = calendarDraft(this.#savedValue, this.#today, ...this.#bounds);
     this.draft = draft;
     this.active = active;
     this.#focusDayAfterRender = true;
+    this.#loadCalendarWeekData();
   };
+
+  @Watch('firstDayOfWeek')
+  protected weekStartChanged(): void {
+    if (this.#open) this.#loadCalendarWeekData();
+  }
+
+  #loadCalendarWeekData(): void {
+    const request = prepareWeekData(this.#resolvedLocale, this.firstDayOfWeek);
+    this.#weekDataRequest = request;
+    if (!request) {
+      if (this.weekDataPending) this.#replayCalendarKeys();
+      return;
+    }
+    this.#focusDayAfterRender ||= this.host.shadowRoot?.activeElement?.matches('.day') === true;
+    this.weekDataPending = true;
+    void request.then(() => {
+      if (this.#weekDataRequest === request && this.#open && this.host.isConnected) {
+        this.#weekDataRequest = undefined;
+        this.#replayCalendarKeys();
+      }
+    });
+  }
+
+  #replayCalendarKeys(): void {
+    this.weekDataPending = false;
+    this.syncForm();
+    this.#focusDayAfterRender ||= this.host.shadowRoot?.activeElement === this.#popup;
+    for (const { key, shiftKey } of this.#pendingKeys.splice(0)) {
+      if (!this.#open) break;
+      if (key === 'Enter' || key === ' ') this.#pick(this.active);
+      else this.#navigate(this.active, key, shiftKey);
+    }
+  }
 
   #closeCalendar(focus?: HTMLElement): void {
     if (!this.#open) return;
@@ -341,6 +386,19 @@ export class KiDatePicker {
   @Listen('keydown')
   protected onKeyDown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing) return;
+    const { key, shiftKey } = event;
+    if (
+      this.weekDataPending &&
+      this.#popup?.matches(':focus-within') &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      /^(?:Arrow(?:Left|Right|Up|Down)|Home|End|Page(?:Up|Down)|Enter| )$/u.test(key)
+    ) {
+      event.preventDefault();
+      this.#pendingKeys.push({ key, shiftKey });
+      return;
+    }
     if (this.#open && event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -355,21 +413,33 @@ export class KiDatePicker {
   #onGridKey = (event: KeyboardEvent): void => {
     const target = event.target;
     const date = (target as HTMLElement).dataset.date;
-    if (!date || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (
+      this.weekDataPending ||
+      !date ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
+    if (this.#navigate(date, event.key, event.shiftKey)) event.preventDefault();
+  };
+
+  #navigate(date: string, key: string, shiftKey: boolean): boolean {
     const [min, max] = this.#bounds;
     const next = moveDate(
       date,
-      event.key,
+      key,
       this.#weekStart,
-      event.shiftKey,
+      shiftKey,
       getComputedStyle(this.host).direction === 'rtl',
       min,
       max,
     );
-    if (!next) return;
-    event.preventDefault();
+    if (!next) return false;
     this.#focusDay(next);
-  };
+    return true;
+  }
 
   #focusDay(date: string): void {
     if (date === this.active) return;
@@ -378,6 +448,7 @@ export class KiDatePicker {
   }
 
   #pick(date: string): void {
+    if (this.weekDataPending) return;
     const draft = pickDate(date, this.draft, this.mode, ...this.#bounds);
     if (draft === undefined) return;
     this.#focusDay(date);
@@ -528,7 +599,13 @@ export class KiDatePicker {
     const name = saved
       ? this.changeLabel.replace('{date}', formatValue(saved, locale, formats.short))
       : this.chooseLabel;
-    const error = this.showError ? this.internals.validationMessage : '';
+    const error = Build.isBrowser
+      ? this.showError
+        ? this.internals.validationMessage
+        : ''
+      : disabled
+        ? ''
+        : (this.customError?.trim() ?? '');
     const help = this.helpText?.trim();
     return [
       <label key="label" part="label" htmlFor="input">
@@ -588,9 +665,10 @@ export class KiDatePicker {
         role="dialog"
         aria-modal="false"
         aria-label={this.chooseLabel}
+        aria-busy={this.weekDataPending ? 'true' : undefined}
         tabIndex={-1}
       >
-        {this.#open && this.#renderCalendar(formats)}
+        {open && !this.weekDataPending && this.#renderCalendar(formats)}
       </div>,
     ];
   }

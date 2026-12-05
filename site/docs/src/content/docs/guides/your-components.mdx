@@ -1,0 +1,253 @@
+---
+title: Your components with Kimen
+description: Ship your own web component with Kimen tokens and offer it through your GenUI catalog.
+---
+
+Keep the component, its styles and its GenUI definition in your app’s
+repository. Choose a prefix you own and reserve `ki-` for Kimen. The examples
+use `example-` as a placeholder.
+
+A catalog tag starts with a lowercase ASCII letter (`a`–`z`). Its name uses
+only lowercase ASCII letters and digits (`0`–`9`) in two or more non-empty
+segments separated by single hyphens. `example-disclosure` and `example-2`
+are valid. `example-café` is invalid because `é` falls outside ASCII.
+
+SVG and MathML reserve eight names that the catalog rejects even though
+they match this spelling rule. They are `annotation-xml`, `color-profile`,
+`font-face`, `font-face-format`, `font-face-name`, `font-face-src`,
+`font-face-uri` and `missing-glyph`.
+
+## Build and register the element
+
+This disclosure has a named `label` slot and a default content slot. Before
+registration, its label and details appear as readable page content. Once
+registered, `<details>` and `<summary>` provide the keyboard behavior and
+expose the disclosure state. Keep interactive children out of the label slot
+so it remains a single control. If content must stay interactive before
+registration, ship native controls or links in the initial markup.
+
+Use your own CSS custom properties for component styling and derive them
+from Kimen’s [public tokens](/docs/tokens/reference/). Here the background
+alias resolves on the custom element so it follows the nearest theme. Use
+solid surface tokens behind text and put the default slot in its own block
+so plain text has a clear background when the disclosure opens. Draw
+focus on the actual keyboard target with the shared focus tokens. Keep
+transitions optional with `prefers-reduced-motion` and preserve visible
+state changes in both modes. See [Your theme with Kimen](/docs/guides/your-theme/).
+
+Load `@kimen/tokens/css/core` and `@kimen/tokens/css/base` in the app’s CSS
+entry. This custom element reads semantic and foundation tokens from core.
+Use component sheets when the page also uses the corresponding Kimen tags.
+
+```html
+<style>
+  example-disclosure {
+    --example-disclosure-background: var(--ki-surface-s1);
+    display: block;
+  }
+
+  example-disclosure[emphasis='strong'] {
+    --example-disclosure-background: var(--ki-surface-primary-low-em);
+  }
+
+  example-disclosure:not(:defined) > [slot='label'] {
+    font-weight: var(--ki-typography-weight-body-semibold);
+  }
+</style>
+
+<example-disclosure>
+  <span slot="label">Delivery details</span>
+  <p>Standard shipping takes three to five days.</p>
+</example-disclosure>
+<div id="standard-surface"></div>
+<div id="restricted-surface"></div>
+```
+
+## Offer it through GenUI
+
+Register the custom element from your trusted browser bundle. Separately,
+pass a data-only definition to `createCatalog`. Describe when the agent
+should use the tag, constrain every prop it may set, and list the slots and
+events it may use. A slot keyed by `''` is the default slot. This example
+offers no action events. An app that exposes actions must declare the event
+contract and decide which dispatches its host will handle.
+
+Declare every URL-bearing prop as a string with `format: 'url'`. A custom
+name such as `destination` with a plain string constraint skips the URL
+policy. Pass the same `allowedUrlOrigins` list to `preflightUiSpec` and
+`renderUiSpec`. With that list present, a URL must be absolute HTTP(S) and
+its origin must match a list entry exactly. List origins without paths or
+trailing slashes, and include a port if the origin uses one.
+
+Install `@kimen/catalog` and `@kimen/emitter` and run the following as a
+browser module once the example’s markup is in the document.
+The standalone catalog offers only the tag registered by this module. To
+offer built-ins as well, register those elements and load their token sheets
+in the host, then use `{ extend: catalogData }`. Registration returns a
+frozen catalog on success or structured issues on failure, including tag
+collisions when extending a catalog. The implementation uses a static
+shadow template and receives validated attributes and slot content. Keep
+accessibility and safe handling of input in the implementation you ship.
+
+```js setup
+import { createCatalog, preflightUiSpec, renderUiSpec } from '@kimen/catalog';
+import { catalogPrompt, uiSpecTool } from '@kimen/emitter';
+import { restrictCatalog, uiSpecTool as restrictedTool } from '@kimen/emitter/compact';
+import { catalogPrompt as restrictedPrompt } from '@kimen/emitter/prompt';
+
+const tag = 'example-disclosure';
+const allowedUrlOrigins = ['https://docs.example'];
+
+class ExampleDisclosure extends HTMLElement {
+  static observedAttributes = ['destination'];
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).innerHTML = `
+      <style>
+        details {
+          background-color: var(--example-disclosure-background, var(--ki-surface-s1));
+          color: var(--ki-text-high-em);
+          padding: var(--ki-space-md);
+        }
+        summary {
+          min-block-size: var(--ki-density-target-min);
+          font-weight: var(--ki-typography-weight-body-semibold);
+        }
+        details:not([open]) > :not(summary) { display: none; }
+        a { color: inherit; }
+        summary:focus-visible, a:focus-visible {
+          outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+          outline-offset: var(--ki-focus-ring-offset);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          summary { transition: background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard); }
+        }
+        summary:hover { background-color: var(--ki-surface-s2); }
+      </style>
+      <details>
+        <summary><slot name="label"></slot></summary>
+        <div><slot></slot></div>
+        <a hidden>Read the delivery policy</a>
+      </details>`;
+  }
+
+  attributeChangedCallback() {
+    const link = this.shadowRoot?.querySelector('a');
+    if (!link) return;
+    const url = URL.parse(this.getAttribute('destination') ?? '');
+    // Apply the app's navigation rules to markup authored outside GenUI too.
+    if (url?.protocol === 'https:' && allowedUrlOrigins.includes(url.origin)) {
+      link.href = url.href;
+      link.hidden = false;
+    } else {
+      link.removeAttribute('href');
+      link.hidden = true;
+    }
+  }
+}
+
+customElements.define(tag, ExampleDisclosure);
+
+const description = 'A disclosure that reveals supplementary text.';
+const whenToUse = 'Put a short label in the label slot and supplemental text in the default slot.';
+const whenNotToUse = 'Keep essential instructions visible on the page.';
+/** @satisfies {import('@kimen/catalog').CatalogEntry} */
+const entry = {
+  tag,
+  description,
+  whenToUse,
+  whenNotToUse,
+  props: {
+    emphasis: { type: 'enum', values: ['quiet', 'strong'], description: 'Background emphasis.' },
+    destination: { type: 'string', format: 'url', description: 'Optional delivery policy link.' },
+  },
+  slots: { label: 'The visible disclosure label.', '': 'The supplementary content.' },
+  events: {},
+  propGuidance: [
+    { field: 'description', text: description, props: [], closedSafe: true },
+    { field: 'whenToUse', text: whenToUse, props: [], closedSafe: true },
+    { field: 'whenNotToUse', text: whenNotToUse, props: [], closedSafe: true },
+  ],
+};
+
+const registered = createCatalog({ components: { [tag]: entry } });
+if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+const { catalog } = registered;
+
+const prompt = catalogPrompt(catalog);
+const tool = uiSpecTool(catalog);
+if (!prompt.ok || !tool.ok) throw new Error('Could not derive the standard offer.');
+
+const spec = {
+  version: 1,
+  root: {
+    component: tag,
+    props: { emphasis: 'strong', destination: 'https://docs.example/delivery' },
+    slots: { label: ['Delivery window'], '': ['Orders leave on business days.'] },
+  },
+};
+const standardSurface = document.getElementById('standard-surface');
+if (!standardSurface) throw new Error('Missing standard surface.');
+const standardOptions = { catalog, allowedUrlOrigins };
+const standardVerdict = preflightUiSpec(spec, standardOptions);
+if (!standardVerdict.ok) throw new Error(JSON.stringify(standardVerdict.diagnostics));
+const standard = renderUiSpec(spec, { ...standardOptions, surface: standardSurface });
+if (!standard.ok) throw new Error(JSON.stringify(standard.diagnostics));
+
+const outsideOrigin = {
+  ...spec,
+  root: { ...spec.root, props: { ...spec.root.props, destination: 'https://outside.example/delivery' } },
+};
+const denied = preflightUiSpec(outsideOrigin, standardOptions);
+if (denied.ok || !denied.diagnostics.some(({ rule }) => rule === 'url-origin')) {
+  throw new Error('Expected the origin policy to refuse the destination.');
+}
+
+// Remove the styling prop and offer only literal catalog tags and slot text.
+const registeredEntry = catalog.components[tag];
+if (!registeredEntry) throw new Error('Missing registered entry.');
+const restricted = restrictCatalog(catalog, {
+  [tag]: { ...registeredEntry, props: { destination: entry.props.destination } },
+});
+const policy = { closedTree: true };
+const narrowPrompt = restrictedPrompt(restricted, policy);
+const narrowTool = restrictedTool(restricted, policy);
+if (!narrowPrompt.ok || !narrowTool.ok) throw new Error('Could not derive the restricted offer.');
+
+const options = { catalog: restricted, allowedUrlOrigins, ...policy };
+const restrictedSpec = {
+  version: 1,
+  root: {
+    component: tag,
+    slots: { label: ['Returns window'], '': ['Returns are accepted within 30 days.'] },
+  },
+};
+const refused = preflightUiSpec(spec, options);
+if (refused.ok) throw new Error('The restricted catalog accepted an undeclared prop.');
+const verdict = preflightUiSpec(restrictedSpec, options);
+if (!verdict.ok) throw new Error(JSON.stringify(verdict.diagnostics));
+const restrictedSurface = document.getElementById('restricted-surface');
+if (!restrictedSurface) throw new Error('Missing restricted surface.');
+const rendered = renderUiSpec(restrictedSpec, { ...options, surface: restrictedSurface });
+if (!rendered.ok) throw new Error(JSON.stringify(rendered.diagnostics));
+```
+
+In your host, send the successful `artifact` values from the emitter to the
+model. Offer the same catalog and policies at the runtime boundary. A prompt
+or tool schema guides generation. The guarded renderer enforces catalog
+membership, allowed props and slots, actions, URL policy, version and budgets
+before attaching anything. Use `preflightUiSpec` when you need that verdict
+without painting.
+
+Use `restrictCatalog` with the `/prompt` and `/compact` entries when removing
+props or narrowing their values. Pass the resulting catalog to both preflight
+and rendering. Set `closedTree: true` on both the emitter and runtime
+when you want literal catalog elements and slot text. `propGuidance` binds
+exact guidance sentences to their required props. An empty `props` list
+marks independent guidance and `closedSafe: true` lets that guidance appear
+in a closed-tree prompt.
+
+This path applies to web surfaces you render with `@kimen/catalog`. The
+[MCP Apps adapter](/docs/guides/mcp-apps/) uses the built-in catalog for its
+surfaces and bridge.

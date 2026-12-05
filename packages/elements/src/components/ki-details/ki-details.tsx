@@ -1,6 +1,7 @@
 import '../../../icons/chevron-down.js';
 
-import { Component, Element, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { initialDisclosureOpen } from '../../utils/ssr-disclosure';
 import { closeDisclosurePeers, connectDisclosure, reconcileDisclosure } from './accordion-group';
 
 /** The resulting open state of a native disclosure. */
@@ -65,11 +66,12 @@ export class KiDetails {
   }
 
   componentDidRender(): void {
-    if (this.panel) return;
+    if (!Build.isBrowser || this.panel) return;
     const panel = this.host.shadowRoot?.querySelector('details');
     if (!panel) return;
 
     this.panel = panel;
+    this.open = initialDisclosureOpen(panel, this.open);
     panel.open = this.open;
     connectDisclosure(this.host, this.groupMember, true);
   }
@@ -106,7 +108,11 @@ export class KiDetails {
 
   render() {
     return (
-      <details class="panel" onToggle={this.handleToggle}>
+      <details
+        class="panel"
+        {...(!Build.isBrowser && { open: this.open, 'data-ki-ssr-open': String(this.open) })}
+        onToggle={this.handleToggle}
+      >
         <summary
           class="summary"
           aria-disabled={this.disabled ? 'true' : undefined}

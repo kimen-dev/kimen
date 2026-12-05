@@ -1,4 +1,14 @@
-import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import type { OverlayPlacement } from '../../utils/anchored-overlay-position';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
@@ -92,9 +102,7 @@ export class KiPopover {
   private popup: HTMLDivElement | undefined;
   private trigger: HTMLElement | undefined;
   private control: TriggerState | undefined;
-  private readonly treeObserver = new MutationObserver(() => {
-    this.bindTrigger();
-  });
+  private treeObserver?: MutationObserver;
   private controlObserver?: MutationObserver;
   private triggerListeners: AbortController | undefined;
   private shown = false;
@@ -111,7 +119,7 @@ export class KiPopover {
   }
 
   disconnectedCallback(): void {
-    this.treeObserver.disconnect();
+    this.treeObserver?.disconnect();
     this.unbindTrigger();
     this.shown = false;
     this.announcement = '';
@@ -160,6 +168,10 @@ export class KiPopover {
   }
 
   private connect(): void {
+    if (!Build.isBrowser) return;
+    this.treeObserver ??= new MutationObserver(() => {
+      this.bindTrigger();
+    });
     this.treeObserver.observe(this.host.getRootNode(), {
       childList: true,
       subtree: true,
@@ -324,13 +336,17 @@ export class KiPopover {
   };
 
   render() {
+    const initialAnchor =
+      !Build.isBrowser && this.open && this.for && resolveOverlayAnchor(this.host, this.for);
+    const inFlow =
+      initialAnchor && initialAnchor !== this.host && !this.host.contains(initialAnchor);
     const toggletip = this.isTextToggletip;
     const label = this.label?.trim() ?? '';
     return [
       <div
         class={{ popup: true, rich: this.appearance === 'rich' }}
         part="surface"
-        popover="manual"
+        {...(!inFlow && { popover: 'manual' as const })}
         role={toggletip ? 'presentation' : 'dialog'}
         aria-label={toggletip ? undefined : label || 'Popover'}
         {...(this.isRichToggletip ? { tabIndex: -1 } : {})}

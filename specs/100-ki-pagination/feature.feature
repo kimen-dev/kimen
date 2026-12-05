@@ -138,3 +138,9 @@ Feature: ki-pagination navigates paged results
     Given pagination with authored previous, numbered and next links
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S21
+  Scenario: Generated controls return when authored controls disappear
+    Given a pagination showing an authored Next results link
+    When the app removes the authored link
+    Then the generated Previous page and Next page controls are available

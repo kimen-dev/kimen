@@ -108,9 +108,11 @@ export class KiAiLabel {
     if (!trigger || !popover) {
       return;
     }
-    const gap = Number.parseFloat(getComputedStyle(popover).rowGap);
     this.open = this.overlay.show(popover, trigger, {
-      position: anchoredOverlayPosition({ placement: 'bottom-start', offset: gap || 0 }),
+      position: anchoredOverlayPosition({
+        placement: 'bottom-start',
+        offset: (panel) => Number.parseFloat(getComputedStyle(panel).rowGap) || 0,
+      }),
       outsidePointer: this.hostElement,
       escape: true,
       onDismiss: (reason) => {

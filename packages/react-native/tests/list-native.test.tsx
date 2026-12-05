@@ -1,7 +1,8 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Fragment } from 'react';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
@@ -11,6 +12,31 @@ import { renderThemed, state, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
 const option = (name: string) => screen.getByLabelText(name);
+
+it('S11 keeps an accessibility-hidden trailing action touchable beside a link', async () => {
+  const remove = jest.fn();
+  const onNavigate = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem
+        href="/north"
+        end={
+          <Pressable testID="remove" aria-hidden onPress={remove}>
+            <Text>Remove</Text>
+          </Pressable>
+        }
+      >
+        North
+      </KiListItem>
+    </KiList>,
+    { ...theme, onNavigate },
+  );
+  await fireEvent.press(screen.getByTestId('remove', { includeHiddenElements: true }));
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(onNavigate).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('link', { name: 'North' }));
+  expect(onNavigate.mock.calls).toEqual([['/north']]);
+});
 
 it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
   const onKiChange = jest.fn();
@@ -114,3 +140,93 @@ it('S5 clears authored multiple choices with an explicit empty array on the same
   expect(state(option('North')).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
 });
+
+it.each([
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, wrapped: true, passive: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, skipWrapper: true },
+  { name: 'Remove', text: 'Remove', explicit: undefined, scroll: true },
+  { name: 'North', text: undefined, explicit: undefined },
+  { name: 'Remove region', text: 'Remove', explicit: 'Remove region' },
+])(
+  'S10 keeps nested and hidden text out of the trailing name $name',
+  async ({ name, text, explicit, wrapped, passive, skipWrapper, scroll }) => {
+    const remove = jest.fn();
+    const LabelWrapper = scroll ? ScrollView : View;
+    const button = (
+      <Pressable
+        key="remove"
+        role="button"
+        accessibilityLabel={explicit ?? (skipWrapper || scroll ? text : undefined)}
+        onPress={remove}
+      >
+        {skipWrapper || scroll ? (
+          <LabelWrapper
+            role="none"
+            importantForAccessibility={skipWrapper ? 'no' : undefined}
+            accessibilityLabel={skipWrapper ? 'Decorative wrapper' : undefined}
+          >
+            {text && <Text>{text}</Text>}
+          </LabelWrapper>
+        ) : (
+          text && <Text>{text}</Text>
+        )}
+        <View accessibilityElementsHidden accessibilityLabel="Decorative preview" />
+        <View>
+          <Text accessibilityRole="link" onPress={jest.fn()}>
+            Preview
+          </Text>
+        </View>
+      </Pressable>
+    );
+    const trailing = passive ? <View testID="trailing-layout">{button}</View> : button;
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          end={wrapped ? <>{[null, <Fragment key="trailing">{trailing}</Fragment>]}</> : trailing}
+        >
+          North
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    if (passive) expect(screen.getByTestId('trailing-layout')).toBeOnTheScreen();
+    const control = screen.getByRole('button', { name });
+    await fireEvent.press(control);
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);
+
+it.each([{ style: { display: 'none' } as const }, { accessibilityElementsHidden: true }])(
+  'S10 names the sole visible trailing action beside a hidden sibling %#',
+  async (hidden) => {
+    const remove = jest.fn();
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          end={
+            <>
+              <Pressable role="button" onPress={remove}>
+                <Text>Remove</Text>
+                <Text accessibilityRole="link" onPress={jest.fn()}>
+                  Preview
+                </Text>
+              </Pressable>
+              <View {...hidden}>
+                <Pressable role="button" onPress={jest.fn()}>
+                  <Text>Archive</Text>
+                </Pressable>
+              </View>
+            </>
+          }
+        >
+          North
+        </KiListItem>
+      </KiList>,
+      theme,
+    );
+    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);

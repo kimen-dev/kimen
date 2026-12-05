@@ -1,5 +1,5 @@
 import '../../../icons/x.js';
-import { Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
+import { Build, Component, Element, Event, h, Method, Prop, State, Watch } from '@stencil/core';
 import {
   activeElementThroughShadow,
   focusThroughShadow,
@@ -168,6 +168,7 @@ export class KiDrawer {
   }
 
   private syncDialog(): void {
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (!dialog || !this.host.isConnected) return;
 
@@ -405,40 +406,14 @@ export class KiDrawer {
     this.hasFooter = (event.target as HTMLSlotElement).assignedElements().length > 0;
   };
 
-  render() {
-    const heading = (this.heading as string | undefined)?.trim();
-    const closeLabel = this.closeLabel?.trim() ?? '';
-    const bottom = this.placement === 'bottom';
-    const size = this.size ? `min(${this.size}, 100%)` : undefined;
+  private renderOpenFallback(heading: string | undefined) {
     return (
-      // The native dialog receives scrim clicks. Escape provides keyboard dismissal.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-      <dialog
-        key="drawer"
-        ref={(element) => {
-          this.dialog = element;
-        }}
+      <section
         part="dialog"
-        style={bottom ? { maxBlockSize: size } : { inlineSize: size }}
+        data-ssr-fallback=""
+        {...(!this.modal && { role: 'dialog' })}
         aria-labelledby={heading ? 'drawer-heading' : undefined}
-        aria-modal={this.modal ? 'true' : undefined}
-        onCancel={this.handleCancel}
-        onClick={this.handleClick}
-        onClose={this.handleNativeClose}
-        onKeyDown={this.handleKeyDown}
-        onPointerCancel={this.resetBackdrop}
-        onPointerDown={this.handlePointerDown}
       >
-        {bottom && (
-          <div
-            part="handle"
-            aria-hidden="true"
-            onPointerDown={this.startSwipe}
-            onPointerUp={this.endSwipe}
-            onPointerCancel={this.cancelSwipe}
-            onLostPointerCapture={this.cancelSwipe}
-          />
-        )}
         <div part="header">
           {heading && (
             <h2 id="drawer-heading" part="heading">
@@ -446,39 +421,94 @@ export class KiDrawer {
             </h2>
           )}
           <slot name="header-actions" />
-          <button
-            key="close"
-            ref={(element) => {
-              this.closeButton = element;
-            }}
-            part="close"
-            type="button"
-            tabIndex={0}
-            aria-label={closeLabel.length === 0 ? 'Close' : closeLabel}
-            onClick={this.handleCloseButton}
-          >
-            <ki-icon name="x" size="md" />
-          </button>
         </div>
-        <div
-          key="body"
-          part="body"
-          ref={(element) => {
-            this.body = element;
-          }}
-        >
-          <div
-            ref={(element) => {
-              this.content = element;
-            }}
-          >
-            <slot />
-          </div>
+        <div part="body">
+          <slot />
         </div>
         <div part="footer" hidden={!this.hasFooter}>
-          <slot name="footer" onSlotchange={this.updateFooter} />
+          <slot name="footer" />
         </div>
-      </dialog>
+      </section>
+    );
+  }
+
+  render() {
+    const heading = (this.heading as string | undefined)?.trim();
+    const closeLabel = this.closeLabel?.trim() ?? '';
+    const bottom = this.placement === 'bottom';
+    const size = this.size ? `min(${this.size}, 100%)` : undefined;
+    const fallback = !Build.isBrowser && this.open ? this.renderOpenFallback(heading) : undefined;
+    return (
+      fallback ?? (
+        // The native dialog receives scrim clicks. Escape provides keyboard dismissal.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+        <dialog
+          key="drawer"
+          ref={(element) => {
+            this.dialog = element;
+          }}
+          part="dialog"
+          style={bottom ? { maxBlockSize: size } : { inlineSize: size }}
+          aria-labelledby={heading ? 'drawer-heading' : undefined}
+          aria-modal={this.modal ? 'true' : undefined}
+          onCancel={this.handleCancel}
+          onClick={this.handleClick}
+          onClose={this.handleNativeClose}
+          onKeyDown={this.handleKeyDown}
+          onPointerCancel={this.resetBackdrop}
+          onPointerDown={this.handlePointerDown}
+        >
+          {bottom && (
+            <div
+              part="handle"
+              aria-hidden="true"
+              onPointerDown={this.startSwipe}
+              onPointerUp={this.endSwipe}
+              onPointerCancel={this.cancelSwipe}
+              onLostPointerCapture={this.cancelSwipe}
+            />
+          )}
+          <div part="header">
+            {heading && (
+              <h2 id="drawer-heading" part="heading">
+                {heading}
+              </h2>
+            )}
+            <slot name="header-actions" />
+            <button
+              key="close"
+              ref={(element) => {
+                this.closeButton = element;
+              }}
+              part="close"
+              type="button"
+              tabIndex={0}
+              aria-label={closeLabel.length === 0 ? 'Close' : closeLabel}
+              onClick={this.handleCloseButton}
+            >
+              <ki-icon name="x" size="md" />
+            </button>
+          </div>
+          <div
+            key="body"
+            part="body"
+            ref={(element) => {
+              this.body = element;
+            }}
+          >
+            <div
+              ref={(element) => {
+                this.content = element;
+              }}
+            >
+              <slot />
+            </div>
+          </div>
+          <div part="footer" hidden={!this.hasFooter}>
+            <slot name="footer" onSlotchange={this.updateFooter} />
+          </div>
+        </dialog>
+      )
     );
   }
 }

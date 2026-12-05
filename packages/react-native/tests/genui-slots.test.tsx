@@ -10,7 +10,8 @@ import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-b
 import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as tooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { renderThemed } from './support.js';
+import { messageGroups } from './message-support.js';
+import { announce, renderThemed, themed } from './support.js';
 
 it('S6 paints supported dialog footer text inside native text', async () => {
   const spec = {
@@ -80,4 +81,33 @@ it('S6 rejects a second tooltip trigger before mounting either trigger', async (
       path: 'root.slots.[1]',
     }),
   );
+});
+
+it('S6 keeps canonical messages readable when a GenUI conversation reply completes', async () => {
+  const spoken = announce();
+  const reply = (streaming: boolean, text: string) => (
+    <KiGenUiView
+      spec={{
+        version: 1,
+        root: {
+          component: 'ki-conversation',
+          slots: {
+            '': [
+              {
+                id: 'release',
+                component: 'ki-message',
+                props: { streaming },
+                slots: { '': [text] },
+              },
+            ],
+          },
+        },
+      }}
+    />
+  );
+  const view = await renderThemed(reply(true, 'Build'), { groups: messageGroups });
+  expect(screen.getByText('Build')).toBeOnTheScreen();
+  await view.rerender(themed(reply(false, 'Build ready'), { groups: messageGroups }));
+  expect(screen.getByText('Build ready')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Assistant said. Build ready', { queue: true }]]);
 });

@@ -131,18 +131,18 @@
   --_ki-label-hint-fg: var(--ki-input-disabled-label-fg);
 }
 
-:host(:state(user-invalid)) {
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ki-input-label-gap);
+}
+
+.root:has([aria-invalid="true"]) {
   --_ki-field-bg: var(--ki-input-invalid-bg);
   --_ki-field-fg: var(--ki-input-invalid-fg);
   --_ki-field-border: var(--ki-input-invalid-border);
   --_ki-input-label-fg: var(--ki-input-invalid-label-fg);
   --_ki-field-placeholder-fg: var(--ki-input-invalid-placeholder-fg);
-}
-
-.root {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ki-input-label-gap);
 }
 
 /* The 2px inline label inset aligns its text with the field edge. */
@@ -195,7 +195,7 @@
 
 /* Keep the invalid glow after the focus rule so it wins when both states apply. The outline still
  * marks keyboard focus. */
-:host(:state(user-invalid)) [part="field"] {
+.root:has([aria-invalid="true"]) [part="field"] {
   box-shadow: var(--ki-input-invalid-ring);
 }
 

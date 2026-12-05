@@ -39,3 +39,16 @@ Feature: Native form composites expose mobile actions
     When the user submits the form
     Then the response preserves both files' names, MIME types, byte sizes and URIs
     And the repeated name retains both its text and file values
+
+  # S7
+  Scenario: A custom option retains its display and submitted value
+    Given a custom option with an authored row, a collapsed label and a spoken name
+    When the user selects the option
+    Then the field displays its collapsed label and exposes the spoken name
+    And the selection reports the option's submitted value
+
+  # S8
+  Scenario: Custom chip content uses its supplied spoken name for removal
+    Given a removable chip with custom visual content and a supplied spoken name
+    When assistive technology reads the removal action
+    Then the action name includes the supplied spoken name

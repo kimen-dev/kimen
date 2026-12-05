@@ -14,9 +14,12 @@ All four regions — `media`, `header`, default (body) and `footer`:
 
 ```html
 <ki-card>
-  <img slot="media" src="/telemetry.png" alt="Orbit trajectory plot" />
-  <h3 slot="header">Mission telemetry</h3>
-  <p>Latest downlink completed at 14:02 UTC. All systems nominal.</p>
+  <svg slot="media" role="img" aria-label="Storage usage over the last 30 days"
+       width="160" height="48" viewBox="0 0 160 48">
+    <polyline points="4,40 42,31 80,34 118,17 156,8" fill="none" stroke="currentColor" />
+  </svg>
+  <h3 slot="header">Storage usage</h3>
+  <p>Storage usage increased from 62% to 73% this month.</p>
   <ki-button slot="footer" variant="secondary">View details</ki-button>
 </ki-card>
 ```
@@ -45,6 +48,8 @@ Place separate actions in the `footer` slot.
 
 `default` uses the theme's card. The `elevated`, `filled` and `outlined`
 variants select a raised, tinted or bordered treatment.
+An omitted `variant` uses the default treatment and leaves the host attribute absent.
+Explicit variant selections reflect on the host.
 
 ```html
 <ki-card variant="outlined" href="/incidents/42">
@@ -79,6 +84,18 @@ Per-region padding is available through
 `::part(body)` and `::part(footer)` (region wrappers). Customize the primary
 control with `::part(trigger)`. The variant colour pairs use
 `--ki-card-{elevated|filled|outlined}-{bg|fg}`.
+
+| Outlined token | Controls |
+| --- | --- |
+| `--ki-card-outlined-bg` | Surface background |
+| `--ki-card-outlined-fg` | Text and inherited foreground |
+| `--ki-card-outlined-border` | Border color |
+| `--ki-card-outlined-border-width` | Border width |
+
+Card enters with a short translation while its contents stay opaque.
+The entry is skipped when the user requests reduced motion. To opt out
+for one card, set `style="animation: none"` on its host or pass
+`style={{ animation: 'none' }}` to `KiCard` in React.
 
 ## Accessibility
 

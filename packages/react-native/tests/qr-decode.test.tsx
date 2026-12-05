@@ -7,11 +7,11 @@ import { screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 
 import { KiQr } from '@kimen/react-native/ki-qr';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
+
 import { tokens as onmarsQr } from '@kimen/react-native/theme/onmars/ki-qr';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialQr } from '@kimen/react-native/theme/material3/ki-qr';
+
 import { hosts, paint, renderThemed, styles, svgHost, themed } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 type Decode = (rgba: Uint8ClampedArray, width: number, height: number) => { data: string } | null;
 // The Elements QR suite already pins the independent jsQR decoder.
@@ -72,26 +72,16 @@ const payloads = [
   'Ticket 🎫 №42',
 ];
 
-const profiles = [
-  ['Onmars light standard', onmars, onmarsQr, 'light', false],
-  ['Onmars light increased', onmars, onmarsQr, 'light', true],
-  ['Onmars dark standard', onmars, onmarsQr, 'dark', false],
-  ['Onmars dark increased', onmars, onmarsQr, 'dark', true],
-  ['Material 3 light standard', material, materialQr, 'light', false],
-  ['Material 3 light increased', material, materialQr, 'light', true],
-  ['Material 3 dark standard', material, materialQr, 'dark', false],
-  ['Material 3 dark increased', material, materialQr, 'dark', true],
-] as const;
-
-it.each(profiles)(
-  'S1 S2 S8 S9 S10 S11 decodes the rendered rectangles and replacements in %s, including rounded RTL',
-  async (_, select, group, scheme, increasedContrast) => {
+it.each(themeProfiles)(
+  'S1 S2 S8 S9 S10 S11 decodes the rendered rectangles and replacements for $name $scheme (increased contrast: $increasedContrast), including rounded RTL',
+  async ({ name: brand, scheme, increasedContrast }) => {
+    const select = themeSelector(brand);
     const name = 'Pair your device';
     const options = {
       theme: (preferences: Parameters<typeof select>[0]) =>
         select({ ...preferences, increasedContrast }),
       scheme,
-      groups: [group],
+      groups: themeGroups(brand, 'ki-qr'),
     };
     const view = await renderThemed(<KiQr label={name} value={payloads[0]} />, options);
     for (const value of payloads) {

@@ -277,6 +277,14 @@ Feature: Select
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: The open list follows the trigger without browser anchor positioning
+    Given a select in a browser without CSS anchor positioning
+    When the user opens the list with the keyboard
+    Then the list aligns with its trigger even outside a clipping container
+    And it stays aligned during scrolling, clipping and layout changes
+    And the highlighted option can be committed from the keyboard
+
   # Family: keyboard path
   # S6
   Scenario: The keyboard reaches the select with visible focus
@@ -289,6 +297,7 @@ Feature: Select
     Given a focused closed select "Country" with "Spain" selected
     When the user presses Arrow Down
     Then the options open with "Spain" highlighted
+    And while positioning loads, the control remains collapsed and cannot commit an option
 
   # S8
   Scenario: The keyboard commits the highlighted option and closes the list
@@ -299,10 +308,11 @@ Feature: Select
 
   # S9
   Scenario: Escape closes the list without changing the selection
-    Given the open "Country" select where "Spain" is selected and "France" is highlighted
+    Given the open "Country" select is inside an overlay that dismisses on Escape
+    And "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And an enclosing Kimen menu stays open and can be dismissed by the next Escape
+    And the enclosing overlays stay open until further Escape presses dismiss them one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
@@ -344,6 +354,7 @@ Feature: Select
       | closed | "f"                           | "France" |
       | open   | "f"                           | "France" |
       | open   | "pol" in quick succession     | "Poland" |
+      | closed | "pol" while positioning loads | "Poland" |
       | open   | "p" twice in quick succession | "Poland" |
       | open   | "p" and, after a pause, "f"   | "France" |
 
@@ -359,6 +370,13 @@ Feature: Select
     Given the open select labeled "Country" with "France" selected
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
+
+  # S33
+  Scenario: An option keeps its language and text direction
+    Given a Spanish select with an English option whose text direction is left to right
+    When the user chooses the English option
+    Then the option and its selected label expose English and left-to-right text
+    And the field label remains Spanish
 
   # Family: form participation
   # S13
@@ -391,6 +409,13 @@ Feature: Select
     Given a form containing a select named "country" with no selection
     When the user submits the form
     Then the submitted form data contains no entry for "country"
+
+  # S34
+  Scenario: An explicit empty value selects the matching option
+    Given a form with a select named "country" and an empty-valued option labeled "All"
+    When the application requests an empty value
+    Then the select silently shows "All" once that option is available
+    And the form includes "country" with an empty value
 
   # Family: theming
   # S17
@@ -436,13 +461,20 @@ Feature: Select
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28 | |
+| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
-| Assistive-tech outcome | S11, S12 | |
-| Form participation | S13, S14, S15, S16, S24 | |
+| Assistive-tech outcome | S11, S12, S33 | |
+| Form participation | S13, S14, S15, S16, S24, S34 | |
 | Theming | S17, S18, S19, S29, S30, S31 | |
 
 ## Requirements *(mandatory)*
+
+S33 verifies the language Kimen supplies to the accessibility tree. On every
+Chromium platform, the browser test uses CDP to find the Blink nodes for the
+open option, inherited option language, committed text and field label, and
+the reset value. It checks the language of each node’s DOM source and the
+tree’s language field when CDP supplies one. Chromium owns the mappings to
+platform accessibility APIs such as ATK and NSAccessibility.
 
 ### Functional Requirements
 
@@ -458,12 +490,24 @@ Feature: Select
   the trigger while no option is selected. There are no hardcoded
   user-visible strings; label and placeholder are application-provided.
 - **FR-004**: The select MUST expose a `value` attribute/property: reading
-  returns the selected option's value, or the empty string when there is no
+  returns the current choice's submitted value, or the empty string when there is no
   selection; writing selects the first matching option. A value matching no
   option — whether declared, written programmatically, or left dangling
   after `ki-option` children change — MUST fall back to no selection (the
   placeholder state) without breaking rendering; after the fallback,
-  reading `value` returns the empty string.
+  reading `value` returns the empty string. An explicit empty HTML value or
+  property write selects the matching option once available, including
+  when the property already reads the empty string. A property written before
+  definition determines the live selection on upgrade, and a later write can
+  still determine the first selection while the component loads. This applies to
+  the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
+  supplies the reset value. Omission leaves the placeholder and no submitted form
+  entry (S34). A pending request resolves when an option arrives or its
+  effective value changes to the requested value. The selected row keeps its
+  identity through metadata edits. The effective value is the submitted value.
+  If it changes, an uncontrolled selection follows the row and a controlled
+  selection resolves the host's value again. Removing the selected option
+  clears both selection and pending request (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
   no component-specific `ki-` events are introduced in v1. Only user
@@ -503,7 +547,8 @@ Feature: Select
   selection the select contributes NO entry to the submitted data, and a
   disabled select (directly or via an ancestor disabled fieldset or form)
   submits nothing (native parity, 003 precedent); form reset restores the
-  initially declared selection; `required` validity is evaluated on the
+  declared selection or matches an empty-valued option present at reset
+  when the declaration is omitted; `required` validity is evaluated on the
   value the select would submit: the control is invalid and blocks
   submission via constraint validation when that value is empty — whether
   because no option is selected or because the selected option carries an
@@ -560,8 +605,8 @@ Feature: Select
   Catalog and llms.txt regenerate with both entries.
 - **Bundle budget** (Art. IV): single-digit KB gzipped marginal cost,
   expected at the upper end of the form-control batch (popup + highlight
-  machinery); no new runtime dependency ("none" — positioning stays CSS-only
-  in v1, see Assumptions).
+  machinery). The managed placement fallback reuses the internal overlay
+  tracker and loads separately on engines that need it.
 - **Accessibility** (Art. V): APG combobox pattern, select-only variant with
   listbox popup. NEW interaction pattern in the repo → manual APG
   walkthrough REQUIRED and documented in the PR (charter flags select's
@@ -616,8 +661,9 @@ Feature: Select
 - **SC-004**: zero accessibility violations across closed, open, disabled
   and invalid states in automated auditing, plus a documented manual
   walkthrough of the combobox pattern.
-- **SC-005**: the component pair's marginal cost stays in single-digit KB
-  (gzipped) and within the declared budget gate.
+- **SC-005** has two gzip gates on the same bundled Select and Option pair, with Stencil excluded.
+  - **Startup** includes the initial entry and its static imports and stays within 9,000 bytes.
+  - **Managed placement** covers the lazy entry and its static imports, including the small helper shared with startup. The positioner loads only when the browser lacks the required CSS anchors. The Select size metadata caps this entry at 3,325 bytes.
 - **SC-006**: keyboard-only operation covers 100% of the behavior available
   to pointer users.
 
@@ -641,9 +687,11 @@ Feature: Select
 - The dropdown indicator is component-rendered (a part, themable via
   tokens), not a slot; `start`/`end` trigger slots for icons are post-v1
   additive (Art. VII — no scenario needs them).
-- Popup placement in v1 is below the trigger with CSS-only positioning;
-  viewport collision handling (flipping) is a post-v1 concern, keeping the
-  bundle free of positioning dependencies.
+- The popup opens in the top layer and stays anchored when a containing
+  region scrolls. It can flip near a viewport edge. Browsers without the
+  required CSS use the internal managed positioner. The managed list stays
+  within the usable viewport width and wraps labels that would overflow it
+  (S32, research D4).
 - Printable-character type-ahead (jump to the option that starts with what
   was typed) was first read as part of the charter's "NO typeahead"
   exclusion and left out; the founder later included it, as the APG lists it

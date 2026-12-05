@@ -1,9 +1,9 @@
 // @spec:005-ki-select
-// @spec:278-orbit-theme
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { readFileSync } from 'node:fs';
+import { themeRegistry } from '../style-dictionary.config.mjs';
 
 import {
   CONTEXTS,
@@ -655,6 +655,49 @@ test('chroma separates neutral inks and surfaces from brand and tone colours', (
 // a named failure of that mode, and only of that mode.
 const built = (name) => readFileSync(new URL(`../dist/css/${name}`, import.meta.url), 'utf8');
 
+test('native invalid borders clear the control floor across the surface scale', () => {
+  const edgeTokens = new Set();
+  for (const [sheet, expectedEdges] of [
+    ['native-fields', 3],
+    ['native-chip', 1],
+    ['native-choices', 1],
+  ]) {
+    const css = readFileSync(new URL(`../css/${sheet}.css`, import.meta.url), 'utf8');
+    const invalidEdges = [
+      ...css.matchAll(
+        /[^{}]*:user-invalid[^{}]*\{[^{}]*?(?:--_ki-native-field-border|border-color): var\((--ki-[a-z-]+)\)/gu,
+      ),
+    ];
+    assert.equal(invalidEdges.length, expectedEdges, sheet);
+    for (const [, token] of invalidEdges) edgeTokens.add(token);
+  }
+
+  const base = built('tokens.css');
+  for (const theme of Object.keys(themeRegistry)) {
+    const css = theme === 'onmars' ? base : `${base}\n${built(`tokens.${theme}.css`)}`;
+    for (const { name, activation } of CONTEXTS) {
+      const floor = name === 'contrast-more' ? 4.5 : 3;
+      for (const [scheme, declarations] of Object.entries(
+        collectSchemeDeclarations(css, activation),
+      )) {
+        for (const token of edgeTokens) {
+          const border = resolveColour(token, declarations);
+          for (const surface of ['base', 's0', 's1', 's2', 's3']) {
+            const ratio = contrastRatio(
+              border,
+              resolveColour(`--ki-surface-${surface}`, declarations),
+            );
+            assert.ok(
+              ratio >= floor,
+              `${theme}/${scheme}/${name}: ${token} on ${surface} is ${ratio.toFixed(2)}:1, expected ${floor}:1`,
+            );
+          }
+        }
+      }
+    }
+  }
+});
+
 test('S30: the built onmars select listbox matches the opaque combobox surface in both schemes', () => {
   const schemes = collectSchemeDeclarations(built('tokens.css'));
   for (const [scheme, declarations] of Object.entries(schemes)) {
@@ -690,6 +733,28 @@ test('S5 the built stylesheets pass every sweep in every context', () => {
   );
 });
 
+test('a similarly named consumer theme does not inherit reference contrast exceptions', () => {
+  const css = `${built('tokens.css')}\n${built('tokens.material3.css')}`;
+  const diagnostics = evaluateCss('fixture', css);
+  for (const { name } of CONTEXTS) {
+    const mode = name === 'standard' ? '' : `+${name}`;
+    assert.ok(
+      diagnostics.some((failure) => failure.startsWith(`fixture${mode}/light --ki-chart-5 `)),
+    );
+    assert.ok(
+      diagnostics.some((failure) =>
+        failure.startsWith(`fixture${mode}/light --ki-ai-label-active-overlay `),
+      ),
+    );
+  }
+  assert.deepEqual(
+    evaluateCss('material3-review', css).map((failure) =>
+      failure.replaceAll('material3-review', 'fixture'),
+    ),
+    diagnostics,
+  );
+});
+
 for (const [ink, expected] of [
   ['#777773', 4.496],
   ['rgba(119, 117, 130, 0.998)', 4.497],
@@ -710,54 +775,6 @@ for (const [ink, expected] of [
     assert.ok(Math.abs(ratio - expected) < 0.0005, `expected about ${expected}:1, got ${ratio}:1`);
   });
 }
-
-test('S4 Orbit keeps controls legible across both schemes and preference modes', () => {
-  const css = `${built('tokens.css')}
-${built('tokens.orbit.css')}`;
-  assert.deepEqual(evaluateCss('orbit', css), []);
-  const surfaces = ['s0', 's1', 's2', 's3', 's4', 's5'];
-  const pairs = [
-    ['text-high-em', 4.5],
-    ['text-med-em', 4.5],
-    ['text-low-em', 4.5],
-    ['outline-control', 3],
-    ['focus-ring-color', 3],
-  ];
-  for (const [scheme, declarations] of Object.entries(collectSchemeDeclarations(css))) {
-    for (const surface of surfaces) {
-      const background = resolveColour(`--ki-surface-${surface}`, declarations);
-      for (const [role, minimum] of pairs) {
-        const foreground = resolveColour(`--ki-${role}`, declarations);
-        const ratio = contrastRatio(foreground, background);
-        assert.ok(ratio >= minimum, `${scheme} ${role} on ${surface}: ${ratio}:1`);
-      }
-    }
-  }
-});
-
-test('S4 Orbit light chart gold leaves contrast headroom in every preference mode', () => {
-  const base = built('tokens.css');
-  const css = `${base}\n${built('tokens.orbit.css')}`;
-
-  for (const context of CONTEXTS) {
-    const { light, dark } = collectSchemeDeclarations(css, context.activation);
-    const gold = resolveColour('--ki-chart-5', light);
-    const surface = resolveColour('--ki-chart-bg', light);
-    const ratio = contrastRatio(gold, surface);
-    assert.ok(ratio >= 3.05, `${context.name} chart gold: ${ratio}:1`);
-
-    for (const neighbour of ['--ki-chart-4', '--ki-chart-6']) {
-      assert.ok(contrastRatio(gold, resolveColour(neighbour, light)) > 1, neighbour);
-    }
-
-    const defaultDark = collectSchemeDeclarations(base, context.activation).dark;
-    assert.deepEqual(
-      resolveColour('--ki-chart-5', dark),
-      resolveColour('--ki-chart-5', defaultDark),
-      context.name,
-    );
-  }
-});
 
 test('the pressed text sweep includes the wash painted above the active fill', () => {
   const failures = evaluateCss(

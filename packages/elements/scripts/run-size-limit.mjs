@@ -2,9 +2,10 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, parse, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from './ssr-policy.mjs';
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
 import { readComponentMetadataByTag } from './component-metadata.mjs';
 
@@ -55,14 +56,27 @@ export function renderCompositeEntry(group, projectRoot) {
 export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
+// Retain the audited formatter allowances. Shared implicit submission brings
+// the merged Number Input bundles to 6,180 and 12,523 B Brotli. Budget each
+// measured overrun plus 64 B.
+export const NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE = { marginal: 419, worstCase: 405 };
+export const NUMBER_INPUT_ENTRY_CEILINGS = {
+  marginal: 5_825 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal,
+  worstCase: 12_182 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase,
+};
+const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
+
 /**
  * A composite uses the largest reviewed ceiling declared by its members.
  */
 function componentLimit(members, metadataByTag, metric, ceiling) {
+  const runtimeAllowance = metric === 'worstCase' ? SSR_CLIENT_BROTLI_ALLOWANCE : 0;
+  const entryCeiling = members.length === 1 ? entryCeilings[members[0]]?.[metric] : undefined;
+  if (entryCeiling !== undefined) return `${String(entryCeiling + runtimeAllowance)} B`;
   const exceptions = members
     .map((tag) => metadataByTag.get(tag)?.sizeBudget?.[metric]?.brotli)
     .filter((bytes) => Number.isSafeInteger(bytes) && bytes > ceiling);
-  return `${String(Math.max(ceiling, ...exceptions))} B`;
+  return `${String(Math.max(ceiling, ...exceptions) + runtimeAllowance)} B`;
 }
 
 export function createSizeLimitConfig({
@@ -141,18 +155,61 @@ export function createSizeLimitConfig({
   return subjects.flatMap((subject) => {
     const paths = subject.members.map((tag) => toDistPath(tag, projectRoot));
     const path = subject.composite ? (compositeEntries[subject.id] ?? paths) : paths[0];
+    // Select's managed positioner loads only on browsers without CSS anchors.
+    // Measure the initial composite entry and all of its static imports.
+    const selectEntry = subject.id === 'ki-select' && typeof path === 'string';
+    const budget = selectEntry ? metadataByTag.get(subject.id)?.sizeBudget : undefined;
+    const fallbackGzip = budget?.marginal?.managedPositionFallbackGzip;
+    if (selectEntry && !fallbackGzip) {
+      throw new Error('The Select composite requires a managed position fallback gzip ceiling');
+    }
+    const entry = selectEntry ? { entry: [parse(path).name] } : {};
+    const gzipCeiling = Math.min(
+      selectEntry ? 9_000 : Infinity,
+      ...subject.members.map(
+        (tag) => metadataByTag.get(tag)?.sizeBudget?.marginal?.gzip ?? Infinity,
+      ),
+    );
+    const marginal = {
+      name: `${subject.id} marginal cost (runtime excluded)`,
+      path,
+      ...entry,
+      ignore: [...RUNTIME],
+      limit: budget?.marginal?.brotli
+        ? `${String(budget.marginal.brotli)} B`
+        : componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
+    };
     return [
-      {
-        name: `${subject.id} marginal cost (runtime excluded)`,
-        path,
-        ignore: [...RUNTIME],
-        limit: componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
-      },
+      marginal,
       {
         name: `${subject.id} worst case (full Stencil runtime)`,
         path,
-        limit: componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
+        ...entry,
+        limit: budget?.worstCase?.brotli
+          ? `${String(budget.worstCase.brotli + SSR_CLIENT_BROTLI_ALLOWANCE)} B`
+          : componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
+      ...(Number.isFinite(gzipCeiling)
+        ? [
+            {
+              ...marginal,
+              name: `${subject.id} marginal gzip (runtime excluded)`,
+              gzip: true,
+              limit: `${String(gzipCeiling)} B`,
+            },
+          ]
+        : []),
+      ...(fallbackGzip
+        ? [
+            {
+              ...marginal,
+              name: 'ki-select managed-position fallback gzip (runtime excluded)',
+              entry: ['ki-select-managed-position'],
+              gzip: true,
+              limit: `${String(fallbackGzip)} B`,
+            },
+          ]
+        : []),
     ];
   });
 }
@@ -182,7 +239,7 @@ export default stabilizeCompositeRuntime(${JSON.stringify(config, null, 2)});
 `;
 }
 
-export async function runSizeLimit({ workspaceRoot, onlyTag }) {
+export async function runSizeLimit({ workspaceRoot, onlyTag, reportSizes = false }) {
   const root = resolve(workspaceRoot);
   const projectRoot = resolve(root, 'packages/elements');
   const { inventory: components, groups } = loadInventoryContract(root);
@@ -205,18 +262,23 @@ export async function runSizeLimit({ workspaceRoot, onlyTag }) {
     });
     await writeFile(configPath, renderSizeLimitConfig(config), 'utf8');
     // Keep overruns visible in CI even when Nx truncates a long task log.
-    const reporterArgs = process.env.CI ? ['--hide-passed'] : [];
+    const reporterArgs = reportSizes ? ['--json'] : process.env.CI ? ['--hide-passed'] : [];
     const result = spawnSync(
       'pnpm',
       ['exec', 'size-limit', '--config', configPath, ...reporterArgs],
       {
         cwd: projectRoot,
-        stdio: 'inherit',
+        stdio: reportSizes ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+        encoding: 'utf8',
         env: process.env,
       },
     );
     if (result.error) {
       throw result.error;
+    }
+    // The JSON reporter emits byte measurements even when a cap is exceeded.
+    if (reportSizes && (result.status === 0 || result.status === 1) && result.stdout) {
+      return JSON.parse(result.stdout);
     }
     if (result.status !== 0) {
       throw new Error(`size-limit exited ${result.status}`);

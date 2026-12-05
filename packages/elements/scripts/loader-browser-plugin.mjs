@@ -10,7 +10,7 @@ export function loaderBrowserPlugin() {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
         const path =
-          /^\/kimen-loader-fixture\/(loader\/(?:index|register\/ki-[\w-]+)\.js|dist\/(?:index|components\/[\w.-]+)\.js)$/u.exec(
+          /^\/kimen-loader-fixture\/(loader\/(?:index|with-dependencies|register\/ki-[\w-]+)\.js|dist\/(?:index|(?:components|kimen)\/[\w.-]+)\.js)$/u.exec(
             pathname,
           )?.[1];
         if (!path) {

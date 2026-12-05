@@ -586,26 +586,27 @@ describe('hover capability measurement', () => {
   // Only the first of those is a statement about mouse users, so on an engine
   // with no pointer (headless Linux) that half is carried by the audit alone.
   const hoverWitnesses = componentTags.filter((tag) => fixtureFor(tag).pointer.hoverWitness);
-  it.skipIf(!CDP_ENGINE).each(hoverWitnesses)(
-    '%s leaves hover working for a pointer that has it',
-    async (component) => {
-      const hovering = await settleHoverCapability('hover');
-      const gallery = await mount(component);
-      const { subjects } = measurementPlan(gallery);
-      const { repainting, unreached } = await repaintingSubjects(gallery, subjects);
-      expect(unreached).toEqual([]);
-      expect(
-        repainting.length > 0,
-        hovering
-          ? `no ${component} hover repainted for a mouse user: hover is not gated, it is gone`
-          : `this engine could not be made a mouse, and ${component} repainted on hover anyway: the gate is not holding`,
-      ).toBe(hovering);
-    },
-  );
+  if (CDP_ENGINE) {
+    it.each(hoverWitnesses)(
+      '%s leaves hover working for a pointer that has it',
+      async (component) => {
+        const hovering = await settleHoverCapability('hover');
+        const gallery = await mount(component);
+        const { subjects } = measurementPlan(gallery);
+        const { repainting, unreached } = await repaintingSubjects(gallery, subjects);
+        expect(unreached).toEqual([]);
+        expect(
+          repainting.length > 0,
+          hovering
+            ? `no ${component} hover repainted for a mouse user: hover is not gated, it is gone`
+            : `this engine could not be made a mouse, and ${component} repainted on hover anyway: the gate is not holding`,
+        ).toBe(hovering);
+      },
+    );
+  }
 
-  it.skipIf(!CDP_ENGINE).each(componentTags)(
-    '%s paints no hover on a device without one',
-    async (component) => {
+  if (CDP_ENGINE) {
+    it.each(componentTags)('%s paints no hover on a device without one', async (component) => {
       try {
         expect(
           await settleHoverCapability('none'),
@@ -628,6 +629,6 @@ describe('hover capability measurement', () => {
       } finally {
         await settleHoverCapability(null);
       }
-    },
-  );
+    });
+  }
 });

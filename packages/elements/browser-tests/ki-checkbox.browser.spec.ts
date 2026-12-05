@@ -53,7 +53,7 @@ async function mount(
   label = 'Email notifications',
   attributes: Partial<
     Record<
-      'checked' | 'disabled' | 'indeterminate' | 'name' | 'required' | 'value',
+      'checked' | 'controlled' | 'disabled' | 'indeterminate' | 'name' | 'required' | 'value',
       string | boolean
     >
   > = {},
@@ -700,4 +700,152 @@ it('S26 dragging across a checkbox label still selects its text', async () => {
   const text = page.getByText('Email notifications', { exact: true }).element();
   await expectDragSelectsText(checkbox, text, 'notification');
   checkbox.remove();
+});
+
+it('S29 holds mixed state and form data through rejection and retry', async () => {
+  try {
+    const form = document.createElement('form');
+    document.body.append(form);
+    const checkbox = await mount(
+      'Europe',
+      { controlled: true, indeterminate: true, name: 'region' },
+      form,
+    );
+    const input = inputOf(checkbox);
+    const option = page.getByRole('checkbox', { name: 'Europe' });
+    const proposals: { current: boolean; proposed: boolean }[] = [];
+    const commits: string[] = [];
+    let respond: ((accepted: boolean) => void) | undefined;
+    form.addEventListener('ki-activate', (event) => {
+      const { detail } = event as CustomEvent<{ current: boolean; proposed: boolean }>;
+      proposals.push(detail);
+      respond = (accepted) => {
+        if (accepted) {
+          checkbox.checked = detail.proposed;
+          checkbox.indeterminate = false;
+        }
+      };
+      expect(input.indeterminate).toBe(true);
+      expect(input.checked).toBe(false);
+      expect(new FormData(form).has('region')).toBe(false);
+    });
+    for (const name of ['input', 'change', 'ki-change']) {
+      form.addEventListener(name, () => commits.push(name));
+    }
+    const held = async () => {
+      await expect.element(option).toBePartiallyChecked();
+      expect(checkbox.checked).toBe(false);
+      expect(checkbox.indeterminate).toBe(true);
+      expect(new FormData(form).has('region')).toBe(false);
+    };
+
+    await page.getByText('Europe', { exact: true }).click();
+    await held();
+    await expect.poll(() => proposals.length).toBe(1);
+    respond?.(false);
+    await held();
+
+    input.focus();
+    await userEvent.keyboard(' ');
+    await held();
+    await expect.poll(() => proposals.length).toBe(2);
+    respond?.(true);
+    await expect.element(option).toBeChecked();
+    expect(input.indeterminate).toBe(false);
+    expect(new FormData(form).get('region')).toBe('on');
+
+    expect(proposals).toEqual([
+      { current: false, proposed: true },
+      { current: false, proposed: true },
+    ]);
+    expect(commits).toEqual([]);
+  } finally {
+    cleanup();
+  }
+});
+
+it.each(['scripted', 'trusted'])(
+  'S29 commits checked, mixed and form state after a %s click',
+  async (kind) => {
+    try {
+      const form = document.createElement('form');
+      document.body.append(form);
+      const checkbox = await mount(
+        'Europe',
+        { controlled: true, indeterminate: true, name: 'region' },
+        form,
+      );
+      const input = inputOf(checkbox);
+      const commits: string[] = [];
+      for (const name of ['input', 'change', 'ki-change']) {
+        form.addEventListener(name, () => commits.push(name));
+      }
+      const snapshot = () => [input.checked, input.indeterminate, new FormData(form).get('region')];
+      const accepted = new Promise<ReturnType<typeof snapshot>>((resolve) => {
+        form.addEventListener(
+          'ki-activate',
+          (event) => {
+            checkbox.checked = (event as CustomEvent<{ proposed: boolean }>).detail.proposed;
+            checkbox.indeterminate = false;
+            resolve(snapshot());
+          },
+          { once: true },
+        );
+      });
+
+      if (kind === 'trusted') await userEvent.click(input);
+      else input.click();
+      expect(await accepted).toEqual([true, false, 'on']);
+      expect(snapshot()).toEqual([true, false, 'on']);
+      expect(commits).toEqual([]);
+    } finally {
+      cleanup();
+    }
+  },
+);
+
+it('S30 resets the committed checkbox and form value immediately and silently', async () => {
+  try {
+    const form = document.createElement('form');
+    document.body.append(form);
+    const checkbox = await mount('Europe', { controlled: true, name: 'region' }, form);
+    const events: string[] = [];
+    for (const name of ['ki-activate', 'input', 'change', 'ki-change']) {
+      form.addEventListener(name, () => events.push(name));
+    }
+    checkbox.checked = true;
+    expect(inputOf(checkbox).checked).toBe(true);
+    expect(new FormData(form).get('region')).toBe('on');
+
+    form.reset();
+
+    expect(inputOf(checkbox).checked).toBe(false);
+    expect(new FormData(form).has('region')).toBe(false);
+    expect(events).toEqual([]);
+  } finally {
+    cleanup();
+  }
+});
+
+it('S29 keeps default checkbox input and change after the new activation and committed form value', async () => {
+  try {
+    const form = document.createElement('form');
+    document.body.append(form);
+    const checkbox = await mount('Europe', { indeterminate: true, name: 'region' }, form);
+    const events: unknown[] = [];
+    for (const name of ['ki-activate', 'input', 'change']) {
+      form.addEventListener(name, () =>
+        events.push([name, checkbox.checked, new FormData(form).get('region')]),
+      );
+    }
+    await page.getByRole('checkbox', { name: 'Europe' }).click();
+    expect(events).toEqual([
+      ['ki-activate', false, null],
+      ['input', true, 'on'],
+      ['change', true, 'on'],
+    ]);
+    expect(checkbox.indeterminate).toBe(false);
+  } finally {
+    cleanup();
+  }
 });

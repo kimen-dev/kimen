@@ -1,4 +1,14 @@
-import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { resolveDismissFocusTarget } from '../ki-alert/ki-alert.focus.js';
 import {
@@ -229,10 +239,14 @@ export class KiToast {
   componentWillLoad(): void {
     // Children parsed before the element upgraded are already assigned; the
     // slotchange listener catches the ones that arrive later.
-    this.hasAction = this.host.querySelector(':scope > [slot="action"]') !== null;
+    this.hasAction = [...this.host.children].some(
+      (child) => child.getAttribute('slot') === 'action',
+    );
   }
 
   componentDidLoad(): void {
+    if (Build.isBrowser)
+      this.host.shadowRoot?.querySelector('[part="dismiss"]')?.removeAttribute('inert');
     this.#loaded = true;
     this.#restart();
   }
@@ -245,7 +259,7 @@ export class KiToast {
   #restart(): void {
     this.#stop();
     this.#remainingMs = effectiveDuration(this.duration, this.tone, this.hasAction);
-    if (!this.#loaded || !this.#shown || this.#remainingMs === null) {
+    if (!Build.isBrowser || !this.#loaded || !this.#shown || this.#remainingMs === null) {
       return;
     }
     this.#syncPauses();
@@ -436,6 +450,7 @@ export class KiToast {
         {this.dismissible ? (
           <ki-icon-button
             part="dismiss"
+            {...(!Build.isBrowser && { inert: true })}
             size="xs"
             variant="quaternary"
             label={this.dismissLabel}

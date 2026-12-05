@@ -117,3 +117,9 @@ Feature: ki-slider selects one value or an interval
     Given a disabled onmars Volume slider beside a disabled switch
     When the page shows both controls
     Then the slider grip has the fill and edge of the switch thumb
+
+  # S16
+  Scenario: The inactive rail has a contrasting boundary
+    Given a Volume slider on the page surface
+    When the page renders a registered theme in either color scheme
+    Then the inactive rail has a boundary with at least 3:1 contrast against the page

@@ -1,3 +1,5 @@
+import { directRegistrationRule } from './jest-registration.mjs';
+
 const physicalDirection =
   /^(?:left|right|(?:margin|padding|border)(?:Left|Right).*|border(?:Top|Bottom)(?:Left|Right)Radius|inset(?:Left|Right))$/u;
 const visualProperty =
@@ -201,4 +203,10 @@ const visibleText = {
   },
 };
 
-export default { rules: { styles, 'visible-text': visibleText } };
+export default {
+  rules: {
+    styles,
+    'visible-text': visibleText,
+    'direct-jest-registration': directRegistrationRule,
+  },
+};

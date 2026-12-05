@@ -6,13 +6,9 @@ import { AccessibilityInfo, Platform, Pressable, View } from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiPopover } from '@kimen/react-native/ki-popover';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as dialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
 import { action, first, hosts, modal, overlayTests } from './overlay-support.js';
 
-const { renderOverlay } = overlayTests([dialog, dialogMaterial], [popover, popoverMaterial]);
+const { renderOverlay } = overlayTests('ki-dialog', 'ki-popover');
 
 it('finding 3 requests screen-reader focus on modal entry and on a regular Pressable opener', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');

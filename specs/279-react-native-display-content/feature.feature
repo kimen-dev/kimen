@@ -54,3 +54,16 @@ Feature: Native display composites
     Given a native latency stat reads "12 ms" and is down "3 ms" from last week
     When the reader reaches the metric
     Then one accessible summary includes "down 3 ms" and the comparison period
+
+  # S10
+  Scenario: A trailing button takes its name from its own visible text
+    Given a Remove button at the end of the North row contains a separate Preview control
+    And another trailing action is hidden
+    When assistive technology reads the trailing button
+    Then the trailing button is named Remove
+
+  # S11
+  Scenario: Accessibility-hidden trailing action stays touchable
+    Given a linked list row with a visible trailing Remove action hidden from assistive technology
+    When the reader taps Remove
+    Then Remove activates once and the row destination stays closed

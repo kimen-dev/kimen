@@ -85,8 +85,10 @@ function styleDictionaryConfig(material3ComponentSources = validMaterial3Compone
     'export const material3DarkConfig = {',
     "  source: [...material3Base, 'tokens/modes/material3.dark.tokens.json'],",
     '};',
-    'export const orbitLightConfig = lightConfig;',
-    'export const orbitDarkConfig = darkConfig;',
+    'export const themeRegistry = {',
+    '  onmars: { light: lightConfig, dark: darkConfig },',
+    '  material3: { light: material3LightConfig, dark: material3DarkConfig },',
+    '};',
     '',
   ].join('\n');
 }
@@ -222,12 +224,33 @@ function assertRejected(result, { code, filePath, offendingValue }) {
   assert.match(output, new RegExp(escapeRegExp(offendingValue), 'u'));
 }
 
-test('@spec:018-project-integrity-hardening S11 accepts six base-before-override compositions', async (t) => {
+test('@spec:018-project-integrity-hardening S11 accepts registered base-before-override compositions', async (t) => {
   const root = await createFixture(t);
 
   const result = runTokenGate(root);
 
   assert.equal(result.status, 0, diagnostic(result));
+});
+
+test('rejects an unsupported component overlay in an additional registered theme', async (t) => {
+  const overlay = 'tokens/component/button.review.overlay.tokens.json';
+  const root = await createFixture(t, {
+    [paths.config]: `${styleDictionaryConfig()}
+themeRegistry.review = {
+  light: lightConfig,
+  dark: { ...darkConfig, source: [...darkConfig.source, ${JSON.stringify(overlay)}] },
+};
+`,
+    [`packages/tokens/${overlay}`]: json({
+      ki: { button: { background: token('{ki.surface.base}') } },
+    }),
+  });
+  const result = runTokenGate(root);
+  assert.notEqual(result.status, 0, diagnostic(result));
+  assert.match(
+    diagnostic(result),
+    /unsupported-token-source tokens\/component\/button\.review\.overlay\.tokens\.json/u,
+  );
 });
 
 function shadowListFiles({ material3Shadow, shadowDeclaration }) {

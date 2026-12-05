@@ -5,9 +5,13 @@
 // published stylesheets (see ./scripts/theme-stylesheet.mjs for the emitted
 // shape). Run via ./build.mjs.
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import StyleDictionary from 'style-dictionary';
 import { transformGroups, transforms } from 'style-dictionary/enums';
+
+import { componentTokenSource } from './scripts/component-sheets.mjs';
+import { assertThemeName, MODES, resolveModeTokens } from './scripts/theme-stylesheet.mjs';
 
 // Kimen owns the value format of its CSS sheets instead of inheriting it from
 // Style Dictionary's predefined `css` transform group: every emitted value is
@@ -122,15 +126,15 @@ const componentSources = readdirSync(componentDirectory, { withFileTypes: true }
   .map((entry) => `tokens/component/${entry.name}`)
   .sort(comparePath);
 const componentBaseLayers = componentSources.filter(
-  (sourcePath) => !sourcePath.endsWith('.material3.tokens.json'),
+  (sourcePath) => componentTokenSource(sourcePath)?.theme === undefined,
 );
-const material3ComponentOverrides = componentSources.filter((sourcePath) =>
-  sourcePath.endsWith('.material3.tokens.json'),
+const material3ComponentOverrides = componentSources.filter(
+  (sourcePath) => componentTokenSource(sourcePath)?.theme === 'material3',
 );
 const componentBases = new Set(componentBaseLayers);
 
 for (const overridePath of material3ComponentOverrides) {
-  const basePath = overridePath.replace('.material3.tokens.json', '.tokens.json');
+  const basePath = `tokens/component/${componentTokenSource(overridePath).component}.tokens.json`;
   if (!componentBases.has(basePath)) {
     throw new Error(`Component token override has no base source: ${overridePath}`);
   }
@@ -202,20 +206,89 @@ export const material3DarkConfig = {
   platforms: { css: cssPlatform },
 };
 
-const ORBIT_FOUNDATION = 'tokens/primitive/orbit.tokens.json';
-const ORBIT_OVERRIDES = ['tokens/themes/orbit.tokens.json', 'tokens/semantic/orbit.tokens.json'];
-
-export const orbitLightConfig = {
-  ...lightConfig,
-  include: [ORBIT_FOUNDATION, ...LAYERS, ...ONMARS_OVERRIDES],
-  source: ORBIT_OVERRIDES,
+// Scheme compositions shared by the CSS build and the native projection.
+export const themeRegistry = {
+  onmars: { light: lightConfig, dark: darkConfig },
+  material3: { light: material3LightConfig, dark: material3DarkConfig },
 };
 
-export const orbitDarkConfig = {
-  ...darkConfig,
-  include: [...orbitLightConfig.include, ...darkConfig.source, ...ORBIT_OVERRIDES],
-  source: ['tokens/modes/orbit.dark.tokens.json'],
-};
+export function readNativeThemeDictionary(config, extraSources = []) {
+  const absolutePaths = Object.fromEntries(
+    ['include', 'source']
+      .filter((key) => config[key])
+      .map((key) => [
+        key,
+        config[key].map((path) => fileURLToPath(new URL(path, import.meta.url))),
+      ]),
+  );
+  return new StyleDictionary({
+    ...config,
+    ...absolutePaths,
+    source: [...absolutePaths.source, ...extraSources],
+    platforms: { 'react-native': { transforms: ['name/kebab'] } },
+  }).getPlatformTokens('react-native');
+}
+
+const opaqueHex = /^#(?:[\da-f]{3}f?|[\da-f]{6}(?:ff)?)$/iu;
+const channel = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)`;
+const rgbComma = new RegExp(
+  String.raw`^rgba?\(\s*${channel}(?:\s*,\s*${channel}){2}(?:\s*,\s*(${channel}))?\s*\)$`,
+  'u',
+);
+const rgbSpace = new RegExp(
+  String.raw`^rgba?\(\s*${channel}(?:\s+${channel}){2}(?:\s*/\s*(${channel}))?\s*\)$`,
+  'u',
+);
+
+function isOpaqueSurface(value) {
+  if (typeof value !== 'string') return false;
+  const color = resolvedColorMix(value);
+  if (opaqueHex.test(color)) return true;
+  const rgb = rgbComma.exec(color) ?? rgbSpace.exec(color);
+  return rgb !== null && Number(rgb[1] ?? 1) === 1;
+}
+
+export async function validateThemeRegistry() {
+  const isSourceList = (paths) =>
+    Array.isArray(paths) && paths.every((path) => typeof path === 'string' && path.length > 0);
+  for (const [name, theme] of Object.entries(themeRegistry)) {
+    assertThemeName(name);
+    for (const scheme of ['light', 'dark']) {
+      const config = theme?.[scheme];
+      if (
+        !isSourceList(config?.source) ||
+        config.source.length === 0 ||
+        (config.include !== undefined && !isSourceList(config.include)) ||
+        !config.platforms?.css?.transformGroup
+      ) {
+        throw new Error(
+          `invalid theme ${JSON.stringify(name)}: missing or invalid ${scheme} configuration`,
+        );
+      }
+    }
+    if (Object.keys(theme).length !== 2) {
+      throw new Error(
+        `invalid theme ${JSON.stringify(name)}: expected only light and dark schemes`,
+      );
+    }
+  }
+  if (!themeRegistry.onmars) throw new Error('missing default theme "onmars"');
+  for (const [name, schemes] of Object.entries(themeRegistry)) {
+    for (const [scheme, config] of Object.entries(schemes)) {
+      const dictionary = await readNativeThemeDictionary(config);
+      for (const mode of ['default', ...MODES.map((item) => item.name)]) {
+        const { tokenValue } = resolveModeTokens(dictionary, mode, scheme);
+        const { value } = tokenValue('ki-surface-base');
+        if (!isOpaqueSurface(value)) {
+          throw new Error(
+            `theme ${JSON.stringify(name)} ${scheme} ${mode}: ki-surface-base must be opaque, got ${JSON.stringify(value)}`,
+          );
+        }
+      }
+    }
+  }
+  return themeRegistry;
+}
 
 // Modes (specs 043/044) need no composition of their own: the value a token
 // takes under a mode is a token of every composition, `ki.<mode>.<path>`

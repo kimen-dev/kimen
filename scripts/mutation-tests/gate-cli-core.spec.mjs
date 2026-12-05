@@ -348,6 +348,7 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
       commands.push(['discover', options]);
       return inventory;
     },
+    discoverAnimationEntrypoints: async () => ['./ki-scene-process'],
     execute: (command, args, cwd) => commands.push([command, args, cwd]),
   });
 
@@ -355,6 +356,15 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
   expect(commands).toEqual([
     ['inventory', { workspaceRoot: '/workspace' }],
     ['discover', { workspaceRoot: '/workspace' }],
+    [
+      'node',
+      [
+        '--test',
+        'packages/elements/scripts/ssr-packed.test.mjs',
+        'scripts/tests/react-packed.test.mjs',
+      ],
+      '/workspace',
+    ],
     ['pnpm', ['exec', 'publint', 'packages/tokens'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/elements'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/catalog'], '/workspace'],
@@ -363,31 +373,21 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
     ['pnpm', ['exec', 'publint', 'packages/adapter-a2ui'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/adapter-mcp-apps'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/mcp-server'], '/workspace'],
+    ['pnpm', ['exec', 'publint', 'packages/animation'], '/workspace'],
+    ['node', ['scripts/gates/check-packed-manifest.mjs', '--animation'], '/workspace'],
     [
       'pnpm',
       [
         'exec',
         'attw',
         '--pack',
-        'packages/elements',
+        'packages/animation',
         '--profile',
         'esm-only',
         '--entrypoints',
         '.',
-      ],
-      '/workspace',
-    ],
-    [
-      'pnpm',
-      [
-        'exec',
-        'attw',
-        '--pack',
-        'packages/elements',
-        '--profile',
-        'esm-only',
-        '--entrypoints',
         './loader',
+        './ki-scene-process',
       ],
       '/workspace',
     ],
@@ -417,6 +417,7 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
           '--entrypoints',
           '.',
           './ki-button',
+          ...(directory === 'packages/react' ? ['./next'] : []),
         ],
         '/workspace',
       ],
@@ -437,6 +438,9 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
         '--profile',
         'esm-only',
         '--entrypoints',
+        '.',
+        './loader',
+        './register',
         './ki-alert',
         './ki-button',
         './icons/circle-check',
@@ -681,6 +685,7 @@ it('builds a candidate from exact package directories and sanitizes CLI output',
       packageDirectories: [
         '/repository/packages/elements',
         '/repository/packages/tokens',
+        '/repository/packages/animation',
         '/repository/packages/mcp-server',
         '/repository/packages/catalog',
         '/repository/packages/emitter',
