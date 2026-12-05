@@ -32,10 +32,16 @@ test('the Next gate rejects an empty Node test file', async () => {
   const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const run = () =>
+  const run = (...selection) =>
     spawnSync(
       process.execPath,
-      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      [
+        '--test',
+        `--test-reporter=${reporter}`,
+        '--test-reporter-destination=stderr',
+        ...selection,
+        path,
+      ],
       {
         encoding: 'utf8',
         env,
@@ -54,6 +60,13 @@ test('the Next gate rejects an empty Node test file', async () => {
     await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
     const executed = run();
     assert.equal(executed.status, 0, executed.stderr);
+    assert.equal(run('--test-name-pattern=missing title').status, 1);
+    await writeFile(
+      path,
+      "import { test } from 'node:test';\ntest('SSR scenario', () => {});\ntest.skip('compiled matrix', () => {});\n",
+    );
+    assert.match(run().stderr, /compiled matrix/u);
+    assert.equal(run().status, 1);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
@@ -747,17 +760,54 @@ test('S14 the last shard requires a separate SSR run and verifies discovery', as
 
 test('S14 a green runner without executed acceptance tests fails discovery', async () => {
   const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
-  const spec = (name, state) => ({
+  const spec = (name, results) => ({
     relativeModuleId: `browser-tests/${name}.browser.spec.ts`,
-    children: { allTests: () => [{ result: () => ({ state }) }] },
+    children: {
+      allTests: () => results.map(([name, state]) => ({ name, result: () => ({ state }) })),
+    },
   });
-  const unrelated = spec('input', 'passed');
-  const badge = spec('ssr-badge', 'passed');
-  const skipped = spec('ssr-upgrade', 'skipped');
-  const upgrade = spec('ssr-upgrade', 'passed');
-  assert.match(verifyBrowserDiscovery([skipped]), /ran zero tests/u);
-  assert.match(verifyBrowserDiscovery([unrelated, badge, skipped], true), /ssr-upgrade/u);
+  const unrelated = spec('input', [['native input', 'passed']]);
+  const badgeTitle =
+    'S1, S4, S13: the static badge remains styled and readable through all three SSR modes';
+  const formModes = [
+    ['disabled', 'form'],
+    ['delayed', 'form'],
+    ['normal', 'form'],
+    ['delayed', 'form-direct'],
+  ];
+  const formCases = formModes.map(([mode, fixture]) => [
+    `S17: native form state in ${mode} mode (${fixture})`,
+    'passed',
+  ]);
+  const badge = spec('ssr-badge', [[badgeTitle, 'passed']]);
+  const upgrade = spec('ssr-upgrade', formCases);
+  assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
+  assert.match(verifyBrowserDiscovery([unrelated, badge], true), /ssr-upgrade/u);
   assert.equal(verifyBrowserDiscovery([badge, upgrade], true), undefined);
+  for (const [title] of formCases) {
+    const skipped = spec(
+      'ssr-upgrade',
+      formCases.map((entry) => (entry[0] === title ? [title, 'skipped'] : entry)),
+    );
+    assert.ok(verifyBrowserDiscovery([badge, skipped], true)?.includes(title));
+    const removed = spec(
+      'ssr-upgrade',
+      formCases.filter(([name]) => name !== title),
+    );
+    assert.ok(verifyBrowserDiscovery([badge, removed], true)?.includes(title));
+  }
+  assert.ok(
+    verifyBrowserDiscovery(
+      [
+        spec('ssr-badge', [
+          [badgeTitle, 'skipped'],
+          ['other scenario', 'passed'],
+        ]),
+        upgrade,
+      ],
+      true,
+    )?.includes(badgeTitle),
+  );
 });
 
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {
