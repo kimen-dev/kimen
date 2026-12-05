@@ -295,7 +295,7 @@ test('S13 release checks each browser shard’s actual collection and execution 
   assert.ok(
     (await check()).includes('webkit elements: verified 2 spec files and 2 executed tests'),
   );
-  const missingAtDiscovery = structuredClone(inventory);
+  const missingAtDiscovery = JSON.parse(JSON.stringify(inventory));
   missingAtDiscovery.webkit.elements['webkit-light'].push('lost-at-discovery.ts');
   await assert.rejects(
     () => checkReleaseBrowserEvidence(directory, missingAtDiscovery),
