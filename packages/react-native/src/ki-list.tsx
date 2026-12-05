@@ -7,6 +7,7 @@ import {
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import {
   Children,
+  cloneElement,
   isValidElement,
   useCallback,
   useEffect,
@@ -21,7 +22,9 @@ import { announceFeedback } from './feedback-announcement.js';
 import { resolveKiListProps } from './generated/ki-list.js';
 import type { KiListChangeDetail, KiListProps, KiListValue } from './generated/ki-list.js';
 import { KiListItem } from './ki-list-item.js';
-import { ListRowContext } from './list-row.js';
+import type { KiListItemProps } from './generated/ki-list-item.js';
+import { authoredChildKey } from './authored-child-key.js';
+import { listRowIdentity, ListRowContext } from './list-row.js';
 import type { ListRow } from './list-row.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
@@ -113,6 +116,62 @@ function applyHostWrite(state: ListState, input: ListInput): ListState {
   };
 }
 
+interface InferredRowKey {
+  readonly value: string;
+  readonly label: string;
+  readonly key: string;
+}
+
+function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode: Mode) {
+  const [committed, setCommitted] = useState<{
+    rows: readonly InferredRowKey[];
+    next: number;
+  }>({ rows: [], next: 0 });
+  const identities = elements.map((child) =>
+    mode === 'none' || authoredChildKey(child.key) !== undefined
+      ? undefined
+      : listRowIdentity(child.props),
+  );
+  const unused = new Set(committed.rows);
+  const matches = identities.map((item) => {
+    if (!item) return;
+    const exact = committed.rows.find(
+      (row) => unused.has(row) && row.value === item.value && row.label === item.label,
+    );
+    if (exact) unused.delete(exact);
+    return exact;
+  });
+
+  let next = committed.next;
+  const rows: InferredRowKey[] = [];
+  const keys = elements.map((child, index) => {
+    const item = identities[index];
+    if (!item) return child.key;
+    // Match duplicate labels before pairing remaining rows by their option value.
+    const reused =
+      matches[index] ?? committed.rows.find((row) => unused.has(row) && row.value === item.value);
+    if (reused) unused.delete(reused);
+    const key = reused?.key ?? `inferred:${String(next++)}`;
+    rows.push({ ...item, key });
+    return key;
+  });
+  // Store committed matches. Render retries start from the same key allocation.
+  useLayoutEffect(() => {
+    if (
+      rows.length !== committed.rows.length ||
+      rows.some((row, index) => {
+        const previous = committed.rows[index];
+        return (
+          row.key !== previous?.key || row.label !== previous.label || row.value !== previous.value
+        );
+      })
+    ) {
+      setCommitted({ rows, next });
+    }
+  });
+  return keys;
+}
+
 /** Composes native rows and applies selection only when an option activates. */
 export function KiList(props: KiListProps): ReactElement {
   const { children, label, onKiChange, provided, selection, value } = resolveKiListProps(props);
@@ -142,8 +201,10 @@ export function KiList(props: KiListProps): ReactElement {
     marginBlockStart: mode === 'none' ? undefined : minimumSpace + dividerWidth,
   };
   const elements = Children.toArray(children).filter(
-    (child): child is ReactElement => isValidElement(child) && child.type === KiListItem,
+    (child): child is ReactElement<KiListItemProps> =>
+      isValidElement<KiListItemProps>(child) && child.type === KiListItem,
   );
+  const keys = useListRowKeys(elements, mode);
   const selected = new Set(
     mode === 'none'
       ? []
@@ -247,11 +308,11 @@ export function KiList(props: KiListProps): ReactElement {
     >
       {elements.map((child, index) => (
         <ListRowContext.Provider
-          key={child.key}
+          key={keys[index]}
           value={{ index, mode, selected, register, unregister, activate }}
         >
           <View pointerEvents="box-none">
-            {child}
+            {cloneElement(child, { key: keys[index] })}
             {divider && index < elements.length - 1 && (
               <View
                 accessibilityElementsHidden

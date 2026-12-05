@@ -5,11 +5,6 @@ import '#kimen-glyph/chevron-right';
 import { getIcon } from '#kimen-shared/icon-registry';
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
 import {
-  listItemLabel,
-  listItemOptionValue,
-  normalizeListItemText,
-} from '#kimen-shared/list-item-text';
-import {
   Children,
   Fragment,
   cloneElement,
@@ -39,7 +34,7 @@ import { iconAccessibilityLabel, isAccessibilityIcon } from './icon-accessibilit
 import type { KiIconProps } from './ki-icon.js';
 import { KiLink } from './ki-link.js';
 import type { KiLinkProps } from './ki-link.js';
-import { ListRowContext } from './list-row.js';
+import { listRowIdentity, ListRowContext } from './list-row.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -49,27 +44,6 @@ export type { KiListItemProps } from './generated/ki-list-item.js';
 
 function hasTextOrContent(content: ReactNode): boolean {
   return overlayTextRuns(content).some((entry) => typeof entry !== 'string' || entry.trim() !== '');
-}
-
-function rowText(content: ReactNode, separator = ' '): string {
-  return overlayTextRuns(content)
-    .map((entry) => {
-      if (typeof entry === 'string') return entry;
-      const { node } = entry;
-      if (!isValidElement<ViewProps>(node) || (node.type !== Text && node.type !== View)) return '';
-      const props = node.props;
-      const role = props.role ?? props.accessibilityRole;
-      const semanticRole = role !== undefined && role !== 'none' && props.role !== 'presentation';
-      if (
-        StyleSheet.flatten(props.style)?.display === 'none' ||
-        isAuthoredControl(node) ||
-        hasAuthoredName(props) ||
-        semanticRole
-      )
-        return '';
-      return rowText(props.children, node.type === Text ? '' : ' ');
-    })
-    .join(separator);
 }
 
 function hasExposedContent(content: ReactNode): boolean {
@@ -118,10 +92,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     isValidElement<KiLinkProps>(children) &&
     children.type === KiLink &&
     children.props.href !== undefined;
-  const primary = normalizeListItemText(rowText(authored ? children.props.children : children));
-  const detail = normalizeListItemText(rowText(secondary));
-  const label = listItemLabel(primary, detail);
-  const rowValue = listItemOptionValue(value, primary);
+  const {
+    primary,
+    detail,
+    value: rowValue,
+    label,
+  } = listRowIdentity({
+    children: authored ? children.props.children : children,
+    secondary,
+    value,
+  });
   const endControls = countAuthoredControls(end);
   const controlCount =
     (authored && !option ? 0 : countAuthoredControls(children)) +

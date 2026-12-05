@@ -1,8 +1,6 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, it, jest } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
@@ -22,28 +20,11 @@ const row = (key: string, value: string, label: string, selected = false) => (
 const choice = (name: string) => screen.getByLabelText(name);
 const checked = (name: string) => state(choice(name)).checked ?? state(choice(name)).selected;
 
-it('S2 documents React instance identity in the matrix, list guide, and README', () => {
-  const spec = readFileSync(
-    resolve(__dirname, '../../../specs/279-react-native-display-content/spec.md'),
-    'utf8',
-  );
-  const guide = readFileSync(resolve(__dirname, '../docs/display-composites.md'), 'utf8');
-  const readme = readFileSync(resolve(__dirname, '../README.md'), 'utf8');
-  expect(spec).toMatch(
-    /\| S2 \| Adapted \| [^\n]*Unkeyed arrays follow React's positional reconciliation/u,
-  );
-  expect(guide).toContain('Give rows stable keys when inserting, removing, or reordering them.');
-  expect(readme).toMatch(
-    /\[display composites guide\][^\n]*\n[^\n]*Give list rows a stable `key`\./u,
-  );
-  expect(readme).toContain('prepending a duplicate moves the visible selection');
-});
-
 it.each([
   ['keyed', true, [false, true]],
-  ['unkeyed', false, [true, false]],
+  ['unkeyed', false, [false, true]],
 ] as const)(
-  'S2 keeps selection on the reconciled instance when prepending a %s duplicate',
+  'S2 keeps selection on the original option when prepending a %s duplicate',
   async (_, keyed, after) => {
     const change = jest.fn();
     function rows(labels: readonly string[]) {
@@ -128,5 +109,21 @@ it('S2 resolves a host write against the row mounted by the same update', async 
   const view = await renderThemed(viewFor(null, row('old', 'a', 'Outgoing')), theme);
   await view.rerender(themed(viewFor('a', row('new', 'a', 'Incoming')), theme));
   expect(checked('Incoming')).toBe(true);
+  expect(change).not.toHaveBeenCalled();
+});
+
+it('S2 keeps an unkeyed value selected when its label changes and another value is inserted', async () => {
+  const change = jest.fn();
+  const feed = (label: string, insert: boolean) => (
+    <KiList selection="single" value="a" onKiChange={change}>
+      {insert && <KiListItem value="b">Added</KiListItem>}
+      <KiListItem value="a">{label}</KiListItem>
+    </KiList>
+  );
+  const view = await renderThemed(feed('Original', false), theme);
+  expect(checked('Original')).toBe(true);
+  await view.rerender(themed(feed('Renamed', true), theme));
+  expect(checked('Added')).toBe(false);
+  expect(checked('Renamed')).toBe(true);
   expect(change).not.toHaveBeenCalled();
 });
