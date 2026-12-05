@@ -201,3 +201,20 @@ for (const [name, recipe] of [
     }
   });
 }
+
+test('spec 012 documents the published dialog lifecycle and description', () => {
+  const contract = readFileSync(
+    new URL('../../specs/012-ki-dialog/contracts/dialog-contract.md', import.meta.url),
+    'utf8',
+  );
+  for (const prop of ['open', 'description']) {
+    assert.match(contract, new RegExp(`^\\| \`${prop}\` \\|`, 'mu'));
+  }
+  assert.match(contract, /\| `open` \|[^\n]*desired visibility/u);
+  const close = contract.match(/^\| `ki-close` \|([^\n]+)$/mu)?.[1];
+  assert.ok(close);
+  assert.match(close, /cancelable: true/u);
+  assert.match(close, /openingId/u);
+  assert.match(close, /reason/u);
+  assert.match(contract, /^\| `ki-open` \|[^\n]*openingId/mu);
+});
