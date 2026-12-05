@@ -303,6 +303,18 @@ function assertInlinable(tag, text) {
   }
 }
 
+const inlineSubdivisionRetry = {
+  name: 'inline-subdivision-retry',
+  setup({ onResolve }) {
+    onResolve({ filter: /^\.\/ki-date-picker\.subdivisions-retry\.js$/ }, ({ importer, kind }) => {
+      if (kind === 'dynamic-import' && dirname(importer) === elementsComponents) {
+        // The self-contained document makes no module requests.
+        return { path: resolve(elementsComponents, 'ki-date-picker.subdivisions.js') };
+      }
+    });
+  },
+};
+
 async function bundleScript(tags, effective, icons) {
   const loaded = { count: 0 };
   const result = await build({
@@ -322,6 +334,7 @@ async function bundleScript(tags, effective, icons) {
     platform: 'browser',
     plugins: [
       tsExtensionPlugin,
+      inlineSubdivisionRetry,
       ...(effective === undefined ? [] : [subsetCatalogPlugin(effective, loaded)]),
       validatorPlugin,
       stockSurfaceIconSelectionPlugin(packageRoot, icons),

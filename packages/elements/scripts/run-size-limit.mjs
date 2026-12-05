@@ -171,13 +171,17 @@ export function createSizeLimitConfig({
     ];
   });
   if (!onlyTag && subjects.some(({ id }) => weekDataConsumers.has(id))) {
-    checks.push({
-      name: 'Calendar subdivision data (deferred)',
-      path: toDistPath(SUBDIVISION_MODULE, projectRoot),
-      rolldown: false,
-      // The published deferred chunk is 4,550 B Brotli with bundled zlib.
-      limit: '4614 B',
-    });
+    for (const suffix of ['', '-retry']) {
+      checks.push({
+        name: suffix
+          ? 'Calendar subdivision retry data (deferred)'
+          : 'Calendar subdivision data (deferred)',
+        path: toDistPath(SUBDIVISION_MODULE + suffix, projectRoot),
+        rolldown: false,
+        // The published deferred chunks are 4,550 and 4,551 B Brotli with bundled zlib.
+        limit: '4614 B',
+      });
+    }
   }
   return checks;
 }

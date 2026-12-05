@@ -161,11 +161,6 @@ without ever dispatching `visual-baselines`. Mitigations, not proofs:
   `en-GB-u-rg-usca` with `Intl.Locale` unavailable. Restore the connection
   and reopen Date Picker. Check that both the picker and a connected Calendar
   start the week on Sunday and retain the saved date and current focus.
-- On Safari, check that the calendar remains usable with its fallback week
-  while the request is unavailable. Affected Safari versions cache a failed
-  module import for the life of the page, so reload after restoring the
-  connection and verify that both grids start on Sunday.
-  [WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
 
 ## Running locally
 

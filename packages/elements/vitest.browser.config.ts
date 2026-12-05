@@ -39,7 +39,9 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 
 const browser = configuredBrowser as SupportedBrowser;
 const subdivisionChunk = /\/ki-date-picker\.subdivisions\d*\.js(?:\?|$)/u;
+const subdivisionRetryChunk = /\/ki-date-picker\.subdivisions-retry\d*\.js(?:\?|$)/u;
 interface SubdivisionChunkHold {
+  pattern: RegExp;
   requested: boolean;
   release?: () => void;
   response?: Promise<void>;
@@ -275,18 +277,23 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
-        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }, reject = false) => {
-          const hold: SubdivisionChunkHold = { requested: false };
-          const held = new Promise<void>((release) => {
-            hold.release = release;
-          });
-          subdivisionChunkHolds.set(page, hold);
-          await page.route(subdivisionChunk, async (route) => {
-            hold.response = held.then(() => (reject ? route.abort() : route.continue()));
-            hold.requested = true;
-            await hold.response;
-          });
-        }),
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(
+          async ({ page }, reject = false, retry = false) => {
+            const hold: SubdivisionChunkHold = {
+              pattern: retry ? subdivisionRetryChunk : subdivisionChunk,
+              requested: false,
+            };
+            const held = new Promise<void>((release) => {
+              hold.release = release;
+            });
+            subdivisionChunkHolds.set(page, hold);
+            await page.route(hold.pattern, async (route) => {
+              hold.response = held.then(() => (reject ? route.abort() : route.continue()));
+              hold.requested = true;
+              await hold.response;
+            });
+          },
+        ),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),
@@ -295,7 +302,7 @@ export default defineConfig({
           hold?.release?.();
           await hold?.response;
           subdivisionChunkHolds.delete(page);
-          await page.unroute(subdivisionChunk);
+          if (hold) await page.unroute(hold.pattern);
         }),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });

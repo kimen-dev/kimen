@@ -55,8 +55,14 @@ it.each(['ki-calendar.js', 'ki-date-picker.js', 'ki-form.js', 'ki-wizard.js'])(
   'defers subdivision validation from the static imports of %s',
   async (entry) => {
     const { loaded, deferred } = await importGraph(entry);
-    const subdivisions = /^ki-date-picker\.subdivisions\d*\.js$/u;
-    expect([...loaded].some((file) => subdivisions.test(file))).toBe(false);
-    expect([...deferred].some((file) => subdivisions.test(file))).toBe(true);
+    for (const suffix of ['', '-retry']) {
+      const file = `ki-date-picker.subdivisions${suffix}.js`;
+      expect(loaded.has(file)).toBe(false);
+      expect(deferred.has(file)).toBe(true);
+      const table = await importGraph(file);
+      expect([...table.loaded]).toEqual([file]);
+      const source = await readFile(new URL(`../dist/components/${file}`, import.meta.url), 'utf8');
+      expect(source).toContain('frgua');
+    }
   },
 );

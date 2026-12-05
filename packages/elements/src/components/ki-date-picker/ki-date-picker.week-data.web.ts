@@ -3,12 +3,17 @@ import type { SubdivisionLookup } from './ki-date-picker.week-data';
 
 let findSubdivision: SubdivisionLookup | undefined;
 let loading: Promise<boolean> | undefined;
+let primaryFailed = false;
 const waiting = /* @__PURE__ */ new Set<() => void>();
 const ignoreSubdivision = () => undefined;
 const mayHaveSubdivisionOverride = /-(?:rg|sd)-/iu;
 
 function loadSubdivisionLookup(): Promise<boolean> {
-  return (loading ??= import('./ki-date-picker.subdivisions').then(
+  return (loading ??= (
+    primaryFailed
+      ? import('./ki-date-picker.subdivisions-retry')
+      : import('./ki-date-picker.subdivisions')
+  ).then(
     (module) => {
       findSubdivision = module.findSubdivisionRegion;
       for (const redraw of waiting) redraw();
@@ -16,6 +21,7 @@ function loadSubdivisionLookup(): Promise<boolean> {
       return true;
     },
     () => {
+      primaryFailed = true;
       loading = undefined;
       return false;
     },

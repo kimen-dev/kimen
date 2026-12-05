@@ -34,6 +34,9 @@ const exercise = `
   globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
   globalThis.getComputedStyle = window.getComputedStyle.bind(window);
   globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
+  // Happy DOM cannot read another shadow root's focused element.
+  // Browser fixtures exercise focus during the same redraw.
+  HTMLElement.prototype.focus = () => {};
   HTMLElement.prototype.attachInternals = () => ({
     setFormValue() {}, setValidity() {}, form: null, validity: { valid: true },
   });
@@ -50,9 +53,19 @@ const exercise = `
     const heading = (host) => host.shadowRoot
       ?.querySelector('[role=columnheader], th[scope=col]')?.getAttribute('aria-label');
     let open = false;
+    const failedModule = process.argv[2];
+    let retried = false;
     for (let attempt = 0; attempt < 50; attempt += 1) {
+      if (failedModule && !retried && heading(calendar) === 'Monday') {
+        // Keep the first URL unavailable throughout the retry.
+        await assert.rejects(import(pathToFileURL(failedModule)));
+        const click = new window.Event('click', { bubbles: true, composed: true });
+        Object.defineProperty(click, 'isTrusted', { value: true });
+        calendar.dispatchEvent(click);
+        retried = true;
+      }
       const popup = picker.shadowRoot?.querySelector('[part=popup]');
-      if (popup && !open) {
+      if (popup && !open && (!failedModule || retried)) {
         // Happy DOM does not implement the Popover API.
         popup.dispatchEvent(Object.assign(new window.Event('beforetoggle'), { newState: 'open' }));
         open = true;
@@ -60,6 +73,7 @@ const exercise = `
       if (heading(calendar) === 'Sunday' && heading(picker) === 'Sunday') break;
       await setTimeout(20);
     }
+    if (failedModule) assert.equal(retried, true, 'Calendar must start on the fallback week');
     assert.equal(heading(calendar), 'Sunday', 'Calendar must resolve the US subdivision');
     assert.equal(heading(picker), 'Sunday', 'Date Picker must resolve the US subdivision');
   } finally {
@@ -105,12 +119,25 @@ it.each(['esm', 'iife'] as const)(
       stdio: 'pipe',
     });
     if (format === 'esm') {
-      const tableChunk = Object.entries(result.metafile.outputs).find(([, chunk]) =>
-        Object.keys(chunk.inputs).some((file) => file.endsWith('/ki-date-picker.subdivisions.js')),
-      )?.[0];
-      expect(result.metafile.outputs['esm/app.mjs']?.imports).toContainEqual({
-        kind: 'dynamic-import',
-        path: tableChunk,
+      const chunks = ['', '-retry'].map((suffix) => {
+        const name = `ki-date-picker.subdivisions${suffix}.js`;
+        const chunk = Object.entries(result.metafile.outputs).find(([, output]) =>
+          Object.keys(output.inputs).some((file) => file.endsWith(`/${name}`)),
+        );
+        if (!chunk) throw new Error(`The bundle did not emit ${name}`);
+        const [path, metadata] = chunk;
+        expect(metadata.imports).toEqual([]);
+        expect(result.metafile.outputs['esm/app.mjs']?.imports).toContainEqual({
+          kind: 'dynamic-import',
+          path,
+        });
+        return join(directory, path);
+      });
+      const [primary] = chunks;
+      if (!primary) throw new Error('Missing primary subdivision chunk');
+      await rm(primary);
+      execFileSync(process.execPath, ['--input-type=module', '-e', exercise, output, primary], {
+        stdio: 'pipe',
       });
     }
   },

@@ -266,7 +266,7 @@ describe('localized entry', () => {
         expect(failed(tag)).toBe(1);
         expect(failedUpdate).not.toHaveBeenCalled();
 
-        vi.doUnmock('./ki-date-picker.subdivisions');
+        // The rejected primary module remains cached even after connectivity returns.
         expect(failed(tag)).toBe(1);
         await vi.dynamicImportSettled();
         expect(failedUpdate).not.toHaveBeenCalled();
@@ -306,18 +306,17 @@ describe('localized entry', () => {
       expect(disconnected(tag)).toBe(1);
       await vi.dynamicImportSettled();
       disconnected.disconnect();
-      vi.doUnmock('./ki-date-picker.subdivisions');
 
       const failedRetry = vi.fn(() => {
         throw new Error('Subdivision download still unavailable');
       });
-      vi.doMock('./ki-date-picker.subdivisions', failedRetry);
+      vi.doMock('./ki-date-picker.subdivisions-retry', failedRetry);
       picker.retry({ isTrusted: true });
       picker.retry({ isTrusted: true });
       await vi.dynamicImportSettled();
       expect(failedRetry).toHaveBeenCalledTimes(1);
       expect(pickerUpdate).not.toHaveBeenCalled();
-      vi.doUnmock('./ki-date-picker.subdivisions');
+      vi.doUnmock('./ki-date-picker.subdivisions-retry');
 
       expect(picker(tag)).toBe(1);
       picker.retry({ isTrusted: false });
@@ -331,6 +330,7 @@ describe('localized entry', () => {
       expect(disconnectedUpdate).not.toHaveBeenCalled();
       expect(picker(tag)).toBe(0);
     } finally {
+      vi.doUnmock('./ki-date-picker.subdivisions-retry');
       vi.doUnmock('./ki-date-picker.subdivisions');
       vi.unstubAllGlobals();
     }
