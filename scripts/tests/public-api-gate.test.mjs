@@ -596,7 +596,7 @@ test('[S10] the 0.0.0 root metadata overlay cannot authorize a removal', async (
   assert.match(result.reasons.join('\n'), /at least one prior minor/u);
 });
 
-test('standalone packed consumers prepare Chromium in the selected empty cache', async (t) => {
+test('standalone packed consumers build loader and token outputs before preparing an empty Chromium cache', async (t) => {
   const { scripts } = JSON.parse(await readFile(packageJsonPath, 'utf8'));
   const directory = await mkdtemp(join(tmpdir(), 'kimen-consumer-browser-cache-'));
   t.after(() => rm(directory, { force: true, recursive: true }));
@@ -605,8 +605,18 @@ test('standalone packed consumers prepare Chromium in the selected empty cache',
   await writeFile(
     join(directory, 'pnpm'),
     `#!/bin/sh
-test "$*" = '--filter @kimen/elements exec playwright install chromium' || exit 99
-touch "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed"
+case "$*" in
+  'exec nx run-many --target=build --projects=@kimen/tokens,@kimen/elements')
+    mkdir -p packages/elements/loader packages/tokens/css
+    touch packages/elements/loader/index.js packages/tokens/css/index.css
+    ;;
+  '--filter @kimen/elements exec playwright install chromium')
+    test -f packages/elements/loader/index.js && test -f packages/tokens/css/index.css ||
+      { echo 'missing built loader or tokens before browser preparation' >&2; exit 93; }
+    touch "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed"
+    ;;
+  *) exit 99 ;;
+esac
 `,
     { mode: 0o755 },
   );
@@ -615,12 +625,18 @@ touch "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed"
     `#!/bin/sh
 case "$1" in
   --test) exit 0 ;;
-  *) test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed" || { echo 'empty browser cache' >&2; exit 92; } ;;
+  scripts/gates/run-consumer-browser-fixtures.mjs|scripts/tests/consumer-contract-real-smoke.mjs)
+    test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium-installed" || { echo 'empty browser cache' >&2; exit 92; }
+    test -f packages/elements/loader/index.js && test -f packages/tokens/css/index.css
+    ;;
+  *) exit 99 ;;
+
 esac
 `,
     { mode: 0o755 },
   );
   const result = spawnSync('bash', ['-c', scripts['test:consumer-contract:isolated']], {
+    cwd: directory,
     encoding: 'utf8',
     env: {
       ...process.env,
@@ -643,7 +659,7 @@ test('[S10] public API stays in fast quality while packed consumers stay release
   );
   assert.equal(
     packageJson.scripts['test:consumer-contract:isolated'],
-    'node --test scripts/tests/consumer-contract.test.mjs && pnpm --filter @kimen/elements exec playwright install chromium && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
+    'pnpm exec nx run-many --target=build --projects=@kimen/tokens,@kimen/elements && node --test scripts/tests/consumer-contract.test.mjs && pnpm --filter @kimen/elements exec playwright install chromium && node scripts/gates/run-consumer-browser-fixtures.mjs && node scripts/tests/consumer-contract-real-smoke.mjs',
   );
   assert.equal(
     packageJson.scripts['check:packed-manifest'],

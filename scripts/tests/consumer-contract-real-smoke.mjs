@@ -108,11 +108,6 @@ async function main() {
       XDG_CACHE_HOME: xdgCache,
     };
 
-    run(
-      'pnpm',
-      ['exec', 'nx', 'run-many', '--target=build', '--projects=@kimen/tokens,@kimen/elements'],
-      { cwd: repositoryRoot, env: isolatedEnvironment },
-    );
     const elementsTarball = packedTarball(
       join(repositoryRoot, 'packages/elements'),
       tarballDirectory,
