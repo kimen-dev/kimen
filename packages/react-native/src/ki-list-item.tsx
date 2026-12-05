@@ -357,10 +357,12 @@ export function KiListItem(props: KiListItemProps): ReactElement {
         )}
         <View style={{ flex: 1 }}>
           {destination &&
-            semanticTarget(
-              groupCaption ? captionContent : null,
-              groupCaption ? { direction } : { ...overlay, direction },
-            )}
+            semanticTarget(groupCaption ? captionContent : null, {
+              ...(!groupCaption && overlay),
+              direction,
+              minWidth: touch,
+              minHeight: touch,
+            })}
           {(!destination || !groupCaption) && captionContent}
         </View>
         {hasTextOrContent(trailing) && (

@@ -326,7 +326,7 @@ behind the default-off imperative-focus flag.
 | S14 | Adapted | Native increased contrast and Android focus tokens preserve state. iOS Full Keyboard Access paints focus. |
 | S15 | Applies | The chevron faces inline end. |
 | S16 | Adapted | Native paint changes render immediately. |
-| S17 | Applies | The touch surface meets the themed minimum target. |
+| S17 | Applies | The accessible link host and selection target each meet the themed 44 dp floor, including dense rows with a separate trailing action. |
 | S18 | Applies | The list leaves space around the selected row. |
 | S19 | Adapted | An authored KiLink retains its route. |
 | S20 | Adapted | The platform focuses and activates the authored KiLink. |

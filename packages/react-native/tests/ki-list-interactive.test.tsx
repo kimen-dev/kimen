@@ -1,6 +1,7 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
+import { execFileSync } from 'node:child_process';
 import type { ReactElement } from 'react';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
@@ -269,6 +270,72 @@ it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing an
   expect(styles(screen.getByLabelText('Regions')).gap).toBeGreaterThan(0);
   await fireEvent(option('North'), 'focus');
   expect(state(option('North')).checked).toBe(true);
+});
+
+it('S17 gives the dense accessible link a touch floor beside a trailing action', async () => {
+  const navigate = jest.fn();
+  const remove = jest.fn();
+  await renderThemed(
+    <View testID="dense-link-fixture">
+      <KiList>
+        <KiListItem
+          size="sm"
+          href="/north"
+          end={
+            <Pressable role="button" onPress={remove}>
+              <Text>Remove</Text>
+            </Pressable>
+          }
+        >
+          North
+        </KiListItem>
+      </KiList>
+    </View>,
+    { ...theme, onNavigate: navigate },
+  );
+  const target = screen.getByRole('link', { name: 'North' });
+  expect(styles(target)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  const action = screen.getByRole('button', { name: 'Remove' });
+  const probe = process.env.KIMEN_NOTE_YOGA;
+  if (probe) {
+    const root = screen.getByTestId('dense-link-fixture');
+    type Host = typeof target;
+    const hosts = new Set([root]);
+    for (const leaf of [target, action, screen.getByText('North'), screen.getByText('Remove')]) {
+      for (let host: Host | null = leaf; host && host !== root; host = host.parent) hosts.add(host);
+    }
+    const rows: string[] = [];
+    let targetIndex = -1;
+    function add(host: Host, parent: number) {
+      const index = rows.length;
+      if (host === target) targetIndex = index;
+      const fields = Object.entries(styles(host)).flatMap(([key, value]) =>
+        typeof value === 'string' || typeof value === 'number'
+          ? [key, JSON.stringify(String(value))]
+          : [],
+      );
+      rows.push([parent, 'view', fields.length / 2, ...fields].join(' '));
+      for (const child of host.children) {
+        if (typeof child !== 'string' && hosts.has(child)) add(child, index);
+      }
+    }
+    add(root, -1);
+    const geometry = execFileSync(probe, ['240', '640'], {
+      encoding: 'utf8',
+      input: rows.join('\n'),
+    })
+      .trim()
+      .split('\n');
+    const [left = NaN, top = NaN, right = NaN, bottom = NaN] =
+      geometry[targetIndex]?.split(' ').map(Number) ?? [];
+    expect(right - left).toBeGreaterThanOrEqual(44);
+    expect(bottom - top).toBeGreaterThanOrEqual(44);
+  }
+  await userEvent.setup().press(action);
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  await fireEvent(target, 'accessibilityTap');
+  expect(navigate.mock.calls).toEqual([['/north']]);
 });
 
 it('S9 preserves a trailing button name from semantic Text', async () => {

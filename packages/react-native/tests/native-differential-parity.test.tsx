@@ -374,6 +374,34 @@ example('ListItem link host survives a badge and an independent trailing action'
   };
 });
 
+example('ListItem dense link target beside a trailing action', async () => {
+  const remove = jest.fn();
+  const navigate = jest.fn();
+  await mount(
+    <KiListItem
+      size="sm"
+      href="/north"
+      end={
+        <Pressable role="button" onPress={remove}>
+          <Text>Remove</Text>
+        </Pressable>
+      }
+    >
+      North
+    </KiListItem>,
+    navigate,
+  );
+  const target = screen.getByRole('link', { name: 'North' });
+  const { minWidth, minHeight } =
+    StyleSheet.flatten(target.props.style as StyleProp<ViewStyle>) ?? {};
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  await fireEvent(target, 'accessibilityTap');
+  return {
+    readingTargets: { minWidth, minHeight },
+    press: { remove: remove.mock.calls.length, navigate: navigate.mock.calls },
+  };
+});
+
 for (const kind of ['direct', 'composed'] as const) {
   example(`ListItem ${kind} action keeps its caption state when disabled`, async () => {
     const activate = jest.fn();
