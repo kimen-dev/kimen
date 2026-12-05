@@ -123,7 +123,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
                 email,
                 workspace,
                 ...(theme ? [themeLabel, ...accountThemes.map(({ value }) => labels[value])] : []),
-                ...plainItems.map(({ props }) => feedbackText(props.children)),
+                ...plainItems.map((item) => feedbackText(item.props.children)),
                 signOutLabel,
               ].filter(Boolean),
               children: (entry) => (
