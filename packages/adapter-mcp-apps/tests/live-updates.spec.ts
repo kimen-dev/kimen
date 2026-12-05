@@ -1,9 +1,11 @@
 // @spec:157-mcp-apps-live-updates
+// @spec:035-live-surface
 // A tool result paints through the live surface (spec 035). It carries the
 // full spec it describes and may also carry an update computed on a page
 // revision: the bridge applies the update only on that revision, only when
 // the result declares the surface's own actions and only when the live
-// surface accepts the batch; otherwise it paints the full spec. Each action
+// surface accepts the batch. A refused property change preserves the page.
+// Eligible recovery paints the full spec. Each action
 // call names the page revision and the bound node's id. The real engine
 // (focus, a real field) is pinned in browser-tests/live-updates.browser.spec.ts.
 import { CATALOG_SCHEMA_VERSION, DEFAULT_RENDER_BUDGETS } from '@kimen/catalog';
@@ -19,6 +21,8 @@ import {
 } from '../src/index.js';
 import {
   addItemBatch,
+  chartDraftSpec,
+  comboLine,
   expectedActionCall,
   expectedMessageRequest,
   initializeResult,
@@ -105,7 +109,53 @@ const revisionOfNextCall = (h: Harness): unknown => {
 const itemTexts = (): (string | null)[] =>
   Array.from(surface.querySelectorAll('ki-list-item'), (item) => item.textContent);
 
-describe('an update changes only what it names, or the full spec wins', () => {
+describe('applying and recovering live updates', () => {
+  it.each([
+    { type: 'combo', line: comboLine },
+    { line: comboLine, type: 'combo' },
+  ])('035 S4 applies coupled chart props together and keeps the unsent draft (%j)', (props) => {
+    const h = connected();
+    expect(h.bridge.receive(toolResult(chartDraftSpec())).ok).toBe(true);
+    const note = typeTitle('Check Thursday');
+    const chart = surface.querySelector('ki-chart');
+
+    const result = h.bridge.receive(
+      toolResult(chartDraftSpec(props), 'Runs', {
+        baseRevision: 1,
+        batch: { ops: [{ op: 'set', id: 'runs', props }] },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(surface.querySelector('ki-chart')).toBe(chart);
+    expect(chart?.getAttribute('type')).toBe('combo');
+    expect(chart).toHaveProperty('line', JSON.parse(comboLine));
+    expect(titleField()).toBe(note);
+    expect(typedValue(note)).toBe('Check Thursday');
+    expect(h.refusals).toEqual([]);
+  });
+
+  it('035 S4 refuses an invalid chart change without replacing the unsent draft', () => {
+    const h = connected();
+    expect(h.bridge.receive(toolResult(chartDraftSpec())).ok).toBe(true);
+    const note = typeTitle('Check Thursday');
+    const chart = surface.querySelector('ki-chart');
+
+    const result = h.bridge.receive(
+      toolResult(chartDraftSpec({ type: 'combo', line: comboLine }), 'Runs', {
+        baseRevision: 1,
+        batch: { ops: [{ op: 'set', id: 'runs', props: { type: 'combo' } }] },
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(surface.querySelector('ki-chart')).toBe(chart);
+    expect(chart?.getAttribute('type')).toBe('bar');
+    expect(titleField()).toBe(note);
+    expect(typedValue(note)).toBe('Check Thursday');
+    expect(revisionOfNextCall(h)).toBe(1);
+  });
+
   it('S1 applies an update computed on the current revision and keeps the unsent text', () => {
     const h = connected();
     const items = atRevision(h, 2);

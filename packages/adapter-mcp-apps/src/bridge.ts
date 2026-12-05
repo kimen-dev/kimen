@@ -577,9 +577,10 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
     const applied = live.apply(update.batch);
     const [first] = applied.diagnostics;
     if (!applied.ok) {
-      // A current consumer batch that the guard rejects leaves the revision
-      // and the live DOM in place, including local input and focus.
-      if (policy !== undefined) return refuseAll(applied.diagnostics);
+      // Refusing a property edit must preserve the user's local input.
+      if (strict || applied.diagnostics.some(({ path }) => path.includes('.props.'))) {
+        return refuseAll(applied.diagnostics);
+      }
       return notApplied(
         first?.rule ?? 'rejected-batch',
         first === undefined
@@ -602,7 +603,7 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
    * rendering", apps.mdx:1474); `content` text is never rendered. The full
    * spec is judged first, so an invalid one refuses the whole result and
    * nothing changes. The update can commit, request a full paint, or refuse
-   * a batch rejected by the consumer View's guard.
+   * a batch rejected by the current View's guard.
    */
   const renderToolResult = (result: Record<string, unknown>, required: boolean): ReceiveResult => {
     const structured = result['structuredContent'];

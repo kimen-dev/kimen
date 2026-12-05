@@ -19,6 +19,28 @@ function parseEdges(text: string): unknown {
   }
 }
 
+/** Validates the written value independently of the workflow's eventual children. */
+export function checkWorkflowEdges(
+  node: UiSpecNode,
+  path: string,
+  issues: ValidationIssue[],
+): z.infer<typeof edgesSchema> | undefined {
+  const edges = node.props?.['edges'];
+  if (typeof edges !== 'string') return undefined;
+  const edgePath = `${path}.props.edges`;
+  const parsed = edgesSchema.safeParse(parseEdges(edges));
+  if (parsed.success) return parsed.data;
+  for (const issue of parsed.error.issues) {
+    issues.push({
+      code: 'invalid-prop-type',
+      message:
+        'Edges must be a JSON array with string endpoints, an optional label, and an optional active or done state',
+      path: [edgePath, ...issue.path].join('.'),
+    });
+  }
+  return undefined;
+}
+
 export function checkWorkflow(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
   const ids = new Set<string>();
   for (const [index, child] of (node.slots?.[''] ?? []).entries()) {
@@ -44,24 +66,12 @@ export function checkWorkflow(node: UiSpecNode, path: string, issues: Validation
     ids.add(id);
   }
 
-  const edges = node.props?.['edges'];
-  if (typeof edges !== 'string') return;
+  const edges = checkWorkflowEdges(node, path, issues);
+  if (edges === undefined) return;
   const edgePath = `${path}.props.edges`;
-  const parsed = edgesSchema.safeParse(parseEdges(edges));
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      issues.push({
-        code: 'invalid-prop-type',
-        message:
-          'Edges must be a JSON array with string endpoints, an optional label, and an optional active or done state',
-        path: [edgePath, ...issue.path].join('.'),
-      });
-    }
-    return;
-  }
 
   const seen = new Set<string>();
-  for (const [index, { from, to }] of parsed.data.entries()) {
+  for (const [index, { from, to }] of edges.entries()) {
     const key = JSON.stringify([from, to]);
     if (from === to || !ids.has(from) || !ids.has(to) || seen.has(key)) {
       issues.push({

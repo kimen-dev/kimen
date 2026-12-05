@@ -1464,13 +1464,14 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
   const validateNode = (
     raw: unknown,
     at: string,
+    propWrite = false,
   ): { node?: UiSpecNode; diagnostics: RenderDiagnostic[] } => {
     // The prospective target can be in another root, or a later op.
     const report = validatePlainData(
       { actions, root: raw, version: 1 },
       context,
       createValidationScope(),
-      { fragment: true },
+      { fragment: true, propWrite },
     );
     if (!report.ok || report.spec === undefined) {
       return { diagnostics: report.issues.map((issue) => rebase(issue, `${at}.node`)) };
@@ -1633,13 +1634,15 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
       components,
       dom: null,
       materialize: (index) => fromPlain(nodeAt(index), null, ''),
-      // A component can observe each attribute write synchronously. Check
-      // every state that the commit will replay on the real node.
+      // A component can observe each write synchronously. Validate the
+      // exposed values here and the complete node in validateState below.
       checkWrite: (node, at, props) => {
         if (writeFailure !== undefined) return;
-        const plain = toPlain(node);
-        writeFailure = validateNode(props === undefined ? plain : { ...plain, props }, at)
-          .diagnostics[0];
+        writeFailure = validateNode(
+          { component: node.component, props: { ...(props ?? node.props) } },
+          at,
+          true,
+        ).diagnostics[0];
       },
     });
     if (shadowFailure !== null) {

@@ -3,8 +3,9 @@ Feature: MCP Apps surfaces change without a full repaint
   A tool result always carries the full spec it describes and may also carry
   an update: a live batch and the page revision it was computed on. The page
   applies the update only on that revision and only when the live surface
-  accepts it, so what the person is typing survives; in every other case it
-  paints the full spec, as before. Each action call tells the server where
+  accepts it. A refused property change on the current revision preserves
+  the displayed surface and draft. A stale revision can recover by painting
+  the full spec. Each action call tells the server where
   the person acted: the bound node's id and the page revision.
 
   Rule: An update changes only what it names, or the full spec wins

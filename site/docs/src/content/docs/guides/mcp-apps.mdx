@@ -84,8 +84,9 @@ A result can also carry an update next to its full spec: a live batch
 computed on the revision the person acted on
 (`surfaceToolResult(spec, text, { baseRevision, batch })`). The surface
 applies it only on that revision, keeping what the person is typing, the focus
-and the scroll. The full spec can recover a stale revision. A consumer View
-also keeps its previous content when its guard rejects a current batch. A host
+and the scroll. The full spec can recover a stale revision. A refused property
+change on the current revision preserves the surface and draft. A consumer View
+also keeps its previous content when its guard rejects another current batch. A host
 negotiating a protocol version outside `COMPAT.md` is refused at the
 handshake, and nothing renders before it completes.
 

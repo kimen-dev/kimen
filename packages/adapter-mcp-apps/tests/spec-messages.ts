@@ -255,6 +255,36 @@ export const addItemBatch = (text: string, index: number): Fixture => ({
   ops: [{ node: taskItem(text, index), op: 'insert', parent: 'tasks' }],
 });
 
+export const comboLine = JSON.stringify({ field: 'runs', label: 'Daily runs' });
+
+/** A chart beside a draft field, with an independent action for reading the revision. */
+export const chartDraftSpec = (props: Readonly<Record<string, string>> = {}): Fixture => ({
+  actions: ['add'],
+  root: {
+    component: 'ki-stack',
+    id: 'page',
+    slots: {
+      '': [
+        { component: 'ki-input', id: 'title', props: { label: 'Title' } },
+        {
+          component: 'ki-chart',
+          id: 'runs',
+          props: {
+            type: 'bar',
+            heading: 'Daily runs',
+            description: 'Thursday led.',
+            data: { rows: [{ day: 'Thu', runs: 2104 }] },
+            x: { field: 'day', type: 'ordinal' },
+            y: { field: 'runs', type: 'quantitative' },
+            ...props,
+          },
+        },
+      ],
+    },
+  },
+  version: 1,
+});
+
 /** A small catalog spec with one declared action. */
 export const confirmSurface = {
   actions: ['confirm'],

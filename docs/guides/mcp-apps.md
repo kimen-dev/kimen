@@ -117,8 +117,9 @@ The batch is a live batch of `@kimen/catalog` (operations addressed by node
 surface applies it only when the page is still at `baseRevision`, the full
 spec declares exactly the surface's actions and the live surface accepts the
 batch; the other elements keep their identity, focus, typed values and
-scroll. In every other case the full spec paints, and `onRefusal` receives
-`update-not-applied` naming why. The full spec is the authority: it must
+scroll. A refused property change on the current revision leaves the surface
+and any draft in place. When the full spec paints as recovery, `onRefusal`
+receives `update-not-applied` naming why. The full spec must
 always describe the whole surface, and the batch must turn the surface the
 person saw into it. On a live surface a removable `ki-chip` stays until a
 result removes it.
