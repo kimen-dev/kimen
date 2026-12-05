@@ -302,6 +302,29 @@ it('S4 stops the streaming composer and preserves the next draft', async () => {
   expect(screen.getByLabelText(label)).toHaveDisplayValue('Keep this draft');
 });
 
+it('S4 moves selection in the floating RTL navigation', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await render(<Gallery />);
+  await openComponent('ki-mobile-nav');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'onmars' }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const home = () => screen.getByRole('tab', { name: 'Home' });
+  const search = () => screen.getByRole('tab', { name: 'Search' });
+  const decoration = (name: string) =>
+    StyleSheet.flatten(screen.getByText(name).props['style']).textDecorationLine;
+
+  expect(home().props['accessibilityState']).toMatchObject({ selected: true });
+  expect(search().props['accessibilityState']).toMatchObject({ selected: false });
+  expect(decoration('Home')).toBe('underline');
+  await fireEvent.press(search());
+  expect(screen.getByText(copy.openedRoute('#search'))).toBeVisible();
+  expect(home().props['accessibilityState']).toMatchObject({ selected: false });
+  expect(search().props['accessibilityState']).toMatchObject({ selected: true });
+  expect(decoration('Home')).toBeUndefined();
+  expect(decoration('Search')).toBe('underline');
+});
+
 it.each([
   ['ki-dialog', 'Confirm changes'],
   ['ki-drawer', 'Share incident'],

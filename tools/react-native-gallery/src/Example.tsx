@@ -1138,7 +1138,8 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   )
     return <RevealableExample node={node} />;
   if (node.state?.demo === 'loading') return <LoadingExample node={node} />;
-  if (node.state?.demo === 'routing') return <RoutingExample node={node} />;
+  if (node.tag === 'ki-mobile-nav' || node.state?.demo === 'routing')
+    return <RoutingExample node={node} />;
   if (node.tag === 'ki-dialog' || node.tag === 'ki-drawer') return <OverlayExample node={node} />;
   if (node.tag === 'ki-popover' && node.props['label'] === 'Incident filters')
     return <FilterPopover node={node} />;
