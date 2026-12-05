@@ -52,7 +52,7 @@ export interface KiDrawerProps {
    */
   placement?: "bottom" | "end" | "start";
   /**
-   * Positive length in dp (default or dp), px, rem (16 dp), or percent of the usable window axis. A percentage sets the extent within the safe area. A fixed length overrides the themed width or bottom height cap.
+   * Positive length in dp (default or dp), px, rem (16 dp), or percent of the usable window axis. A percentage caps the side width or bottom height within the safe area. A fixed length overrides the themed width or bottom height cap.
    */
   size?: string | undefined;
   /**

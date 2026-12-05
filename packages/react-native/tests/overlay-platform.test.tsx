@@ -393,6 +393,7 @@ if (probe) {
             yogaNode(0, areaStyle),
             yogaNode(1, styles(placement)),
             yogaNode(2, styles(panel)),
+            yogaNode(3, { width, height }),
           ]);
           if (!frame) throw new Error('Yoga did not report the drawer bounds');
           expect(frame.x).toBe(insets.start);
@@ -408,6 +409,70 @@ if (probe) {
         });
         await rerender(overlayTheme(drawer, settings(rotatedInsets)));
         checkBounds(rotatedInsets, probe);
+      } finally {
+        await act(() => {
+          Dimensions.set(previous);
+        });
+      }
+    },
+  );
+
+  it.each(['bottom', 'start', 'end'] as const)(
+    'S9 caps a %s percentage drawer without stretching short content across rotation',
+    async (placement) => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      jest.replaceProperty(I18nManager, 'isRTL', false);
+      const { renderOverlay, overlayTheme } = overlayTests([baseDrawer, drawerMaterial]);
+      const drawer = <KiDrawer heading="Report" open placement={placement} size="50%" />;
+      const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+      const landscape = { ...portrait, width: 600, height: 320 };
+      const portraitInsets = { top: 24, bottom: 34, start: 5, end: 9 };
+      const landscapeInsets = { top: 10, bottom: 20, start: 48, end: 36 };
+      const settings = (safeAreaInsets: NativeSafeAreaInsets) => ({
+        safeAreaInsets,
+        tokens: { 'ki-outline-hairline-width': 0 },
+      });
+      const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+
+      function assertSizes(layoutProbe: string, insets: NativeSafeAreaInsets) {
+        const root = modalContainer();
+        const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+        const surface = first(root.queryAll(({ props }) => props.role === 'dialog'));
+        const wrapper = first([surface.parent].filter((node) => node !== null));
+        const { width, height } = Dimensions.get('window');
+        const usableWidth = width - insets.start - insets.end;
+        const usableHeight = height - insets.top - insets.bottom;
+        for (const intrinsic of [80, 800]) {
+          const [, , frame] = measureYoga(layoutProbe, width, height, [
+            yogaNode(-1, styles(area)),
+            yogaNode(0, styles(wrapper)),
+            yogaNode(1, styles(surface)),
+            yogaNode(2, { width: intrinsic, height: intrinsic }),
+          ]);
+          if (!frame) throw new Error('Yoga did not report the drawer bounds');
+          if (placement === 'bottom') {
+            expect(frame.height).toBe(Math.min(intrinsic, usableHeight / 2));
+            expect(frame.y + frame.height).toBe(height - insets.bottom);
+          } else {
+            expect(frame.width).toBe(Math.min(intrinsic, usableWidth / 2));
+            expect(frame.x).toBe(
+              placement === 'start' ? insets.start : width - insets.end - frame.width,
+            );
+          }
+        }
+      }
+
+      try {
+        await act(() => {
+          Dimensions.set({ window: portrait, screen: portrait });
+        });
+        const { rerender } = await renderOverlay(drawer, settings(portraitInsets));
+        assertSizes(probe, portraitInsets);
+        await act(() => {
+          Dimensions.set({ window: landscape, screen: landscape });
+        });
+        await rerender(overlayTheme(drawer, settings(landscapeInsets)));
+        assertSizes(probe, landscapeInsets);
       } finally {
         await act(() => {
           Dimensions.set(previous);

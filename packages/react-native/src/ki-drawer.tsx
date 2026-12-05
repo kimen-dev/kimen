@@ -96,12 +96,11 @@ export function KiDrawer(props: KiDrawerProps) {
             : bottom
               ? [{ translateY: translation }]
               : [{ translateX: translation }],
-          width: bottom ? undefined : extent,
-          maxWidth: fullUsableExtent,
-          height: bottom && typeof extent === 'string' ? extent : undefined,
+          width: !bottom && typeof extent === 'number' ? extent : undefined,
+          maxWidth: !bottom && typeof extent === 'string' ? extent : fullUsableExtent,
           flex: bottom ? undefined : 1,
           flexShrink: bottom ? 1 : undefined,
-          maxHeight: bottom && typeof extent === 'number' ? extent : fullUsableExtent,
+          maxHeight: bottom ? extent : fullUsableExtent,
           backgroundColor: tokens['ki-drawer-bg'],
           borderColor: tokens['ki-outline-low-em'],
           borderWidth: tokens['ki-outline-hairline-width'],
