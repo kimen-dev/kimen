@@ -251,6 +251,14 @@ function requiredField<T extends Element>(field: T | null, tag: string): T {
   return field;
 }
 
+const allowedDifferences = {
+  omitted: {
+    spec: '005 S24/S34: omission leaves the placeholder and omits the form entry',
+    native: { value: '', selected: 'All', formData: [['country', '']] },
+    kimen: { value: '', selected: null, formData: [] },
+  },
+} as const;
+
 const validationFlags = [
   'badInput',
   'customError',
@@ -276,15 +284,16 @@ it.each(Object.entries(entrypoints))(
       const doc = realm.document;
       for (const timing of ['before render', 'after render'] as const) {
         for (const requested of ['', 'fr']) {
+          const omitDefault = requested === 'fr';
           const nativeForm = doc.createElement('form');
           const kimenForm = doc.createElement('form');
           nativeForm.innerHTML = `
             <select name="country" required>
-              <option value="">All</option><option value="es" selected>Spain</option>
+              <option value="">All</option><option value="es" ${omitDefault ? '' : 'selected'}>Spain</option>
               <option value="fr">France</option>
             </select>`;
           kimenForm.innerHTML = `
-            <ki-select name="country" label="Country" value="es" required>
+            <ki-select name="country" label="Country" ${omitDefault ? '' : 'value="es"'} required>
               <ki-option value="">All</ki-option><ki-option value="es">Spain</ki-option>
               <ki-option value="fr">France</ki-option>
             </ki-select>`;
@@ -370,13 +379,17 @@ it.each(Object.entries(entrypoints))(
               selected: selected ?? null,
             };
           }
-          async function compare(step: string) {
+          async function compare(step: string, difference?: keyof typeof allowedDifferences) {
             await expect.poll(rendered).toBe(true);
+            const expected = snapshot(native, nativeForm);
+            const allowed = difference && allowedDifferences[difference];
+            if (allowed) expect(expected, allowed.spec).toMatchObject(allowed.native);
             await expect
-              .poll(() => snapshot(kimen, kimenForm), { message: step })
-              .toEqual(snapshot(native, nativeForm));
+              .poll(() => snapshot(kimen, kimenForm), { message: allowed ? allowed.spec : step })
+              .toEqual(allowed ? { ...expected, ...allowed.kimen } : expected);
             expect(events).toEqual([]);
           }
+          if (timing === 'after render' && omitDefault) await compare('initial state', 'omitted');
 
           const early: Operation[] = [
             { kind: 'imperative', value: 'Application error' },
@@ -386,7 +399,12 @@ it.each(Object.entries(entrypoints))(
           ];
           for (const [index, operation] of early.entries()) {
             apply(operation, index);
-            if (timing === 'after render') await compare(`${timing}: ${operation.kind}`);
+            if (timing === 'after render') {
+              await compare(
+                `${timing}: ${operation.kind}`,
+                omitDefault && index < 2 ? 'omitted' : undefined,
+              );
+            }
           }
           await compare(`${timing}: reset followed by ${JSON.stringify(requested)}`);
 
