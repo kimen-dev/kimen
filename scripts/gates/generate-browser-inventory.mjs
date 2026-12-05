@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { relative } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import { RELEASE_BROWSER_ENGINES } from '../release/compose-gate-evidence.mjs';
 
@@ -80,14 +81,19 @@ export async function collectBrowserInventory(workspace) {
   return inventory;
 }
 
+export function matchesRecordedInventory(document, inventory) {
+  return isDeepStrictEqual(JSON.parse(document), inventory);
+}
+
 if (import.meta.main) {
   try {
     const [mode] = process.argv.slice(2);
     if (!['--write', '--check'].includes(mode)) throw new Error('use --write or --check');
     const workspace = await realpath(new URL('../..', import.meta.url));
-    const generated = `${JSON.stringify(await collectBrowserInventory(workspace), null, 2)}\n`;
-    if (mode === '--write') await writeFile(pinnedInventory, generated);
-    else if ((await readFile(pinnedInventory, 'utf8')) !== generated) {
+    const inventory = await collectBrowserInventory(workspace);
+    if (mode === '--write')
+      await writeFile(pinnedInventory, `${JSON.stringify(inventory, null, 2)}\n`);
+    else if (!matchesRecordedInventory(await readFile(pinnedInventory, 'utf8'), inventory)) {
       throw new Error(
         'Configured browser files or projects changed. Review the discovery changes and refresh the versioned inventory with --write.',
       );

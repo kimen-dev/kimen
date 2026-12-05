@@ -999,3 +999,14 @@ test('S13 a file missing from discovery and an unregistered Details case cannot 
     /missing required registration.*S10/u,
   );
 });
+
+test('S13 inventory regeneration compares discovery through JSON formatting', async () => {
+  const { matchesRecordedInventory } = await import('../gates/generate-browser-inventory.mjs');
+  const discovery = { chromium: { elements: { 'chromium-light': ['lightbox.spec.ts'] } } };
+  const formatted = '{"chromium":{"elements":{"chromium-light":["lightbox.spec.ts"]}}}\n';
+  assert.equal(matchesRecordedInventory(formatted, discovery), true);
+  assert.equal(
+    matchesRecordedInventory(formatted.replace('lightbox', 'details'), discovery),
+    false,
+  );
+});
