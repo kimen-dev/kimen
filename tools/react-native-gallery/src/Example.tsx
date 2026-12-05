@@ -1,3 +1,4 @@
+import type { KiAlertProps } from '@kimen/react-native/ki-alert';
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
@@ -794,9 +795,14 @@ function LoadingExample({ node }: { readonly node: FixtureNode }) {
 function RoutingExample({ node }: { readonly node: FixtureNode }) {
   const theme = useKimenTheme();
   const [destination, setDestination] = useState<string>();
+  const children = node.children.map((child) =>
+    typeof child !== 'string' && child.tag === 'ki-mobile-nav-item' && destination
+      ? { ...child, props: { ...child.props, current: child.props['href'] === destination } }
+      : child,
+  );
   return (
     <KimenThemeProvider theme={() => theme} onNavigate={setDestination}>
-      {nativeExample(node, 0)}
+      {nativeExample({ ...node, children }, 0)}
       {destination && <GalleryText>{copy.openedRoute(destination)}</GalleryText>}
     </KimenThemeProvider>
   );
@@ -886,8 +892,41 @@ function ScrollbackExample({ node }: { readonly node: FixtureNode }) {
   );
 }
 
+function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
+  const [dismissed, setDismissed] = useState(0);
+  const [action, setAction] = useState<string>();
+  const passive = node.state?.demo === 'passive-alert';
+  const actions = node.slots['actions']?.map((item, index) => {
+    if (!isTrigger(item)) return paint(item, index);
+    const label = String(item.props['label']);
+    return <FixtureTrigger key={index} label={label} onPress={() => setAction(label)} />;
+  });
+  const control: Pick<KiAlertProps, 'actions' | 'onKiDismiss'> = {
+    actions,
+    onKiDismiss: () => setDismissed((count) => count + 1),
+  };
+  return (
+    <>
+      {nativeExample(node, 0, control)}
+      {passive ? (
+        <Action
+          label={copy.save}
+          onPress={() => setAction(copy.save)}
+          selected={action === copy.save}
+        />
+      ) : (
+        <GalleryText>{copy.dismissals(dismissed)}</GalleryText>
+      )}
+      {!passive && action && <GalleryText>{action}</GalleryText>}
+    </>
+  );
+}
+
 export function Example({ node }: { readonly node: FixtureNode }) {
   switch (node.state?.demo) {
+    case 'alert-actions':
+    case 'passive-alert':
+      return <AlertDeviceExample node={node} />;
     case 'programmatic-open':
       return <ProgrammaticOpenExample node={node} />;
     case 'traversal':

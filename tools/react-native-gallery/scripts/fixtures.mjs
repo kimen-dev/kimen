@@ -271,6 +271,8 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
+    if (tag === 'ki-conversation-list' && attributes.items !== undefined)
+      props.itemsJson = attributes.items;
     if (tag === 'ki-filter-bar') {
       props.filtersJson = attributes.filters;
       props.timeRangesJson = attributes['time-ranges'];

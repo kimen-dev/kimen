@@ -56,3 +56,37 @@ it.each(['S6', 'S7', 'S8'])(
     expect(screen.getByRole('button', { name: copy.open })).toBeVisible();
   },
 );
+
+it('S4 provides the authored conversation rows for the deletion and focus check', async () => {
+  measureOverlays();
+  await checklist('ki-conversation-list');
+  await fireEvent.press(
+    screen.getByRole('button', { name: '209-ki-conversation-list S6. Open State 1' }),
+  );
+  const example = screen.getByTestId('example:ki-conversation-list');
+  await fireEvent.press(screen.getByRole('button', { name: 'Options for Release notes' }));
+  await layoutOverlay(example);
+  await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete' }));
+  await layoutOverlay(example);
+  expect(screen.getByText('Delete this conversation?')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible();
+});
+
+it('S4 provides a following Save control for the non-dismissible alert check', async () => {
+  await checklist('ki-alert');
+  await fireEvent.press(
+    screen.getByRole('button', { name: '011-ki-alert S8. Open Alert before Save' }),
+  );
+  expect(screen.getByText('Info heading')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Save' })).toBeVisible();
+});
+
+it('S4 links the chip selection outcome to the selected Design filter', async () => {
+  await checklist('ki-chip');
+  await fireEvent.press(screen.getByRole('button', { name: '075-ki-chip S1. Open Design filter' }));
+  const chip = screen.getByRole('togglebutton', { name: 'Design' });
+  expect(chip.props['accessibilityState'].checked).toBe(true);
+  await fireEvent.press(chip);
+  expect(chip.props['accessibilityState'].checked).toBe(false);
+});

@@ -25,6 +25,8 @@ export const copy = {
   laterControl: 'Control after example',
   toolbarMode: 'Toolbar mode',
   recipientField: 'Add recipient',
+  save: 'Save',
+  dismissals: (count: number) => `${count} ${count === 1 ? 'dismissal' : 'dismissals'}`,
   pageResults: (page: number) => `Results for page ${page}`,
   openCheckState: (id: string, title: string) => `${id}. Open ${title}`,
   openedRoute: (href: string) => `Opened ${href}`,

@@ -107,6 +107,31 @@ export function declareDeviceStates(examples) {
   );
   name('ki-message', ({ props }) => props.branchIndex === 2, 'reply-branches', 'Branch navigation');
 
+  name(
+    'ki-alert',
+    ({ props }) => props.dismissible === true,
+    'alert-actions',
+    'Alert actions and dismissal',
+    'alert-actions',
+  );
+  name(
+    'ki-alert',
+    ({ props }) => props.tone === 'info',
+    'passive-alert',
+    'Alert before Save',
+    'passive-alert',
+  );
+  name(
+    'ki-chip',
+    ({ props }) => props.value === 'design' && props.selected === true,
+    'design-filter',
+    'Design filter',
+  );
+  for (const tag of ['ki-mobile-nav', 'ki-mobile-nav-item']) {
+    const [first] = examples[tag];
+    name(tag, (node) => node === first, 'nav-routing', 'Navigate using the tab targets', 'routing');
+  }
+
   function remember(tag, predicate) {
     const index = examples[tag].findIndex(predicate);
     if (index < 0)

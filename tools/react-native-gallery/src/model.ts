@@ -40,7 +40,9 @@ interface FixtureState {
     | 'page-results'
     | 'scrollback'
     | 'guarded-drawer'
-    | 'fab-threshold';
+    | 'fab-threshold'
+    | 'alert-actions'
+    | 'passive-alert';
 }
 
 export type Fixture = string | FixtureNode;

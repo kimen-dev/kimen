@@ -3,7 +3,10 @@ function rows(spec, scenarios, ...states) {
 }
 
 export const matrixStateLinks = {
-  'ki-alert': rows('011-ki-alert', [6, 7, 8, 27], 'state-1'),
+  'ki-alert': {
+    ...rows('011-ki-alert', [6, 7, 27], 'alert-actions'),
+    ...rows('011-ki-alert', [8], 'passive-alert'),
+  },
   'ki-badge': rows('010-ki-badge', [4], 'state-1'),
   'ki-breadcrumb': rows('096-ki-breadcrumb', [5, 12], 'state-2'),
   'ki-button-group': {
@@ -23,6 +26,7 @@ export const matrixStateLinks = {
     ...rows('077-ki-checkbox-group', [9], 'state-3'),
   },
   'ki-checkpoint': rows('210-ki-checkpoint', [2], 'state-1'),
+  'ki-chip': rows('075-ki-chip', [1], 'design-filter'),
   'ki-chip-group': rows('075-ki-chip', [2, 5], 'chip-removal-focus'),
   'ki-code-block': rows('127-ki-code-block', [5, 7, 21], 'code-caption'),
   'ki-confirmation': rows('098-ki-confirmation', [7], 'state-1'),
@@ -67,8 +71,8 @@ export const matrixStateLinks = {
   },
   'ki-message': rows('131-message-actions', [10], 'reply-branches'),
   'ki-meter': rows('244-ki-meter', [6], 'state-1'),
-  'ki-mobile-nav': rows('119-ki-mobile-nav', [4], 'state-1'),
-  'ki-mobile-nav-item': rows('119-ki-mobile-nav', [4], 'state-1'),
+  'ki-mobile-nav': rows('119-ki-mobile-nav', [4], 'nav-routing'),
+  'ki-mobile-nav-item': rows('119-ki-mobile-nav', [4], 'nav-routing'),
   'ki-note': rows('073-ki-note', [6], 'state-1'),
   'ki-notification-center': {
     ...rows('198-ki-notification-center', [7, 10, 13], 'interactive-notifications'),
