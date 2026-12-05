@@ -15,7 +15,7 @@ import { KiFabMenuItem } from './ki-fab-menu-item.js';
 import type { KiFabMenuItemProps } from './ki-fab-menu-item.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -116,7 +116,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     if (!presented || requestedEntry.current) return;
     requestedEntry.current = true;
     if (opening.current || !portal) {
-      focusOverlayControl(
+      focusOverlayTarget(
         opening.current ? (firstAction.current ?? closeRef.current) : closeRef.current,
       );
     }

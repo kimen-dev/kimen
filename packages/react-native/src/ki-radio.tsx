@@ -37,7 +37,6 @@ export function KiRadio(props: KiRadioProps): ReactElement {
       checked={checked}
       disabled={disabled}
       controlRef={android && recordTarget ? bindTarget : undefined}
-      onFocus={android ? group?.select : undefined}
       navigation={group?.navigation}
       minTarget={tokens['ki-radio-min-target']}
       gap={tokens['ki-radio-gap']}

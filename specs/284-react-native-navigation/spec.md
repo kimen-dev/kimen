@@ -89,13 +89,13 @@ Feature: Native navigation and structure primitives
 | S1 | Applies | Spacing and the explicit size apply to pilot buttons. |
 | S2 | Adapted | Inherit the first variant and size. Join the painted edges with square inner corners and retain individual touch targets and rounded outer corners. |
 | S3 | Applies | Spacing and the explicit size apply to pilot buttons. |
-| S4 | Not applicable | Menu triggers belong to the overlay lot. Apps may author independent inline actions. |
+| S4 | Adapted | The joined anchor opens the native menu without activating Save. React Native exposes the anchor’s expanded state and TalkBack Expand and Collapse actions on Android. The open panel exposes its menu role. The web trigger announces an explicit menu popup through `aria-haspopup="menu"`. |
 | S5 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S6 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
-| S10 | Adapted | The toggle retains its name and checked state. Tooltip behavior belongs to the overlay lot. |
+| S10 | Applies | Focusing the toggle shows its tooltip while preserving its accessible name and checked state. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
 
 ### ki-details
@@ -160,13 +160,13 @@ Feature: Native navigation and structure primitives
 | S12 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S18 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Applies | Android uses explicit horizontal targets. Moving hardware focus selects the enabled destination. |
-| S13 | Applies | Android horizontal focus wraps around the strip and skips disabled tabs. |
+| S4 | Adapted | Android maps horizontal focus to the enabled destination. Activation selects the tab and changes the panel. |
+| S13 | Adapted | Android horizontal focus wraps around the strip and skips disabled tabs. Activation selects. |
 | S5 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S14 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S6 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S15 | Not applicable | Panel semantics and focus are covered at the panel entry. |
-| S16 | Applies | Android horizontal focus mirrors the reading direction and updates selection. |
+| S16 | Adapted | Android horizontal focus mirrors the reading direction. Activation selects. |
 | S7 | Adapted | The native tab list and tabs expose a name, role and selected state. |
 | S8 | Not applicable | Panel semantics and focus are covered at the panel entry. |
 | S9 | Adapted | The native token provider selects brand and scheme. |
@@ -185,13 +185,13 @@ Feature: Native navigation and structure primitives
 | S12 | Not applicable | These are tab list, pairing and panel contracts. |
 | S18 | Not applicable | These are tab list, pairing and panel contracts. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Applies | Android uses explicit horizontal targets. Moving hardware focus selects the enabled destination. |
-| S13 | Applies | Android horizontal focus wraps around the strip and skips disabled tabs. |
+| S4 | Adapted | Android maps horizontal focus to the enabled destination. Activation selects the tab and changes the panel. |
+| S13 | Adapted | Android horizontal focus wraps around the strip and skips disabled tabs. Activation selects. |
 | S5 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S14 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S6 | Not applicable | These are tab list, pairing and panel contracts. |
 | S15 | Not applicable | These are panel contracts. |
-| S16 | Applies | Android horizontal focus mirrors the reading direction and updates selection. |
+| S16 | Adapted | Android horizontal focus mirrors the reading direction. Activation selects. |
 | S7 | Adapted | Each native tab exposes its name and selected state. |
 | S8 | Not applicable | These are panel contracts. |
 | S9 | Not applicable | These are tab list, pairing and panel contracts. |

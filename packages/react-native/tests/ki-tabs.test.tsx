@@ -166,7 +166,7 @@ it('S8 S15 gives only a panel with passive content its own named hardware focus 
   expect(screen.getByRole('button', { name: 'Notification settings' })).toBeOnTheScreen();
 });
 
-it('S4 S13 S16 maps native directional focus around disabled tabs and selects on Android focus', async () => {
+it('S4 S13 S16 maps native directional focus around disabled tabs without selection', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const { restore, nativeTag } = mockScreenReaderTarget('Notifications');
   try {
@@ -176,12 +176,32 @@ it('S4 S13 S16 maps native directional focus around disabled tabs and selects on
     expect(email).toHaveProp('nextFocusRight', nativeTag);
     expect(email).toHaveProp('nextFocusLeft', nativeTag);
     await fireEvent(notifications, 'focus');
-    expect(notifications).toBeSelected();
-    expect(screen.getByText('Notification settings')).toBeOnTheScreen();
+    expect(email).toBeSelected();
+    expect(notifications).not.toBeSelected();
+    expect(screen.getByText('Email settings')).toBeOnTheScreen();
     jest.replaceProperty(I18nManager, 'isRTL', true);
     await view.rerender(navigationThemed(tabList('email'), tabGroups));
     expect(email).toHaveProp('nextFocusLeft', nativeTag);
   } finally {
     restore();
   }
+});
+
+it('S5 S6 keeps the active panel through forward and backward Android traversal until activation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const change = jest.fn();
+  await renderNavigation(tabList(undefined, false, change), tabGroups);
+  const email = screen.getByRole('tab', { name: 'Email' });
+  const alerts = screen.getByRole('tab', { name: 'Notifications' });
+  for (const tab of [email, alerts, email]) {
+    await fireEvent(tab, 'focus');
+    expect(email).toBeSelected();
+    expect(alerts).not.toBeSelected();
+    expect(screen.getByText('Email settings')).toBeOnTheScreen();
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent(tab, 'blur');
+  }
+  await fireEvent.press(alerts);
+  expect(alerts).toBeSelected();
+  expect(change).toHaveBeenCalledTimes(1);
 });

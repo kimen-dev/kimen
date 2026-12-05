@@ -14,9 +14,9 @@ export function focusOverlayTarget(target: OverlayFocusTarget | null | undefined
   AccessibilityInfo.setAccessibilityFocus(handle);
 }
 
-/** Request input focus and screen-reader focus through their separate native channels. */
-export function focusOverlayControl(target: OverlayFocusTarget | null | undefined): void {
-  target?.focus();
+/** TextInput exposes isFocused publicly. Stock React Native gates focus() on generic views. */
+export function focusOverlayField(target: OverlayFocusTarget | null | undefined): void {
+  if (target && 'isFocused' in target && typeof target.isFocused === 'function') target.focus();
   focusOverlayTarget(target);
 }
 
@@ -24,7 +24,6 @@ interface OverlayFocusOptions {
   present: boolean;
   moveFocus: boolean;
   nativeModal?: boolean;
-  entryFocus?: 'accessibility' | 'control';
   ready?: boolean;
   openerRef?: OverlayOpenerRef | undefined;
   initialFocus?: (() => void) | undefined;
@@ -54,7 +53,6 @@ export function useOverlayFocus({
   present,
   moveFocus,
   nativeModal = true,
-  entryFocus = 'control',
   ready = true,
   openerRef,
   initialFocus,
@@ -76,7 +74,7 @@ export function useOverlayFocus({
   const finish = useCallback(({ presentation, restoreFocus, onClosed, onDismissed }: Dismissal) => {
     if (latest.current === presentation) {
       if (presentation.openerRef?.current === presentation.opener)
-        focusOverlayControl(presentation.opener);
+        focusOverlayField(presentation.opener);
       restoreFocus?.();
       if (latest.current === presentation) onClosed?.();
     }
@@ -125,9 +123,8 @@ export function useOverlayFocus({
     if (!presentation?.shown || presentation.entered || !moveFocus || !ready) return;
     presentation.entered = true;
     if (initialFocus) initialFocus();
-    else if (entryFocus === 'accessibility') focusOverlayTarget(target.current);
-    else focusOverlayControl(target.current);
-  }, [entryFocus, moveFocus, ready, initialFocus]);
+    else focusOverlayTarget(target.current);
+  }, [moveFocus, ready, initialFocus]);
 
   useLayoutEffect(enter, [enter]);
 

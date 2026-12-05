@@ -1,6 +1,7 @@
 // @spec:308-react-native-ai-conversation
 import { KiConversation } from '@kimen/react-native/ki-conversation';
 import { KiConversationList } from '@kimen/react-native/ki-conversation-list';
+import { KiMarkdown } from '@kimen/react-native/ki-markdown';
 import { KiMessage } from '@kimen/react-native/ki-message';
 import { tokens as history } from '@kimen/react-native/theme/onmars/ki-conversation-list';
 import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
@@ -8,12 +9,50 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { memo } from 'react';
 import { AccessibilityInfo, TextInput, View } from 'react-native';
-import { messageGroups } from './message-support.js';
+import { markdownGroups, messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
 import { announce } from './support.js';
 
 const MemoMessage = memo(KiMessage);
+
+it('S6 speaks the complete host-supplied announcement for a composed reply once', async () => {
+  const spoken = announce();
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming} announcement="Revenue rose by 12%">
+        <View />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), messageGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(spoken.mock.calls).toEqual([['Revenue rose by 12%', { queue: true }]]);
+});
+
+it('S5 announces the localized checked and unchecked task labels together on completion', async () => {
+  const spoken = announce();
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>
+        <KiMarkdown
+          srcText={'- [x] Ship\n- [ ] Review'}
+          taskCheckedLabel="Terminée"
+          taskUncheckedLabel="À faire"
+        />
+      </KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), markdownGroups);
+  expect(spoken).not.toHaveBeenCalled();
+  await view.rerender(navigationThemed(chat(false), markdownGroups));
+  expect(screen.getByRole('checkbox', { name: 'Ship', checked: true })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Review', checked: false })).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([
+    ['Assistant said. Terminée. Ship À faire. Review', { queue: true }],
+  ]);
+});
 
 it('S1 announces an arriving reply without moving focus out of the draft', async () => {
   const spoken = announce();

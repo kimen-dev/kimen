@@ -152,10 +152,18 @@ Feature: ki-date-picker selects a date or date range
     And one fully named day is tabbable and exposed as selected
 
   # S11
-  Scenario: A week-start override reorders weekday headings
-    Given an en-GB Departure field with Sunday as its first weekday
+  Scenario Outline: The locale and explicit week start order weekday headings
+    Given a Departure field with <week setting>
     When the user opens the calendar
-    Then the first weekday heading has the accessible name "Sunday"
+    Then the first weekday heading has the accessible name <first weekday>
+
+    Examples:
+      | week setting                            | first weekday |
+      | en-GB locale and Sunday as its override | "Sunday"      |
+      | en-840 locale                           | "Sunday"      |
+      | en-GB-u-rg-uszzzz locale                | "Sunday"      |
+      | en-US-u-fw-thu-rg-afzzzz locale         | "Thursday"    |
+      | en locale                               | "Sunday"      |
 
   # S12
   Scenario: A submitted range is represented as one ISO value

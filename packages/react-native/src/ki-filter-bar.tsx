@@ -17,7 +17,7 @@ import { formInk } from './form-contrast.js';
 import type { AppliedFilter } from './filter-applied.js';
 import { resolveKiFilterBarProps } from './generated/ki-filter-bar.js';
 import type { KiFilterBarProps, KiFilterState, KiFilterValue } from './generated/ki-filter-bar.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
@@ -140,7 +140,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     removed.current = null;
     const successor = keys[request.index] ?? keys[request.index - 1];
     const target = successor === undefined ? undefined : appliedActions.current.get(successor);
-    focusOverlayControl(target ?? search.current);
+    focusOverlayField(target ?? search.current);
   });
 
   function remove({ key, value }: AppliedFilter, focused: boolean) {
@@ -349,7 +349,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             />
           </Suspense>
           {button('clear', options.clearLabel, () => {
-            focusOverlayControl(search.current);
+            focusOverlayField(search.current);
             write({});
           })}
         </View>
@@ -364,8 +364,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         label={menu?.label ?? options.label}
         closeLabel={options.closeLabel}
         restoreFocus={() => {
-          if (returnKey.current !== null)
-            focusOverlayControl(buttons.current.get(returnKey.current));
+          if (returnKey.current !== null) focusOverlayField(buttons.current.get(returnKey.current));
         }}
         onClose={dismiss}
       >

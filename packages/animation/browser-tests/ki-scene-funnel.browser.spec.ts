@@ -87,9 +87,8 @@ it('S26 identifies the largest loss in the drawing and image description', async
   expect(getComputedStyle(cue()).strokeDashoffset).toBe('1px');
   await expect.element(image).not.toHaveAccessibleDescription();
 });
-it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-  'S26 draws the loss bracket in forced colours',
-  async () => {
+if (navigator.userAgent.includes('Chrome/')) {
+  it('S26 draws the loss bracket in forced colours', async () => {
     await commands.emulateForcedColors('active');
     try {
       const scene = await mountScene('funnel', input);
@@ -104,8 +103,8 @@ it.skipIf(!navigator.userAgent.includes('Chrome/'))(
     } finally {
       await commands.emulateForcedColors(null);
     }
-  },
-);
+  });
+}
 it('S27 reports all errors and clears the previous stage', () =>
   checkInvalid(fixture, {
     stages: [

@@ -1,14 +1,14 @@
 import { isOutsideRect } from '#kimen-shared/ki-dialog-backdrop';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 
 import { OverlayEscape, useOverlayEscape } from './overlay-escape.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useOverlayFocus } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
-import { useThemeContext } from './theme-context.js';
+import { Theme, useThemeContext } from './theme-context.js';
 
 interface OverlayModalProps {
   present: boolean;
@@ -18,7 +18,6 @@ interface OverlayModalProps {
   scrim?: boolean;
   moveFocus?: boolean;
   focusReady?: boolean;
-  entryFocus?: 'accessibility' | 'control';
   label?: string | undefined;
   openerRef?: OverlayOpenerRef | undefined;
   onShow?: (() => void) | undefined;
@@ -55,7 +54,13 @@ export function OverlayModal({
   children,
   ...focusOptions
 }: OverlayModalProps) {
-  const { direction, tokens } = useThemeContext().value;
+  const theme = useThemeContext();
+  const {
+    value: { direction, tokens },
+    safeAreaInsets,
+  } = theme;
+  // Pair host insets with a full-window modal so fitted Android windows are never inset twice.
+  const translucent = Platform.OS === 'android' && safeAreaInsets !== undefined;
   const focus = useOverlayFocus({
     present,
     moveFocus,
@@ -138,13 +143,19 @@ export function OverlayModal({
   );
   if (portal) {
     return present
-      ? portal(<MountedOverlay onMount={focus.onShow}>{content}</MountedOverlay>)
+      ? portal(
+          <Theme.Provider value={theme}>
+            <MountedOverlay onMount={focus.onShow}>{content}</MountedOverlay>
+          </Theme.Provider>,
+        )
       : null;
   }
   return (
     <Modal
       visible={present}
       transparent
+      statusBarTranslucent={translucent}
+      navigationBarTranslucent={translucent}
       animationType="none"
       presentationStyle="overFullScreen"
       allowSwipeDismissal={false}

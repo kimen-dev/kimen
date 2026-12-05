@@ -52,7 +52,7 @@ export interface KiToasterProps {
   /**
    * Request the screen-owned successor after dismissal removes the focused action.
    *
-   * The screen owns the fallback target when no visible toast action remains.
+   * The screen owns keyboard focus after a focused toast leaves, even when another dismiss action remains.
    */
   onDismissFocus?: () => void;
 }

@@ -79,7 +79,7 @@ it('S2 S4 S5 S10 S12 opens a static modal with ordered accessible links and clos
   expect(links[2]).toHaveAccessibleName('Packages');
   await fireEvent(modal(), 'show');
   expect(focus).toHaveBeenLastCalledWith(101);
-  expect(hardware).toHaveBeenCalledTimes(1);
+  expect(hardware).not.toHaveBeenCalled();
   await fireEvent(modal(), 'requestClose');
   expect(state(action('Show 3 more levels')).expanded).toBe(false);
   await fireEvent.press(action('Show 3 more levels'));

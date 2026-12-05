@@ -6,7 +6,7 @@ import type { KiToastProps } from './generated/ki-toast.js';
 import type { KiToasterProps } from './generated/ki-toaster.js';
 import { resolveKiToasterProps } from './generated/ki-toaster.js';
 import { KiToast } from './ki-toast.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
@@ -57,8 +57,8 @@ export function KiToaster(props: KiToasterProps) {
       .reverse()
       .find(({ key }) => actions.current.has(key));
     const target = next ?? previous;
-    if (target) focusOverlayControl(actions.current.get(target.key));
-    else onDismissFocus?.();
+    if (target) focusOverlayTarget(actions.current.get(target.key));
+    onDismissFocus?.();
   });
 
   if (!items.length) return null;

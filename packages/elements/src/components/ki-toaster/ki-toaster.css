@@ -46,6 +46,11 @@
   display: flex;
 }
 
+[part="stack"][data-ssr-stack]:not([popover]) {
+  position: static;
+  display: flex;
+}
+
 /* Placement. The bottom end is set above, and stays for unknown values. */
 :host([placement="top-center"]) [part="stack"],
 :host([placement="top-end"]) [part="stack"] {

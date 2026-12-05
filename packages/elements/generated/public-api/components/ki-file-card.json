@@ -387,6 +387,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "thumbnailBlob": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Image Blob supplied by the application. Takes precedence over `thumbnail`.\nThe card owns the preview URL and falls back to the file icon if it fails.",
+        "replacement": null,
+        "required": false,
+        "type": "Blob | undefined"
+      },
       "type": {
         "default": "''",
         "deprecatedSince": null,

@@ -1,14 +1,12 @@
 // @native:ki-tooltip
 // @spec:013-ki-tooltip
-import { tokens as baseTooltip } from '@kimen/react-native/theme/onmars/ki-tooltip';
-import { tokens as tooltipMaterial } from '@kimen/react-native/theme/material3/ki-tooltip';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { BackHandler, I18nManager, Platform, Pressable, Text } from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
-import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
+import { KiIconButton } from '@kimen/react-native/ki-icon-button';
+
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
 import type { KiTooltipProps } from '@kimen/react-native/ki-tooltip';
 import {
@@ -21,7 +19,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseTooltip, tooltipMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-tooltip');
 
 const trigger = (onPress?: () => void) => (
   <Pressable accessibilityRole="button" accessibilityLabel="Graph" onPress={onPress}>
@@ -38,7 +36,7 @@ const tooltip = (props: KiTooltipProps = {}) => (
   </KiTooltip>
 );
 
-it('S1 S2 S4 S6 S7 S8 preserves tap, exposes the hint and hides the duplicate preview after release', async () => {
+it('S1 S2 S7 S8 preserves tap, exposes the hint and hides the duplicate preview after release', async () => {
   jest.useFakeTimers();
   const tap = jest.fn();
   await renderOverlay(<KiTooltip label={hint}>{trigger(tap)}</KiTooltip>);
@@ -55,6 +53,20 @@ it('S1 S2 S4 S6 S7 S8 preserves tap, exposes the hint and hides the duplicate pr
   await fireEvent(action('Graph'), 'blur');
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
+});
+
+it('S4 S6 shows the measured tooltip on focus and removes it on blur', async () => {
+  measureFrames([40, 200, 44, 44]);
+  await renderOverlay(tooltip());
+  const graph = action('Graph');
+  expect(graph.props.accessibilityHint).toBe(hint);
+  await fireEvent(graph, 'focus');
+  await fireEvent(preview(), 'layout', layout(60, 30));
+  expect(styles(preview()).opacity).toBe(1);
+  expect(screen.getByText(hint, { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(graph, 'blur');
+  expect(hasPreview()).toBeNull();
+  expect(action('Graph').props.accessibilityHint).toBe(hint);
 });
 
 it('S5 handles Android Back without claiming the iOS hardware Escape key', async () => {
@@ -131,10 +143,7 @@ it('S16 the Android modal dismisses a tooltip first and stays open until the nex
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.useFakeTimers();
   const close = jest.fn();
-  const { renderOverlay } = overlayTests(
-    [baseTooltip, tooltipMaterial],
-    [baseDialog, dialogMaterial],
-  );
+  const { renderOverlay } = overlayTests('ki-tooltip', 'ki-dialog');
   await renderOverlay(
     <KiDialog open heading="Review" onKiClose={close}>
       {tooltip()}
@@ -166,3 +175,47 @@ it('S5 S15 dismisses a visible hint through the trigger’s named VoiceOver acti
   await fireEvent(action('Graph'), 'accessibilityEscape');
   expect(hasPreview()).toBeNull();
 });
+it.each(['replacement', 'disabled', 'loading'] as const)(
+  'S2 S6 dismisses a focused preview and cancels release on trigger %s',
+  async (change) => {
+    jest.useFakeTimers();
+    const clear = jest.spyOn(globalThis, 'clearTimeout');
+    const graph = (key = 'graph', label = 'Graph', disabled = false, loading = false) => (
+      <KiTooltip label={hint}>
+        <KiIconButton
+          key={key}
+          label={label}
+          toggle
+          selected
+          disabled={disabled}
+          loading={loading}
+        />
+      </KiTooltip>
+    );
+    const focus = async (label: string) => {
+      measureFrames([40, 200, 44, 44]);
+      await fireEvent(screen.getByRole('togglebutton', { name: label }), 'focus');
+      await fireEvent(preview(), 'layout', layout(60, 30));
+      expect(styles(preview()).opacity).toBe(1);
+    };
+    const view = await renderOverlay(graph());
+    await focus('Graph');
+    const button = screen.getByRole('togglebutton', { name: 'Graph' });
+    await fireEvent(button, 'longPress', { defaultPrevented: false });
+    await fireEvent(button, 'pressOut');
+    const pending = jest.getTimerCount();
+    expect(pending).toBeGreaterThan(0);
+    clear.mockClear();
+
+    const next =
+      change === 'replacement'
+        ? graph('table', 'Table')
+        : graph('graph', 'Graph', change === 'disabled', change === 'loading');
+    await view.rerender(overlayTheme(next));
+    expect(hasPreview()).toBeNull();
+    expect(clear).toHaveBeenCalled();
+    await view.rerender(overlayTheme(graph()));
+    expect(hasPreview()).toBeNull();
+    await focus('Graph');
+  },
+);

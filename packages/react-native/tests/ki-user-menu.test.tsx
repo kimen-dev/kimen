@@ -3,7 +3,7 @@
 import { expect, it, jest } from '@jest/globals';
 import type { ReactNode } from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform, Text, View } from 'react-native';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
@@ -153,7 +153,7 @@ it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a
     await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
-    expect(hardware).toHaveBeenCalledTimes(1);
+    expect(hardware).not.toHaveBeenCalled();
     expect(screen.getByText('Moved')).toBeOnTheScreen();
   } finally {
     target.restore();
@@ -302,4 +302,19 @@ it('S8 preserves page traversal when the initially open account menu uses a host
   } finally {
     target.restore();
   }
+});
+
+it('S5 S8 carries the account menu overrides into a separate host without a provider', async () => {
+  const portal = jest.fn<(content: ReactNode) => null>(() => null);
+  await renderOverlay(<KiUserMenu name="Ada Lovelace" open portal={portal} />, {
+    theme: material,
+    scheme: 'dark',
+    tokens: { 'ki-user-menu-panel-bg': '#112233', 'ki-user-menu-panel-fg': '#abcdef' },
+  });
+  const content = portal.mock.lastCall?.[0];
+  expect(content).toBeDefined();
+  const host = await render(<>{content}</>);
+  expect(styles(host.getByTestId('kimen-composite-sheet')).backgroundColor).toBe('#112233');
+  expect(styles(host.getByText('Ada Lovelace')).color).toBe('#abcdef');
+  expect(host.getByRole('menuitem', { name: 'Sign out' })).toBeOnTheScreen();
 });

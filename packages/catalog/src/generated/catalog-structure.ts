@@ -3159,6 +3159,7 @@ export const catalogStructure: Catalog = {
         "label-hint": {"type":"string","description":""},
         "maxlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
         "maxlength-error-text": {"type":"string","description":"","default":"Shorten the text to fit the character limit."},
+        "maxlength-mode": {"type":"enum","values":["hard","soft"],"description":"","default":"soft"},
         "minlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
         "name": {"type":"string","description":""},
         "placeholder": {"type":"string","description":""},

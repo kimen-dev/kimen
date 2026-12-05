@@ -3,7 +3,8 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform, View } from 'react-native';
+import { AccessibilityInfo, Platform, TextInput, View } from 'react-native';
+import { mockScreenReaderTarget } from './overlay-support.js';
 import { KiFilterBar } from '@kimen/react-native/ki-filter-bar';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-group';
@@ -151,9 +152,9 @@ it('S10 retires a removed menu and ignores its detached opener at dismissal', as
   }
 });
 
-it('S4 moves from a removed filter action to the next applied filter and then to search', async () => {
+it('S4 requests screen-reader focus on the next filter and input focus on the linked editor', async () => {
   const hardware = jest
-    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .spyOn((TextInput as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
     .mockClear();
   await renderThemed(<KiFilterBar filters={filters} valueJson='{"city":["rome","paris"]}' />, {
     groups,
@@ -161,14 +162,18 @@ it('S4 moves from a removed filter action to the next applied filter and then to
   const remove = (name: string) => screen.findByRole('button', { name: `Remove City: ${name}` });
   const rome = await remove('Rome');
   await fireEvent(rome, 'focusCapture');
-  await fireEvent.press(rome);
-  expect(screen.queryByRole('button', { name: 'Remove City: Rome' })).toBeNull();
-  expect(hardware.mock.instances[0]).toMatchObject({
-    props: { accessibilityLabel: 'Remove City: Paris' },
-  });
+  const reader = mockScreenReaderTarget('Remove City: Paris');
+  try {
+    await fireEvent.press(rome);
+    expect(screen.queryByRole('button', { name: 'Remove City: Rome' })).toBeNull();
+    expect(reader.focus).toHaveBeenCalledWith(reader.nativeTag);
+    expect(hardware).not.toHaveBeenCalled();
+  } finally {
+    reader.restore();
+  }
   const paris = await remove('Paris');
   await fireEvent(paris, 'focusCapture');
   await fireEvent.press(paris);
   expect(screen.queryByRole('button', { name: 'Remove City: Paris' })).toBeNull();
-  expect(hardware.mock.instances[1]).toMatchObject({ props: { role: 'searchbox' } });
+  expect(hardware.mock.instances[0]).toMatchObject({ props: { role: 'searchbox' } });
 });

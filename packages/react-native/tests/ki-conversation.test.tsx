@@ -98,7 +98,7 @@ it('S8 S15 S16 S17 S19 floats a themed touch target and keeps it through the scr
   await fireEvent.scroll(viewport(), scroll(100, 200));
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
-  expect(target.hardware).toHaveBeenCalledTimes(1);
+  expect(target.hardware).not.toHaveBeenCalled();
 });
 
 it('S18 jumps without animation under reduced motion', async () => {
@@ -118,7 +118,7 @@ it('S18 jumps without animation under reduced motion', async () => {
   expect(follow).toHaveBeenLastCalledWith({ animated: false });
   expect(screen.queryByRole('button', { name: 'Jump to latest' })).toBeNull();
   expect(target.focus.mock.calls).toEqual([[target.nativeTag]]);
-  expect(target.hardware).toHaveBeenCalledTimes(1);
+  expect(target.hardware).not.toHaveBeenCalled();
 });
 
 it('S5 suspends following before the first drag scroll event and resumes at the end', async () => {

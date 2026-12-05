@@ -8,7 +8,7 @@
   "catalog": true,
   "sizeBudget": {
     "worstCase": {
-      "brotli": 12321
+      "brotli": 12405
     }
   }
 }

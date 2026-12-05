@@ -1,12 +1,89 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
+
+test('S6 local preflight launches all engines and reports each unavailable browser', async (t) => {
+  const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-sandbox-preflight-'));
+  t.after(() => rm(fixture, { force: true, recursive: true }));
+  const gates = join(fixture, 'scripts/gates');
+  const lib = join(fixture, 'scripts/lib');
+  const bin = join(fixture, 'bin');
+  const browsers = join(fixture, 'browsers');
+  await Promise.all([gates, lib, bin, browsers].map((path) => mkdir(path, { recursive: true })));
+  const chromium = join(browsers, 'chrome');
+  const launch = join(fixture, 'launch.json');
+  await Promise.all([
+    copyFile(
+      new URL('scripts/gates/check-release-prerequisites.sh', root),
+      join(gates, 'check-release-prerequisites.sh'),
+    ),
+    ...['cache-env.sh', 'check-release-toolchain.sh', 'semgrep-scan.sh'].map((name) =>
+      writeFile(join(gates, name), 'exit 0\n'),
+    ),
+    writeFile(join(fixture, 'package.json'), '{"packageManager":"pnpm@12.24.0"}\n'),
+    writeFile(join(bin, 'uname'), '#!/bin/sh\necho Linux\n', { mode: 0o755 }),
+    writeFile(join(bin, 'corepack'), '#!/bin/sh\necho 12.24.0\n', { mode: 0o755 }),
+    writeFile(chromium, '#!/bin/sh\nexit 0\n', { mode: 0o755 }),
+    writeFile(
+      join(lib, 'elements-playwright.mjs'),
+      `
+      import { appendFileSync } from 'node:fs';
+      export function loadElementsPlaywright() {
+        const stub = { executablePath: () => ${JSON.stringify(chromium)} };
+        return {
+          chromium: { ...stub, launch: (options) => ({
+            newPage: async () => ({ goto: async (url) => {
+              appendFileSync(${JSON.stringify(launch)}, JSON.stringify({ options, url }));
+            } }),
+            close: async () => {
+              if (process.env.FIXTURE_CLOSE_FAILED) throw new Error('fixture Chromium exited before closing');
+            },
+          }) },
+          firefox: { ...stub, launch: async () => { throw new Error('fixture Firefox missing library'); } },
+          webkit: { ...stub, launch: async () => { throw new Error('fixture WebKit missing library'); } },
+        };
+      }
+      export function consumerBrowserLaunchOptions() { return { headless: true }; }
+    `,
+    ),
+  ]);
+  const result = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
+    cwd: fixture,
+    env: {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH}`,
+      TMPDIR: fixture,
+      PLAYWRIGHT_BROWSERS_PATH: browsers,
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /firefox: not run.*fixture Firefox missing library/u);
+  assert.match(result.stderr, /webkit: not run.*fixture WebKit missing library/u);
+  const { options, url } = JSON.parse(await readFile(launch, 'utf8'));
+  assert.equal(options.executablePath, await realpath(chromium));
+  assert.equal(options.chromiumSandbox, true);
+  assert.match(url, /^data:text\/html/u);
+  const failedClose = spawnSync('bash', ['scripts/gates/check-release-prerequisites.sh'], {
+    cwd: fixture,
+    env: {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH}`,
+      FIXTURE_CLOSE_FAILED: '1',
+    },
+    encoding: 'utf8',
+  });
+  assert.equal(failedClose.status, 1);
+  assert.match(failedClose.stderr, /chromium: not run.*fixture Chromium exited before closing/u);
+  assert.match(failedClose.stderr, /firefox: not run.*fixture Firefox missing library/u);
+  assert.match(failedClose.stderr, /webkit: not run.*fixture WebKit missing library/u);
+});
 
 test('the repository declares the Node floor required by the docs build', async () => {
   const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
@@ -99,4 +176,32 @@ printf '%s\\n' "$*" >> "$UV_CACHE_DIR/invocations"
       /--from semgrep==[^ ]+ semgrep scan --config \.semgrep\//u.test(line),
     ),
   );
+});
+
+test('S6 an offline release refuses an unprepared Semgrep and never launches uvx', async (t) => {
+  const fixture = await mkdtemp(join(await realpath(tmpdir()), 'kimen-semgrep-offline-'));
+  t.after(() => rm(fixture, { force: true, recursive: true }));
+  const marker = join(fixture, 'uvx-called');
+  await writeFile(join(fixture, 'semgrep'), '#!/usr/bin/env bash\necho 0.0.0\n', { mode: 0o755 });
+  await writeFile(join(fixture, 'uvx'), '#!/usr/bin/env bash\ntouch "$FIXTURE_UVX"\n', {
+    mode: 0o755,
+  });
+  const environment = {
+    ...process.env,
+    PATH: `${fixture}${delimiter}${process.env.PATH}`,
+    TMPDIR: fixture,
+    KIMEN_CACHE_ROOT: join(fixture, 'cache'),
+    KIMEN_OFFLINE_RELEASE: '1',
+    FIXTURE_UVX: marker,
+  };
+  for (const flags of [[], ['--preflight']]) {
+    const result = spawnSync('bash', ['scripts/gates/semgrep-scan.sh', ...flags], {
+      cwd: root,
+      encoding: 'utf8',
+      env: environment,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /offline release requires prepared Semgrep/u);
+    await assert.rejects(readFile(marker), { code: 'ENOENT' });
+  }
 });

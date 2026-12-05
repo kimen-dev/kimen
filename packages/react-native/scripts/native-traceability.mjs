@@ -3,70 +3,19 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 import discovery from '../native-test-discovery.json' with { type: 'json' };
 
+import { inspectJestRegistrations } from './jest-registration.mjs';
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
-const skippedNames = new Set(['xdescribe', 'xit', 'xtest']);
-const focusedNames = new Set(['fdescribe', 'fit']);
-const jestNames = new Set(['describe', 'it', 'test', ...skippedNames, ...focusedNames]);
-
-function jestCalls(source) {
-  const options = { noLib: true, noResolve: true, types: [] };
-  const host = ts.createCompilerHost(options);
-  host.getSourceFile = (file) => (file === source.fileName ? source : undefined);
-  const checker = ts.createProgram([source.fileName], options, host).getTypeChecker();
-  const imports = new Map();
-  const namespaces = new Set();
-  for (const statement of source.statements) {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !ts.isStringLiteral(statement.moduleSpecifier) ||
-      statement.moduleSpecifier.text !== '@jest/globals'
-    )
-      continue;
-    const bindings = statement.importClause?.namedBindings;
-    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings);
-    if (bindings && ts.isNamedImports(bindings)) {
-      for (const binding of bindings.elements) {
-        const name = binding.propertyName?.text ?? binding.name.text;
-        if (jestNames.has(name)) imports.set(binding, name);
-      }
-    }
-  }
-  return (expression) => {
-    const members = [];
-    let root = expression;
-    for (;;) {
-      if (ts.isCallExpression(root) || ts.isParenthesizedExpression(root)) {
-        root = root.expression;
-      } else if (ts.isTaggedTemplateExpression(root)) {
-        root = root.tag;
-      } else if (ts.isPropertyAccessExpression(root)) {
-        members.unshift(root.name.text);
-        root = root.expression;
-      } else if (
-        ts.isElementAccessExpression(root) &&
-        ts.isStringLiteralLike(root.argumentExpression)
-      ) {
-        members.unshift(root.argumentExpression.text);
-        root = root.expression;
-      } else {
-        break;
-      }
-    }
-    if (!ts.isIdentifier(root)) return null;
-    const symbol = checker.getSymbolAtLocation(root);
-    const declaration = symbol?.declarations?.[0];
-    const name = !symbol
-      ? root.text
-      : namespaces.has(declaration)
-        ? members.shift()
-        : imports.get(declaration);
-    return jestNames.has(name) ? { name, members } : null;
-  };
+function skipped({ name, members }) {
+  return (
+    ['xdescribe', 'xit', 'xtest'].includes(name) ||
+    members.includes('skip') ||
+    members.includes('todo')
+  );
 }
 
 export function testEvidence(text, file = 'test.tsx') {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const { source, calls } = inspectJestRegistrations(text, file);
   const spec = [];
   const tags = [];
   for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
@@ -76,29 +25,31 @@ export function testEvidence(text, file = 'test.tsx') {
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
   const ids = new Set();
-  const identify = jestCalls(source);
-  let focused = false;
+  const registrations = new Map(calls.map((call) => [call.node, call]));
+  // A focused registration can filter other cases. An unused each builder
+  // never registers a case, and the linter prevents calling it indirectly.
+  const focused = calls.some(
+    ({ name, members }) => ['fdescribe', 'fit'].includes(name) || members.includes('only'),
+  );
   function visit(node) {
-    if (ts.isCallExpression(node)) {
-      const call = identify(node.expression);
-      if (call) {
-        const { name, members } = call;
-        if (skippedNames.has(name) || members.includes('skip') || members.includes('todo')) return;
-        if (focusedNames.has(name) || members.includes('only')) {
-          focused = true;
-          return;
-        }
-        const [title, run] = node.arguments;
-        if ((name === 'it' || name === 'test') && run && title && ts.isStringLiteralLike(title)) {
-          const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
-          for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
-        }
+    const call = registrations.get(node);
+    if (call) {
+      if (call.optional || skipped(call)) return;
+      const [title, run] = node.arguments;
+      if (
+        (call.name === 'it' || call.name === 'test') &&
+        run &&
+        title &&
+        ts.isStringLiteralLike(title)
+      ) {
+        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
+        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
       }
     }
     ts.forEachChild(node, visit);
   }
-  visit(source);
-  return { spec, tags, ids: focused ? new Set() : ids };
+  if (!focused) visit(source);
+  return { spec, tags, ids };
 }
 
 export function requireEvidence(tests, tag, spec, ids) {

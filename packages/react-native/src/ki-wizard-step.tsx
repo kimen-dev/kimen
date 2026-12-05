@@ -16,7 +16,7 @@ import type { KiNativeFormController } from './form-controller.js';
 import { resolveKiWizardStepProps } from './generated/ki-wizard-step.js';
 import type { KiWizardStepProps } from './generated/ki-wizard-step.js';
 import { KiForm } from './ki-form.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 import { WizardPosition } from './wizard-owner.js';
 import type { WizardStepController } from './wizard-owner.js';
@@ -58,7 +58,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
     getFormData: async () => (await form.current?.getFormData()) ?? [],
     async focusStep(invalid = false) {
       if (!committedVisible.current) return;
-      if (!invalid || (await form.current?.validate(true))) focusOverlayControl(title.current);
+      if (!invalid || (await form.current?.validate(true))) focusOverlayTarget(title.current);
     },
   }));
   useImperativeHandle(wizardStepRef, () => controller, [controller]);

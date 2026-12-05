@@ -20,7 +20,6 @@ interface ChoiceProps {
   readonly labelDetailGap?: number;
   readonly children: ReactNode;
   readonly onActivate?: (() => void) | undefined;
-  readonly onFocus?: (() => void) | undefined;
   readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
   readonly navigation?: DirectionalFocus | undefined;
   readonly indicator: (pressed: boolean, focused: boolean) => ReactNode;
@@ -39,7 +38,6 @@ export function FieldChoice({
   labelDetailGap,
   children,
   onActivate,
-  onFocus,
   controlRef,
   navigation,
   indicator,
@@ -69,7 +67,6 @@ export function FieldChoice({
       focusable={!disabled}
       onFocus={() => {
         setFocused(true);
-        if (!disabled) onFocus?.();
       }}
       onBlur={() => {
         setFocused(false);

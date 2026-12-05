@@ -75,7 +75,6 @@ export function KiTab(props: KiTabProps): ReactElement | null {
       onPress={activate}
       onFocus={() => {
         setFocused(true);
-        if (Platform.OS === 'android') activate();
       }}
       onBlur={() => {
         setFocused(false);

@@ -38,7 +38,7 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
     expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
     expect(screen.getByText('Workspace, Completed')).toBeOnTheScreen();
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
-    expect(hardware).toHaveBeenCalledTimes(1);
+    expect(hardware).not.toHaveBeenCalled();
     expect(onKiStepChange).toHaveBeenNthCalledWith(1, { current: 'review' });
 
     await fireEvent.press(action('Back'));

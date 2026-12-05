@@ -20,10 +20,10 @@ import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiUserMenuProps } from './generated/ki-user-menu.js';
 import type { KiUserMenuProps } from './generated/ki-user-menu.js';
 import { KiAvatar } from './ki-avatar.js';
-import { KiMenu } from './ki-menu.js';
 import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
+import { MenuView } from './menu-view.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useOverlayValue } from './overlay-value.js';
 import { SheetFocusOnMount } from './sheet-entry-focus.js';
@@ -114,7 +114,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
   return (
     <SheetFocusOnMount.Provider value={false}>
       <Theme.Provider value={themedMenu}>
-        <KiMenu
+        <MenuView
           closeLabel={closeLabel}
           label={menuLabel}
           {...(provided.open ? { open } : {})}
@@ -178,7 +178,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
           <KiMenuItem value="sign-out" start={glyph('log-out')}>
             {signOutLabel}
           </KiMenuItem>
-        </KiMenu>
+        </MenuView>
       </Theme.Provider>
     </SheetFocusOnMount.Provider>
   );

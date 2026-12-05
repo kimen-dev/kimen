@@ -128,7 +128,7 @@ it('S29 S30 combines the authored question with the visible label and keeps opti
   expect(screen.getByRole('radio', { name: 'Europe' })).toBeEnabled();
 });
 
-it('S6 S7 S21 focuses and selects the next enabled Android option through logical directions', async () => {
+it('S6 S7 S21 maps Android arrow destinations and commits only on activation', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const { restore, nativeTag } = mockScreenReaderTarget('Americas');
   const change = jest.fn();
@@ -144,6 +144,8 @@ it('S6 S7 S21 focuses and selects the next enabled Android option through logica
     expect(option('Europe')).toHaveProp('nextFocusDown', nativeTag);
     expect(option('Europe')).toHaveProp('nextFocusUp', nativeTag);
     await fireEvent(option('Americas'), 'focus');
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent.press(option('Americas'));
     expect(change.mock.calls).toEqual([[{ value: 'am' }]]);
     expect(option('Europe')).toBeChecked();
     jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -162,4 +164,36 @@ it('S6 S7 S21 focuses and selects the next enabled Android option through logica
   } finally {
     restore();
   }
+});
+
+it('S5 S9 leaves an unanswered Android group unchanged during forward and backward traversal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const change = jest.fn();
+  function Example() {
+    const [value, setValue] = useState('');
+    return (
+      <KiRadioGroup
+        label="Regions"
+        value={value}
+        onChange={(detail) => {
+          change(detail);
+          setValue(detail.value);
+        }}
+      >
+        <KiRadio value="eu">Europe</KiRadio>
+        <KiRadio value="am">Americas</KiRadio>
+      </KiRadioGroup>
+    );
+  }
+  await renderFields(<Example />, groups);
+  for (const name of ['Europe', 'Americas', 'Europe']) {
+    await fireEvent(option(name), 'focus');
+    expect(option('Europe')).not.toBeChecked();
+    expect(option('Americas')).not.toBeChecked();
+    expect(change).not.toHaveBeenCalled();
+    await fireEvent(option(name), 'blur');
+  }
+  await fireEvent.press(option('Europe'));
+  expect(option('Europe')).toBeChecked();
+  expect(change).toHaveBeenCalledTimes(1);
 });

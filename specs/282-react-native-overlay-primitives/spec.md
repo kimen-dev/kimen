@@ -63,13 +63,25 @@ Feature: Native overlay primitives
     When a dialog with a long title opens
     Then its title is allowed to wrap
     And its scrollable body remains available
+
+  # S9
+  Scenario: An iOS overlay respects the safe area after rotation
+    Given an iOS overlay using either system or application insets
+    When the screen rotates
+    Then the measured panel fits inside the updated usable screen area
+
+  # S10
+  Scenario: An Android drawer stays above the navigation bar
+    Given a fitted or edge-to-edge Android window
+    When a bottom drawer opens
+    Then the drawer fits within the usable screen area
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5 | |
+| Core behavior | S1, S3, S4, S5, S9, S10 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -91,6 +103,12 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-toast` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
+
+Modal and fixed overlays use a complete window snapshot from the host’s theme
+provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
+insets, Android modals extend behind the system bars and inset their content
+inside that window. Without host insets, Android uses the system window defaults. Anchored panels continue
+to measure and clamp to the resulting content area.
 
 ## Native applicability
 
@@ -170,7 +188,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S4 | Adapted | Use the open prop and native controls. Ask the host for synchronous permission before closing. |
 | S5 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
 | S6 | Adapted | Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder. |
-| S7 | Applies | The native modal contains traversal. Opening requests input focus on the first enabled authored field and Back closes through the overlay guard. |
+| S7 | Adapted | The native modal contains traversal. The first enabled authored action receives screen-reader focus, and a TextInput also receives input focus. Back closes through the overlay guard. |
 | S8 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S9 | Adapted | Use native button activation and a named modal surface with a token-backed touch target. |
 | S10 | Adapted | Override the native theme or pass a supported dp, px, rem or percentage length. A bottom drawer applies the cap on the block axis. |
@@ -192,7 +210,7 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
 | S2 | Adapted | Use a native trigger identified by the reviewed React mapping and a light-dismiss backplane. |
-| S3 | Applies | Once positioned, opening focuses the first enabled authored editor or action. The named close button is the fallback. |
+| S3 | Adapted | Once positioned, the first enabled editor or action receives screen-reader focus. An editor also receives input focus. The named close button is the screen-reader fallback. |
 | S4 | Adapted | Restore screen-reader focus to the owned trigger after Android Back or Escape, or iOS close and VoiceOver escape. Hardware return remains platform-owned and is checked on device. |
 | S5 | Applies | A host portal keeps the anchored surface and neighboring controls in the same native window. |
 | S6 | Applies | A host portal exposes the named dialog without OS modality. The invoker exposes its expanded state. |
@@ -210,16 +228,16 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | --- | --- | --- |
 | S1 | Applies | The indicator fills to the task's completed fraction. |
 | S2 | Applies | The circular shape presents the same progress as a ring. |
-| S3 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S3 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S4 | Applies | Out-of-range values clamp to the track's bounds. |
 | S5 | Applies | Unknown appearance values fall back to defaults. |
-| S6 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S6 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S13 | Applies | The indicator follows the task as it advances. |
 | S14 | Applies | Malformed numbers fall back to safe defaults. |
-| S15 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
-| S7 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S15 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
+| S7 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S8 | Applies | The progress exposes its name, role and current value. |
-| S9 | Adapted | Expose native progressbar state and omit a current value while activity is indeterminate. |
+| S9 | Adapted | Expose a passive progressbar without hardware focus and omit its current value while activity is indeterminate. |
 | S10 | Applies | A second theme restyles the progress through tokens alone. |
 | S11 | Applies | The progress honors a forced dark scheme. |
 | S12 | Applies | The bar fills along the document's writing direction. |
@@ -306,8 +324,8 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 | S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S23 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S24 | Not applicable | The Expo Go baseline has no global F6 shortcut. |
-| S25 | Applies | After Escape removes the focused toast, the outlet hands focus to a visible action or requests the host fallback. |
-| S26 | Applies | When a focused toast leaves, the outlet selects the next visible dismiss action after committing the updated queue. |
+| S25 | Adapted | After Escape, the next visible dismiss action receives screen-reader focus and the outlet calls the screen-owned keyboard handoff. |
+| S26 | Adapted | After the queue commits, the outlet requests screen-reader focus on the next visible dismiss action and calls the screen-owned keyboard handoff. |
 | S44 | Adapted | Pin the focused native toast until its control loses focus. |
 | S45 | Adapted | Pin the focused native toast until its control loses focus. |
 | S27 | Not applicable | The individual toast owns this behavior. See its matrix. |
@@ -334,18 +352,18 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
-| S2 | Adapted | Release or losing focus clears the touch preview. |
+| S1 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S2 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
 | S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S5 | Applies | Android Back, VoiceOver escape and the named accessibility action dismiss the active preview. |
-| S6 | Adapted | Release or losing focus clears the touch preview. |
+| S6 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Applies | Android Modal consumes the first Back on the active tooltip and preserves the dialog. A second Back can close the dialog. |
-| S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S7 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |
 | S10 | Applies | The tooltip honors a forced dark scheme. |

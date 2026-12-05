@@ -1,11 +1,10 @@
 // @native:ki-popover
 // @spec:080-ki-popover
 import type { ReactNode } from 'react';
-import { tokens as basePopover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable, Text, TextInput } from 'react-native';
+import type { AccessibilityActionEvent } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
@@ -24,7 +23,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([basePopover, popoverMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-popover');
 
 const label = 'Incident filters';
 const trigger = (onPress?: () => void) => (
@@ -59,6 +58,21 @@ it('S1 S2 S6 composes trigger activation and closes once from the outside', asyn
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(popover());
+  const handler = action('Filters').props.onAccessibilityAction as (
+    event: AccessibilityActionEvent,
+  ) => void;
+  const event = { nativeEvent: { actionName: 'expand' } } as AccessibilityActionEvent;
+  await act(() => {
+    handler(event);
+    handler(event);
+  });
+  expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(modalContainer().props.accessibilityLabel).toBe(label);
 });
 
 it('S2 emits a completion for each iOS dismissal across a rapid reopen', async () => {
@@ -202,4 +216,20 @@ it('S5 S6 keeps the named dialog and the surrounding actions traversable through
   expect(hosts('View').some(({ props }) => props.accessibilityViewIsModal)).toBe(false);
   expect(action('Close')).toBeOnTheScreen();
   expect(screen.getAllByRole('button', { name: 'Filters' })).toHaveLength(2);
+});
+
+it('S5 S6 carries its originating theme into a separate host without a provider', async () => {
+  const portal = jest.fn<(content: ReactNode) => null>(() => null);
+  measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+  await renderOverlay(popover({ open: true, portal }), {
+    tokens: { 'ki-popover-bg': '#112233' },
+  });
+  const content = portal.mock.lastCall?.[0];
+  expect(content).toBeDefined();
+  const host = await render(<>{content}</>);
+  expect(styles(box()).backgroundColor).toBe('#112233');
+  expect(host.getByLabelText(label, { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(
+    host.getByRole('button', { name: 'Close', includeHiddenElements: true }),
+  ).toBeOnTheScreen();
 });

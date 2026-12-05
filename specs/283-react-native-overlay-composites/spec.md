@@ -257,9 +257,9 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
 | S30 | Applies | An initially open menu in a host portal leaves the screen’s existing focus in place. |
-| S31 | Applies | Opening a loaded menu requests input and screen-reader focus on its registered first action. |
+| S31 | Adapted | Opening a loaded menu requests screen-reader focus on its registered first action. Stock React Native owns keyboard focus for generic controls. |
 | S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
-| S33 | Applies | The first action receives a focus request before the open callback. The callback can then move focus. |
+| S33 | Adapted | The screen-reader focus request precedes the open callback. The host can request focus on its own editor in that callback. |
 
 ### ki-fab-menu-item
 
@@ -331,7 +331,7 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S8 | Applies | An authored notification supplies its title. |
 | S9 | Adapted | Use a native invoker element for an external bell. The sheet stays open when that element changes. |
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
-| S11 | Applies | When the modal is ready it requests input and screen-reader focus on its named entry once. |
+| S11 | Adapted | When the modal is ready it requests screen-reader focus on its named entry once. Stock React Native owns keyboard focus for generic controls. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
 | S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter already received focus or activation in that opening. |
 

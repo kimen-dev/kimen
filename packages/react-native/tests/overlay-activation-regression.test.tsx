@@ -7,16 +7,9 @@ import { Pressable } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiToast } from '@kimen/react-native/ki-toast';
-import { tokens as popoverMaterial } from '@kimen/react-native/theme/material3/ki-popover';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
-import { tokens as popover } from '@kimen/react-native/theme/onmars/ki-popover';
-import { tokens as toast } from '@kimen/react-native/theme/onmars/ki-toast';
 import { action, overlayTests } from './overlay-support.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
-  [popover, popoverMaterial],
-  [toast, toastMaterial],
-);
+const { renderOverlay, overlayTheme } = overlayTests('ki-popover', 'ki-toast');
 const fabricTap = { nativeEvent: {}, defaultPrevented: false };
 const nativePress = {
   nativeEvent: { changedTouches: [{ identifier: 17 }] },

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { changedFiles, parseArguments } from './classify-ci-scope.mjs';
 
 const MANIFEST_FILE =
-  /^(?:package\.json|(?:packages|tools)\/[^/]+\/package\.json|site\/docs\/package\.json)$/u;
+  /^(?:package\.json|(?:packages|tools)\/[^/]+\/package\.json|site\/docs\/package\.json|packages\/react\/tests\/fixtures\/next\/package\.json)$/u;
 const DEPENDENCY_FIELDS = [
   'dependencies',
   'devDependencies',
@@ -22,12 +22,20 @@ const BROWSER_DEPENDENCIES = new Set([
   '@vitest/browser-playwright',
   'axe-core',
   'playwright',
+  'next',
+  'react',
+  'react-dom',
+  '@types/next',
+  '@types/react',
+  '@types/react-dom',
   'typescript',
   'vitest',
 ]);
 
 export function requiresBrowserVerification(dependencyNames) {
-  return dependencyNames.some((name) => BROWSER_DEPENDENCIES.has(name));
+  return dependencyNames.some(
+    (name) => BROWSER_DEPENDENCIES.has(name) || name.startsWith('@stencil/'),
+  );
 }
 
 function manifestAtRevision(revision, file, execute) {
@@ -38,19 +46,17 @@ function manifestAtRevision(revision, file, execute) {
   }
 }
 
-function dependencyVersions(manifest) {
-  return Object.fromEntries(
-    DEPENDENCY_FIELDS.flatMap((field) => Object.entries(manifest[field] ?? {})),
-  );
-}
-
 export function changedDependencyNames({ base, head, files, execute = execFileSync }) {
   const names = new Set();
   for (const file of files.filter((candidate) => MANIFEST_FILE.test(candidate))) {
-    const before = dependencyVersions(manifestAtRevision(base, file, execute));
-    const after = dependencyVersions(manifestAtRevision(head, file, execute));
-    for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (before[name] !== after[name]) names.add(name);
+    const previous = manifestAtRevision(base, file, execute);
+    const current = manifestAtRevision(head, file, execute);
+    for (const field of DEPENDENCY_FIELDS) {
+      const before = previous[field] ?? {};
+      const after = current[field] ?? {};
+      for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (before[name] !== after[name]) names.add(name);
+      }
     }
   }
   return [...names].sort();
@@ -59,10 +65,8 @@ export function changedDependencyNames({ base, head, files, execute = execFileSy
 export function dependencyChangeNeedsBrowser({ base, head, files, execute = execFileSync }) {
   // Package-manager policy or a lock-only update can alter every resolved
   // browser package without naming the direct dependency in a manifest.
-  if (files.includes('pnpm-workspace.yaml')) return true;
-  const names = changedDependencyNames({ base, head, files, execute });
-  if (requiresBrowserVerification(names)) return true;
-  return names.length === 0 && files.includes('pnpm-lock.yaml');
+  if (files.includes('pnpm-workspace.yaml') || files.includes('pnpm-lock.yaml')) return true;
+  return requiresBrowserVerification(changedDependencyNames({ base, head, files, execute }));
 }
 
 export function runCli({ arguments_ = process.argv.slice(2), stdout = process.stdout } = {}) {

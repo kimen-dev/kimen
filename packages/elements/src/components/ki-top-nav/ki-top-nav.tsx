@@ -2,6 +2,7 @@ import '../../../icons/ellipsis.js';
 import '../../../icons/menu.js';
 
 import { Component, Element, Host, Prop, State, Watch, h, writeTask } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
@@ -146,6 +147,7 @@ export class KiTopNav {
   }
 
   componentDidRender(): void {
+    if (isServer) return;
     if (this.appBar) this.syncScroll();
     this.observeHeader();
     const focus = this.focusAfterLayout;
@@ -171,6 +173,7 @@ export class KiTopNav {
   }
 
   private observe(): void {
+    if (isServer) return;
     this.resizeObserver = new ResizeObserver(this.syncCompact);
     this.resizeObserver.observe(this.host);
     if (this.probe) this.resizeObserver.observe(this.probe);

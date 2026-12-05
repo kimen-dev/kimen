@@ -109,6 +109,9 @@
       "#kimen-shared/ki-date-picker-selection": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.selection.ts"
       ],
+      "#kimen-shared/ki-date-picker-subdivisions": [
+        "../../../elements/src/components/ki-date-picker/ki-date-picker.subdivisions.ts"
+      ],
       "#kimen-shared/ki-date-picker-week-data": [
         "../../../elements/src/components/ki-date-picker/ki-date-picker.week-data.ts"
       ],
@@ -355,7 +358,7 @@
       "#kimen-shared/tabs-selection": [
         "../../../elements/src/components/ki-tabs/ki-tabs.selection.ts"
       ],
-      "#kimen-shared/textarea-rows": [
+      "#kimen-shared/textarea-form": [
         "../../../elements/src/components/ki-textarea/ki-textarea.form.ts"
       ],
       "#kimen-shared/typeahead": [

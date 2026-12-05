@@ -1,28 +1,14 @@
 import type { ReactElement } from 'react';
 import { Platform, View } from 'react-native';
-import type { AccessibilityState, ViewProps } from 'react-native';
+import type { AccessibilityState } from 'react-native';
 
 import { useComponentTheme } from './theme-context.js';
 
-type FocusProps = Pick<
-  ViewProps,
-  'accessible' | 'focusable' | 'screenReaderFocusable' | 'importantForAccessibility'
->;
+import { namedPassiveFocus } from './passive-focus.js';
+import type { PassiveFocusProps } from './passive-focus.js';
 
-function readingFocus(): FocusProps {
-  if (Platform.OS === 'android') {
-    return {
-      accessible: false,
-      focusable: false,
-      screenReaderFocusable: true,
-      importantForAccessibility: 'yes',
-    };
-  }
-  return { accessible: true, focusable: false };
-}
-
-export function disabledAndroidFocus(disabled: boolean): FocusProps {
-  return disabled && Platform.OS === 'android' ? readingFocus() : {};
+export function disabledAndroidFocus(disabled: boolean): PassiveFocusProps {
+  return disabled && Platform.OS === 'android' ? namedPassiveFocus(Platform.OS) : {};
 }
 
 interface NavigationNameProps {
@@ -46,7 +32,7 @@ export function NavigationName({
   const heading = role === 'heading';
   return (
     <View
-      {...readingFocus()}
+      {...namedPassiveFocus(Platform.OS)}
       focusable={focusable}
       role={heading || (Platform.OS === 'android' && role !== 'toolbar') ? undefined : role}
       accessibilityRole={heading && Platform.OS === 'ios' ? 'header' : undefined}

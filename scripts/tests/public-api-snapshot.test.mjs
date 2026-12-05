@@ -4,16 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import {
-  readCanonicalJson,
-  readPublicApiCandidate,
-  readPublicApiDeclarations,
-  readPublishedTokenDeprecations,
-} from '../gates/check-public-api.mjs';
+import { readPublicApiCandidate, readPublicApiDeclarations } from '../gates/check-public-api.mjs';
 
 import { canonicalJsonSha256 } from '../lib/canonical-json.mjs';
 import { evaluatePublicApiChange } from '../lib/public-api.mjs';
-import { readPublishedElementsNamespaces } from '../lib/published-elements-namespaces.mjs';
+import { readPublishedApiRelease } from '../lib/published-elements-namespaces.mjs';
 import {
   buildRepositoryPublicApiSnapshot,
   completeCemMethodSignatures,
@@ -537,24 +532,20 @@ function assertInventory(before, after, prefix, declaredPaths) {
 }
 
 test('[S10] repository inventories agree with the protected baseline and active API declarations', async () => {
-  const baseline = await readCanonicalJson(
-    'baseline',
-    fileURLToPath(new URL('../../changes/api/baselines/0.0.0.json', import.meta.url)),
-  );
+  const { baseline, publishedDeclarations, previousPublications } = readPublishedApiRelease();
   const candidate = await readPublicApiCandidate(
     fileURLToPath(new URL('../../packages/elements/generated/public-api', import.meta.url)),
   );
   const directory = fileURLToPath(new URL('../../changes/api', import.meta.url));
-  const [declarations, publishedTokens] = await Promise.all([
-    readPublicApiDeclarations(directory, { baseline }),
-    readPublishedTokenDeprecations(directory),
-  ]);
+  const declarations = await readPublicApiDeclarations(directory, {
+    baseline,
+    publishedDeclarations,
+  });
   const result = evaluatePublicApiChange({
     baseline,
     candidate,
     declarations,
-    publishedTokens,
-    releasedNamespaces: readPublishedElementsNamespaces(),
+    previousPublications,
   });
 
   assert.equal(result.decision, 'passed', result.reasons.join('\n'));
@@ -606,4 +597,46 @@ test('[S10] repository inventories agree with the protected baseline and active 
       `Missing published replacement ${replacement}`,
     );
   }
+});
+
+test('[S10] the hydrate snapshot includes an inherited and further-derived option', () => {
+  const withMode = (mode) => {
+    const declarations = declarationSources['@kimen/elements'];
+    const snapshot = build({
+      elementsPackage: {
+        ...elementsPackage,
+        exports: {
+          ...elementsPackage.exports,
+          './hydrate': {
+            types: './dist/hydrate/index.d.mts',
+            node: { import: './dist/hydrate/index.mjs' },
+          },
+        },
+      },
+      declarationSources: {
+        '@kimen/elements': {
+          ...declarations,
+          files: {
+            ...declarations.files,
+            './dist/hydrate/index.d.mts':
+              "export type { SerializeDocumentOptions } from './renderer.mjs';",
+            './dist/hydrate/renderer.d.mts': `
+              interface ShadowOptions {
+                serializeShadowRoot?: { default: "declarative-shadow-dom"${mode} };
+              }
+              interface HydrateDocumentOptions extends ShadowOptions { timeout?: number }
+              export interface SerializeDocumentOptions extends HydrateDocumentOptions {
+                prettyHtml?: boolean;
+              }
+            `,
+          },
+        },
+      },
+    });
+    return snapshot.surface.packages['@kimen/elements'].modules['./hydrate'].symbols
+      .SerializeDocumentOptions;
+  };
+  const expected = withMode(' | "scoped"');
+  assert.match(expected.signature, /default: "declarative-shadow-dom" \| "scoped"/u);
+  assert.notDeepEqual(expected, withMode(''));
 });

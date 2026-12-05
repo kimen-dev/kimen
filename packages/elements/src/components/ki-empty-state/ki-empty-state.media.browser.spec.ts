@@ -1,4 +1,5 @@
 // @spec:087-ki-empty-state
+import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -45,27 +46,29 @@ async function mountMessage() {
   return { container, title, description };
 }
 
-it('S8 keeps the heading and description legible in forced colors', async (context) => {
-  await browser.emulateForcedColors('active');
-  const { container, title, description } = await mountMessage();
-  const witness = document.createElement('span');
-  const original = 'rgb(1, 2, 3)';
-  witness.style.backgroundColor = original;
-  fixture.append(witness);
-  await settleFrames(2);
-  const paletteApplied = () =>
-    matchMedia('(forced-colors: active)').matches &&
-    getComputedStyle(witness).backgroundColor !== original;
-  if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('The browser cannot apply a forced palette under emulation');
-  }
-  await expect.poll(paletteApplied).toBe(true);
+if (browserCheckApplies('forced-colors')) {
+  it('S8 keeps the heading and description legible in forced colors', async (context) => {
+    await browser.emulateForcedColors('active');
+    const { container, title, description } = await mountMessage();
+    const witness = document.createElement('span');
+    const original = 'rgb(1, 2, 3)';
+    witness.style.backgroundColor = original;
+    fixture.append(witness);
+    await settleFrames(2);
+    const paletteApplied = () =>
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(witness).backgroundColor !== original;
+    if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
+      context.skip('The browser cannot apply a forced palette under emulation');
+    }
+    await expect.poll(paletteApplied).toBe(true);
 
-  const background = getComputedStyle(container).backgroundColor;
-  expect(background).toBe(getComputedStyle(witness).backgroundColor);
-  expect(getComputedStyle(title).color).not.toBe(background);
-  expect(getComputedStyle(description).color).not.toBe(background);
-});
+    const background = getComputedStyle(container).backgroundColor;
+    expect(background).toBe(getComputedStyle(witness).backgroundColor);
+    expect(getComputedStyle(title).color).not.toBe(background);
+    expect(getComputedStyle(description).color).not.toBe(background);
+  });
+}
 
 it('S9 shows the whole message with no animation under reduced motion', async () => {
   await browser.emulateReducedMotion('reduce');

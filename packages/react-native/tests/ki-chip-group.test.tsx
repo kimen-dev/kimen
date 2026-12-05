@@ -39,7 +39,7 @@ it('S6 S8 S17 exposes a named group and moves a chip once through its native act
   ]);
 });
 
-it('S2 S5 sends hardware and accessibility focus after each removal', async () => {
+it('S2 S5 requests screen-reader focus after each removal without generic hardware focus', async () => {
   const hardware = jest.spyOn(
     (View as unknown as { prototype: { focus: () => void } }).prototype,
     'focus',
@@ -78,11 +78,11 @@ it('S2 S5 sends hardware and accessibility focus after each removal', async () =
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Europe' }));
     expect(screen.queryByText('Europe')).toBeNull();
     expect(focus).toHaveBeenLastCalledWith(481);
-    expect(hardware).toHaveBeenCalledTimes(1);
+    expect(hardware).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Americas' }));
     expect(screen.queryByText('Americas')).toBeNull();
     expect(focus).toHaveBeenLastCalledWith(482);
-    expect(hardware).toHaveBeenCalledTimes(2);
+    expect(hardware).not.toHaveBeenCalled();
   } finally {
     if (previous) Object.defineProperty(prototype, 'canonical', previous);
     else Reflect.deleteProperty(prototype, 'canonical');

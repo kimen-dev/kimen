@@ -204,9 +204,8 @@ it('uses the disabled button surface for booked times', async () => {
   );
 });
 
-it.skipIf(!matchMedia('(hover: hover)').matches)(
-  'keeps the selected slot surface under its hover overlay',
-  async () => {
+if (matchMedia('(hover: hover)').matches) {
+  it('keeps the selected slot surface under its hover overlay', async () => {
     mount(start);
     const selected = slot('10:00');
     await expect.element(selected).toHaveAttribute('aria-pressed', 'true');
@@ -223,5 +222,5 @@ it.skipIf(!matchMedia('(hover: hover)').matches)(
       await parkPointer();
       await browserCommands.emulateReducedMotion(null);
     }
-  },
-);
+  });
+}

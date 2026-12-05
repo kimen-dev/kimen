@@ -13,6 +13,7 @@ import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { OverlayTrigger } from './overlay-trigger.js';
+import { prepareOverlayDisclosure } from './overlay-disclosure.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 import { useThemeContext } from './theme-context.js';
 
@@ -24,6 +25,7 @@ interface CompositeSheetProps {
   closeLabel: string;
   ink: string;
   trigger?: ReactNode;
+  Trigger?: typeof OverlayTrigger | undefined;
   placement?: OverlayPlacement;
   openerRef?: OverlayOpenerRef | undefined;
   scrim?: boolean;
@@ -48,6 +50,7 @@ export function CompositeSheet({
   closeLabel,
   ink,
   trigger,
+  Trigger = OverlayTrigger,
   placement = 'bottom-start',
   openerRef,
   scrim = true,
@@ -132,23 +135,26 @@ export function CompositeSheet({
     closing.current = true;
     setOpen(false);
   };
+  const requestOpen = (next: boolean) => {
+    if (next) setOpen(true);
+    else close();
+  };
   const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
 
   return (
     <>
       {external && (
-        <OverlayTrigger
+        <Trigger
           anchorRef={anchor.ref}
           triggerRef={ownRef}
           onLayout={anchor.measure}
-          expanded={open}
+          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, requestOpen)}
           onActivate={() => {
-            if (open) close();
-            else setOpen(true);
+            requestOpen(!open);
           }}
         >
           {trigger}
-        </OverlayTrigger>
+        </Trigger>
       )}
       <OverlayModal
         present={present}

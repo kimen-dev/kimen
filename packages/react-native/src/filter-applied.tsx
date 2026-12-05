@@ -4,7 +4,8 @@ import { ScrollView, View } from 'react-native';
 
 import { ChipGroupItemContext } from './chip-group-context.js';
 import { FieldGroupLabel } from './field-ui.js';
-import { KiChip } from './ki-chip.js';
+import { ChipControl } from './chip-control.js';
+import { resolveKiChipProps } from './generated/ki-chip.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -58,19 +59,21 @@ function FilterChip({
           actionRef,
         }}
       >
-        <KiChip
-          value={key}
-          type="input"
-          size="sm"
-          removable
-          removeAriaLabel={removeLabel.replaceAll('{label}', () => filter.label)}
-          onKiRemove={() => {
-            onRemove(filter, focused.current);
-            return false;
-          }}
-        >
-          {filter.label}
-        </KiChip>
+        <ChipControl
+          label={filter.label}
+          options={resolveKiChipProps({
+            value: key,
+            type: 'input',
+            size: 'sm',
+            removable: true,
+            children: filter.label,
+            removeAriaLabel: removeLabel.replaceAll('{label}', () => filter.label),
+            onKiRemove: () => {
+              onRemove(filter, focused.current);
+              return false;
+            },
+          })}
+        />
       </ChipGroupItemContext.Provider>
     </View>
   );

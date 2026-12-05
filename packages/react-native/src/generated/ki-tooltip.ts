@@ -2,15 +2,15 @@
 import type { ReactNode } from "react";
 
 /**
- * Reveal supplementary information beside a trigger on long press.
+ * Reveal supplementary information beside a trigger on hardware focus or long press.
  *
- * When to use: Pass a Pressable as children for a plain hint. Pass it as for to display a heading and rich children.
+ * When to use: Use a Pressable, KiButton, or KiIconButton as children for a plain hint. Use for to display a heading and rich children.
  *
  * When NOT to use: Put essential information directly in the screen or in the accessible name.
  */
 export interface KiTooltipProps {
   /**
-   * Pass the native Pressable trigger. Its own activation remains available.
+   * Pass a Pressable, KiButton, or KiIconButton as the trigger. Its own activation remains available.
    */
   for?: ReactNode;
   /**

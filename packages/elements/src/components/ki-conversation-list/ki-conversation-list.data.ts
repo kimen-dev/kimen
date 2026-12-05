@@ -1,9 +1,15 @@
+import { absoluteHttpDestination, escapeNavigationTail } from '../../utils/url-scheme';
+
 export interface KiConversationHistoryItem {
   id: string;
   title: string;
   updated: string | number;
   pinned?: boolean;
   running?: boolean;
+  /** Optional destination. The component uses it only on typed host items. */
+  href?: string;
+  /** Plain text, such as a date and author already formatted by the host. */
+  metadata?: string;
 }
 
 interface Group {
@@ -88,6 +94,22 @@ export function isCurrentConversation(
   current: string | undefined,
 ): boolean {
   return item.id === current;
+}
+
+export function conversationHref(
+  item: KiConversationHistoryItem,
+  hostItems: boolean,
+): string | undefined {
+  if (!hostItems || typeof item.href !== 'string' || /[\p{Cc}]/u.test(item.href)) return;
+  const href = item.href.trim();
+  if (!href) return;
+  const hasScheme = /^[A-Za-z][A-Za-z\d+.-]*:/u.test(href);
+  if (hasScheme) return absoluteHttpDestination(href);
+  return /^\/\/|\\/u.test(href) ? undefined : escapeNavigationTail(href);
+}
+
+export function conversationMetadata(item: KiConversationHistoryItem): string | undefined {
+  return typeof item.metadata === 'string' ? item.metadata.trim() || undefined : undefined;
 }
 
 type ConversationRowAction =

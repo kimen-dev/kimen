@@ -10,7 +10,7 @@ import { useOverlayDismissal } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -236,7 +236,7 @@ export function KiDrawer(props: KiDrawerProps) {
         initialFocus={
           initialFocus ??
           (() => {
-            focusOverlayControl(body.target.current ?? closeEntry.current ?? namedEntry.current);
+            focusOverlayField(body.target.current ?? closeEntry.current ?? namedEntry.current);
           })
         }
         restoreFocus={restoreFocus}

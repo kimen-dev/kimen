@@ -1,7 +1,5 @@
 // @native:ki-alert
 // @spec:011-ki-alert
-import { tokens as baseAlert } from '@kimen/react-native/theme/onmars/ki-alert';
-import { tokens as alertMaterial } from '@kimen/react-native/theme/material3/ki-alert';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
@@ -12,7 +10,7 @@ import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/circle';
 import { action, first, hosts, material, paint, overlayTests, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseAlert, alertMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-alert');
 
 const message = 'Storage is almost full.';
 const card = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));

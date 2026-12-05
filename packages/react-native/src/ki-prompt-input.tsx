@@ -11,7 +11,6 @@ import {
   shouldSubmit,
 } from '#kimen-shared/ki-prompt-input-files';
 import {
-  changedRange,
   expandMentionRange,
   findMention,
   isMentionTrigger,
@@ -34,6 +33,8 @@ import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
 import { useOverlayEscape } from './overlay-escape.js';
 import { separatorPaint } from './separator-paint.js';
+import { editedRange } from './text-edits.js';
+import type { DraftSelection } from './text-edits.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -57,10 +58,6 @@ interface Selection {
   end: number;
 }
 
-interface DraftSelection extends Selection {
-  text: string;
-}
-
 interface MentionRequest {
   query: MentionQuery;
   label: string;
@@ -71,36 +68,6 @@ interface MentionRequest {
 interface MentionResults {
   request: MentionRequest;
   items: readonly KiPromptMentionSuggestion[];
-}
-
-function editedRange(previous: string, next: string, selection: DraftSelection | undefined) {
-  if (selection?.text !== previous) return changedRange(previous, next);
-
-  function replacement(start: number, end: number) {
-    const insertedLength = next.length - previous.length + end - start;
-    if (
-      start >= 0 &&
-      end <= previous.length &&
-      insertedLength >= 0 &&
-      previous.slice(0, start) === next.slice(0, start) &&
-      previous.slice(end) === next.slice(start + insertedLength)
-    )
-      return { start, end, insertedLength };
-    return undefined;
-  }
-
-  const { start, end } = selection;
-  const removed = previous.length - next.length;
-  // Deletion at a collapsed selection can run backwards or forwards. Prefer
-  // Backspace when the two edits have the same visible result.
-  if (start === end && removed > 0) {
-    return (
-      replacement(start - removed, end) ??
-      replacement(start, end + removed) ??
-      changedRange(previous, next)
-    );
-  }
-  return replacement(start, end) ?? changedRange(previous, next);
 }
 
 const emptyAttachments: { files: readonly PromptFile[]; feedback: string } = {
@@ -159,6 +126,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const [fileBatch, setFileBatch] = useState(emptyAttachments);
   const [focused, setFocused] = useState(false);
   const [contentHeight, setContentHeight] = useState(tokens['ki-prompt-input-min-height']);
+  const [bodyHeight, setBodyHeight] = useState<number>();
   const [selection, setSelection] = useState<Selection>();
   const nativeSelection = useRef<DraftSelection | undefined>(undefined);
   const [suggestions, setSuggestions] = useState<MentionResults>();
@@ -412,6 +380,10 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const ink = tokens['ki-prompt-input-fg'];
   const zero = tokens['ki-layout-spacing-zero'];
   const gap = tokens['ki-prompt-input-action-gap'];
+  const padding = tokens['ki-prompt-input-padding'];
+  const borderWidth = tokens['ki-prompt-input-border-width'];
+  const frameHeight =
+    bodyHeight === undefined ? undefined : bodyHeight + 2 * (padding + borderWidth);
   const radius = tokens['ki-prompt-input-radius'];
   const textStyle = { ...typography['body-1'], color: ink };
   const editorPad = tokens['ki-prompt-input-editor-padding-block'];
@@ -420,6 +392,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     textStyle.lineHeight * fontScale + 2 * editorPad,
   );
   const maximum = Math.max(minimum, tokens['ki-prompt-input-max-height']);
+  const editorHeight = Math.max(minimum, Math.min(maximum, contentHeight));
   const ring = focused
     ? separatorPaint(
         zero,
@@ -458,29 +431,13 @@ export function KiPromptInput(props: KiPromptInputProps) {
   }
   useOverlayEscape(Boolean(results), dismiss);
 
-  return (
+  const body = (
     <View
-      ref={enclosure}
-      testID="kimen-prompt-input"
-      onAccessibilityEscape={results ? dismiss : undefined}
-      onLayout={field.onLayout}
-      style={{
-        direction,
-        backgroundColor: surface,
-        borderColor: formInk(tokens, tokens['ki-prompt-input-border'], [
-          surface,
-          tokens['ki-surface-s0'],
-        ]),
-        borderWidth: tokens['ki-prompt-input-border-width'],
-        borderRadius: radius,
-        boxShadow: ring?.boxShadow,
-        padding: tokens['ki-prompt-input-padding'],
-        flexShrink: 1,
-        minWidth: zero,
-        gap,
+      onLayout={({ nativeEvent }) => {
+        setBodyHeight(nativeEvent.layout.height);
       }}
+      style={{ gap, flexShrink: 0 }}
     >
-      {ring?.border && <View pointerEvents="none" style={ring.border} />}
       {permitted && (files.length > 0 || attachments != null) && (
         <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
           <NavigationName label={attachmentsLabel} role="group" />
@@ -509,47 +466,54 @@ export function KiPromptInput(props: KiPromptInputProps) {
           {nativeContent(attachments, textStyle)}
         </View>
       )}
-      <TextInput
-        ref={input}
-        accessibilityLabel={label}
-        accessibilityState={{ disabled, expanded: Boolean(results) }}
-        placeholder={placeholder}
-        placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
-        multiline
-        editable={!disabled}
-        value={text}
-        selection={selection}
-        scrollEnabled={contentHeight > maximum}
-        submitBehavior={keyboardSend ? 'submit' : 'newline'}
-        onChangeText={edit}
-        onSelectionChange={({ nativeEvent }) => {
-          const { start, end } = nativeEvent.selection;
-          nativeSelection.current = { text, start, end };
-          if (selection) setSelection(undefined);
-          const pending = request.current;
-          if (pending && (start !== end || end !== pending.caret)) closeResults();
-        }}
-        onFocus={() => {
-          setFocused(true);
-        }}
-        onBlur={() => {
-          setFocused(false);
-        }}
-        onSubmitEditing={() => {
-          if (keyboardSend && !results) send();
-        }}
-        onContentSizeChange={({ nativeEvent }) => {
-          setContentHeight(nativeEvent.contentSize.height);
-        }}
-        style={{
-          ...textStyle,
-          minWidth: zero,
-          height: Math.max(minimum, Math.min(maximum, contentHeight)),
-          paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
-          paddingVertical: editorPad,
-          textAlignVertical: 'top',
-        }}
-      />
+      {/* Reserve the editor's height without letting draft text set the flex line's width. */}
+      <View style={{ height: editorHeight }}>
+        <TextInput
+          ref={input}
+          accessibilityLabel={label}
+          accessibilityState={{ disabled, expanded: Boolean(results) }}
+          placeholder={placeholder}
+          placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
+          multiline
+          editable={!disabled}
+          value={text}
+          selection={selection}
+          scrollEnabled={contentHeight > maximum}
+          submitBehavior={keyboardSend ? 'submit' : 'newline'}
+          onChangeText={edit}
+          onSelectionChange={({ nativeEvent }) => {
+            const { start, end } = nativeEvent.selection;
+            nativeSelection.current = { text, start, end };
+            if (selection) setSelection(undefined);
+            const pending = request.current;
+            if (pending && (start !== end || end !== pending.caret)) closeResults();
+          }}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          onSubmitEditing={() => {
+            if (keyboardSend && !results) send();
+          }}
+          onContentSizeChange={({ nativeEvent }) => {
+            setContentHeight(nativeEvent.contentSize.height);
+          }}
+          style={{
+            ...textStyle,
+            minWidth: zero,
+            height: editorHeight,
+            position: 'absolute',
+            top: zero,
+            start: zero,
+            end: zero,
+            paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
+            paddingVertical: editorPad,
+            textAlignVertical: 'top',
+          }}
+        />
+      </View>
       {results && (
         <View role="list" style={{ gap }}>
           <NavigationName label={results.request.label} role="group" />
@@ -630,6 +594,38 @@ export function KiPromptInput(props: KiPromptInputProps) {
         </Text>
       )}
       <FieldMessage error={field.error} />
+    </View>
+  );
+
+  return (
+    <View
+      ref={enclosure}
+      testID="kimen-prompt-input"
+      onAccessibilityEscape={results ? dismiss : undefined}
+      onLayout={field.onLayout}
+      style={{
+        direction,
+        backgroundColor: surface,
+        borderColor: formInk(tokens, tokens['ki-prompt-input-border'], [
+          surface,
+          tokens['ki-surface-s0'],
+        ]),
+        borderWidth,
+        borderRadius: radius,
+        boxShadow: ring?.boxShadow,
+        padding,
+        // Once the body has a height, flex can distribute width in a row.
+        minHeight: frameHeight,
+        maxHeight: frameHeight,
+        flexBasis:
+          frameHeight === undefined ? undefined : tokens['ki-layout-touch-target'] + 2 * padding,
+        flexGrow: frameHeight === undefined ? undefined : 1,
+        flexShrink: 1,
+        minWidth: zero,
+      }}
+    >
+      {ring?.border && <View pointerEvents="none" style={ring.border} />}
+      {body}
     </View>
   );
 }

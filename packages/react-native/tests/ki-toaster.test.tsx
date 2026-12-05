@@ -1,9 +1,5 @@
 // @native:ki-toaster
 // @spec:049-ki-toast
-import { tokens as baseToaster } from '@kimen/react-native/theme/onmars/ki-toaster';
-import { tokens as toasterMaterial } from '@kimen/react-native/theme/material3/ki-toaster';
-import { tokens as baseToast } from '@kimen/react-native/theme/onmars/ki-toast';
-import { tokens as toastMaterial } from '@kimen/react-native/theme/material3/ki-toast';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { BackHandler, Dimensions, I18nManager, Platform, Pressable, View } from 'react-native';
@@ -21,10 +17,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests(
-  [baseToaster, toasterMaterial],
-  [baseToast, toastMaterial],
-);
+const { overlayTheme, renderOverlay } = overlayTests('ki-toaster', 'ki-toast');
 
 const notice = (name: string, duration = 0) => (
   <KiToast key={name} heading={name} duration={duration} dismissLabel={`Dismiss ${name}`} />
@@ -146,11 +139,15 @@ it('S25 dismisses an active message through accessibility escape without consumi
   expect(names()).toEqual(['Two']);
 });
 
-it('S26 moves focus from a dismissed toast to the next visible dismiss action', async () => {
+it('S26 requests the next dismiss action for the screen reader and delegates keyboard handoff', async () => {
+  const hardware = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  const onDismissFocus = jest.fn();
   const reader = mockScreenReaderTarget('Dismiss Two');
   try {
     await renderOverlay(
-      <KiToaster>
+      <KiToaster onDismissFocus={onDismissFocus}>
         {notice('One')}
         {notice('Two')}
       </KiToaster>,
@@ -159,6 +156,8 @@ it('S26 moves focus from a dismissed toast to the next visible dismiss action', 
     await fireEvent.press(action('Dismiss One'));
     expect(screen.queryByRole('button', { name: 'Dismiss One' })).toBeNull();
     expect(reader.focus.mock.calls).toEqual([[reader.nativeTag]]);
+    expect(hardware).not.toHaveBeenCalled();
+    expect(onDismissFocus).toHaveBeenCalledTimes(1);
   } finally {
     reader.restore();
   }

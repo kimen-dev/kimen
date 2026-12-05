@@ -32,7 +32,7 @@ import { resolveKiSearchProps } from './generated/ki-search.js';
 import type { KiSearchProps } from './generated/ki-search.js';
 import { KiSearchSuggestion } from './ki-search-suggestion.js';
 import { useOverlayEscape } from './overlay-escape.js';
-import { focusOverlayControl } from './overlay-focus.js';
+import { focusOverlayField } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { SearchSuggestionOwner } from './search-suggestion-context.js';
@@ -163,7 +163,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     // Keep accepted removals whose updates have not committed at this priority.
     setRemovals((items) => items.filter((item) => !removals.includes(item)));
     if (presentation.active()) {
-      focusOverlayControl(fullscreen ? inputRef.current : opener.current);
+      focusOverlayField(fullscreen ? inputRef.current : opener.current);
     }
     for (const { value, notify } of removals) notify?.({ value });
   });
@@ -208,7 +208,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
 
   useOverlayEscape(!fullscreen && open, escape);
   useLayoutEffect(() => {
-    if (!fullscreen && !open && didClose.current) focusOverlayControl(opener.current);
+    if (!fullscreen && !open && didClose.current) focusOverlayField(opener.current);
   }, [fullscreen, open]);
 
   function slot(content: ReactNode) {
@@ -448,7 +448,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           openerRef={opener}
           label={options.label}
           initialFocus={() => {
-            focusOverlayControl(inputRef.current);
+            focusOverlayField(inputRef.current);
           }}
         >
           {(_entry, panel) => (
