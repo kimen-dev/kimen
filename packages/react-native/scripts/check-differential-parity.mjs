@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -70,7 +78,8 @@ for (const { scenario, reason } of differences) {
     throw new Error(`Undocumented parity difference for ${scenario}`);
 }
 
-const scratch = mkdtempSync(join(tmpdir(), 'kimen-native-parity-'));
+// The build entry compares argv with its module URL, which Node resolves through symlinks.
+const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-native-parity-')));
 try {
   const archive = join(scratch, 'main.tar');
   run('git', ['archive', '--output', archive, revision], workspace);
