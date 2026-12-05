@@ -1099,3 +1099,22 @@ it.each([
     expect(design().props['accessibilityState']).toMatchObject({ checked: true });
   },
 );
+
+it.each(['2027-03-05T12:00:00Z', '2030-10-19T12:00:00Z'])(
+  'S1 dates conversation history relative to launch on %s',
+  async (launch) => {
+    jest.setSystemTime(new Date(launch));
+    await render(<Gallery />);
+    await openComponent('ki-conversation-list');
+    for (const label of [
+      'Today',
+      'Yesterday',
+      'Chart review',
+      'Weekly report',
+      'Layout revisions',
+      'January 2025',
+      'Getting started',
+    ])
+      expect(screen.getByText(label)).toBeVisible();
+  },
+);

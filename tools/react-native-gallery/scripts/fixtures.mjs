@@ -271,8 +271,18 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
-    if (tag === 'ki-conversation-list' && attributes.items !== undefined)
-      props.itemsJson = attributes.items;
+    const conversationDayOffsets = {};
+    if (tag === 'ki-conversation-list' && attributes.items !== undefined) {
+      const items = JSON.parse(attributes.items);
+      props.itemsJson = JSON.stringify(
+        items.map((item) => {
+          const offset = chartData.fixtureDayOffsets.get(item.updated);
+          if (offset === undefined) return item;
+          conversationDayOffsets[item.id] = offset;
+          return { ...item, updated: 0 };
+        }),
+      );
+    }
     if (tag === 'ki-filter-bar') {
       props.filtersJson = attributes.filters;
       props.timeRangesJson = attributes['time-ranges'];
@@ -370,6 +380,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       slots,
       children: contract.has('children') ? content : [],
       ...(clockOffset === undefined ? {} : { clockOffset }),
+      ...(Object.keys(conversationDayOffsets).length ? { conversationDayOffsets } : {}),
       ...(expectedText === undefined ? {} : { expectedText }),
     };
   }
@@ -420,20 +431,31 @@ export async function collectFixtures(
     banner: {
       js: `
 const fixtureDateOffsets = new Map();
+const fixtureDayOffsets = new Map();
+const reference = new Date(${referenceTime});
+const calendarDay = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 class GalleryFixtureDate extends Date {
   constructor(...parts) {
     super(...(parts.length ? parts : [${referenceTime}]));
+    this.relative = parts.length === 0;
   }
   static now() {
     return ${referenceTime};
   }
   toISOString() {
     const value = super.toISOString();
-    fixtureDateOffsets.set(value, this.getTime() - ${referenceTime});
+    fixtureDateOffsets.set(value, super.getTime() - ${referenceTime});
+    return value;
+  }
+  getTime() {
+    const value = super.getTime();
+    if (this.relative) {
+      fixtureDayOffsets.set(value, (calendarDay(this) - calendarDay(reference)) / 86400000);
+    }
     return value;
   }
 }
-export { fixtureDateOffsets };
+export { fixtureDateOffsets, fixtureDayOffsets };
 `,
     },
     plugins: [

@@ -1,5 +1,6 @@
 import type { KiAlertProps } from '@kimen/react-native/ki-alert';
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
+import type { KiConversationHistoryItem } from '@kimen/react-native/ki-conversation-list';
 import type { KiFabMenuProps } from '@kimen/react-native/ki-fab-menu';
 import type { KiFilterBarProps, KiFilterValue } from '@kimen/react-native/ki-filter-bar';
 import { KiIcon } from '@kimen/react-native/ki-icon';
@@ -99,6 +100,8 @@ function paint(node: Fixture, key: number): ReactNode {
   if (node.clockOffset !== undefined)
     return <ClockedExample key={key} node={node} offset={node.clockOffset} />;
   switch (node.tag) {
+    case 'ki-conversation-list':
+      return <ConversationExample key={key} node={node} />;
     case 'ki-checkbox':
     case 'ki-switch':
       return <CheckedExample key={key} node={node} />;
@@ -455,6 +458,24 @@ function TableExample({ node }: { readonly node: FixtureNode }) {
 function ClockedExample({ node, offset }: { readonly node: FixtureNode; readonly offset: number }) {
   const [date] = useState(() => new Date(Date.now() + offset).toISOString());
   return nativeExample(node, 0, { date });
+}
+
+function ConversationExample({ node }: { readonly node: FixtureNode }) {
+  const [items] = useState<readonly KiConversationHistoryItem[]>(() => {
+    const now = new Date();
+    const authored = JSON.parse(
+      String(node.props['itemsJson'] ?? '[]'),
+    ) as KiConversationHistoryItem[];
+    return authored.map((item) => {
+      const offset = node.conversationDayOffsets?.[item.id];
+      if (offset === undefined) return item;
+      const updated = new Date(now);
+      updated.setDate(updated.getDate() + offset);
+      updated.setHours(12, 0, 0, 0);
+      return { ...item, updated: updated.getTime() };
+    });
+  });
+  return nativeExample(node, 0, { items });
 }
 
 function FixtureTrigger({
