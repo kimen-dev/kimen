@@ -28,6 +28,9 @@ export function recognizeSelectEmptyWrites(source) {
   return source
     .replace(EQUALITY, (branch) =>
       [
+        `if (${valueInstance[1]}.lazyLoad && !instance && cmpMeta.$tagName$ === "ki-select" && propName === "customError" && oldVal !== newVal) {`,
+        'const revision = Symbol.for("kimen.select.custom-error-revision.v1");',
+        'elm[revision] = (elm[revision] ?? 0) + 1; }',
         'if (propName === "value") {',
         `if (${valueInstance[1]}.lazyLoad && !instance) {`,
         'if (cmpMeta.$tagName$ === "ki-select") {',
@@ -88,7 +91,7 @@ export function recognizeSelectEmptyWrites(source) {
             '\n',
             ' ',
           ),
-          'hostRef.$selectResetRequest$ = { value, order, customError: this.customError ?? null, emptyOption };',
+          'hostRef.$selectResetRequest$ = { value, order, errorRevision: this[Symbol.for("kimen.select.custom-error-revision.v1")] ?? 0, emptyOption };',
           'return; }',
         ].join(' '),
       ),
@@ -102,7 +105,7 @@ export function recognizeSelectEmptyWrites(source) {
         'const write = hostRef.$selectValueRequest$;',
         'const message = hostRef.$selectCustomValidity$;',
         'const instance = hostRef.$lazyInstance$;',
-        'if (reset) instance?.requestReset(reset.value, reset.order, reset.customError, reset.emptyOption);',
+        'if (reset) instance?.requestReset(reset.value, reset.order, reset.errorRevision, reset.emptyOption);',
         'if (write) instance?.captureSelectValueRequest(write.value, void 0, write.order);',
         'if (message !== void 0) instance?.setCustomValidity(message);',
         'hostRef.$selectResetRequest$ = hostRef.$selectValueRequest$ = hostRef.$selectCustomValidity$ = void 0;',

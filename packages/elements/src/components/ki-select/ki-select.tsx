@@ -44,6 +44,7 @@ export type KiSelectSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 // React reads the selected option against the DOM committed by its children.
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
+const customErrorRevision = Symbol.for('kimen.select.custom-error-revision.v1');
 
 type RosterOption = SelectOptionRecord & {
   identity: HTMLElement;
@@ -66,7 +67,7 @@ interface CommitState {
   reset?: {
     value: string | null;
     sequence: number;
-    customError: string | null;
+    errorRevision: number;
     emptyOption: HTMLElement | null;
   };
   rosterChanged?: boolean;
@@ -119,6 +120,7 @@ export class KiSelect {
   @Element() private readonly host!: HTMLElement & {
     [selectFormValueKey]?: string | null;
     [selectValueSequence]?: number;
+    [customErrorRevision]?: number;
   };
   @AttachInternals() private readonly internals!: ElementInternals;
 
@@ -478,6 +480,7 @@ export class KiSelect {
 
   @Watch('customError')
   protected customErrorChanged(): void {
+    this.host[customErrorRevision] = (this.host[customErrorRevision] ?? 0) + 1;
     this.customErrorWithdrawn = false;
     this.syncValidity();
   }
@@ -503,17 +506,19 @@ export class KiSelect {
   private requestReset(
     declaredValue: string | null,
     sequence = this.nextValueSequence(),
-    customError = this.customError ?? null,
+    errorRevision = this.host[customErrorRevision] ?? 0,
     emptyOption = declaredValue === null ? this.emptyResetOption() : null,
   ): void {
     if (this.committing) {
-      this.committing.reset = { value: declaredValue, sequence, customError, emptyOption };
+      this.committing.reset = { value: declaredValue, sequence, errorRevision, emptyOption };
       delete this.committing.desired;
       return;
     }
     // A newer selection request supersedes the reset's value, while the
     // reset still withdraws the errors present when it was requested.
-    this.customErrorWithdrawn = customError === (this.customError ?? null);
+    if (errorRevision === (this.host[customErrorRevision] ?? 0)) {
+      this.customErrorWithdrawn = true;
+    }
     this.userInvalid = false;
     if (sequence !== this.host[selectValueSequence]) {
       this.syncValidity();
@@ -806,7 +811,7 @@ export class KiSelect {
       this.committing = undefined;
       const { desired, reset, rosterChanged } = committing;
       if (reset)
-        this.requestReset(reset.value, reset.sequence, reset.customError, reset.emptyOption);
+        this.requestReset(reset.value, reset.sequence, reset.errorRevision, reset.emptyOption);
       if (desired?.kind === 'value') this.requestValue(desired.value, desired.sequence);
       else if (desired?.kind === 'choice') this.commit(desired.option);
       else if (rosterChanged) this.reconcileRoster();

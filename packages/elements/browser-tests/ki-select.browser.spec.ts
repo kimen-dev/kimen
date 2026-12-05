@@ -1729,6 +1729,33 @@ describe('ki-select in a real browser', () => {
     ]);
   });
 
+  it('S8 S14 S15 preserves the same declarative error reissued after a deferred reset', async () => {
+    const { el, form } = await mountForm('value="es"');
+    const events: [string, FormDataEntryValue | null][] = [];
+    el.addEventListener('input', () => {
+      events.push(['input', new FormData(form).get('country')]);
+      el.setAttribute('custom-error', 'Rejected');
+      form.reset();
+      el.removeAttribute('custom-error');
+      el.setAttribute('custom-error', 'Rejected');
+    });
+    el.addEventListener('change', () => events.push(['change', new FormData(form).get('country')]));
+
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect.element(trigger(el)).toHaveAttribute('aria-activedescendant', rowAt(el, 1).id);
+    await userEvent.keyboard('{Enter}');
+
+    expect(events).toEqual([
+      ['input', 'fr'],
+      ['change', 'fr'],
+    ]);
+    await expect.poll(() => valueText(el)).toBe('Spain');
+    expect(new FormData(form).get('country')).toBe('es');
+    expect(form.checkValidity()).toBe(false);
+    expect(el.validationMessage).toBe('Rejected');
+  });
+
   it('S7 S9 S12 updates disclosure immediately on toggle, Escape, and outside dismissal', async () => {
     const el = await mountSelect('value="fr"');
     const button = trigger(el);
