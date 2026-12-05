@@ -13,6 +13,7 @@ for (const tag of [
   'ki-lightbox',
   'ki-mobile-nav',
   'ki-scroller',
+  'ki-show-more',
 ]) {
   test(`S14: ${tag} renders its documented layout without measuring in SSR`, async () => {
     const example = documentedExamples.find(
