@@ -13,6 +13,26 @@ export const guardStencilHydrate = {
       // characters exponentially. Each loop now consumes one character or
       // one balanced group, with no overlapping alternatives.
       [String.raw`(?:\\([^)(]*\\)|[^)(]*)+?`, String.raw`(?:\\([^)(]*\\)|[^)(])*?`],
+      ['    connectedElements.clear();', ''],
+      [
+        '        if (opts.clientHydrateAnnotations) {',
+        `        // Scope ownership comes from the rendered tree, independently of
+        // the annotations that clientHydrateAnnotations/staticComponents omit.
+        const scopes = win2.document.__kimenScopedElements = new Map();
+        for (const host of connectedElements) {
+          const ref = getHostRef(host);
+          if (!(ref?.$cmpMeta$.$flags$ & 128) || host.shadowRoot || !host.isConnected) continue;
+          const elements = [];
+          const visit = (vnode) => {
+            if (vnode.$elm$?.nodeType === 1) elements.push(vnode.$elm$);
+            for (const child of vnode.$children$ || []) if (child) visit(child);
+          };
+          for (const child of ref.$vnode$?.$children$ || []) if (child) visit(child);
+          scopes.set(host, elements);
+        }
+        connectedElements.clear();
+        if (opts.clientHydrateAnnotations) {`,
+      ],
       [
         'var computeMode = (elm) =>',
         `// The registered stylesheet map belongs to the current document.

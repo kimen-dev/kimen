@@ -11,9 +11,15 @@ const idReferences = [
 
 function namespaceAnnotations(document) {
   const namespace = randomBytes(12).toString('base64url');
-  const hostId = (id) => `${namespace}_${id}`;
-  const scopedHosts = new Set();
-  const scopedChildren = new Map();
+  const scopedIds = new Map();
+  let index = 0;
+  for (const [host, elements] of document.__kimenScopedElements ?? []) {
+    const prefix = `${namespace}_s${++index}`;
+    const annotation = host.getAttribute('s-id');
+    if (annotation) scopedIds.set(annotation, prefix);
+    namespaceScopedElements(elements, prefix);
+  }
+  const hostId = (id) => scopedIds.get(id) ?? `${namespace}_${id}`;
   function annotate(parts, owner) {
     // Stencil accepts zero as the owner of any authored slot child. Its
     // ordinal must still begin with the original number for slot ordering.
@@ -25,15 +31,7 @@ function namespaceAnnotations(document) {
     if (node.nodeType === 1) {
       const owner = node.getAttribute('s-id');
       const child = node.getAttribute('c-id');
-      if (owner && /^\d+$/u.test(owner)) {
-        node.setAttribute('s-id', hostId(owner));
-        if (!node.shadowRoot) scopedHosts.add(owner);
-      }
-      const ownerId = child?.split('.')[0];
-      if (ownerId && ownerId !== '0') {
-        if (!scopedChildren.has(ownerId)) scopedChildren.set(ownerId, []);
-        scopedChildren.get(ownerId).push(node);
-      }
+      if (owner && /^\d+$/u.test(owner)) node.setAttribute('s-id', hostId(owner));
       if (child && /^\d+\.\d+/u.test(child)) node.setAttribute('c-id', annotate(child.split('.'), 0));
       if (node.shadowRoot) visit(node.shadowRoot);
       if (node.localName === 'template' && node.content) visit(node.content);
@@ -43,23 +41,31 @@ function namespaceAnnotations(document) {
     for (const child of node.childNodes) visit(child);
   }
   visit(document.body);
-  for (const owner of scopedHosts) {
-    const children = scopedChildren.get(owner) ?? [];
-    const ids = new Map();
-    for (const child of children) {
-      if (!child.id) continue;
-      const id = `${hostId(owner)}_${child.id}`;
-      ids.set(child.id, id);
-      child.id = id;
+}
+
+function namespaceScopedElements(elements, prefix) {
+  const ids = new Map();
+  const references = [];
+  for (const node of elements) {
+    if (node.id) {
+      const id = `${prefix}_${node.id}`;
+      ids.set(node.id, id);
+      node.id = id;
     }
-    if (!ids.size) continue;
-    for (const child of children) {
-      for (const attribute of idReferences) {
-        const value = child.getAttribute(attribute);
-        if (value) child.setAttribute(attribute, value.split(/\s+/u).map((id) => ids.get(id) ?? id).join(' '));
-      }
-      const href = child.getAttribute('href');
-      if (href?.startsWith('#') && ids.has(href.slice(1))) child.setAttribute('href', '#' + ids.get(href.slice(1)));
+    for (const attribute of idReferences) {
+      const value = node.getAttribute(attribute);
+      if (value) references.push([node, attribute, value]);
+    }
+    const href = node.getAttribute('href');
+    if (href?.startsWith('#')) references.push([node, 'href', href]);
+  }
+  if (!ids.size) return;
+  for (const [node, attribute, value] of references) {
+    if (attribute === 'href') {
+      const id = ids.get(value.slice(1));
+      if (id) node.setAttribute(attribute, '#' + id);
+    } else {
+      node.setAttribute(attribute, value.replaceAll(/\S+/gu, (id) => ids.get(id) ?? id));
     }
   }
 }

@@ -36,6 +36,37 @@ test('S2: scoped fields keep label and description references local to each inst
   }
 });
 
+for (const options of [{ clientHydrateAnnotations: false }, { staticComponents: ['ki-input'] }]) {
+  test(`S2: static scoped fields keep local IDs with ${Object.keys(options)[0]}`, async () => {
+    const render = async (markup) =>
+      (
+        await renderToString(markup, {
+          fullDocument: false,
+          serializeShadowRoot: 'scoped',
+          ...options,
+        })
+      ).html;
+    const email = '<ki-input label="Email" custom-error="Correct email"></ki-input>';
+    const phone = '<ki-input label="Phone" custom-error="Correct phone"></ki-input>';
+    for (const html of [
+      await render(email + phone),
+      (await render(email)) + (await render(phone)),
+    ]) {
+      const page = createFragment(html);
+      const fields = page.querySelectorAll('ki-input');
+      const ids = page.querySelectorAll('[id]').map((node) => node.id);
+      assert.equal(new Set(ids).size, ids.length);
+      for (const [index, host] of fields.entries()) {
+        assert.equal(host.hasAttribute('s-id'), false);
+        const input = host.querySelector('input');
+        assert.equal(host.querySelector('label').getAttribute('for'), input.id);
+        const message = page.querySelector(`[id="${input.getAttribute('aria-describedby')}"]`);
+        assert.equal(message?.textContent.trim(), index === 0 ? 'Correct email' : 'Correct phone');
+      }
+    }
+  });
+}
+
 test('S2: the returned scoped fragment contains its component stylesheet', async () => {
   const { html } = await renderToString('<ki-badge>Ready</ki-badge>', {
     fullDocument: false,
