@@ -607,3 +607,45 @@ test('[S10] repository inventories agree with the protected baseline and active 
     );
   }
 });
+
+test('[S10] the hydrate snapshot includes an inherited and further-derived option', () => {
+  const withMode = (mode) => {
+    const declarations = declarationSources['@kimen/elements'];
+    const snapshot = build({
+      elementsPackage: {
+        ...elementsPackage,
+        exports: {
+          ...elementsPackage.exports,
+          './hydrate': {
+            types: './dist/hydrate/index.d.mts',
+            node: { import: './dist/hydrate/index.mjs' },
+          },
+        },
+      },
+      declarationSources: {
+        '@kimen/elements': {
+          ...declarations,
+          files: {
+            ...declarations.files,
+            './dist/hydrate/index.d.mts':
+              "export type { SerializeDocumentOptions } from './renderer.mjs';",
+            './dist/hydrate/renderer.d.mts': `
+              interface ShadowOptions {
+                serializeShadowRoot?: { default: "declarative-shadow-dom"${mode} };
+              }
+              interface HydrateDocumentOptions extends ShadowOptions { timeout?: number }
+              export interface SerializeDocumentOptions extends HydrateDocumentOptions {
+                prettyHtml?: boolean;
+              }
+            `,
+          },
+        },
+      },
+    });
+    return snapshot.surface.packages['@kimen/elements'].modules['./hydrate'].symbols
+      .SerializeDocumentOptions;
+  };
+  const expected = withMode(' | "scoped"');
+  assert.match(expected.signature, /default: "declarative-shadow-dom" \| "scoped"/u);
+  assert.notDeepEqual(expected, withMode(''));
+});
