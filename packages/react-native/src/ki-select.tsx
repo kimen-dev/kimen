@@ -10,6 +10,7 @@ import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useStat
 import type { ComponentRef, ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
+import { useFocusOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -52,6 +53,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   const [picked, setPicked] = useState<string>();
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const typeaheadFocus = useFocusOutline();
   const [typed, setTyped] = useState('');
   const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
@@ -275,6 +277,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
             <TextInput
               accessibilityLabel={name}
               value={typed}
+              onFocus={typeaheadFocus.onFocus}
+              onBlur={typeaheadFocus.onBlur}
               onChangeText={(text) => {
                 if (!presentation.active()) return;
                 if (text === '') {
@@ -300,6 +304,7 @@ export function KiSelect(props: KiSelectProps): ReactElement {
                 minHeight: target,
                 paddingStart: tokens['ki-select-padding-inline'],
                 paddingEnd: tokens['ki-select-padding-inline'],
+                ...typeaheadFocus.outline,
               }}
             />
           )

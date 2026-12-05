@@ -284,3 +284,20 @@ it('S1 S25 resolves a controlled duplicate whose live value no longer matches', 
   });
   expect(change.mock.calls).toEqual([[{ value: 'x' }]]);
 });
+
+it('S22 draws the shared focus ring on the open typeahead field', async () => {
+  await renderThemed(<KiSelect label="Region">{options}</KiSelect>, {
+    groups,
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Region' }));
+  const editor =
+    hosts('TextInput').find((host) => host.props.accessibilityLabel === 'Region') ??
+    hosts('AndroidTextInput').find((host) => host.props.accessibilityLabel === 'Region');
+  expect(editor).toBeDefined();
+  if (!editor) throw new Error('Missing native typeahead');
+  await fireEvent(editor, 'focus');
+  expect(styles(editor)).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(editor, 'blur');
+  expect(styles(editor).outlineWidth).toBeUndefined();
+});
