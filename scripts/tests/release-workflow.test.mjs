@@ -192,6 +192,23 @@ test('S6 and S8 a failed ordinary WebKit shard cannot block the packed WebKit ch
   }
 });
 
+test('S6 failed-job reruns retain the candidate and other jobs’ release evidence', () => {
+  for (const [jobName, expectedUploads] of [
+    ['validate-core', 2],
+    ['browser', 1],
+    ['packed-browser', 1],
+  ]) {
+    const uploads = readJob(releaseWorkflow, jobName)
+      .split(/^ {6}- /mu)
+      .filter((step) => step.includes('uses: actions/upload-artifact@'));
+    assert.equal(uploads.length, expectedUploads, jobName);
+    for (const step of uploads) {
+      const retention = /^ {10}retention-days: (\d+)$/mu.exec(step)?.[1];
+      assert.ok(Number(retention) >= 30, `${jobName} must keep artifacts through the rerun window`);
+    }
+  }
+});
+
 test('@spec:018-project-integrity-hardening S6 browser shards budget for Animation', () => {
   assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
 });

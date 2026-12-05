@@ -136,7 +136,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           overwrite: false
-          retention-days: 7
+          retention-days: 30
 
       # The generative UI packages name one another through workspace ranges
       # the candidate rewrote to its exact version. A fresh npm project
@@ -163,7 +163,7 @@ jobs:
           path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
           if-no-files-found: error
           overwrite: false
-          retention-days: 7
+          retention-days: 30
 
   # The browser gate in every engine, each split in four as ci.yml splits
   # Chromium: each shard runs a quarter of the Elements files. The last shard
@@ -257,7 +257,7 @@ jobs:
             ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv.*.json
           if-no-files-found: error
           overwrite: false
-          retention-days: 7
+          retention-days: 30
 
   # These checks consume the candidate, independently of the ordinary suites.
   packed-browser:
@@ -348,7 +348,7 @@ jobs:
           path: ${{ env.KIMEN_CACHE_ROOT }}/gate-evidence/current-run.tsv
           if-no-files-found: error
           overwrite: false
-          retention-days: 7
+          retention-days: 30
 
   verify-candidate:
     needs: validate-core
