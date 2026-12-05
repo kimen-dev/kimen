@@ -16,6 +16,7 @@ import { expectAccessible } from './axe';
 import { atkTextLanguages } from './chromium-atk-text';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
+import { selectValueCases, type Choice } from './fixtures/select-value-cases';
 import { disableComponentEffectShadows } from './flat-effects';
 import { moveToNewParent } from './reconnect';
 import { resolvedShadowToken } from './resolved-token';
@@ -178,6 +179,101 @@ async function expectChromiumLanguages(...runs: [role: RegExp, text: string, lan
     expect.soft(actual(), String(error)).toEqual(expected);
   }
 }
+
+describe('shared Select value model', () => {
+  it.each(selectValueCases)('$name', async ({ start, initialValue, expected, steps }) => {
+    function optionElement(choice: Choice): HTMLKiOptionElement {
+      const option = document.createElement('ki-option');
+      option.dataset.choice = choice.id;
+      option.textContent = choice.label;
+      if (choice.value !== undefined) option.setAttribute('value', choice.value);
+      return option;
+    }
+    const { el, form } = await mountForm(
+      initialValue === undefined ? '' : `value="${initialValue}"`,
+      start.map((choice) => optionElement(choice).outerHTML).join(''),
+    );
+    const option = (id: string) => {
+      const node = el.querySelector<HTMLKiOptionElement>(`[data-choice="${id}"]`);
+      if (!node) throw new Error(`Missing choice ${id}`);
+      return node;
+    };
+    const choices = () => [...el.querySelectorAll('ki-option')];
+    const input = vi.fn();
+    const change = vi.fn();
+    el.addEventListener('input', input);
+    el.addEventListener('change', change);
+    async function check({ selected, formValue }: typeof expected) {
+      await expect
+        .poll(() => rows(el).map((row) => row.textContent.trim()))
+        .toEqual(choices().map((choice) => choice.textContent.trim()));
+      await expect
+        .poll(() => valueText(el))
+        .toBe(selected === null ? 'Choose a country' : option(selected).textContent.trim());
+      expect(el.value).toBe(formValue ?? '');
+      expect(new FormData(form).get('country')).toBe(formValue);
+      expect(rows(el).findIndex((row) => row.getAttribute('aria-selected') === 'true')).toBe(
+        selected === null ? -1 : choices().indexOf(option(selected)),
+      );
+    }
+    await check(expected);
+    for (const step of steps) {
+      input.mockClear();
+      change.mockClear();
+      const op = step.operation;
+      switch (op.kind) {
+        case 'request':
+          el.value = op.value;
+          break;
+        case 'attribute':
+          el.setAttribute('value', op.value);
+          break;
+        case 'release':
+          el.removeAttribute('value');
+          break;
+        case 'insert': {
+          const next = op.before === undefined ? null : option(op.before);
+          el.insertBefore(optionElement(op.option), next);
+          break;
+        }
+        case 'edit': {
+          const target = option(op.id);
+          if (op.label !== undefined) target.textContent = op.label;
+          if (op.value === null) target.removeAttribute('value');
+          else if (op.value !== undefined) target.setAttribute('value', op.value);
+          break;
+        }
+        case 'language': {
+          const target = option(op.id);
+          target.lang = op.lang;
+          target.dir = op.dir;
+          const index = choices().indexOf(target);
+          await expect.poll(() => rowAt(el, index).lang).toBe(op.lang);
+          expect(rowAt(el, index).querySelector('span')?.dir).toBe(op.dir);
+          break;
+        }
+        case 'remove':
+          option(op.id).remove();
+          break;
+        case 'replace':
+          el.replaceChildren(...op.options.map(optionElement));
+          break;
+        case 'choose': {
+          trigger(el).click();
+          await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+          rowAt(el, choices().indexOf(option(op.id))).click();
+          break;
+        }
+        case 'reset':
+          form.reset();
+          break;
+      }
+      await check(step.expected);
+      expect(input).toHaveBeenCalledTimes(step.commit === undefined ? 0 : 1);
+      expect(change).toHaveBeenCalledTimes(step.commit === undefined ? 0 : 1);
+    }
+  });
+});
 
 describe('ki-select in a real browser', () => {
   it('S2 renders closed with the placeholder and hidden options', async () => {
@@ -499,23 +595,6 @@ describe('ki-select in a real browser', () => {
     expect(valueText(el)).toBe('Choose a country');
     expect(el.value).toBe('');
     expect(new FormData(form).has('country')).toBe(false);
-    expect(events).not.toHaveBeenCalled();
-  });
-
-  it('S24 S25 S33 updates a selected label without changing its implicit submitted value', async () => {
-    const { el, form } = await mountForm('value="France"', '<ki-option>France</ki-option>');
-    const events = vi.fn();
-    el.addEventListener('input', events);
-    el.addEventListener('change', events);
-    expect(new FormData(form).get('country')).toBe('France');
-    const option = el.querySelector('ki-option');
-    if (!option) throw new Error('missing localized option');
-    option.textContent = 'Frankreich';
-    option.setAttribute('lang', 'de');
-
-    await expect.poll(() => valueText(el)).toBe('Frankreich');
-    expect(el.value).toBe('France');
-    expect(new FormData(form).get('country')).toBe('France');
     expect(events).not.toHaveBeenCalled();
   });
 
@@ -1687,18 +1766,6 @@ describe('ki-select in a real browser', () => {
     expect(el.value).toBe('');
     expect(valueText(el)).toBe('Choose a country');
     expect(new FormData(form).has('country')).toBe(false);
-  });
-
-  it('S25 mirrors a mutated selected-option value into the select value', async () => {
-    const el = await mountSelect('value="fr"');
-    expect(el.value).toBe('fr');
-
-    el.querySelector('ki-option[value="fr"]')?.setAttribute('value', 'FR');
-
-    // The mirror runs from a MutationObserver plus a queued re-render: poll
-    // the observable outcome instead of guessing a settle delay.
-    await expect.poll(() => el.value).toBe('FR');
-    await expect.poll(() => valueText(el)).toBe('France');
   });
 
   it('S16 a disabled required select is not reported invalid', async () => {

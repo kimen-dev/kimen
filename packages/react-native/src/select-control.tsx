@@ -1,6 +1,10 @@
 import '#kimen-glyph/chevron-down';
 import { openHighlight } from '#kimen-shared/ki-select-keyboard';
-import { committableOption, resolveSelection } from '#kimen-shared/ki-select-selection';
+import {
+  committableOption,
+  reconcileSelection,
+  selectRequest,
+} from '#kimen-shared/ki-select-selection';
 import { typeaheadIndex } from '#kimen-shared/typeahead';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
@@ -46,18 +50,29 @@ export function SelectControl({
   );
   const initialRow = useRef<ComponentRef<typeof View>>(null);
   const targets = useRef(new Map<number, ComponentRef<typeof View>>());
-  const [picked, setPicked] = useState<string>();
+  const controlledValue = options.provided.value ? options.value : undefined;
+  const [model, setModel] = useState(() => ({
+    controlledValue,
+    state: selectRequest<OptionRow['identity']>(controlledValue),
+  }));
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState('');
   const [activeRow, setActiveRow] = useState<OptionRow['identity']>();
   const pending = useRef<{ value: string }>(null);
   const custom = useFieldError(options.customError);
-  const retained = roster.find(({ identity }) => identity === picked);
-  const selected =
-    options.provided.value && retained?.value !== options.value
-      ? resolveSelection(roster, options.value)
-      : retained;
+  const request =
+    model.controlledValue === controlledValue
+      ? model.state
+      : selectRequest(controlledValue, model.state);
+  const { state: selection, option: selected } = reconcileSelection(
+    roster,
+    request,
+    controlledValue,
+  );
+  if (model.state !== selection || model.controlledValue !== controlledValue) {
+    setModel({ controlledValue, state: selection });
+  }
   const selectedIndex = selected ? roster.indexOf(selected) : -1;
   const first = openHighlight(roster, selectedIndex);
   const match = roster.findIndex(({ identity, disabled }) => identity === activeRow && !disabled);
@@ -86,12 +101,6 @@ export function SelectControl({
   }, [open, options.disabled]);
 
   useLayoutEffect(() => {
-    if (picked !== undefined && (!retained || selected !== retained)) {
-      setPicked(undefined);
-    }
-  });
-
-  useLayoutEffect(() => {
     if (!pending.current) return;
     const detail = pending.current;
     pending.current = null;
@@ -112,7 +121,7 @@ export function SelectControl({
     dismiss();
     if (choice === selected) return;
     custom.withdraw();
-    setPicked(choice.identity);
+    setModel({ controlledValue, state: { identity: choice.identity } });
     const detail = { value: choice.value };
     pending.current = detail;
     options.onInput?.(detail);

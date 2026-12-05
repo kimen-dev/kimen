@@ -8,10 +8,75 @@ import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-select';
+import {
+  selectValueCases,
+  updateChoices,
+  type Choice,
+} from '../../elements/browser-tests/fixtures/select-value-cases.js';
 import { action, measurePanel, modal, modalContainer, scrim } from './overlay-support.js';
 import { hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens];
+
+it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
+  '$name',
+  async ({ start, initialValue, expected, steps }) => {
+    const input = jest.fn();
+    const change = jest.fn();
+    let value = initialValue;
+    let choices = start;
+    const element = () => (
+      <KiSelect
+        label="Country"
+        placeholder="Choose"
+        onInput={input}
+        onChange={change}
+        {...(value === undefined ? {} : { value })}
+      >
+        {choices.map((choice) => (
+          <KiOption
+            key={choice.id}
+            {...(choice.value === undefined ? {} : { value: choice.value })}
+          >
+            {choice.label}
+          </KiOption>
+        ))}
+      </KiSelect>
+    );
+    const view = await renderThemed(element(), { groups });
+    const trigger = () => screen.getByRole('combobox');
+    const choice = (id: string): Choice => {
+      const current = choices.find((candidate) => candidate.id === id);
+      if (!current) throw new Error(`Missing choice ${id}`);
+      return current;
+    };
+    function check({ selected }: typeof expected) {
+      expect(trigger().props.accessibilityValue).toMatchObject({
+        text: selected === null ? 'Choose' : choice(selected).label.trim(),
+      });
+    }
+    check(expected);
+    for (const step of steps) {
+      input.mockClear();
+      change.mockClear();
+      const op = step.operation;
+      if (op.kind === 'choose') {
+        await fireEvent.press(trigger());
+        await fireEvent.press(screen.getByRole('option', { name: choice(op.id).label.trim() }));
+      } else {
+        if (op.kind === 'request' || op.kind === 'attribute') value = op.value;
+        if (op.kind === 'release') value = undefined;
+        choices = updateChoices(choices, op);
+        await view.rerender(themed(element(), { groups }));
+      }
+      check(step.expected);
+      const expectedEvents = step.commit === undefined ? [] : [[{ value: step.commit }]];
+      expect(input.mock.calls).toEqual(expectedEvents);
+      expect(change.mock.calls).toEqual(expectedEvents);
+    }
+  },
+);
+
 const options = [
   <KiOption key="e" value="eu">
     Europe
@@ -333,7 +398,7 @@ it.each([false, true])(
 it('S25 keeps the committed controlled duplicate until that row leaves', async () => {
   const change = jest.fn();
   const sample = (alternate: boolean) => (
-    <KiSelect label="Region" value="eu" onChange={change}>
+    <KiSelect label="Region" value="eu" placeholder="Choose" onChange={change}>
       <KiOption key="e" value="eu">
         Europe
       </KiOption>
@@ -355,9 +420,9 @@ it('S25 keeps the committed controlled duplicate until that row leaves', async (
     text: 'Europe by train',
   });
   await view.rerender(themed(sample(false), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
   await view.rerender(themed(sample(true), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
 
