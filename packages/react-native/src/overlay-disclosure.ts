@@ -27,6 +27,7 @@ export function prepareOverlayDisclosure(
     android && !unavailable && label ? clearableDisclosureAction(expanded, label) : null;
   const extraActions = original.accessibilityActions?.filter(({ name }) => !isDisclosure(name));
   return cloneElement(element, {
+    'aria-expanded': undefined,
     accessibilityState: {
       ...original.accessibilityState,
       expanded: android || unavailable ? undefined : expanded,

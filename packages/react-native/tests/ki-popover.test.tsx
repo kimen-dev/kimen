@@ -9,6 +9,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
+import { androidDisclosureNode } from './android-disclosure-node.js';
 import {
   action,
   first,
@@ -59,6 +60,34 @@ it('S1 S2 S6 composes trigger activation and closes once from the outside', asyn
   await act(complete);
   expect(close).toHaveBeenCalledTimes(1);
   expect(action('Filters').props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S1 S6 clears an authored Android aria-expanded alias on the same anchor', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const render = (disabled: boolean) => (
+    <KiPopover
+      for={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Filters"
+          aria-expanded={false}
+          disabled={disabled}
+        />
+      }
+    >
+      Filters
+    </KiPopover>
+  );
+  const view = await renderOverlay(render(false));
+  const anchor = action('Filters');
+  const node = androidDisclosureNode();
+  const enabled = node.actions(anchor.props);
+
+  await view.rerender(overlayTheme(render(true)));
+  expect(action('Filters') === anchor).toBe(true);
+  expect(node.actions(anchor.props)).toEqual([]);
+  expect(anchor.props.accessibilityState).toMatchObject({ expanded: undefined });
+  expect(enabled).toEqual(['kimen-expand']);
 });
 
 it('S1 S2 applies repeated Android Expand requests made before the next render', async () => {
