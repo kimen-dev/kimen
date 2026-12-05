@@ -967,10 +967,12 @@ export class KiSelect {
         this.userInvalid = true;
       }
     } else if (valueMissing) {
-      this.donorElement?.setAttribute('required', '');
+      // Reset and validation API calls can run before the first render.
+      const donor = this.donorElement ?? this.host.ownerDocument.createElement('select');
+      donor.required = true;
       this.internals.setValidity(
-        this.donorElement?.validity ?? { valueMissing: true },
-        fieldValidationMessage('', this.errorText, this.donorElement?.validationMessage ?? ''),
+        donor.validity,
+        fieldValidationMessage('', this.errorText, donor.validationMessage),
         this.triggerElement,
       );
     } else {

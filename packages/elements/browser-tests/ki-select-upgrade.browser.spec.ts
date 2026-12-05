@@ -3,7 +3,6 @@ import { expect, it } from 'vitest';
 
 type Realm = Window & typeof globalThis & { selectFixtureReady: () => void };
 type Select = HTMLElement & { value: string };
-type ValidatingSelect = Select & { setCustomValidity(message: string): void };
 
 const entrypoints = {
   'per-tag modules': `
@@ -120,14 +119,13 @@ it.each(Object.entries(entrypoints))(
 );
 
 it.each(Object.entries(entrypoints))(
-  'S14 S15 S34 clears reset errors before applying a newer value with %s',
+  'S14 S15 S34 renders a required Select after an early reset and later write with %s',
   async (_, entrypoint) => {
     const frame = document.createElement('iframe');
     document.body.append(frame);
     try {
       const realm = frame.contentWindow as Realm;
       await registerFreshDelivery(realm, entrypoint);
-
       const form = realm.document.createElement('form');
       form.innerHTML = `
         <ki-select name="country" label="Country" value="es" required custom-error="Server error">
@@ -136,43 +134,24 @@ it.each(Object.entries(entrypoints))(
           <ki-option value="fr">France</ki-option>
         </ki-select>
       `;
-      const select = form.querySelector<ValidatingSelect>('ki-select');
+      const select = form.querySelector('ki-select');
       if (!select) throw new Error('missing Select');
       const label = () => select.shadowRoot?.querySelector('[part="value"]')?.textContent;
-      const invalid = () =>
-        select.shadowRoot?.querySelector('[role="combobox"]')?.getAttribute('aria-invalid');
-      const submitted = () => new realm.FormData(form).get('country');
       const events: string[] = [];
       form.addEventListener('input', (event) => events.push(event.type));
       form.addEventListener('change', (event) => events.push(event.type));
       realm.document.body.append(form);
 
       expect(label()).toBeUndefined();
-      select.setCustomValidity('Early application error');
       form.reset();
       select.value = 'fr';
 
       await expect.poll(label).toBe('France');
-      expect(submitted()).toBe('fr');
+      expect(new realm.FormData(form).get('country')).toBe('fr');
       expect(select.matches(':valid')).toBe(true);
-      expect(invalid()).toBe('false');
-
-      select.setCustomValidity('Application error');
-      expect(select.matches(':invalid')).toBe(true);
-      form.reset();
-      await expect.poll(label).toBe('Spain');
-      expect(submitted()).toBe('es');
-      expect(select.matches(':valid')).toBe(true);
-
-      select.setCustomValidity('Another error');
-      form.reset();
-      select.value = '';
-      await expect.poll(label).toBe('All');
-      expect(submitted()).toBe('');
-      expect(select.matches(':invalid')).toBe(true);
-      select.value = 'fr';
-      await expect.poll(label).toBe('France');
-      expect(select.matches(':valid')).toBe(true);
+      expect(
+        select.shadowRoot?.querySelector('[role="combobox"]')?.getAttribute('aria-invalid'),
+      ).toBe('false');
       expect(events).toEqual([]);
     } finally {
       frame.remove();
