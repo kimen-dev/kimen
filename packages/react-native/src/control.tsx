@@ -123,7 +123,7 @@ export function Control({
         ? 'ki-button-outline-rest'
         : (`${palette}-${paint}` as const));
   let ink = tokens[`${colorPair}-fg`];
-  let backgroundColor = tokens[`${colorPair}-bg`];
+  const backgroundColor = tokens[`${colorPair}-bg`];
   let outlineColor = tokens['ki-button-focus-ring-color'];
   let borderColor = outlineRest
     ? selectedPaint
@@ -159,10 +159,9 @@ export function Control({
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
   const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
-  if (group?.paintColors) {
-    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+  if (group?.resolveInk) {
+    [ink, borderColor, outlineColor] = group.resolveInk(
       [ink, backgroundColor, borderColor, outlineColor],
-      !!selectedPaint,
       overlay,
     );
   }

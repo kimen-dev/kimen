@@ -25,7 +25,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
-import { formComposite, formOpaqueBase, formReadableInk } from './form-contrast.js';
+import {
+  formComposite,
+  formFillContrast,
+  formOpaqueBase,
+  formReadableInk,
+} from './form-contrast.js';
 import type { ContrastInk } from './form-contrast.js';
 import { resolveKiCalendarEventProps } from './generated/ki-calendar-event.js';
 import type { KiCalendarEventProps } from './generated/ki-calendar-event.js';
@@ -37,7 +42,7 @@ import type {
 } from './generated/ki-calendar.js';
 import type { NativeTokens } from './generated/theme-types.js';
 import { GroupedControl } from './grouped-control.js';
-import type { ResolveControlPaint } from './grouped-control.js';
+import type { ResolveControlInk } from './grouped-control.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -137,7 +142,7 @@ interface DayProps {
   surface: string;
   borderColor: string;
   contrastInk: ContrastInk;
-  paintColors: ResolveControlPaint;
+  resolveInk: ResolveControlInk;
   select: (day: string) => void;
 }
 
@@ -154,7 +159,7 @@ function CalendarDay({
   surface,
   borderColor,
   contrastInk,
-  paintColors,
+  resolveInk,
   select,
 }: DayProps) {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
@@ -304,7 +309,7 @@ function CalendarDay({
       </Pressable>
       {visible.map(renderEvent)}
       {!!moreCount && (
-        <GroupedControl.Provider value={{ ...disclosure, paintColors }}>
+        <GroupedControl.Provider value={{ ...disclosure, resolveInk }}>
           <Control
             {...calendarAction}
             label={more}
@@ -403,15 +408,15 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const surface = formComposite(tokens['ki-calendar-bg'], base);
   const contrastInk: ContrastInk = (preferred, minimum, ...fills) =>
     formReadableInk(tokens, preferred, surface, minimum, ...fills);
-  const paintColors: ResolveControlPaint = ([ink, fill, border, outline], selected, overlay) => {
-    const background = selected ? contrastInk(fill, 3) : fill;
-    return [
-      contrastInk(ink, 4.5, background, overlay),
-      background,
-      contrastInk(border, 3, background),
-      contrastInk(outline, 3),
-    ];
-  };
+  const resolveInk: ResolveControlInk = ([ink, fill, border, outline], overlay) => [
+    contrastInk(ink, 4.5, fill, overlay),
+    contrastInk(border, 3, fill),
+    contrastInk(outline, 3),
+  ];
+  const unselectedViewFills = [
+    tokens['ki-button-quaternary-neutral-rest-bg'],
+    tokens['ki-button-quaternary-neutral-active-bg'],
+  ];
   const color = contrastInk(tokens['ki-calendar-fg'], 4.5);
   const borderColor = contrastInk(tokens['ki-calendar-line-color'], 3);
   const text = { ...typography['body-1'], color };
@@ -462,22 +467,40 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         accessibilityLabel={calendar.viewLabel}
         style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
       >
-        {calendarViews.map((option) => (
-          <Control
-            {...calendarAction}
-            key={option}
-            label={viewLabels[option]}
-            state={{ selected: option === mode }}
-            selected={option === mode}
-            onActivate={() => {
-              select(anchor, option);
-            }}
-          >
-            {(ink) => (
-              <Text style={{ ...text, color: ink, flexShrink: 1 }}>{viewLabels[option]}</Text>
-            )}
-          </Control>
-        ))}
+        {calendarViews.map((option) => {
+          const selected = option === mode;
+          return (
+            <Control
+              {...calendarAction}
+              key={option}
+              label={viewLabels[option]}
+              state={{ selected }}
+              selected={selected}
+              onActivate={() => {
+                select(anchor, option);
+              }}
+            >
+              {(ink, fill) => (
+                <Text
+                  style={{
+                    ...text,
+                    color: ink,
+                    flexShrink: 1,
+                    textDecorationLine:
+                      selected &&
+                      unselectedViewFills.some(
+                        (other) => formFillContrast(fill, other, surface) < 3,
+                      )
+                        ? 'underline'
+                        : undefined,
+                  }}
+                >
+                  {viewLabels[option]}
+                </Text>
+              )}
+            </Control>
+          );
+        })}
       </View>
       <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
         <View
@@ -522,7 +545,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     surface={surface}
                     borderColor={borderColor}
                     contrastInk={contrastInk}
-                    paintColors={paintColors}
+                    resolveInk={resolveInk}
                     select={select}
                   />
                 ),
@@ -533,5 +556,5 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
       </ScrollView>
     </View>
   );
-  return <GroupedControl.Provider value={{ paintColors }}>{content}</GroupedControl.Provider>;
+  return <GroupedControl.Provider value={{ resolveInk }}>{content}</GroupedControl.Provider>;
 }

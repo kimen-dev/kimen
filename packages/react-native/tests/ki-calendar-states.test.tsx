@@ -640,3 +640,36 @@ it.each(paletteSweep)('S5 sweeps Calendar paint on $label', async (palette) => {
     jest.useRealTimers();
   }
 });
+
+it.each([
+  { unselected: '#000000', marker: undefined },
+  { unselected: '#eeeeee', marker: 'underline' },
+])(
+  'S5 preserves a pale selection alongside $unselected view controls',
+  async ({ unselected, marker }) => {
+    await renderData(<KiCalendar date="2026-11-18" view="month" locale="en-US" />, [calendar], {
+      scheme: 'light',
+      tokens: {
+        'ki-calendar-bg': '#ffffff',
+        'ki-button-quaternary-selected-bg': '#eeeeee',
+        'ki-button-quaternary-neutral-rest-bg': unselected,
+        'ki-button-quaternary-neutral-active-bg': unselected,
+      },
+    });
+    const button = (name: string) => screen.getByRole('button', { name });
+    const fill = (name: string) =>
+      styles(first(button(name).queryAll((node) => node.type.startsWith('View')))).backgroundColor;
+    expect(fill('Month')).toBe('#eeeeee');
+    expect(fill('Week')).toBe(unselected);
+    expect(styles(screen.getByText('Month')).textDecorationLine).toBe(marker);
+    expect(styles(screen.getByText('Week')).textDecorationLine).toBeUndefined();
+    await fireEvent(button('Month'), 'focus');
+    await fireEvent(button('Month'), 'pressIn');
+    expect(fill('Month')).toBe('#eeeeee');
+    await fireEvent(button('Month'), 'pressOut');
+    await fireEvent(button('Month'), 'blur');
+    const label = screen.getByText('Month');
+    expect(styles(label).textDecorationLine).toBe(marker);
+    expect(contrast(styles(label).color, paintedBackdrop(label))).toBeGreaterThanOrEqual(4.5);
+  },
+);
