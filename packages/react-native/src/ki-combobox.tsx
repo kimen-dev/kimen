@@ -87,9 +87,13 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
       },
     ];
   });
-  const value = options.provided.value ? options.value : picked;
+  const controlled = options.provided.value;
+  const value = controlled ? options.value : picked;
+  const pickedEmpty = Array.isArray(picked) && picked[0] === '';
   const selected =
-    !options.multiple && Array.isArray(value) && value[0] === '' && unique.has('')
+    !options.multiple &&
+    unique.has('') &&
+    (Array.isArray(value) ? value[0] === '' : value === '' && pickedEmpty)
       ? ['']
       : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
@@ -127,10 +131,15 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
 
   useLayoutEffect(() => {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
-    if (!pendingNotification.current) return;
     const detail = pendingNotification.current;
-    pendingNotification.current = null;
-    options.onChange?.(detail);
+    if (detail) {
+      pendingNotification.current = null;
+      options.onChange?.(detail);
+      // Give a controlled host's change handler one render to echo the empty choice.
+      if (controlled && detail.value === '') setPicked(['']);
+    } else if (controlled && pickedEmpty && (value !== '' || selected[0] !== '')) {
+      setPicked(undefined);
+    }
   });
 
   function dismiss() {
@@ -145,7 +154,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     custom.withdraw();
     const value = options.multiple ? values : (values[0] ?? '');
     pendingNotification.current = { value };
-    setPicked(!options.multiple && values[0] === '' ? [''] : value);
+    setPicked(!controlled && values[0] === '' && !options.multiple ? [''] : value);
   }
 
   function choose(choice: ComboChoice) {

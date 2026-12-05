@@ -10,7 +10,7 @@ import {
   isAccessibilityElement,
   isHiddenFromAccessibility,
 } from '@testing-library/react-native/dist/helpers/accessibility';
-import { Fragment, Suspense, use } from 'react';
+import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
@@ -525,6 +525,43 @@ example('Combobox controlled clear and empty choice restoration', async () => {
   await rendered.rerender(frame(view([''])));
   displayedClosed.push(field());
   return { displayedClosed };
+});
+
+example('Combobox controlled empty choice echo and clear', async () => {
+  const change = jest.fn();
+  function Picker() {
+    const [value, setValue] = useState<string | string[]>('acme');
+    return (
+      <View>
+        <KiCombobox
+          label="Company"
+          value={value}
+          onChange={(detail) => {
+            change(detail);
+            setValue(detail.value);
+          }}
+        >
+          <KiOption value="acme">Acme</KiOption>
+          <KiOption value="">No company</KiOption>
+        </KiCombobox>
+        <Text onPress={() => { setValue([]); }}>Clear company</Text>
+      </View>
+    );
+  }
+  await mount(<Picker />);
+  const field = () => screen.getByRole('combobox');
+  await fireEvent(field(), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'No company' }));
+  const echoed = field().props.value as string;
+  await fireEvent(field(), 'focus');
+  const selected = screen.queryByRole('option', { name: 'No company', selected: true }) !== null;
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await fireEvent.press(screen.getByText('Clear company'));
+  return {
+    submittedValue: change.mock.calls,
+    displayedClosed: { echoed, cleared: field().props.value as string },
+    press: selected,
+  };
 });
 
 for (const [kind, caption, label, accessibilityLabel] of [

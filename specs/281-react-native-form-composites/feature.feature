@@ -63,3 +63,11 @@ Feature: Native form composites expose mobile actions
       | value                        | result                 |
       | an empty string              | clears its text        |
       | an array with an empty entry | displays "No company"  |
+      | an empty array               | clears its text        |
+
+  # S10
+  Scenario: A controlled combobox keeps an empty-valued choice when the app echoes it
+    Given a native combobox with a choice named "No company" whose value is empty
+    When the user chooses "No company" and the app echoes the submitted value
+    Then the field displays "No company"
+    And the choice is marked selected when the picker reopens

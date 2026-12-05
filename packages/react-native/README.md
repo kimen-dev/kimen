@@ -64,7 +64,7 @@ export function Regions() {
 - `KiCheckboxGroup` uses each child's initial checked state when `value` is omitted. Pass `[]` to clear the selection. `KiRadioGroup` accepts direct `KiRadio` children and reports a new choice with `onChange({ value })`. Each enabled option has its own native focus stop. Activation changes selection.
 - `KiInput` and `KiTextarea` report `onInput({ value })` as a person edits and `onChange({ value })` on commit. The input accepts `start`, `end` and `action` content. The textarea supports `rows` and a character count.
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
-- In a controlled `KiCombobox`, pass `value=""` to clear the field. Pass `value={['']}` to restore a choice whose `KiOption` explicitly has `value=""`. Choosing that option reports an empty string in single-selection mode.
+- In a controlled `KiCombobox`, choosing an option with `value=""` reports an empty string. Echoing that value in the change handler keeps the choice selected. Pass `value={[]}` to clear any selection or `value={['']}` to restore the empty-valued choice. An independent `value=""` write also clears the field.
 
 Labels, help and errors are exposed to assistive technology through native
 accessibility. Supply localized `labelHint` with `required` for input, textarea and radio groups.

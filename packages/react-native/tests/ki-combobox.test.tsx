@@ -4,6 +4,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { useState } from 'react';
 import { I18nManager, Text, View } from 'react-native';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiOption } from '@kimen/react-native/ki-option';
@@ -29,6 +30,49 @@ const editor = () => {
   if (!input) throw new Error('Missing modal editor');
   return input;
 };
+
+it('S2 S10 retains an echoed empty choice and clears it when the host assigns an empty array', async () => {
+  const change = jest.fn();
+  function Picker() {
+    const [value, setValue] = useState<string | string[]>('acme');
+    return (
+      <View>
+        <KiCombobox
+          label="Company"
+          value={value}
+          onChange={(detail) => {
+            change(detail);
+            setValue(detail.value);
+          }}
+        >
+          <KiOption value="acme">Acme</KiOption>
+          <KiOption value="">No company</KiOption>
+        </KiCombobox>
+        <Text
+          onPress={() => {
+            setValue([]);
+          }}
+        >
+          Clear company
+        </Text>
+      </View>
+    );
+  }
+  await renderThemed(<Picker />, { groups });
+  const field = () => screen.getByRole('combobox');
+  await fireEvent(field(), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'No company' }));
+  expect(change.mock.calls).toEqual([[{ value: '' }]]);
+  expect(field()).toHaveProp('value', 'No company');
+  await fireEvent(field(), 'focus');
+  expect(screen.getByRole('option', { name: 'No company', selected: true })).toBeOnTheScreen();
+  await fireEvent(modal(), 'requestClose');
+  await fireEvent.press(screen.getByText('Clear company'));
+  expect(field()).toHaveProp('value', '');
+  await fireEvent(field(), 'focus');
+  expect(screen.getByRole('option', { name: 'No company', selected: false })).toBeOnTheScreen();
+  expect(change).toHaveBeenCalledTimes(1);
+});
 
 it('S2 S9 clears a controlled empty string and restores an empty choice explicitly', async () => {
   const onChange = jest.fn();
