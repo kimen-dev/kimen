@@ -141,6 +141,38 @@ it.each(['android', 'ios'] as const)(
   },
 );
 
+it.each([
+  ['standalone CR before a retained LF', 'A\nB', 1, 1, 'X\r', 5, 'AX\n\nB'],
+  ['CR clipped before a retained LF', 'A\nB', 1, 1, 'X\r', 4, 'AX\nB'],
+  ['CRLF at the clipping boundary', 'AB', 1, 1, 'X\r\nY', 4, 'AX\nB'],
+  ['a replacement preserves the suffix', 'AyzB', 1, 3, 'X\r\nY', 4, 'AX\nB'],
+  ['a surrogate pair cannot fit in one unit', 'AB', 1, 1, 'X😀', 4, 'AXB'],
+  ['a surrogate pair fits in two units', 'AB', 1, 1, '😀X', 4, 'A😀B'],
+] as const)(
+  'S9 S10 fits a paste with %s',
+  async (_case, draft, start, end, clip, max, expected) => {
+    const onInput = jest.fn();
+    await renderFields(
+      <KiTextarea
+        label="Notes"
+        value={draft}
+        maxlength={max}
+        maxlengthMode="hard"
+        showCount
+        onInput={onInput}
+      />,
+      [tokens],
+    );
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent(editor(), 'selectionChange', { nativeEvent: { selection: { start, end } } });
+    await fireEvent.changeText(editor(), draft.slice(0, start) + clip + draft.slice(end));
+    expect(editor()).toHaveProp('value', expected);
+    expect(screen.getByText(`${String(expected.length)} / ${String(max)}`)).toBeOnTheScreen();
+    expect(onInput).toHaveBeenCalledTimes(1);
+    expect(onInput).toHaveBeenCalledWith({ value: expected });
+  },
+);
+
 it.each(['android', 'ios'] as const)(
   'S8 S9 S10 limits native replacement edits in a host-supplied draft on %s',
   async (os) => {

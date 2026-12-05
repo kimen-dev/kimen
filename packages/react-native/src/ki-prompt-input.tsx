@@ -11,12 +11,17 @@ import {
   shouldSubmit,
 } from '#kimen-shared/ki-prompt-input-files';
 import {
+  editedRange,
   expandMentionRange,
   findMention,
   isMentionTrigger,
   updateMentionRanges,
 } from '#kimen-shared/ki-prompt-input-mentions';
-import type { MentionQuery, MentionRange } from '#kimen-shared/ki-prompt-input-mentions';
+import type {
+  DraftSelection,
+  MentionQuery,
+  MentionRange,
+} from '#kimen-shared/ki-prompt-input-mentions';
 import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -32,8 +37,6 @@ import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/
 import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
 import { separatorPaint } from './separator-paint.js';
-import { editedRange } from './text-edits.js';
-import type { DraftSelection } from './text-edits.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {

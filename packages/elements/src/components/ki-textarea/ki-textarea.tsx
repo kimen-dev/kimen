@@ -13,6 +13,7 @@ import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/fie
 import { LabelHint } from '../../utils/label-hint';
 import {
   defaultMaxlengthErrorText,
+  fitKiTextareaReplacement,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
 } from './ki-textarea.form';
@@ -267,6 +268,7 @@ export class KiTextarea {
 
   private controlId = `ki-textarea-${Math.random().toString(36).slice(2)}`;
   private textarea: HTMLTextAreaElement | undefined;
+  private valueBeforeFittedPaste: string | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -433,6 +435,7 @@ export class KiTextarea {
   };
 
   private readonly handleChange = (): void => {
+    this.valueBeforeFittedPaste = undefined;
     if (!this.textarea?.validity) {
       return;
     }
@@ -442,6 +445,50 @@ export class KiTextarea {
     this.syncValidity();
     this.updateUserInvalidState();
     this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  };
+
+  private readonly handlePaste = (event: ClipboardEvent): void => {
+    const control = this.textarea;
+    const maximum = this.nativeMaximum;
+    const insertion = event.clipboardData?.getData('text/plain');
+    if (
+      maximum === undefined ||
+      !control ||
+      control.disabled ||
+      control.readOnly ||
+      event.defaultPrevented ||
+      !event.cancelable ||
+      !insertion
+    )
+      return;
+    const { value, selectionStart, selectionEnd } = control;
+    const fitted = fitKiTextareaReplacement(
+      value,
+      selectionStart,
+      selectionEnd,
+      insertion,
+      maximum,
+    );
+    if (fitted === insertion) return;
+    event.preventDefault();
+    if (fitted === undefined) return;
+
+    this.valueBeforeFittedPaste ??= value;
+    control.setRangeText(fitted, selectionStart, selectionEnd, 'end');
+    control.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        composed: true,
+        inputType: 'insertFromPaste',
+        data: fitted,
+      }),
+    );
+  };
+
+  private readonly handleBlur = (): void => {
+    const previous = this.valueBeforeFittedPaste;
+    this.valueBeforeFittedPaste = undefined;
+    if (previous !== undefined && this.textarea?.value !== previous) this.handleChange();
   };
 
   private syncTextareaValue(): void {
@@ -582,6 +629,8 @@ export class KiTextarea {
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
             onChange={this.handleChange}
+            onPaste={this.handlePaste}
+            onBlur={this.handleBlur}
             {...optionalTextareaAttributes}
           />
         </div>

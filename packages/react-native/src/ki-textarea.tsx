@@ -1,6 +1,8 @@
 import { normalizeLengthLimit } from '#kimen-shared/field-count';
+import type { DraftSelection } from '#kimen-shared/ki-prompt-input-mentions';
 import {
   defaultMaxlengthErrorText,
+  fitKiTextareaEdit,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
 } from '#kimen-shared/textarea-form';
@@ -10,8 +12,6 @@ import type { ReactElement } from 'react';
 import { fieldHint } from './field-ui.js';
 import { resolveKiTextareaProps } from './generated/ki-textarea.js';
 import type { KiTextareaProps } from './generated/ki-textarea.js';
-import { fitTextEdit } from './text-edits.js';
-import type { DraftSelection } from './text-edits.js';
 import { TextField } from './text-field.js';
 
 import { markInteractive } from './interactive-mark.js';
@@ -33,11 +33,10 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}
       limitEdit={(draft, input) => {
-        const normalized = normalizeKiTextareaNewlines(input);
         const next =
           limit === undefined
-            ? normalized
-            : fitTextEdit(draft, normalized, limit, selection.current);
+            ? normalizeKiTextareaNewlines(input)
+            : fitKiTextareaEdit(draft, input, limit, selection.current);
         if (next !== draft) selection.current = undefined;
         return next;
       }}
