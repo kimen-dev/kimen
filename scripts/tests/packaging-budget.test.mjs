@@ -441,6 +441,11 @@ test('the published Stencil 4.45.6 output fits the unpacked caps with release me
   assert.deepEqual(overBudget, []);
 });
 
+test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata headroom', () => {
+  const measured = 702_121;
+  assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
+});
+
 test('the legacy Elements loader application has zero bundle size growth', async () => {
   const elementsRoot = join(workspaceRoot, 'packages/elements');
   const [template, barrel, shims] = await Promise.all([

@@ -184,10 +184,10 @@ export const packageContentRules = Object.freeze({
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
-    // The merged full, data, and form surfaces measure 701,960 B packed
-    // with bundled zlib and 2,907,375 B unpacked. Reserve 64 B in each cap.
-    // With Stencil 4.45.6 the same surfaces unpack to 2,907,646 B plus 64 B.
-    budget: Object.freeze({ packed: 702_024, unpacked: 2_907_710 }),
+    // Stencil 4.45.6 grows the full, data and form surface modules.
+    // npm 11.17.0 with bundled zlib packs them at 702,121 B. The archive
+    // unpacks to 2,907,646 B. Reserve 64 B in both caps.
+    budget: Object.freeze({ packed: 702_185, unpacked: 2_907_710 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
