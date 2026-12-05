@@ -84,7 +84,9 @@ function nativeExample(node: FixtureNode, key: number, overrides?: FixtureProps)
         typeof child !== 'string' &&
         ((node.tag === 'ki-checkbox-group' && child.tag === 'ki-checkbox') ||
           (node.tag === 'ki-chip-group' && child.tag === 'ki-chip') ||
-          ((node.tag === 'ki-menu' || node.tag === 'ki-menu-group') &&
+          ((node.tag === 'ki-menu' ||
+            node.tag === 'ki-menu-group' ||
+            node.tag === 'ki-user-menu') &&
             child.tag === 'ki-menu-item'));
       return directMember ? nativeExample(child, index) : paint(child, index);
     }),
