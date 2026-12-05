@@ -71,6 +71,7 @@ interface Dismissal {
   opening: Opening;
   reason: KiDialogCloseReason;
   reported: boolean;
+  revision: number;
 }
 
 interface EventEmitter<T> {
@@ -109,21 +110,20 @@ export class KiDialog {
   /**
    * Requested modal state. Set it or call `show()` to open; clear it or
    * call `close()` to close. An in-progress presentation settles before the
-   * dialog applies the latest request. Imperative openings reflect their
-   * settled state to the host attribute.
+   * dialog applies the latest request. The host attribute mirrors the request.
+   * A user dismissal clears it when the dialog finishes closing.
    * When to use: bind application state to the dialog's modal lifecycle.
    * When NOT to use: do not manipulate the presentation directly.
    *
    * @default false
    */
-  @Prop({ mutable: true })
+  @Prop({ reflect: true, mutable: true })
   get open(): boolean {
     return this.desiredOpen;
   }
   set open(value: boolean) {
     if (this.reflectingOpen) return;
 
-    this.controlled = true;
     this.requestOpen(value);
   }
 
@@ -213,11 +213,9 @@ export class KiDialog {
   private actual: DialogPhase = 'closed';
   private desiredOpen = false;
   private revision = 0;
-  private controlled = false;
   private reflectingOpen = false;
   private invoker: HTMLElement | undefined;
   private closeReason: KiDialogCloseReason = 'method';
-  private closeReported = false;
   private requestingFullscreenClose = false;
   private dismissal: Dismissal | undefined;
   private exiting: Dismissal | undefined;
@@ -370,13 +368,12 @@ export class KiDialog {
     open: boolean,
     reason: KiDialogCloseReason = 'method',
     invoker?: HTMLElement,
-    reported = false,
   ): void {
     this.desiredOpen = open;
     this.revision++;
     this.invoker = invoker;
     this.closeReason = reason;
-    this.closeReported = !open && (reported || this.closeReported);
+    this.reflectOpen();
     this.handleOpenChange();
   }
 
@@ -395,11 +392,10 @@ export class KiDialog {
       if (typeof dialog.requestClose === 'function') {
         dialog.requestClose();
         if (!dialog.hasAttribute('open') && !this.dismissal) {
-          this.requestOpen(false, 'command');
-          this.beginDismissal(true);
+          this.beginDismissal('command', { nativeAlreadyClosing: true });
         }
       } else if (dialog.dispatchEvent(new globalThis.Event('cancel', { cancelable: true }))) {
-        this.requestOpen(false, 'command');
+        this.beginDismissal('command');
       }
     } finally {
       this.requestingCommandClose = false;
@@ -428,7 +424,7 @@ export class KiDialog {
       this.requestFullscreenClose('escape');
     } else {
       this.withOpening(() => {
-        this.requestOpen(false, 'escape');
+        this.beginDismissal('escape');
       });
     }
   };
@@ -463,22 +459,22 @@ export class KiDialog {
       const revision = this.revision;
       try {
         const accepted = !this.kiClose.emit({ reason, openingId: opening.id }).defaultPrevented;
-        if (accepted) {
-          if (this.revision === revision) this.requestOpen(false, reason, undefined, true);
-          else if (!this.desiredOpen) this.closeReported = true;
-        }
+        if (accepted) this.beginDismissal(reason, { reported: true, revision });
       } finally {
         this.requestingFullscreenClose = false;
       }
     });
   }
 
-  private beginDismissal(nativeAlreadyClosing = false): void {
+  private beginDismissal(
+    reason: KiDialogCloseReason,
+    { nativeAlreadyClosing = false, reported = false, revision = this.revision } = {},
+  ): void {
     const dialog = this.dialog;
     const opening = this.opening;
     if (!dialog || !opening) return;
 
-    const dismissal = { opening, reason: this.closeReason, reported: this.closeReported };
+    const dismissal = { opening, reason, reported, revision };
     this.dismissal = dismissal;
     this.actual = 'closing';
     this.opening = undefined;
@@ -500,15 +496,15 @@ export class KiDialog {
     // Autofocus can close the native panel before showModal() returns.
     this.confirmPresentation();
     if (!this.opening) return;
-    this.requestOpen(false, this.requestingCommandClose ? 'command' : 'method');
-    this.beginDismissal(true);
+    this.beginDismissal(this.requestingCommandClose ? 'command' : 'method', {
+      nativeAlreadyClosing: true,
+    });
   };
 
   private readonly handleNativeClose = (event: Event): void => {
     if (event.target !== this.dialog || this.dialog.open) return;
     if (!this.dismissal && this.opening) {
-      this.requestOpen(false);
-      this.beginDismissal(true);
+      this.beginDismissal('method', { nativeAlreadyClosing: true });
     }
     const dismissal = this.dismissal;
     if (!dismissal || this.exiting === dismissal) return;
@@ -530,12 +526,12 @@ export class KiDialog {
     });
   };
 
-  private finishDismissal({ opening, reason, reported }: Dismissal): void {
+  private finishDismissal({ opening, reason, reported, revision }: Dismissal): void {
     this.dismissal = undefined;
     this.exiting = undefined;
-    this.closeReported = false;
     this.actual = 'closed';
-    this.reflectSettledOpen();
+    // A newer instruction may already be asking for a successor.
+    if (revision === this.revision) this.open = false;
     if (!this.desiredOpen && this.host.isConnected) {
       if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
       else this.moveHostFallbackFocusToBody();
@@ -579,7 +575,7 @@ export class KiDialog {
     }
 
     this.withOpening(() => {
-      this.requestOpen(false, 'backdrop');
+      this.beginDismissal('backdrop');
     });
   };
 
@@ -691,11 +687,10 @@ export class KiDialog {
     settlement?.resolve();
   }
 
-  private reflectSettledOpen(): void {
-    if (this.controlled) return;
+  private reflectOpen(): void {
     this.reflectingOpen = true;
     try {
-      this.host.toggleAttribute('open', this.actual === 'open');
+      this.host.toggleAttribute('open', this.desiredOpen);
     } finally {
       this.reflectingOpen = false;
     }
@@ -706,7 +701,7 @@ export class KiDialog {
     const transition = nextDialogTransition(this.actual, this.desiredOpen);
     if (this.actual === 'opening' || this.actual === 'closing') return;
     if (transition === 'closing') {
-      this.beginDismissal();
+      this.beginDismissal(this.closeReason);
       return;
     }
 
@@ -755,15 +750,13 @@ export class KiDialog {
       this.presentationAttempt = undefined;
       if (dialog.open && dialog.matches(':modal')) {
         this.actual = 'open';
-        this.reflectSettledOpen();
         this.releaseModal?.();
         this.releaseModal = registerOverlayModal(dialog);
       } else if (!this.dismissal) {
         this.actual = 'closed';
         this.opening = undefined;
         // A veto discards this attempt. A newer instruction still gets a turn.
-        if (this.revision === revision) this.desiredOpen = false;
-        this.reflectSettledOpen();
+        if (this.revision === revision) this.open = false;
       }
     }
 
