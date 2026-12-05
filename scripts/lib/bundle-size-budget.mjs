@@ -706,6 +706,15 @@ const CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS = {
   mcpAppsForm: { gzip: 191, brotli: 259 },
 };
 
+// Spec 309's first-paint invariant fixes leave the released browser entry
+// within its allowance. With bundled zlib, keep 64 B above the measured
+// document and startup overruns.
+const SSR_INVARIANTS_SHARED_DELTAS = {
+  mcpApps: { raw: 256, gzip: 159, brotli: 77 },
+  mcpAppsForm: { brotli: 71 },
+  mcpServer: { raw: 256, gzip: 151 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -773,6 +782,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     STENCIL_4456_CONTROL_STATE_SHARED_DELTAS,
     SSR_SCOPED_EXAMPLES_MERGE_SHARED_DELTAS,
     CONTROL_STATE_GENUI_MERGE_SHARED_DELTAS,
+    SSR_INVARIANTS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
