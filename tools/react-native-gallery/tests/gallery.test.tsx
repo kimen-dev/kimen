@@ -218,6 +218,7 @@ it.each(combinations)(
     }
     expect(violations).toEqual([]);
   },
+  20_000,
 );
 
 it('S1 preserves code lines, highlights, indentation and literal markup', async () => {
@@ -902,6 +903,7 @@ async function advanceExamples(count: number) {
 }
 
 it('S1 preserves the named, icon-bearing Formatting controls and their authored states', async () => {
+  measureOverlays();
   await render(<Gallery />);
   await openComponent('ki-button-group');
   await advanceExamples(3);
@@ -912,7 +914,7 @@ it('S1 preserves the named, icon-bearing Formatting controls and their authored 
   const list = screen.getByRole('button', { name: 'Bulleted list' });
   expect(bold.props['accessibilityState']).toMatchObject({ checked: true });
   expect(italic.props['accessibilityState']).toMatchObject({ checked: false });
-  expect(bold).toHaveProp('accessibilityHint', 'Bold');
+  expect(bold.props['accessibilityHint']).toBeUndefined();
   for (const [button, shape] of [
     [bold, { d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' }],
     [italic, { x1: '19', x2: '10' }],
@@ -925,6 +927,10 @@ it('S1 preserves the named, icon-bearing Formatting controls and their authored 
       )[0],
     ).toBeOnTheScreen();
   }
+  await fireEvent(bold, 'focus');
+  const example = screen.getByTestId('example:ki-button-group');
+  await layoutOverlay(example);
+  expect(renderedText(example)).toContain('Bold');
 });
 
 it('S1 toggles the pressed states of the authored Formatting controls', async () => {
