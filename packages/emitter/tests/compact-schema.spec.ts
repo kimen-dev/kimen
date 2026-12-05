@@ -9,6 +9,7 @@ import {
   uiSpecComponentJsonSchema,
   uiSpecJsonSchema as hostSchema,
 } from '../src/compact.js';
+import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
 
 const options = { components: ['ki-badge', 'ki-card', 'ki-chart'] };
 
@@ -51,74 +52,83 @@ describe('compact UI spec schemas', () => {
     },
   );
 
-  it('S14 agrees with registration validation on both sides of effective chart bounds', () => {
-    const stock = catalogData.components['ki-chart'];
-    const registered = createCatalog({
-      components: {
-        'ki-chart': {
-          ...stock,
-          props: {
-            ...stock.props,
-            bins: { ...stock.props.bins, maximum: 3 },
-            'bin-width': { ...stock.props['bin-width'], minimum: 1 },
-          },
-        },
-      },
-    });
-    if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
-    const { catalog } = registered;
-    const opts = { components: ['ki-chart'] };
-    const schemas = [
-      uiSpecJsonSchema(catalog, opts),
-      hostSchema(catalog, opts),
-      uiSpecComponentJsonSchema(catalog, 'ki-chart', opts),
-    ].map((result) => compile(artifact(result)));
-    for (const [field, values] of [
-      [
-        'bins',
-        [
-          [0, false],
-          [1, true],
-          [2, true],
-          [3, true],
-          [4, false],
-          [3.5, false],
-          ['3', false],
-        ],
-      ],
-      [
-        'bin-width',
-        [
-          [0, false],
-          [0.5, false],
-          [1, true],
-          [2, true],
-        ],
-      ],
-    ] as const) {
-      for (const [value, accepted] of values) {
-        const sample = {
-          version: 1,
-          root: {
-            component: 'ki-chart',
+  it.each([false, true])(
+    'S14 schema, prompt and validator agree on chart bounds (restricted %s)',
+    (restricted) => {
+      const stock = catalogData.components['ki-chart'];
+      const registered = createCatalog({
+        components: {
+          'ki-chart': {
+            ...stock,
             props: {
-              type: 'histogram',
-              heading: 'Runs',
-              description: 'Daily runs',
-              data: { rows: [{ runs: 1 }] },
-              x: { field: 'runs', type: 'quantitative' },
-              [field]: value,
+              ...stock.props,
+              ...(restricted && { type: { ...stock.props.type, values: ['histogram'] } }),
+              bins: { ...stock.props.bins, maximum: 3 },
+              'bin-width': { ...stock.props['bin-width'], minimum: 1 },
             },
           },
-        };
-        expect(validateUiSpec(sample, { catalog }).ok, `${field}=${JSON.stringify(value)}`).toBe(
-          accepted,
-        );
-        for (const schema of schemas)
-          expect(schema(sample), `${field}=${JSON.stringify(value)}`).toBe(accepted);
+        },
+      });
+      if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+      const { catalog } = registered;
+      const opts = { components: ['ki-chart'] };
+      const schemas = [
+        ...(restricted ? [] : [uiSpecJsonSchema(catalog, opts)]),
+        hostSchema(catalog, opts),
+        uiSpecComponentJsonSchema(catalog, 'ki-chart', opts),
+      ].map((result) => compile(artifact(result)));
+      const prompt = hostPrompt(catalog, opts);
+      expect(prompt.ok && prompt.artifact).toContain(
+        'bin-count-bins: {"type":"integer","minimum":1,"maximum":3}',
+      );
+      expect(prompt.ok && prompt.artifact).not.toMatch(/^ {2}- bin-count: .*"maximum":100/mu);
+      for (const [field, values] of [
+        [
+          'bins',
+          [
+            [0, false],
+            [1, true],
+            [2, true],
+            [3, true],
+            [4, false],
+            [3.5, false],
+            ['3', false],
+          ],
+        ],
+        [
+          'bin-width',
+          [
+            [0, false],
+            [0.5, false],
+            [1, true],
+            [2, true],
+          ],
+        ],
+      ] as const) {
+        for (const [value, accepted] of values) {
+          const sample = {
+            version: 1,
+            root: {
+              component: 'ki-chart',
+              props: {
+                type: 'histogram',
+                heading: 'Runs',
+                description: 'Daily runs',
+                data: { rows: [{ runs: 1 }] },
+                x: { field: 'runs', type: 'quantitative' },
+                [field]: value,
+              },
+            },
+          };
+          expect(validateUiSpec(sample, { catalog }).ok, `${field}=${JSON.stringify(value)}`).toBe(
+            accepted,
+          );
+          for (const schema of schemas)
+            expect(schema(sample), `${field}=${JSON.stringify(value)}`).toBe(accepted);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('S3 advertises nested allowed components without full prop detail', () => {
     const schema = artifact(uiSpecCompactJsonSchema(catalogData, options));

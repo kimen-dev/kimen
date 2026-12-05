@@ -4,7 +4,6 @@ import {
   chartPlotContracts,
   chartPlotProfile,
   type ChartPlotContract,
-  type ChartPlotProfile,
   dialogActionEvent,
   isChartPlotField,
 } from '@kimen/catalog';
@@ -26,13 +25,18 @@ const chipEvents = (input: boolean) =>
   `an action name fires on ki-change for filter${input ? removalEvent : ''} and ki-activate for assist, based on the chip or parent group type`;
 
 function plotLines(plots: [string, ChartPlotContract][], props: CatalogEntry['props']) {
-  const profiles = new Set<ChartPlotProfile>();
+  const profiles = new Map<string, string>();
   const fields = (constraints: ChartPlotContract['required']) =>
     Object.entries(constraints)
-      .filter(([name]) => Object.hasOwn(props, name))
-      .map(([name, profile]) => {
-        profiles.add(profile);
-        return `${name} (${profile})`;
+      .flatMap(([name, profile]) => {
+        const constraint = props[name];
+        const shape = constraint && chartPlotProfile(profile, constraint);
+        if (!shape) return [];
+        const schema = JSON.stringify(shape);
+        const key =
+          schema === JSON.stringify(chartPlotProfile(profile)) ? profile : `${profile}-${name}`;
+        profiles.set(key, schema);
+        return [`${name} (${key})`];
       })
       .join(', ');
   const rows = plots.map(
@@ -43,10 +47,7 @@ function plotLines(plots: [string, ChartPlotContract][], props: CatalogEntry['pr
     '- Plots:',
     ...rows,
     '- Plot profiles (JSON Schema):',
-    ...Array.from(
-      profiles,
-      (profile) => `  - ${profile}: ${JSON.stringify(chartPlotProfile(profile))}`,
-    ),
+    ...Array.from(profiles, ([profile, schema]) => `  - ${profile}: ${schema}`),
   ];
 }
 
@@ -60,9 +61,11 @@ function hostComponent(
   inputChip: boolean,
 ): readonly string[] {
   const chipAction = tag === 'ki-chip' ? chipEvents(inputChip) : undefined;
-  if (!filtered) return componentBlock(tag, entry, compact, quoteValues, { action: chipAction });
-  const prose = filter.prose(entry, closedTree);
   const plots = tag === 'ki-chart' ? chartPlotContracts(entry.props) : undefined;
+  const profiles = plots ? plotLines(plots, entry.props) : undefined;
+  if (!filtered)
+    return componentBlock(tag, entry, compact, quoteValues, { action: chipAction, profiles });
+  const prose = filter.prose(entry, closedTree);
   const props = Object.entries(prose.props).flatMap(([name, constraint]) => {
     if (plots && isChartPlotField(name)) {
       return constraint.description ? [`  - \`${name}\` — ${constraint.description}`] : [];
@@ -85,7 +88,7 @@ function hostComponent(
       : null);
   return componentBlock(tag, prose, compact, quoteValues, {
     omitEmpty: true,
-    profiles: plots ? plotLines(plots, entry.props) : undefined,
+    profiles,
     props,
     action,
     activation: dialog,

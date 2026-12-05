@@ -123,8 +123,8 @@ Feature: Catalog options for an MCP host
   # S14
   Scenario: Publish the constraints of a registered chart
     Given a registered chart declares narrower limits for a plot option
-    When the host derives a schema for the chart
-    Then the schema and the catalog agree on the accepted values for that option
+    When the host derives guidance and a schema for the chart
+    Then the prompt, schema and catalog agree on the accepted values for that option
 
   # S15
   Scenario: Reject chart registrations that cannot produce a usable plot
