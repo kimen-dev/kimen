@@ -16,8 +16,8 @@ import {
   createKimenSurfaceResource,
   KIMEN_ACTION_TOOL,
   SURFACE_ACTION_RELAY_PREFIX,
-  surfaceToolResult,
 } from '../src/index.js';
+import { sdkResult, sdkToolResult } from './sdk-result.js';
 import { confirmSurface, TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 const FRAME_TITLE = 'Kimen surface';
@@ -54,9 +54,9 @@ it('S15 relays an activated control to the reference host message handler', asyn
   bridge.oncalltool = (params) => {
     calls.push(params);
     // The integrating server: acknowledges the declared action, asks for relay.
-    return Promise.resolve({
-      ...acknowledgeSurfaceAction(String(params.arguments?.['action']), { relay: true }),
-    });
+    return Promise.resolve(
+      sdkResult(acknowledgeSurfaceAction(String(params.arguments?.['action']), { relay: true })),
+    );
   };
   bridge.onmessage = (params) => {
     messages.push(params);
@@ -76,7 +76,7 @@ it('S15 relays an activated control to the reference host message handler', asyn
   await initialized;
 
   await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(surfaceToolResult(confirmSurface, 'Confirm the order'));
+  await bridge.sendToolResult(sdkToolResult(confirmSurface, 'Confirm the order'));
   await page
     .frameLocator(page.getByTitle(FRAME_TITLE))
     .getByRole('button', { name: 'Confirm' })

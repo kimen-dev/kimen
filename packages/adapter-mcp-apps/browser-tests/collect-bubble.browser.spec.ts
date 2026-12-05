@@ -10,7 +10,8 @@ import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/
 import { afterEach, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { createKimenSurfaceResource, surfaceToolResult } from '../src/index.js';
+import { createKimenSurfaceResource } from '../src/index.js';
+import { sdkToolResult } from './sdk-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 const FRAME_TITLE = 'Kimen surface';
@@ -109,7 +110,7 @@ it('S13 the browser bubble of a blocked action opens on the field that takes the
   });
   await initialized;
   await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(surfaceToolResult(formSpec, 'A form'));
+  await bridge.sendToolResult(sdkToolResult(formSpec, 'A form'));
 
   const surface = page.frameLocator(page.getByTitle(FRAME_TITLE));
   await surface.getByRole('spinbutton', { name: 'Quantity' }).fill('two');

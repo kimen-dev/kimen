@@ -9,7 +9,8 @@ import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/
 import { afterEach, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
-import { createKimenSurfaceResource, surfaceToolResult } from '../src/index.js';
+import { createKimenSurfaceResource } from '../src/index.js';
+import { sdkToolResult } from './sdk-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 const browserCommands = commands as unknown as {
@@ -119,7 +120,7 @@ it('S2 the first accepted result replaces the waiting placeholder', async () => 
   expect(placeholder(mount)).not.toBeNull();
 
   await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(surfaceToolResult(acceptedSpec, 'In stock'));
+  await bridge.sendToolResult(sdkToolResult(acceptedSpec, 'In stock'));
 
   await expect.poll(() => mount.querySelector('ki-card')).not.toBeNull();
   expect(mount.querySelector('ki-skeleton')).toBeNull();
@@ -131,7 +132,7 @@ it('S3 a refused result leaves the waiting placeholder in place', async () => {
   const skeleton = placeholder(mount);
 
   await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(surfaceToolResult(refusedSpec, 'Refused'));
+  await bridge.sendToolResult(sdkToolResult(refusedSpec, 'Refused'));
   // A later accepted result proves the refused one was processed first.
   await new Promise((resolve) => setTimeout(resolve, 200));
 
@@ -142,7 +143,7 @@ it('S3 a refused result leaves the waiting placeholder in place', async () => {
 it('S4 a re-created surface whose host sends no result again shows the placeholder, not an empty page', async () => {
   const first = await embed();
   await first.bridge.sendToolInput({ arguments: {} });
-  await first.bridge.sendToolResult(surfaceToolResult(acceptedSpec, 'In stock'));
+  await first.bridge.sendToolResult(sdkToolResult(acceptedSpec, 'In stock'));
   await expect.poll(() => first.mount.querySelector('ki-card')).not.toBeNull();
   await first.bridge.teardownResource({});
   await first.bridge.close();

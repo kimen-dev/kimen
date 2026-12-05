@@ -12,7 +12,8 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { DATA_PROFILE } from '../src/generated/surface-profile-data.js';
 import { FORM_PROFILE } from '../src/generated/surface-profile-form.js';
-import { defineKimenSurface, SURFACE_DOCUMENT, surfaceToolResult } from '../src/index.js';
+import { defineKimenSurface, SURFACE_DOCUMENT } from '../src/index.js';
+import { sdkToolResult } from './sdk-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 declare module 'vitest' {
@@ -103,7 +104,7 @@ async function embed(document_: string, theme: 'dark' | 'light' = 'light'): Prom
 /** Delivers one result the way a host does: the tool input, then the result. */
 async function deliver({ bridge }: Mounted, spec: unknown): Promise<void> {
   await bridge.sendToolInput({ arguments: {} });
-  await bridge.sendToolResult(surfaceToolResult(spec, 'Result'));
+  await bridge.sendToolResult(sdkToolResult(spec, 'Result'));
 }
 
 /** Gives a refused result time to be processed before the mount point is read. */

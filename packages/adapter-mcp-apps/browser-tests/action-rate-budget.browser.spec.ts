@@ -18,8 +18,8 @@ import {
   acknowledgeSurfaceAction,
   createKimenSurfaceResource,
   KIMEN_ACTION_TOOL,
-  surfaceToolResult,
 } from '../src/index.js';
+import { sdkResult, sdkToolResult } from './sdk-result.js';
 import { TEXT_MESSAGE_CAPABILITIES } from '../tests/spec-messages.js';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -173,9 +173,9 @@ describe('S2 a bound event that fires every millisecond cannot flood the host', 
     bridge.oncalltool = (params) => {
       if (params.name === KIMEN_ACTION_TOOL) calls += 1;
       // The integrating server relays every action it is sent (spec 040).
-      return Promise.resolve({
-        ...acknowledgeSurfaceAction(String(params.arguments?.['action']), { relay: true }),
-      });
+      return Promise.resolve(
+        sdkResult(acknowledgeSurfaceAction(String(params.arguments?.['action']), { relay: true })),
+      );
     };
     bridge.onmessage = (params) => {
       messages.push(params);
@@ -194,7 +194,7 @@ describe('S2 a bound event that fires every millisecond cannot flood the host', 
     await initialized;
     await bridge.sendToolInput({ arguments: {} });
     await bridge.sendToolResult(
-      surfaceToolResult({ actions: ['slide'], root: hiddenCarousel, version: 1 }, 'Highlights'),
+      sdkToolResult({ actions: ['slide'], root: hiddenCarousel, version: 1 }, 'Highlights'),
     );
     const seen = await during(view.document, () => calls);
     expect(seen).toBeGreaterThanOrEqual(10);
