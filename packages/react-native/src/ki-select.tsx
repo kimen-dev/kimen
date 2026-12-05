@@ -34,8 +34,8 @@ export function KiSelect(props: KiSelectProps): ReactElement {
       content: text.children,
       hideCaption: text.hideCaption,
       renderCaption: fallback
-        ? (props) => (
-            <OptionCaption key={child.key} {...props} fallback={fallback}>
+        ? (captionProps) => (
+            <OptionCaption key={child.key} {...captionProps} fallback={fallback}>
               {text.children}
             </OptionCaption>
           )

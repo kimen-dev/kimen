@@ -23,7 +23,7 @@ export function KiOption(props: KiOptionProps): ReactElement | null {
       {...presentation}
       renderCaption={
         captionFallback
-          ? (props) => <OptionCaption {...props} fallback={captionFallback} />
+          ? (captionProps) => <OptionCaption {...captionProps} fallback={captionFallback} />
           : undefined
       }
     />
