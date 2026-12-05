@@ -6904,7 +6904,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "apply a chart range, view mode, or another immediate setting.";
     };
     readonly "ki-select": {
-      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.";
+      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.";
       readonly events: {
         readonly change: "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent.";
       };

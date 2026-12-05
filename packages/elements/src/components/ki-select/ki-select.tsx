@@ -79,6 +79,9 @@ interface CommitState {
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
  *
+ * On web, closed-state typeahead opens the list on the matching enabled option.
+ * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+ *
  * @whenToUse choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
  * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -350,7 +353,7 @@ export class KiSelect {
    * Sets an error of the application's own, such as a server-side or
    * cross-field rule. While `message` is not empty the control is invalid,
    * blocks its form and reports that message, and it keeps doing so through
-   * the user's edits until `setCustomValidity('')` clears it.
+   * the user's edits. A form reset or `setCustomValidity('')` clears it.
    * When NOT to use: do not use it for `required` or other constraints the
    * control already enforces.
    */

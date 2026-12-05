@@ -15,8 +15,8 @@ approval marker.
 First Kimen popup control and first combobox: `<ki-select>` lets a person
 choose exactly one option from its `<ki-option>` children, closed by
 default, following the APG **select-only combobox** keyboard contract the
-spec approved (no typeahead in v1 per charter; Tab closes discarding, the
-spec's default reading pending gate 1), form-associated via
+spec approved, including closed-state typeahead on matching options (S27)
+and discard on Tab (S21). The control is form-associated via
 ElementInternals per the 002/003 pattern. Technical approach — fixed by one
 platform constraint: the APG pattern is IDREF-wired
 (`aria-activedescendant`, `aria-controls`), and IDREFs cannot cross shadow
@@ -111,9 +111,8 @@ purely additive.
 - **Art. II — Specs before code (NON-NEGOTIABLE)**: implements exactly
   `specs/005-ki-select/feature.feature` S1–S25; all five families are covered
   (see spec table);
-  nothing in this plan exceeds the approved scenarios — no typeahead
-  (FR-007's explicit exception, gate-1 open question), no
-  multiselect/size/tone axes, no Alt+Arrow or PageUp/PageDown optional
+  S27 covers prefix matching among existing options. The plan excludes
+  editable search, multiselect, size/tone axes, Alt+Arrow or PageUp/PageDown optional
   keys, no invalid visual treatment, no validation-message display, no
   `ki-*` events, no option grouping. **PASS**
 - **Art. III — Test-first, deterministic gates (NON-NEGOTIABLE)**: RED
@@ -178,7 +177,7 @@ purely additive.
   no "popup base" or "FormControlBase" abstraction speculated (the
   extraction question stays deferred as recorded since 006); sibling
   decisions are CITED and reused, not re-derived (research header list);
-  no speculative surface (no typeahead, no size/tone, no open/close
+  no speculative surface (no editable search, no size/tone, no open/close
   events, no `selected` on ki-option, no optional APG keys); native
   machinery wherever a native mechanism exists (button trigger, label
   association, donor-sourced validity), hand-rolled ONLY where shadow
@@ -261,8 +260,8 @@ by agent or human.
   the options are too many to show at once (roughly five or more) or
   space is limited. When NOT to use — two to four always-visible choices
   (use ki-radio-group), on/off decisions (ki-switch or ki-checkbox), free
-  or searchable text entry (ki-input; this select has no typeahead in
-  v1), multiple selection (out of v1), command menus or navigation (not a
+  or searchable text entry (ki-input; Select typeahead highlights a matching
+  option), multiple selection (out of v1), command menus or navigation (not a
   menu component).
 - **Guardrail/security boundary** (Art. VIII): none — no spec rendering,
   declared actions or adapter surface touched.

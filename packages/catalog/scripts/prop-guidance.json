@@ -9607,7 +9607,7 @@
       "props.value": [1, 2, 3]
     },
     "ki-select": {
-      "description": [0, 1],
+      "description": [0, 1, 2],
       "whenNotToUse": [0],
       "props.custom-error": [0, 1, 2, 6],
       "props.disabled": [0],

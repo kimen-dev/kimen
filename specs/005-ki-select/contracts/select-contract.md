@@ -122,10 +122,11 @@ highlight on the selected option, else the first enabled (S7, S23);
 Home/End open with the first/last enabled highlighted. Open — arrows move
 the highlight over enabled options without wrapping (S22), Home/End jump
 (S10), Enter/Space commit and close (S8), Escape closes discarding (S9),
-Tab closes discarding and moves focus on (S21 — spec default reading,
-gate-1 pending). Printable-character typeahead, Alt+Arrow shortcuts and
-PageUp/PageDown are NOT part of the v1 contract (charter exclusion /
-Art. II).
+Tab closes discarding and moves focus on (S21). Closed-state typeahead opens the list on the matching enabled option (S27).
+Without a prefix match, it opens on the selected option or the first enabled option.
+Typing while open moves the highlight by label prefix. Enter or Space
+commits the highlighted option. Use `ki-input` for editable search.
+Alt+Arrow shortcuts and PageUp/PageDown are outside the keyboard contract.
 
 ## CSS custom properties (component token layer)
 

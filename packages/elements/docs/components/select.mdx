@@ -89,6 +89,13 @@ button carrying the combobox role), `::part(label)`, `::part(value)`
 (displayed selection or placeholder), `::part(indicator)`,
 `::part(listbox)` and `::part(option)` (mirrored row).
 
+## Keyboard
+
+Typing a prefix while the closed control is focused opens the list and
+highlights the matching enabled option. While the list is open, typeahead
+moves the highlight among existing labels. Press Enter or Space to commit.
+Use `ki-input` for editable text.
+
 ## Accessibility
 
 - The visible `label` names the combobox trigger; it is mandatory.

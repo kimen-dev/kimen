@@ -10,6 +10,9 @@ import type { View } from "react-native";
  * `setCustomValidity(message)`, `validity`, `validationMessage` and
  * `willValidate` synchronously on a defined custom element.
  *
+ * On web, closed-state typeahead opens the list on the matching enabled option.
+ * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+ *
  * When to use: choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
  *

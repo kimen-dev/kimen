@@ -282,6 +282,8 @@ Gestures, transcribed from the APG select-only combobox against FR-007
 | closed | trigger click (pointer, or native Enter/Space button activation — ONE code path, the platform synthesizes `click` for both) | open; highlight = selected option, else first enabled (S7, S23) |
 | closed | Arrow Down / Arrow Up | open; highlight = selected option, else first enabled (S7, S23, FR-007) |
 | closed | Home / End | open; highlight = first / last enabled option (FR-007 — contract without S-ID, unit-covered) |
+| closed | printable characters | open and highlight the matching enabled option by label prefix (S27), starting after the selected option |
+| open | printable characters | move the highlight among matching enabled options (S27) |
 | open | Arrow Down / Arrow Up | move highlight to next/previous ENABLED option, NO wrap at either end (FR-007), skipping disabled runs (S22) |
 | open | Home / End | highlight first / last enabled option (S10) |
 | open | Enter / Space | COMMIT the highlight (D6) and close (S8); `preventDefault()` on keydown so the native button activation cannot re-toggle |
@@ -294,12 +296,7 @@ Gestures, transcribed from the APG select-only combobox against FR-007
 | open | focus leaves the component (`focusout` to an outside target) | close, discard (light-dismiss family; keyboard exit is S21's Tab) |
 | open | select becomes disabled (attribute or fieldset) | close, discard (spec edge case, D3) |
 
-**Excluded with the pattern in hand** (each recorded, none silently
-dropped): printable-character type-ahead — APG-required for the pattern
-but read under the charter's "NO typeahead" exclusion; FR-007 states the
-exception explicitly and the spec flags it as a gate-1 open question (if
-included, a new appended scenario lands before implementation).
-`Alt+Arrow Down` (open without moving highlight) and `Alt+Arrow Up`
+**Excluded keyboard shortcuts.** `Alt+Arrow Down` (open without moving highlight) and `Alt+Arrow Up`
 (commit and close) — APG-optional, in no approved scenario (Art. II);
 additive later. `PageUp`/`PageDown` ±10 — APG-optional; same treatment.
 
