@@ -332,12 +332,14 @@ export const ssrNativeSubmit = defineBrowserCommand(async ({ page }) =>
     await fixture.getByRole('textbox', { name: 'Topic' }).fill('Early edit');
     await fixture.getByRole('checkbox', { name: 'Updates' }).check();
     const button = fixture.getByRole('button', { name: 'Save preferences' });
-    const display = await button.evaluate((element) => getComputedStyle(element).display);
+    const rounded = await button.evaluate(
+      (element) => Number.parseFloat(getComputedStyle(element).borderStartStartRadius) > 0,
+    );
     await Promise.all([
       fixture.waitForURL((next) => next.searchParams.has('topic')),
       button.click(),
     ]);
-    return { sentinel, display, values: [...new URL(fixture.url()).searchParams], errors };
+    return { sentinel, rounded, values: [...new URL(fixture.url()).searchParams], errors };
   }),
 );
 

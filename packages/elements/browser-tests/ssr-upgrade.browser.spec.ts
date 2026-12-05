@@ -17,7 +17,7 @@ declare module 'vitest/browser' {
     ssrBooleans: (mode: SsrMode) => Promise<BooleanFixtureResult>;
     ssrNativeSubmit: () => Promise<{
       sentinel: string | null;
-      display: string;
+      rounded: boolean;
       values: [string, string][];
       errors: string[];
     }>;
@@ -65,7 +65,7 @@ it('S17: the delayed harness detects an intentional late overwrite', async () =>
 it('S11: clicking the styled native submitter sends the edited fields without scripts', async () => {
   expect(await commands.ssrNativeSubmit()).toEqual({
     sentinel: 'Awaiting enhancement',
-    display: 'inline-flex',
+    rounded: true,
     values: [
       ['topic', 'Early edit'],
       ['updates', 'yes'],

@@ -67,9 +67,7 @@ button[data-ki-button][data-ki-size="xl"] {
 a[href][data-ki-button],
 button[data-ki-button],
 a[href][data-ki-button="secondary"],
-button[data-ki-button="secondary"],
-a[href][data-ki-button="secondary"][data-ki-tone="neutral"],
-button[data-ki-button="secondary"][data-ki-tone="neutral"] {
+a[href][data-ki-button="secondary"][data-ki-tone="neutral"] {
   --_ki-anchor-button-rest-bg: var(--ki-button-secondary-neutral-rest-bg);
   --_ki-anchor-button-rest-fg: var(--ki-button-secondary-neutral-rest-fg);
   --_ki-anchor-button-rest-border: var(--ki-button-secondary-neutral-rest-border);
