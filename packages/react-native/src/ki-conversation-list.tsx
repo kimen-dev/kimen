@@ -16,6 +16,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { passiveAccessibility } from './ai-passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
+import { useFocusOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
@@ -122,6 +123,7 @@ export function KiConversationList(props: KiConversationListProps) {
   const [editing, setEditing] = useState<{ id: string; draft: string }>();
   const [deleting, setDeleting] = useState<KiConversationHistoryItem>();
   const [deleteReport, setDeleteReport] = useState<{ id: string }>();
+  const searchFocus = useFocusOutline();
   const rowTargets = useRef(new Map<string, OverlayFocusTarget>());
   const newChat = useRef<OverlayFocusTarget>(null);
   const renameTarget = useRef<string | undefined>(undefined);
@@ -246,7 +248,9 @@ export function KiConversationList(props: KiConversationListProps) {
           placeholder={searchLabel}
           value={query}
           onChangeText={setQuery}
-          style={{ ...field, flex: undefined }}
+          onFocus={searchFocus.onFocus}
+          onBlur={searchFocus.onBlur}
+          style={{ ...field, flex: undefined, ...searchFocus.outline }}
         />
       )}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap }}>

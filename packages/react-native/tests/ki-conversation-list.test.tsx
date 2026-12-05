@@ -156,3 +156,14 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
     surviving.restore();
   }
 });
+
+it('S4 paints the shared focus ring on conversation search', async () => {
+  await renderNavigation(<KiConversationList items={items} searchable />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  const search = screen.getByLabelText('Search chats');
+  await fireEvent(search, 'focus');
+  expect(search).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(search, 'blur');
+  expect(search).not.toHaveStyle({ outlineWidth: 2 });
+});
