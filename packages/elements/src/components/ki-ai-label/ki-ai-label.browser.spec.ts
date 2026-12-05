@@ -352,29 +352,27 @@ function stateLayer(control: Element) {
   return getComputedStyle(control).backgroundImage.replace(/,\s*none$/u, '');
 }
 
-if (matchMedia('(hover: hover)').matches) {
-  it('S15 paints the same hover layer as the filled secondary button', async (test) => {
-    if (!matchMedia('(hover: hover)').matches)
-      markBrowserNotApplicable(test, 'The primary pointer does not support hover');
-    const label = mountLabel(explanation);
-    const reference = mountReferenceButton();
-    await expect.element(reference).toBeVisible();
-    await expect.element(trigger()).toBeVisible();
-    try {
-      await browserCommands.emulateReducedMotion('reduce');
-      const mark = part(label, 'label');
-      const rest = getComputedStyle(mark).backgroundImage;
-      await reference.hover();
-      const layer = getComputedStyle(reference.element()).backgroundImage;
-      expect(layer).toContain('linear-gradient');
-      await trigger().hover();
-      expect(getComputedStyle(mark).backgroundImage).not.toBe(rest);
-      expect(stateLayer(mark)).toBe(layer);
-    } finally {
-      await browserCommands.emulateReducedMotion(null);
-    }
-  });
-}
+it('S15 paints the same hover layer as the filled secondary button', async (test) => {
+  if (!matchMedia('(hover: hover)').matches)
+    markBrowserNotApplicable(test, 'The primary pointer does not support hover');
+  const label = mountLabel(explanation);
+  const reference = mountReferenceButton();
+  await expect.element(reference).toBeVisible();
+  await expect.element(trigger()).toBeVisible();
+  try {
+    await browserCommands.emulateReducedMotion('reduce');
+    const mark = part(label, 'label');
+    const rest = getComputedStyle(mark).backgroundImage;
+    await reference.hover();
+    const layer = getComputedStyle(reference.element()).backgroundImage;
+    expect(layer).toContain('linear-gradient');
+    await trigger().hover();
+    expect(getComputedStyle(mark).backgroundImage).not.toBe(rest);
+    expect(stateLayer(mark)).toBe(layer);
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
 
 it.each(['no-preference', 'reduce'] as const)(
   'S16 matches the filled secondary button while pressed with motion set to %s',

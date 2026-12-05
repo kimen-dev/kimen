@@ -372,6 +372,20 @@ test('S6 pointer assertions are registered on every engine', () => {
   }
 });
 
+test('AI label S15 keeps its registered hover scenario when the device has no hover', async () => {
+  const source = await readFile(
+    join(
+      repositoryRoot,
+      'packages/elements/src/components/ki-ai-label/ki-ai-label.browser.spec.ts',
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('S15 paints the same hover layer as the filled secondary button'[\s\S]*?markBrowserNotApplicable\(test, 'The primary pointer does not support hover'\)/mu,
+  );
+});
+
 test('S6 local non-Linux visual specs are counted and CI or opt-in preserves them', async () => {
   const configUrl = pathToFileURL(browserConfig).href;
   const specEntries = await Promise.all(
