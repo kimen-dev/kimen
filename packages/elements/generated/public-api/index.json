@@ -2025,7 +2025,7 @@
                 "kinds": [
                   "type"
                 ],
-                "signature": "interface SerializeDocumentOptions extends HydrateDocumentOptions {\n    afterHydrate?(document: any): any | Promise<any>;\n    approximateLineWidth?: number;\n    beforeHydrate?(document: any): any | Promise<any>;\n    prettyHtml?: boolean;\n    removeAttributeQuotes?: boolean;\n    removeBooleanAttributeQuotes?: boolean;\n    removeEmptyAttributes?: boolean;\n    removeHtmlComments?: boolean;\n    fullDocument?: boolean;\n    modes?: ResolutionHandler[];\n}"
+                "signature": "interface SerializeDocumentOptions extends HydrateDocumentOptions {\n    afterHydrate?(document: any): any | Promise<any>;\n    approximateLineWidth?: number;\n    beforeHydrate?(document: any): any | Promise<any>;\n    prettyHtml?: boolean;\n    removeAttributeQuotes?: boolean;\n    removeBooleanAttributeQuotes?: boolean;\n    removeEmptyAttributes?: boolean;\n    removeHtmlComments?: boolean;\n    fullDocument?: boolean;\n    modes?: ResolutionHandler[];\n    buildId?: string | undefined;\n    canonicalUrl?: string | undefined;\n    clientHydrateAnnotations?: boolean | undefined;\n    constrainTimeouts?: boolean | undefined;\n    cookie?: string | undefined;\n    direction?: string | undefined;\n    excludeComponents?: string[] | undefined;\n    language?: string | undefined;\n    maxHydrateCount?: number | undefined;\n    referrer?: string | undefined;\n    removeScripts?: boolean | undefined;\n    removeUnusedStyles?: boolean | undefined;\n    resourcesUrl?: string | undefined;\n    runtimeLogging?: boolean | undefined;\n    staticComponents?: string[] | undefined;\n    timeout?: number | undefined;\n    title?: string | undefined;\n    url?: string | undefined;\n    userAgent?: string | undefined;\n    serializeShadowRoot?: boolean | \"declarative-shadow-dom\" | \"scoped\" | { \"declarative-shadow-dom\"?: string[]; scoped?: string[]; default: \"declarative-shadow-dom\" | \"scoped\"; } | undefined;\n}"
               },
               "renderToString": {
                 "kinds": [
@@ -144019,5 +144019,5 @@
       }
     }
   },
-  "surfaceSha256": "620f6039b6ce5b241c03bbc9758e9c1b74ddc26656e5ad1de933c8eb5ba5aa24"
+  "surfaceSha256": "f8e828ae061c595eaa1f27cae8424112c5070dc5312245deead0f8ee986325f8"
 }

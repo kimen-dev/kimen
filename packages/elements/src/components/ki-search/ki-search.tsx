@@ -592,7 +592,9 @@ export class KiSearch {
         )}
         {recent.length > 0 && (
           <div role="group" part="recent" aria-labelledby="recent-label">
-            <p id="recent-label">{this.recentLabel}</p>
+            <p id="recent-label" class="recent-label">
+              {this.recentLabel}
+            </p>
             {recent.map((row, index) => (
               <div class="recent-row" key={index}>
                 <button

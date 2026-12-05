@@ -26,6 +26,39 @@ const nodeConfig = join(repositoryRoot, 'packages/elements/vitest.node.config.ts
 const suiteGate = join(repositoryRoot, 'scripts/gates/gates-suite.sh');
 const temporaryRoot = await realpath(tmpdir());
 
+test('the Next gate rejects an empty Node test file', async () => {
+  const fixture = await mkdtemp(join(temporaryRoot, 'next-empty-tests-'));
+  const path = join(fixture, 'next.browser.spec.mjs');
+  const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      {
+        encoding: 'utf8',
+        env,
+      },
+    );
+  try {
+    const runner = await readFile(
+      join(repositoryRoot, 'packages/react/scripts/test-next-browser.mjs'),
+      'utf8',
+    );
+    assert.match(runner, /--test-reporter=/u);
+    await writeFile(path, '');
+    const empty = run();
+    assert.equal(empty.status, 1, empty.stderr);
+    assert.match(empty.stderr, /ran zero tests/u);
+    await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
+    const executed = run();
+    assert.equal(executed.status, 0, executed.stderr);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
 const executableScript = [
   'import { chromium, firefox, webkit } from',
   "  './packages/elements/node_modules/playwright/index.mjs';",
@@ -117,6 +150,18 @@ async function readBrowserEvidence(fixture) {
   const namespaces = await readdir(directory);
   assert.equal(namespaces.length, 1);
   return readFile(join(directory, namespaces[0], 'gate-evidence/current-run.tsv'), 'utf8');
+}
+
+function loggedCommands(log) {
+  return log
+    .trim()
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/ --reporter=default --reporter=\S+$/u, '')
+        .replace(' --exclude=**/ssr-*.browser.spec.ts', '')
+        .replace(/ --$/u, ''),
+    );
 }
 
 const diagnostic = (result) => `${result.stdout}\n${result.stderr}`;
@@ -373,13 +418,14 @@ test('S6 browser gate fails clearly when its isolated exact binary is absent', a
 test('S6 browser gate typechecks then runs only the requested prepared engine', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'firefox' });
   const result = runBrowserGate(fixture, 'firefox');
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(commands, [
     'firefox|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'firefox|exec nx run @kimen/elements:test-browser --skipNxCache',
+    'firefox|exec nx run @kimen/elements:test-browser --skipNxCache -- --project=firefox-light ssr-',
     'firefox|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'firefox|exec nx run @kimen/animation:test-browser --skipNxCache',
   ]);
@@ -394,7 +440,7 @@ test('S6 browser gate typechecks then runs only the requested prepared engine', 
 test('S6 browser gate runs one shard of the elements suite when asked', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
   const first = runBrowserGate(fixture, 'chromium', { KIMEN_BROWSER_SHARD: '1/2' });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(first.status, 0, diagnostic(first));
@@ -408,12 +454,13 @@ test('S6 browser gate runs one shard of the elements suite when asked', async (t
 test('S6 the last browser shard also runs the Chromium-only suites, once', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
   const last = runBrowserGate(fixture, 'chromium', { KIMEN_BROWSER_SHARD: '2/2' });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
 
   assert.equal(last.status, 0, diagnostic(last));
   assert.deepEqual(commands, [
     'chromium|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --shard=2/2',
+    'chromium|exec nx run @kimen/elements:test-browser --skipNxCache -- --project=chromium-light ssr-',
     'chromium|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'chromium|exec node scripts/gates/run-consumer-browser-fixtures.mjs',
     'chromium|exec nx run-many -t test-browser-wrapper --skipNxCache',
@@ -543,7 +590,7 @@ test('S6 an affected last shard runs exactly the suites of affected projects', a
     KIMEN_AFFECTED_PROJECTS: '@kimen/catalog,@kimen/vue',
     KIMEN_BROWSER_SHARD: '4/4',
   });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(result.status, 0, diagnostic(result));
@@ -652,7 +699,7 @@ test('the MCP browser suite runs in required mode with the exact prepared Chromi
     await readBrowserEvidence(fixture),
     /^browser\ttest-browser-mcp-server:chromium\tgreen$/m,
   );
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   assert.equal(
     commands.at(-1),
     'chromium|exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1',
@@ -719,6 +766,30 @@ test('S18 the final shard runs Next SSR acceptance without an opt-in flag', asyn
       new RegExp(`browser\\ttest-next-browser:${engine}\\tgreen`, 'u'),
     );
   }
+});
+
+test('S14 the last shard requires a separate SSR run and verifies discovery', async (t) => {
+  const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
+  const result = runBrowserGate(fixture, 'chromium', { KIMEN_BROWSER_SHARD: '2/2' });
+  assert.equal(result.status, 0, diagnostic(result));
+  assert.match(await readBrowserEvidence(fixture), /browser\ttest-browser-ssr:chromium\tgreen/u);
+  const commands = await readFile(fixture.commandLog, 'utf8');
+  assert.match(commands, /--project=chromium-light ssr-.*--reporter=.*required-browser-tests/u);
+});
+
+test('S14 a green runner without executed acceptance tests fails discovery', async () => {
+  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
+  const spec = (name, state) => ({
+    relativeModuleId: `browser-tests/${name}.browser.spec.ts`,
+    children: { allTests: () => [{ result: () => ({ state }) }] },
+  });
+  const unrelated = spec('input', 'passed');
+  const badge = spec('ssr-badge', 'passed');
+  const skipped = spec('ssr-upgrade', 'skipped');
+  const upgrade = spec('ssr-upgrade', 'passed');
+  assert.match(verifyBrowserDiscovery([skipped]), /ran zero tests/u);
+  assert.match(verifyBrowserDiscovery([unrelated, badge, skipped], true), /ssr-upgrade/u);
+  assert.equal(verifyBrowserDiscovery([badge, upgrade], true), undefined);
 });
 
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {

@@ -565,6 +565,82 @@ export const ssrVisibleInitialStates = defineBrowserCommand(
     }),
 );
 
+export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'delayed', name, async ({ fixture, errors, release }) => {
+    const targets = () =>
+      fixture.locator('ki-date-picker').evaluateAll((fields) =>
+        fields.map((field) => {
+          const shadow = field.shadowRoot;
+          const trigger = (shadow ?? field).querySelector('button[popovertarget]');
+          const target = trigger?.getAttribute('popovertarget');
+          const panel = target && (shadow ?? document).getElementById(target);
+          return Boolean(
+            panel && panel.hasAttribute('popover') && (shadow ?? field).contains(panel),
+          );
+        }),
+      );
+    const before = await targets();
+    release();
+    await waitForUpgrade(fixture, ['ki-date-picker']);
+    await fixture
+      .locator('ki-date-picker button[popovertarget]')
+      .first()
+      .waitFor({ state: 'attached' });
+    return { before, after: await targets(), errors };
+  }),
+);
+
+export const ssrExpandedTree = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'disabled', name, async ({ fixture, errors }) => {
+    const tree = fixture.getByRole('tree', { name: 'Project files' });
+    const branch = tree.getByRole('treeitem', { name: 'Project', exact: true });
+    const group = tree.getByRole('group');
+    await branch.waitFor({ state: 'visible' });
+    await group.getByRole('link', { name: 'Overview' }).waitFor({ state: 'visible' });
+    await group.getByRole('link', { name: 'Settings' }).waitFor({ state: 'visible' });
+    return {
+      expanded: await branch.getAttribute('aria-expanded'),
+      ownsGroup: (await branch.getAttribute('aria-owns')) === (await group.getAttribute('id')),
+      errors,
+    };
+  }),
+);
+
+type SelectValidityHost = HTMLElement & { value: string; validity: ValidityState };
+
+export const ssrScopedSelectValidity = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(
+    page,
+    'delayed',
+    'scoped-select-validity',
+    async ({ fixture, errors, release }) => {
+      const form = fixture.locator('form');
+      const before = await form.evaluate((node: HTMLFormElement) => ({
+        valid: node.checkValidity(),
+        nativeValid: node.querySelector('input')?.validity.valid,
+        values: Array.from(new FormData(node)),
+      }));
+      release();
+      await fixture.waitForFunction(() => {
+        const node = document.querySelector('form');
+        return node && new FormData(node).get('region') === 'eu';
+      });
+      const after = await form.evaluate((node: HTMLFormElement) => {
+        const field = node.querySelector<SelectValidityHost>('ki-select');
+        return { form: node.checkValidity(), select: field?.validity.valid };
+      });
+      await fixture.locator('ki-select').evaluate((field: SelectValidityHost) => {
+        field.value = '';
+      });
+      await fixture.waitForFunction(
+        () => document.querySelector<SelectValidityHost>('ki-select')?.validity.valueMissing,
+      );
+      const cleared = await form.evaluate((node: HTMLFormElement) => node.checkValidity());
+      return { before, after, cleared, errors };
+    },
+  ),
+);
+
 export const ssrDisabledCheckboxGroup = defineBrowserCommand(
   async ({ page }, mode: 'disabled' | 'delayed') =>
     withSsrFixture(page, mode, 'disabled-checkbox-group', async ({ fixture, errors, release }) => {

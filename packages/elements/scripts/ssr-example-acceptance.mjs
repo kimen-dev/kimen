@@ -1,14 +1,16 @@
 // @spec:309-web-ssr-progressive-enhancement
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
-import { renderToString } from '../dist/hydrate/index.mjs';
 import {
   containsOpeningTag,
   documentedExamples,
   exampleFixtures,
 } from './ssr-example-fixtures.mjs';
-import { trackBrowserCalls } from './ssr-browser-apis.mjs';
+import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
+import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { observeSsrBatch } from './ssr-observed-render.mjs';
 import {
   checkFirstPaint,
   composeExample,
@@ -19,6 +21,7 @@ import {
 // Load the generated inventory at test runtime. The catalog build depends on Elements.
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
 const { catalogStructure } = await import(catalogSource.href);
+const { Window } = await import(createRequire(import.meta.resolve('vitest')).resolve('happy-dom'));
 const inventory = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url)));
 const shadowTags = new Set(
   inventory.components
@@ -38,16 +41,11 @@ const modes = [
   ['scoped', 'scoped'],
   ['mixed', mixed],
 ];
-const seen = new Set();
-const failures = [];
-const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
-const fixtures = [...exampleFixtures, ...stateFixtures];
-let fetchAttempts = 0;
-globalThis.fetch = () => {
-  fetchAttempts += 1;
-  throw new Error('Documented examples must not fetch during server rendering');
-};
-
+const annotationModes = [
+  ['annotated', {}],
+  ['unannotated', { clientHydrateAnnotations: false }],
+  ['static', { staticComponents: inventory.components.map(({ tag }) => tag) }],
+];
 function documentHtml(markup) {
   return /^\s*(?:<!doctype\b|<html\b)/iu.test(markup)
     ? markup
@@ -55,9 +53,7 @@ function documentHtml(markup) {
 }
 
 function isAuthored(node) {
-  // Stencil assigns owner zero to authored light-DOM nodes moved into slots.
-  const annotation = node.getAttribute('c-id');
-  return annotation === null || annotation.startsWith('0.');
+  return node.hasAttribute('data-ssr-source');
 }
 
 function shadowTemplate(host) {
@@ -216,8 +212,8 @@ const openSurfaces = {
   'ki-menu': '[part="popup"]:not([popover])',
   'ki-popover': '[part="surface"]:not([popover])',
   'ki-tour': '[part="panel"]:not([popover])',
-  'ki-command-palette': 'ki-dialog',
-  'ki-lightbox': 'ki-dialog',
+  'ki-command-palette': 'ki-dialog[open]',
+  'ki-lightbox': 'ki-dialog[open]',
   'ki-show-more': '[part="content"]:not(.clamped)',
   'ki-tool-call': 'details[open]',
   'ki-search': '[part="view"]:not([popover])',
@@ -234,18 +230,17 @@ function assertOpenStates(authored, output) {
     if (tag === 'details' || tag === 'dialog') continue;
     const part = openSurfaces[tag];
     assert.ok(part, `Documented open ${tag} needs a first-paint assertion`);
-    const rendered = renderedPart(host, part);
-    const nestedDialog = tag === 'ki-command-palette' || tag === 'ki-lightbox';
-    // The Dialog's public property carries the nested opening request.
-    // Check the section delivered to the reader before browser enhancement.
-    const surface = nestedDialog ? renderedPart(rendered, '[data-ssr-fallback]') : rendered;
+    const surface = renderedPart(host, part);
     assert.ok(
-      firstPaintVisible(surface) && firstPaintVisible(rendered) && firstPaintVisible(host),
+      firstPaintVisible(surface) && firstPaintVisible(host),
       `${tag} must expose its initial open surface`,
     );
     assert.notEqual(surface.getAttribute('aria-modal'), 'true', tag);
     if (tag === 'ki-sources')
       assert.ok(surface.querySelector('ol li'), 'Sources must show a citation');
+    if (tag === 'ki-command-palette' || tag === 'ki-lightbox') {
+      assert.ok(renderedPart(surface, '[data-ssr-fallback]'), tag);
+    }
     if (tag === 'ki-tour') {
       const steps = control.querySelectorAll('ki-tour-step');
       const firstStep = steps[Number(control.getAttribute('current') ?? 0)] ?? steps[0];
@@ -266,94 +261,139 @@ function assertOpenStates(authored, output) {
   }
 }
 
-for (const { name, markup } of fixtures) {
-  const authored = createFragment(markup);
-  const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
-  for (const tag of tags) seen.add(tag);
-  for (const [mode, serializeShadowRoot] of modes) {
-    for (const fullDocument of [true, false]) {
+function renderCases(markup) {
+  return modes.flatMap(([mode, serializeShadowRoot]) =>
+    [true, false].flatMap((fullDocument) => {
       const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
-      const browserCalls = new Set();
-      const restores = [];
-      try {
-        const before = fetchAttempts;
-        const result = await renderToString(input, {
-          ...options,
-          fullDocument,
-          serializeShadowRoot,
-          beforeHydrate(document) {
-            trackBrowserCalls(document, browserCalls, restores);
-          },
-        });
-        assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
-        assert.deepEqual(result.diagnostics, []);
-        const output = createFragment(result.html);
-        const both = createFragment(input);
-        const violations = checkFirstPaint(output);
-        for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
-        for (const check of [
-          assertAuthoredErrors,
-          assertFieldDefaults,
-          assertComponentChoices,
-          assertOpenStates,
-        ]) {
-          try {
-            check(both, output);
-          } catch (error) {
-            violations.push(error.message);
-          }
-        }
-        if (violations.length) throw new Error(violations.join(' | '));
-        for (const tag of tags) {
-          if (tag.startsWith('ki-') || name === 'catalog native HTML') {
-            assert.ok(
-              containsOpeningTag(result.html, tag),
-              `${tag} is absent from the returned HTML`,
-            );
-          }
-          if (tag.startsWith('ki-')) {
-            assert.ok(
-              result.components.some((component) => component.tag === tag),
-              `${tag} was not rendered`,
-            );
-            const host = output.querySelector(tag);
-            assert.ok(host, `${tag} is absent from the returned HTML`);
-            if (shadowTags.has(tag)) {
-              const scoped = mode === 'scoped' || (mode === 'mixed' && mixed.scoped.includes(tag));
-              assert.equal(
-                Boolean(shadowTemplate(host)),
-                !scoped,
-                `${tag} must use the requested shadow representation`,
-              );
-            }
-          }
-        }
-      } catch (error) {
-        const reasons = error.errors?.map(({ messageText }) => messageText.split('\n')[0]) ?? [
-          error.message,
-        ];
-        failures.push(
-          `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
-        );
-      } finally {
-        for (const restore of restores.reverse()) restore();
-      }
-    }
-  }
+      return annotationModes.map(([annotations, annotationOptions]) => ({
+        mode,
+        fullDocument,
+        annotations,
+        input,
+        renderOptions: { ...options, ...annotationOptions, fullDocument, serializeShadowRoot },
+      }));
+    }),
+  );
 }
 
-const required = [
-  ...new Set([
-    ...Object.keys(catalogStructure.components),
-    ...inventory.components.map(({ tag }) => tag),
-  ]),
-];
-assert.deepEqual(
-  required.filter((tag) => !seen.has(tag)),
-  [],
-  'Every catalog and published tag needs a real example',
-);
-if (failures.length) throw new Error(failures.join('\n'));
-console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
-);
+export async function assertSsrMatrix(renderBatch) {
+  const formWindow = new Window({
+    settings: { disableCSSFileLoading: true, disableJavaScriptEvaluation: true },
+  });
+  const seen = new Set();
+  const failures = [];
+  const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
+  const fixtures = [...exampleFixtures, ...stateFixtures];
+  let nativeFormsChecked = 0;
+  let renders = 0;
+  try {
+    for (const { name, markup } of fixtures) {
+      const authored = createFragment(markup);
+      const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
+      for (const tag of tags) seen.add(tag);
+      const dsdTrees = new Map();
+      const cases = renderCases(markup);
+      const responses = await renderBatch(
+        cases.map(({ input, renderOptions }) => ({ input, options: renderOptions })),
+      );
+      assert.equal(responses.length, cases.length, name + ' render response count');
+      for (const [index, response] of responses.entries()) {
+        const { mode, fullDocument, annotations, input } = cases[index];
+        const { result, errors, browserCalls, fetchAttempts } = response;
+        renders += 1;
+        try {
+          if (errors?.length) throw new Error([...new Set(errors)].join(' | '));
+          assert.equal(fetchAttempts, 0, 'SSR attempted to fetch');
+          assert.deepEqual(result.diagnostics, []);
+          const output = createFragment(result.html);
+          const both = createFragment(input);
+          const violations = checkFirstPaint(output, both);
+          if (tags.has('form')) {
+            try {
+              const document = formWindow.document;
+              const expected = nativeFormValidity(document, input);
+              const received = nativeFormValidity(document, result.html);
+              assert.deepEqual(received, expected, 'Native form validity changed at first paint');
+              nativeFormsChecked += received.length;
+            } catch (error) {
+              violations.push(error.message);
+            }
+          }
+          const tree = flattenedTree(output);
+          const representation = `${fullDocument}:${annotations}`;
+          if (mode === 'dsd') {
+            dsdTrees.set(representation, tree);
+          } else {
+            const dsd = dsdTrees.get(representation);
+            const difference = dsd ? treeDifference(dsd, tree) : 'no DSD reference';
+            if (difference) violations.push(`composed tree ${difference}`);
+          }
+          for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
+          for (const check of [
+            assertAuthoredErrors,
+            assertFieldDefaults,
+            assertComponentChoices,
+            assertOpenStates,
+          ]) {
+            try {
+              check(both, output);
+            } catch (error) {
+              violations.push(error.message);
+            }
+          }
+          if (violations.length) throw new Error(violations.join(' | '));
+          for (const tag of tags) {
+            if (tag.startsWith('ki-') || name === 'catalog native HTML') {
+              assert.ok(
+                containsOpeningTag(result.html, tag),
+                `${tag} is absent from the returned HTML`,
+              );
+            }
+            if (tag.startsWith('ki-')) {
+              assert.ok(
+                result.components.some((component) => component.tag === tag),
+                `${tag} was not rendered`,
+              );
+              const host = output.querySelector(tag);
+              assert.ok(host, `${tag} is absent from the returned HTML`);
+              if (shadowTags.has(tag)) {
+                const scoped =
+                  mode === 'scoped' || (mode === 'mixed' && mixed.scoped.includes(tag));
+                assert.equal(
+                  Boolean(shadowTemplate(host)),
+                  !scoped,
+                  `${tag} must use the requested shadow representation`,
+                );
+              }
+            }
+          }
+        } catch (error) {
+          failures.push(
+            `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}, ${annotations}): ${error.message}`,
+          );
+        }
+      }
+    }
+  } finally {
+    await formWindow.happyDOM.close();
+  }
+
+  const required = [
+    ...new Set([
+      ...Object.keys(catalogStructure.components),
+      ...inventory.components.map(({ tag }) => tag),
+    ]),
+  ];
+  assert.deepEqual(
+    required.filter((tag) => !seen.has(tag)),
+    [],
+    'Every catalog and published tag needs a real example',
+  );
+  if (failures.length) throw new Error(failures.join('\n'));
+  return `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(renders)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags, ${String(nativeFormsChecked)} native forms)`;
+}
+
+if (import.meta.main) {
+  const { renderToString } = await import('../dist/hydrate/index.mjs');
+  console.log(await assertSsrMatrix((requests) => observeSsrBatch(renderToString, requests)));
+}

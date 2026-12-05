@@ -1,22 +1,12 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
+import { idReferences } from './ssr-id-references.mjs';
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
-const idReferences = [
-  'aria-describedby',
-  'aria-labelledby',
-  'aria-controls',
-  'aria-activedescendant',
-  'for',
-];
 const authoredReferences = [
   ...idReferences,
-  'anchor',
   'ref',
   'target',
   'source-id',
-  'form',
-  'popovertarget',
-  'commandfor',
   'lightbox',
   'lightbox-item',
 ];
@@ -112,6 +102,9 @@ export function composeExample(markup, fullDocument) {
   const copies = ['a', 'b'].map((suffix) => {
     const fragment = createFragment(source.body?.innerHTML ?? source.innerHTML);
     qualifyAuthoredIds(fragment, suffix);
+    for (const [index, node] of fragment.querySelectorAll('*').entries()) {
+      node.setAttribute('data-ssr-source', `${suffix}-${index}`);
+    }
     return `<div data-ssr-example="${suffix}">${fragment.innerHTML}</div>`;
   });
   const body = copies.join('\n');
@@ -130,6 +123,20 @@ const invalidInlineCss =
   /(?:^|[:;,\s(])(?:NaN|undefined|[+-]?Infinity|null)(?:[a-z%]+)?(?=$|[;,\s)])/u;
 const fields = new Set(['input', 'textarea', 'button', 'select']);
 
+function containsAuthoredValue(input, expected) {
+  if (input === expected) return true;
+  if (!input || !/^[{[]/u.test(input.trimStart())) return false;
+  function contains(value) {
+    if (value === null || typeof value !== 'object') return String(value) === expected;
+    return Object.values(value).some(contains);
+  }
+  try {
+    return contains(JSON.parse(input));
+  } catch {
+    return false;
+  }
+}
+
 function visible(node) {
   return (
     !node.hasAttribute('hidden') &&
@@ -146,9 +153,21 @@ export function firstPaintVisible(node) {
   return Boolean(node);
 }
 
-export function checkFirstPaint(root) {
+export function checkFirstPaint(root, authored) {
+  const sources = new Map(
+    (authored?.querySelectorAll('[data-ssr-source]') ?? []).map((node) => [
+      node.getAttribute('data-ssr-source'),
+      node,
+    ]),
+  );
   const failures = new Set();
-  function inspectScope(scope, inheritedDisabled, scopeDisplayed = true, scopeInert = false) {
+  function inspectScope(
+    scope,
+    inheritedDisabled,
+    scopeDisplayed = true,
+    scopeInert = false,
+    owner,
+  ) {
     const elements = scope.querySelectorAll('*');
     const ids = new Map();
     for (const node of elements) {
@@ -157,7 +176,8 @@ export function checkFirstPaint(root) {
         ids.set(node.id, node);
       }
     }
-    function inspect(node, inherited, displayed, inert, nativeDisabled) {
+    function inspect(node, inherited, displayed, inert, nativeDisabled, parentSource) {
+      const source = sources.get(node.getAttribute('data-ssr-source')) ?? parentSource;
       displayed &&= visible(node);
       inert ||= node.hasAttribute('inert');
       const authoredDisabled =
@@ -165,10 +185,18 @@ export function checkFirstPaint(root) {
         (!node.localName.startsWith('ki-') || node.getAttribute('disabled') !== 'false');
       const disabled = inherited || authoredDisabled;
       const style = node.getAttribute('style');
-      if (style && invalidInlineCss.test(style))
+      if (
+        style &&
+        Array.from(style.matchAll(/([\w-]+):\s*([^;]+)/gu)).some(
+          ([, name, value]) =>
+            invalidInlineCss.test(value) &&
+            source?.style.getPropertyValue(name).trim() !== value.trim(),
+        )
+      )
         failures.add(`${node.localName} invalid style="${style}"`);
       for (const { name, value } of node.attributes) {
-        if (invalidValue.test(value)) failures.add(`${node.localName} invalid ${name}="${value}"`);
+        if (invalidValue.test(value) && source?.getAttribute(name) !== value)
+          failures.add(`${node.localName} invalid ${name}="${value}"`);
         if (idReferences.includes(name)) {
           for (const id of value.trim().split(/\s+/u)) {
             if (!id) continue;
@@ -190,8 +218,21 @@ export function checkFirstPaint(root) {
         failures.add(`enabled ${node.localName} in disabled component`);
       }
       if (node.localName === 'template' && node.hasAttribute('shadowrootmode')) {
-        inspectScope(node.content, disabled, displayed, inert);
+        inspectScope(node.content, disabled, displayed, inert, source);
         return;
+      }
+      for (const child of node.childNodes) {
+        const value = child.nodeType === 3 && child.textContent.trim();
+        if (
+          value &&
+          invalidValue.test(value) &&
+          !containsAuthoredValue(source?.textContent.trim(), value) &&
+          !Array.from(source?.attributes ?? []).some((attribute) =>
+            containsAuthoredValue(attribute.value, value),
+          )
+        ) {
+          failures.add(`${node.localName} invalid text "${value}"`);
+        }
       }
       const legend =
         node.localName === 'fieldset'
@@ -201,11 +242,11 @@ export function checkFirstPaint(root) {
         const inheritsFieldset =
           node.localName === 'fieldset' && authoredDisabled && child !== legend;
         const childDisabled = child === legend && authoredDisabled ? inherited : disabled;
-        inspect(child, childDisabled, displayed, inert, nativeDisabled || inheritsFieldset);
+        inspect(child, childDisabled, displayed, inert, nativeDisabled || inheritsFieldset, source);
       }
     }
     for (const node of scope.children)
-      inspect(node, inheritedDisabled, scopeDisplayed, scopeInert, false);
+      inspect(node, inheritedDisabled, scopeDisplayed, scopeInert, false, owner);
   }
   inspectScope(root, false);
   return [...failures];

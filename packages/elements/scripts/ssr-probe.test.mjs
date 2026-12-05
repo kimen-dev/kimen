@@ -153,3 +153,19 @@ test('S15, S16: paired release measurements include the shipped server modules a
     }),
   );
 });
+
+test('S15: paired client enforcement rejects a 4,000-byte Brotli increase on either entry', async () => {
+  const { enforcePairedClientBudget: enforce } = await import('./ssr-policy.mjs');
+  const within = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 13_075 } };
+  const above = { withoutHydrate: { brotli: 10_000 }, withHydrate: { brotli: 14_000 } };
+  assert.doesNotThrow(() => enforce({ standaloneRuntime: within, referenceRoute: within }));
+  assert.throws(
+    () => enforce({ standaloneRuntime: above, referenceRoute: within }),
+    /standaloneRuntime.*4000.*3075/u,
+  );
+  assert.throws(
+    () => enforce({ standaloneRuntime: within, referenceRoute: above }),
+    /referenceRoute.*4000.*3075/u,
+  );
+  assert.throws(() => enforce({ referenceRoute: within }), /standaloneRuntime.*missing/u);
+});

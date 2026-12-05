@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createFragment } from '@stencil/core/mock-doc';
 import { containsOpeningTag } from './ssr-example-fixtures.mjs';
-import { checkFirstPaint, firstPaintVisible } from './ssr-example-states.mjs';
+import { checkFirstPaint, composeExample, firstPaintVisible } from './ssr-example-states.mjs';
 
 const renderer = new URL('../dist/hydrate/index.mjs', import.meta.url).href;
 
@@ -41,6 +41,27 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
   assert.equal(firstPaintVisible(fragment.querySelector('a')), false);
 });
 
+test('S14: authored sentinel strings survive only in their actual attribute or text', () => {
+  const authored = createFragment(
+    composeExample(
+      '<ki-input label="Filter" value="null" style="--label: undefined"></ki-input><p>Infinity</p>',
+      false,
+    ),
+  );
+  const output = createFragment(authored.innerHTML);
+  for (const host of output.querySelectorAll('ki-input')) {
+    host.innerHTML =
+      '<template shadowrootmode="open"><label>Filter</label><input value="null"></template>';
+  }
+  assert.deepEqual(checkFirstPaint(output, authored), []);
+  output.querySelector('p').setAttribute('title', 'null');
+  output.querySelector('ki-input').style.setProperty('--shift', 'NaNpx');
+  assert.deepEqual(checkFirstPaint(output, authored).sort(), [
+    'ki-input invalid style="--label: undefined; --shift: NaNpx;"',
+    'p invalid title="null"',
+  ]);
+});
+
 test('S14: published guide and plugin HTML examples enter the SSR sweep', async () => {
   const { documentedExamples } = await import('./ssr-example-fixtures.mjs');
   assert.ok(
@@ -56,6 +77,15 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
       ({ name, markup }) => name.startsWith('plugins/kimen/') && /<ki-[a-z]/u.test(markup),
     ),
   );
+});
+
+test('S14: a JSON null authored in an example is valid rendered text', () => {
+  const source = composeExample('<ki-json-viewer json=\'{"error":null}\'></ki-json-viewer>', false);
+  const output = createFragment(source);
+  for (const host of output.querySelectorAll('ki-json-viewer')) {
+    host.innerHTML = '<template shadowrootmode="open"><bdi>null</bdi><p>undefined</p></template>';
+  }
+  assert.deepEqual(checkFirstPaint(output, createFragment(source)), ['p invalid text "undefined"']);
 });
 
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {

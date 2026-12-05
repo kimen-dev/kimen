@@ -1,4 +1,5 @@
 // @spec:309-web-ssr-progressive-enhancement
+// @spec:122-ki-tree
 import { commands } from 'vitest/browser';
 import { expect, it } from 'vitest';
 
@@ -127,6 +128,9 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     ssrOpenDialog: (mode: 'disabled' | 'delayed', name?: string) => Promise<string[]>;
     ssrDisabledCheckboxGroup: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+    ssrDateInvokers: (name: string) => Promise<unknown>;
+    ssrExpandedTree: (name: string) => Promise<unknown>;
+    ssrScopedSelectValidity: () => Promise<unknown>;
     ssrVisibleInitialStates: (name: string, shown: string[], hidden: string[]) => Promise<string[]>;
   }
 }
@@ -350,6 +354,37 @@ it.each(['disabled', 'delayed'] as const)(
     expect(await commands.ssrFieldsets(mode)).toEqual({
       first: expected,
       upgraded: mode === 'delayed' ? expected : null,
+      errors: [],
+    });
+  },
+);
+
+it('S19: scoped Select leaves native validity alone until shadow adoption', async () => {
+  expect(await commands.ssrScopedSelectValidity()).toEqual({
+    before: { valid: true, nativeValid: true, values: [['profile', 'Saved']] },
+    after: { form: true, select: true },
+    cleared: false,
+    errors: [],
+  });
+});
+
+it.each(['date-invokers-scoped', 'date-invokers-mixed'])(
+  'S19: both native date-picker invokers retain local popup targets in %s',
+  async (name) => {
+    expect(await commands.ssrDateInvokers(name)).toEqual({
+      before: [true, true],
+      after: [true, true],
+      errors: [],
+    });
+  },
+);
+
+it.each(['expanded-tree-dsd', 'expanded-tree-scoped', 'expanded-tree-mixed'])(
+  'S13: the open branch exposes its named row and child links without scripts in %s',
+  async (name) => {
+    expect(await commands.ssrExpandedTree(name)).toEqual({
+      expanded: 'true',
+      ownsGroup: true,
       errors: [],
     });
   },

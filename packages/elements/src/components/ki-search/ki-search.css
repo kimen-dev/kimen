@@ -302,7 +302,7 @@ button:focus-visible {
 }
 
 .row small,
-#recent-label {
+.recent-label {
   color: var(--ki-search-view-supporting-fg);
   font-size: var(--ki-typography-size-caption-2);
 }
@@ -336,7 +336,7 @@ mark {
   font-weight: var(--ki-typography-weight-body-bold);
 }
 
-#recent-label {
+.recent-label {
   margin: 0;
   padding-block-start: var(--ki-layout-spacing-md);
   padding-inline: var(--ki-layout-spacing-3xl);

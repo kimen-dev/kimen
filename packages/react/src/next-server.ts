@@ -123,6 +123,8 @@ const booleanStrings = new Set([
   'spellcheck',
 ]);
 
+const hostBooleanAttributes = new Set(['autofocus', 'hidden', 'inert', 'itemscope']);
+
 function setAttribute(node: HTMLElement | SVGElement, name: string, value: unknown) {
   if (value == null || name === 'ref' || name === 'key') return;
   if (name.startsWith('on') || name === 'dangerouslySetInnerHTML') {
@@ -343,7 +345,7 @@ export function createServerComponent<
     setAttribute(node, name, value);
   };
   return async ({ ssrContext, ...props }) => {
-    const attributes: Record<string, string> = {};
+    const attributes: Record<string, string | boolean> = {};
     const authoredStyle = (props as { style?: CSSProperties }).style;
     let initialStyle: Map<string, string> | undefined;
     let style: CSSProperties | undefined = authoredStyle;
@@ -370,7 +372,12 @@ export function createServerComponent<
           // also reads this serialized reference before and after registration.
           const attribute =
             tagName === 'ki-citation' && name === 'ref' ? 'data-ki-citation-ref' : name;
-          attributes[attribute] = value;
+          // React's custom-element mount uses the native properties when
+          // they exist. A serialized empty string is false for those props.
+          const presence =
+            hostBooleanAttributes.has(attribute) &&
+            (attribute !== 'hidden' || value.toLowerCase() !== 'until-found');
+          attributes[attribute] = presence ? true : value;
         }
         if (host.style.cssText) {
           const declarations = reactStyle(host.style.cssText);

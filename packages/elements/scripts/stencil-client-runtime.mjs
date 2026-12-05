@@ -12,6 +12,38 @@ const HYDRATE_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]hydrate[\\/]ind
 /** Whether a Rollup module id is Stencil's server component runtime. */
 export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);
 
+// Stencil registers instances in the constructor body and adopts their own
+// fields into its state map. A downstream compiler can lower fields to
+// assignments, which hit the inherited proxy setter before registration.
+export const preserveStencilFieldInitializers = {
+  name: 'kimen-preserve-stencil-field-initializers',
+  transform(code, id) {
+    if (!isStencilClientRuntime(id) && !isStencilHydrateRuntime(id)) return null;
+    const earlyAssignment = `          set(newValue) {
+            const ref = getHostRef(this);
+            if (!ref) {
+              return;
+            }`;
+    if (code.split(earlyAssignment).length !== 2) {
+      throw new Error('Review Stencil proxy setters before publishing class field support');
+    }
+    return {
+      code: code.replaceAll(
+        earlyAssignment,
+        `          set(newValue) {
+            const ref = getHostRef(this);
+            if (!ref) {
+              Object.defineProperty(this, memberName, {
+                value: newValue, configurable: true, enumerable: true, writable: true,
+              });
+              return;
+            }`,
+      ),
+      map: null,
+    };
+  },
+};
+
 // Stencil 4's hydration walk indexes arrays the renderer already owns.
 // Iterating those same entries directly removes bookkeeping from the
 // hydration-only client path and keeps the visit order, including holes.

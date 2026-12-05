@@ -870,15 +870,16 @@ export class KiSelect {
         <div key="data-slot" class="data-slot" hidden>
           <slot key="options" onSlotchange={this.handleSlotChange} />
         </div>
-        <select
-          key="donor"
-          ref={this.setDonorRef}
-          class="validity-donor"
-          tabindex="-1"
-          aria-hidden="true"
-          disabled={!Build.isBrowser && this.effectiveDisabled}
-          required
-        />
+        {Build.isBrowser && (
+          <select
+            key="donor"
+            ref={this.setDonorRef}
+            class="validity-donor"
+            tabindex="-1"
+            aria-hidden="true"
+            required
+          />
+        )}
       </Host>
     );
   }

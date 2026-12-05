@@ -18,6 +18,7 @@ import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
 import {
   compactStencilHydration,
   foldStencilPlatformGuard,
+  preserveStencilFieldInitializers,
 } from './scripts/stencil-client-runtime.mjs';
 
 // Form controls re-dispatch native input/change events across the shadow
@@ -53,6 +54,7 @@ export const config: Config = {
       booleanAttributes,
       selectValueWrites,
       guardStencilHydrate,
+      preserveStencilFieldInitializers,
       compactStencilHydration,
       foldStencilPlatformGuard,
       componentChunkNames,

@@ -115,7 +115,48 @@ document.getElementById('script-sentinel').textContent = 'Enhanced';`;
 const initialDialog =
   '<ki-dialog open heading="Confirm" confirm-label="Confirm action"><p>Review changes</p><a slot="footer" href="#help">Help</a></ki-dialog>';
 
+const dateInvokers =
+  '<ki-date-picker label="Start date"></ki-date-picker><ki-date-picker label="End date"></ki-date-picker>';
+const expandedTree = `<ki-tree label="Project files">
+  <ki-tree-item expanded>Project
+    <ki-tree-item><a href="/overview">Overview</a></ki-tree-item>
+    <ki-tree-item slot="children"><a href="/settings">Settings</a></ki-tree-item>
+  </ki-tree-item>
+</ki-tree>`;
+
 export const browserFixtures = {
+  'expanded-tree-dsd': {
+    document: fixtureDocument('expanded-tree-dsd', expandedTree),
+    registration: lazyRegistration,
+  },
+  'expanded-tree-scoped': {
+    document: fixtureDocument('expanded-tree-scoped', expandedTree),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
+  'expanded-tree-mixed': {
+    document: fixtureDocument('expanded-tree-mixed', expandedTree),
+    registration: lazyRegistration,
+    shadow: { default: 'declarative-shadow-dom' as const, scoped: ['ki-tree-item'] },
+  },
+  'date-invokers-scoped': {
+    document: fixtureDocument('date-invokers-scoped', dateInvokers),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
+  'date-invokers-mixed': {
+    document: fixtureDocument('date-invokers-mixed', dateInvokers),
+    registration: lazyRegistration,
+    shadow: { default: 'declarative-shadow-dom' as const, scoped: ['ki-date-picker'] },
+  },
+  'scoped-select-validity': {
+    document: fixtureDocument(
+      'scoped-select-validity',
+      '<form><input name="profile" value="Saved" required><ki-select label="Region" name="region" required value="eu"><ki-option value="eu">Europe</ki-option></ki-select></form>',
+    ),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
   'initial-search': {
     document: fixtureDocument(
       'initial-search',

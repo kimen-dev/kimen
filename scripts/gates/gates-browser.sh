@@ -175,6 +175,7 @@ confirmed_execution() {
   record_browser_evidence "executed:$name:$count" green
 }
 
+BROWSER_REPORTERS=(--reporter=default "--reporter=$PWD/scripts/lib/required-browser-tests.mjs")
 run_vitest_gate() {
   local name="$1" target="$2" report report_key
   shift 2
@@ -183,11 +184,9 @@ run_vitest_gate() {
     report="$KIMEN_GATE_EVIDENCE_FILE.${report_key//\//-}.json"
     run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
       pnpm exec nx run "$target" --skipNxCache -- "$@" \
-      --reporter=default --reporter=json "--outputFile.json=$report"
-  elif [ "$#" -gt 0 ]; then
-    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@"
+      "${BROWSER_REPORTERS[@]}" --reporter=json "--outputFile.json=$report"
   else
-    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache
+    run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@" "${BROWSER_REPORTERS[@]}"
   fi
 }
 
@@ -254,10 +253,14 @@ record_browser_evidence "browser-executable:$ENGINE" green
 # engine's Nx result.
 if ! selected elements; then
   record_browser_evidence "test-browser:$ENGINE${SHARD:+:$SHARD}" skipped
-elif [ -n "$SHARD" ]; then
-  run_vitest_gate "test-browser:$ENGINE:$SHARD" @kimen/elements:test-browser "--shard=$SHARD"
 else
-  run_vitest_gate "test-browser:$ENGINE" @kimen/elements:test-browser
+  ELEMENTS_ARGS=(--exclude='**/ssr-*.browser.spec.ts')
+  if [ -n "$SHARD" ]; then ELEMENTS_ARGS+=("--shard=$SHARD"); fi
+  run_vitest_gate "test-browser:$ENGINE${SHARD:+:$SHARD}" @kimen/elements:test-browser "${ELEMENTS_ARGS[@]}"
+  if [ "$SHARD_INDEX" = "$SHARD_COUNT" ]; then
+    KIMEN_REQUIRE_SSR_DISCOVERY=1 run_vitest_gate "test-browser-ssr:$ENGINE" \
+      @kimen/elements:test-browser "--project=$ENGINE-light" ssr-
+  fi
 fi
 if selected next-ssr; then
   run_browser_gate "test-next-browser:$ENGINE" pnpm exec nx run @kimen/react:test-next-browser --skipNxCache
@@ -276,10 +279,10 @@ if [ "$require_execution" = true ] && selected wrappers; then
     run_vitest_gate "test-browser-wrapper:${project#@kimen/}:$ENGINE" "$project:test-browser-wrapper"
   done
 elif [ "$SCOPE" = full ] && selected wrappers; then
-  run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache
+  run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache -- "${BROWSER_REPORTERS[@]}"
 elif selected wrappers; then
   run_browser_gate "test-browser-wrappers:$ENGINE" pnpm exec nx run-many -t test-browser-wrapper --skipNxCache \
-    "--projects=$(comma_list "${AFFECTED_WRAPPERS[@]}")"
+    "--projects=$(comma_list "${AFFECTED_WRAPPERS[@]}")" -- "${BROWSER_REPORTERS[@]}"
 fi
 # The guarded renderer's interaction contract (spec 028 S17) needs real
 # native-control activation; like the wrapper glue it runs on the ordinary
@@ -306,7 +309,7 @@ if selected mcp-server; then
   else
     run_browser_gate "test-browser-mcp-server:$ENGINE" env \
       KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
-      pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
+      pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1 -- "${BROWSER_REPORTERS[@]}"
   fi
 fi
 if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ]; then

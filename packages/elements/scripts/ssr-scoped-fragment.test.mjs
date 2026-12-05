@@ -6,6 +6,34 @@ import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 
+test('S2: independently rendered tab groups keep generated ID references within their own fragment', async () => {
+  const markup =
+    '<ki-tabs value="account"><ki-tab value="account">Account</ki-tab><ki-tab-panel value="account"><a id="settings-link" href="/settings">Settings</a></ki-tab-panel></ki-tabs>';
+  for (const serializeShadowRoot of ['scoped', 'declarative-shadow-dom']) {
+    const render = async (label) =>
+      (
+        await renderToString(markup.replace('settings-link', label), {
+          fullDocument: false,
+          serializeShadowRoot,
+          clientHydrateAnnotations: false,
+        })
+      ).html;
+    const page = createFragment((await render('settings-one')) + (await render('settings-two')));
+    const tabs = page.querySelectorAll('ki-tab');
+    const panels = page.querySelectorAll('ki-tab-panel');
+    assert.notEqual(tabs[0].id, tabs[1].id);
+    assert.notEqual(panels[0].id, panels[1].id);
+    tabs.forEach((tab, index) => {
+      assert.equal(tab.getAttribute('aria-controls'), panels[index].id);
+      assert.equal(panels[index].getAttribute('aria-labelledby'), tab.id);
+    });
+    assert.deepEqual(
+      page.querySelectorAll('a[id]').map((link) => link.id),
+      ['settings-one', 'settings-two'],
+    );
+  }
+});
+
 test('S2: scoped fields keep label and description references local to each instance', async () => {
   for (const serializeShadowRoot of [
     'scoped',
@@ -35,6 +63,37 @@ test('S2: scoped fields keep label and description references local to each inst
     }
   }
 });
+
+for (const options of [{ clientHydrateAnnotations: false }, { staticComponents: ['ki-input'] }]) {
+  test(`S2: static scoped fields keep local IDs with ${Object.keys(options)[0]}`, async () => {
+    const render = async (markup) =>
+      (
+        await renderToString(markup, {
+          fullDocument: false,
+          serializeShadowRoot: 'scoped',
+          ...options,
+        })
+      ).html;
+    const email = '<ki-input label="Email" custom-error="Correct email"></ki-input>';
+    const phone = '<ki-input label="Phone" custom-error="Correct phone"></ki-input>';
+    for (const html of [
+      await render(email + phone),
+      (await render(email)) + (await render(phone)),
+    ]) {
+      const page = createFragment(html);
+      const fields = page.querySelectorAll('ki-input');
+      const ids = page.querySelectorAll('[id]').map((node) => node.id);
+      assert.equal(new Set(ids).size, ids.length);
+      for (const [index, host] of fields.entries()) {
+        assert.equal(host.hasAttribute('s-id'), false);
+        const input = host.querySelector('input');
+        assert.equal(host.querySelector('label').getAttribute('for'), input.id);
+        const message = page.querySelector(`[id="${input.getAttribute('aria-describedby')}"]`);
+        assert.equal(message?.textContent.trim(), index === 0 ? 'Correct email' : 'Correct phone');
+      }
+    }
+  });
+}
 
 test('S2: the returned scoped fragment contains its component stylesheet', async () => {
   const { html } = await renderToString('<ki-badge>Ready</ki-badge>', {
@@ -118,4 +177,42 @@ test('S2: a mixed fragment includes scoped CSS and DSD CSS in their respective d
   const button = fragment.querySelector('ki-button template[shadowrootmode="open"]');
   assert.match(button?.content.querySelector('style')?.textContent ?? '', /:host/u);
   assert.ok(button?.content.querySelector('button'));
+});
+
+test('S2: the date picker invoker targets its own scoped popup', async () => {
+  const renders = ['scoped', { default: 'declarative-shadow-dom', scoped: ['ki-date-picker'] }];
+  for (const serializeShadowRoot of renders) {
+    for (const options of [
+      {},
+      { clientHydrateAnnotations: false },
+      { staticComponents: ['ki-date-picker'] },
+    ]) {
+      const fixture = '<ki-date-picker label="Date"></ki-date-picker>';
+      const { html } = await renderToString(fixture.repeat(2), {
+        fullDocument: false,
+        serializeShadowRoot,
+        ...options,
+      });
+      const page = createFragment(html);
+      for (const host of page.querySelectorAll('ki-date-picker')) {
+        const target = host.querySelector('button[popovertarget]').getAttribute('popovertarget');
+        assert.equal(page.querySelector(`[id="${target}"]`), host.querySelector('[popover]'));
+      }
+    }
+  }
+});
+
+test('S2: native shadow buttons do not serialize references to outside dialog hosts', async () => {
+  const { html } = await renderToString(
+    '<ki-button commandfor="details" command="show-modal">Open</ki-button><ki-dialog id="details" heading="Details"></ki-dialog>',
+    { fullDocument: false },
+  );
+  const page = createFragment(html);
+  const host = page.querySelector('ki-button');
+  assert.equal(host.getAttribute('commandfor'), 'details');
+  assert.ok(page.querySelector('#details'));
+  assert.equal(
+    host.querySelector('template').content.querySelector('button').hasAttribute('commandfor'),
+    false,
+  );
 });

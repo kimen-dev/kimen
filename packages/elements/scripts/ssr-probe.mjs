@@ -1,3 +1,4 @@
+import { enforcePairedClientBudget } from './ssr-policy.mjs';
 import { execFile } from 'node:child_process';
 import {
   cp,
@@ -319,6 +320,17 @@ async function runProbe({ prepareBrowser, releaseBuild, existingBuild }) {
     const measureReference = (directory) =>
       measureScript(PAGES.tenComponents.tags, { esbuild, packageRoot: directory });
 
+    const client = {
+      standaloneRuntime: comparison(
+        await measureRuntime(clientOnly),
+        await measureRuntime(hydrateReady),
+      ),
+      referenceRoute: comparison(
+        await measureReference(clientOnly),
+        await measureReference(hydrateReady),
+      ),
+    };
+    if (releaseBuild) enforcePairedClientBudget(client);
     return {
       schemaVersion: 1,
       ...(releaseBuild
@@ -331,16 +343,7 @@ async function runProbe({ prepareBrowser, releaseBuild, existingBuild }) {
         brotli: process.versions.brotli,
       },
       server,
-      client: {
-        standaloneRuntime: comparison(
-          await measureRuntime(clientOnly),
-          await measureRuntime(hydrateReady),
-        ),
-        referenceRoute: comparison(
-          await measureReference(clientOnly),
-          await measureReference(hydrateReady),
-        ),
-      },
+      client,
       html: release?.report.html ?? (await measureHtml(hydrate, false)),
       diagnostics,
     };

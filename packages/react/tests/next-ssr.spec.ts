@@ -56,3 +56,33 @@ it('S18: the server form accepts authored native fields and attribute-backed opt
   expect(html).toContain('Edit record');
   expect(html).toContain('<input name="note" value="Saved">');
 });
+
+it('S18: global attributes retain their native client mount values', async () => {
+  const page = await KiAlert({
+    hidden: true,
+    inert: true,
+    lang: 'en',
+    dir: 'rtl',
+    title: 'Details',
+    tabIndex: -1,
+    ...{ 'data-reference': 'notes', 'aria-label': 'Note' },
+  });
+  const expected = {
+    hidden: true,
+    inert: true,
+    lang: 'en',
+    dir: 'rtl',
+    title: 'Details',
+    tabindex: '-1',
+    'data-reference': 'notes',
+    'aria-label': 'Note',
+  };
+  expect(page.props).toMatchObject({ attributes: expected });
+  const untilFound = await KiAlert({ hidden: 'until-found' } as unknown as Parameters<
+    typeof KiAlert
+  >[0]);
+  expect(untilFound.props).toMatchObject({ attributes: { hidden: 'until-found' } });
+  const visible = await KiAlert({ hidden: false, inert: false });
+  expect(visible.props).not.toHaveProperty('attributes.hidden');
+  expect(visible.props).not.toHaveProperty('attributes.inert');
+});
