@@ -191,6 +191,9 @@ it.each(combinations)(
         expect(
           within(example).getByRole('progressbar', { name: String(fixture.props['label']) }),
         ).toBeVisible();
+        if (fixture.props['showLabel'] === true) {
+          expect(within(example).getByText(String(fixture.props['label']))).toBeVisible();
+        }
       }
       const shapes = authoredSvgShapes(fixture);
       if (shapes.length > 0) {

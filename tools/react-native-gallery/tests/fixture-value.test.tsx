@@ -38,3 +38,22 @@ it.each([
     expect(violations).toEqual(failed.map((part) => expect.stringContaining(part)));
   },
 );
+
+it('S1 rejects an indicator with the right spoken position and the wrong active dot', async () => {
+  const fixture = pages
+    .find(({ tag }) => tag === 'ki-indicator')
+    ?.examples.find(({ props }) => props['count'] === 5 && props['current'] === 3);
+  if (!fixture) throw new Error('Missing authored indicator fixture');
+  await render(
+    <View testID="example">
+      <View accessibilityRole="image" accessibilityLabel="Slides, 3 / 5">
+        {Array.from({ length: 5 }, (_, index) => (
+          <View key={index} style={{ width: 8, height: 8, borderWidth: index === 0 ? 2 : 0 }} />
+        ))}
+      </View>
+    </View>,
+  );
+  const violations: string[] = [];
+  inspectFixtureValue(screen.getByTestId('example'), fixture, violations);
+  expect(violations).toEqual([expect.stringContaining('visible dot 3')]);
+});

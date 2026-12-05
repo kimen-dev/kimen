@@ -45,7 +45,7 @@ function accessibilityRange(
 }
 
 function visibleDashFraction(host: TestInstance | undefined) {
-  if (!host) return;
+  if (!host || !rgbaPaint(host.props['stroke'])) return;
   const segments = host.props['strokeDasharray'] as readonly number[] | undefined;
   return segments?.length === 2 ? Number(segments[0]) / Number(segments[1]) : undefined;
 }
@@ -58,6 +58,58 @@ function rgbaPaint(value: unknown) {
 }
 
 type Report = (part: string) => void;
+
+function verifyIndicator(example: TestInstance, node: FixtureNode, report: Report) {
+  const count = number(node.props, 'count', 0);
+  const position = Math.max(1, Math.min(count, number(node.props, 'current', 1)));
+  const label = [node.props['label'], `${position} / ${count}`].filter(Boolean).join(', ');
+  const [graphic] = example.queryAll((host) => role(host) === 'image' && visible(host));
+  if (graphic?.props['accessibilityLabel'] !== label)
+    report(`accessible position should be ${label}`);
+  const dots =
+    graphic?.children.filter(
+      (child): child is TestInstance => typeof child !== 'string' && visible(child),
+    ) ?? [];
+  const active = dots.flatMap((dot, index) =>
+    Number(style(dot).borderWidth) > 0 ? [index + 1] : [],
+  );
+  if (dots.length !== count || active.length !== 1 || active[0] !== position)
+    report(`visible dot ${position} should be the only current dot among ${count}`);
+}
+
+function formattedNumber(node: FixtureNode) {
+  const {
+    currency,
+    formatStyle,
+    maximumFractionDigits,
+    minimumFractionDigits,
+    notation,
+    unit,
+    value,
+  } = node.props;
+  if (typeof value !== 'number') return;
+  return new Intl.NumberFormat(undefined, {
+    style: (formatStyle ??
+      (currency ? 'currency' : 'decimal')) as Intl.NumberFormatOptions['style'],
+    ...(typeof currency === 'string' ? { currency } : {}),
+    ...(typeof unit === 'string' ? { unit } : {}),
+    ...(notation === 'compact' ? { notation } : {}),
+    ...(typeof maximumFractionDigits === 'number' ? { maximumFractionDigits } : {}),
+    ...(typeof minimumFractionDigits === 'number' ? { minimumFractionDigits } : {}),
+  }).format(value);
+}
+
+function formattedDate(node: FixtureNode) {
+  const { date, dateStyle, timeStyle, timeZone, locale } = node.props;
+  if (typeof date !== 'string') return;
+  const dayOnly = /^\d{4}-\d{2}-\d{2}$/u.test(date);
+  return new Intl.DateTimeFormat(typeof locale === 'string' ? locale : undefined, {
+    dateStyle: (dateStyle ??
+      (timeStyle ? undefined : 'medium')) as Intl.DateTimeFormatOptions['dateStyle'],
+    timeStyle: timeStyle as Intl.DateTimeFormatOptions['timeStyle'],
+    timeZone: dayOnly ? 'UTC' : typeof timeZone === 'string' ? timeZone : undefined,
+  }).format(new Date(date));
+}
 
 function verifyProgress(host: TestInstance, node: FixtureNode, report: Report) {
   const expected = range(node, 100);
@@ -175,7 +227,18 @@ export function inspectFixtureValue(
       violations.push(`value: ${label}${node.tag} ${part}`);
     };
     const label = node.props['label'];
-    if (node.tag === 'ki-progress' || node.tag === 'ki-meter' || node.tag === 'ki-rating') {
+    if (node.tag === 'ki-indicator') {
+      checks += 1;
+      verifyIndicator(example, node, report);
+    } else if (node.tag === 'ki-format-number' || node.tag === 'ki-format-date') {
+      const reading = node.tag === 'ki-format-number' ? formattedNumber(node) : formattedDate(node);
+      checks += 1;
+      if (
+        reading === undefined ||
+        !renderedText(example).includes(reading.replaceAll(/\s+/gu, ' '))
+      )
+        report(`visible formatted value should be ${reading}`);
+    } else if (node.tag === 'ki-progress' || node.tag === 'ki-meter' || node.tag === 'ki-rating') {
       checks += 1;
       const expectedRole =
         node.tag === 'ki-progress'
