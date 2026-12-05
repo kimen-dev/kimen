@@ -7,7 +7,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
-import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { first, hosts, renderThemed, styles, svgStrokeColor, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -15,6 +15,8 @@ import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiToolCallTokens } from '@kimen/react-native/theme/onmars/ki-tool-call';
+
+import { formContrast } from '../src/form-contrast.js';
 
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
@@ -323,13 +325,17 @@ it('S10 keeps the passive running indicator visible and static under reduced mot
     ...options,
     theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }),
   });
-  expect(screen.getByLabelText('run_tests Running')).toBeOnTheScreen();
+  const row = screen.getByLabelText('run_tests Running');
+  expect(row).toBeOnTheScreen();
   expect(screen.getByText('Running')).toBeOnTheScreen();
   expect(screen.queryByRole('button')).toBeNull();
   const indicator = first(hosts('RNSVGCircle').filter(({ props }) => props.strokeDasharray));
   expect(Number(indicator.props.r)).toBeGreaterThan(0);
   expect(Number(indicator.props.strokeWidth)).toBeGreaterThan(0);
-  expect(indicator.props.stroke).toBeDefined();
+  const surface = row.parent && styles(row.parent).backgroundColor;
+  if (typeof surface !== 'string') throw new Error('Expected the passive row surface');
+  const arc = svgStrokeColor(indicator);
+  expect(formContrast(arc, surface, '#ffffff')).toBeGreaterThanOrEqual(3);
   expect(loop).not.toHaveBeenCalled();
 });
 
