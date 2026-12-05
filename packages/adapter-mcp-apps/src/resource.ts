@@ -29,10 +29,10 @@ export interface SurfaceContentPolicy {
   readonly resourceDomains: readonly string[];
 }
 
-const NO_NETWORK_POLICY: SurfaceContentPolicy = {
-  connectDomains: [],
-  resourceDomains: [],
-};
+const NO_NETWORK_POLICY: SurfaceContentPolicy = Object.freeze({
+  connectDomains: Object.freeze([]),
+  resourceDomains: Object.freeze([]),
+});
 
 /** The predeclared `ui://` resource a host resolves, audits, caches and renders. */
 export interface KimenSurfaceResource {
