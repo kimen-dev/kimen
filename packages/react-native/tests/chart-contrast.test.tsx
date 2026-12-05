@@ -9,7 +9,7 @@ import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { tokens as onmarsChart } from '@kimen/react-native/theme/onmars/ki-chart';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
-import { first, hosts, paint } from './support.js';
+import { first, hosts, paint, styles } from './support.js';
 
 const profiles = [onmars, material].flatMap((theme) =>
   (['light', 'dark'] as const).flatMap((scheme) =>
@@ -56,6 +56,44 @@ function blend(over: string, under: string): string {
   );
   return `#${composite.join('')}`;
 }
+
+it.each(profiles.filter((profile) => !profile.increasedContrast))(
+  'S10 increases grid and zero-baseline contrast independently in $count $scheme',
+  async ({ theme, scheme }) => {
+    const group = theme === onmars ? onmarsChart : materialChart;
+    const chart = (increasedContrast: boolean) => (
+      <KimenThemeProvider
+        theme={(options) => theme({ ...options, increasedContrast })}
+        scheme={scheme}
+        groups={[group]}
+      >
+        <KiChart {...base} type="bar" data={{ rows: [{ month: 'April', revenue: 52 }] }} />
+      </KimenThemeProvider>
+    );
+    const contrastOfLines = () => {
+      const surface = styles(first(hosts('View'))).backgroundColor;
+      if (typeof surface !== 'string') throw new Error('Expected chart surface');
+      return hosts('RNSVGLine').map(({ props }) => ({
+        y: Number(props.y1),
+        contrast: formContrast(css(props.stroke), surface, surface),
+      }));
+    };
+    const view = await render(chart(false));
+    const normal = contrastOfLines();
+    const baseline = normal.at(-1);
+    expect(normal.length).toBeGreaterThan(2);
+    expect(baseline?.y).toBe(Math.max(...normal.map(({ y }) => y)));
+
+    await view.rerender(chart(true));
+
+    const more = contrastOfLines();
+    expect(more.map(({ y }) => y)).toEqual(normal.map(({ y }) => y));
+    normal.forEach(({ contrast }, index) => {
+      expect(more[index]?.contrast).toBeGreaterThanOrEqual(3);
+      expect(more[index]?.contrast).toBeGreaterThan(contrast);
+    });
+  },
+);
 
 it.each(profiles)(
   'S4 keeps both guide bands distinct across area fills in $count $scheme contrast=$increasedContrast',
