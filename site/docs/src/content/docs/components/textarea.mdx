@@ -44,9 +44,10 @@ Material 3 draws a bottom indicator. Both appearances keep the label above the f
 The default appearance follows the theme.
 
 `minlength` validates nonempty text after newline normalization, including assigned drafts. The default `maxlength-mode="soft"`
-keeps edits past `maxlength` and blocks submission until the value fits. Set
-`maxlength-mode="hard"` to cap typing and pasting, like `ki-input`. Both
-modes preserve assigned drafts and validate their length in UTF-16 code units.
+keeps edits past `maxlength` and blocks submission until the value fits. On
+the web, `maxlength-mode="hard"` uses the browser's native textarea
+`maxlength` for editing. Both modes preserve assigned drafts and validate
+their length in UTF-16 code units after normalizing line endings to LF.
 With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit. Default validation messages

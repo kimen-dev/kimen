@@ -21,10 +21,8 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
-import type { DraftSelection } from '../ki-prompt-input/ki-prompt-input.mentions';
 import {
   defaultMaxlengthErrorText,
-  fitKiTextareaEdit,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
   textareaValidationLanguages,
@@ -35,10 +33,6 @@ export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 function authoredValidationMessage(text?: string): string | undefined {
   return fieldText(text) ? text : undefined;
-}
-
-function editorSelection(control: HTMLTextAreaElement): DraftSelection {
-  return { text: control.value, start: control.selectionStart, end: control.selectionEnd };
 }
 
 /**
@@ -206,14 +200,13 @@ export class KiTextarea {
   }
 
   set value(value: string) {
-    if (value === this.text) return;
+    const next = normalizeKiTextareaNewlines(value);
+    if (next === this.text) return;
     if (!this.updatingFromInput) {
-      const next = normalizeKiTextareaNewlines(value);
-      if (next !== normalizeKiTextareaNewlines(this.text)) {
-        this.commitBaseline = next;
-      }
+      this.valueFromInput = false;
+      this.commitBaseline = next;
     }
-    this.text = value;
+    this.text = next;
   }
 
   /**
@@ -332,9 +325,8 @@ export class KiTextarea {
   private textarea: HTMLTextAreaElement | undefined;
   private text = '';
   private updatingFromInput = false;
+  private valueFromInput = false;
   private commitBaseline = '';
-  private beforeEdit: { event: InputEvent; selection: DraftSelection } | undefined;
-  private composition: { selection?: DraftSelection } | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -349,7 +341,7 @@ export class KiTextarea {
     if (this.announcementFor(previous, value) !== undefined) {
       this.countAnnouncement = '';
     }
-    this.syncTextareaValue();
+    if (!this.updatingFromInput) this.syncTextareaValue();
     this.syncFormValue();
     this.syncValidity();
   }
@@ -457,15 +449,14 @@ export class KiTextarea {
   }
 
   componentDidRender(): void {
-    this.syncTextareaValue();
     this.syncValidity();
   }
 
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
-    const resetValue = this.host.getAttribute('value') ?? '';
-    this.value = resetValue;
-    this.commitBaseline = normalizeKiTextareaNewlines(resetValue);
+    this.valueFromInput = false;
+    this.value = this.host.getAttribute('value') ?? '';
+    this.commitBaseline = this.value;
     this.countAnnouncement = '';
     this.deleteUserInvalidState();
     this.syncTextareaValue();
@@ -486,84 +477,16 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleBeforeInput = (event: InputEvent): void => {
-    const control = this.textarea;
-    if (!control || !event.isTrusted) return;
-
-    const edit = { event, selection: editorSelection(control) };
-    this.beforeEdit = edit;
-    // At the bubble endpoint, after the host and ancestor handlers, the
-    // browser still exposes the selection it is about to replace.
-    const view = control.ownerDocument.defaultView;
-    const captureSelection = (bubbled: Event): void => {
-      if (bubbled !== event) return;
-      view?.removeEventListener('beforeinput', captureSelection);
-      edit.selection = editorSelection(control);
-    };
-    view?.addEventListener('beforeinput', captureSelection);
-    setTimeout(() => {
-      view?.removeEventListener('beforeinput', captureSelection);
-      if (this.beforeEdit === edit) this.beforeEdit = undefined;
-    }, 0);
-  };
-
   private readonly handleInput = (event: InputEvent): void => {
-    if (!event.isTrusted) return;
-    const edit = this.beforeEdit;
-    this.beforeEdit = undefined;
-    const selection =
-      edit && !edit.event.defaultPrevented && edit.event.inputType === event.inputType
-        ? edit.selection
-        : undefined;
-    if (event.isComposing || this.composition) {
-      this.composition ??= {};
-      if (selection?.text === normalizeKiTextareaNewlines(this.value)) {
-        this.composition.selection = selection;
-      }
-      event.stopPropagation();
-      return;
-    }
-    if (!this.applyInput(selection)) event.stopPropagation();
-  };
-
-  private readonly handleCompositionStart = (event: CompositionEvent): void => {
-    if (event.isTrusted && this.textarea) {
-      this.composition = { selection: editorSelection(this.textarea) };
-    }
-  };
-
-  private readonly handleCompositionEnd = (event: CompositionEvent): void => {
-    if (!event.isTrusted || !this.composition) return;
-    const { selection } = this.composition;
-    this.composition = undefined;
-    this.beforeEdit = undefined;
-    if (selection && selection.text !== normalizeKiTextareaNewlines(this.value)) {
-      this.syncTextareaValue();
-      return;
-    }
-    if (this.applyInput(selection)) {
-      this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    }
-  };
-
-  private applyInput(selection?: DraftSelection): boolean {
     const control = this.textarea;
-    if (!control?.validity) return false;
-
-    const previous = normalizeKiTextareaNewlines(this.value);
-    const input = normalizeKiTextareaNewlines(control.value);
-    const maximum = this.nativeMaximum;
-    const value =
-      maximum !== undefined && fieldTextLength(input) > maximum
-        ? fitKiTextareaEdit(previous, input, maximum, selection)
-        : input;
-    if (value !== control.value) {
-      const cursor = normalizeKiTextareaNewlines(control.value.slice(0, control.selectionEnd));
-      const caret = Math.max(0, cursor.length - (input.length - value.length));
-      control.value = value;
-      control.setSelectionRange(caret, caret);
+    if (!event.isTrusted || !control) return;
+    this.valueFromInput = true;
+    const value = control.value;
+    const previous = this.value;
+    if (value === previous) {
+      this.syncValidity();
+      return;
     }
-    if (value === previous) return false;
     const announcement = this.announcementFor(previous, value);
     this.customErrorWithdrawn = true;
     this.updatingFromInput = true;
@@ -577,12 +500,11 @@ export class KiTextarea {
     }
     this.syncFormValue();
     this.syncValidity();
-    return true;
-  }
+  };
 
   private readonly handleBlur = (event: FocusEvent): void => {
     if (!event.isTrusted) return;
-    const value = normalizeKiTextareaNewlines(this.value);
+    const value = this.value;
     if (value === this.commitBaseline) return;
     this.commitBaseline = value;
     this.updateUserInvalidState();
@@ -590,8 +512,7 @@ export class KiTextarea {
   };
 
   private syncTextareaValue(): void {
-    if (this.composition) return;
-    const value = normalizeKiTextareaNewlines(this.value);
+    const value = this.value;
     if (this.textarea && this.textarea.value !== value) {
       this.textarea.value = value;
     }
@@ -624,16 +545,24 @@ export class KiTextarea {
       : authoredValidationMessage(this.customError);
     const applicationError = customError ?? this.customValidity;
     this.textarea.setCustomValidity(applicationError);
-    const { valueMissing, customError: hasCustomError } = this.textarea.validity;
-    const length = fieldTextLength(normalizeKiTextareaNewlines(this.textarea.value));
+    const nativeValidity = this.textarea.validity;
+    const value = this.value;
+    const length = fieldTextLength(value);
+    // The editor can contain a provisional value before its input event.
+    // Its validity describes the form value only once we have adopted that edit.
+    const useNative = this.valueFromInput && this.textarea.value === value;
+    const validate = !this.effectiveDisabled && !this.readonly;
+    const valueMissing =
+      validate && (useNative ? nativeValidity.valueMissing : this.required && length === 0);
     const minimum = normalizeLengthLimit(this.minlength);
-    const tooLong = this.isOverLimit(length);
+    const tooLong =
+      useNative && this.nativeMaximum !== undefined
+        ? validate && nativeValidity.tooLong
+        : this.isOverLimit(length);
     const tooShort =
       minimum !== undefined &&
-      length > 0 &&
-      length < minimum &&
-      !this.effectiveDisabled &&
-      !this.readonly;
+      validate &&
+      (useNative ? nativeValidity.tooShort : length > 0 && length < minimum);
     const nativeMessage = this.textarea.validationMessage;
     let message = nativeMessage;
     if (tooLong || tooShort || valueMissing) {
@@ -643,13 +572,17 @@ export class KiTextarea {
       const strings = textareaValidationMessages(language);
       if (tooLong) {
         message = authoredValidationMessage(this.authoredMaximumMessage) ?? strings.tooLong;
-      } else if (language || !nativeMessage) {
+      } else if (
+        language ||
+        !nativeMessage ||
+        !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing)
+      ) {
         message = tooShort ? strings.tooShort(minimum) : strings.required;
       }
     }
 
     this.internals.setValidity(
-      { valueMissing, customError: hasCustomError, tooShort, tooLong },
+      { valueMissing, customError: nativeValidity.customError, tooShort, tooLong },
       applicationError || (authoredValidationMessage(this.errorText) ?? message),
       this.textarea,
     );
@@ -711,7 +644,11 @@ export class KiTextarea {
   render() {
     const minimum = normalizeLengthLimit(this.minlength);
     const maximum = this.nativeMaximum;
-    const length = fieldTextLength(normalizeKiTextareaNewlines(this.value));
+    const length = fieldTextLength(this.value);
+    const tooLong =
+      this.valueFromInput && maximum !== undefined
+        ? this.internals.validity.tooLong
+        : this.isOverLimit(length);
     const messages = {
       help: fieldText(this.helpText),
       error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
@@ -734,7 +671,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={(this.composition && this.textarea?.value) ?? this.value}
+            value={this.value}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             {...(maximum === undefined ? {} : { maxlength: maximum })}
@@ -742,10 +679,7 @@ export class KiTextarea {
             readOnly={this.readonly}
             disabled={this.effectiveDisabled}
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
-            aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
-            onBeforeInput={this.handleBeforeInput}
-            onCompositionstart={this.handleCompositionStart}
-            onCompositionend={this.handleCompositionEnd}
+            aria-invalid={tooLong ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
             onBlur={this.handleBlur}
             {...optionalTextareaAttributes}

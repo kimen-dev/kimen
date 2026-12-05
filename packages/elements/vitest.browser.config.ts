@@ -276,6 +276,24 @@ export default defineConfig({
             });
           }
         }),
+        textareaComposition: defineBrowserCommand(
+          async ({ page }, text: string, commit = false) => {
+            const session = await page.context().newCDPSession(page);
+            try {
+              if (commit) {
+                await session.send('Input.insertText', { text });
+              } else {
+                await session.send('Input.imeSetComposition', {
+                  text,
+                  selectionStart: text.length,
+                  selectionEnd: text.length,
+                });
+              }
+            } finally {
+              await session.detach();
+            }
+          },
+        ),
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([

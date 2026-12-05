@@ -18,22 +18,20 @@ Issue #348 is in the branch base at `3f8c864`.
 
 - Agent's choice, pending founder confirmation. `ki-input` forwards both
   native length bounds. `ki-textarea` forwards `minlength` and enforces
-  `maxlength` through form validity by default. Hosts opt into native editing
-  constraints with `maxlength-mode="hard"`. Assigned drafts are preserved
+  `maxlength` through form validity by default. On the web,
+  `maxlength-mode="hard"` sets the inner textarea's native `maxlength`.
+  Assigned drafts are preserved
   and checked for excess length in both modes. The limit applies with the
   counter off. Existing `error-text` and `setCustomValidity` still
   override validation copy. A nonblank `maxlength-error-text` supplies the
   author's exact wording in both modes. An omitted or blank override uses
   the localized default.
-- A trusted paste uses the limits and replacement selection in force after
-  the form or host handles `beforeinput`. If the browser edit exceeds the
-  maximum, the field uses the live pre-edit selection to clip the insertion,
-  even when the pasted and retained text share a prefix. If the browser
-  supplies no usable selection, the field compares the normalized values.
-  The caret follows the applied text.
-- During input method composition, the browser keeps control of the
-  provisional text. The field checks the committed text against the same
-  replacement rule when composition ends.
+- The browser applies the hard limit to typing, paste and IME. It owns
+  selection, `beforeinput` cancellation and undo. The field forwards native
+  input events and uses the browser's LF-normalized textarea value.
+- The field checks assigned values in UTF-16 code units after newline
+  normalization. For browser edits it mirrors native validity and checks the
+  soft maximum separately. Validity and submission use the same value.
 - Agent's choice, pending founder confirmation. The counter appears only with
   a valid maximum and `show-count`. It measures UTF-16 code units of the
   displayed value, matching native length constraints. Lengths outside the

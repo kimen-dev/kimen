@@ -174,7 +174,10 @@ observe default rendering.
   opposite of the single-line input convention; both components document this
   in the catalog.
 - Pasted text containing line breaks is preserved through the value and into
-  the submitted data.
+  the submitted data with LF line endings. On the web,
+  `maxlength-mode="hard"` forwards the native `maxlength` to the inner
+  textarea. The browser handles editing, composition, and undo. The field
+  mirrors trusted native input events and validates script-assigned drafts.
 - Readonly vs disabled: a readonly textarea stays focusable, selectable and
   submits its value; a disabled one is skipped by focus and excluded from the
   submitted data.
@@ -587,9 +590,8 @@ Feature: Textarea
   counter are out of v1 scope (post-v1 additive, aligned with ki-input);
   constraint validation itself participates natively, so an empty required
   field still blocks submission and reports through the platform's own UI.
-- `maxlength` is deferred together with the character counter so length
-  limiting and its feedback ship as one coherent feature (open question for
-  the founder at gate 1).
+- Spec [112](../112-input-variants/spec.md) defines length limits and the
+  character counter. Hard mode uses the native web textarea's `maxlength`.
 - Height is fixed by `rows` in v1: no auto-grow (charter) and no user resize
   handle, keeping layout predictable for agents composing views (open
   question for the founder at gate 1).
