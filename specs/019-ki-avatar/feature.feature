@@ -122,3 +122,10 @@ Feature: Avatar
     Given a named avatar with status "Online" and a decorative avatar with status "Busy"
     When the accessibility tree is queried
     Then it exposes both statuses as named images independently of the avatar names
+
+  # S18
+  Scenario: A standalone avatar keeps its size when it registers
+    Given standalone avatars in stretched rows and next to text with the page contract
+    When the avatars register
+    Then each keeps its initial token-sized box and its position beside text
+    And the omitted and unknown sizes occupy the medium box

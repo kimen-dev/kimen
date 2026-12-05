@@ -2387,7 +2387,7 @@ child of the card. Load `@kimen/tokens/css/base` so the heading inherits the car
 Attributes:
 - `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
-- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+- `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
 
 Slots:
 - (default): Body region for supporting text or arbitrary composed content.
@@ -7556,9 +7556,12 @@ An icon button in the dialog footer can dismiss it by ID. The dialog must be
 in the same document or shadow root as the icon button.
 
 ```html
-<ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
-</ki-icon-button>
+<ki-dialog id="details" heading="Details">
+  <p>Review the entry.</p>
+  <ki-icon-button slot="footer" label="Close details" commandfor="details" command="close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
+  </ki-icon-button>
+</ki-dialog>
 ```
 
 While the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default "Loading") as a polite status message:
@@ -9252,6 +9255,7 @@ Examples:
 Provide a group label and place menu items or dividers in its default slot. A group scopes its own exclusive radio selection.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-group label="Edit"><ki-menu-item value="rename">Rename</ki-menu-item></ki-menu-group>
 </ki-menu>
@@ -9301,6 +9305,7 @@ Examples:
 Give each item a value and a visible label. Use `type="checkbox"` for independent toggles or `type="radio"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.
 
 ```html
+<button id="actions" type="button">Actions</button>
 <ki-menu anchor="actions">
   <ki-menu-item value="pin" type="checkbox" checked>Pin to sidebar</ki-menu-item>
 </ki-menu>
@@ -12947,10 +12952,12 @@ Events:
 Methods: none
 
 CSS custom properties:
+- `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-slider-coarse-target`: Minimum target size on a coarse pointer. Default: `var(--ki-scale-control-coarse-target)`.
 - `--ki-slider-fill-backdrop-filter`: Optional effect behind the active rail. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-slider-fill-bg`: Colour of the active section of the rail. Default: `var(--ki-surface-primary-med-em)`.
@@ -14977,13 +14984,11 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` validates nonempty text after newline normalization, including assigned drafts. The textarea keeps edits
+`minlength` uses native minimum-length validation. The textarea keeps edits
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Default validation messages
-follow the field's HTML language in English and Spanish. Use `error-text`
-to supply a message in any language. `maxlength-error-text` supplies a
-message specific to exceeding the maximum.
+when the user reaches or exceeds the limit. Use `maxlength-error-text` to
+localize the default length error.
 
 ```html
 <ki-textarea label="Bio" appearance="outlined" minlength="3" maxlength="24" show-count help-text="Keep it short" value="Designer and front-end developer"></ki-textarea>
@@ -14994,9 +14999,9 @@ message specific to exceeding the maximum.
 
 Set `custom-error` to show the application's verdict on the submitted text,
 such as a moderation check. The field is invalid, blocks its form and is
-announced as invalid at once. The person's next edit that changes the text
-withdraws the error. Remove the attribute before setting the same custom
-error for a new attempt.
+announced as invalid at once. The person's next keystroke withdraws the
+error. Remove the attribute when a new attempt starts: setting the same text
+again while it is still set shows nothing.
 
 ```html
 <ki-textarea label="Bio" name="bio" value="Call me at 555-0100" custom-error="Remove the phone number from your bio."></ki-textarea>
@@ -17447,7 +17452,8 @@ CSS custom properties:
 - `--ki-workflow-grid-color`: Canvas grid dots. Default: `var(--ki-outline-med-em)`.
 - `--ki-workflow-grid-dot`: Grid dot radius. Default: `var(--ki-size-border-hairline)`.
 - `--ki-workflow-grid-gap`: Grid pitch. Default: `var(--ki-space-3xl)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-list-step-radius`: Corner of a step in the accessible list. Default: `var(--ki-radius-component-sm)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
 
@@ -17537,10 +17543,11 @@ CSS custom properties:
 - `--ki-workflow-node-bg`: Step surface. Default: `var(--ki-card-bg)`.
 - `--ki-workflow-node-border`: Step outline. Default: onmars `var(--ki-card-outlined-border)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-workflow-node-fg`: Step text. Default: `var(--ki-text-high-em)`.
+- `--ki-workflow-node-icon-radius`: Corner of the step icon surface. Default: `var(--ki-radius-component-xs)`.
 - `--ki-workflow-node-port-color`: Port ring ink. Default: `var(--ki-outline-control)`.
 - `--ki-workflow-node-port-ring`: Port ring width. Default: `var(--ki-status-ring-width)`.
-- `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-button-md-radius)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-node-port-size`: Port diameter. Default: `var(--ki-space-lg)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-workflow-node-selected-marker-width`: Selection marker width. Default: `var(--ki-size-border-medium)`.

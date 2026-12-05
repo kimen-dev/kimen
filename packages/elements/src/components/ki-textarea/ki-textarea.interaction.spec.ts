@@ -1,12 +1,14 @@
 // @spec:112-input-variants
 // @spec:004-ki-textarea
 // @spec:156-field-custom-error
+// @spec:309-web-ssr-progressive-enhancement
 import { afterEach, expect, it, vi } from 'vitest';
 import { KiTextarea } from './ki-textarea';
 
 vi.mock('@stencil/core', () => ({
   AttachInternals: () => vi.fn(),
   AttrDeserialize: () => vi.fn(),
+  Build: { isBrowser: true },
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Listen: () => vi.fn(),
@@ -26,6 +28,7 @@ function textareaFixture() {
     handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     handleCompositionStart(event: Pick<CompositionEvent, 'isTrusted'>): void;
     handleCompositionEnd(event: Pick<CompositionEvent, 'isTrusted'>): void;
+    componentWillLoad(): void;
     connectedCallback(): void;
     disconnectedCallback(): void;
     valueChanged(): void;
@@ -71,6 +74,22 @@ function editingEvent(inputType: string, data: string | null = null, isTrusted =
     },
   ) as InputEvent;
 }
+
+it('S17 adopts a matching server textarea edit before synchronizing the control', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  field.value = 'Original notes';
+  control.value = 'Early edit';
+  Reflect.set(control, 'defaultValue', 'Original notes');
+  Reflect.set(host, 'shadowRoot', { querySelector: () => control });
+
+  handlers.componentWillLoad();
+  field.componentDidLoad();
+
+  expect(control.value).toBe('Early edit');
+  expect(internals.setFormValue).toHaveBeenLastCalledWith('Early edit');
+  handlers.handleBlur(trustedEvent);
+  expect(host.dispatchEvent).toHaveBeenCalledOnce();
+});
 
 it('S14 validates the submitted text when the browser has provisional text before input bubbles', () => {
   const { field, handlers, control, internals } = textareaFixture();

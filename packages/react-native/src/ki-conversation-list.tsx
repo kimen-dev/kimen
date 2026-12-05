@@ -15,7 +15,7 @@ import type { KiConversationHistoryItem } from '#kimen-shared/ki-conversation-li
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
 import { DecorativeGlyph } from './decorative-glyph.js';

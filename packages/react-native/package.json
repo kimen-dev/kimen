@@ -27,6 +27,10 @@
       "types": "./dist/types/react-native/src/generated/genui-inventory.d.ts",
       "import": "./dist/genui-inventory.js"
     },
+    "./locale-subdivisions": {
+      "types": "./dist/types/react-native/src/locale-subdivisions.d.ts",
+      "import": "./dist/locale-subdivisions.js"
+    },
     "./ki-accordion": {
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "import": "./dist/ki-accordion.js"
@@ -1525,7 +1529,7 @@
     "react-native-svg": "^15.12.0"
   },
   "devDependencies": {
-    "@babel/runtime": "8.1.3",
+    "@babel/runtime": "8.1.4",
     "react": "19.3.1",
     "@types/react": "19.3.3",
     "react-native": "0.88.1",
@@ -1571,6 +1575,7 @@
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
+          "{workspaceRoot}/packages/elements/browser-tests/fixtures/select-value-cases.ts",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*",

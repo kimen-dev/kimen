@@ -24,6 +24,11 @@
             "replacement": null,
             "target": "./dist/components/*.js"
           },
+          "./hydrate": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./dist/hydrate/index.mjs"
+          },
           "./icons/*": {
             "deprecatedSince": null,
             "replacement": null,
@@ -259,7 +264,7 @@
                   "type",
                   "value"
                 ],
-                "signature": "export declare class KiTextarea {\n    appearance?: 'default' | 'outlined' | 'filled';\n    maxlength?: number;\n    maxlengthMode?: 'soft' | 'hard';\n    minlength?: number;\n    showCount?: boolean;\n    maxlengthErrorText?: string;\n    label: string;\n    labelHint?: string;\n    placeholder?: string;\n    value: string;\n    name?: string;\n    rows: number;\n    size: KiTextareaSize;\n    required: boolean;\n    readonly: boolean;\n    disabled: boolean;\n    autocomplete?: string;\n    helpText?: string;\n    errorText?: string;\n    customError?: string;\n    protected valueChanged(value?: string, previous?: string): void;\n    protected countSettingsChanged(): void;\n    protected validityChanged(): void;\n    protected customErrorChanged(): void;\n    get validity(): ValidityState;\n    get validationMessage(): string;\n    get willValidate(): boolean;\n    checkValidity(): boolean;\n    reportValidity(): boolean;\n    setCustomValidity(message: string): void;\n    componentDidLoad(): void;\n    componentDidRender(): void;\n    formResetCallback(): void;\n    formDisabledCallback(disabled: boolean): void;\n    protected handleInvalid(): void;\n    render(): any;\n}"
+                "signature": "export declare class KiTextarea {\n    appearance?: 'default' | 'outlined' | 'filled';\n    maxlength?: number;\n    maxlengthMode?: 'soft' | 'hard';\n    minlength?: number;\n    showCount?: boolean;\n    maxlengthErrorText?: string;\n    label: string;\n    labelHint?: string;\n    placeholder?: string;\n    get value(): string;\n    set value(value: string);\n    name?: string;\n    rows: number;\n    size: KiTextareaSize;\n    required: boolean;\n    readonly: boolean;\n    disabled: boolean;\n    autocomplete?: string;\n    helpText?: string;\n    errorText?: string;\n    customError?: string;\n    protected valueChanged(value?: string, previous?: string): void;\n    protected countSettingsChanged(): void;\n    protected validityChanged(): void;\n    protected customErrorChanged(): void;\n    get validity(): ValidityState;\n    get validationMessage(): string;\n    get willValidate(): boolean;\n    checkValidity(): boolean;\n    reportValidity(): boolean;\n    setCustomValidity(message: string): void;\n    componentDidLoad(): void;\n    componentDidRender(): void;\n    formResetCallback(): void;\n    formDisabledCallback(disabled: boolean): void;\n    protected handleInvalid(): void;\n    render(): any;\n}"
               },
               "KiTooltip": {
                 "kinds": [
@@ -2006,6 +2011,42 @@
             "declaration": null,
             "symbols": {},
             "target": "./dist/components/*.js"
+          },
+          "./hydrate": {
+            "declaration": "./dist/hydrate/index.d.mts",
+            "symbols": {
+              "HydrateResults": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface HydrateResults {\n    buildId: string;\n    diagnostics: Diagnostic[];\n    url: string;\n    host: string | null;\n    hostname: string | null;\n    href: string | null;\n    port: string | null;\n    pathname: string | null;\n    search: string | null;\n    hash: string | null;\n    html: string | null;\n    components: HydrateComponent[];\n    anchors: HydrateAnchorElement[];\n    imgs: HydrateImgElement[];\n    scripts: HydrateScriptElement[];\n    styles: HydrateStyleElement[];\n    staticData: HydrateStaticData[];\n    title: string | null;\n    hydratedCount: number;\n    httpStatus: number | null;\n}"
+              },
+              "SerializeDocumentOptions": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface SerializeDocumentOptions extends HydrateDocumentOptions {\n    afterHydrate?(document: any): any | Promise<any>;\n    approximateLineWidth?: number;\n    beforeHydrate?(document: any): any | Promise<any>;\n    prettyHtml?: boolean;\n    removeAttributeQuotes?: boolean;\n    removeBooleanAttributeQuotes?: boolean;\n    removeEmptyAttributes?: boolean;\n    removeHtmlComments?: boolean;\n    fullDocument?: boolean;\n    modes?: ResolutionHandler[];\n    buildId?: string | undefined;\n    canonicalUrl?: string | undefined;\n    clientHydrateAnnotations?: boolean | undefined;\n    constrainTimeouts?: boolean | undefined;\n    cookie?: string | undefined;\n    direction?: string | undefined;\n    excludeComponents?: string[] | undefined;\n    language?: string | undefined;\n    maxHydrateCount?: number | undefined;\n    referrer?: string | undefined;\n    removeScripts?: boolean | undefined;\n    removeUnusedStyles?: boolean | undefined;\n    resourcesUrl?: string | undefined;\n    runtimeLogging?: boolean | undefined;\n    staticComponents?: string[] | undefined;\n    timeout?: number | undefined;\n    title?: string | undefined;\n    url?: string | undefined;\n    userAgent?: string | undefined;\n    serializeShadowRoot?: boolean | \"declarative-shadow-dom\" | \"scoped\" | { \"declarative-shadow-dom\"?: string[]; scoped?: string[]; default: \"declarative-shadow-dom\" | \"scoped\"; } | undefined;\n}"
+              },
+              "renderToString": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function renderToString(html: string, options?: SerializeDocumentOptions): Promise<HydrateResults & {\n    html: string;\n}>;"
+              },
+              "serializeProperty": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function serializeProperty(value: unknown): string | number | boolean;"
+              },
+              "tokenStylesheets": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export declare function tokenStylesheets(tags: Iterable<string>): string[];"
+              }
+            },
+            "target": "./dist/hydrate/index.mjs"
           },
           "./icons/*": {
             "declaration": null,
@@ -4008,6 +4049,36 @@
             "replacement": null,
             "target": "./dist/css/tokens.material3.css"
           },
+          "./css/native-chip": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-chip.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-choices.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-fields.css"
+          },
+          "./css/native-fields.css": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./css/native-fields.css"
+          },
           "./css/onmars-fonts.css": {
             "deprecatedSince": null,
             "replacement": null,
@@ -4193,6 +4264,78 @@
               }
             },
             "target": "./dist/css/tokens.material3.css"
+          },
+          "./css/native-chip": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-chip.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-choices.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-fields.css"
+          },
+          "./css/native-fields.css": {
+            "declaration": "./css/css.d.ts",
+            "symbols": {
+              "default": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "declare const stylesheet: string;"
+              }
+            },
+            "target": "./css/native-fields.css"
           },
           "./css/onmars-fonts.css": {
             "declaration": "./css/css.d.ts",
@@ -7845,12 +7988,14 @@
                 "--ki-workflow-grid-color": "rgba(255,250,240,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#22201d",
                 "--ki-workflow-node-border": "rgba(255,250,240,0.1)",
                 "--ki-workflow-node-fg": "#edebe7",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#7f7c77",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#452319",
                 "--ki-workflow-node-selected-fg": "#dca594",
@@ -11486,12 +11631,14 @@
                 "--ki-workflow-grid-color": "rgba(24,22,19,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#ffffff",
                 "--ki-workflow-node-border": "rgba(24,22,19,0.1)",
                 "--ki-workflow-node-fg": "#181613",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#86827b",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#ffebe5",
                 "--ki-workflow-node-selected-fg": "#9a3715",
@@ -15127,12 +15274,14 @@
                 "--ki-workflow-grid-color": "rgba(255,250,240,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#22201d",
                 "--ki-workflow-node-border": "rgba(255,250,240,0.1)",
                 "--ki-workflow-node-fg": "#edebe7",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "rgba(255,255,255,0.64)",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#452319",
                 "--ki-workflow-node-selected-fg": "#dca594",
@@ -18768,12 +18917,14 @@
                 "--ki-workflow-grid-color": "rgba(24,22,19,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#ffffff",
                 "--ki-workflow-node-border": "rgba(24,22,19,0.1)",
                 "--ki-workflow-node-fg": "#181613",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "rgba(0,0,0,0.64)",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#ffebe5",
                 "--ki-workflow-node-selected-fg": "#9a3715",
@@ -22409,12 +22560,14 @@
                 "--ki-workflow-grid-color": "rgba(255,250,240,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#22201d",
                 "--ki-workflow-node-border": "rgba(255,250,240,0.1)",
                 "--ki-workflow-node-fg": "#edebe7",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#7f7c77",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#452319",
                 "--ki-workflow-node-selected-fg": "#dca594",
@@ -26050,12 +26203,14 @@
                 "--ki-workflow-grid-color": "rgba(24,22,19,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#ffffff",
                 "--ki-workflow-node-border": "rgba(24,22,19,0.1)",
                 "--ki-workflow-node-fg": "#181613",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#86827b",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#ffebe5",
                 "--ki-workflow-node-selected-fg": "#9a3715",
@@ -29691,12 +29846,14 @@
                 "--ki-workflow-grid-color": "rgba(255,250,240,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#22201d",
                 "--ki-workflow-node-border": "rgba(255,250,240,0.1)",
                 "--ki-workflow-node-fg": "#edebe7",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#7f7c77",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#452319",
                 "--ki-workflow-node-selected-fg": "#dca594",
@@ -33332,12 +33489,14 @@
                 "--ki-workflow-grid-color": "rgba(24,22,19,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#ffffff",
                 "--ki-workflow-node-border": "rgba(24,22,19,0.1)",
                 "--ki-workflow-node-fg": "#181613",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#86827b",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#ffebe5",
                 "--ki-workflow-node-selected-fg": "#9a3715",
@@ -36973,12 +37132,14 @@
                 "--ki-workflow-grid-color": "rgba(255,250,240,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#22201d",
                 "--ki-workflow-node-border": "rgba(255,250,240,0.1)",
                 "--ki-workflow-node-fg": "#edebe7",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#7f7c77",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#452319",
                 "--ki-workflow-node-selected-fg": "#dca594",
@@ -40614,12 +40775,14 @@
                 "--ki-workflow-grid-color": "rgba(24,22,19,0.16)",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#ffffff",
                 "--ki-workflow-node-border": "rgba(24,22,19,0.1)",
                 "--ki-workflow-node-fg": "#181613",
+                "--ki-workflow-node-icon-radius": "6px",
                 "--ki-workflow-node-port-color": "#86827b",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "10px",
+                "--ki-workflow-node-port-size": "0.625rem",
                 "--ki-workflow-node-radius": "14px",
                 "--ki-workflow-node-selected-bg": "#ffebe5",
                 "--ki-workflow-node-selected-fg": "#9a3715",
@@ -76272,9 +76435,11 @@
                   "--ki-workflow-grid-color",
                   "--ki-workflow-grid-dot",
                   "--ki-workflow-grid-gap",
+                  "--ki-workflow-list-step-radius",
                   "--ki-workflow-node-bg",
                   "--ki-workflow-node-border",
                   "--ki-workflow-node-fg",
+                  "--ki-workflow-node-icon-radius",
                   "--ki-workflow-node-port-color",
                   "--ki-workflow-node-port-ring",
                   "--ki-workflow-node-port-size",
@@ -76747,6 +76912,7 @@
                   "--ki-workflow-node-bg",
                   "--ki-workflow-node-border",
                   "--ki-workflow-node-fg",
+                  "--ki-workflow-node-icon-radius",
                   "--ki-workflow-node-port-color",
                   "--ki-workflow-node-port-ring",
                   "--ki-workflow-node-port-size",
@@ -80932,13 +81098,15 @@
                 "--ki-workflow-grid-color": "#49454f",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#1d1b20",
                 "--ki-workflow-node-border": "#49454f",
                 "--ki-workflow-node-fg": "#e6e0e9",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#938f99",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#4f378b",
                 "--ki-workflow-node-selected-fg": "#eaddff",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -84573,13 +84741,15 @@
                 "--ki-workflow-grid-color": "#cac4d0",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#f7f2fa",
                 "--ki-workflow-node-border": "#cac4d0",
                 "--ki-workflow-node-fg": "#1d1b20",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#79747e",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#eaddff",
                 "--ki-workflow-node-selected-fg": "#4f378b",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -88214,13 +88384,15 @@
                 "--ki-workflow-grid-color": "#49454f",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#1d1b20",
                 "--ki-workflow-node-border": "#49454f",
                 "--ki-workflow-node-fg": "#e6e0e9",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "rgba(255,255,255,0.64)",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#4f378b",
                 "--ki-workflow-node-selected-fg": "#eaddff",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -91855,13 +92027,15 @@
                 "--ki-workflow-grid-color": "#cac4d0",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#f7f2fa",
                 "--ki-workflow-node-border": "#cac4d0",
                 "--ki-workflow-node-fg": "#1d1b20",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "rgba(0,0,0,0.64)",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#eaddff",
                 "--ki-workflow-node-selected-fg": "#4f378b",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -95496,13 +95670,15 @@
                 "--ki-workflow-grid-color": "#49454f",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#1d1b20",
                 "--ki-workflow-node-border": "#49454f",
                 "--ki-workflow-node-fg": "#e6e0e9",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#938f99",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#4f378b",
                 "--ki-workflow-node-selected-fg": "#eaddff",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -99137,13 +99313,15 @@
                 "--ki-workflow-grid-color": "#cac4d0",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#f7f2fa",
                 "--ki-workflow-node-border": "#cac4d0",
                 "--ki-workflow-node-fg": "#1d1b20",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#79747e",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#eaddff",
                 "--ki-workflow-node-selected-fg": "#4f378b",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -102778,13 +102956,15 @@
                 "--ki-workflow-grid-color": "#49454f",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#1d1b20",
                 "--ki-workflow-node-border": "#49454f",
                 "--ki-workflow-node-fg": "#e6e0e9",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#938f99",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#4f378b",
                 "--ki-workflow-node-selected-fg": "#eaddff",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -106419,13 +106599,15 @@
                 "--ki-workflow-grid-color": "#cac4d0",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#f7f2fa",
                 "--ki-workflow-node-border": "#cac4d0",
                 "--ki-workflow-node-fg": "#1d1b20",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#79747e",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#eaddff",
                 "--ki-workflow-node-selected-fg": "#4f378b",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -110060,13 +110242,15 @@
                 "--ki-workflow-grid-color": "#49454f",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#1d1b20",
                 "--ki-workflow-node-border": "#49454f",
                 "--ki-workflow-node-fg": "#e6e0e9",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#938f99",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#4f378b",
                 "--ki-workflow-node-selected-fg": "#eaddff",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -113701,13 +113885,15 @@
                 "--ki-workflow-grid-color": "#cac4d0",
                 "--ki-workflow-grid-dot": "1px",
                 "--ki-workflow-grid-gap": "1rem",
+                "--ki-workflow-list-step-radius": "8px",
                 "--ki-workflow-node-bg": "#f7f2fa",
                 "--ki-workflow-node-border": "#cac4d0",
                 "--ki-workflow-node-fg": "#1d1b20",
+                "--ki-workflow-node-icon-radius": "4px",
                 "--ki-workflow-node-port-color": "#79747e",
                 "--ki-workflow-node-port-ring": "0.125rem",
-                "--ki-workflow-node-port-size": "9999px",
-                "--ki-workflow-node-radius": "9999px",
+                "--ki-workflow-node-port-size": "0.625rem",
+                "--ki-workflow-node-radius": "12px",
                 "--ki-workflow-node-selected-bg": "#eaddff",
                 "--ki-workflow-node-selected-fg": "#4f378b",
                 "--ki-workflow-node-selected-marker-width": "3px",
@@ -113722,6 +113908,54 @@
               }
             },
             "target": "./dist/css/tokens.material3.css"
+          },
+          "./css/native-chip": {
+            "attributeValues": {
+              "data-ki-chip": [
+                "filter"
+              ],
+              "data-ki-chip-filter": [],
+              "data-ki-size": [
+                "sm"
+              ]
+            },
+            "nativeControls": true,
+            "target": "./css/native-chip.css"
+          },
+          "./css/native-choices": {
+            "attributeValues": {
+              "data-ki-choice": [
+                "checkbox",
+                "radio",
+                "switch"
+              ],
+              "data-ki-indicator": [],
+              "data-ki-size": [
+                "lg",
+                "sm",
+                "xl"
+              ]
+            },
+            "nativeControls": true,
+            "target": "./css/native-choices.css"
+          },
+          "./css/native-fields": {
+            "attributeValues": {
+              "data-ki-description": [],
+              "data-ki-error": [],
+              "data-ki-field": [],
+              "data-ki-input": [],
+              "data-ki-select": [],
+              "data-ki-size": [
+                "lg",
+                "sm",
+                "xl",
+                "xs"
+              ],
+              "data-ki-textarea": []
+            },
+            "nativeControls": true,
+            "target": "./css/native-fields.css"
           }
         },
         "tokens": {
@@ -143679,6 +143913,14 @@
             "required": false,
             "type": null
           },
+          "--ki-workflow-list-step-radius": {
+            "default": "8px",
+            "deprecatedSince": null,
+            "description": "Corner of a step in the accessible list.",
+            "replacement": null,
+            "required": false,
+            "type": null
+          },
           "--ki-workflow-node-bg": {
             "default": "#ffffff",
             "deprecatedSince": null,
@@ -143703,6 +143945,14 @@
             "required": false,
             "type": null
           },
+          "--ki-workflow-node-icon-radius": {
+            "default": "6px",
+            "deprecatedSince": null,
+            "description": "Corner of the step icon surface.",
+            "replacement": null,
+            "required": false,
+            "type": null
+          },
           "--ki-workflow-node-port-color": {
             "default": "#86827b",
             "deprecatedSince": null,
@@ -143720,7 +143970,7 @@
             "type": null
           },
           "--ki-workflow-node-port-size": {
-            "default": "10px",
+            "default": "0.625rem",
             "deprecatedSince": null,
             "description": "Port diameter.",
             "replacement": null,
@@ -143828,5 +144078,5 @@
       }
     }
   },
-  "surfaceSha256": "1583e3d5077a0b418c1e5b3a3dfaca24ff12e3949985543f9fd04473cf6dee82"
+  "surfaceSha256": "fb6a7430c20b7b7798ec136719df91b09e58d519b19b0f770654ede4d157c761"
 }

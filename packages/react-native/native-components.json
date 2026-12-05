@@ -913,7 +913,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Place KiButton or KiIconButton directly in reading order. The platform traverses enabled actions. Supply independent buttons for alternate inline actions.",
+        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on focus or touch hold.",
         "reason": "Describe the native view and host composition."
       }
     },
@@ -1655,6 +1655,10 @@
         "spec": "075-ki-chip"
       }
     ],
+    "hostMembers": {
+      "label": "Supply a plain label for custom chip content.",
+      "accessibilityLabel": "Supply the spoken chip name used by activation, removal and reorder actions."
+    },
     "trackOmissions": {
       "selected": "An omitted selection follows user activation. A host-supplied selection stays authoritative."
     },
@@ -2065,6 +2069,9 @@
         "text": "Provide a bounded parent and supply chronological children. Enable stickToBottom to follow new content.",
         "reason": "Describe native composition and host responsibilities."
       }
+    },
+    "hostMembers": {
+      "replyAnnouncementLabel": "Localize the generic announcement for a custom assistant reply without a speech source."
     },
     "traceability": [
       {
@@ -4403,7 +4410,7 @@
     },
     "memberGuidance": {
       "prop:anchor": {
-        "text": "Pass a native Pressable as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
+        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
         "reason": "React Native uses a native pressable invoker in place of a DOM id."
       }
     },
@@ -4589,7 +4596,8 @@
     "hostMembers": {
       "messageActions": "Native controls replace data-message-action bindings. Supply localized labels for regenerate and rating actions.",
       "showActionsLabel": "Native touch and accessibility activation can disclose an earlier reply toolbar.",
-      "announcementText": "Supply the spoken body for opaque authored native content. The transcript still announces its author."
+      "announcementText": "Supply the spoken body. The transcript includes the author.",
+      "announcement": "Supply the full announcement for a composed reply. Plain message text and direct Markdown source need no override."
     }
   },
   "ki-meter": {
@@ -5053,6 +5061,10 @@
   "ki-option": {
     "status": "landed",
     "exclusions": [],
+    "hostMembers": {
+      "label": "Supply the collapsed label and typeahead text when the row renders custom native content.",
+      "accessibilityLabel": "Supply the spoken row name and selected value without changing the visible text."
+    },
     "traceability": [
       {
         "matrix": "281-react-native-form-composites",
@@ -6397,10 +6409,12 @@
       },
       {
         "members": [
+          "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-outline-control",
           "css:--ki-slider-coarse-target",
           "css:--ki-slider-fill-backdrop-filter",
           "css:--ki-slider-fill-bg",
@@ -8007,11 +8021,11 @@
     ],
     "guidance": {
       "description": {
-        "text": "Reveal supplementary information beside a trigger on long press.",
+        "text": "Reveal supplementary information beside a trigger on hardware focus or long press.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {
-        "text": "Pass a Pressable as children for a plain hint. Pass it as for to display a heading and rich children.",
+        "text": "Use a Pressable, KiButton, or KiIconButton as children for a plain hint. Use for to display a heading and rich children.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenNotToUse": {
@@ -8028,7 +8042,7 @@
     },
     "memberGuidance": {
       "prop:for": {
-        "text": "Pass the native Pressable trigger. Its own activation remains available.",
+        "text": "Pass a Pressable, KiButton, or KiIconButton as the trigger. Its own activation remains available.",
         "reason": "The measured trigger is authored as React content."
       }
     }
@@ -8944,6 +8958,8 @@
     },
     "hostMembers": {
       "allowedOrigins": "The native host passes the renderer-owned allowlist directly because there is no DOM scope attribute.",
+      "taskCheckedLabel": "Native conversation completion announcements read the checked task state from this label.",
+      "taskUncheckedLabel": "Native conversation completion announcements read the unchecked task state from this label.",
       "writeClipboard": "Code samples use the host clipboard callback."
     },
     "traceability": [

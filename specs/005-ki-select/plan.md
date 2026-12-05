@@ -26,9 +26,8 @@ trigger and listbox. Therefore `ki-option` children are declarative DATA
 discipline), and ki-select renders MIRROR option rows inside its own
 shadow listbox — same-scope IDREFs everywhere, which is the entire point
 (research D1). The trigger is a native `<button role="combobox">` named by
-a component-rendered `<label for>` (003 D1); the popup positions with
-CSS alone inside the component (no floating-ui, no popover/top-layer in
-v1 — anchor positioning is not baseline; research D4); highlight and
+a component-rendered `<label for>` (003 D1); the popup opens in the top
+layer and uses CSS anchors with a shared managed fallback (research D4); highlight and
 selection are separate states (research D5/D6); a user commit synthesizes
 composed `input` then `change` from the host (both synthesized — no native
 control exists; sibling event rule otherwise intact); `required` validity
@@ -47,7 +46,7 @@ verification point (research D10). Details and rationales in
 **Language/Version**: TypeScript strict (repo tsconfig.base), Stencil 4.43 JSX
 
 **Primary Dependencies**: `@stencil/core` 4.43.5 (existing; no new runtime
-dependency — positioning is CSS-only in v1, research D4). Tokens via
+dependency — CSS anchors and the internal fallback, research D4). Tokens via
 `@kimen/tokens` (workspace dev dependency, CSS consumed by tests and docs
 only — components reference `--ki-*` custom properties, never import token
 sources).
@@ -63,29 +62,29 @@ Traceability markers `// @spec:005-ki-select` with S-IDs on code lines
 
 **Target Platform**: evergreen browsers (current + previous
 Chromium/Firefox/Safari); PR gate on Chromium, engine matrix via
-`KIMEN_BROWSER_MATRIX=1`. Everything used is baseline (ElementInternals,
-`slotchange`, MutationObserver, absolute positioning); CSS anchor
-positioning and cross-root ARIA element reflection are deliberately NOT
-used because they are not baseline (research D1/D4).
+`KIMEN_BROWSER_MATRIX=1`. Popovers provide the top layer. CSS anchor
+positioning is feature-detected and the managed path covers unsupported
+engines. ARIA references stay within the shadow root (research D1/D4).
 
 **Project Type**: composite component — two elements in one feature
 (`packages/elements`) + component token layer (`packages/tokens`) + one
 deterministic-gate extension (`packages/tokens/scripts/check-contrast.mjs`,
 research D8).
 
-**Performance Goals**: size-limit — marginal cost of the composite PAIR
-(`dist/components/ki-select.js` + `dist/components/ki-option.js`, runtime
-excluded) ≤ 9 KB gzipped (SC-005; the spec expects the upper end of the
-form-control batch — popup + highlight machinery); worst case pair +
-Stencil runtime ≤ 25 KB; token stylesheets stay within their existing 9 KB
-caps.
+**Performance Goals**: size-limit measures the initial composite entry
+(`dist/components/ki-select.js` + `dist/components/ki-option.js` and their
+static imports). Its marginal cost is at most 9,000 bytes gzipped with
+Stencil excluded (SC-005). A second gzip check measures the lazy managed
+positioning entry and its static imports in the same composite. Its cap
+is 3,325 bytes. Browsers without CSS
+anchors load it when the list opens. The initial pair with Stencil stays
+within 25 KB, and token stylesheets keep their existing 9 KB caps.
 
 **Constraints**: tokens-only CSS (stylelint allowlist), CSS logical
 properties only, no hardcoded user-visible strings (label/placeholder are
 attributes; option labels are child content; the required-validation
 message is platform-sourced via the validity donor — research D7),
-CSS-only popup positioning (documented v1 limitation: ancestor overflow
-can clip the open popup; no viewport flipping — research D4), scaffold via
+top-layer popup positioning with the internal fallback (research D4), scaffold via
 Nx generator (never by hand — TWO invocations, one per element), single
 writer on `feat/ki-select`.
 
@@ -102,7 +101,7 @@ purely additive.
   when-to-use/when-NOT-to-use — the select-vs-radio-group-vs-input
   distinction, the "ki-option is valid only inside ki-select" rule, the
   "ki-option is data: it renders through the select" note and the
-  documented v1 positioning limitation (research D4);
+  top-layer positioning contract (research D4);
   `generated/docs.json` and `src/components.d.ts` regenerate on build and
   are committed — docs.json is the machine surface that exists today. CEM
   and llms.txt arrive with 017-agent-surfaces (in progress); the Zod
@@ -135,10 +134,10 @@ purely additive.
   (focus, disabled, activation from the platform) with the
   ARIA-in-HTML-permitted `combobox` role; native `<label for>` naming;
   ARIA is exactly the APG select-only wiring, all IDREFs same-scope by
-  construction (research D1/D2); no positioning dependency ("none" — CSS
-  anchoring, research D4); logical properties only (per-side border-width
+  construction (research D1/D2); no positioning dependency (CSS anchors
+  and the shared internal positioner, research D4); logical properties only (per-side border-width
   tokens are logical, research D8); budgets as in Technical Context —
-  pair marginal ≤ 9 KB gzipped; `formAssociated` + ElementInternals per
+  startup pair marginal ≤ 9 KB gzipped and a separate managed positioning cap; `formAssociated` + ElementInternals per
   constitution; no hardcoded strings (the required message is sourced
   from a native select donor — research D7). **PASS**
 - **Art. V — Accessibility WCAG 2.2 AA + EN 301 549 (NON-NEGOTIABLE)**:
@@ -235,8 +234,7 @@ by agent or human.
   Catalog and llms.txt regenerate with both entries.
 - **Bundle budget** (Art. IV): single-digit KB gzipped marginal cost,
   expected at the upper end of the form-control batch (popup + highlight
-  machinery); no new runtime dependency ("none" — positioning stays
-  CSS-only in v1, see Assumptions).
+  machinery). Placement has no new runtime dependency (research D4).
 - **Accessibility** (Art. V): APG combobox pattern, select-only variant
   with listbox popup. NEW interaction pattern in the repo → manual APG
   walkthrough REQUIRED and documented in the PR (charter flags select's

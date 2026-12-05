@@ -1,7 +1,5 @@
 // @native:ki-dialog
 // @spec:012-ki-dialog
-import { tokens as baseDialog } from '@kimen/react-native/theme/onmars/ki-dialog';
-import { tokens as dialogMaterial } from '@kimen/react-native/theme/material3/ki-dialog';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Animated, I18nManager, Platform, Text } from 'react-native';
@@ -20,7 +18,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests([baseDialog, dialogMaterial]);
+const { overlayTheme, renderOverlay } = overlayTests('ki-dialog');
 
 const heading = 'Delete account';
 

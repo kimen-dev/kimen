@@ -7,16 +7,19 @@ import { Platform } from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
-import { selectNativeTheme } from '@kimen/react-native/theme/material3';
-import { tokens } from '@kimen/react-native/theme/material3/ki-list';
 import { first, hosts, renderThemed, state, styles, themed } from './support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
-it.each([
-  ['light', 27],
-  ['dark', 28],
-] as const)(
-  'S7 paints exactly one Material 3 %s list boundary on API %i',
-  async (scheme, version) => {
+const cases = nativeThemeNames.flatMap((name) =>
+  (['light', 'dark'] as const).flatMap((scheme) =>
+    [27, 28].map((version) => ({ name, scheme, version })),
+  ),
+);
+it.each(cases)(
+  'S7 paints exactly one $name $scheme list boundary on API $version',
+  async ({ name, scheme, version }) => {
+    const selectNativeTheme = themeSelector(name);
+    const tokens = first(themeGroups(name, 'ki-list'));
     jest.replaceProperty(Platform, 'OS', 'android');
     jest.spyOn(Platform, 'Version', 'get').mockReturnValue(version);
     const color = tokens.select({ scheme, increasedContrast: true })['ki-list-item-divider-color'];
@@ -29,20 +32,27 @@ it.each([
       </KiList>
     );
     const view = await renderThemed(results('none'), theme);
-    const boundaries = () => hosts('View').filter((node) => styles(node).height === width);
-    expect(boundaries()).toHaveLength(1);
-    expect(styles(first(boundaries()))).toMatchObject({
-      borderBottomWidth: width,
-      borderBottomColor: color,
-    });
-    expect(first(boundaries()).props.accessibilityElementsHidden).toBe(true);
-    expect(first(boundaries()).props.pointerEvents).toBe('none');
+    const boundaries = () =>
+      hosts('View').filter((node) => styles(node).borderBottomWidth === width);
+    const count = width !== undefined && width > 0 ? 1 : 0;
+    expect(boundaries()).toHaveLength(count);
+    if (count > 0) {
+      expect(styles(first(boundaries()))).toMatchObject({
+        borderBottomWidth: width,
+        borderBottomColor: color,
+      });
+      expect(first(boundaries()).props.accessibilityElementsHidden).toBe(true);
+      expect(first(boundaries()).props.pointerEvents).toBe('none');
+    }
 
     await view.rerender(themed(results('single'), theme));
     expect(state(screen.getByLabelText('First')).checked).toBe(true);
-    const focus = selectNativeTheme({ scheme }).tokens;
-    expect(styles(first(boundaries())).marginBlockStart).toBeGreaterThan(
-      focus['ki-focus-ring-width'] + focus['ki-focus-ring-offset'],
-    );
+    expect(boundaries()).toHaveLength(count);
+    if (count > 0) {
+      const focus = selectNativeTheme({ scheme }).tokens;
+      expect(styles(first(boundaries())).marginBlockStart).toBeGreaterThan(
+        focus['ki-focus-ring-width'] + focus['ki-focus-ring-offset'],
+      );
+    }
   },
 );

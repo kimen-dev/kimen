@@ -292,9 +292,8 @@ function checkText(svg: SVGSVGElement, expected: Paint, actual: Paint, row: numb
 }
 
 export function compareIdeaReference(input: IdeaSpec, reference: string): void {
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `preserves the captured ${input.type} paint at each beat end`,
-    async (context) => {
+  if (navigator.userAgent.includes('Chrome/')) {
+    it(`preserves the captured ${input.type} paint at each beat end`, async (context) => {
       const prefix = `./fixtures/references/${input.type}/${reference}/captured/`;
       if (
         !Object.keys(capturedPaint).some((key) => key.startsWith(prefix)) &&
@@ -392,6 +391,6 @@ export function compareIdeaReference(input: IdeaSpec, reference: string): void {
       } finally {
         document.fonts.delete(font);
       }
-    },
-  );
+    });
+  }
 }

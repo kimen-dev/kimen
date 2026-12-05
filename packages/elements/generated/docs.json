@@ -11769,21 +11769,23 @@
           "name": "variant",
           "type": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
           "complexType": {
-            "original": "'default' | 'elevated' | 'filled' | 'outlined'",
+            "original": "'default' | 'elevated' | 'filled' | 'outlined' | undefined",
             "resolved": "\"default\" | \"elevated\" | \"filled\" | \"outlined\" | undefined",
             "references": {}
           },
           "mutable": false,
           "attr": "variant",
-          "reflectToAttr": false,
-          "docs": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment.",
+          "reflectToAttr": true,
+          "docs": "Surface treatment. Choose elevated for a raised panel, filled for a\ntinted group or outlined for a bordered surface. Use default to follow\nthe theme's existing card treatment. On web, the host attribute reflects this property.",
           "docsTags": [
             {
               "name": "default",
               "text": "'default'"
+            },
+            {
+              "name": "attributeReflects"
             }
           ],
-          "default": "'default'",
           "values": [
             {
               "value": "default",
@@ -11807,8 +11809,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'default'"
         }
       ],
       "methods": [],
@@ -41861,7 +41864,7 @@
         }
       ],
       "usage": {
-        "examples": "The default slot holds exactly one decorative icon; the mandatory `label` is the accessible name — the slot never contributes to it:\n\n```html\n<ki-icon-button label=\"Close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nVisual hierarchy comes from `variant` (default `secondary`). In the original momentary variants, `tone` (default `neutral`) carries semantic intent such as success or danger.\n\n```html\n<ki-icon-button variant=\"primary\" label=\"Play\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n<ki-icon-button variant=\"quaternary\" tone=\"danger\" label=\"Delete row\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n\nAdd `toggle` for an action such as Bookmark that stays pressed until the next activation. `variant=\"outline\"` uses an outline at rest and a fill when selected. Give the pressed version a decorative icon in the `selected` slot.\n\n```html\n<ki-icon-button toggle variant=\"outline\" label=\"Bookmark\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" stroke=\"currentColor\" stroke-width=\"2\" />\n  </svg>\n  <svg slot=\"selected\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" />\n  </svg>\n</ki-icon-button>\n```\n\nEnabled outline actions use `--ki-icon-button-outline-hover-bg`,\n`--ki-icon-button-outline-hover-fg` and `--ki-icon-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-icon-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-icon-button-outline-selected-border`\nto set the selected outline edge.\n\nWith an empty `selected` slot, the default inline SVG takes a `currentColor` fill while pressed. Let its paths inherit `fill`. Keep `label` the same in both states. Activating the control emits `ki-change` with `{ selected }`. Set the `selected` attribute for the initial state or write the property to update it silently.\n\nSizes run `xs` (24px, the WCAG 2.2 pointer-target floor) through `xl`,\nwith `md` as the default. The `--ki-icon-button-{size}-icon-size` token\nsizes the box and any directly slotted `ki-icon` glyph in either icon slot,\nincluding a glyph with an explicit `size`.\n\n```html\n<ki-icon-button size=\"xs\" label=\"Clear\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n<ki-icon-button size=\"xl\" variant=\"primary\" label=\"Record\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n```\n\nPair with `ki-tooltip` for sighted discoverability: the tooltip's `label` becomes the accessible description while the icon button's `label` stays the accessible name:\n\n```html\n<ki-tooltip label=\"Closes the dialog\">\n  <ki-icon-button label=\"Close\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n  </ki-icon-button>\n</ki-tooltip>\n```\n\nAn icon button in the dialog footer can dismiss it by ID. The dialog must be\nin the same document or shadow root as the icon button.\n\n```html\n<ki-icon-button slot=\"footer\" label=\"Close details\" commandfor=\"details\" command=\"close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nWhile the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default \"Loading\") as a polite status message:\n\n```html\n<ki-icon-button label=\"Refresh\" loading loading-label=\"Refreshing\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n"
+        "examples": "The default slot holds exactly one decorative icon; the mandatory `label` is the accessible name — the slot never contributes to it:\n\n```html\n<ki-icon-button label=\"Close\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n```\n\nVisual hierarchy comes from `variant` (default `secondary`). In the original momentary variants, `tone` (default `neutral`) carries semantic intent such as success or danger.\n\n```html\n<ki-icon-button variant=\"primary\" label=\"Play\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n<ki-icon-button variant=\"quaternary\" tone=\"danger\" label=\"Delete row\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 7h12M9 7V5h6v2m-8 0l1 12h8l1-12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n\nAdd `toggle` for an action such as Bookmark that stays pressed until the next activation. `variant=\"outline\"` uses an outline at rest and a fill when selected. Give the pressed version a decorative icon in the `selected` slot.\n\n```html\n<ki-icon-button toggle variant=\"outline\" label=\"Bookmark\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" stroke=\"currentColor\" stroke-width=\"2\" />\n  </svg>\n  <svg slot=\"selected\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\n    <path d=\"M6 3h12v18l-6-4-6 4z\" />\n  </svg>\n</ki-icon-button>\n```\n\nEnabled outline actions use `--ki-icon-button-outline-hover-bg`,\n`--ki-icon-button-outline-hover-fg` and `--ki-icon-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-icon-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-icon-button-outline-selected-border`\nto set the selected outline edge.\n\nWith an empty `selected` slot, the default inline SVG takes a `currentColor` fill while pressed. Let its paths inherit `fill`. Keep `label` the same in both states. Activating the control emits `ki-change` with `{ selected }`. Set the `selected` attribute for the initial state or write the property to update it silently.\n\nSizes run `xs` (24px, the WCAG 2.2 pointer-target floor) through `xl`,\nwith `md` as the default. The `--ki-icon-button-{size}-icon-size` token\nsizes the box and any directly slotted `ki-icon` glyph in either icon slot,\nincluding a glyph with an explicit `size`.\n\n```html\n<ki-icon-button size=\"xs\" label=\"Clear\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n</ki-icon-button>\n<ki-icon-button size=\"xl\" variant=\"primary\" label=\"Record\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"currentColor\" /></svg>\n</ki-icon-button>\n```\n\nPair with `ki-tooltip` for sighted discoverability: the tooltip's `label` becomes the accessible description while the icon button's `label` stays the accessible name:\n\n```html\n<ki-tooltip label=\"Closes the dialog\">\n  <ki-icon-button label=\"Close\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n  </ki-icon-button>\n</ki-tooltip>\n```\n\nAn icon button in the dialog footer can dismiss it by ID. The dialog must be\nin the same document or shadow root as the icon button.\n\n```html\n<ki-dialog id=\"details\" heading=\"Details\">\n  <p>Review the entry.</p>\n  <ki-icon-button slot=\"footer\" label=\"Close details\" commandfor=\"details\" command=\"close\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\" stroke=\"currentColor\" stroke-width=\"2\" /></svg>\n  </ki-icon-button>\n</ki-dialog>\n```\n\nWhile the action it started is in progress, set `loading` instead of `disabled`: the icon button keeps its size, its focus and its `label`, ignores further activation, draws a spinner in place of the icon and announces `loading-label` (default \"Loading\") as a polite status message:\n\n```html\n<ki-icon-button label=\"Refresh\" loading loading-label=\"Refreshing\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /></svg>\n</ki-icon-button>\n```\n"
       },
       "props": [
         {
@@ -51316,7 +51319,7 @@
         }
       ],
       "usage": {
-        "examples": "# Menu group\n\nProvide a group label and place menu items or dividers in its default slot. A group scopes its own exclusive radio selection.\n\n```html\n<ki-menu anchor=\"actions\">\n  <ki-menu-group label=\"Edit\"><ki-menu-item value=\"rename\">Rename</ki-menu-item></ki-menu-group>\n</ki-menu>\n```\n"
+        "examples": "# Menu group\n\nProvide a group label and place menu items or dividers in its default slot. A group scopes its own exclusive radio selection.\n\n```html\n<button id=\"actions\" type=\"button\">Actions</button>\n<ki-menu anchor=\"actions\">\n  <ki-menu-group label=\"Edit\"><ki-menu-item value=\"rename\">Rename</ki-menu-item></ki-menu-group>\n</ki-menu>\n```\n"
       },
       "props": [
         {
@@ -51489,7 +51492,7 @@
         }
       ],
       "usage": {
-        "examples": "# Menu item\n\nGive each item a value and a visible label. Use `type=\"checkbox\"` for independent toggles or `type=\"radio\"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.\n\n```html\n<ki-menu anchor=\"actions\">\n  <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n</ki-menu>\n```\n"
+        "examples": "# Menu item\n\nGive each item a value and a visible label. Use `type=\"checkbox\"` for independent toggles or `type=\"radio\"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.\n\n```html\n<button id=\"actions\" type=\"button\">Actions</button>\n<ki-menu anchor=\"actions\">\n  <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n</ki-menu>\n```\n"
       },
       "props": [
         {
@@ -70664,6 +70667,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-control-border-width",
+          "description": "Stroke width of the boundary of a compact control.",
+          "default": "var(--ki-size-border-hairline)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -70683,6 +70691,12 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-outline-control",
+          "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+          "default": "light-dark(#86827b,#7f7c77)",
+          "material3Default": "light-dark(#79747e,#938f99)"
         },
         {
           "name": "--ki-slider-coarse-target",
@@ -80040,7 +80054,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` validates nonempty text after newline normalization, including assigned drafts. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Default validation messages\nfollow the field's HTML language in English and Spanish. Use `error-text`\nto supply a message in any language. `maxlength-error-text` supplies a\nmessage specific to exceeding the maximum.\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit that changes the text\nwithdraws the error. Remove the attribute before setting the same custom\nerror for a new attempt.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
+        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Use `maxlength-error-text` to\nlocalize the default length error.\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
       },
       "props": [
         {
@@ -94274,10 +94288,15 @@
           "default": "var(--ki-space-3xl)"
         },
         {
+          "name": "--ki-workflow-list-step-radius",
+          "description": "Corner of a step in the accessible list.",
+          "default": "var(--ki-radius-component-sm)"
+        },
+        {
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",
@@ -94948,6 +94967,11 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-workflow-node-icon-radius",
+          "description": "Corner of the step icon surface.",
+          "default": "var(--ki-radius-component-xs)"
+        },
+        {
           "name": "--ki-workflow-node-port-color",
           "description": "Port ring ink.",
           "default": "var(--ki-outline-control)"
@@ -94960,13 +94984,13 @@
         {
           "name": "--ki-workflow-node-port-size",
           "description": "Port diameter.",
-          "default": "var(--ki-button-md-radius)"
+          "default": "var(--ki-space-lg)"
         },
         {
           "name": "--ki-workflow-node-radius",
           "description": "Step corner.",
           "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-button-md-radius)"
+          "material3Default": "var(--ki-card-radius)"
         },
         {
           "name": "--ki-workflow-node-selected-bg",

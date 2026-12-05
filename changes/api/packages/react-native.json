@@ -672,7 +672,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiChipProps {\n    disabled?: boolean;\n    removable?: boolean;\n    removeAriaLabel?: string | undefined;\n    removeLabel?: string;\n    reorderHelp?: string;\n    reorderLabel?: string;\n    selected?: boolean;\n    size?: \"md\" | \"sm\";\n    type?: \"assist\" | \"filter\" | \"input\" | undefined;\n    value?: string;\n    onKiActivate?: (detail: {\n        value: string;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    onKiRemove?: (detail: {\n        value: string;\n    }) => false | void;\n    children?: ReactNode;\n    start?: ReactNode;\n}"
+          "signature": "interface KiChipProps {\n    disabled?: boolean;\n    removable?: boolean;\n    removeAriaLabel?: string | undefined;\n    removeLabel?: string;\n    reorderHelp?: string;\n    reorderLabel?: string;\n    selected?: boolean;\n    size?: \"md\" | \"sm\";\n    type?: \"assist\" | \"filter\" | \"input\" | undefined;\n    value?: string;\n    onKiActivate?: (detail: {\n        value: string;\n    }) => void;\n    onKiChange?: (detail: {\n        selected: boolean;\n    }) => void;\n    onKiRemove?: (detail: {\n        value: string;\n    }) => false | void;\n    children?: ReactNode;\n    start?: ReactNode;\n    label?: string;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-chip.js"
@@ -810,7 +810,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiConversationProps {\n    jumpLabel?: string;\n    label?: string;\n    stickToBottom?: boolean;\n    children?: ReactNode;\n}"
+          "signature": "interface KiConversationProps {\n    jumpLabel?: string;\n    label?: string;\n    stickToBottom?: boolean;\n    children?: ReactNode;\n    replyAnnouncementLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-conversation.js"
@@ -1536,7 +1536,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
+          "signature": "interface KiMarkdownProps {\n    allowImages?: boolean;\n    headingOffset?: number;\n    srcText?: string | undefined;\n    streaming?: boolean;\n    children?: ReactNode;\n    allowedOrigins?: readonly string[];\n    taskCheckedLabel?: string;\n    taskUncheckedLabel?: string;\n    writeClipboard?: (value: string) => void | Promise<void>;\n}"
         }
       },
       "target": "./dist/ki-markdown.js"
@@ -1620,7 +1620,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMessageProps {\n    actionsLabel?: string | undefined;\n    author?: string | undefined;\n    branchCount?: number | undefined;\n    branchIndex?: number | undefined;\n    branchStatusLabel?: string | undefined;\n    feedback?: \"bad\" | \"good\" | undefined;\n    iconName?: string | undefined;\n    messageRole?: \"assistant\" | \"event\" | \"user\" | undefined;\n    nextBranchLabel?: string | undefined;\n    previousBranchLabel?: string | undefined;\n    streaming?: boolean;\n    onKiBranchChange?: (detail: {\n        index: number;\n    }) => void;\n    onKiFeedback?: (detail: {\n        value: KiMessageFeedback;\n    }) => void;\n    onKiRegenerate?: () => void;\n    children?: ReactNode;\n    actions?: ReactNode;\n    avatar?: ReactNode;\n    messageActions?: readonly {\n        kind: \"regenerate\" | \"good\" | \"bad\";\n        label: string;\n        disabled?: boolean;\n        onClick?: () => void;\n    }[];\n    showActionsLabel?: string;\n    announcementText?: string;\n}"
+          "signature": "interface KiMessageProps {\n    actionsLabel?: string | undefined;\n    author?: string | undefined;\n    branchCount?: number | undefined;\n    branchIndex?: number | undefined;\n    branchStatusLabel?: string | undefined;\n    feedback?: \"bad\" | \"good\" | undefined;\n    iconName?: string | undefined;\n    messageRole?: \"assistant\" | \"event\" | \"user\" | undefined;\n    nextBranchLabel?: string | undefined;\n    previousBranchLabel?: string | undefined;\n    streaming?: boolean;\n    onKiBranchChange?: (detail: {\n        index: number;\n    }) => void;\n    onKiFeedback?: (detail: {\n        value: KiMessageFeedback;\n    }) => void;\n    onKiRegenerate?: () => void;\n    children?: ReactNode;\n    actions?: ReactNode;\n    avatar?: ReactNode;\n    messageActions?: readonly {\n        kind: \"regenerate\" | \"good\" | \"bad\";\n        label: string;\n        disabled?: boolean;\n        onClick?: () => void;\n    }[];\n    showActionsLabel?: string;\n    announcementText?: string;\n    announcement?: string;\n}"
         }
       },
       "target": "./dist/ki-message.js"
@@ -1782,7 +1782,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiOptionProps {\n    description?: string | undefined;\n    disabled?: boolean;\n    value?: string | undefined;\n    children?: ReactNode;\n    start?: ReactNode;\n}"
+          "signature": "interface KiOptionProps {\n    description?: string | undefined;\n    disabled?: boolean;\n    value?: string | undefined;\n    children?: ReactNode;\n    start?: ReactNode;\n    label?: string;\n    accessibilityLabel?: string;\n}"
         }
       },
       "target": "./dist/ki-option.js"
@@ -1819,6 +1819,12 @@
             "type"
           ],
           "signature": "interface KiPaginationProps {\n    boundaries?: number;\n    compactLabel?: string;\n    hrefTemplate?: string | undefined;\n    label?: string;\n    loadMoreLabel?: string;\n    nextLabel?: string;\n    page?: number;\n    pageLabel?: string;\n    pages?: number | undefined;\n    previousLabel?: string;\n    shown?: number | undefined;\n    siblings?: number;\n    statusLabel?: string;\n    total?: number | undefined;\n    variant?: \"compact\" | \"load-more\" | \"pages\";\n    onKiLoadMore?: () => void;\n    onKiPageChange?: (detail: {\n        page: number;\n    }) => false | void;\n    children?: ReactNode;\n    next?: ReactNode;\n    previous?: ReactNode;\n}"
+        },
+        "usePaginationSlotPresence": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function usePaginationSlotPresence(present: boolean): void;"
         }
       },
       "target": "./dist/ki-pagination.js"
@@ -2921,6 +2927,18 @@
       },
       "target": "./dist/ki-wizard-step.js"
     },
+    "./locale-subdivisions": {
+      "declaration": "./dist/types/react-native/src/locale-subdivisions.d.ts",
+      "symbols": {
+        "registerLocaleSubdivisions": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function registerLocaleSubdivisions(): void;"
+        }
+      },
+      "target": "./dist/locale-subdivisions.js"
+    },
     "./theme": {
       "declaration": "./dist/types/react-native/src/theme.d.ts",
       "symbols": {
@@ -2934,13 +2952,13 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, }: KimenThemeProviderProps): ReactElement;"
+          "signature": "export declare function KimenThemeProvider({ theme, scheme, density, tokens, typography, children, groups, onNavigate, safeAreaInsets, }: KimenThemeProviderProps): ReactElement;"
         },
         "KimenThemeProviderProps": {
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
+          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
         },
         "NativeBezier": {
           "kinds": [
@@ -2983,6 +3001,12 @@
             "type"
           ],
           "signature": "interface NativeGradient {\n    readonly angle: number;\n    readonly stops: readonly {\n        readonly offset: number;\n        readonly color: string;\n    }[];\n}"
+        },
+        "NativeSafeAreaInsets": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeSafeAreaInsets {\n    readonly top: number;\n    readonly bottom: number;\n    readonly start: number;\n    readonly end: number;\n}"
         },
         "NativeScheme": {
           "kinds": [

@@ -1,4 +1,5 @@
 import {
+  Build,
   AttachInternals,
   Component,
   Element,
@@ -522,7 +523,13 @@ export class KiCombobox {
       (this.multiple || selectedValue === undefined ? '' : this.labelFor(selectedValue));
     const choices = this.open ? this.choices : [];
     const active = choices.find((choice) => choice.id === this.activeId && !choice.disabled);
-    const error = this.userInvalid ? this.internals.validationMessage : '';
+    const error = Build.isBrowser
+      ? this.userInvalid
+        ? this.internals.validationMessage
+        : ''
+      : this.unavailable
+        ? ''
+        : (this.customError?.trim() ?? '');
     const help = error ? '' : this.helpText?.trim();
     const count = choices.length;
     let status = '';

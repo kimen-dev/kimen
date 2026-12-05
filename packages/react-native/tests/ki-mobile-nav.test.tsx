@@ -15,7 +15,7 @@ import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-m
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Keyboard, Linking, Text } from 'react-native';
+import { I18nManager, Keyboard, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { first, state, styles } from './support.js';
 
@@ -191,6 +191,24 @@ it('S5 S14 uses the fallback for a memoized glyph that renders nothing', async (
   expect(screen.queryByLabelText('Inbox glyph')).toBeNull();
   expect(screen.getByRole('tab', { name: 'Open Inbox' })).toBeOnTheScreen();
   expect(screen.getByRole('tab', { name: 'Library' })).toBeOnTheScreen();
+});
+
+it('S5 S14 names an Android tab from text inside skipped layout wrappers', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderNavigation(
+    <KiMobileNav>
+      <KiMobileNavItem href="/inbox" iconName="">
+        <View importantForAccessibility="no" accessibilityLabel="Layout">
+          <ScrollView>
+            <Text>Inbox</Text>
+          </ScrollView>
+        </View>
+      </KiMobileNavItem>
+    </KiMobileNav>,
+    [bar, item],
+  );
+  expect(screen.getByText('Inbox')).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
 });
 
 it('S5 S14 recognizes the icon marker through memo and forwardRef', () => {

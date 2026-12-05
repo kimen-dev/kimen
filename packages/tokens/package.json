@@ -49,6 +49,30 @@
       "types": "./css/css.d.ts",
       "default": "./css/anchor-button.css"
     },
+    "./css/native-fields": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-fields.css"
+    },
+    "./css/native-fields.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-fields.css"
+    },
+    "./css/native-chip": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-chip.css"
+    },
+    "./css/native-chip.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-chip.css"
+    },
+    "./css/native-choices": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-choices.css"
+    },
+    "./css/native-choices.css": {
+      "types": "./css/css.d.ts",
+      "default": "./css/native-choices.css"
+    },
     "./css/core": {
       "types": "./css/css.d.ts",
       "default": "./dist/css/core.css"

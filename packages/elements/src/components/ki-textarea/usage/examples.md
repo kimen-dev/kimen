@@ -39,13 +39,11 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` validates nonempty text after newline normalization, including assigned drafts. The textarea keeps edits
+`minlength` uses native minimum-length validation. The textarea keeps edits
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Default validation messages
-follow the field's HTML language in English and Spanish. Use `error-text`
-to supply a message in any language. `maxlength-error-text` supplies a
-message specific to exceeding the maximum.
+when the user reaches or exceeds the limit. Use `maxlength-error-text` to
+localize the default length error.
 
 ```html
 <ki-textarea label="Bio" appearance="outlined" minlength="3" maxlength="24" show-count help-text="Keep it short" value="Designer and front-end developer"></ki-textarea>
@@ -56,9 +54,9 @@ message specific to exceeding the maximum.
 
 Set `custom-error` to show the application's verdict on the submitted text,
 such as a moderation check. The field is invalid, blocks its form and is
-announced as invalid at once. The person's next edit that changes the text
-withdraws the error. Remove the attribute before setting the same custom
-error for a new attempt.
+announced as invalid at once. The person's next keystroke withdraws the
+error. Remove the attribute when a new attempt starts: setting the same text
+again while it is still set shows nothing.
 
 ```html
 <ki-textarea label="Bio" name="bio" value="Call me at 555-0100" custom-error="Remove the phone number from your bio."></ki-textarea>

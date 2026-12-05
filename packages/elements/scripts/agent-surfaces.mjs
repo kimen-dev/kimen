@@ -42,13 +42,13 @@ export function normalizeDocs(docs, options = {}) {
         }
       }
     }
-
+    // Accessors can reflect an explicitly supplied value while returning a
+    // different default for omission. Stencil cannot infer that contract.
     for (const prop of component.props ?? []) {
-      if (!prop.getter || !prop.docsTags?.some((tag) => tag.name === 'attributeReflects')) continue;
+      if (!prop.attr || !prop.docsTags?.some((tag) => tag.name === 'attributeReflects')) continue;
       prop.reflectToAttr = true;
       prop.optional = true;
-      const documentedDefault = prop.docsTags.find((tag) => tag.name === 'default')?.text;
-      if (prop.default === undefined && documentedDefault) prop.default = documentedDefault;
+      prop.default ??= getDocsTag(prop, 'default') || undefined;
     }
 
     // Stencil 4.45 lists every named <slot> render() returns, documented or

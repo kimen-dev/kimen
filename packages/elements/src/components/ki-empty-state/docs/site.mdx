@@ -41,6 +41,78 @@ stay outside that region and retain their usual keyboard behavior.
   <ki-button slot="actions" variant="secondary">Clear filters</ki-button>
 </ki-empty-state>`} />
 
+## Keep the results layout stable during registration
+
+Place a localized fallback in the same grid cell as `ki-empty-state`.
+The fallback supplies the heading and message while the component loads.
+After the first render, it becomes an invisible sizing copy and stays in
+flow. The native form button sits outside the grid and keeps its position.
+Both grid items wrap long identifiers. While the component loads, clip its
+hidden light DOM so that it stays inside the reserved region.
+
+```html
+<form action="/reports">
+  <div class="empty-region">
+    <div class="empty-reservation">
+      <h3 class="empty-reservation-heading">No reports found</h3>
+      <p class="empty-reservation-copy">Try a different search or clear your filters.</p>
+    </div>
+    <ki-empty-state size="sm" heading="No reports found">
+      <p>Try a different search or clear your filters.</p>
+    </ki-empty-state>
+  </div>
+  <button type="submit">Clear filters</button>
+</form>
+```
+
+```css
+.empty-region {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.empty-region > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.empty-region > ki-empty-state:not(.hydrated) {
+  contain: size;
+  overflow: clip;
+  visibility: hidden;
+}
+.empty-region:has(> ki-empty-state.hydrated) > .empty-reservation {
+  visibility: hidden;
+}
+.empty-reservation {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--ki-empty-state-max-width);
+  justify-self: center;
+  font-family: var(--ki-typography-family-body);
+  padding: var(--ki-empty-state-padding);
+  text-align: center;
+}
+.empty-reservation-heading {
+  margin: 0;
+  font-family: var(--ki-empty-state-heading-font-family);
+  font-size: var(--ki-empty-state-heading-size-sm);
+  font-weight: var(--ki-empty-state-heading-weight);
+  line-height: var(--ki-empty-state-heading-line-height-sm);
+}
+.empty-reservation-copy {
+  margin: 0;
+  font-size: var(--ki-empty-state-description-size);
+  line-height: var(--ki-empty-state-description-line-height);
+}
+```
+
+Use the same translations and document direction for the fallback and the
+component. The example uses the inset and type tokens for `size="sm"` and
+the default `surface="none"`. For a card surface, match its inset and border
+width. If you add an illustration or an action row, reserve that space in
+the fallback too. Keep duplicate controls out of the sizing copy and use
+the translated action labels to account for wrapping.
+
 ## API reference
 
 <CemApi tag="ki-empty-state" />

@@ -26,7 +26,11 @@ export function KiCopyButton(props: KiCopyButtonProps): ReactElement {
   const children = contentItems(resolved.children);
   const text = plainText(resolved.children).trim();
   const visible = text !== '' || children.some((child) => typeof child === 'object');
-  const label = text || resolved.label.trim() || defaults.label;
+  const label =
+    text ||
+    (visible && !Object.hasOwn(props, 'label')
+      ? undefined
+      : resolved.label.trim() || defaults.label);
   const size = controlSize(resolved.size);
   const iconSize = tokens[`ki-button-${size}-icon-size`];
   const feedbackBackground =

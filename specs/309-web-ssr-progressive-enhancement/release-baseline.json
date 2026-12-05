@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "measurement": "Production Elements build. Complete DSD HTML includes the token stylesheet links. CSS responses are counted separately.",
+  "environment": {
+    "node": "v22.23.0",
+    "zlib": "1.3.1-e00f703",
+    "brotli": "1.1.0",
+    "bundledZlib": true
+  },
+  "server": {
+    "raw": 1838343,
+    "gzip": 484654,
+    "brotli": 357203
+  },
+  "serverCeilings": {
+    "raw": 1892000,
+    "gzip": 499000,
+    "brotli": 369389
+  },
+  "clientWithoutHydrateBrotli": 38431,
+  "html": {
+    "ki-button": {
+      "raw": 29565,
+      "gzip": 3861,
+      "brotli": 3118
+    },
+    "ki-input": {
+      "raw": 15596,
+      "gzip": 2985,
+      "brotli": 2507
+    },
+    "ki-select": {
+      "raw": 14642,
+      "gzip": 3110,
+      "brotli": 2586
+    },
+    "ki-checkbox": {
+      "raw": 11152,
+      "gzip": 2226,
+      "brotli": 1862
+    },
+    "ki-dialog": {
+      "raw": 10376,
+      "gzip": 2250,
+      "brotli": 1884
+    },
+    "ki-card": {
+      "raw": 6212,
+      "gzip": 1638,
+      "brotli": 1326
+    },
+    "ki-tabs": {
+      "raw": 10410,
+      "gzip": 2382,
+      "brotli": 1973
+    },
+    "ki-alert": {
+      "raw": 10895,
+      "gzip": 2636,
+      "brotli": 2222
+    },
+    "ki-toast": {
+      "raw": 32278,
+      "gzip": 4701,
+      "brotli": 3828
+    },
+    "ki-table": {
+      "raw": 7310,
+      "gzip": 1831,
+      "brotli": 1506
+    },
+    "badge": {
+      "raw": 4667,
+      "gzip": 1123,
+      "brotli": 881
+    },
+    "dialog": {
+      "raw": 65597,
+      "gzip": 9574,
+      "brotli": 7993
+    },
+    "twentyButtons": {
+      "raw": 585391,
+      "gzip": 8946,
+      "brotli": 3403
+    }
+  },
+  "pairedSourceCommit": "a33a368183b3fbf6284b19270002a1ad3758350b",
+  "clientBrotliCeiling": 46482,
+  "htmlCeilings": {
+    "ki-dialog": {
+      "gzip": 2439,
+      "brotli": 2049
+    }
+  }
+}

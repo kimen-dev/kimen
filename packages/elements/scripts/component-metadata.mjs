@@ -24,8 +24,11 @@ const budgetFields = {
   // core and tag sheets (`pages`) and with the full sheet (`fullSheetPages`).
   pages: ['button', 'tenComponents'],
   fullSheetPages: ['button', 'tenComponents'],
-  // Reviewed per-component ceilings of run-size-limit.mjs, in Brotli bytes.
-  marginal: ['brotli'],
+  // Reviewed per-component ceilings of run-size-limit.mjs.
+  // Select's marginal gzip measures the startup pair in every engine.
+  // Its managed fallback has a separate gzip cap for the lazy entry and
+  // its static imports, loaded on open when CSS anchoring is unavailable.
+  marginal: ['brotli', 'gzip', 'managedPositionFallbackGzip'],
   worstCase: ['brotli'],
 };
 
@@ -111,7 +114,12 @@ export function readComponentMetadata(componentRoot, tag) {
         invalid(`sizeBudget.${target}`);
       }
       for (const [metric, bytes] of Object.entries(limits)) {
-        if (!budgetFields[target].includes(metric) || !Number.isSafeInteger(bytes) || bytes <= 0) {
+        if (
+          !budgetFields[target].includes(metric) ||
+          !Number.isSafeInteger(bytes) ||
+          bytes <= 0 ||
+          (metric === 'managedPositionFallbackGzip' && tag !== 'ki-select')
+        ) {
           invalid(`sizeBudget.${target}.${metric}`);
         }
       }

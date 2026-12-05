@@ -1,0 +1,34 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/error-text/description": {
+      "after": "5cb08cd94d462bfe9f363661edf73af3965f5badbd9bb65384d0c32fa89f7dd3",
+      "before": "00285b3ad09a1508fe83da03344034818d2ed77f73de100be09dff8a6245013d"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/minlength/description": {
+      "after": "a88628bf5e80eb14cd6c2b7702b6d90e476082eeb217976c03f1cac493463c37",
+      "before": "c28c2803df96e58bf7c8b73a053ff79c0a7707581dd9434abc0f0abff2c44a1b"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/properties/errorText/description": {
+      "after": "5cb08cd94d462bfe9f363661edf73af3965f5badbd9bb65384d0c32fa89f7dd3",
+      "before": "00285b3ad09a1508fe83da03344034818d2ed77f73de100be09dff8a6245013d"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/properties/minlength/description": {
+      "after": "a88628bf5e80eb14cd6c2b7702b6d90e476082eeb217976c03f1cac493463c37",
+      "before": "c28c2803df96e58bf7c8b73a053ff79c0a7707581dd9434abc0f0abff2c44a1b"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiTextarea": {
+      "after": "2ab1aaf0e8ce86caf5b792809179a21366cfe9708df96f2751b7b55111551c53",
+      "before": "43bd5ae818b6797b6ef9e0f0a69c59c0853fa81e0783d9f817cbb701d67dfc64"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Declare the Textarea value accessor and validation guidance against the published API after merging the integration train.",
+  "release": "major",
+  "schemaVersion": 3
+}

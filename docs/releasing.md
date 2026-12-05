@@ -1,31 +1,32 @@
 # Releasing Kimen
 
-Kimen publishes ten packages from one immutable `release-candidate-v1`
+Kimen publishes its packages from one immutable `release-candidate-v1`
 archive. Validation builds the bytes once. Browser jobs and the publisher
 consume that artifact. Versioning and GitHub writes happen in separate jobs
 before publication.
 
 ## Publication scope
 
-Every release publishes the ten packages at a single fixed version, in this
+Every release publishes these packages at a single fixed version, in this
 order, which is also the order the candidate records them in:
 
 1. `@kimen/elements`
 2. `@kimen/tokens`
-3. `@kimen/mcp-server`
-4. `@kimen/catalog`
-5. `@kimen/emitter`
-6. `@kimen/adapter-a2ui`
-7. `@kimen/adapter-mcp-apps`
-8. `@kimen/react`
-9. `@kimen/vue`
-10. `@kimen/angular`
+3. `@kimen/animation`
+4. `@kimen/mcp-server`
+5. `@kimen/catalog`
+6. `@kimen/emitter`
+7. `@kimen/adapter-a2ui`
+8. `@kimen/adapter-mcp-apps`
+9. `@kimen/react`
+10. `@kimen/vue`
+11. `@kimen/angular`
 
 `scripts/release/release-plan.mjs` (`releasePackages`) and `nx.json`
 (`release.projects`) declare the set. A package comes after every release
 package it needs at runtime, so a publication that stops partway never
-leaves a published package pointing at a missing one. The first three
-first reached npm at `0.1.1`; the generative UI packages (catalog, emitter
+leaves a published package pointing at a missing one. Elements, Tokens and
+MCP Server first reached npm at `0.1.1`. The generative UI packages (catalog, emitter
 and both adapters) and the framework wrappers joined at `0.2.1`. A scope
 change updates the release-candidate contract, workflow tests and this
 document together. Every workspace package outside the set is
@@ -74,13 +75,12 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   - a source map that does not embed its sources (`sourcesContent`), or a
     `sourceMappingURL` that names a map the tarball does not ship
   - in a package whose build maps every module (the six `tsc -b` packages
-    and Angular), a module without its map. The only exceptions are the
-    generated modules named in `unmappedModules`: the catalog's
-    `dist/generated/catalog.js` and the MCP Apps adapter's
-    `dist/generated/surface-document.js`. Their maps would embed the whole
-    generated catalog and surface document. They ship with neither a map nor
-    a link to one, and `scripts/lib/generated-source-maps.mjs` removes both
-    after the build.
+    and Angular), a module without its map. The generated exceptions are
+    defined in [`unmappedModules`](../scripts/lib/package-contents.mjs).
+    The catalog explainer's map would duplicate the generated scene data
+    from `dist/generated/scenes/explainer.js`. The build removes its map and
+    `sourceMappingURL` through `scripts/lib/generated-source-maps.mjs`, which
+    reads the same rules as the packaging gate.
   - a file that nothing reaches. Reachable files are `package.json`, the
     licence, NOTICE and README, the package's declared metadata assets
     (such as the llms files and `custom-elements.json` of elements), every
@@ -114,16 +114,16 @@ outside the set that is not `private` carries one at all.
 
 **Clean-consumer smoke.** Right after it builds the candidate,
 `validate-core` installs the generative UI packages, with elements and
-tokens, from their tarballs into a fresh npm project: third-party
-dependencies such as `zod` come from the registry and lifecycle scripts stay
-off. Each `@kimen/*` package must be installed
+tokens, from their tarballs into a fresh npm project. Third-party
+dependencies such as `zod` come from the frozen workspace installation.
+Lifecycle scripts stay off. Each `@kimen/*` package must be installed
 exactly once, from its tarball. Then each package answers one DOM-free call
 in Node: `validateUiSpec` on a one-node spec, `catalogPrompt` and
 `uiSpecJsonSchema`, an A2UI adapter refusing an unsupported version, and the
 MCP Apps surface resource and the version it announces.
 
 The smoke then gives each framework wrapper a consumer of its own: the
-wrapper and elements from their tarballs, the framework from the registry
+wrapper and elements from their tarballs, the framework from the workspace
 at the exact versions the wrapper develops against (React and its types,
 Vue without the optional `vue-router`, Angular core, common, forms,
 platform-browser and RxJS). The React consumer must not install
@@ -141,9 +141,45 @@ node scripts/release/candidate-cli.mjs smoke --archive <candidate.tar> --sha256 
 The browser consumer contract (`scripts/consumer-contract.mjs`) still covers
 elements and tokens in every engine. It also bundles an application that
 registers `@kimen/elements/loader` with the workspace's esbuild and Vite,
-serves each bundle alone and requires a `ki-button` rendered from its own
-lazy chunk with no request outside the bundle
+then serves each bundle in isolation. It checks startup imports on an empty
+page and requires the button implementation to load and render after the
+element is mounted. Requests must stay within the bundle
 (`scripts/consumer-loader-bundles.mjs`).
+
+**Authoritative release dry run.** Dispatch `release.yml` on a branch in
+GitHub Actions. Its Linux jobs build and validate one candidate, run the
+Node and browser consumers from that archive, run the browser suites in
+Chromium, Firefox and WebKit, and verify capability evidence. A successful
+run is the release readiness result for that candidate.
+
+**Local audit.** Use the workspace's pnpm and Playwright installation.
+Use output and consumer cache directories outside the checkout or in
+Git-ignored locations.
+
+```sh
+bash scripts/gates/gates-tarballs.sh --audit "$output" "$cache"
+```
+
+The audit probes each browser with a minimal page and records launch failures
+as not run. Each failed probe blocks only that engine's suites and consumers.
+Packing and the Node consumers use the workspace output independently. Visual
+comparisons use the Linux baselines. Its summary is **local audit — not release evidence**. On Linux,
+the release workflow prepares a per-executable AppArmor profile for sandboxed
+Chromium. If the local probe reports a namespace restriction, set
+`PLAYWRIGHT_BROWSERS_PATH` to the installed cache and run the workflow's
+`bash scripts/gates/allow-chromium-userns.sh` preparation on the intended host.
+
+`bash scripts/gates/gates-suite.sh` runs the regular core, tarball checks and
+Chromium path.
+
+Each clean consumer generates an install lockfile from the verified Kimen
+tarballs and third-party packages materialized by the frozen workspace
+install in pnpm's virtual store. The Node smoke seeds stock npm's cache
+from those files and runs `npm ci --offline`. For each documented install
+example, the browser contract prepares a separate lockfile, runs the
+documented command with candidate tarball paths, then compiles and renders
+the quickstart in that project. Both checks can start with empty consumer
+caches.
 
 Each wrapper's `NOTICE` follows what its build contains. The Vue wrapper
 imports its Stencil output target's runtime as an installed dependency and
@@ -171,7 +207,7 @@ tagging verifies them (`adapterVersionPaths`).
 |---|---|---|---|---|
 | Dry run | Manual `release` workflow dispatch at the revision to validate | Current exact versions; `private: true` is accepted | Read-only repository token; no OIDC publisher runs | Core, candidate, independent verification, Chromium/Firefox/WebKit (four shards each) and the capability binding all execute; nothing is published |
 | Nightly dry run | The `release` schedule, 05:41 UTC, on the latest commit of `main` | As for a dry run | As for a dry run; `publish` also requires a tag ref, and GitHub runs a schedule on the default branch only | The same jobs as a dry run; nothing is published |
-| Release | The release App pushes an annotated `vX.Y.Z` tag after the release PR is merged | All ten packages are version `X.Y.Z`, `private: false`, and carry exact repository metadata | Only `publish`, after every validation job, receives `id-token: write` in the protected `npm` environment | Missing versions publish; byte-identical existing versions are skipped |
+| Release | The release App pushes an annotated `vX.Y.Z` tag after the release PR is merged | All release packages are version `X.Y.Z`, `private: false`, and carry exact repository metadata | Only `publish`, after every validation job, receives `id-token: write` in the protected `npm` environment | Missing versions publish; byte-identical existing versions are skipped |
 
 Dry run never creates tags, changes versions or carries dormant publication
 authority. A non-tag dispatch always emits a manifest whose `mode` is
@@ -219,7 +255,7 @@ night blocks no pull request and no merge group.
    raises the minor version before `1.0.0` and the major version thereafter.
 2. For a release-worthy change, the dedicated App opens or refreshes one
    pull request on `release/next`, titled `chore(release): vX.Y.Z`. The PR
-   sets all ten package versions and flips `private: false` where needed.
+   sets every release package version and flips `private: false` where needed.
    It writes the same version into the three agent plugin manifests under
    `plugins/kimen/`, because an installed plugin refreshes only when its
    version moves, and into the adapter versioned files. It preserves the required `repository` metadata. It adds a dated workspace changelog
@@ -232,7 +268,7 @@ night blocks no pull request and no merge group.
    keeping its title as the commit title: `release-tag.yml` only runs for a
    push whose commit title starts with `chore(release): v`.
    `release-tag.yml` verifies that the PR merged at the exact pushed commit
-   and that all ten package versions, the plugin manifests and the
+   and that all release package versions, the plugin manifests and the
    adapter versioned files match its
    title. It pushes an annotated `vX.Y.Z` tag on that commit and creates the
    GitHub Release from that version's changelog entry. A retry can complete missing GitHub Release
@@ -243,10 +279,11 @@ night blocks no pull request and no merge group.
    parallel shards, then publishes
    through npm trusted publishing under the `npm` environment policy.
 
-For the API comparison against a stable release, the gate reads the Elements
-snapshot from the newest stable `vX.Y.Z` tag reachable from protected
-main. The same release tag starts the npm workflow. The publish job
-uploads the packages after candidate verification and the required checks pass.
+After npm publication succeeds for every package, the `record-publication`
+job creates `published/vX.Y.Z` at the verified candidate commit. The API
+gate uses the newest such marker reachable from protected main. Releases
+from before the marker protocol remain eligible via their stable tags until
+the first marker exists. A failed publication leaves the reference in place.
 
 Both automation workflows require `RELEASE_APP_ID` and
 `RELEASE_APP_PRIVATE_KEY`. Their repository tokens have only `contents: read`.
@@ -295,7 +332,7 @@ first release PR that includes it.
 3. Create the GitHub environment `npm` and choose its deployment policy.
    Require founder approval to review each publication, or leave approval
    disabled for fully automatic publication after the release PR merges.
-4. Configure a separate npm trusted publisher for each of the ten names.
+4. Configure a separate npm trusted publisher for each release package.
    Use repository `kimen-dev/kimen`, workflow `release.yml` and environment
    `npm`. Do this last, when the first release PR that includes the name is
    green and ready to merge. npm expires a new configuration after two
@@ -309,8 +346,8 @@ of Actions. For the external steps, see the
 ## Immutable handoff and authority boundaries
 
 `validate-core` has `contents: read`, runs the frozen deterministic core gates
-(`scripts/gates/gates-core.sh`) and the packaging contract, packs the exact
-ten packages, smokes them in clean consumers and uploads one
+(`scripts/gates/gates-core.sh`) and the packaging contract, packs the release
+packages, smokes them in clean consumers and uploads one
 non-overwriting artifact. It exports the GitHub
 artifact ID/digest plus an independently computed SHA-256 of `candidate.tar`,
 and keeps its current-run gate evidence as a separate artifact.

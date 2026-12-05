@@ -63,6 +63,7 @@ run_gate() {
 }
 
 run_gate core bash scripts/gates/gates-core.sh
+run_gate release-tarballs bash scripts/gates/gates-tarballs.sh
 run_gate test-browser bash scripts/gates/gates-browser.sh chromium
 if grep -q $'\tpartial$' "$KIMEN_GATE_EVIDENCE_FILE"; then
   echo 'LOCAL QUALITY CHECKS PASSED WITH SKIPS'

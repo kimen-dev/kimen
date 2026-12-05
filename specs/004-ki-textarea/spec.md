@@ -591,8 +591,9 @@ Feature: Textarea
   counter are out of v1 scope (post-v1 additive, aligned with ki-input);
   constraint validation itself participates natively, so an empty required
   field still blocks submission and reports through the platform's own UI.
-- Spec [112](../112-input-variants/spec.md) defines length limits and the
-  character counter. Hard mode uses the native web textarea's `maxlength`.
+- `maxlength` is deferred together with the character counter so length
+  limiting and its feedback ship as one coherent feature (open question for
+  the founder at gate 1).
 - Height is fixed by `rows` in v1: no auto-grow (charter) and no user resize
   handle, keeping layout predictable for agents composing views (open
   question for the founder at gate 1).

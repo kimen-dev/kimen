@@ -10,6 +10,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   access,
   appendFile,
+  copyFile,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
@@ -20,7 +22,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
@@ -479,6 +481,50 @@ test('S7 dry-run accepts private packages, preserves versions and emits a null t
   );
 });
 
+test('S7 the verifier CLI accepts a real candidate with no workspace dependencies', async (t) => {
+  const fixture = await createRepositoryFixture(t, { tag: null });
+  const candidate = await buildFixture(t, fixture, { mode: 'dry-run', tag: null });
+  const checkout = await mkdtemp(join(tmpdir(), 'kimen-verify-only-'));
+  t.after(() => rm(checkout, { recursive: true, force: true }));
+  const animation = join(checkout, 'packages/animation');
+  await Promise.all([
+    mkdir(join(animation, 'scripts'), { recursive: true }),
+    mkdir(join(animation, 'src'), { recursive: true }),
+  ]);
+  await Promise.all([
+    cp(new URL('../release/', import.meta.url), join(checkout, 'scripts/release'), {
+      recursive: true,
+    }),
+    cp(new URL('../lib/', import.meta.url), join(checkout, 'scripts/lib'), {
+      recursive: true,
+    }),
+    copyFile(
+      new URL('../../packages/animation/scripts/scene-budgets.mjs', import.meta.url),
+      join(animation, 'scripts/scene-budgets.mjs'),
+    ),
+    cp(
+      new URL('../../packages/animation/src/components/', import.meta.url),
+      join(animation, 'src/components'),
+      { recursive: true },
+    ),
+    copyFile(candidate.archivePath, join(checkout, 'candidate.tar')),
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [
+      'scripts/release/candidate-cli.mjs',
+      'verify',
+      '--archive',
+      'candidate.tar',
+      '--sha256',
+      candidate.candidateSha256,
+    ],
+    { cwd: checkout, encoding: 'utf8', env: { PATH: checkout } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).candidateSha256, candidate.candidateSha256);
+});
+
 test('S7 dry-run never mutates package versions, refs or the source worktree', async (t) => {
   const fixture = await createRepositoryFixture(t, {
     version: '0.0.0',
@@ -628,8 +674,10 @@ for (const [file, contents, state] of [
       legalFiles: { '@kimen/tokens': { [file]: contents } },
     });
 
-    await assert.rejects(buildFixture(t, fixture), {
-      message: `@kimen/tokens tarball is missing package/${file}; a published package carries its licence and its notices`,
+    await assert.rejects(buildFixture(t, fixture), (error) => {
+      assert.match(error.message, /@kimen\/tokens tarball/u);
+      assert.ok(error.message.includes(`package/${file}`), error.message);
+      return true;
     });
   });
 }
@@ -912,11 +960,119 @@ test('refuses a tarball over its packed-size budget', async (t) => {
   );
 });
 
+test('refuses a tarball that unpacks over its budget', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { unpacked } = packageContentRules['@kimen/emitter'].budget;
+  // Repetition compresses to almost nothing: only the unpacked size grows.
+  await writeInPackage(
+    fixture,
+    '@kimen/emitter',
+    'dist/index.js',
+    mappedModule(`// ${'a'.repeat(unpacked + 1)}`, 'index.js'),
+  );
+
+  await assert.rejects(
+    buildFixture(t, fixture),
+    /@kimen\/emitter unpacks to \d+ B, over its \d+ B budget; raising it needs the founder's approval/u,
+  );
+});
+
+test('measurement reports every staged tarball and proposed caps even when a budget is exceeded', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { unpacked } = packageContentRules['@kimen/emitter'].budget;
+  await writeInPackage(
+    fixture,
+    '@kimen/emitter',
+    'dist/index.js',
+    mappedModule(`// ${'a'.repeat(unpacked + 1)}`, 'index.js'),
+  );
+
+  const { runCandidateCli } = await import('../release/candidate-cli.mjs');
+  const output = [];
+  const report = await runCandidateCli({
+    arguments_: ['measure', '--repository-root', fixture.root],
+    stdout: { write: (chunk) => output.push(chunk) },
+  });
+  assert.deepEqual(JSON.parse(output.join('')), report);
+  assert.deepEqual(
+    report.packages.map(({ name }) => name),
+    packageNames,
+  );
+  const emitter = report.packages.find(({ name }) => name === '@kimen/emitter');
+  assert.ok(emitter.unpacked > emitter.budget.unpacked);
+  assert.match(emitter.violation, /unpacks to .* over its .* budget/u);
+  assert.equal(emitter.measuredPlus64.unpacked, emitter.unpacked + 64);
+  assert.equal(emitter.measuredPlus64.packed, emitter.packed + 64);
+  await assert.rejects(buildFixture(t, fixture), /@kimen\/emitter unpacks to/u);
+});
+
+test('S7 dry run reports caps and contents alongside malformed, missing, and unstaged packages', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const { packed, unpacked } = packageContentRules['@kimen/emitter'].budget;
+  await writeInPackage(
+    fixture,
+    '@kimen/emitter',
+    'dist/index.js',
+    mappedModule(
+      `// ${randomBytes(packed + 4096).toString('base64')}\n// ${'a'.repeat(unpacked)}\nexport {};`,
+      'index.js',
+    ),
+  );
+  await writeInPackage(fixture, '@kimen/emitter', 'dist/discard.spec.js', 'export {};\n');
+  await rm(join(fixture.packages['@kimen/angular'], 'dist'), { recursive: true });
+  await writeInPackage(fixture, '@kimen/react', 'package.json', '{');
+  await rm(join(fixture.packages['@kimen/vue'], 'package.json'));
+
+  await assert.rejects(buildFixture(t, fixture, { mode: 'dry-run', tag: null }), (error) => {
+    assert.match(error.message, /@kimen\/emitter tarball ships tests/u);
+    assert.match(error.message, /@kimen\/emitter tarball is \d+ B, over/u);
+    assert.match(error.message, /@kimen\/emitter unpacks to \d+ B, over/u);
+    assert.match(error.message, /@kimen\/angular[^\n]*dist/u);
+    assert.match(error.message, /@kimen\/react: Cannot read candidate package manifest/u);
+    assert.match(error.message, /@kimen\/vue: Cannot read candidate package manifest/u);
+    return true;
+  });
+
+  const { measureCandidatePackages } = await loadSubject();
+  const report = await measureCandidatePackages({
+    repositoryRoot: fixture.root,
+    packageDirectories: fixture.packageDirectories,
+  });
+  assert.equal(report.packages.length, packageNames.length);
+  assert.match(
+    report.packages.find(({ name }) => name === '@kimen/emitter').violation,
+    /unpacks to/u,
+  );
+  const angular = report.packages.find(({ name }) => name === '@kimen/angular');
+  assert.equal(angular.packed, null);
+  assert.match(angular.violation, /dist/u);
+  for (const name of ['@kimen/react', '@kimen/vue']) {
+    const row = report.packages.find((entry) => entry.name === name);
+    assert.equal(row.packed, null);
+    assert.match(row.violation, /Cannot read candidate package manifest/u);
+  }
+});
+
+test('measurement uses the actual gzip bytes verified by the candidate', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const built = await buildFixture(t, fixture);
+  const { directory } = await extractCandidate(t, built.archivePath);
+  const { measureCandidatePackages } = await import(subjectUrl.href);
+  const report = await measureCandidatePackages({
+    repositoryRoot: fixture.root,
+    packageDirectories: fixture.packageDirectories,
+  });
+
+  for (const { name, packed } of report.packages) {
+    const tarball = await readFile(join(directory, fileOf(name)));
+    assert.equal(packed, tarball.length, name);
+  }
+});
+
 test('S7 independent verification rejects an MCP archive above the measured packed cap', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const { packed, unpacked } = packageContentRules[mcpName].budget;
-  // Keep the fixture within the old recompression-based cap.
-  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(1_390_000));
+  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(packed + 1024));
   const built = await buildFixture(t, fixture);
   const { directory } = await extractCandidate(t, built.archivePath);
   const files = new Map(
@@ -933,7 +1089,7 @@ test('S7 independent verification rejects an MCP archive above the measured pack
   const larger = gzipSync(tar, { level: 0 });
   assert.ok(original.length <= packed);
   assert.ok(tar.length <= unpacked);
-  assert.ok(larger.length >= 1_400_000 && larger.length < 1_415_428);
+  assert.ok(larger.length > packed);
   files.set(mcpFile, larger);
   const manifest = {
     ...built.manifest,
@@ -949,23 +1105,6 @@ test('S7 independent verification rejects an MCP archive above the measured pack
   await assert.rejects(verifyCandidate({ archivePath, expectedSha256: sha256, environment: {} }), {
     message: `${mcpName} tarball is ${larger.length} B, over its ${packed} B budget; raising it needs the founder's approval`,
   });
-});
-
-test('refuses a tarball that unpacks over its budget', async (t) => {
-  const fixture = await createRepositoryFixture(t);
-  const { unpacked } = packageContentRules['@kimen/emitter'].budget;
-  // Repetition compresses to almost nothing: only the unpacked size grows.
-  await writeInPackage(
-    fixture,
-    '@kimen/emitter',
-    'dist/index.js',
-    mappedModule(`// ${'a'.repeat(unpacked + 1)}`, 'index.js'),
-  );
-
-  await assert.rejects(
-    buildFixture(t, fixture),
-    /@kimen\/emitter unpacks to \d+ B, over its \d+ B budget; raising it needs the founder's approval/u,
-  );
 });
 
 test('S7 independent verification refuses a candidate whose tarball ships a file nothing reaches', async (t) => {

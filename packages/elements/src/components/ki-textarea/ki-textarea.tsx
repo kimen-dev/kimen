@@ -1,6 +1,7 @@
 import {
   AttachInternals,
   AttrDeserialize,
+  Build,
   Component,
   Element,
   Listen,
@@ -21,6 +22,7 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   defaultMaxlengthErrorText,
   normalizeKiTextareaNewlines,
@@ -447,7 +449,7 @@ export class KiTextarea {
   }
 
   private connectedCallback(): void {
-    if (typeof MutationObserver === 'undefined') return;
+    if (!Build.isBrowser || typeof MutationObserver === 'undefined') return;
     const refresh = (): void => {
       observer.disconnect();
       // Observe the inheritance chain up to the nearest explicit language.
@@ -469,13 +471,33 @@ export class KiTextarea {
     this.languageObserver?.disconnect();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const edit = pendingTextareaEdit(this.host.shadowRoot?.querySelector('textarea'), this.value);
+    if (edit !== undefined) {
+      this.customErrorWithdrawn = true;
+      this.updatingFromInput = true;
+      try {
+        this.value = edit;
+      } finally {
+        this.updatingFromInput = false;
+      }
+    }
+  }
+
   componentDidLoad(): void {
+    if (!Build.isBrowser) {
+      setTextareaServerDefault(this.textarea, this.value);
+      return;
+    }
     this.syncTextareaValue();
     this.syncFormValue();
     this.syncValidity();
   }
 
   componentDidRender(): void {
+    if (!Build.isBrowser) return;
+    this.syncTextareaValue();
     this.syncValidity();
   }
 
@@ -595,6 +617,7 @@ export class KiTextarea {
 
   @Watch('lang')
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     if (!this.textarea?.validity) {
       return;
     }
@@ -709,7 +732,13 @@ export class KiTextarea {
     const length = fieldTextLength(this.value);
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid && !this.effectiveDisabled ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid && !this.effectiveDisabled
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
     const optionalTextareaAttributes = {
       ...(this.placeholder === undefined ? {} : { placeholder: this.placeholder }),
@@ -717,7 +746,7 @@ export class KiTextarea {
     };
 
     return (
-      <div class="root">
+      <div class="root" data-user-invalid={messages.error ? '' : undefined}>
         <label part="label" htmlFor={this.controlId}>
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
@@ -729,7 +758,7 @@ export class KiTextarea {
             }}
             part="textarea"
             id={this.controlId}
-            value={this.value}
+            {...(Build.isBrowser && { value: this.value })}
             rows={this.normalizedRows}
             {...(minimum === undefined ? {} : { minlength: minimum })}
             {...(maximum === undefined ? {} : { maxlength: maximum })}

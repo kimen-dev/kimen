@@ -52,10 +52,6 @@ export async function readDirectoryPublicApiSnapshot(directory, packageName = el
     readCanonicalPart(join(directory, 'index.json')),
     readdir(componentDirectory, { withFileTypes: true }),
   ]);
-  const elements = index.surface.packages[packageName];
-  if (Object.hasOwn(elements, 'components')) {
-    throw new Error('Public API snapshot index must only store non-component facets');
-  }
   const shards = await Promise.all(
     entries.map(async (entry) => {
       const tag = entry.name.replace(/\.json$/u, '');
@@ -65,9 +61,24 @@ export async function readDirectoryPublicApiSnapshot(directory, packageName = el
       return [tag, await readCanonicalPart(join(componentDirectory, entry.name))];
     }),
   );
+  return assemblePublicApiSnapshot(index, shards, packageName);
+}
+
+/** Reassemble and verify the snapshot from its index and component shards. */
+export function assemblePublicApiSnapshot(index, shards, packageName = elementsPackage) {
+  const elements = index.surface.packages[packageName];
+  if (Object.hasOwn(elements, 'components')) {
+    throw new Error('Public API snapshot index must only store non-component facets');
+  }
   elements.components = {};
   for (const [tag, { component, ...facets }] of shards) {
-    if (!component || typeof component !== 'object' || Array.isArray(component)) {
+    if (
+      !componentTag.test(tag) ||
+      Object.hasOwn(elements.components, tag) ||
+      !component ||
+      typeof component !== 'object' ||
+      Array.isArray(component)
+    ) {
       throw new Error(`Invalid public API component shard: ${tag}`);
     }
     elements.components[tag] = component;

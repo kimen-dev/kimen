@@ -13,6 +13,7 @@ import { page, userEvent } from 'vitest/browser';
 // S11 requires direct imports that leave ki-dialog unregistered.
 import { KiAlert } from '../src/ki-alert';
 import { KiButton } from '../src/ki-button';
+import { KiCard } from '../src/ki-card';
 import { KiInput } from '../src/ki-input';
 import { KiOption } from '../src/ki-option';
 import { KiRadio } from '../src/ki-radio';
@@ -246,6 +247,40 @@ describe('react wrapper', () => {
     flushSync(() => root?.render(<KiButton>Save</KiButton>));
     expect([...button.classList]).toEqual(expect.arrayContaining(['hydrated', 'external']));
     expect(button.classList.contains('updated')).toBe(false);
+  });
+
+  it('S13 preserves omitted variants and reflects explicit React updates', async () => {
+    const element = createRef<ComponentRef<typeof KiCard>>();
+    mountOnce(<KiCard ref={element}>Report</KiCard>);
+    await expect.poll(() => element.current?.classList.contains('hydrated')).toBe(true);
+    const card = element.current;
+    assert.exists(card);
+    expect(card.variant).toBe('default');
+    expect(card.hasAttribute('variant')).toBe(false);
+
+    flushSync(() => root?.render(<KiCard variant="default">Report</KiCard>));
+    await expect.poll(() => card.getAttribute('variant')).toBe('default');
+    flushSync(() => root?.render(<KiCard variant="filled">Report</KiCard>));
+    await expect.poll(() => card.getAttribute('variant')).toBe('filled');
+    flushSync(() => root?.render(<KiCard>Report</KiCard>));
+    await expect.poll(() => card.hasAttribute('variant')).toBe(false);
+    expect(card.variant).toBe('default');
+  });
+
+  it('S13 removes the class tokens supplied with non-breaking whitespace', async () => {
+    const element = createRef<ComponentRef<typeof KiCard>>();
+    mountOnce(
+      <KiCard ref={element} className={'tile\u00A0selected'}>
+        Report
+      </KiCard>,
+    );
+    await expect.poll(() => element.current?.classList.contains('hydrated')).toBe(true);
+    const card = element.current;
+    assert.exists(card);
+    card.classList.add('app-owned');
+
+    flushSync(() => root?.render(<KiCard>Report</KiCard>));
+    expect([...card.classList].sort()).toEqual(['app-owned', 'hydrated']);
   });
 
   it('hands through HTML attributes and releases deferred hydration at mount', async () => {

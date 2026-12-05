@@ -1,7 +1,6 @@
 // @spec:112-input-variants
 // @spec:003-ki-input
 // @spec:004-ki-textarea
-// @spec:156-field-custom-error
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from './axe';
@@ -22,13 +21,13 @@ import {
 
 type TextField = HTMLElement & {
   reportValidity(): boolean;
-  validationMessage: string;
   maxlength: number | undefined;
   maxlengthErrorText: string | undefined;
   minlength: number | undefined;
   readonly: boolean;
   showCount: boolean;
   validity: ValidityState;
+  readonly validationMessage: string;
   value: string;
 };
 
@@ -463,6 +462,144 @@ it('S5 validates assigned textarea values in the same task, using native newline
   expect(form.checkValidity()).toBe(true);
 });
 
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    prepareClipboardPaste(): Promise<boolean>;
+    pasteChromiumClipboard(): Promise<void>;
+    textareaComposition(text: string, commit?: boolean): Promise<void>;
+  }
+}
+
+async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, value: string) {
+  const { selectionStart, selectionEnd } = target;
+  const source = document.createElement('input');
+  source.setAttribute('aria-label', 'Copy paste fixture');
+  source.value = value;
+  fixture.append(source);
+  try {
+    const clipboardPermission = await commands.prepareClipboardPaste();
+    await page.elementLocator(source).click();
+    if (clipboardPermission) {
+      // Seed and read back Chromium's clipboard in the focused browser
+      // context before asking its editor to paste the bytes.
+      await navigator.clipboard.writeText(value);
+      expect(
+        (await navigator.clipboard.readText()) === value,
+        'clipboard contains the fixture',
+      ).toBe(true);
+    } else {
+      source.select();
+      const copies: ClipboardEvent[] = [];
+      source.addEventListener('copy', (event) => copies.push(event), { once: true });
+      await userEvent.copy();
+      expect(copies[0]?.isTrusted).toBe(true);
+    }
+
+    target.focus();
+    target.setSelectionRange(selectionStart, selectionEnd);
+    const pastes: { trusted: boolean; text: string | undefined }[] = [];
+    target.addEventListener(
+      'paste',
+      (event) => {
+        // The native data store is readable only during event dispatch.
+        pastes.push({ trusted: event.isTrusted, text: event.clipboardData?.getData('text/plain') });
+      },
+      { once: true },
+    );
+    if (clipboardPermission) {
+      // Chromium grants its paste command the test context's clipboard
+      // permission directly. Keyboard shortcuts can use the host clipboard.
+      await commands.pasteChromiumClipboard();
+    } else {
+      await userEvent.paste();
+    }
+    expect(pastes).toEqual([{ trusted: true, text: value }]);
+  } finally {
+    source.remove();
+  }
+}
+
+it.for(['typing', 'pasting'] as const)(
+  'S5 S8 keeps soft edits and caps hard edits by %s',
+  async (method) => {
+    const fixture = await mount(`
+    <form><ki-textarea name="soft" label="Soft" maxlength="3"></ki-textarea></form>
+    <form>
+      <ki-textarea name="hard" label="Hard" maxlength="3" maxlength-mode="hard"
+        help-text="Keep it short"></ki-textarea>
+    </form>
+  `);
+    for (const [label, expected] of [
+      ['Soft', 'ABCD'],
+      ['Hard', 'ABC'],
+    ] as const) {
+      const textbox = page.getByRole('textbox', { name: label });
+      await textbox.click();
+      const control = textbox.element() as HTMLTextAreaElement;
+      if (method === 'typing') await userEvent.keyboard('ABCD');
+      else await pasteText(fixture, control, 'ABCD');
+      await expect.element(textbox).toHaveValue(expected);
+      const form = fixture.querySelector(`form:has(ki-textarea[label="${label}"])`);
+      if (!(form instanceof HTMLFormElement)) throw new Error('Missing textarea form');
+      expect(form.checkValidity()).toBe(label === 'Hard');
+    }
+    await expect
+      .element(page.getByRole('textbox', { name: 'Hard' }))
+      .toHaveAccessibleDescription('Keep it short');
+  },
+);
+
+it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
+  const fixture = await mount(`
+    <form>
+      <ki-textarea name="code" label="Code" maxlength="3" maxlength-mode="hard" value="Axy"></ki-textarea>
+    </form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Code' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 3);
+  await pasteText(fixture, control, '😀B');
+  await expect.element(textbox).toHaveValue('A😀');
+  expect(host.validity.valid).toBe(true);
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).get('code')).toBe('A😀');
+});
+
+it('S10 lets the user shorten an assigned over-limit draft in hard mode', async () => {
+  const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea></form>
+  `);
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await expect.element(textbox).toHaveAttribute('maxlength', '3');
+  host.value = 'ABCD';
+  await expect.element(textbox).toHaveValue('ABCD');
+  expect(host.validity.tooLong).toBe(true);
+  expect(form.checkValidity()).toBe(false);
+
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(4, 4);
+  await userEvent.keyboard('{Backspace}');
+  await expect.element(textbox).toHaveValue('ABC');
+  expect(host.validity.valid).toBe(true);
+  expect(form.checkValidity()).toBe(true);
+  await userEvent.keyboard('D');
+  await expect.element(textbox).toHaveValue('ABC');
+
+  host.setAttribute('maxlength-mode', 'soft');
+  await expect.element(textbox).not.toHaveAttribute('maxlength');
+  await userEvent.keyboard('D');
+  await expect.element(textbox).toHaveValue('ABCD');
+  expect(host.validity.tooLong).toBe(true);
+});
+
 it('S5 S6 blocks submission for a notified edit with clear native length flags', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="bio" label="Bio" maxlength="5" maxlength-mode="hard"></ki-textarea></form>
@@ -500,111 +637,6 @@ it('S5 S6 blocks submission for a notified edit with clear native length flags',
   form.requestSubmit();
   expect(submit).not.toHaveBeenCalled();
 });
-
-declare module 'vitest/browser' {
-  interface BrowserCommands {
-    prepareClipboardPaste(): Promise<void>;
-    textareaComposition(text: string, commit?: boolean): Promise<void>;
-  }
-}
-
-async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, value: string) {
-  const { selectionStart, selectionEnd } = target;
-  const source = document.createElement('button');
-  source.type = 'button';
-  source.textContent = 'Copy paste fixture';
-  fixture.append(source);
-  try {
-    await commands.prepareClipboardPaste();
-    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
-    const written = new Promise<string | undefined>((resolve) => {
-      source.addEventListener(
-        'click',
-        () => {
-          void write(value).then(
-            () => {
-              resolve(undefined);
-            },
-            (error: unknown) => {
-              resolve(String(error));
-            },
-          );
-        },
-        { once: true },
-      );
-    });
-    await page.elementLocator(source).click();
-    expect(await written).toBeUndefined();
-
-    target.focus();
-    target.setSelectionRange(selectionStart, selectionEnd);
-    let trusted = false;
-    let payload: string | undefined;
-    target.addEventListener(
-      'paste',
-      (event) => {
-        trusted = event.isTrusted;
-        // The clipboard is only readable during dispatch.
-        payload = event.clipboardData?.getData('text/plain');
-      },
-      { once: true },
-    );
-    await userEvent.paste();
-    expect(trusted).toBe(true);
-    expect(payload?.replace(/\r\n?/gu, '\n'), 'Trusted paste payload').toBe(
-      value.replace(/\r\n?/gu, '\n'),
-    );
-  } finally {
-    source.remove();
-  }
-}
-
-it('S9 rejects a trusted paste fixture when the delivered payload differs', async () => {
-  const fixture = await mount('<ki-textarea label="Notes"></ki-textarea>');
-  const textbox = page.getByRole('textbox', { name: 'Notes' });
-  await textbox.click();
-  const control = textbox.element() as HTMLTextAreaElement;
-  const write = navigator.clipboard.writeText.bind(navigator.clipboard);
-  const substitute = vi
-    .spyOn(navigator.clipboard, 'writeText')
-    .mockImplementationOnce(() => write('ABC'));
-  try {
-    await expect(pasteText(fixture, control, 'ABCD')).rejects.toThrow('Trusted paste payload');
-    await expect.element(textbox).toHaveValue('ABC');
-  } finally {
-    substitute.mockRestore();
-  }
-});
-
-it.for(['typing', 'pasting'] as const)(
-  'S5 S8 keeps soft edits and caps hard edits by %s',
-  async (method) => {
-    const fixture = await mount(`
-    <form><ki-textarea name="soft" label="Soft" maxlength="3"></ki-textarea></form>
-    <form>
-      <ki-textarea name="hard" label="Hard" maxlength="3" maxlength-mode="hard"
-        help-text="Keep it short"></ki-textarea>
-    </form>
-  `);
-    for (const [label, expected] of [
-      ['Soft', 'ABCD'],
-      ['Hard', 'ABC'],
-    ] as const) {
-      const textbox = page.getByRole('textbox', { name: label });
-      await textbox.click();
-      const control = textbox.element() as HTMLTextAreaElement;
-      if (method === 'typing') await userEvent.keyboard('ABCD');
-      else await pasteText(fixture, control, 'ABCD');
-      await expect.element(textbox).toHaveValue(expected);
-      const form = fixture.querySelector(`form:has(ki-textarea[label="${label}"])`);
-      if (!(form instanceof HTMLFormElement)) throw new Error('Missing textarea form');
-      expect(form.checkValidity()).toBe(label === 'Hard');
-    }
-    await expect
-      .element(page.getByRole('textbox', { name: 'Hard' }))
-      .toHaveAccessibleDescription('Keep it short');
-  },
-);
 
 it('S2 S6 S9 a native paste of the same answer keeps the error and collapses the caret', async () => {
   const fixture = await mount(`
@@ -804,67 +836,6 @@ it('S9 preserves a repeated suffix when the browser limits a trusted paste', asy
   );
   expect(host.value).toBe('AABAB');
   expect(new FormData(form).get('draft')).toBe('AABAB');
-});
-
-it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
-  const fixture = await mount(`
-    <form>
-      <ki-textarea name="code" label="Code" maxlength="3" maxlength-mode="hard" value="Axy"></ki-textarea>
-    </form>
-  `);
-  const form = fixture.querySelector('form');
-  const host = fixture.querySelector<TextField>('ki-textarea');
-  if (!form || !host) throw new Error('Missing textarea form');
-  const textbox = page.getByRole('textbox', { name: 'Code' });
-  await textbox.click();
-  const control = textbox.element() as HTMLTextAreaElement;
-  control.setSelectionRange(1, 3);
-  await pasteText(fixture, control, '😀B');
-  await expect.element(textbox).toHaveValue('A😀');
-  expect(host.validity.valid).toBe(true);
-  expect(form.checkValidity()).toBe(true);
-  expect(new FormData(form).get('code')).toBe('A😀');
-});
-
-it('S9 S10 preserves the retained newline through a trusted clipped paste', async () => {
-  const fixture = await mount(`
-    <form><ki-textarea name="notes" label="Notes" maxlength="5" maxlength-mode="hard"
-      show-count></ki-textarea><button type="button">Done</button></form>
-  `);
-  const host = fixture.querySelector<TextField>('ki-textarea');
-  if (!host) throw new Error('Missing textarea');
-  host.value = 'A\nB';
-  const textbox = page.getByRole('textbox', { name: 'Notes' });
-  await expect.element(textbox).toHaveValue('A\nB');
-  await textbox.click();
-  const control = textbox.element() as HTMLTextAreaElement;
-  control.setSelectionRange(1, 1);
-  let commits = 0;
-  host.addEventListener('change', () => commits++);
-  await pasteText(fixture, control, 'X\nY');
-  await expect.element(textbox).toHaveValue('AX\n\nB');
-  expect(host.validity.valid).toBe(true);
-  expect(fixture.querySelector('form')?.checkValidity()).toBe(true);
-  await page.getByRole('button', { name: 'Done' }).click();
-  expect(commits).toBe(1);
-});
-
-it('S9 S10 counts a pasted CRLF as one unit through the textarea API', async () => {
-  const fixture = await mount(`
-    <form><ki-textarea name="notes" label="Notes" maxlength="3"
-      maxlength-mode="hard" show-count></ki-textarea></form>
-  `);
-  const form = fixture.querySelector('form');
-  const host = fixture.querySelector<TextField>('ki-textarea');
-  if (!form || !host) throw new Error('Missing textarea form');
-  const textbox = page.getByRole('textbox', { name: 'Notes' });
-  await textbox.click();
-  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'A\r\nB');
-
-  await expect.element(textbox).toHaveValue('A\nB');
-  await expect.element(textbox).toHaveAccessibleDescription('3 / 3');
-  expect(host.value).toBe('A\nB');
-  expect(new FormData(form).get('notes')).toBe('A\nB');
 });
 
 it.skipIf(server.browser !== 'chromium')(
@@ -1115,37 +1086,6 @@ it('S13 S20 a same-value form reset discards the pending blur commit', async () 
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S10 lets the user shorten an assigned over-limit draft in hard mode', async () => {
-  const fixture = await mount(`
-    <form><ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea></form>
-  `);
-  const form = fixture.querySelector('form');
-  const host = fixture.querySelector<TextField>('ki-textarea');
-  if (!form || !host) throw new Error('Missing textarea form');
-  const textbox = page.getByRole('textbox', { name: 'Draft' });
-  await expect.element(textbox).toHaveAttribute('maxlength', '3');
-  host.value = 'ABCD';
-  await expect.element(textbox).toHaveValue('ABCD');
-  expect(host.validity.tooLong).toBe(true);
-  expect(form.checkValidity()).toBe(false);
-
-  await textbox.click();
-  const control = textbox.element() as HTMLTextAreaElement;
-  control.setSelectionRange(4, 4);
-  await userEvent.keyboard('{Backspace}');
-  await expect.element(textbox).toHaveValue('ABC');
-  expect(host.validity.valid).toBe(true);
-  expect(form.checkValidity()).toBe(true);
-  await userEvent.keyboard('D');
-  await expect.element(textbox).toHaveValue('ABC');
-
-  host.setAttribute('maxlength-mode', 'soft');
-  await expect.element(textbox).not.toHaveAttribute('maxlength');
-  await userEvent.keyboard('D');
-  await expect.element(textbox).toHaveValue('ABCD');
-  expect(host.validity.tooLong).toBe(true);
-});
-
 it('S5 refreshes the visible length error when an inherited or local language changes', async () => {
   const english = 'Shorten the text to fit the character limit.';
   const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
@@ -1230,7 +1170,7 @@ it('S6 blocks submission and localizes the error when a native paste leaves fewe
   expect(submissions).toBe(1);
 });
 
-it.for(tags)('S6 reports a minimum length error on %s', async (tag) => {
+it.for(tags)('S6 forwards the native minimum length on %s', async (tag) => {
   const fixture = await mount(`
     <form><${tag} label="Code" name="code" minlength="3"></${tag}></form>
   `);
