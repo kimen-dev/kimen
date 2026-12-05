@@ -21,6 +21,7 @@ export const KiTextarea: StencilReactComponent<KiTextareaElement, KiTextareaEven
       "appearance": "default",
       "disabled": false,
       "maxlengthErrorText": "Shorten the text to fit the character limit.",
+      "maxlengthMode": "soft",
       "readonly": false,
       "required": false,
       "rows": 2,

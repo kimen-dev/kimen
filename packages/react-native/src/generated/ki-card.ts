@@ -30,7 +30,7 @@ export interface KiCardProps {
   /**
    * Surface treatment. Choose elevated for a raised panel, filled for a
    * tinted group or outlined for a bordered surface. Use default to follow
-   * the theme's existing card treatment.
+   * the theme's existing card treatment. On web, the host attribute reflects this property.
    *
    * @defaultValue 'default'
    */

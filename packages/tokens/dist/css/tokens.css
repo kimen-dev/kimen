@@ -4009,12 +4009,13 @@
   --ki-workflow-node-fg:var(--ki-text-high-em);
   --ki-workflow-node-border:var(--ki-card-outlined-border);
   --ki-workflow-node-radius:var(--ki-radius-component-xl);
+  --ki-workflow-node-icon-radius:var(--ki-radius-component-xs);
   --ki-workflow-node-selected-bg:var(--ki-list-item-selected-bg);
   --ki-workflow-node-selected-fg:var(--ki-list-item-selected-fg);
   --ki-workflow-node-selected-marker-width:var(--ki-size-border-medium);
   --ki-workflow-node-port-color:var(--ki-outline-control);
   --ki-workflow-node-port-ring:var(--ki-status-ring-width);
-  --ki-workflow-node-port-size:var(--ki-button-md-radius);
+  --ki-workflow-node-port-size:var(--ki-space-lg);
   --ki-workflow-node-size-unit:var(--ki-button-md-height);
   --ki-workflow-canvas-bg:var(--ki-card-bg);
   --ki-workflow-canvas-border:var(--ki-card-outlined-border);
@@ -4029,6 +4030,7 @@
   --ki-workflow-edge-selected-width:var(--ki-size-border-medium);
   --ki-workflow-controls-surface:var(--ki-toolbar-bg);
   --ki-workflow-controls-radius:var(--ki-toolbar-radius);
+  --ki-workflow-list-step-radius:var(--ki-radius-component-sm);
   --ki-workflow-edge-label-bg:var(--ki-card-bg);
   --ki-workflow-edge-label-fg:var(--ki-text-high-em);
   --ki-writing-assistant-toolbar-bg:var(--ki-card-bg);

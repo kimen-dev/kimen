@@ -169,5 +169,7 @@ it('S7 CLI smokes the candidate it is given, by its digest and in the caller env
 it('S7 CLI usage names its three commands', async () => {
   await expect(
     runCandidateCli({ arguments_: [], stdout: { write: () => undefined } }),
-  ).rejects.toThrow('candidate-cli: usage: candidate-cli.mjs <build|verify|smoke> [options]');
+  ).rejects.toThrow(
+    'candidate-cli: usage: candidate-cli.mjs <build|measure|verify|smoke> [options]',
+  );
 });

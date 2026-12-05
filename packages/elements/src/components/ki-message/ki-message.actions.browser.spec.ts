@@ -64,19 +64,21 @@ async function reply(options = '') {
   return message;
 }
 
-it('keeps both reply toolbars visible on a device without hover', async (test) => {
-  if (!matchMedia('(hover: none)').matches) {
-    test.skip('This light project has a hovering pointer');
-  }
-  await showTranscript(fixture);
+if (matchMedia('(hover: none)').matches) {
+  it('keeps both reply toolbars visible on a device without hover', async (test) => {
+    if (!matchMedia('(hover: none)').matches) {
+      test.skip('This light project has a hovering pointer');
+    }
+    await showTranscript(fixture);
 
-  await expect
-    .poll(
-      () =>
-        actionsOpacity(fixture, '#earlier') === '1' && actionsOpacity(fixture, '#latest') === '1',
-    )
-    .toBe(true);
-});
+    await expect
+      .poll(
+        () =>
+          actionsOpacity(fixture, '#earlier') === '1' && actionsOpacity(fixture, '#latest') === '1',
+      )
+      .toBe(true);
+  });
+}
 
 it('S3 emits one regenerate request from a slotted icon action', async () => {
   const message = await reply();

@@ -230,9 +230,8 @@ it('S10 reflects a native reveal of the closed answer', async () => {
   await expect.poll(() => states.slice()).toEqual([true]);
 });
 
-it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-  'S10 reveals a closed native disclosure during fragment navigation',
-  async () => {
+if (navigator.userAgent.includes('Chrome/')) {
+  it('S10 reveals a closed native disclosure during fragment navigation', async () => {
     const { host } = await mount(
       '<a href="#details-find-target">Go to permissions</a>' +
         '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
@@ -245,8 +244,8 @@ it.skipIf(!navigator.userAgent.includes('Chrome/'))(
     } finally {
       window.history.replaceState(null, '', initialUrl);
     }
-  },
-);
+  });
+}
 
 it('S11 reads the surface, backdrop and hover color from theme tokens', async () => {
   const image = 'linear-gradient(rgb(255, 255, 255), rgb(220, 220, 220))';

@@ -21,11 +21,78 @@ function nameOf(member) {
   return name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) ? name.text : undefined;
 }
 
+function manuallyReflects(member) {
+  return ts.getJSDocTags(member).some((tag) => tag.tagName.text === 'attributeReflects');
+}
+
+function withoutTrailingUndefined(type) {
+  if (!type || !ts.isUnionTypeNode(type)) return type?.end;
+  return type.types.at(-1)?.kind === ts.SyntaxKind.UndefinedKeyword
+    ? type.types.at(-2)?.end
+    : type.end;
+}
+
+export function normalizeOptionalReflectingClassMembers(source) {
+  const file = ts.createSourceFile('component.d.ts', source, ts.ScriptTarget.Latest, true);
+  const edits = [];
+  for (const statement of file.statements) {
+    if (!ts.isClassDeclaration(statement)) continue;
+    const constructor = statement.members.find(ts.isConstructorDeclaration);
+    let normalizedAccessor = false;
+    for (const getter of statement.members) {
+      if (!ts.isGetAccessorDeclaration(getter) || !manuallyReflects(getter)) continue;
+      const setter = statement.members.find(
+        (member) => ts.isSetAccessorDeclaration(member) && nameOf(member) === nameOf(getter),
+      );
+      const typeEnd = withoutTrailingUndefined(getter.type);
+      if (!getter.type || typeEnd === undefined || !setter) {
+        throw new Error(`Invalid optional reflected accessor ${nameOf(getter)}`);
+      }
+      edits.push([
+        getter.getStart(file),
+        getter.end,
+        `${getter.name.getText(file)}?: ${source.slice(getter.type.getStart(file), typeEnd)};`,
+      ]);
+      edits.push([setter.getFullStart(), setter.end, '']);
+      normalizedAccessor = true;
+    }
+    // A parameterless constructor used to initialize the accessor has the
+    // same public type as the class's implicit constructor.
+    if (normalizedAccessor && constructor?.parameters.length === 0) {
+      edits.push([constructor.getFullStart(), constructor.end, '']);
+    }
+  }
+  for (const [start, end, value] of edits.sort(([a], [b]) => b - a)) {
+    source = source.slice(0, start) + value + source.slice(end);
+  }
+  return source;
+}
+
 function omitSpans(source, spans) {
   for (const [start, end] of spans.reverse()) {
     source = source.slice(0, start) + source.slice(end);
   }
   return source;
+}
+
+function optionalAdditions(old, declaration) {
+  const existing = new Set(old.members.map(nameOf));
+  const additions = [];
+  for (const member of declaration.members) {
+    const key = nameOf(member);
+    const publicProperty =
+      ts.isPropertySignature(member) ||
+      (ts.isPropertyDeclaration(member) &&
+        (member.modifiers ?? []).every(
+          ({ kind }) =>
+            kind === ts.SyntaxKind.PublicKeyword || kind === ts.SyntaxKind.ReadonlyKeyword,
+        ));
+    if (key && !existing.has(key) && publicProperty && member.questionToken) {
+      additions.push([member.getFullStart(), member.getEnd()]);
+      existing.add(key);
+    }
+  }
+  return additions;
 }
 
 function addsOnlyOptionalMembers(before, after, namespaceName) {
@@ -45,14 +112,7 @@ function addsOnlyOptionalMembers(before, after, namespaceName) {
   for (const [name, declaration] of interfaces(current, namespaceName)) {
     const old = oldInterfaces.get(name);
     if (!old) continue;
-    const existing = new Set(old.members.map(nameOf));
-    for (const member of declaration.members) {
-      const key = nameOf(member);
-      if (key && !existing.has(key) && ts.isPropertySignature(member) && member.questionToken) {
-        additions.push([member.getFullStart(), member.getEnd()]);
-        existing.add(key);
-      }
-    }
+    additions.push(...optionalAdditions(old, declaration));
   }
   // Comparing the rest verbatim keeps removals, type changes and other
   // namespace edits under the usual conservative signature policy.
@@ -63,6 +123,37 @@ function addsOnlyOptionalMembers(before, after, namespaceName) {
 export function hasCompatibleElementsNamespaceAddition(name, before, after) {
   const namespace = name === 'Components' ? 'Components' : name === 'JSX' ? 'LocalJSX' : undefined;
   return Boolean(namespace && addsOnlyOptionalMembers(before, after, namespace));
+}
+
+// Stencil emits getters as required properties, even when the accessor
+// accepts omission and the property had already shipped as optional.
+function normalizeOptionalReflectingAccessors(source) {
+  const jsx = interfaces(source, 'LocalJSX');
+  const reflecting = new Map(
+    [...jsx].map(([name, node]) => [
+      name,
+      new Set(node.members.filter(manuallyReflects).map(nameOf)),
+    ]),
+  );
+  const edits = [];
+  for (const [name, node] of [...interfaces(source, 'Components'), ...jsx]) {
+    const attributeMap = name.endsWith('Attributes');
+    const props = reflecting.get(attributeMap ? name.slice(0, -'Attributes'.length) : name);
+    if (!props?.size) continue;
+    for (const member of node.members) {
+      if (!ts.isPropertySignature(member) || !props.has(nameOf(member))) continue;
+      if (!attributeMap && !member.questionToken)
+        edits.push([member.name.end, member.name.end, '?']);
+      const type = member.type;
+      const typeEnd = withoutTrailingUndefined(type);
+      if (type && typeEnd !== undefined && typeEnd !== type.end)
+        edits.push([typeEnd, type.end, '']);
+    }
+  }
+  for (const [start, end, value] of edits.sort(([a], [b]) => b - a)) {
+    source = source.slice(0, start) + value + source.slice(end);
+  }
+  return source;
 }
 
 /** Allow optional instance properties on existing legacy element classes. */
@@ -105,8 +196,40 @@ export function hasCompatibleElementsClassAddition(before, after) {
   return additions.length > 0 && omitSpans(current, additions) === previous;
 }
 
+/** An exported interface can gain optional fields without requiring changes from its callers. */
+export function hasCompatibleInterfaceAddition(before, after) {
+  return addsOnlyOptionalProperties(before, after, ['type'], ts.isInterfaceDeclaration);
+}
+
+export function hasCompatibleClassAddition(before, after) {
+  return addsOnlyOptionalProperties(before, after, ['type', 'value'], ts.isClassDeclaration);
+}
+
+function addsOnlyOptionalProperties(before, after, kinds, isDeclaration) {
+  const { signature: previous, ...oldMetadata } = before;
+  const { signature: current, ...newMetadata } = after;
+  if (!isDeepStrictEqual(oldMetadata, newMetadata) || !isDeepStrictEqual(oldMetadata.kinds, kinds))
+    return false;
+  const parse = (source) =>
+    ts.createSourceFile('detail.d.ts', source, ts.ScriptTarget.Latest, true).statements;
+  const [old, ...oldRest] = parse(previous);
+  const [declaration, ...rest] = parse(current);
+  if (
+    !old ||
+    !declaration ||
+    oldRest.length ||
+    rest.length ||
+    !isDeclaration(old) ||
+    !isDeclaration(declaration)
+  )
+    return false;
+  const additions = optionalAdditions(old, declaration);
+  return additions.length > 0 && omitSpans(current, additions) === previous;
+}
+
 /** Keep newly shipped optional JSX attributes optional in the exported attribute maps. */
 export function normalizeNewJsxAttributes(source) {
+  source = normalizeOptionalReflectingAccessors(source);
   // Retain the required keys that shipped before the normalizer existed.
   // This inventory is used for generation only, never for API classification.
   const published = JSON.parse(

@@ -23,7 +23,7 @@
       "brotli": 347
     },
     "worstCase": {
-      "brotli": 12925
+      "brotli": 12845
     }
   }
 }

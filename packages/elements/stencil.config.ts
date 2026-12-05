@@ -9,11 +9,17 @@ import { booleanAttributes } from './scripts/boolean-attributes.mjs';
 import { compactButtonPalette } from './scripts/compact-button-palette';
 import { componentChunkNames } from './scripts/component-chunk-names.mjs';
 import { readComponentFormBindings } from './scripts/component-metadata.mjs';
+import { guardStencilHydrate } from './scripts/guard-stencil-hydrate.mjs';
 import { glyphChunks } from './scripts/glyph-chunks';
 import { optionalComponentImports } from './scripts/optional-component-imports';
 import { selectValueWrites } from './scripts/select-value-writes.mjs';
 import { shareShadowStyles } from './scripts/share-shadow-styles';
 import { shortVdomKeys } from './scripts/short-vdom-keys.mjs';
+import {
+  compactStencilHydration,
+  foldStencilPlatformGuard,
+  preserveStencilFieldInitializers,
+} from './scripts/stencil-client-runtime.mjs';
 
 // Form controls re-dispatch native input/change events across the shadow
 // boundary. The component manifest selects the wrapper binding for its prop.
@@ -23,12 +29,12 @@ const formValueBindings = readComponentFormBindings(resolve(__dirname, 'src/comp
 // HMR can diff against the previous build's VNodes, where the same ordinal
 // short key may have belonged to another element.
 const { dev, prod, watch } = parseFlags(process.argv.slice(2));
+const serverBuild = !watch && process.env['KIMEN_SSR_CLIENT_ONLY'] !== '1';
 
 // Kimen elements build (constitution Art. I, IV).
 // docs-json output feeds the Art. I pipeline: docs-json → CEM → catalog → llms.txt.
 // The three framework output targets generate the wrapper packages (spec 034):
-// committed sources, drift-gated, client-side only (no hydrate options — the
-// SSR/DSD bet stays deferred).
+// committed sources and drift-gated (spec 034).
 export const config: Config = {
   namespace: 'kimen',
   // Component-local browser specs consume dist, which does not exist on a
@@ -47,6 +53,10 @@ export const config: Config = {
       // chunk names, its runtime's among them, for the glyph prefix to wrap.
       booleanAttributes,
       selectValueWrites,
+      guardStencilHydrate,
+      preserveStencilFieldInitializers,
+      compactStencilHydration,
+      foldStencilPlatformGuard,
       componentChunkNames,
       optionalComponentImports,
       ...(watch || (dev && !prod) ? [] : [shareShadowStyles(resolve(__dirname, 'src'))]),
@@ -68,6 +78,16 @@ export const config: Config = {
       customElementsExportBehavior: 'single-export-module',
       externalRuntime: false,
     },
+    ...(serverBuild
+      ? [
+          {
+            type: 'dist-hydrate-script' as const,
+            dir: 'dist/hydrate',
+            minify: true,
+            generatePackageJson: false,
+          },
+        ]
+      : []),
     { type: 'docs-json', file: 'generated/docs.json' },
     reactOutputTarget({
       outDir: '../react/src',

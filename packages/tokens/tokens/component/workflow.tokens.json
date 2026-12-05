@@ -53,6 +53,10 @@
         "$value": "{ki.toolbar.radius}",
         "$description": "Control tray corner."
       },
+      "list-step-radius": {
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Corner of a step in the accessible list."
+      },
       "edge-label-bg": {
         "$value": "{ki.card.bg}",
         "$description": "Edge label surface."

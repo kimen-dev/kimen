@@ -26,7 +26,7 @@ import type { ComponentRef, ReactElement } from 'react';
 import { AccessibilityInfo, PixelRatio, Platform, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CarouselControl } from './carousel-control.js';
 import { carouselItem, CarouselItemContext } from './carousel-item-context.js';
 import { announceFeedback } from './feedback-announcement.js';

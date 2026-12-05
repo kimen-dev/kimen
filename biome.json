@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -52,6 +52,7 @@
       "!packages/adapter-a2ui/generated/**",
       "!packages/react-native/src/generated/**",
       "!packages/react/src/components.ts",
+      "!packages/react/src/next.ts",
       "!packages/react/src/ki-*.ts",
       "!packages/vue/src/index.ts",
       "!packages/vue/src/ki-*.ts",

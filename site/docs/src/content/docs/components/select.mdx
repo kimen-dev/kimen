@@ -40,6 +40,43 @@ submitted under `name`:
 
 An option without `value` submits its trimmed label text.
 
+## Without JavaScript
+
+Load `@kimen/tokens/css/native-fields` with `css/core` and
+`css/ki-select`, or with the full token sheet. CSS draws the single-line
+field and its chevron. The browser opens the native picker and supplies
+the system arrow in forced colours. Use `data-ki-size` from `xs` through
+`xl` to size the field.
+
+```html
+<div data-ki-field>
+  <label for="delivery">Delivery</label>
+  <select data-ki-select id="delivery" name="delivery" required
+    aria-describedby="delivery-hint">
+    <option value="" selected disabled>Choose delivery</option>
+    <option value="pickup">Pick up</option>
+    <option value="post">By post</option>
+  </select>
+  <p data-ki-description id="delivery-hint">Choose how to receive your order.</p>
+</div>
+
+<div data-ki-field>
+  <label for="formats">Formats</label>
+  <select data-ki-select id="formats" name="format" multiple size="3">
+    <option value="text" selected>Text</option>
+    <option value="audio">Audio</option>
+    <option value="video">Video</option>
+  </select>
+</div>
+```
+
+A multiple select shows the native listbox and submits one `format` entry
+per selected enabled option. The stylesheet supplies the Kimen selected
+option palette and uses system selection colours in forced-colour mode.
+Read all values on the server. For an authored
+error, add `aria-invalid="true"` and include the error element's ID in
+`aria-describedby`.
+
 ## API reference
 
 <CemApi tag="ki-select" />

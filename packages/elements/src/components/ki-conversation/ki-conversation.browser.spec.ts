@@ -4,6 +4,8 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
+import { defineCustomElement as defineLink } from '../../../dist/components/ki-link.js';
+import { defineCustomElement as defineMarkdown } from '../../../dist/components/ki-markdown.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
 
 const style = document.createElement('style');
@@ -350,4 +352,25 @@ it('S9 exposes a named polite log with named articles, separate from the compose
   expect(slot?.assignedElements()).toEqual(messages);
   expect(fixture.querySelector('ki-message[role]')).toBeNull();
   await expectAccessible(fixture);
+});
+
+it('S20 presents a Markdown reply with a heading and approved navigation', async () => {
+  defineLink();
+  defineMarkdown();
+  const conversation = document.createElement('ki-conversation');
+  conversation.setAttribute('label', 'Project chat');
+  const reply = message('');
+  const markdown = document.createElement('ki-markdown');
+  markdown.textContent =
+    '# Release ready\n\n[Read the guide](/guide)\n\n[Blocked](javascript&colon;alert)';
+  reply.append(markdown);
+  conversation.append(reply);
+  fixture.append(conversation);
+
+  await expect.element(page.getByRole('heading', { name: 'Release ready' })).toBeVisible();
+  await expect
+    .element(page.getByRole('link', { name: 'Read the guide' }))
+    .toHaveAttribute('href', '/guide');
+  await expect.element(page.getByText('Blocked', { exact: true })).toBeVisible();
+  await expect.element(page.getByRole('link', { name: 'Blocked' })).not.toBeInTheDocument();
 });

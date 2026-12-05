@@ -19,6 +19,14 @@ const ANCHOR_BUTTON_MEDIA = new Set([
   '@media (prefers-reduced-motion: no-preference)',
   '@media (forced-colors: active)',
 ]);
+const NATIVE_CONTROL_SHEETS = {
+  './css/native-fields':
+    /^(?:div\[data-ki-field\]|input\[data-ki-input\]|textarea\[data-ki-textarea\]|select\[data-ki-select\])/u,
+  './css/native-chip':
+    /^(?:(?:span|a\[href\])\[data-ki-chip\]|span\[data-ki-chip-filter\]|label\[data-ki-chip='filter'\]|input:is\(\[type='checkbox'\],\[type='radio'\]\).*?(?::has\(\+|\+)label\[data-ki-chip='filter'\])/u,
+  './css/native-choices': /^label\[data-ki-choice(?:\]|='(?:checkbox|radio|switch)'\])/u,
+};
+const NATIVE_CONTROL_MEDIA = new Set([...ANCHOR_BUTTON_MEDIA, '@media (pointer: coarse)']);
 const THEME_FONT_EXPORTS = new Set(['./css/onmars-fonts.css', './css/material3-fonts.css']);
 /**
  * Spec 166: the default theme split in two. The core carries every token but
@@ -820,8 +828,17 @@ function contextDeclarations({ base, baseModes, densities = new Map(), overrides
 // registers.
 const PRE_REGISTRATION =
   /^:where\(ki-[a-z0-9]+(?:-[a-z0-9]+)*(?:,ki-[a-z0-9]+(?:-[a-z0-9]+)*)*\):where\(:not\(:defined\)\)$/u;
+const PENDING_AVATAR =
+  ':where(ki-avatar:is(:not(:defined),:not(.hydrated)):not([hidden],ki-avatar-group>ki-avatar))';
 
 function isPreRegistrationLayout(rule, property, value) {
+  if (rule.selector === PENDING_AVATAR) {
+    return (
+      (property === 'display' && value === 'inline-flex') ||
+      (property === 'flex' && value === 'none') ||
+      (property === 'vertical-align' && value === 'middle')
+    );
+  }
   return PRE_REGISTRATION.test(rule.selector) && property === 'display' && value === 'block';
 }
 
@@ -921,6 +938,39 @@ function oneAnchorButtonContract({ target, css, names }) {
     Object.entries(values).map(([name, options]) => [name, [...options].sort()]),
   );
   return { target, anchorButton: true, attributeValues };
+}
+
+function nativeControlContract({ subpath, target, css, names }) {
+  const label = `${subpath} stylesheet`;
+  const rules = parseRules(stripComments(css, label), label, {
+    allowedMedia: NATIVE_CONTROL_MEDIA,
+  });
+  const attributes = new Map();
+  for (const rule of rules.flatMap((rule) => rule.nested ?? [rule])) {
+    for (const selector of splitTopLevel(rule.prelude, ',', label)) {
+      const canonical = canonicalPrelude(selector);
+      if (!NATIVE_CONTROL_SHEETS[subpath].test(canonical)) {
+        throw new Error(`${label} styles an unscoped selector ${selector.trim()}`);
+      }
+      for (const [, name, value] of canonical.matchAll(/\[(data-ki-[a-z-]+)(?:='([\w-]+)')?\]/gu)) {
+        if (!attributes.has(name)) attributes.set(name, new Set());
+        if (value !== undefined) attributes.get(name).add(value);
+      }
+    }
+    for (const [property, value] of plainDeclarations(rule.body, label)) {
+      if (property.startsWith('--ki-')) {
+        throw new Error(`${label} must not publish token ${property}`);
+      }
+      for (const [, token] of value.matchAll(/var\(\s*(--ki-[a-z0-9-]+)/gu)) {
+        if (!names.has(token)) throw new Error(`${label} reads unknown token ${token}`);
+      }
+    }
+  }
+  if (attributes.size === 0) throw new Error(`${label} has no opt-in attributes`);
+  const attributeValues = sortedObject(
+    Array.from(attributes, ([name, values]) => [name, [...values].sort()]),
+  );
+  return { target, nativeControls: true, attributeValues };
 }
 
 function assertFontStylesheet(css, label) {
@@ -1070,6 +1120,9 @@ export function buildPublicStylesheetSurface({
       }
       if (subpath === ANCHOR_BUTTON_EXPORT) {
         return [subpath, oneAnchorButtonContract({ target, css, names: new Set(names) })];
+      }
+      if (Object.hasOwn(NATIVE_CONTROL_SHEETS, subpath)) {
+        return [subpath, nativeControlContract({ subpath, target, css, names: new Set(names) })];
       }
       const match = CSS_EXPORT.exec(subpath);
       if (match === null) throw new Error(`${subpath} is not a supported public CSS export`);

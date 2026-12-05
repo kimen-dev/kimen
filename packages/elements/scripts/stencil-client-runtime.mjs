@@ -6,3 +6,117 @@ const CLIENT_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]client[\\/]index
 
 /** Whether a Rollup module id is Stencil's client runtime. */
 export const isStencilClientRuntime = (id) => CLIENT_RUNTIME.test(id);
+
+const HYDRATE_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]hydrate[\\/]index\.js(?:\?.*)?$/u;
+
+/** Whether a Rollup module id is Stencil's server component runtime. */
+export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);
+
+// Stencil registers instances in the constructor body and adopts their own
+// fields into its state map. A downstream compiler can lower fields to
+// assignments, which hit the inherited proxy setter before registration.
+export const preserveStencilFieldInitializers = {
+  name: 'kimen-preserve-stencil-field-initializers',
+  transform(code, id) {
+    if (!isStencilClientRuntime(id) && !isStencilHydrateRuntime(id)) return null;
+    const earlyAssignment = `          set(newValue) {
+            const ref = getHostRef(this);
+            if (!ref) {
+              return;
+            }`;
+    if (code.split(earlyAssignment).length !== 2) {
+      throw new Error('Review Stencil proxy setters before publishing class field support');
+    }
+    return {
+      code: code.replaceAll(
+        earlyAssignment,
+        `          set(newValue) {
+            const ref = getHostRef(this);
+            if (!ref) {
+              Object.defineProperty(this, memberName, {
+                value: newValue, configurable: true, enumerable: true, writable: true,
+              });
+              return;
+            }`,
+      ),
+      map: null,
+    };
+  },
+};
+
+// Stencil 4's hydration walk indexes arrays the renderer already owns.
+// Iterating those same entries directly removes bookkeeping from the
+// hydration-only client path and keeps the visit order, including holes.
+export const compactStencilHydration = {
+  name: 'kimen-compact-stencil-hydration',
+  transform(code, id) {
+    if (!isStencilClientRuntime(id)) return null;
+    const patches = [
+      [
+        /^ {2}const shadowRoot = hostElm\.shadowRoot;$/gmu,
+        `const shadowRoot = hostElm.shadowRoot;
+        const focusRoot = hostElm.getRootNode();
+        const focused = focusRoot.activeElement;
+        const keepFocus = focused && hostElm.contains(focused);`,
+      ],
+      [
+        /let crIndex = 0;\s+const crLength = childRenderNodes\.length;\s+let childRenderNode;\s+for \(crIndex; crIndex < crLength; crIndex\+\+\) \{\s+childRenderNode = childRenderNodes\[crIndex\];/gu,
+        'for (const childRenderNode of childRenderNodes) {',
+      ],
+      [
+        /const snLen = slottedNodes\.length;\s+let snIndex = 0;\s+let slotGroup;\s+let snGroupIdx;\s+let snGroupLen;\s+let slottedItem;\s+let currentPos = 0;\s+for \(snIndex; snIndex < snLen; snIndex\+\+\) \{\s+slotGroup = slottedNodes\[snIndex\];\s+if \(!slotGroup \|\| !slotGroup\.length\) continue;\s+snGroupLen = slotGroup\.length;\s+snGroupIdx = 0;\s+for \(snGroupIdx; snGroupIdx < snGroupLen; snGroupIdx\+\+\) \{\s+slottedItem = slotGroup\[snGroupIdx\];/gu,
+        'let currentPos = 0; for (const slotGroup of slottedNodes) { if (!slotGroup) continue; for (let snGroupIdx = 0; snGroupIdx < slotGroup.length; snGroupIdx++) { const slottedItem = slotGroup[snGroupIdx];',
+      ],
+      [
+        /let rnIdex = 0;\s+const rnLen = shadowRootNodes\.length;\s+if \(rnLen\) \{\s+for \(rnIdex; rnIdex < rnLen; rnIdex\+\+\) \{\s+const node = shadowRootNodes\[rnIdex\];/gu,
+        'if (shadowRootNodes.length) { for (const node of shadowRootNodes) {',
+      ],
+      [
+        /^ {8}childVNode = createSimpleVNode\(\{/gmu,
+        // Scoped HTML namespaces generated IDs while the nodes share the
+        // document. Restore their local references as Stencil adopts them
+        // into a shadow root, including attributes absent from its VNode.
+        `if (shadowRootNodes) for (const attr of node.attributes) {
+          const prefix = hostId + "_";
+          if (attr.value.includes(prefix)) attr.value = attr.value.replaceAll(prefix, "");
+        }
+        childVNode = createSimpleVNode({`,
+      ],
+      [
+        /^ {2}endHydrate\(\);$/gmu,
+        // Moving an adopted slot child can blur its focused field even though
+        // the input and its selection survive. Respect any new focus target.
+        `if (keepFocus && focused.isConnected &&
+            (!focusRoot.activeElement || focusRoot.activeElement === hostElm.ownerDocument.body)) {
+          focused.focus({ preventScroll: true });
+        }
+        endHydrate();`,
+      ],
+    ];
+    for (const [pattern, replacement] of patches) {
+      if (code.match(pattern)?.length !== 1) {
+        throw new Error('Stencil changed the hydration walk; review the paired client build');
+      }
+      code = code.replace(pattern, replacement);
+    }
+    return { code, map: null };
+  },
+};
+
+// Stencil's platform constants can cross chunk boundaries. Fold the guarded
+// branch before splitting chunks so client components keep their old code.
+export const foldStencilPlatformGuard = {
+  name: 'kimen-fold-stencil-platform-guard',
+  transform(code) {
+    if (!code.includes('Build.isBrowser')) return null;
+    const platform =
+      /\bimport\s*\{[^}]*\bBuild\b[^}]*\}\s*from\s*["']@stencil\/core\/internal\/(client|hydrate)["']/u.exec(
+        code,
+      )?.[1];
+    if (!platform) return null;
+    return {
+      code: code.replaceAll(/\bBuild\.isBrowser\b/gu, platform === 'client' ? 'true' : 'false'),
+      map: null,
+    };
+  },
+};

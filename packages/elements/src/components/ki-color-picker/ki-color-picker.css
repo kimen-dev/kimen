@@ -57,21 +57,21 @@
   cursor: default;
 }
 
-[part="trigger"][aria-describedby="error"] {
+[part="trigger"][aria-describedby] {
   border-color: var(--ki-text-danger-high-em);
 }
 
-#value {
+.value {
   flex: 1 1 auto;
   overflow-wrap: anywhere;
 }
 
-#error {
+.error {
   color: var(--ki-text-danger-high-em);
   font-size: var(--ki-typography-size-body-2);
 }
 
-#error:empty {
+.error:empty {
   position: absolute;
 }
 

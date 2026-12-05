@@ -1,5 +1,6 @@
 import '../../../icons/download.js';
 import { Component, Element, h, Prop, State } from '@stencil/core';
+import { authoredText } from '../../utils/authored-text';
 
 import { resolveHeadingLevel } from '../../utils/heading-level';
 import { type DiagramLayout, layoutDiagram } from './diagram-layout';
@@ -135,10 +136,7 @@ export class KiDiagram {
   }
 
   private readonly readSource = (): void => {
-    this.authoredSource = [...this.host.childNodes]
-      .filter(({ nodeType }) => nodeType === Node.TEXT_NODE)
-      .map(({ textContent }) => textContent)
-      .join('');
+    this.authoredSource = Array.from(this.host.childNodes, authoredText).join('');
   };
 
   private getDrawing(source: string) {

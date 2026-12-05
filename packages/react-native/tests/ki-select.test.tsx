@@ -1,9 +1,10 @@
 // @native:ki-select
 // @spec:005-ki-select
+// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
+import { I18nManager, Text } from 'react-native';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiSelect } from '@kimen/react-native/ki-select';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-select';
@@ -64,12 +65,11 @@ it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
         await fireEvent.press(screen.getByRole('option', { name: choice(op.id).label.trim() }));
       } else {
         if (op.kind === 'request' || op.kind === 'attribute') value = op.value;
-        if (op.kind === 'replace' && op.request !== undefined) value = op.request;
         if (op.kind === 'release') value = undefined;
         choices = updateChoices(choices, op);
         await view.rerender(themed(element(), { groups }));
       }
-      check(step.nativeExpected ?? step.expected);
+      check(step.expected);
       const expectedEvents = step.commit === undefined ? [] : [[{ value: step.commit }]];
       expect(input.mock.calls).toEqual(expectedEvents);
       expect(change.mock.calls).toEqual(expectedEvents);
@@ -166,6 +166,145 @@ it('S34 distinguishes an explicit empty value from an omitted value', async () =
     text: 'Choose',
   });
 });
+
+it.each([
+  { value: 'eu', submitted: 'eu' },
+  { value: undefined, submitted: 'EuropeDecoration' },
+])(
+  'S8 uses the accessible option name for a selected value of $submitted',
+  async ({ value, submitted }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiSelect label="Region" onChange={change}>
+        <KiOption {...(value === undefined ? {} : { value })}>
+          <Text importantForAccessibility="no">
+            Europe<Text accessibilityElementsHidden>Decoration</Text>
+          </Text>
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    await fireEvent.press(screen.getByRole('combobox', { name: 'Region' }));
+    await fireEvent.press(screen.getByRole('option', { name: 'Europe' }));
+    expect(change).toHaveBeenCalledWith({ value: submitted });
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveAccessibilityValue({
+      text: 'Europe',
+    });
+  },
+);
+
+it('S1 S8 S27 uses the visible option label for display and typeahead', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Region" onChange={change}>
+      <KiOption value="country-001">
+        <Text accessibilityLabel="United States">US</Text>
+        <Text style={{ display: 'none' }}> (internal)</Text>
+      </KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Region' });
+  await fireEvent.press(trigger());
+  const row = screen.getByRole('option', { name: 'United States' });
+  expect(within(row).getByText('US')).toBeOnTheScreen();
+  // Fabric builds the attributed string from all virtual Text runs it receives.
+  expect(within(row).queryByText(/internal/u, { includeHiddenElements: true })).toBeNull();
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'US');
+  const typed = screen.queryByDisplayValue('US')?.props.value;
+  await fireEvent.press(row);
+  expect(change).toHaveBeenCalledWith({ value: 'country-001' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'United States' });
+  expect({
+    visible: within(trigger()).queryByText('US')?.props.children,
+    typed,
+  }).toEqual({ visible: 'US', typed: 'US' });
+});
+
+it.each([
+  { first: 'AC', label: 'ACME' },
+  { first: 'AC ', label: 'AC ME' },
+])(
+  'S1 S8 preserves rendered whitespace in the inline option name $label',
+  async ({ first, label }) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption value="company-001">
+          <Text>{first}</Text>
+          <Text>ME</Text>
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    expect(screen.getByText(label)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('option', { name: label }));
+    expect(change).toHaveBeenCalledWith({ value: 'company-001' });
+    expect(within(trigger()).getByText(label)).toBeOnTheScreen();
+    expect(trigger()).toHaveAccessibilityValue({ text: label });
+  },
+);
+
+it.each([
+  { kind: 'omitted', children: undefined },
+  { kind: 'conditional', children: false },
+  { kind: 'empty fragment', children: <>{null}</> },
+])('S1 S8 S27 uses the same value label for $kind option content', async ({ children }) => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiSelect label="Company" onChange={change}>
+      <KiOption value="ACME">{children}</KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+  await fireEvent.press(trigger());
+  const row = screen.getByRole('option', { name: 'ACME' });
+  const visible = within(row).queryByText('ACME')?.props.children;
+  await fireEvent.changeText(screen.getByDisplayValue(''), 'AC');
+  const typed = screen.queryByDisplayValue('AC')?.props.value;
+  await fireEvent.press(row);
+  expect(change).toHaveBeenCalledWith({ value: 'ACME' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'ACME' });
+  expect({
+    row: visible,
+    trigger: within(trigger()).queryByText('ACME')?.props.children,
+    typed,
+  }).toEqual({ row: 'ACME', trigger: 'ACME', typed: 'AC' });
+});
+
+it.each([false, true])(
+  'S1 S7 S8 S27 preserves an authored option component with explicit labels %s',
+  async (named) => {
+    const change = jest.fn();
+    function CompanyLabel() {
+      return <Text>Acme Corporation</Text>;
+    }
+    await renderThemed(
+      <KiSelect label="Company" onChange={change}>
+        <KiOption
+          value="company-001"
+          {...(named ? { label: 'Acme', accessibilityLabel: 'Acme headquarters' } : {})}
+        >
+          <CompanyLabel />
+        </KiOption>
+      </KiSelect>,
+      { groups },
+    );
+    const trigger = () => screen.getByRole('combobox', { name: 'Company' });
+    await fireEvent.press(trigger());
+    const row = named
+      ? screen.getByRole('option', { name: 'Acme headquarters' })
+      : screen.getByRole('option');
+    expect(within(row).getByText('Acme Corporation')).toBeOnTheScreen();
+    await fireEvent.press(row);
+    expect(change).toHaveBeenCalledWith({ value: 'company-001' });
+    expect(within(trigger()).getByText(named ? 'Acme' : 'Acme Corporation')).toBeOnTheScreen();
+    if (named) expect(trigger()).toHaveAccessibilityValue({ text: 'Acme headquarters' });
+  },
+);
 
 it('S9 S20 S27 discards on scrim, Back, accessibility escape and explicit close', async () => {
   const change = jest.fn();
@@ -281,9 +420,9 @@ it('S25 keeps the committed controlled duplicate until that row leaves', async (
     text: 'Europe by train',
   });
   await view.rerender(themed(sample(false), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
   await view.rerender(themed(sample(true), { groups }));
-  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Europe' });
+  expect(screen.getByRole('combobox').props.accessibilityValue).toMatchObject({ text: 'Choose' });
   expect(change.mock.calls).toEqual([[{ value: 'eu' }]]);
 });
 

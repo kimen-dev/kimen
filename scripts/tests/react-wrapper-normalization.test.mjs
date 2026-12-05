@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { normalizeReactWrapper } from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
+import * as wrappers from '../../packages/elements/scripts/normalize-react-wrappers.mjs';
+
+const { normalizeReactWrapper } = wrappers;
 
 test('React wrapper generation rejects unaudited mutable configuration', () => {
   const input = "createComponent({\n    tagName: 'ki-example',\n    events: {},\n});";
@@ -61,4 +63,39 @@ test('React wrapper generation points value and type imports at the local runtim
     ].join('\n'),
   );
   assert.equal(normalizeReactWrapper(normalized, 'ki-example.ts'), normalized);
+});
+
+test('React presentation arguments use reflected CEM attribute names and stay opt-in', () => {
+  const member = (name, attribute, reflects = true) => ({ name, attribute, reflects });
+  const manifest = {
+    modules: [
+      {
+        declarations: [
+          {
+            tagName: 'ki-avatar',
+            members: [member('size', 'avatar-size'), member('initials', 'initials')],
+          },
+          {
+            tagName: 'ki-card',
+            members: [member('variant', 'variant')],
+          },
+          {
+            tagName: 'ki-empty-state',
+            members: [member('size', 'size'), member('surface', 'surface')],
+          },
+        ],
+      },
+    ],
+  };
+  const attributes = wrappers.initialPresentationByTag(manifest);
+  assert.deepEqual(attributes.get('ki-avatar'), { size: 'avatar-size' });
+  const input = '    defineCustomElement: defineKiAvatar,\n';
+  const render = (source) =>
+    normalizeReactWrapper(source, 'ki-avatar.ts', [], attributes.get('ki-avatar'));
+  const output = render(input);
+  assert.equal(output, '    initialAttributes: {"size":"avatar-size"},\n' + input);
+  assert.equal(render(output), output);
+
+  manifest.modules[0].declarations[0].members[0].reflects = false;
+  assert.throws(() => wrappers.initialPresentationByTag(manifest), /ki-avatar.*size.*reflect/u);
 });

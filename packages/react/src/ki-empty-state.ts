@@ -25,5 +25,6 @@ export const KiEmptyState: StencilReactComponent<KiEmptyStateElement, KiEmptySta
     }),
     elementClass: KiEmptyStateElement,
     events: {} as KiEmptyStateEvents,
+    initialAttributes: {"size":"size","surface":"surface"},
     defineCustomElement: defineKiEmptyState,
 });

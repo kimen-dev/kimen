@@ -1,9 +1,8 @@
 # One required result: the `quality` job, green only when every part of the
 # suite that should run passed. The suite is split into jobs that run side by
-# side: `core` runs gates-core.sh, and the `browser` shards together run
-# gates-browser.sh chromium. That is exactly gates-suite.sh, the command that
-# defines local readiness, cut along its own two gates and the elements
-# suite's files so the slowest part sets the time, not the sum.
+# side: `core` builds and checks release tarballs, and the independent
+# `browser` shards split gates-browser.sh chromium. The packed consumer job
+# starts when core's candidate is ready and reuses the already built bytes.
 #
 # Each pull request and merge group is classified first
 # (scripts/gates/classify-ci-scope.mjs):
@@ -19,6 +18,7 @@
 #     the workflow policy and every infrastructure test that reads a workflow
 #     (scripts/run-infra-tests.mjs --workflows); sandbox dependency
 #     maintenance belongs to containment.yml.
+# Every scope validates the same release tarballs from the resulting build.
 # A push to main runs nothing here: the merge queue already tested the exact
 # tree that lands. The nightly run, and any manual dispatch, runs the
 # complete suite on main, the safety net for what the Nx graph does not model.
@@ -46,6 +46,9 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
+    outputs:
+      candidate-artifact-id: ${{ steps.candidate-upload.outputs.artifact-id }}
+      candidate-sha256: ${{ steps.candidate-smoke.outputs.sha256 }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -117,28 +120,19 @@ jobs:
           printf 'TMPDIR=%s\n' /mnt/kimen-tmp >>"$GITHUB_ENV"
 
       - name: Allocate isolated writable caches
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
         run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: packages/mcp-server/.node-version
-          cache: ${{ (steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected' || steps.scope.outputs.scope == 'dependencies') && 'pnpm' || '' }}
+          cache: pnpm
+
+      - name: Check release toolchain
+        run: bash scripts/gates/check-release-toolchain.sh
 
       - name: Install
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
         run: pnpm install --frozen-lockfile
 
       # Exports KIMEN_GATE_SCOPE and the affected lists to the steps below; it
@@ -188,7 +182,7 @@ jobs:
           "${{ steps.scope.outputs.head }}"
 
       # The workflow policy and every infrastructure test that reads a
-      # workflow: what a workflow-only change can break. They need no install.
+      # workflow: what a workflow-only change can break.
       - name: Workflow maintenance quality
         if: steps.scope.outputs.scope == 'workflows'
         run: |
@@ -199,6 +193,40 @@ jobs:
         if: steps.scope.outputs.scope == 'sandbox'
         run: node --test scripts/tests/sandbox-static-contract.test.mjs
 
+      # The other scopes already built the whole workspace and ran packaging.
+      - name: Build publishable packages
+        if: >-
+          steps.scope.outputs.scope == 'workflows' ||
+          steps.scope.outputs.scope == 'sandbox'
+        run: |
+          projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys()].join(","))')"
+          pnpm exec nx run-many -t build --projects="$projects"
+          pnpm run packaging
+
+      - name: Validate release tarballs
+        run: bash scripts/gates/gates-tarballs.sh "$RUNNER_TEMP/release-candidate"
+
+      - name: Smoke the candidate in clean Node consumers
+        id: candidate-smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/release-candidate/candidate.tar"
+          sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
+          node scripts/release/candidate-cli.mjs smoke --archive "$archive" --sha256 "$sha256"
+          printf 'sha256=%s\n' "$sha256" >>"$GITHUB_OUTPUT"
+
+      - name: Upload the checked tarballs
+        id: candidate-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-release-candidate
+          path: ${{ runner.temp }}/release-candidate/candidate.tar
+          if-no-files-found: error
+          compression-level: 0
+          # A failed-job rerun reuses this artifact for up to 30 days.
+          retention-days: 30
+
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
   # suites (scripts/gates/gates-browser.sh). In the affected scope a shard runs
@@ -207,7 +235,10 @@ jobs:
   browser:
     name: browser (chromium ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # The fourth shard also runs the compiled Next SSR sweep (22,896 renders);
+    # it took about 31 minutes on a PR run and was cancelled at 35 in the merge
+    # queue. Sixty minutes matches the release workflow's browser job.
+    timeout-minutes: 60
     permissions:
       contents: read
     strategy:
@@ -326,34 +357,121 @@ jobs:
         if: steps.plan.outputs.suites != ''
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
 
-      - name: React 18 Select upgrade
-        if: contains(steps.plan.outputs.suites, 'wrappers')
-        env:
-          KIMEN_BROWSER_ENGINE: chromium
-          KIMEN_REACT_TEST_MAJOR: '18'
-        run: |
-          pnpm exec nx run @kimen/react:build
-          react_fixture="$(mktemp -d)"
-          npm install --prefix "$react_fixture" --no-save --ignore-scripts --no-audit --no-fund \
-            react@18.3.1 react-dom@18.3.1 scheduler@0.23.2 loose-envify@1.4.0 js-tokens@4.0.0
-          export KIMEN_REACT_TEST_NODE_MODULES="$react_fixture/node_modules"
-          pnpm --filter @kimen/react run test-browser-wrapper tests/select-empty.browser.spec.tsx
-
       - name: Allow sandboxed Chromium for MCP export
         if: runner.os == 'Linux' && contains(steps.plan.outputs.suites, 'mcp-server')
         run: bash scripts/gates/allow-chromium-userns.sh
 
+      - name: React 18 wrapper and hydration coverage
+        if: contains(steps.plan.outputs.suites, 'wrappers')
+        id: react18
+        env:
+          KIMEN_BROWSER_ENGINE: chromium
+        run: |
+          pnpm exec nx run @kimen/react:build
+          react_fixture="$(mktemp -d)"
+          trap 'rm -rf "$react_fixture"' EXIT
+          npm install --prefix "$react_fixture" --no-save --ignore-scripts --no-audit --no-fund \
+            react@18.3.1 react-dom@18.3.1 scheduler@0.23.2 loose-envify@1.4.0 js-tokens@4.0.0
+          export KIMEN_REACT_TEST_PEER_ROOT="$react_fixture"
+          pnpm --filter @kimen/react run test-browser-wrapper
+
       - name: Browser quality
-        if: steps.plan.outputs.suites != ''
+        if: ${{ !cancelled() && steps.plan.outputs.suites != '' && (success() || steps.react18.outcome == 'failure') }}
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
         run: bash scripts/gates/gates-browser.sh chromium
+
+  packed-consumer:
+    name: browser (chromium packed consumer)
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            registry.npmjs.org:443
+            cdn.playwright.dev:443
+            playwright.azureedge.net:443
+            playwright.download.prss.microsoft.com:443
+            packages.microsoft.com:443
+            dl.google.com:443
+            azure.archive.ubuntu.com:80
+            storage.googleapis.com:443
+            archive.ubuntu.com:80
+            archive.ubuntu.com:443
+            security.ubuntu.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Allocate isolated writable caches
+        run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: packages/mcp-server/.node-version
+          cache: pnpm
+
+      - name: Install consumer test tools
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve the pinned Playwright version
+        id: playwright
+        run: >-
+          printf 'version=%s\n'
+          "$(node -p "require('./packages/elements/node_modules/playwright/package.json').version")"
+          >>"$GITHUB_OUTPUT"
+
+      - name: Restore Chromium
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      - name: Install Chromium
+        run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
+
+      - name: Download the checked tarballs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.core.outputs.candidate-artifact-id }}
+          path: ${{ runner.temp }}/downloaded-candidate
+
+      - name: Run the packed Chromium consumer contract
+        env:
+          CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
+          KIMEN_BROWSER_ENGINE: chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/consumer-cache"
+          node scripts/release/packed-consumer.mjs \
+            --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar" \
+            --sha256 "$CANDIDATE_SHA256" \
+            --cache-dir "$cache"
 
   # The one required result. It waits for every part and is green only when
   # each of them is; a part that was cancelled or skipped is not a pass. A
   # part with nothing to verify for a change still runs, and succeeds.
   quality:
-    needs: [core, browser]
+    needs: [core, browser, packed-consumer]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -370,6 +488,7 @@ jobs:
         env:
           CORE_RESULT: ${{ needs.core.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
+          PACKED_CONSUMER_RESULT: ${{ needs.packed-consumer.result }}
         run: |
-          printf 'core: %s\nbrowser: %s\n' "$CORE_RESULT" "$BROWSER_RESULT"
-          [ "$CORE_RESULT" = 'success' ] && [ "$BROWSER_RESULT" = 'success' ]
+          printf 'core: %s\nbrowser: %s\npacked consumer: %s\n' "$CORE_RESULT" "$BROWSER_RESULT" "$PACKED_CONSUMER_RESULT"
+          [ "$CORE_RESULT" = 'success' ] && [ "$BROWSER_RESULT" = 'success' ] && [ "$PACKED_CONSUMER_RESULT" = 'success' ]

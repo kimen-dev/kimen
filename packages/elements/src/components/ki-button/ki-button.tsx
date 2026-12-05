@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Event,
@@ -493,8 +494,10 @@ export class KiButton {
         ref={ref}
         part="button"
         type="button"
-        {...(this.commandfor === undefined ? {} : { commandfor: this.commandfor })}
-        {...(this.command === undefined ? {} : { command: this.command })}
+        {...(!Build.isBrowser || this.commandfor === undefined
+          ? {}
+          : { commandfor: this.commandfor })}
+        {...(!Build.isBrowser || this.command === undefined ? {} : { command: this.command })}
         tabIndex={disabled ? -1 : 0}
         disabled={disabled}
         aria-disabled={loading ? 'true' : undefined}

@@ -5,15 +5,10 @@ import { fireEvent } from '@testing-library/react-native';
 
 import { KiNotification } from '@kimen/react-native/ki-notification';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
-import { tokens as notificationCenterBase } from '@kimen/react-native/theme/onmars/ki-notification-center';
-import { tokens as notificationCenterMd } from '@kimen/react-native/theme/material3/ki-notification-center';
 import { compositeTests } from './composite-support.js';
 import { action, material, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = compositeTests([
-  notificationCenterBase,
-  notificationCenterMd,
-]);
+const { overlayTheme, renderOverlay } = compositeTests('ki-notification-center');
 
 it('S4 S5 S6 S8 supplies a single accessible notification with the authored title, body and action', async () => {
   const select = jest.fn();

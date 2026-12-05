@@ -124,7 +124,30 @@ function wrapperPropOptions(tag, props) {
     .join('');
 }
 
-export function normalizeReactWrapper(source, file, props = []) {
+const initialPresentation = {
+  'ki-avatar': ['size'],
+  'ki-card': ['variant'],
+  'ki-empty-state': ['size', 'surface'],
+};
+
+export function initialPresentationByTag(manifest) {
+  const declarations = manifest.modules.flatMap((module) => module.declarations ?? []);
+  return new Map(
+    Object.entries(initialPresentation).map(([tag, keys]) => {
+      const declaration = declarations.find((entry) => entry.tagName === tag);
+      const attributes = keys.map((key) => {
+        const field = declaration?.members?.find((member) => member.name === key);
+        if (field?.reflects !== true || typeof field.attribute !== 'string') {
+          throw new Error(`React initial HTML: ${tag}.${key} must reflect a CEM attribute`);
+        }
+        return [key, field.attribute];
+      });
+      return [tag, Object.fromEntries(attributes)];
+    }),
+  );
+}
+
+export function normalizeReactWrapper(source, file, props = [], initialAttributes) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -154,12 +177,22 @@ export function normalizeReactWrapper(source, file, props = []) {
     /^( {4}tagName: '[^']+',\n)(?: {4}(?:formValue|mutableProps|propAttributes): [^\n]*\n| {4}propDefaults: \(\) => \(\{[\s\S]*?^ {4}\}\),\n)*/mu,
     (_, declaration) => declaration + wrapperPropOptions(file.slice(0, -3), props),
   );
-  return normalized
+  normalized = normalized
     .replace(/^import React from 'react';\n/mu, '')
     .replace(
       /^ {4}\/\/ @ts-ignore - ignore potential React type mismatches[^\n]*\n {4}react: React,\n/mu,
       '',
-    );
+    )
+    .replace(/^ {4}initialAttributes: [^\n]*\n/mu, '');
+  if (initialAttributes === undefined) return normalized;
+  const anchor = /^ {4}defineCustomElement: /mu;
+  if (!anchor.test(normalized)) {
+    throw new Error(`React wrapper ${file} has no createComponent registration argument`);
+  }
+  return normalized.replace(
+    anchor,
+    (line) => `    initialAttributes: ${JSON.stringify(initialAttributes)},\n${line}`,
+  );
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -167,13 +200,22 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const { components } = JSON.parse(
     readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'),
   );
+  const manifest = JSON.parse(
+    readFileSync(new URL('../generated/custom-elements.json', import.meta.url), 'utf8'),
+  );
+  const attributes = initialPresentationByTag(manifest);
   const componentProps = new Map(components.map(({ tag, props }) => [tag, props]));
   for (const file of readdirSync(wrappersDirectory).sort()) {
     const tag = file.slice(0, -3);
     if (!file.endsWith('.ts') || !COMPONENT_TAG.test(tag)) continue;
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
-    const normalized = normalizeReactWrapper(source, file, componentProps.get(tag));
+    const normalized = normalizeReactWrapper(
+      source,
+      file,
+      componentProps.get(tag),
+      attributes.get(tag),
+    );
     if (normalized !== source) writeFileSync(path, normalized);
   }
 }

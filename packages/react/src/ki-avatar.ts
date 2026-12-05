@@ -21,5 +21,6 @@ export const KiAvatar: StencilReactComponent<KiAvatarElement, KiAvatarEvents, Co
     }),
     elementClass: KiAvatarElement,
     events: {} as KiAvatarEvents,
+    initialAttributes: {"size":"size"},
     defineCustomElement: defineKiAvatar,
 });

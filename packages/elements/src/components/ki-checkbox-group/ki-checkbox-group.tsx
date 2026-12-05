@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Event,
@@ -17,6 +18,7 @@ import {
   checkboxGroupFor,
   checkboxGroupOptions,
   checkboxGroups,
+  serverCheckboxOwners,
 } from '../../utils/checkbox-group-context';
 import {
   FieldMessage,
@@ -212,6 +214,12 @@ export class KiCheckboxGroup {
 
   connectedCallback(): void {
     checkboxGroups.set(this.host, this.group);
+    if (!Build.isBrowser) {
+      for (const child of this.host.children) {
+        if (child.localName === 'ki-checkbox' && !child.getAttribute('slot'))
+          serverCheckboxOwners.set(child, this.group);
+      }
+    }
     if (this.ready) this.syncOptions();
   }
 
@@ -340,6 +348,7 @@ export class KiCheckboxGroup {
   @Watch('max')
   @Watch('errorText')
   protected syncValidity(): void {
+    if (!Build.isBrowser) return;
     const count = Array.isArray(this.value) ? this.value.length : 0;
     const limit = checkboxGroupConstraint(count, this.min, this.max);
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
@@ -485,10 +494,9 @@ export class KiCheckboxGroup {
   }
 
   render() {
-    const messages = {
-      help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
-    };
+    let error = this.userInvalid ? this.message : '';
+    if (!Build.isBrowser && !this.effectiveDisabled) error = fieldText(this.customError);
+    const messages = { help: fieldText(this.helpText), error };
     return (
       <fieldset
         disabled={this.effectiveDisabled}

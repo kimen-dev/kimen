@@ -1,6 +1,7 @@
 import {
   AttrDeserialize,
   AttachInternals,
+  Build,
   Component,
   Element,
   Host,
@@ -363,6 +364,7 @@ export class KiSelect {
   }
 
   connectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.host.addEventListener('focusout', this.handleFocusOut);
     // Removal from the document hides a popover; a select moved while open
     // shows its list again where it lands. Only an explicit opening arms outside-pointer dismiss.
@@ -375,7 +377,12 @@ export class KiSelect {
     this.reconcileRoster();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) this.reconcileRoster();
+  }
+
   componentDidLoad(): void {
+    if (!Build.isBrowser) return;
     onControlRelease(this.host, 'value', (sequence) => {
       this.requestValue(undefined, sequence);
     });
@@ -396,6 +403,7 @@ export class KiSelect {
   }
 
   private componentDidRender(): void {
+    if (!Build.isBrowser) return;
     this.syncDisclosureAttributes();
     const before = this.revealRosterHighlight;
     this.revealRosterHighlight = undefined;
@@ -412,6 +420,7 @@ export class KiSelect {
   }
 
   disconnectedCallback(): void {
+    if (!Build.isBrowser) return;
     this.pendingPosition = undefined;
     this.host.removeEventListener('focusout', this.handleFocusOut);
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown);
@@ -476,9 +485,9 @@ export class KiSelect {
   @Watch('disabled')
   @Watch('required')
   protected stateAttributeChanged(): void {
-    if (this.effectiveDisabled) {
-      this.close();
-    }
+    const disabled = this.effectiveDisabled;
+    if (this.triggerElement) this.triggerElement.disabled = disabled;
+    if (disabled) this.close();
     this.syncValidity();
   }
 
@@ -525,10 +534,7 @@ export class KiSelect {
 
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
-    if (disabled) {
-      this.close();
-    }
-    this.syncValidity();
+    this.stateAttributeChanged();
   }
 
   private readonly setTriggerRef = (element?: HTMLButtonElement): void => {
@@ -567,7 +573,13 @@ export class KiSelect {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (this.effectiveDisabled || event.altKey || event.metaKey || event.ctrlKey) {
+    if (
+      event.defaultPrevented ||
+      this.effectiveDisabled ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey
+    ) {
       return;
     }
 
@@ -580,6 +592,7 @@ export class KiSelect {
       event.preventDefault();
     }
 
+    if (intent === 'close') event.stopPropagation();
     if (intent === 'close' || intent === 'tab') {
       this.close();
       return;
@@ -625,12 +638,13 @@ export class KiSelect {
       return;
     }
     const slot = this.host.shadowRoot?.querySelector('slot');
-    if (!slot) {
-      // Nothing rendered yet: there are no options to read.
+    if (Build.isBrowser && !slot) {
       if (request !== undefined) this.selection = selectRequest(request, this.selection);
       return;
     }
-    const assigned = slot.assignedElements({ flatten: true });
+    const assigned = Build.isBrowser
+      ? (slot?.assignedElements({ flatten: true }) ?? [])
+      : Array.from(this.host.children);
     const options = assigned.filter(
       (element) => element.localName === 'ki-option',
     ) as HTMLElement[];
@@ -648,8 +662,10 @@ export class KiSelect {
     ) {
       return;
     }
-    this.mutationObserver?.disconnect();
-    this.mutationObserver = new MutationObserver(this.handleSlotChange);
+    if (Build.isBrowser) {
+      this.mutationObserver?.disconnect();
+      this.mutationObserver = new MutationObserver(this.handleSlotChange);
+    }
 
     const roster = options.map((element) => {
       let id = this.optionIds.get(element);
@@ -916,6 +932,7 @@ export class KiSelect {
   }
 
   private syncValidity(): void {
+    if (!Build.isBrowser) return;
     const submittedValue = selectFormValue(this.selectedOption);
     // Disabled controls are barred from constraint validation, so a disabled
     // required-but-empty select must not stay value-missing / user-invalid
@@ -997,7 +1014,13 @@ export class KiSelect {
     const displayValue = selected?.label ?? this.placeholder;
     const messages = {
       help: fieldText(this.helpText),
-      error: this.userInvalid ? this.message : '',
+      error: Build.isBrowser
+        ? this.userInvalid
+          ? this.message
+          : ''
+        : this.effectiveDisabled
+          ? ''
+          : fieldText(this.customError),
     };
 
     // Fixed nodes use stable keys to avoid shipping Stencil's generated hashes.
@@ -1050,14 +1073,16 @@ export class KiSelect {
         <div key="data-slot" class="data-slot" hidden>
           <slot key="options" onSlotchange={this.handleSlotChange} />
         </div>
-        <select
-          key="donor"
-          ref={this.setDonorRef}
-          class="validity-donor"
-          tabindex="-1"
-          aria-hidden="true"
-          required
-        />
+        {Build.isBrowser && (
+          <select
+            key="donor"
+            ref={this.setDonorRef}
+            class="validity-donor"
+            tabindex="-1"
+            aria-hidden="true"
+            required
+          />
+        )}
       </Host>
     );
   }

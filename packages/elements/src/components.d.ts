@@ -1160,8 +1160,9 @@ export namespace Components {
          */
         "interactive"?: boolean;
         /**
-          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
           * @default 'default'
+          * @attributeReflects
          */
         "variant"?: 'default' | 'elevated' | 'filled' | 'outlined';
     }
@@ -2468,7 +2469,7 @@ export namespace Components {
          */
         "emptyLabel": string;
         /**
-          * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+          * Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
          */
         "items"?: readonly KiConversationHistoryItem[];
         /**
@@ -3616,6 +3617,11 @@ export namespace Components {
           * @format url
          */
         "thumbnail"?: string;
+        /**
+          * Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
+          * @catalogExclude Local previews are available to application hosts.
+         */
+        "thumbnailBlob"?: Blob | undefined;
         /**
           * File type or MIME type, displayed alongside size.
           * @default ''
@@ -7683,7 +7689,7 @@ export namespace Components {
          */
         "labelHint"?: string;
         /**
-          * Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+          * Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -7693,6 +7699,11 @@ export namespace Components {
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
+        /**
+          * Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
+          * @default 'soft'
+         */
+        "maxlengthMode"?: 'soft' | 'hard';
         /**
           * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
           * @minimum 0
@@ -13870,8 +13881,9 @@ declare namespace LocalJSX {
          */
         "onKi-activate"?: (event: KiCardCustomEvent<void>) => void;
         /**
-          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment.
+          * Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
           * @default 'default'
+          * @attributeReflects
          */
         "variant"?: 'default' | 'elevated' | 'filled' | 'outlined';
     }
@@ -15263,7 +15275,7 @@ declare namespace LocalJSX {
          */
         "emptyLabel"?: string;
         /**
-          * Conversations with stable IDs and ISO timestamps or epoch milliseconds.
+          * Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
          */
         "items"?: readonly KiConversationHistoryItem[];
         /**
@@ -16495,6 +16507,11 @@ declare namespace LocalJSX {
           * @format url
          */
         "thumbnail"?: string;
+        /**
+          * Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
+          * @catalogExclude Local previews are available to application hosts.
+         */
+        "thumbnailBlob"?: Blob | undefined;
         /**
           * File type or MIME type, displayed alongside size.
           * @default ''
@@ -20776,7 +20793,7 @@ declare namespace LocalJSX {
          */
         "labelHint"?: string;
         /**
-          * Soft maximum in UTF-16 code units. Longer user edits and assigned values are preserved and fail form validation with `validity.tooLong`. When to use: let people revise an over-limit draft without losing text.
+          * Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -20786,6 +20803,11 @@ declare namespace LocalJSX {
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
+        /**
+          * Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
+          * @default 'soft'
+         */
+        "maxlengthMode"?: 'soft' | 'hard';
         /**
           * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
           * @minimum 0
@@ -23934,6 +23956,7 @@ declare namespace LocalJSX {
     interface KiTextareaAttributes {
         "appearance": 'default' | 'outlined' | 'filled';
         "maxlength": number;
+        "maxlengthMode"?: 'soft' | 'hard';
         "minlength": number;
         "showCount": boolean;
         "maxlengthErrorText": string;

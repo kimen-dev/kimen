@@ -1959,6 +1959,27 @@ describe('ki-select in a real browser', () => {
     },
   );
 
+  it('S9 leaves the list open when the host cancels Escape during capture', async () => {
+    const el = await mountSelect('value="es"');
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+    el.addEventListener(
+      'keydown',
+      (event) => {
+        event.preventDefault();
+      },
+      { capture: true, once: true },
+    );
+
+    await userEvent.keyboard('{Escape}');
+    expect(listbox?.matches(':popover-open')).toBe(true);
+
+    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    expect(el.value).toBe('es');
+  });
+
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
     const el = await mountSelect('value="es"');
     const menu = document.createElement('ki-menu');

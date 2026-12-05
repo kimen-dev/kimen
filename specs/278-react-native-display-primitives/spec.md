@@ -89,6 +89,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S15 | Not applicable | The group owns the cap. |
 | S16 | Adapted | Native slots use the logical corner and the themed circular inset. |
 | S17 | Adapted | The status has its own accessible image outside the identity visual. |
+| S18 | Not applicable | Native Avatar resolves the same size tokens during its initial render. There is no custom-element registration phase. |
 
 ### ki-avatar-group
 
@@ -111,6 +112,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S15 | Applies | An omitted cap keeps every member visible. |
 | S16 | Adapted | The group's size also governs the member's presence inset. |
 | S17 | Adapted | A visible member's status keeps its accessible name. |
+| S18 | Not applicable | The scenario is for standalone web avatars before registration. |
 
 ### ki-badge
 

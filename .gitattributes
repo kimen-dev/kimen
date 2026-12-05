@@ -12,6 +12,7 @@
 /packages/elements/src/components.d.ts merge=kimen-generated
 /packages/emitter/src/generated/prop-guidance.ts merge=kimen-generated
 /packages/react/src/components.ts merge=kimen-generated
+/packages/react/src/next.ts merge=kimen-generated
 /packages/react/src/ki-*.ts merge=kimen-generated
 /packages/tokens/dist/css/*.css merge=kimen-generated
 /packages/tokens/generated/theme-checker-data.json merge=kimen-generated
