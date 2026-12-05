@@ -288,17 +288,20 @@ import { KiGenUiView } from '@kimen/react-native/genui';
 import type { GenUiRegistry } from '@kimen/react-native/genui';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
-import { useState } from 'react';
+import { Children, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { allowedUrlOrigins, catalog, tag } from './disclosure-catalog';
+import { deliveryPolicyLabel, disclosureLabel } from './messages';
 
 function Disclosure({
+  accessibilityLabel,
   children,
   emphasis,
   href,
   label,
 }: {
+  accessibilityLabel?: string;
   children?: ReactNode;
   emphasis?: 'quiet' | 'strong';
   href?: string;
@@ -306,6 +309,9 @@ function Disclosure({
 }) {
   const [expanded, setExpanded] = useState(false);
   const { tokens } = useKimenTheme();
+  const name = accessibilityLabel?.trim() || disclosureLabel;
+  const target = tokens['ki-control-size-touch'];
+  const targetStyle = { minHeight: target, minWidth: target };
   return (
     <View
       style={{
@@ -317,20 +323,21 @@ function Disclosure({
     >
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={name}
         accessibilityState={{ expanded }}
-        style={{ minHeight: tokens['ki-density-target-min'] }}
+        style={targetStyle}
         onPress={() => setExpanded(!expanded)}
       >
-        {label}
+        {Children.count(label) ? label : <Text allowFontScaling>{name}</Text>}
       </Pressable>
       {expanded && <View>{children}</View>}
       {expanded && href && (
         <Pressable
           accessibilityRole="link"
-          style={{ minHeight: tokens['ki-density-target-min'] }}
+          style={targetStyle}
           onPress={() => void Linking.openURL(href).catch(() => undefined)}
         >
-          <Text style={{ color: tokens['ki-text-high-em'] }}>Read the delivery policy</Text>
+          <Text style={{ color: tokens['ki-text-high-em'] }}>{deliveryPolicyLabel}</Text>
         </Pressable>
       )}
     </View>
@@ -346,7 +353,7 @@ const registry = {
     themeGroups: [],
     consumer: {
       catalogEntry,
-      props: { emphasis: 'emphasis', destination: 'href' },
+      props: { emphasis: 'emphasis', destination: 'href', 'aria-label': 'accessibilityLabel' },
       slots: { label: 'label', '': 'children' },
       events: {},
     },

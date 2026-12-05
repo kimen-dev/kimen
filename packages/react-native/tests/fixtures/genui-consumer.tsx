@@ -2,6 +2,7 @@ import { KiGenUiView } from '@kimen/react-native/genui';
 import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
+import { Children } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { createCatalog } from '../../../catalog/dist/register.js';
@@ -51,13 +52,21 @@ export function DeliveryCard({
     onConfirm?.(detail);
   };
   const { tokens } = useKimenTheme();
+  const target = tokens['ki-control-size-touch'];
+  const confirmLabel = 'Confirm delivery';
   return (
     <View testID="delivery-native-view" style={{ backgroundColor: tokens['ki-badge-neutral-bg'] }}>
       <Text accessibilityRole="header">{title}</Text>
       {marker && <Text>{marker}</Text>}
       <View>{children}</View>
-      <Pressable accessibilityRole="button" accessibilityHint={href} onPress={confirm}>
-        {label}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={confirmLabel}
+        accessibilityHint={href}
+        style={{ minHeight: target, minWidth: target }}
+        onPress={confirm}
+      >
+        {Children.count(label) ? label : <Text allowFontScaling>{confirmLabel}</Text>}
       </Pressable>
     </View>
   );
