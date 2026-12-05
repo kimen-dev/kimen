@@ -1,4 +1,4 @@
-import { Fragment, isValidElement } from 'react';
+import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 
 import { conversationMarkdown, hasConversationMarker } from './conversation-markers.js';
@@ -7,11 +7,15 @@ import { inlineLabel } from './inline-label.js';
 import { markdownAnnouncement } from './markdown-announcement.js';
 
 export function messageSourceText(children: ReactNode): string {
-  if (Array.isArray(children)) return children.map(messageSourceText).filter(Boolean).join(' ');
-  if (isValidElement<KiMarkdownProps>(children)) {
-    if (children.type === Fragment) return messageSourceText(children.props.children);
-    if (hasConversationMarker(children.type, conversationMarkdown))
-      return markdownAnnouncement(children.props);
-  }
-  return inlineLabel(children).trim();
+  return Children.toArray(children)
+    .map((child) => {
+      if (isValidElement<KiMarkdownProps>(child)) {
+        if (child.type === Fragment) return messageSourceText(child.props.children);
+        if (hasConversationMarker(child.type, conversationMarkdown))
+          return markdownAnnouncement(child.props);
+      }
+      return inlineLabel(child).trim();
+    })
+    .filter(Boolean)
+    .join(' ');
 }
