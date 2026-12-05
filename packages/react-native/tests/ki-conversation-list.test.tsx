@@ -340,3 +340,30 @@ it('S9 includes metadata in the native name independently of VoiceOver hints', a
   expect(action('Release notes, 4 Dec · Ada, current page')).toBeOnTheScreen();
   expect(action('Release notes, 2 Dec · Sam')).toBeOnTheScreen();
 });
+
+it.each([
+  ['4 Dec · Ada', 'Pin', { id: 'release', pinned: true }],
+  ['2 Dec · Sam', 'Unpin', { id: 'chart', pinned: false }],
+] as const)(
+  'S4 S9 opens options for the matching conversation named by %s',
+  async (metadata, label, detail) => {
+    const pin = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[
+          { ...items[0], metadata: '4 Dec · Ada' },
+          { ...items[1], title: 'Release notes', metadata: '2 Dec · Sam' },
+        ]}
+        onKiPin={pin}
+      />,
+      groups,
+      noMotion,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: `Options for Release notes, ${metadata}` }),
+    );
+    await fireEvent.press(screen.getByRole('menuitem', { name: label }));
+    expect(pin.mock.calls).toEqual([[detail]]);
+  },
+);

@@ -312,7 +312,7 @@ export class KiConversationList {
             data-conversation-id={item.id}
             size="xs"
             variant="quaternary"
-            label={`${this.optionsLabel} ${item.title}`}
+            label={`${this.optionsLabel} ${item.title}${metadata ? `, ${metadata}` : ''}`}
           >
             <ki-icon name="ellipsis" />
           </ki-icon-button>,

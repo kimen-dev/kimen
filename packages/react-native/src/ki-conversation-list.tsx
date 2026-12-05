@@ -379,7 +379,7 @@ export function KiConversationList(props: KiConversationListProps) {
                       )}
                       {!readOnly && (
                         <HistoryOptions
-                          name={`${optionsLabel} ${item.title}`}
+                          name={`${optionsLabel} ${rowName}`}
                           ink={rowInk}
                           closeLabel={cancelLabel}
                           items={[

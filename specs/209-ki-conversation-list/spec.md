@@ -8,7 +8,7 @@ Rows derive from `ki-list-item`, the current row from `ki-sidebar-item`, the act
 
 The application owns the items and the current conversation. Item dates use ISO strings or epoch milliseconds. Use `items` as a JavaScript property or a JSON array in the HTML attribute. Open, rename, delete, pin and new-chat requests use separate events. Date groups follow local calendar days. Guarded actions report the selected conversation’s bounded `id`. Extra menu actions in the example are outside the card API.
 
-A valid `href` on a typed host item gives the row native link activation. Relative paths, queries, fragments and absolute HTTP(S) destinations are supported. JSON items retain the open-button path. Rows without a supported destination keep the open request. The optional `metadata` string is plain text such as a host-formatted date and author. It uses the same supporting text tokens as the group caption and is available as the row description.
+A valid `href` on a typed host item gives the row native link activation. Relative paths, queries, fragments and absolute HTTP(S) destinations are supported. JSON items retain the open-button path. Rows without a supported destination keep the open request. The optional `metadata` string is plain text such as a host-formatted date and author. It uses the same supporting text tokens as the group caption and is available as the row description. The options button includes metadata in its accessible name when present, so conversations with the same title can be distinguished.
 
 ## Scenario family coverage
 
