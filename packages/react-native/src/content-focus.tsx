@@ -70,8 +70,12 @@ export function useFocusOutline() {
   const [focused, setFocused] = useState(false);
   return {
     events: {
-      onFocus: () => { setFocused(true); },
-      onBlur: () => { setFocused(false); },
+      onFocus: () => {
+        setFocused(true);
+      },
+      onBlur: () => {
+        setFocused(false);
+      },
     },
     outline: focusOutline(tokens, focused),
   };

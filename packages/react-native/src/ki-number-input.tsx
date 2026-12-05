@@ -134,8 +134,12 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
         accessibilityState={{ disabled: !available }}
         disabled={!available}
         focusable={available}
-        onFocus={() => { setFocusedStepper(up); }}
-        onBlur={() => { setFocusedStepper(undefined); }}
+        onFocus={() => {
+          setFocusedStepper(up);
+        }}
+        onBlur={() => {
+          setFocusedStepper(undefined);
+        }}
         onPress={activate}
         onAccessibilityTap={activate}
         style={{
