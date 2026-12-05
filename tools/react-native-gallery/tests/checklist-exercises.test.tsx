@@ -1,7 +1,7 @@
 // @spec:295-react-native-expo-gallery
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, Image, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, FlatList, Image, Platform, StyleSheet, View } from 'react-native';
 import { requireNativeModule } from 'expo';
 import type * as ReactNative from 'react-native';
 import type { TestInstance } from 'test-renderer';
@@ -37,7 +37,11 @@ function bounds(x: number, y: number) {
   return { nativeEvent: { pageX: x, pageY: y, identifier: 0 } };
 }
 
-async function runStep(example: TestInstance, step: ExerciseStep) {
+async function runStep(
+  example: TestInstance,
+  step: ExerciseStep,
+  scrollToEnd?: jest.SpiedFunction<typeof FlatList.prototype.scrollToEnd>,
+) {
   if (step.op === 'announcement') {
     const regular = jest.mocked(AccessibilityInfo.announceForAccessibility).mock.calls;
     const queued = jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions).mock.calls;
@@ -52,6 +56,11 @@ async function runStep(example: TestInstance, step: ExerciseStep) {
   }
   if (step.op === 'scrollBack' || step.op === 'scrollEnd') {
     await scrollTranscript(example, step.op === 'scrollEnd');
+    if (step.op === 'scrollBack') scrollToEnd?.mockClear();
+    return;
+  }
+  if (step.op === 'scrollRequest') {
+    expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: step.animated });
     return;
   }
   if (step.op === 'scrimInside' || step.op === 'scrimOutside') {
@@ -189,10 +198,12 @@ it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, 
     await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   }
   const example = screen.getByTestId(`example:${tag}`);
+  const scrollToEnd =
+    tag === 'ki-conversation' ? jest.spyOn(FlatList.prototype, 'scrollToEnd') : undefined;
   await layoutOverlay(example);
   for (const [index, step] of exercise.steps.entries()) {
     try {
-      await runStep(example, step);
+      await runStep(example, step, scrollToEnd);
     } catch (error) {
       throw new Error(`Step ${index + 1} of ${tag} ${id}: ${JSON.stringify(step)}`, {
         cause: error,

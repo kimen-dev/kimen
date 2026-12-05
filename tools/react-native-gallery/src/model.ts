@@ -53,6 +53,7 @@ export type ExerciseStep =
     }
   | { readonly op: 'state'; readonly target: DeviceTarget; readonly value: object }
   | { readonly op: 'announcement'; readonly value: string }
+  | { readonly op: 'scrollRequest'; readonly animated: boolean }
   | { readonly op: 'swipe'; readonly target: DeviceTarget; readonly x: number; readonly y: number }
   | { readonly op: 'scrollBack' | 'scrollEnd' | 'compact' | 'scrimInside' | 'scrimOutside' };
 

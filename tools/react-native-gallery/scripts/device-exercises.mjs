@@ -60,6 +60,14 @@ const loading = (name) => [
   state(button(name), { busy: false }),
 ];
 const dateChooser = [chooseDate, visible(text('November 2025'))];
+const transcript = (animated) => [
+  { op: 'scrollBack' },
+  press(button('Jump to latest')),
+  { op: 'scrollRequest', animated },
+  { op: 'scrollEnd' },
+  absent(button('Jump to latest')),
+  visible(role('header', 'Release history')),
+];
 const wizard = [
   visible(role('header', 'Workspace')),
   press(button('Next')),
@@ -193,13 +201,8 @@ const exercises = {
     ],
   },
   'ki-conversation': {
-    'conversation-scrollback': [
-      { op: 'scrollBack' },
-      press(button('Jump to latest')),
-      { op: 'scrollEnd' },
-      absent(button('Jump to latest')),
-      visible(role('header', 'Release history')),
-    ],
+    '115-ki-conversation S17': transcript(true),
+    'conversation-scrollback': transcript(false),
   },
   'ki-conversation-list': {
     'state-1': [
