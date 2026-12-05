@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { catalogData, createCatalog, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
-import { type Derivation, uiSpecJsonSchema } from '../src/index.js';
+import { type Derivation, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
 import {
   uiSpecCompactJsonSchema,
   uiSpecComponentJsonSchema,
@@ -22,6 +22,35 @@ function compile(schema: Record<string, unknown>) {
 }
 
 describe('compact UI spec schemas', () => {
+  it.each([
+    ['incompatible required fields', true, undefined, ['bins', 'nodes']],
+    ['an empty integer range', false, 0, ['bins']],
+  ] as const)(
+    'S15 rejects a chart with %s before it can emit an artifact',
+    (_case, requireNodes, maximum, fields) => {
+      const stock = catalogData.components['ki-chart'];
+      const props = {
+        ...stock.props,
+        nodes: { ...stock.props.nodes, ...(requireNodes && { required: true }) },
+        bins: {
+          ...stock.props.bins,
+          required: true,
+          ...(maximum === undefined ? {} : { maximum }),
+        },
+      };
+      const registration = createCatalog({ components: { 'ki-chart': { ...stock, props } } });
+      if (registration.ok) {
+        const result = uiSpecTool(registration.catalog);
+        if (result.ok) compile(result.artifact.inputSchema);
+      }
+      expect(registration).toMatchObject({
+        ok: false,
+        issues: [{ code: 'malformed-constraint', path: 'definition.components.ki-chart.props' }],
+      });
+      for (const field of fields) expect(registration.issues[0]?.message).toContain(field);
+    },
+  );
+
   it('S14 agrees with registration validation on both sides of effective chart bounds', () => {
     const stock = catalogData.components['ki-chart'];
     const registered = createCatalog({

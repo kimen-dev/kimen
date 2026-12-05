@@ -338,25 +338,31 @@ function eligiblePlot(
   );
 }
 
-function effectivePlotContract(plot: ChartPlotContract, props: CatalogEntry['props']) {
+function effectivePlotContract(
+  type: string,
+  plot: ChartPlotContract,
+  props: CatalogEntry['props'],
+): ChartPlotContract | undefined {
+  if (!eligiblePlot(type, plot, props)) return undefined;
   const required = { ...plot.required };
   const optional: Record<string, ChartPlotProfile> = {};
   for (const [name, profile] of Object.entries(plot.optional)) {
     if (!Object.hasOwn(props, name)) continue;
     (props[name]?.required ? required : optional)[name] = profile;
   }
-  return { required, optional };
+  return Object.entries(required).every(
+    ([name, profile]) => effectivePlotShape(profile, props[name]) !== false,
+  )
+    ? { required, optional }
+    : undefined;
 }
 
 export function chartPlotContracts(props?: CatalogEntry['props']): [string, ChartPlotContract][] {
   return clonePlain(
-    Object.entries(contracts).flatMap(([type, plot]) =>
-      props === undefined
-        ? [[type, plot]]
-        : eligiblePlot(type, plot, props)
-          ? [[type, effectivePlotContract(plot, props)]]
-          : [],
-    ),
+    Object.entries(contracts).flatMap(([type, plot]) => {
+      const contract = props === undefined ? plot : effectivePlotContract(type, plot, props);
+      return contract ? [[type, contract]] : [];
+    }),
   );
 }
 
@@ -366,7 +372,7 @@ export function chartPlotContract(
 ): ChartPlotContract | undefined {
   if (typeof type !== 'string' || !Object.hasOwn(contracts, type)) return undefined;
   const plot = contracts[type];
-  return plot && eligiblePlot(type, plot, props) ? effectivePlotContract(plot, props) : undefined;
+  return plot && effectivePlotContract(type, plot, props);
 }
 
 const plotFields = new Set(
@@ -418,14 +424,14 @@ function effectivePlotShape(
     if (constraint.type === 'number-or-string') return shape;
     if (constraint.type !== 'number' || !('type' in shape)) return false;
     if (shape.type !== 'number' && shape.type !== 'integer') return false;
+    const minimum = Math.max(constraint.minimum ?? -Infinity, shape.minimum ?? -Infinity);
+    const maximum = Math.min(constraint.maximum ?? Infinity, shape.maximum ?? Infinity);
+    const first = shape.type === 'integer' ? Math.ceil(minimum) : minimum;
+    if (first > maximum || maximum <= (shape.exclusiveMinimum ?? -Infinity)) return false;
     return {
       ...shape,
-      ...(constraint.minimum === undefined
-        ? {}
-        : { minimum: Math.max(constraint.minimum, shape.minimum ?? -Infinity) }),
-      ...(constraint.maximum === undefined
-        ? {}
-        : { maximum: Math.min(constraint.maximum, shape.maximum ?? Infinity) }),
+      ...(constraint.minimum === undefined ? {} : { minimum }),
+      ...(constraint.maximum === undefined ? {} : { maximum }),
     };
   }
   if (profile === 'boolean') return constraint.type === 'boolean' && shape;

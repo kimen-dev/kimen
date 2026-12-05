@@ -25,6 +25,7 @@ import {
   chartPropKinds,
   chartProperty,
   type ChartPropKind,
+  isChartPlotField,
 } from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
 import { captureCatalogBase, freezeCatalog } from './provenance.js';
@@ -699,13 +700,34 @@ export function createCatalog(
 
   const chart = components['ki-chart'];
   if (chart) {
-    restricted ||= chartPlotContracts().some(
-      ([plot, { required, optional }]) =>
-        chart.props['type']?.values?.includes(plot) !== true ||
+    const effective = chartPlotContracts(chart.props);
+    const stock = chartPlotContracts();
+    if (!effective.length) {
+      const required = Object.entries(chart.props)
+        .filter(([name, constraint]) => constraint.required && isChartPlotField(name))
+        .map(([name]) => name);
+      const root =
+        baseComponents && !Object.hasOwn(parsed.data.components, 'ki-chart')
+          ? 'options.extend.components'
+          : 'definition.components';
+      return {
+        ok: false,
+        issues: [
+          {
+            code: 'malformed-constraint',
+            path: `${root}.ki-chart.props`,
+            message: `ki-chart has no plot compatible with its declared type and required fields${required.length ? ` (${required.join(', ')})` : ''}`,
+          },
+        ],
+      };
+    }
+    restricted ||=
+      effective.length < stock.length ||
+      stock.some(([, { required, optional }]) =>
         [...Object.keys(required), ...Object.keys(optional)].some(
           (name) => !Object.hasOwn(chart.props, name),
         ),
-    );
+      );
   }
   const catalog: Catalog = {
     catalogSchemaVersion: catalogStructure.catalogSchemaVersion,

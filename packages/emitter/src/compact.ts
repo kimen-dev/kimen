@@ -45,6 +45,7 @@ function sharedChartProps(entry: CatalogEntry): Record<string, unknown> {
     }
     return { properties, required: ['type', ...Object.keys(plot.required)] };
   });
+  if (!anyOf.length) return { not: {} };
   const required = common
     .filter(([, constraint]) => constraint.required === true)
     .map(([name]) => name);

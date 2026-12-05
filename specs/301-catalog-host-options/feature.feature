@@ -101,3 +101,9 @@ Feature: Catalog options for an MCP host
     Given a registered chart declares narrower limits for a plot option
     When the host derives a schema for the chart
     Then the schema and the catalog agree on the accepted values for that option
+
+  # S15
+  Scenario: Reject chart registrations that cannot produce a usable plot
+    Given a chart definition has conflicting required fields or limits
+    When the host registers the definition
+    Then registration fails with a diagnostic identifying the chart constraints
