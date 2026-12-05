@@ -169,7 +169,10 @@ it.each([
       fullscreen: true,
     });
     expect(veto).toHaveBeenCalledWith(
-      expect.objectContaining({ cancelable: true, detail: { reason: 'escape', openingId: 2 } }),
+      expect.objectContaining({
+        cancelable: true,
+        detail: { reason: 'escape', openingId: 2, phase: 'request' },
+      }),
     );
     expect(ref.current?.shadowRoot?.querySelector('dialog')?.open).toBe(true);
   },

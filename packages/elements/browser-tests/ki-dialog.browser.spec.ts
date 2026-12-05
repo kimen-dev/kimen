@@ -18,7 +18,11 @@ import { contrast, over, parseColor, surfaceOf, textRatio } from './modes';
 import { moveToNewParent } from './reconnect';
 
 type CloseReason = 'method' | 'escape' | 'backdrop' | 'command';
-type KiCloseEvent = CustomEvent<{ reason: CloseReason; openingId: number }>;
+type KiCloseEvent = CustomEvent<{
+  reason: CloseReason;
+  openingId: number;
+  phase: 'request' | 'completion';
+}>;
 type KiOpenEvent = CustomEvent<{ openingId: number }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
@@ -886,7 +890,9 @@ describe('ki-dialog in a real browser', () => {
       expect(dialog.querySelector('h2')?.textContent).toBe('Reopened decision');
       expect(dialog.matches(':modal')).toBe(true);
       expect(el.open).toBe(true);
-      await expect.poll(() => closed).toEqual([{ openingId: 1, reason: 'method' }]);
+      await expect
+        .poll(() => closed)
+        .toEqual([{ openingId: 1, reason: 'method', phase: 'completion' }]);
     },
   );
 
@@ -1839,7 +1845,7 @@ describe('ki-dialog in a real browser', () => {
 
       await expect.poll(() => opened).toHaveLength(2);
       expect(opened[0]).not.toBe(opened[1]);
-      expect(closed).toEqual([{ reason: 'escape', openingId: opened[0] }]);
+      expect(closed).toEqual([{ reason: 'escape', openingId: opened[0], phase: 'completion' }]);
       expect(el.open && dialog.matches(':modal')).toBe(true);
       expect(activeElementDeep()).toBe(confirm);
       const secondClosed = nextClose(el);
@@ -1847,8 +1853,8 @@ describe('ki-dialog in a real browser', () => {
       await secondClosed;
       expect(saves).toEqual(['B']);
       expect(closed).toEqual([
-        { reason: 'escape', openingId: opened[0] },
-        { reason: 'method', openingId: opened[1] },
+        { reason: 'escape', openingId: opened[0], phase: 'completion' },
+        { reason: 'method', openingId: opened[1], phase: 'completion' },
       ]);
       expect(document.activeElement).toBe(openerB);
     },

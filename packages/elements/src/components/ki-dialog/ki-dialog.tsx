@@ -49,6 +49,8 @@ export interface KiDialogCloseDetail {
   reason: KiDialogCloseReason;
   /** ID supplied by the dialog for this opening. Optional for authored legacy events. */
   openingId?: number;
+  /** A fullscreen dismissal request or a finished dismissal. Present on web dialog events. */
+  phase?: 'request' | 'completion';
 }
 
 /** Event payload for `ki-open`. */
@@ -189,9 +191,9 @@ export class KiDialog {
    * button, which report `escape` and `method` respectively. On every other
    * path (centered Escape, backdrop, invoker commands, `close()` or clearing
    * `open`) the event reports after close and any applicable focus restoration.
-   * A veto has no effect there, and the event can fire without a gesture.
-   * Compare its opening ID with the one from `ki-open` before updating the
-   * active decision.
+   * Use `detail.phase` to distinguish a fullscreen dismissal request from a
+   * completion. Compare its opening ID with the one from `ki-open` before
+   * updating the active decision.
    */
   @Event({ eventName: 'ki-close', bubbles: true, composed: true, cancelable: true })
   private readonly kiClose!: EventEmitter<KiDialogCloseDetail>;
@@ -474,8 +476,11 @@ export class KiDialog {
       this.requestingFullscreenClose = true;
       const revision = this.revision;
       try {
-        const accepted = !this.emitLifecycle(this.kiClose, { reason, openingId: opening.id })
-          .defaultPrevented;
+        const accepted = !this.emitLifecycle(this.kiClose, {
+          reason,
+          openingId: opening.id,
+          phase: 'request',
+        }).defaultPrevented;
         if (accepted) this.beginDismissal(reason, { reported: true, revision });
       } finally {
         this.requestingFullscreenClose = false;
@@ -553,7 +558,8 @@ export class KiDialog {
       if (opening.invoker?.isConnected) focusThroughShadow(opening.invoker);
       else this.moveHostFallbackFocusToBody();
     }
-    if (!reported) this.emitLifecycle(this.kiClose, { reason, openingId: opening.id });
+    if (!reported)
+      this.emitLifecycle(this.kiClose, { reason, openingId: opening.id, phase: 'completion' });
     this.scheduleReconciliation();
   }
 
