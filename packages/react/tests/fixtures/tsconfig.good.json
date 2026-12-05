@@ -9,5 +9,5 @@
     "incremental": false,
     "types": []
   },
-  "include": ["good-usage.tsx", "control-events.tsx"]
+  "include": ["good-usage.tsx", "control-events.tsx", "next-props.tsx"]
 }

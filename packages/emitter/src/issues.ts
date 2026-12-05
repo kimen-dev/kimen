@@ -61,19 +61,19 @@ export function deriveRoot<T>(
 ): Derivation<T> {
   return (
     inspectCatalog(catalog, (restricted) => {
-      if (restricted || (isRecord(options) && options['closedTree'] === true)) {
-        const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
-        return restricted
-          ? failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }])
-          : invalidOption('options.closedTree', message);
-      }
-      return derive(catalog, options);
+      const message = `Use @kimen/emitter/${subpath} to derive from a restricted catalog.`;
+      if (restricted)
+        return failure([{ code: 'restricted-catalog', path: 'catalog.restricted', message }]);
+      const inspected = { ...catalog };
+      return isRecord(options) && options['closedTree'] === true
+        ? invalidOption('options.closedTree', message)
+        : derive(inspected, options);
     }) ??
     failure([
       {
         code: 'malformed-catalog',
         path: 'catalog',
-        message: 'the catalog must contain plain data',
+        message: `Root derivation requires an unmodified Kimen catalog from catalogData or createCatalog(). Use @kimen/emitter/${subpath} for host catalogs.`,
       },
     ])
   );

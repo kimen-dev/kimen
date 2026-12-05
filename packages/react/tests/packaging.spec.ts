@@ -19,11 +19,15 @@ const repoRoot = join(__dirname, '../../..');
 const PUBLINT_TIMEOUT_MS = 30_000;
 
 function publint(packageDirectory: string): string {
-  return execFileSync('pnpm', ['exec', 'publint', '--strict', packageDirectory], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  return execFileSync(
+    'pnpm',
+    ['exec', 'publint', '--strict', '--level', 'warning', packageDirectory],
+    {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
 }
 
 describe('wrapper packaging', () => {

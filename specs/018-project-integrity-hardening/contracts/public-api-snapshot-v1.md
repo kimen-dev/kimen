@@ -69,11 +69,14 @@ anything else fails the gate. Internal DTCG type/default representation
 changes — and changes in how the stylesheets carry the same effective values —
 do not override this published CSS contract.
 
-Previous-release baselines live at
-`changes/api/baselines/<version>.json`, are committed from a protected release
-tag and retain their digest. In a shallow/offline checkout the checked-in
-baseline is authoritative. A missing baseline is allowed only for an explicit
-first-release declaration; it never silently becomes PATCH/N/A.
+The production gate reads the newest `published/vX.Y.Z` marker on protected
+main and verifies the snapshot digest across its index and component shards.
+The release workflow records that marker after all candidate packages reach npm.
+Until the first marker exists, the gate uses the newest stable release tag
+from before the marker protocol. The local Git repository must contain that
+release. Explicit historical baselines can use
+`changes/api/baselines/<version>.json`. A missing baseline is allowed only for
+an explicit first-release declaration.
 
 ## Active change declarations
 
@@ -85,32 +88,39 @@ directory level.
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "packages": ["@kimen/elements"],
-  "baselineVersions": { "@kimen/elements": "0.0.0" },
+  "baselineVersions": { "@kimen/elements": "0.9.0" },
   "baselineSha256": "<64-hex>",
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-button/properties/legacy": "<64-hex>"
+    "/packages/@kimen~1elements/components/ki-button/properties/legacy": {
+      "before": "<64-hex>",
+      "after": "<64-hex>"
+    }
   },
   "release": "major",
   "reason": "Remove the deprecated legacy property after one minor cycle."
 }
 ```
 
-Each JSON Pointer names an exact delta. Its digest covers the classified
-before and after values, the package, the change kind and the minimum release
-class. A newly published collection has a presence marker and fingerprints
-for its members. This lets another declaration add a sibling without changing
-the first declaration's digest. Each declaration's package list matches its
-deltas and its package versions match the protected baseline.
+Each JSON Pointer names a member. Its before and after signatures are SHA-256
+digests of canonical arrays containing the bound member value. An empty array
+represents absence. A newly added collection or set member can bind its
+presence separately from its contents. Each declaration's package list
+matches its deltas and its package versions match the verified baseline it
+names. Existing schema v2 files continue to bind exact before-to-after deltas
+through their original fingerprints.
 
-Every public delta requires a matching fingerprint from a declaration whose
-release class meets its minimum. The highest matching class sets the release
-class for the combined candidate. A later declaration can cover an updated
-value at the same path while older fingerprints at that path lose their
-authority. A declaration for a path that no longer differs from the protected
-baseline must be retired. Unknown unowned deltas and new frozen-root symbols
-always fail.
+The gate starts at the latest published signature for each changed member.
+It follows declared transitions to find a declaration that targets the
+candidate signature. Only declarations for that target contribute to the
+release class. The declared class must meet the floor computed against the
+published baseline. A superseded or stale entry can coexist with a matching
+declaration for the same member. A verified publication of that member
+retires its earlier entries, including superseded targets. Declarations for
+other members remain eligible across the release. A member whose signature
+already matches the published snapshot needs no declaration. Unknown unowned
+deltas and new frozen-root symbols always fail.
 
 The one-time `pre-067.json` record rehydrates the already accepted deltas
 from a frozen snapshot and its archived cumulative declaration. The accepted

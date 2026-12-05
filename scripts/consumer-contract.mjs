@@ -1208,6 +1208,7 @@ export const LOADER_INSTALL_COMMAND = 'npm install @kimen/elements';
 export function consumerRuntime(overrides = {}) {
   return {
     assertImportsAreExported,
+    audit: process.env.KIMEN_RELEASE_AUDIT === '1',
     bundleLoaderApplications,
     compileSnippets,
     inFreshConsumer,

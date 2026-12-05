@@ -344,3 +344,18 @@ it.each([
   expect(glyph.x + glyph.width / 2).toBeCloseTo(control.x + control.width / 2);
   expect(glyph.y + glyph.height / 2).toBeCloseTo(control.y + control.height / 2);
 });
+
+it('S21 returns generated navigation when the last authored link is removed', async () => {
+  const host = mount();
+  const authored = document.createElement('a');
+  authored.href = '?page=6';
+  authored.slot = 'next';
+  authored.textContent = 'Next results';
+  host.append(authored);
+  await expect.element(page.getByRole('link', { name: 'Next results' })).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Next page' })).not.toBeInTheDocument();
+
+  authored.remove();
+  await expect.element(page.getByRole('button', { name: 'Previous page' })).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Next page' })).toBeVisible();
+});

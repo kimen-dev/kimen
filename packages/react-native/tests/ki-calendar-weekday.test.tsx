@@ -22,7 +22,7 @@ it('S2 orders weekdays with regional defaults and overrides without Intl.Locale'
     await view.rerender(
       dataView(<KiCalendar date="2026-11-18" view="week" locale="en" />, [calendar]),
     );
-    expect(first(headers()).props.accessibilityLabel).toBe('Monday');
+    expect(first(headers()).props.accessibilityLabel).toBe('Sunday');
     await view.rerender(
       dataView(<KiCalendar date="2026-11-18" view="week" locale="en-US" firstDayOfWeek={6} />, [
         calendar,
@@ -46,7 +46,16 @@ it.each([
   ['en-WK', 'Sunday'],
   ['en-US-u-fw-thu', 'Thursday'],
   ['en-US-u-ca-gregory-fw-fri', 'Friday'],
-  ['en-840', 'Monday'],
+  ['en-840', 'Sunday'],
+  ['en-004', 'Saturday'],
+  ['en-462', 'Friday'],
+  ['en-GB-u-rg-uszzzz', 'Sunday'],
+  ['en-GB-u-rg-usca', 'Sunday'],
+  ['en-US-u-rg-zzzzzz', 'Sunday'],
+  ['en-US-u-rg-gbfoo', 'Monday'],
+  ['en-US-u-rg-419zzzz', 'Sunday'],
+  ['en-u-sd-gbfoo', 'Monday'],
+  ['en-GB-u-rg-cn71', 'Sunday'],
   ['en-US-u-rg-gbzzzz', 'Monday'],
   ['en-US-u-fw-sat-rg-gbzzzz', 'Saturday'],
 ])('S2 resolves weekday fallback for %s', async (locale, weekday) => {
@@ -54,7 +63,7 @@ it.each([
   Reflect.deleteProperty(Intl, 'Locale');
   try {
     // Model a Hermes backend that returns the original spelling, including deprecated regions.
-    if (/^en-[A-Z]{2}$/u.test(locale)) {
+    if (/^en-[A-Z]{2}$/u.test(locale) || locale === 'en-GB-u-rg-cn71') {
       jest.spyOn(Intl, 'getCanonicalLocales').mockImplementation((value) => {
         if (locale === 'en-BU') throw new RangeError('Region alias rejected');
         return [String(value)];
@@ -96,6 +105,21 @@ it.each(['en_US', 'zz-AF-u-fw-sat'])(
     }
   },
 );
+
+it('S2 keeps prefix validation when the opt-in entry is imported without registration', async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
+  Reflect.deleteProperty(Intl, 'Locale');
+  try {
+    await import('@kimen/react-native/locale-subdivisions');
+    await renderData(<KiCalendar date="2026-11-18" view="week" locale="en-US-u-rg-gbfoo" />, [
+      calendar,
+    ]);
+    const headings = hosts('Text').filter(({ props }) => props.role === 'columnheader');
+    expect(first(headings).props.accessibilityLabel).toBe('Monday');
+  } finally {
+    if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
 
 it.each(['modern week info', 'legacy constructor', 'missing constructor'] as const)(
   'S2 honors fw and an explicit weekday override with %s',

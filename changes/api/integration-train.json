@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "09663d93becc71dfab9695de07ec59a5f870395bfda43ae29888d4d3da6d4f1a",
+      "before": "6e14cdd280eea297ce7c0997c35710cd0ddb5644531cc2d66667286820e80911"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "a1b6a866a74f9bb0a25fc8587eb7e22e60c2ed831291f1139c3494db7ca03091",
+      "before": "5437c5719429af186825b82ce3a3cd35cc53240572e4bc5f611ae0f94901e2aa"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "09663d93becc71dfab9695de07ec59a5f870395bfda43ae29888d4d3da6d4f1a",
+      "before": "6e14cdd280eea297ce7c0997c35710cd0ddb5644531cc2d66667286820e80911"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "a1b6a866a74f9bb0a25fc8587eb7e22e60c2ed831291f1139c3494db7ca03091",
+      "before": "5437c5719429af186825b82ce3a3cd35cc53240572e4bc5f611ae0f94901e2aa"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Bind the combined Elements wrapper namespaces for the retained train lots.",
+  "release": "minor",
+  "schemaVersion": 3
+}

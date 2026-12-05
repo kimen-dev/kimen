@@ -18,6 +18,7 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentBudget, packageContentViolations } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import {
   MCP_BINARY,
   MCP_PACKAGE,
@@ -588,8 +589,7 @@ export async function measureCandidatePackages({ repositoryRoot, packageDirector
           mode: 'dry-run',
           version: input.manifest?.version,
         });
-        const entries = packedEntries(bytes, input.expected);
-        const packed = bytes.length;
+        const { entries, packed } = readPackedFiles(bytes, input.expected);
         const unpacked = entries.reduce(
           (size, entry) =>
             size +
@@ -678,9 +678,8 @@ export async function buildCandidate(options) {
         const expected = input.expected;
         const violations = [];
         if (mode === 'dry-run') {
-          violations.push(
-            ...packedFileViolations(packedEntries(bytes, expected), expected, bytes.length),
-          );
+          const { entries, packed } = readPackedFiles(bytes, expected);
+          violations.push(...packedFileViolations(entries, expected, packed));
         } else verifyPackedFiles(bytes, expected);
         try {
           verifyPackedManifest(bytes, expected, { mode, version: packageVersion });
@@ -753,14 +752,17 @@ function entryMap(entries, label) {
   return files;
 }
 
-function packedEntries(bytes, expected) {
-  let packageTar;
+function unpackTarball(bytes, expected) {
   try {
-    packageTar = gunzipSync(bytes);
+    return gunzipSync(bytes);
   } catch {
     fail(`${expected.name} tarball is not valid gzip data`);
   }
-  return parseTar(packageTar);
+}
+
+function readPackedFiles(bytes, expected) {
+  const tar = unpackTarball(bytes, expected);
+  return { entries: parseTar(tar), packed: packedTarballSize(tar) };
 }
 
 function* packedFileViolations(entries, expected, packedSize) {
@@ -777,11 +779,8 @@ function* packedFileViolations(entries, expected, packedSize) {
 }
 
 function verifyPackedFiles(bytes, expected) {
-  const violation = packedFileViolations(
-    packedEntries(bytes, expected),
-    expected,
-    bytes.length,
-  ).next().value;
+  const { entries, packed } = readPackedFiles(bytes, expected);
+  const violation = packedFileViolations(entries, expected, packed).next().value;
   if (violation !== undefined) fail(violation);
 }
 
@@ -809,7 +808,7 @@ function verifyPackedDependencies(manifest, expected, version) {
 }
 
 function verifyPackedManifest(bytes, expected, candidateManifest) {
-  const entries = packedEntries(bytes, expected);
+  const entries = parseTar(unpackTarball(bytes, expected));
   const packageJson = entries.find(
     (entry) => entry.name === 'package/package.json' && entry.type === '0',
   );
@@ -906,7 +905,7 @@ export async function verifyCandidate({ archivePath, expectedSha256, environment
     fail('Candidate SHA256SUMS does not match manifest and package bytes');
   }
   const server = manifest.packages.find(({ name }) => name === MCP_PACKAGE);
-  const mcpFiles = entryMap(packedEntries(files.get(server.file), server), MCP_PACKAGE);
+  const mcpFiles = entryMap(parseTar(unpackTarball(files.get(server.file), server)), MCP_PACKAGE);
   const mcpServer = await verifyMcpFiles(mcpFiles, manifest.version);
   return { candidateSha256, manifest, mcpServer };
 }

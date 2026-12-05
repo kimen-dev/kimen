@@ -15,6 +15,7 @@ Feature: Catalog options for an MCP host
     When the catalog is generated
     Then only the explicitly reviewed sentence is approved for restricted prompts
     And every binding names available props supported by each declared plot
+    And possessive and compound references need the same annotations as plain references
 
   # S3
   Scenario: A compact announcement carries the component tree shape
@@ -80,10 +81,17 @@ Feature: Catalog options for an MCP host
     When it requests a prompt, schema or tool from the main entry
     Then the diagnostic names the matching entry point for that artifact
     And a spread, structured clone, JSON copy or public-field reconstruction retains the diagnostic
-    And original and reconstructed host registrations are accepted, with no repeated inspection of Kimen-owned catalogs
+    And original host registrations and copies retaining their original component map are accepted
 
   # S12
   Scenario: The main entry reports an unreadable catalog
     Given a catalog has a throwing accessor on a string or symbol key or its properties cannot be inspected
     When the host requests a prompt, schema or tool from the main entry
     Then it receives a malformed catalog diagnostic without the emitter evaluating any accessor
+
+  # S13
+  Scenario: The main entry rejects catalogs without a verifiable component map
+    Given a host has rebuilt or replaced the component map of a narrowed catalog
+    When it requests a prompt, schema or tool from the main entry
+    Then the diagnostic names the matching entry point for that artifact
+    And extending the catalog through registration does not remove the diagnostic

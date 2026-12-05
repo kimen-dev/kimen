@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -77,6 +78,32 @@ export async function checkAnimationPackaging({
   return { componentEntrypoints };
 }
 
+export function checkNativePackaging({ workspaceRoot, execute = run }) {
+  const root = resolve(workspaceRoot);
+  const directory = 'packages/react-native';
+  const { exports } = JSON.parse(readFileSync(resolve(root, directory, 'package.json'), 'utf8'));
+  const themeEntrypoints = Object.keys(exports).filter(
+    (entry) => entry === './theme' || entry.startsWith('./theme/'),
+  );
+  execute('node', ['scripts/gates/check-native-package-size.mjs'], root);
+  execute('pnpm', ['exec', 'publint', directory], root);
+  execute(
+    'pnpm',
+    [
+      'exec',
+      'attw',
+      '--pack',
+      directory,
+      '--profile',
+      'esm-only',
+      '--entrypoints',
+      ...themeEntrypoints,
+    ],
+    root,
+  );
+  return { themeEntrypoints };
+}
+
 export async function checkPackaging({
   workspaceRoot,
   execute: executeCommand = run,
@@ -101,6 +128,22 @@ export async function checkPackaging({
   let plan;
   try {
     plan = createAttwPlan(await discoverInventory({ workspaceRoot: root }));
+  } catch (error) {
+    failures.push(error);
+  }
+
+  execute(
+    'node',
+    [
+      '--test',
+      'packages/elements/scripts/ssr-packed.test.mjs',
+      'scripts/tests/react-packed.test.mjs',
+    ],
+    root,
+  );
+
+  try {
+    checkNativePackaging({ workspaceRoot: root, execute });
   } catch (error) {
     failures.push(error);
   }
@@ -152,6 +195,7 @@ export async function checkPackaging({
         '--entrypoints',
         '.',
         './ki-button',
+        ...(packageDirectory === 'packages/react' ? ['./next'] : []),
       ],
       root,
     );
@@ -195,7 +239,15 @@ export async function runPackagingCli({
   stdout = process.stdout,
   dependencies = {},
   animationOnly = false,
+  nativeOnly = false,
 } = {}) {
+  if (nativeOnly) {
+    const plan = checkNativePackaging({ workspaceRoot, ...dependencies });
+    stdout.write(
+      `GATE packaging: PASS (${plan.themeEntrypoints.length} native theme entrypoints)\n`,
+    );
+    return plan;
+  }
   const check = animationOnly ? checkAnimationPackaging : checkPackaging;
   const plan = await check({ workspaceRoot, ...dependencies });
   stdout.write(
@@ -205,7 +257,10 @@ export async function runPackagingCli({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  runPackagingCli({ animationOnly: process.argv[2] === '--animation' }).catch((error) => {
+  runPackagingCli({
+    animationOnly: process.argv[2] === '--animation',
+    nativeOnly: process.argv[2] === '--native',
+  }).catch((error) => {
     process.stderr.write(`GATE packaging: FAIL — ${error.message}\n`);
     process.exitCode = 1;
   });

@@ -356,6 +356,15 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
   expect(commands).toEqual([
     ['inventory', { workspaceRoot: '/workspace' }],
     ['discover', { workspaceRoot: '/workspace' }],
+    [
+      'node',
+      [
+        '--test',
+        'packages/elements/scripts/ssr-packed.test.mjs',
+        'scripts/tests/react-packed.test.mjs',
+      ],
+      '/workspace',
+    ],
     ['pnpm', ['exec', 'publint', 'packages/tokens'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/elements'], '/workspace'],
     ['pnpm', ['exec', 'publint', 'packages/catalog'], '/workspace'],
@@ -408,6 +417,7 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
           '--entrypoints',
           '.',
           './ki-button',
+          ...(directory === 'packages/react' ? ['./next'] : []),
         ],
         '/workspace',
       ],

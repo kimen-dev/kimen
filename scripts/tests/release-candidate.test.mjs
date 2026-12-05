@@ -22,9 +22,11 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentRules } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtManifest, embeddedSourceMap, writeBuiltPackage } from './fixtures/built-package.mjs';
 import { candidateArchive, packageRecord as packedRecord } from './fixtures/candidate-archive.mjs';
@@ -1049,6 +1051,22 @@ test('S7 dry run reports caps and contents alongside malformed, missing, and uns
     const row = report.packages.find((entry) => entry.name === name);
     assert.equal(row.packed, null);
     assert.match(row.violation, /Cannot read candidate package manifest/u);
+  }
+});
+
+test('measurement uses the pinned compressor for the same tarball verified by the candidate', async (t) => {
+  const fixture = await createRepositoryFixture(t);
+  const built = await buildFixture(t, fixture);
+  const { directory } = await extractCandidate(t, built.archivePath);
+  const { measureCandidatePackages } = await import(subjectUrl.href);
+  const report = await measureCandidatePackages({
+    repositoryRoot: fixture.root,
+    packageDirectories: fixture.packageDirectories,
+  });
+
+  for (const { name, packed } of report.packages) {
+    const tar = gunzipSync(await readFile(join(directory, fileOf(name))));
+    assert.equal(packed, packedTarballSize(tar), name);
   }
 });
 

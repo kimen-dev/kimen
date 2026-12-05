@@ -8,9 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
+  NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE,
   createSizeLimitConfig,
   renderCompositeEntry,
+  runSizeLimit,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
+import { SSR_CLIENT_BROTLI_ALLOWANCE } from '../../packages/elements/scripts/ssr-policy.mjs';
 import { runtimeExportName } from '../../packages/elements/scripts/write-loader.mjs';
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
@@ -101,6 +104,7 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   assert.deepEqual(
     calls.filter(({ args }) => args[1] === 'publint').map(({ args }) => args[2]),
     [
+      'packages/react-native',
       'packages/tokens',
       'packages/elements',
       'packages/catalog',
@@ -114,6 +118,19 @@ test('S1: packaging invokes publint once per publishable package and checks ever
       'packages/vue',
       'packages/angular/dist',
     ],
+  );
+  const native = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/react-native/package.json'), 'utf8'),
+  );
+  const nativeAttw = calls.find(
+    ({ args }) => args[1] === 'attw' && args[3] === 'packages/react-native',
+  );
+  assert.ok(nativeAttw);
+  assert.deepEqual(
+    nativeAttw.args.slice(nativeAttw.args.indexOf('--entrypoints') + 1),
+    Object.keys(native.exports).filter(
+      (entry) => entry === './theme' || entry.startsWith('./theme/'),
+    ),
   );
   const animationAttw = calls.filter(
     ({ args }) => args[1] === 'attw' && args[3] === 'packages/animation',
@@ -142,6 +159,12 @@ test('S1: packaging invokes publint once per publishable package and checks ever
         args.join(' ') === 'scripts/gates/check-packed-manifest.mjs --animation',
     ),
   );
+  assert.ok(
+    calls.some(
+      ({ args }) => args[1] === 'attw' && args[3] === 'packages/react' && args.includes('./next'),
+    ),
+  );
+  assert.ok(calls.some(({ args }) => args.includes('scripts/tests/react-packed.test.mjs')));
   // Each wrapper is checked as it packs, at its root and one per-component subpath.
   for (const directory of ['packages/react', 'packages/vue']) {
     assert.ok(
@@ -475,13 +498,19 @@ test('the legacy Elements loader application has zero bundle size growth', async
     write: false,
     outdir: 'dist',
   };
-  const measure = ({ outputFiles }) => {
+  const measure = async ({ outputFiles }) => {
     const entry = outputFiles.find(({ path }) => path.endsWith('/stdin.js'));
     assert.ok(entry, 'the loader application has an entry chunk');
+    // esbuild assigns short names from the full split graph. Compare the entry
+    // with names assigned again from that entry alone.
+    const { code } = await esbuild.transform(entry.text, {
+      format: 'esm',
+      minifyIdentifiers: true,
+    });
     return {
       minified: entry.contents.length,
-      gzip: gzipSync(entry.contents).length,
-      brotli: brotliCompressSync(entry.contents).length,
+      gzip: gzipSync(code).length,
+      brotli: brotliCompressSync(code).length,
     };
   };
   const reference = await esbuild.build({
@@ -498,7 +527,7 @@ test('the legacy Elements loader application has zero bundle size growth', async
       },
     ],
   });
-  assert.deepEqual(measure(await esbuild.build(options)), measure(reference));
+  assert.deepEqual(await measure(await esbuild.build(options)), await measure(reference));
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
@@ -517,7 +546,7 @@ test('size budgets derive defaults and one entry per declared composite group', 
   );
   assert.deepEqual(config[0].path, ['dist/components/ki-alpha.js', 'dist/components/ki-beta.js']);
   assert.equal(config[0].limit, '8700 B');
-  assert.equal(config[1].limit, '12199 B');
+  assert.equal(config[1].limit, '15274 B');
 });
 
 test('a composite takes its largest reviewed marginal ceiling without changing other ceilings', () => {
@@ -531,8 +560,138 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
 
   assert.deepEqual(
     config.map(({ limit }) => limit),
-    ['9200 B', '12199 B', '8700 B', '12199 B'],
+    ['9200 B', '15274 B', '8700 B', '15274 B'],
   );
+});
+
+test('a gzip ceiling declared outside Select produces an enforced check', () => {
+  const config = createSizeLimitConfig({
+    components: [{ tag: 'ki-popover', budgetGroup: 'default' }],
+    groups: [],
+    metadataByTag: new Map([['ki-popover', { sizeBudget: { marginal: { gzip: 1 } } }]]),
+  });
+
+  assert.deepEqual(
+    config.find((check) => check.gzip),
+    {
+      name: 'ki-popover marginal gzip (runtime excluded)',
+      path: 'dist/components/ki-popover.js',
+      ignore: ['./stencil-client.js'],
+      gzip: true,
+      limit: '1 B',
+    },
+  );
+});
+
+test('Spec 005 caps the startup pair and managed-position entry independently', () => {
+  const groups = [{ id: 'ki-select', members: ['ki-select', 'ki-option'] }];
+  const components = groups[0].members.map((tag) => ({ tag, budgetGroup: 'ki-select' }));
+  const config = createSizeLimitConfig({
+    components,
+    groups,
+    compositeEntries: { 'ki-select': '/tmp/ki-select-composite.ts' },
+    metadataByTag: new Map([
+      [
+        'ki-select',
+        {
+          sizeBudget: {
+            marginal: { brotli: 6_200, gzip: 9_500, managedPositionFallbackGzip: 3_240 },
+            worstCase: { brotli: 12_824 },
+          },
+        },
+      ],
+    ]),
+  });
+
+  assert.equal(config[0].limit, '6200 B');
+  assert.equal(config[1].limit, `${12_824 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+  const gzip = config.filter((check) => check.gzip);
+  assert.deepEqual(
+    gzip.map(({ path, entry, ignore, limit }) => ({ path, entry, ignore, limit })),
+    [
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-composite'],
+        ignore: ['./stencil-client.js'],
+        limit: '9000 B',
+      },
+      {
+        path: '/tmp/ki-select-composite.ts',
+        entry: ['ki-select-managed-position'],
+        ignore: ['./stencil-client.js'],
+        limit: '3240 B',
+      },
+    ],
+  );
+});
+
+test('number-input Brotli limits retain the audited formatter baseline and shared submit allowance', () => {
+  const [marginal, standalone] = createSizeLimitConfig({
+    components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
+    groups: [],
+  });
+  const marginalBase =
+    Number.parseInt(marginal.limit, 10) - NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal;
+  const standaloneBase =
+    Number.parseInt(standalone.limit, 10) -
+    SSR_CLIENT_BROTLI_ALLOWANCE -
+    NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase;
+  assert.equal(marginalBase, 5_825);
+  assert.ok(marginalBase < 5_835);
+  assert.equal(standaloneBase, 12_182);
+  assert.ok(standaloneBase < 12_192);
+});
+
+test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
+  const measurements = {
+    'ki-calendar': [25_376, 34_711],
+    'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-form': [43_953, 53_187],
+    'ki-wizard': [44_633, 53_926],
+  };
+  const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
+  const tags = [...Object.keys(measurements), 'ki-calendar-event'];
+  const metadataByTag = new Map(
+    await Promise.all(
+      tags.map(async (tag) => [
+        tag,
+        JSON.parse(
+          await readFile(
+            join(workspaceRoot, 'packages/elements/src/components', tag, 'component.json'),
+            'utf8',
+          ),
+        ),
+      ]),
+    ),
+  );
+  const componentsWithCalendar = tags.map((tag) => ({
+    tag,
+    budgetGroup: groups[0].members.includes(tag) ? 'ki-calendar' : 'default',
+  }));
+  for (const [onlyTag, bytes] of Object.entries(measurements)) {
+    const config = createSizeLimitConfig({
+      components: componentsWithCalendar,
+      groups,
+      onlyTag,
+      metadataByTag,
+    });
+    assert.deepEqual(
+      config.map(({ limit }) => limit),
+      bytes.map((size) => `${size + 64} B`),
+    );
+  }
+});
+
+test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
+  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
+  assert.equal(results.length, 2);
+  for (const { name, size, sizeLimit } of results) {
+    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+    const headroom = sizeLimit - size;
+    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
+  }
 });
 
 test('each exported token and opt-in styling sheet has one size budget', async () => {
@@ -611,4 +770,22 @@ test('size budget derivation fails closed on orphaned or partial groups', () => 
       }),
     /unknown.*ki-missing/iu,
   );
+});
+
+test('@spec:309-web-ssr-progressive-enhancement S15: Elements size checks built SSR without rebuilding the probe or packing', async () => {
+  const elements = JSON.parse(
+    await readFile(join(workspaceRoot, 'packages/elements/package.json')),
+  );
+  const size = elements.scripts.size;
+  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
+  assert.match(size, /ssr-process\.test\.mjs/u);
+  assert.match(size, /ssr-route-budget\.test\.mjs/u);
+  assert.match(size, /ssr-equivalence\.test\.mjs/u);
+  assert.match(size, /ssr-managed-slots\.test\.mjs/u);
+  assert.match(size, /node scripts\/ssr-size\.mjs/u);
+  assert.match(
+    size,
+    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
+  );
+  assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });

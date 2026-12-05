@@ -13,9 +13,9 @@ import type { KiToolbarProps } from './generated/ki-toolbar.js';
 import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
 import { GroupedControl } from './grouped-control.js';
 import { isMarkedInteractive } from './interactive-mark.js';
-import { KiMenu } from './ki-menu.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
+import { MenuView } from './menu-view.js';
 import { MenuHostChecked } from './menu-selection.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
@@ -347,7 +347,7 @@ export function KiToolbar(props: KiToolbarProps) {
         </ScrollView>
         {hasOverflow && (
           <MenuHostChecked.Provider value>
-            <KiMenu
+            <MenuView
               label={overflowLabel}
               closeLabel={closeLabel}
               placement={docked ? 'top-end' : 'bottom-end'}
@@ -389,7 +389,7 @@ export function KiToolbar(props: KiToolbarProps) {
                     </KiMenuItem>
                   ),
               )}
-            </KiMenu>
+            </MenuView>
           </MenuHostChecked.Provider>
         )}
       </View>

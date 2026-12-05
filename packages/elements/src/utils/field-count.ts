@@ -5,6 +5,11 @@ export function normalizeLengthLimit(limit: number | undefined): number | undefi
     : undefined;
 }
 
+/** HTML and native text field limits count UTF-16 code units. */
+export function fieldTextLength(text: string): number {
+  return text.length;
+}
+
 /** Match native text lengths, which count UTF-16 code units. */
 export function countText(length: number, limit: number): string {
   return `${String(length)} / ${String(limit)}`;

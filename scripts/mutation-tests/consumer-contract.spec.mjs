@@ -994,6 +994,7 @@ describe('packed consumer mutation boundary', () => {
     const runtime = consumerContractModule.consumerRuntime({ selectBrowserEngine: override });
     expect(Object.keys(runtime).sort()).toEqual([
       'assertImportsAreExported',
+      'audit',
       'bundleLoaderApplications',
       'compileSnippets',
       'inFreshConsumer',

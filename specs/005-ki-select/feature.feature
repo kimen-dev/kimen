@@ -64,6 +64,14 @@ Feature: Select
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
 
+  # S32
+  Scenario: The open list follows the trigger without browser anchor positioning
+    Given a select in a browser without CSS anchor positioning
+    When the user opens the list with the keyboard
+    Then the list aligns with its trigger even outside a clipping container
+    And it stays aligned during scrolling, clipping and layout changes
+    And the highlighted option can be committed from the keyboard
+
   # Family: keyboard path
   # S6
   Scenario: The keyboard reaches the select with visible focus
@@ -76,6 +84,7 @@ Feature: Select
     Given a focused closed select "Country" with "Spain" selected
     When the user presses Arrow Down
     Then the options open with "Spain" highlighted
+    And while positioning loads, the control remains collapsed and cannot commit an option
 
   # S8
   Scenario: The keyboard commits the highlighted option and closes the list
@@ -86,10 +95,11 @@ Feature: Select
 
   # S9
   Scenario: Escape closes the list without changing the selection
-    Given the open "Country" select where "Spain" is selected and "France" is highlighted
+    Given the open "Country" select is inside an overlay that dismisses on Escape
+    And "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And an enclosing Kimen menu stays open and can be dismissed by the next Escape
+    And the enclosing overlays stay open until further Escape presses dismiss them one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
@@ -131,6 +141,7 @@ Feature: Select
       | closed | "f"                           | "France" |
       | open   | "f"                           | "France" |
       | open   | "pol" in quick succession     | "Poland" |
+      | closed | "pol" while positioning loads | "Poland" |
       | open   | "p" twice in quick succession | "Poland" |
       | open   | "p" and, after a pause, "f"   | "France" |
 
@@ -146,6 +157,13 @@ Feature: Select
     Given the open select labeled "Country" with "France" selected
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
+
+  # S33
+  Scenario: An option keeps its language and text direction
+    Given a Spanish select with an English option whose text direction is left to right
+    When the user chooses the English option
+    Then the option and its selected label expose English and left-to-right text
+    And the field label remains Spanish
 
   # Family: form participation
   # S13
@@ -178,6 +196,13 @@ Feature: Select
     Given a form containing a select named "country" with no selection
     When the user submits the form
     Then the submitted form data contains no entry for "country"
+
+  # S34
+  Scenario: An explicit empty value selects the matching option
+    Given a form with a select named "country" and an empty-valued option labeled "All"
+    When the application requests an empty value
+    Then the select silently shows "All" once that option is available
+    And the form includes "country" with an empty value
 
   # Family: theming
   # S17

@@ -27,6 +27,39 @@ const nodeConfig = join(repositoryRoot, 'packages/elements/vitest.node.config.ts
 const suiteGate = join(repositoryRoot, 'scripts/gates/gates-suite.sh');
 const temporaryRoot = await realpath(tmpdir());
 
+test('the Next gate rejects an empty Node test file', async () => {
+  const fixture = await mkdtemp(join(temporaryRoot, 'next-empty-tests-'));
+  const path = join(fixture, 'next.browser.spec.mjs');
+  const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      {
+        encoding: 'utf8',
+        env,
+      },
+    );
+  try {
+    const runner = await readFile(
+      join(repositoryRoot, 'packages/react/scripts/test-next-browser.mjs'),
+      'utf8',
+    );
+    assert.match(runner, /--test-reporter=/u);
+    await writeFile(path, '');
+    const empty = run();
+    assert.equal(empty.status, 1, empty.stderr);
+    assert.match(empty.stderr, /ran zero tests/u);
+    await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
+    const executed = run();
+    assert.equal(executed.status, 0, executed.stderr);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
 const executableScript = [
   'import { chromium, firefox, webkit } from',
   "  './packages/elements/node_modules/playwright/index.mjs';",
@@ -120,6 +153,18 @@ async function readBrowserEvidence(fixture) {
   return readFile(join(directory, namespaces[0], 'gate-evidence/current-run.tsv'), 'utf8');
 }
 
+function loggedCommands(log) {
+  return log
+    .trim()
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/ --reporter=default --reporter=\S+$/u, '')
+        .replace(' --exclude=**/ssr-*.browser.spec.ts', '')
+        .replace(/ --$/u, ''),
+    );
+}
+
 const diagnostic = (result) => `${result.stdout}\n${result.stderr}`;
 
 function inspectVitestConfig(configPath, environment = {}) {
@@ -167,7 +212,7 @@ test('S6 browser config accepts exactly one validated engine per invocation', as
 
   assert.match(source, /KIMEN_BROWSER_ENGINE/);
   assert.match(source, /chromium.*firefox.*webkit/s);
-  assert.match(source, /launchOptions:\s*\{\s*channel:\s*'chromium'/);
+  assert.match(source, /const launchOptions = browserLaunchOptions\(browser\)/u);
   assert.doesNotMatch(source, /KIMEN_BROWSER_MATRIX/);
 });
 
@@ -523,13 +568,15 @@ test('S6 browser gate fails clearly when its isolated exact binary is absent', a
 test('S6 browser gate typechecks then runs only the requested prepared engine', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'firefox' });
   const result = runBrowserGate(fixture, 'firefox');
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(commands, [
     'firefox|exec tsc -p packages/elements/scripts/tsconfig.json --noEmit --pretty false',
     'firefox|exec nx run @kimen/elements:test-browser --skipNxCache',
+    'firefox|exec nx run @kimen/elements:test-browser --skipNxCache -- --project=firefox-light ssr-',
+    'firefox|exec nx run @kimen/react:test-next-browser --skipNxCache',
     'firefox|exec nx run @kimen/animation:test-browser --skipNxCache',
   ]);
   assert.match(evidence, /^browser\tconfig-typecheck\tgreen$/m);
@@ -543,7 +590,7 @@ test('S6 browser gate typechecks then runs only the requested prepared engine', 
 test('S6 browser gate runs one shard of the elements suite when asked', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
   const first = runBrowserGate(fixture, 'chromium', { KIMEN_BROWSER_SHARD: '1/2' });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(first.status, 0, diagnostic(first));
@@ -557,7 +604,7 @@ test('S6 browser gate runs one shard of the elements suite when asked', async (t
 test('S6 the last browser shard also runs the Chromium-only suites, once', async (t) => {
   const fixture = await browserFixture(t, { preparedEngine: 'chromium' });
   const last = runBrowserGate(fixture, 'chromium', { KIMEN_BROWSER_SHARD: '2/2' });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
 
   assert.equal(last.status, 0, diagnostic(last));
   assert.deepEqual(commands, [
@@ -609,14 +656,14 @@ test('S6 every suite is planned for every shard of the complete gate', async (t)
 
   assert.equal(
     planBrowserGate(fixture),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
+    'suites=elements,animation,next-ssr,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   for (const shard of ['1/4', '2/4', '3/4']) {
     assert.equal(planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: shard }), 'suites=elements\n');
   }
   assert.equal(
     planBrowserGate(fixture, { KIMEN_BROWSER_SHARD: '4/4' }),
-    'suites=elements,animation,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
+    'suites=elements,animation,next-ssr,wrappers,catalog,adapter-mcp-apps,mcp-server\n',
   );
   await assert.rejects(readFile(fixture.commandLog, 'utf8'), /ENOENT/u);
 });
@@ -650,9 +697,22 @@ test('S6 the affected scope plans only the suites of affected projects', async (
   // A component or a token: elements and everything that depends on it.
   const elements = '@kimen/elements,@kimen/react,@kimen/vue,@kimen/adapter-mcp-apps';
   assert.equal(plan(elements, '2/4'), 'suites=elements\n');
-  assert.equal(plan(elements, '4/4'), 'suites=elements,wrappers,adapter-mcp-apps\n');
+  assert.equal(plan(elements, '4/4'), 'suites=elements,next-ssr,wrappers,adapter-mcp-apps\n');
   // A wrapper alone.
   assert.equal(plan('@kimen/vue', '4/4'), 'suites=wrappers\n');
+});
+
+test('S6: a fixture-only change selects the Next smoke on the final shard', async (t) => {
+  const fixture = await browserFixture(t);
+  const affected = {
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/next-browser-fixture',
+  };
+  assert.equal(planBrowserGate(fixture, { ...affected, KIMEN_BROWSER_SHARD: '1/2' }), 'suites=\n');
+  assert.equal(
+    planBrowserGate(fixture, { ...affected, KIMEN_BROWSER_SHARD: '2/2' }),
+    'suites=next-ssr\n',
+  );
 });
 
 test('S6 an affected shard with no suite passes without touching a browser', async (t) => {
@@ -678,7 +738,7 @@ test('S6 an affected last shard runs exactly the suites of affected projects', a
     KIMEN_AFFECTED_PROJECTS: '@kimen/catalog,@kimen/vue',
     KIMEN_BROWSER_SHARD: '4/4',
   });
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   const evidence = await readBrowserEvidence(fixture);
 
   assert.equal(result.status, 0, diagnostic(result));
@@ -787,7 +847,7 @@ test('the MCP browser suite runs in required mode with the exact prepared Chromi
     await readBrowserEvidence(fixture),
     /^browser\ttest-browser-mcp-server:chromium\tgreen$/m,
   );
-  const commands = (await readFile(fixture.commandLog, 'utf8')).trim().split('\n');
+  const commands = loggedCommands(await readFile(fixture.commandLog, 'utf8'));
   assert.equal(
     commands.at(-1),
     'chromium|exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1',

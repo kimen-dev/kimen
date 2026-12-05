@@ -1,6 +1,6 @@
 import '../../../icons/chevron-down.js';
 import '../../../icons/search.js';
-import { Component, Event, h, Prop, State, Watch } from '@stencil/core';
+import { Build, Component, Event, h, Prop, State, Watch } from '@stencil/core';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { focusAfterChipRemoval, isChip, parentChipGroup } from '../ki-chip/ki-chip.dom';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
@@ -128,6 +128,7 @@ export class KiFilterBar {
   }
 
   componentWillRender(): Promise<void> | void {
+    if (!Build.isBrowser) return;
     const menus = this.menus;
     const ranges = this.ranges;
     const hasApplied = this.applied(this.snapshot(), menus, ranges).length > 0;

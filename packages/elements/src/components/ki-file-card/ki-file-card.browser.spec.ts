@@ -121,3 +121,75 @@ it('derives the attachment enclosure corner from the themed card', async () => {
   );
   expect(getComputedStyle(file).boxShadow).toBe('none');
 });
+
+function pngBlob(): Promise<Blob> {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Could not encode the fixture image'));
+    });
+  });
+}
+
+it('S6: displays the host Blob and releases its URLs on replacement, clear and detach', async () => {
+  const file = mount();
+  const revoke = vi.spyOn(URL, 'revokeObjectURL');
+  const image = () => file.shadowRoot?.querySelector('img');
+  const loadedSource = async (previous?: string) => {
+    await expect
+      .poll(() => {
+        const current = image();
+        return Boolean(current?.naturalWidth && current.src !== previous);
+      })
+      .toBe(true);
+    return image()?.src;
+  };
+  try {
+    file.thumbnailBlob = await pngBlob();
+    const first = await loadedSource();
+    expect(first).toMatch(/^blob:/u);
+    file.thumbnailBlob = await pngBlob();
+    const second = await loadedSource(first);
+    expect(revoke).toHaveBeenCalledWith(first);
+    file.thumbnailBlob = undefined;
+    await expect.poll(image).toBeNull();
+    expect(revoke).toHaveBeenCalledWith(second);
+    file.thumbnailBlob = await pngBlob();
+    const third = await loadedSource();
+    file.remove();
+    expect(revoke).toHaveBeenCalledWith(third);
+    fixture.append(file);
+    await loadedSource(third);
+  } finally {
+    file.remove();
+    revoke.mockRestore();
+  }
+});
+
+it('S7: falls back on decode failure and ignores a live blob URL supplied as text', async () => {
+  const file = mount();
+  const live = URL.createObjectURL(await pngBlob());
+  const verify = new Image();
+  verify.src = live;
+  await verify.decode();
+  try {
+    file.thumbnail = live;
+    file.setAttribute('thumbnail-blob', live);
+    const icon = () => file.shadowRoot?.querySelector('[part="icon"] ki-icon');
+    await expect.poll(icon).not.toBeNull();
+    expect(file.shadowRoot?.querySelector('img')).toBeNull();
+
+    // Observe the decode failure itself so a missing Blob prop fails this test.
+    const failed = vi.fn();
+    const root = file.shadowRoot;
+    root?.addEventListener('error', failed, true);
+    file.thumbnailBlob = new Blob(['unreadable'], { type: 'image/png' });
+    await expect.poll(() => failed.mock.calls.length).toBe(1);
+    await expect.poll(icon).not.toBeNull();
+    expect(file.shadowRoot?.querySelector('img')).toBeNull();
+  } finally {
+    URL.revokeObjectURL(live);
+  }
+});

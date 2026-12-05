@@ -186,6 +186,111 @@ it('S8 flips above a bottom-edge trigger and keeps the arrow on the facing edge'
   );
 });
 
+it('S8 flips an open popover when its anchor moves without resizing', async () => {
+  const { trigger } = await mount();
+  const anchor = required(fixture, '#filters');
+  anchor.style.cssText = 'position:fixed;inset-block-start:48px;inset-inline-start:48px';
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  await expect.poll(() => surface().getAttribute('data-side')).toBe('bottom');
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const height = anchor.getBoundingClientRect().height;
+  anchor.style.insetBlockStart = `${String(window.innerHeight - height - 1)}px`;
+  await expect.poll(() => surface().getAttribute('data-side')).toBe('top');
+  expect(anchor.getBoundingClientRect().height).toBe(height);
+  expect(surface().getBoundingClientRect().bottom).toBeLessThan(anchor.getBoundingClientRect().top);
+});
+
+it('S8 skips placement for unrelated DOM updates and stops sampling after close', async () => {
+  const { popover, trigger } = await mount();
+  const anchor = required(fixture, '#filters');
+  const pane = document.createElement('section');
+  pane.style.cssText =
+    'position:fixed;inset-block-start:112px;inset-inline-start:120px;inline-size:70px;block-size:120px;overflow:clip';
+  anchor.style.cssText =
+    'display:block;min-inline-size:0;inline-size:100px;position:relative;inset-inline-start:-20px';
+  anchor.before(pane);
+  pane.append(anchor);
+  const log = document.createElement('div');
+  log.style.position = 'fixed';
+  fixture.append(log);
+
+  popover.open = true;
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const bounds = anchor.getBoundingClientRect();
+  const clip = pane.getBoundingClientRect();
+  expect(Math.min(bounds.right, clip.right) - Math.max(bounds.left, clip.left)).toBeCloseTo(
+    bounds.width * 0.7,
+  );
+  const nextFrame = async () => await new Promise((resolve) => requestAnimationFrame(resolve));
+  await nextFrame();
+  await nextFrame();
+
+  const anchorReads = vi.spyOn(anchor, 'getBoundingClientRect');
+  const placementReads = vi.spyOn(popup, 'getBoundingClientRect');
+  try {
+    for (let frame = 0; frame < 8; frame++) {
+      log.append(document.createElement('span'));
+      await nextFrame();
+    }
+    expect(anchorReads).toHaveBeenCalledTimes(8);
+    expect(placementReads).not.toHaveBeenCalled();
+
+    popover.open = false;
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(popup.matches(':popover-open')).toBe(false);
+    anchorReads.mockClear();
+    await nextFrame();
+    await nextFrame();
+    expect(anchorReads).not.toHaveBeenCalled();
+  } finally {
+    placementReads.mockRestore();
+    anchorReads.mockRestore();
+  }
+});
+
+it('S9 repositions an open popover when its gap changes', async () => {
+  const { popover, trigger } = await mount();
+  popover.style.setProperty('--ki-popover-gap', '8px');
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const anchor = required(fixture, '#filters').getBoundingClientRect();
+  const before = popup.getBoundingClientRect();
+  expect(before.top - anchor.bottom).toBeCloseTo(8);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  popover.style.setProperty('--ki-popover-gap', '24px');
+  await expect.poll(() => popup.getBoundingClientRect().top - anchor.bottom).toBeCloseTo(24);
+  expect(popup.getBoundingClientRect().width).toBeCloseTo(before.width);
+  expect(popup.getBoundingClientRect().height).toBeCloseTo(before.height);
+});
+
+it('S8/S9 keeps the gap above the trigger when only the painted border grows', async () => {
+  const { popover, trigger } = await mount();
+  const anchor = required(fixture, '#filters');
+  anchor.style.cssText = 'position:fixed;inset-block-end:0;inset-inline-start:48px';
+  popover.style.setProperty('--ki-popover-gap', '8px');
+  popover.style.setProperty('--ki-popover-border-width', '1px');
+  await trigger.click();
+  await expect.element(dialog()).toBeVisible();
+  const popup = surface();
+  const anchorTop = anchor.getBoundingClientRect().top;
+  const gap = () => anchorTop - popup.getBoundingClientRect().bottom;
+  await expect.poll(() => popup.getAttribute('data-side')).toBe('top');
+  await expect.poll(gap).toBeCloseTo(8);
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const before = popup.getBoundingClientRect();
+  const contentHeight = popup.clientHeight;
+
+  popover.style.setProperty('--ki-popover-border-width', '7px');
+  expect(popup.clientHeight).toBe(contentHeight);
+  expect(popup.getBoundingClientRect().height).toBeCloseTo(before.height + 12);
+  expect(anchor.getBoundingClientRect().top).toBeCloseTo(anchorTop);
+  await expect.poll(gap).toBeCloseTo(8);
+});
+
 it('S9 follows an override of the semantic surface', async () => {
   document.documentElement.style.setProperty('--ki-surface-raised', 'rgb(240, 246, 252)');
   const { trigger } = await mount();

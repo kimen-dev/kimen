@@ -13,6 +13,7 @@ import {
   BROWSER_GATE_EVIDENCE_ID,
   RELEASE_BROWSER_ENGINES,
 } from '../release/compose-gate-evidence.mjs';
+import { recordPublication } from '../release/record-publication.mjs';
 
 const releaseWorkflow = await readFile(
   new URL('../../.github/workflows/release.yml', import.meta.url),
@@ -82,6 +83,47 @@ function readNestedYamlScalar(source, parentKey, childKey) {
   }
   return null;
 }
+
+test('@spec:018-project-integrity-hardening S10 only a completed npm publish can record a release', () => {
+  const publisher = readJob(releaseWorkflow, 'publish');
+  const marker = readJob(releaseWorkflow, 'record-publication');
+  assert.doesNotMatch(publisher, /contents: write|record-publication\.mjs/u);
+  assert.deepEqual(readYamlList(marker, 'needs'), ['publish', 'validate-core']);
+  assert.match(marker, /if:.*needs\.publish\.result == 'success'/u);
+  assert.match(marker, /^ {6}contents: write$/mu);
+  assert.doesNotMatch(marker, /id-token: write|npm publish/u);
+  assert.match(marker, /run: node scripts\/release\/record-publication\.mjs/u);
+});
+
+test('@spec:018-project-integrity-hardening S10 a publication retry only accepts the same candidate SHA', async () => {
+  const sourceSha = 'a'.repeat(40);
+  const ref = 'refs/tags/published/v1.3.0';
+  const input = {
+    repository: 'kimen-dev/kimen',
+    tag: 'v1.3.0',
+    sourceSha,
+    token: 'fixture-token',
+  };
+  assert.equal(
+    await recordPublication(input, async (url, options) => {
+      assert.match(url, /\/repos\/kimen-dev\/kimen\/git\/refs$/u);
+      assert.equal(options.method, 'POST');
+      assert.deepEqual(JSON.parse(options.body), { ref, sha: sourceSha });
+      return { status: 201 };
+    }),
+    ref,
+  );
+
+  const existing = (sha) => async (url, options) =>
+    options.method === 'POST'
+      ? { status: 422 }
+      : {
+          ok: url.endsWith('/git/ref/tags/published/v1.3.0'),
+          json: async () => ({ ref, object: { type: 'commit', sha } }),
+        };
+  assert.equal(await recordPublication(input, existing(sourceSha)), ref);
+  await assert.rejects(recordPublication(input, existing('b'.repeat(40))), /HTTP 422/u);
+});
 
 test('@spec:018-project-integrity-hardening S6 prerelease uses exactly Chromium, Firefox and WebKit', () => {
   const browserJob = readJob(releaseWorkflow, 'browser');
@@ -225,8 +267,8 @@ test('@spec:018-project-integrity-hardening S6 browser shards budget for Animati
 
 // The shards of one engine together are its complete gate: every shard runs
 // its own share of the elements files (Vitest --shard=<index>/<n> runs each
-// file in exactly one), and each Chromium-only suite runs in exactly one
-// shard. The gate itself says which suites a shard runs.
+// file in exactly one). The last shard runs the additional suites for that
+// engine. The gate itself says which suites a shard runs.
 test('@spec:018-project-integrity-hardening S6 the shards of every engine together run its complete browser gate', () => {
   const { count, shards } = releaseBrowserShards();
   const engines = readYamlList(readJob(releaseWorkflow, 'browser'), 'engine');
@@ -243,9 +285,14 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
     assert.equal(result.status, 0, result.stderr);
     return /^suites=(.*)$/mu.exec(result.stdout)[1].split(',').filter(Boolean);
   };
-  const chromiumOnly = plan('chromium', count).filter((suite) => suite !== 'elements');
-  assert.ok(chromiumOnly.length > 0, 'the last Chromium shard carries the Chromium-only suites');
-  assert.ok(chromiumOnly.includes('mcp-server'), 'Chromium release validation must run MCP export');
+  const commonFinalSuites = ['animation', 'next-ssr'];
+  const chromiumFinalSuites = [
+    ...commonFinalSuites,
+    'adapter-mcp-apps',
+    'catalog',
+    'mcp-server',
+    'wrappers',
+  ].sort();
   const browser = readJob(releaseWorkflow, 'browser');
   const sandboxSetup = browser.match(
     /Install exact browser engine\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && matrix\.engine == 'chromium' && matrix\.shard == (\d+)\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Run this shard of the browser gate/u,
@@ -257,15 +304,16 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
   );
 
   for (const engine of engines) {
-    const plans = shards.map((shard) => plan(engine, shard));
-    for (const suites of plans) {
+    for (const shard of shards) {
+      const suites = plan(engine, shard);
       assert.ok(suites.includes('elements'), `a ${engine} shard skips the elements suite`);
+      const finalSuites = engine === 'chromium' ? chromiumFinalSuites : commonFinalSuites;
+      assert.deepEqual(
+        suites.filter((suite) => suite !== 'elements').toSorted(),
+        shard === count ? finalSuites : [],
+        `${engine} shard ${String(shard)} must run its assigned additional suites`,
+      );
     }
-    assert.deepEqual(
-      plans.flatMap((suites) => suites.filter((suite) => suite !== 'elements')).toSorted(),
-      engine === 'chromium' ? chromiumOnly.toSorted() : ['animation'],
-      `${engine} shards must run each Chromium-only suite exactly once`,
-    );
   }
 });
 

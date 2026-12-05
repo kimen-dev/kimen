@@ -1,0 +1,651 @@
+/* Native field paint. The browser owns editors, constraints, and select pickers. */
+
+input[data-ki-input]:where(:not([type="hidden"])),
+div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])))) {
+  --_ki-native-field-radius: var(--ki-input-radius);
+  --_ki-native-field-padding-inline: var(--ki-input-padding-inline);
+  --_ki-native-field-font-size: var(--ki-input-font-size);
+  --_ki-native-field-line-height: var(--ki-input-line-height);
+  --_ki-native-field-label-font-size: var(--ki-input-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-input-label-line-height);
+  --_ki-native-field-height: var(--ki-input-height);
+  --_ki-native-field-text-inset: var(--ki-input-gap);
+  --_ki-native-field-font-weight: var(--ki-input-font-weight);
+  --_ki-native-field-label-font-weight: var(--ki-input-label-font-weight);
+  --_ki-native-field-label-padding-inline: var(--ki-input-label-padding-inline);
+  --_ki-native-field-label-gap: var(--ki-input-label-gap);
+  --_ki-native-field-focus-ring-color: var(--ki-input-focus-ring-color);
+  --_ki-native-field-focus-ring-width: var(--ki-input-focus-ring-width);
+  --_ki-native-field-focus-ring-offset: var(--ki-input-focus-ring-offset);
+  --_ki-native-field-focus-ring-shadow: var(--ki-input-focus-ring-shadow);
+  --_ki-native-field-min-target: var(--ki-input-min-target);
+  --_ki-native-field-border-block-start-width: var(--ki-input-border-block-start-width);
+  --_ki-native-field-border-block-end-width: var(--ki-input-border-block-end-width);
+  --_ki-native-field-border-inline-start-width: var(--ki-input-border-inline-start-width);
+  --_ki-native-field-border-inline-end-width: var(--ki-input-border-inline-end-width);
+  --_ki-native-field-bg: var(--ki-input-rest-bg);
+  --_ki-native-field-fg: var(--ki-input-rest-fg);
+  --_ki-native-field-border: var(--ki-input-rest-border);
+  --_ki-native-field-label-fg: var(--ki-input-rest-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-input-rest-placeholder-fg);
+  --_ki-native-field-font-size-touch: var(--ki-input-font-size-touch);
+  --_ki-native-field-inline-inset: calc(
+    var(--_ki-native-field-padding-inline) +
+    var(--_ki-native-field-text-inset)
+  );
+}
+
+input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xs"],
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xs"])
+) {
+  --_ki-native-field-radius: var(--ki-input-xs-radius);
+  --_ki-native-field-padding-inline: var(--ki-input-xs-padding-inline);
+  --_ki-native-field-font-size: var(--ki-input-xs-font-size);
+  --_ki-native-field-line-height: var(--ki-input-xs-line-height);
+  --_ki-native-field-label-font-size: var(--ki-input-xs-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-input-xs-label-line-height);
+  --_ki-native-field-height: var(--ki-input-xs-height);
+  --_ki-native-field-text-inset: var(--ki-input-xs-text-padding-inline);
+}
+
+input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="sm"],
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="sm"])
+) {
+  --_ki-native-field-radius: var(--ki-input-sm-radius);
+  --_ki-native-field-padding-inline: var(--ki-input-sm-padding-inline);
+  --_ki-native-field-font-size: var(--ki-input-sm-font-size);
+  --_ki-native-field-line-height: var(--ki-input-sm-line-height);
+  --_ki-native-field-label-font-size: var(--ki-input-sm-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-input-sm-label-line-height);
+  --_ki-native-field-height: var(--ki-input-sm-height);
+  --_ki-native-field-text-inset: var(--ki-input-sm-text-padding-inline);
+}
+
+input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="lg"],
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="lg"])
+) {
+  --_ki-native-field-radius: var(--ki-input-lg-radius);
+  --_ki-native-field-padding-inline: var(--ki-input-lg-padding-inline);
+  --_ki-native-field-font-size: var(--ki-input-lg-font-size);
+  --_ki-native-field-line-height: var(--ki-input-lg-line-height);
+  --_ki-native-field-label-font-size: var(--ki-input-lg-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-input-lg-label-line-height);
+  --_ki-native-field-height: var(--ki-input-lg-height);
+  --_ki-native-field-text-inset: var(--ki-input-lg-text-padding-inline);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xl"],
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[data-ki-size="xl"])
+) {
+  --_ki-native-field-radius: var(--ki-input-xl-radius);
+  --_ki-native-field-padding-inline: var(--ki-input-xl-padding-inline);
+  --_ki-native-field-font-size: var(--ki-input-xl-font-size);
+  --_ki-native-field-line-height: var(--ki-input-xl-line-height);
+  --_ki-native-field-label-font-size: var(--ki-input-xl-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-input-xl-label-line-height);
+  --_ki-native-field-height: var(--ki-input-xl-height);
+  --_ki-native-field-text-inset: var(--ki-input-xl-text-padding-inline);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+textarea[data-ki-textarea],
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea])) {
+  --_ki-native-field-radius: var(--ki-textarea-radius);
+  --_ki-native-field-padding-inline: var(--ki-textarea-padding-inline);
+  --_ki-native-field-font-size: var(--ki-textarea-font-size);
+  --_ki-native-field-line-height: var(--ki-textarea-line-height);
+  --_ki-native-field-label-font-size: var(--ki-textarea-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-textarea-label-line-height);
+  --_ki-native-field-padding-block: var(--ki-textarea-padding-block);
+  --_ki-native-field-font-weight: var(--ki-textarea-font-weight);
+  --_ki-native-field-label-font-weight: var(--ki-textarea-label-font-weight);
+  --_ki-native-field-label-padding-inline: var(--ki-textarea-label-padding-inline);
+  --_ki-native-field-label-gap: var(--ki-textarea-label-gap);
+  --_ki-native-field-focus-ring-color: var(--ki-textarea-focus-ring-color);
+  --_ki-native-field-focus-ring-width: var(--ki-textarea-focus-ring-width);
+  --_ki-native-field-focus-ring-offset: var(--ki-textarea-focus-ring-offset);
+  --_ki-native-field-focus-ring-shadow: var(--ki-textarea-focus-ring-shadow);
+  --_ki-native-field-min-target: var(--ki-textarea-min-target);
+  --_ki-native-field-border-block-start-width: var(--ki-textarea-border-block-start-width);
+  --_ki-native-field-border-block-end-width: var(--ki-textarea-border-block-end-width);
+  --_ki-native-field-border-inline-start-width: var(--ki-textarea-border-inline-start-width);
+  --_ki-native-field-border-inline-end-width: var(--ki-textarea-border-inline-end-width);
+  --_ki-native-field-bg: var(--ki-textarea-rest-bg);
+  --_ki-native-field-fg: var(--ki-textarea-rest-fg);
+  --_ki-native-field-border: var(--ki-textarea-rest-border);
+  --_ki-native-field-label-fg: var(--ki-textarea-rest-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-textarea-rest-placeholder-fg);
+  --_ki-native-field-font-size-touch: var(--ki-textarea-font-size-touch);
+  --_ki-native-field-inline-inset: var(--_ki-native-field-padding-inline);
+}
+
+textarea[data-ki-textarea][data-ki-size="xs"],
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea][data-ki-size="xs"])) {
+  --_ki-native-field-radius: var(--ki-textarea-xs-radius);
+  --_ki-native-field-padding-inline: var(--ki-textarea-xs-padding-inline);
+  --_ki-native-field-font-size: var(--ki-textarea-xs-font-size);
+  --_ki-native-field-line-height: var(--ki-textarea-xs-line-height);
+  --_ki-native-field-label-font-size: var(--ki-textarea-xs-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-textarea-xs-label-line-height);
+  --_ki-native-field-padding-block: var(--ki-textarea-xs-padding-block);
+}
+
+textarea[data-ki-textarea][data-ki-size="sm"],
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea][data-ki-size="sm"])) {
+  --_ki-native-field-radius: var(--ki-textarea-sm-radius);
+  --_ki-native-field-padding-inline: var(--ki-textarea-sm-padding-inline);
+  --_ki-native-field-font-size: var(--ki-textarea-sm-font-size);
+  --_ki-native-field-line-height: var(--ki-textarea-sm-line-height);
+  --_ki-native-field-label-font-size: var(--ki-textarea-sm-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-textarea-sm-label-line-height);
+  --_ki-native-field-padding-block: var(--ki-textarea-sm-padding-block);
+}
+
+textarea[data-ki-textarea][data-ki-size="lg"],
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea][data-ki-size="lg"])) {
+  --_ki-native-field-radius: var(--ki-textarea-lg-radius);
+  --_ki-native-field-padding-inline: var(--ki-textarea-lg-padding-inline);
+  --_ki-native-field-font-size: var(--ki-textarea-lg-font-size);
+  --_ki-native-field-line-height: var(--ki-textarea-lg-line-height);
+  --_ki-native-field-label-font-size: var(--ki-textarea-lg-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-textarea-lg-label-line-height);
+  --_ki-native-field-padding-block: var(--ki-textarea-lg-padding-block);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+textarea[data-ki-textarea][data-ki-size="xl"],
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea][data-ki-size="xl"])) {
+  --_ki-native-field-radius: var(--ki-textarea-xl-radius);
+  --_ki-native-field-padding-inline: var(--ki-textarea-xl-padding-inline);
+  --_ki-native-field-font-size: var(--ki-textarea-xl-font-size);
+  --_ki-native-field-line-height: var(--ki-textarea-xl-line-height);
+  --_ki-native-field-label-font-size: var(--ki-textarea-xl-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-textarea-xl-label-line-height);
+  --_ki-native-field-padding-block: var(--ki-textarea-xl-padding-block);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+select[data-ki-select],
+div[data-ki-field]:has(> :where(select[data-ki-select])) {
+  --_ki-native-field-radius: var(--ki-select-radius);
+  --_ki-native-field-padding-inline: var(--ki-select-padding-inline);
+  --_ki-native-field-font-size: var(--ki-select-font-size);
+  --_ki-native-field-line-height: var(--ki-select-line-height);
+  --_ki-native-field-label-font-size: var(--ki-select-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-select-label-line-height);
+  --_ki-native-field-height: var(--ki-select-height);
+  --_ki-native-field-font-weight: var(--ki-select-font-weight);
+  --_ki-native-field-label-font-weight: var(--ki-select-label-font-weight);
+  --_ki-native-field-label-padding-inline: var(--ki-select-label-padding-inline);
+  --_ki-native-field-label-gap: var(--ki-select-label-gap);
+  --_ki-native-field-focus-ring-color: var(--ki-select-focus-ring-color);
+  --_ki-native-field-focus-ring-width: var(--ki-select-focus-ring-width);
+  --_ki-native-field-focus-ring-offset: var(--ki-select-focus-ring-offset);
+  --_ki-native-field-focus-ring-shadow: var(--ki-select-focus-ring-shadow);
+  --_ki-native-field-min-target: var(--ki-select-min-target);
+  --_ki-native-field-border-block-start-width: var(--ki-select-border-block-start-width);
+  --_ki-native-field-border-block-end-width: var(--ki-select-border-block-end-width);
+  --_ki-native-field-border-inline-start-width: var(--ki-select-border-inline-start-width);
+  --_ki-native-field-border-inline-end-width: var(--ki-select-border-inline-end-width);
+  --_ki-native-field-bg: var(--ki-select-rest-bg);
+  --_ki-native-field-fg: var(--ki-select-rest-fg);
+  --_ki-native-field-border: var(--ki-select-rest-border);
+  --_ki-native-field-label-fg: var(--ki-select-rest-label-fg);
+  --_ki-native-field-inline-inset: var(--_ki-native-field-padding-inline);
+  --_ki-native-field-shadow: var(--ki-effect-component-secondary-default-shadow);
+  --_ki-native-select-indicator-size: var(--ki-select-indicator-size);
+}
+
+select[data-ki-select][data-ki-size="xs"],
+div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="xs"])) {
+  --_ki-native-field-radius: var(--ki-select-xs-radius);
+  --_ki-native-field-padding-inline: var(--ki-select-xs-padding-inline);
+  --_ki-native-field-font-size: var(--ki-select-xs-font-size);
+  --_ki-native-field-line-height: var(--ki-select-xs-line-height);
+  --_ki-native-field-label-font-size: var(--ki-select-xs-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-select-xs-label-line-height);
+  --_ki-native-field-height: var(--ki-select-xs-height);
+  --_ki-native-select-indicator-size: var(--ki-select-xs-indicator-size);
+}
+
+select[data-ki-select][data-ki-size="sm"],
+div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="sm"])) {
+  --_ki-native-field-radius: var(--ki-select-sm-radius);
+  --_ki-native-field-padding-inline: var(--ki-select-sm-padding-inline);
+  --_ki-native-field-font-size: var(--ki-select-sm-font-size);
+  --_ki-native-field-line-height: var(--ki-select-sm-line-height);
+  --_ki-native-field-label-font-size: var(--ki-select-sm-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-select-sm-label-line-height);
+  --_ki-native-field-height: var(--ki-select-sm-height);
+  --_ki-native-select-indicator-size: var(--ki-select-sm-indicator-size);
+}
+
+select[data-ki-select][data-ki-size="lg"],
+div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="lg"])) {
+  --_ki-native-field-radius: var(--ki-select-lg-radius);
+  --_ki-native-field-padding-inline: var(--ki-select-lg-padding-inline);
+  --_ki-native-field-font-size: var(--ki-select-lg-font-size);
+  --_ki-native-field-line-height: var(--ki-select-lg-line-height);
+  --_ki-native-field-label-font-size: var(--ki-select-lg-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-select-lg-label-line-height);
+  --_ki-native-field-height: var(--ki-select-lg-height);
+  --_ki-native-select-indicator-size: var(--ki-select-lg-indicator-size);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+select[data-ki-select][data-ki-size="xl"],
+div[data-ki-field]:has(> :where(select[data-ki-select][data-ki-size="xl"])) {
+  --_ki-native-field-radius: var(--ki-select-xl-radius);
+  --_ki-native-field-padding-inline: var(--ki-select-xl-padding-inline);
+  --_ki-native-field-font-size: var(--ki-select-xl-font-size);
+  --_ki-native-field-line-height: var(--ki-select-xl-line-height);
+  --_ki-native-field-label-font-size: var(--ki-select-xl-label-font-size);
+  --_ki-native-field-label-line-height: var(--ki-select-xl-label-line-height);
+  --_ki-native-field-height: var(--ki-select-xl-height);
+  --_ki-native-select-indicator-size: var(--ki-select-xl-indicator-size);
+  --_ki-native-field-message-size: var(--ki-typography-size-body-2);
+  --_ki-native-field-message-line: var(--ki-typography-line-height-body-2);
+}
+
+div[data-ki-field]:where(:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--_ki-native-field-label-gap);
+  font-family: var(--ki-typography-family-body);
+  overflow-wrap: anywhere;
+}
+
+div[data-ki-field] > label {
+  color: var(--_ki-native-field-label-fg);
+  padding-inline: var(--_ki-native-field-label-padding-inline);
+  font-size: var(--_ki-native-field-label-font-size);
+  line-height: var(--_ki-native-field-label-line-height);
+  font-weight: var(--_ki-native-field-label-font-weight);
+}
+
+div[data-ki-field] > :is([data-ki-description], [data-ki-error]) {
+  margin: 0;
+  padding-inline: var(--_ki-native-field-label-padding-inline);
+  font-size: var(--_ki-native-field-message-size, var(--ki-typography-size-caption-2));
+  line-height: var(--_ki-native-field-message-line, var(--ki-typography-line-height-caption-2));
+  font-weight: var(--ki-typography-weight-body-normal);
+}
+
+div[data-ki-field] > [data-ki-description] {
+  color: var(--ki-text-supporting);
+}
+
+div[data-ki-field] > [data-ki-error] {
+  color: var(--ki-text-danger-high-em);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(:not([hidden])),
+textarea[data-ki-textarea]:where(:not([hidden])),
+select[data-ki-select]:where(:not([hidden])) {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline: var(--_ki-native-field-inline-inset);
+  background-color: var(--_ki-native-field-bg);
+  color: var(--_ki-native-field-fg);
+  border-style: solid;
+  border-color: var(--_ki-native-field-border);
+  border-block-start-width: var(--_ki-native-field-border-block-start-width);
+  border-block-end-width: var(--_ki-native-field-border-block-end-width);
+  border-inline-start-width: var(--_ki-native-field-border-inline-start-width);
+  border-inline-end-width: var(--_ki-native-field-border-inline-end-width);
+  border-radius: var(--_ki-native-field-radius);
+  box-shadow: var(--_ki-native-field-shadow, none);
+  font-family: var(--ki-typography-family-body);
+  font-size: var(--_ki-native-field-font-size);
+  font-weight: var(--_ki-native-field-font-weight);
+  line-height: var(--_ki-native-field-line-height);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])) {
+  min-block-size: max(
+    var(--ki-density-target-min),
+    var(--_ki-native-field-min-target),
+    calc(var(--_ki-native-field-height) + var(--ki-density-control-offset))
+  );
+  padding-block: 0;
+}
+
+textarea[data-ki-textarea] {
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--_ki-native-field-min-target) + var(--ki-density-control-offset))
+  );
+  padding-block: var(--_ki-native-field-padding-block);
+  resize: block;
+}
+
+select[data-ki-select] {
+  appearance: auto;
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(
+      max(var(--_ki-native-field-height), var(--_ki-native-field-min-target)) +
+      var(--ki-density-control-offset)
+    )
+  );
+  cursor: pointer;
+}
+
+/* Paint the rotated-square chevron as two diagonal strokes. The HTML select
+   still opens its native picker. Size, stroke and ink come from ki-select. */
+select[data-ki-select]:where(:not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+  --_ki-native-select-chevron-half: calc(var(--ki-select-indicator-glyph-size) * sin(45deg));
+  --_ki-native-select-chevron-stroke: calc(var(--ki-select-border-width) / 2);
+  --_ki-native-select-chevron-inset: calc(
+    var(--_ki-native-field-inline-inset) +
+    var(--_ki-native-select-indicator-size) /
+    2 -
+    var(--_ki-native-select-chevron-half)
+  );
+
+  appearance: none;
+  padding-inline-end: calc(
+    var(--_ki-native-field-inline-inset) +
+    var(--_ki-native-select-indicator-size) +
+    var(--ki-select-gap)
+  );
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - var(--_ki-native-select-chevron-stroke)),
+      currentcolor 0 calc(50% + var(--_ki-native-select-chevron-stroke)),
+      transparent 0
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - var(--_ki-native-select-chevron-stroke)),
+      currentcolor 0 calc(50% + var(--_ki-native-select-chevron-stroke)),
+      transparent 0
+    );
+  background-size: var(--_ki-native-select-chevron-half) var(--_ki-native-select-chevron-half);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - var(--_ki-native-select-chevron-inset) - var(--_ki-native-select-chevron-half))
+    center,
+    calc(100% - var(--_ki-native-select-chevron-inset)) center;
+}
+
+select[data-ki-select]:where(:dir(rtl):not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+  background-position:
+    var(--_ki-native-select-chevron-inset) center,
+    calc(var(--_ki-native-select-chevron-inset) + var(--_ki-native-select-chevron-half)) center;
+}
+
+select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
+  background-color: var(--ki-option-selected-bg);
+  color: var(--ki-option-selected-fg);
+}
+
+/* Blink and Gecko set the focused selection's background-color and color
+   in the UA stylesheet with priority. Paint the same pair on top. */
+select[data-ki-select][multiple]:where(:enabled:focus) option:checked:enabled {
+  background-image: linear-gradient(var(--ki-option-selected-bg), var(--ki-option-selected-bg));
+  -webkit-text-fill-color: var(--ki-option-selected-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"]))::placeholder,
+textarea[data-ki-textarea]::placeholder {
+  color: var(--_ki-native-field-placeholder-fg);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  input[data-ki-input]:where(:not([type="hidden"])):where(:hover:enabled),
+  div[data-ki-field]:has(
+    > :where(input[data-ki-input]:where(:not([type="hidden"])):hover:enabled)
+  ) {
+    --_ki-native-field-bg: var(--ki-input-hover-bg);
+    --_ki-native-field-fg: var(--ki-input-hover-fg);
+    --_ki-native-field-border: var(--ki-input-hover-border);
+    --_ki-native-field-label-fg: var(--ki-input-hover-label-fg);
+    --_ki-native-field-placeholder-fg: var(--ki-input-hover-placeholder-fg);
+  }
+
+  textarea[data-ki-textarea]:where(:hover:enabled),
+  div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:hover:enabled)) {
+    --_ki-native-field-bg: var(--ki-textarea-hover-bg);
+    --_ki-native-field-fg: var(--ki-textarea-hover-fg);
+    --_ki-native-field-border: var(--ki-textarea-hover-border);
+    --_ki-native-field-label-fg: var(--ki-textarea-hover-label-fg);
+    --_ki-native-field-placeholder-fg: var(--ki-textarea-hover-placeholder-fg);
+  }
+
+  select[data-ki-select]:where(:hover:enabled),
+  div[data-ki-field]:has(> :where(select[data-ki-select]:hover:enabled)) {
+    --_ki-native-field-bg: var(--ki-select-hover-bg);
+    --_ki-native-field-fg: var(--ki-select-hover-fg);
+    --_ki-native-field-border: var(--ki-select-hover-border);
+    --_ki-native-field-label-fg: var(--ki-select-hover-label-fg);
+  }
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(:active:enabled),
+div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):active:enabled)) {
+  --_ki-native-field-bg: var(--ki-input-hover-bg);
+  --_ki-native-field-fg: var(--ki-input-hover-fg);
+  --_ki-native-field-border: var(--ki-input-hover-border);
+  --_ki-native-field-label-fg: var(--ki-input-hover-label-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(:focus-visible),
+div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):focus-visible)) {
+  --_ki-native-field-bg: var(--ki-input-focus-bg);
+  --_ki-native-field-fg: var(--ki-input-focus-fg);
+  --_ki-native-field-label-fg: var(--ki-input-focus-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-input-focus-placeholder-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where([readonly]:enabled),
+div[data-ki-field]:has(
+  > :where(input[data-ki-input]:where(:not([type="hidden"]))[readonly]:enabled)
+) {
+  --_ki-native-field-bg: var(--ki-input-readonly-bg);
+  --_ki-native-field-fg: var(--ki-input-readonly-fg);
+  --_ki-native-field-border: var(--ki-input-readonly-border);
+  --_ki-native-field-label-fg: var(--ki-input-readonly-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-input-readonly-placeholder-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(
+  :is([aria-invalid="true"], :user-invalid):enabled
+),
+div[data-ki-field]:has(
+  > :where(
+      input[data-ki-input]:where(:not([type="hidden"])):is(
+        [aria-invalid="true"],
+        :user-invalid
+      ):enabled
+    )
+) {
+  --_ki-native-field-bg: var(--ki-input-invalid-bg);
+  --_ki-native-field-fg: var(--ki-input-invalid-fg);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
+  --_ki-native-field-label-fg: var(--ki-input-invalid-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-input-invalid-placeholder-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(:disabled),
+div[data-ki-field]:has(> :where(input[data-ki-input]:where(:not([type="hidden"])):disabled)) {
+  --_ki-native-field-bg: var(--ki-input-disabled-bg);
+  --_ki-native-field-fg: var(--ki-input-disabled-fg);
+  --_ki-native-field-border: var(--ki-input-disabled-border);
+  --_ki-native-field-label-fg: var(--ki-input-disabled-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-input-disabled-placeholder-fg);
+}
+
+textarea[data-ki-textarea]:where(:active:enabled),
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:active:enabled)) {
+  --_ki-native-field-bg: var(--ki-textarea-hover-bg);
+  --_ki-native-field-fg: var(--ki-textarea-hover-fg);
+  --_ki-native-field-border: var(--ki-textarea-hover-border);
+  --_ki-native-field-label-fg: var(--ki-textarea-hover-label-fg);
+}
+
+textarea[data-ki-textarea]:where(:focus-visible),
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:focus-visible)) {
+  --_ki-native-field-bg: var(--ki-textarea-focus-bg);
+  --_ki-native-field-fg: var(--ki-textarea-focus-fg);
+  --_ki-native-field-label-fg: var(--ki-textarea-focus-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-textarea-focus-placeholder-fg);
+}
+
+textarea[data-ki-textarea]:where([readonly]:enabled),
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea][readonly]:enabled)) {
+  --_ki-native-field-bg: var(--ki-textarea-readonly-bg);
+  --_ki-native-field-fg: var(--ki-textarea-readonly-fg);
+  --_ki-native-field-border: var(--ki-textarea-readonly-border);
+  --_ki-native-field-label-fg: var(--ki-textarea-readonly-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-textarea-readonly-placeholder-fg);
+}
+
+textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabled),
+div[data-ki-field]:has(
+  > :where(textarea[data-ki-textarea]:is([aria-invalid="true"], :user-invalid):enabled)
+) {
+  --_ki-native-field-bg: var(--ki-textarea-invalid-bg);
+  --_ki-native-field-fg: var(--ki-textarea-invalid-fg);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
+  --_ki-native-field-label-fg: var(--ki-textarea-invalid-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-textarea-invalid-placeholder-fg);
+}
+
+textarea[data-ki-textarea]:where(:disabled),
+div[data-ki-field]:has(> :where(textarea[data-ki-textarea]:disabled)) {
+  --_ki-native-field-bg: var(--ki-textarea-disabled-bg);
+  --_ki-native-field-fg: var(--ki-textarea-disabled-fg);
+  --_ki-native-field-border: var(--ki-textarea-disabled-border);
+  --_ki-native-field-label-fg: var(--ki-textarea-disabled-label-fg);
+  --_ki-native-field-placeholder-fg: var(--ki-textarea-disabled-placeholder-fg);
+}
+
+select[data-ki-select]:where(:active:enabled),
+div[data-ki-field]:has(> :where(select[data-ki-select]:active:enabled)) {
+  --_ki-native-field-bg: var(--ki-select-hover-bg);
+  --_ki-native-field-fg: var(--ki-select-hover-fg);
+  --_ki-native-field-border: var(--ki-select-hover-border);
+  --_ki-native-field-label-fg: var(--ki-select-hover-label-fg);
+}
+
+select[data-ki-select]:where(:focus-visible),
+div[data-ki-field]:has(> :where(select[data-ki-select]:focus-visible)) {
+  --_ki-native-field-bg: var(--ki-select-focus-bg);
+  --_ki-native-field-fg: var(--ki-select-focus-fg);
+  --_ki-native-field-label-fg: var(--ki-select-focus-label-fg);
+  --_ki-native-field-border: var(--ki-select-focus-border);
+}
+
+select[data-ki-select]:where(:disabled),
+div[data-ki-field]:has(> :where(select[data-ki-select]:disabled)) {
+  --_ki-native-field-bg: var(--ki-select-disabled-bg);
+  --_ki-native-field-fg: var(--ki-select-disabled-fg);
+  --_ki-native-field-border: var(--ki-select-disabled-border);
+  --_ki-native-field-label-fg: var(--ki-select-disabled-label-fg);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(:focus-visible),
+textarea[data-ki-textarea]:where(:focus-visible),
+select[data-ki-select]:where(:focus-visible) {
+  outline: var(--_ki-native-field-focus-ring-width) solid var(--_ki-native-field-focus-ring-color);
+  outline-offset: var(--_ki-native-field-focus-ring-offset);
+
+  --_ki-native-field-shadow: var(--_ki-native-field-focus-ring-shadow);
+}
+
+input[data-ki-input]:where(:not([type="hidden"])):where(
+  :is([aria-invalid="true"], :user-invalid):enabled
+) {
+  --_ki-native-field-shadow: var(--ki-input-invalid-ring);
+}
+
+textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabled) {
+  --_ki-native-field-shadow: var(--ki-textarea-invalid-ring);
+}
+
+select[data-ki-select]:where(:is([aria-invalid="true"], :user-invalid):enabled) {
+  --_ki-native-field-shadow: var(--ki-focus-danger);
+  --_ki-native-field-border: var(--ki-text-danger-high-em);
+}
+
+select[data-ki-select]:where(:disabled) {
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  input[data-ki-input]:where(:not([type="hidden"])),
+  textarea[data-ki-textarea] {
+    font-size: max(var(--_ki-native-field-font-size), var(--_ki-native-field-font-size-touch));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input[data-ki-input]:where(:not([type="hidden"])),
+  textarea[data-ki-textarea],
+  select[data-ki-select] {
+    transition-duration: var(--ki-motion-duration-fast);
+    transition-property: background-color, border-color, box-shadow, color;
+    transition-timing-function: var(--ki-motion-easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  /* The selected option may still have the UA's important background color.
+     Use the system palette for the same paint layer as the normal focus state. */
+  select[data-ki-select][multiple]:where(:enabled) option:checked:enabled {
+    forced-color-adjust: none;
+    background-color: SelectedItem;
+    background-image: linear-gradient(SelectedItem, SelectedItem);
+    color: SelectedItemText;
+    -webkit-text-fill-color: SelectedItemText;
+  }
+
+  input[data-ki-input]:where(:not([type="hidden"])),
+  textarea[data-ki-textarea],
+  select[data-ki-select] {
+    border-color: FieldText;
+  }
+
+  select[data-ki-select]:where(:not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
+    appearance: auto;
+    padding-inline-end: var(--_ki-native-field-inline-inset);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  input[data-ki-input]:where(:not([type="hidden"])):where(
+    :is([aria-invalid="true"], :user-invalid):enabled
+  ),
+  textarea[data-ki-textarea]:where(:is([aria-invalid="true"], :user-invalid):enabled),
+  select[data-ki-select]:where(:is([aria-invalid="true"], :user-invalid):enabled) {
+    border-style: dashed;
+  }
+
+  input[data-ki-input]:where(:not([type="hidden"])):where(:disabled),
+  textarea[data-ki-textarea]:where(:disabled),
+  select[data-ki-select]:where(:disabled) {
+    border-color: GrayText;
+  }
+
+  input[data-ki-input]:where(:not([type="hidden"])):where(:focus-visible),
+  textarea[data-ki-textarea]:where(:focus-visible),
+  select[data-ki-select]:where(:focus-visible) {
+    outline-color: Highlight;
+  }
+}

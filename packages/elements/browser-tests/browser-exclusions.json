@@ -435,7 +435,7 @@
         "S9 draws a static visible outline in a forced palette"
       ],
       "packages/elements/src/components/ki-slider/ki-slider.browser.spec.ts": [
-        "keeps the track, fill, and thumb edge visible in forced colors"
+        "S16 paints enabled and disabled rail boundaries with forced-colors system colors"
       ],
       "packages/elements/src/components/ki-table/ki-table.browser.spec.ts": [
         "S16: keeps a visible row selection and keyboard focus in forced colors"

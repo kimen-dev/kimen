@@ -1,6 +1,7 @@
 import '../../../icons/arrow-down.js';
 
 import { Component, h, Prop, State, Watch } from '@stencil/core';
+import { isServer } from '../../utils/is-server';
 import {
   conversationAwayFromEnd,
   isAtConversationEnd,
@@ -68,6 +69,7 @@ export class KiConversation {
   }
 
   private observeTranscript(): void {
+    if (isServer) return;
     this.resizeObserver?.disconnect();
     if (!this.stickToBottom || !this.viewport || !this.messages) return;
 

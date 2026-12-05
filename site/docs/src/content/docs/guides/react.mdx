@@ -321,11 +321,12 @@ React, use the corresponding camel-case props.
 ## Explain hard and soft length limits
 
 `KiInput` forwards `maxlength` to its native input, which limits
-typing and pasting. `KiTextarea` preserves an over-limit draft and
-blocks form submission until the text fits. Set `help-text` on both
-to tell users the limit before they edit. The help is associated with
-the field as its description. A displayed validation error can take
-its place.
+typing and pasting. By default, `KiTextarea` preserves an over-limit draft and
+blocks form submission until the text fits. Set `maxlength-mode="hard"` in HTML
+or `maxlengthMode="hard"` on the React wrapper to cap textarea typing and
+pasting. Set `help-text` on both fields to tell users the limit before they
+edit. The help is associated with the field as its description. A displayed
+validation error can take its place.
 
 ```html
 <form>
@@ -404,10 +405,11 @@ use a named native `nav` with the same anchors.
 Server-render a labelled `input` and `select` with the names and
 initial state you want the browser to submit. Represent a chip as a
 `span` for display or an `a href` for navigation. Keep these nodes
-through hydration. The `data-ki-*` attributes in this example are
-app CSS hooks. Style them with your own selectors and existing tokens
-while retaining the native picker and keyboard focus. Kimen's
-`css/anchor-button` sheet styles the separate `a[data-ki-button]`
+through hydration. Load `@kimen/tokens/css/native-fields` and
+`@kimen/tokens/css/native-chip` alongside the core and component token
+stylesheets, or alongside the full token stylesheet. These opt-in sheets
+style the `data-ki-*` hooks while retaining the native picker and keyboard
+focus. The `css/anchor-button` sheet styles the separate `a[data-ki-button]`
 recipe.
 
 ```html
