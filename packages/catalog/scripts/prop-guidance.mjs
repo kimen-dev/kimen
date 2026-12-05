@@ -39,14 +39,14 @@ const htmlElementNames = `
 
 // These endings describe the named identifier's role in a composition.
 // Keep other hyphens intact so custom tags and unrelated compounds stay whole.
-const compoundEnding = String.raw`-(?:based|backed|wrapped|driven)(?![\w-])`;
+const compoundEnding = String.raw`-(?:based|backed|wrapped|driven|only)`;
 const trailingCompound = new RegExp(`${compoundEnding}$`, 'iu');
 
 // Longer element names count even in prose. Inline tags with article or
 // pronoun spellings require a code span, selector, or element context.
 export const nativeMarkupSource = [
   String.raw`<\/?[a-z][a-z0-9]*(?=[\s/>])`,
-  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?=${compoundEnding}|[^\w-]|$)`,
+  String.raw`(?<![\w-])(?:${htmlElementNames.join('|')})(?:s|es)?(?=(?:${compoundEnding})*(?![\w-]))`,
   '`(?:a|b|i|p|q|s|u)\\b',
   String.raw`(?<![\w-])(?:native|html|markup|light-DOM|anchors?|data-[\w-]+|aria-sort|href, labels)\b`,
   String.raw`(?<![\w'’-])[bpqsu]\b`,
@@ -112,7 +112,12 @@ function mentionedProps(text, props) {
     /\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:['’]s\b)?/giu,
   )) {
     const identifier = token.replace(/['’]s$/iu, '');
-    const name = match(identifier) ?? match(identifier.replace(trailingCompound, ''));
+    let prefix = identifier;
+    let name = match(prefix);
+    while (name === undefined && trailingCompound.test(prefix)) {
+      prefix = prefix.replace(trailingCompound, '');
+      name = match(prefix);
+    }
     if (name === undefined) continue;
     const before = text[index - 1];
     const end = index + token.length;

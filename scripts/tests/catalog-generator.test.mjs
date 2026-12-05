@@ -96,6 +96,8 @@ test('S2 requires a prop binding for possessives, compounds and inflected instru
     'The host passed href for navigation.',
     'Set (href) for navigation.',
     'Use an href-based destination.',
+    'Use href-only navigation.',
+    'Use href-based-only navigation.',
     'An HTTPS-only transcript-href-based destination.',
   ]) {
     const name = sentence.includes('transcript-href') ? 'transcript-href' : 'href';
@@ -124,6 +126,8 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
     'Include a `span`.',
     'Place one direct a[href] in the slot.',
     'Use img-based logos when composing branding.',
+    'Use img-only logos.',
+    'Use img-based-only logos.',
     'Use strong-wrapped copy for emphasis.',
     'Use the FIGCAPTION’s content.',
   ]) {
@@ -146,7 +150,7 @@ test('S9 generation requires a closed-tree mark for HTML authoring prose', () =>
 test('S9 generation distinguishes Kimen tags and ordinary compounds from HTML authoring', () => {
   const manifest = manifestWith([]);
   manifest.modules[0].declarations[0].whenToUse =
-    'Use ki-button with a grid-based layout inside ki-app-shell.';
+    'Use ki-button-only controls with a grid-based layout inside ki-app-shell.';
   assert.doesNotThrow(() => deriveCatalog(manifest, catalogOptions));
 });
 
