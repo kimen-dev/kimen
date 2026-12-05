@@ -42,7 +42,7 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarg
   const entries: { priority: number; targets: FocusTarget[] }[] = [];
   function visit(element: Node): void {
     if (!(element instanceof Element) || element.hasAttribute('inert')) return;
-    if (element === dialog || element.matches(':modal')) return;
+    if (element === dialog || element.matches(':modal, [data-media-wrap]')) return;
     if (element instanceof HTMLAreaElement) return;
     const shadow = element.shadowRoot;
     const slot = element instanceof HTMLSlotElement ? element : undefined;

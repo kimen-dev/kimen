@@ -617,17 +617,44 @@ export class KiDialog {
     // Measure before the browser resolves the next stop for this keystroke.
     this.syncBodyTabStop();
     const targets = resolveFocusableTargets(dialog);
-    const active = activeElementThroughShadow(dialog.ownerDocument);
-    // The browser owns the private focus scope inside native media controls.
-    // The media host is also active when a control inside that scope has focus.
-    if (!active || isNativePlayer(active)) return;
+    if (!targets.length) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
 
+    const active = activeElementThroughShadow(dialog.ownerDocument);
     const edge = targets.at(event.shiftKey ? 0 : -1);
     const opposite = targets.at(event.shiftKey ? -1 : 0);
-    if (active === edge && opposite) {
-      event.preventDefault();
-      opposite.focus();
+    if (!active || !edge || !opposite || !isWithinOverlay(edge, active)) return;
+
+    if (isNativePlayer(edge) && active === edge) {
+      // The browser retargets every private media control to the player. Keep
+      // its default navigation and catch only the step out of the media scope.
+      const boundary = dialog.querySelector<HTMLElement>(
+        `[data-media-wrap="${event.shiftKey ? 'start' : 'end'}"]`,
+      );
+      if (!boundary) return;
+      boundary.tabIndex = event.shiftKey ? 1 : 0;
+      requestAnimationFrame(() => {
+        boundary.tabIndex = -1;
+      });
+      return;
     }
+
+    event.preventDefault();
+    opposite.focus();
+  };
+
+  private readonly handleMediaWrap = (event: FocusEvent): void => {
+    const boundary = event.currentTarget as HTMLElement;
+    boundary.tabIndex = -1;
+    const dialog = this.dialog;
+    if (!dialog?.open) return;
+    const opposite = resolveFocusableTargets(dialog).at(
+      boundary.dataset.mediaWrap === 'start' ? -1 : 0,
+    );
+    (opposite ?? dialog).focus();
   };
 
   private readonly syncFooterVisibility = (): void => {
@@ -929,6 +956,7 @@ export class KiDialog {
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
       >
+        <span data-media-wrap="start" tabindex="-1" onFocus={this.handleMediaWrap} />
         {fullscreen ? (
           <div part="header" key="fullscreen-header">
             <button
@@ -959,6 +987,7 @@ export class KiDialog {
           <slot name="footer" onSlotchange={this.syncFooterVisibility} />
           {!fullscreen && confirmActions}
         </div>
+        <span data-media-wrap="end" tabindex="-1" onFocus={this.handleMediaWrap} />
       </dialog>
     );
   }
