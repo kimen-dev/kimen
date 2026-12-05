@@ -145,6 +145,9 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
     return;
   }
   const attribute = slotAttributeName(node, name);
+  if (node.localName === 'template' && attribute.toLowerCase() === 'shadowrootmode') {
+    throw new TypeError('Server-rendered slots cannot declare shadow roots');
+  }
   if (
     typeof value !== 'string' &&
     typeof value !== 'number' &&
@@ -350,6 +353,7 @@ export function createServerComponent<
     let initialStyle: Map<string, string> | undefined;
     let style: CSSProperties | undefined = authoredStyle;
     let detachContext: (() => void) | undefined;
+    let clientHtml = '';
     const { html } = await hydrateModule.renderToString(`<${tagName}></${tagName}>`, {
       fullDocument: false,
       serializeShadowRoot,
@@ -361,6 +365,7 @@ export function createServerComponent<
           if (name === 'children') appendSlots(host, value as ReactNode, applyAttribute);
           else applyAttribute(host, name, value);
         }
+        clientHtml = host.innerHTML;
         if (authoredStyle) initialStyle = reactStyle(host.style.cssText);
         if (ssrContext) detachContext = attachRenderContext(host, ssrContext);
       },
@@ -400,6 +405,7 @@ export function createServerComponent<
       attributes,
       style,
       html: html.slice(openingTag.length, end),
+      clientHtml,
     });
   };
 }

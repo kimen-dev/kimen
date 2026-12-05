@@ -39,6 +39,7 @@ test('the delayed pilot rejects registration that happens during the native clic
     waitFor: completed,
   };
   const fixture = {
+    addInitScript: completed,
     evaluate: async (callback) =>
       runInNewContext(`(${callback})()`, {
         customElements: { get: () => (registered ? Object : undefined) },

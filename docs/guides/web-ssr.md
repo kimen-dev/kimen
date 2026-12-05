@@ -45,9 +45,11 @@ export default function Page() {
 }
 ```
 
-Server slots accept text, fragments and static intrinsic elements. React keeps
-the original slot nodes for the lifetime of the mounted wrapper, including
-when a Server Component refreshes. Use a new React key when replacing the
+Server slots accept text, fragments and static intrinsic elements. The wrapper
+owns declarative shadow roots. On a client navigation, Stencil builds a fresh
+shadow root from the authored slots. React keeps the original slot nodes for
+the lifetime of the mounted wrapper, including when a Server Component
+refreshes. Use a new React key when replacing the
 slot tree intentionally. The existing
 `@kimen/react` client entry supplies interactive React children, property-only values and
 callback props. Include the same token sheets in the initial response. The server

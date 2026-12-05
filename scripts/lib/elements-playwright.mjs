@@ -10,6 +10,10 @@ export function loadElementsPlaywright() {
 }
 
 export { browserLaunchOptions };
+export {
+  declarativeShadowWrites,
+  trackDeclarativeShadowWrites,
+} from '../../packages/elements/scripts/ssr-dsd-write-probe.mjs';
 
 export function consumerBrowserLaunchOptions(engine) {
   return { ...browserLaunchOptions(engine), headless: true };

@@ -15,6 +15,7 @@ interface PilotResult {
   accessibleText: boolean;
   sentinel: string | null;
   errors: string[];
+  declarativeShadowWrites: string[];
   skippedBadgeOnTab: boolean;
   sameHost: boolean;
   samePart: boolean;
@@ -37,6 +38,7 @@ it('S1, S4, S13: the static badge remains styled and readable through all three 
     expect(result.sameHost).toBe(true);
     expect(result.samePart).toBe(true);
     expect(result.skippedBadgeOnTab).toBe(true);
+    expect(result.declarativeShadowWrites).toEqual([]);
   }
 
   expect(disabled.sentinel).toBe('Awaiting enhancement');

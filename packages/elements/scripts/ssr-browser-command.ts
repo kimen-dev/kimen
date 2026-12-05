@@ -6,6 +6,7 @@ import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { BrowserContextOptions, Page } from 'playwright';
 import type { Plugin } from 'vitest/config';
 
+import { declarativeShadowWrites, trackDeclarativeShadowWrites } from './ssr-dsd-write-probe.mjs';
 import { SSR_WORKSPACE_ROOT, badgeInputHash, readBadgeArtifact } from './ssr-fixture-inputs.ts';
 import {
   SENTINEL_INERT,
@@ -152,6 +153,9 @@ async function withSsrFixture<T>(
       fixture.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
       });
+      if (name === 'badge' && mode !== 'disabled') {
+        await fixture.addInitScript(trackDeclarativeShadowWrites);
+      }
       let finishScriptGate: ((load: boolean) => void) | undefined;
       if (mode === 'delayed') {
         const loadScript = new Promise<boolean>((resolve) => {
@@ -174,7 +178,12 @@ async function withSsrFixture<T>(
             ),
           );
         }
-        return await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
+        const result = await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
+        const shadowWarning = errors.find((message) =>
+          message.includes('declarative shadowrootmode'),
+        );
+        if (shadowWarning) throw new Error(`${name} (${mode}): ${shadowWarning}`);
+        return result;
       } finally {
         finishScriptGate?.(false);
       }
@@ -233,6 +242,8 @@ export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode
       ...identity,
       sentinel: await sentinel.textContent(),
       skippedBadgeOnTab: await next.evaluate((button) => document.activeElement === button),
+      declarativeShadowWrites:
+        mode === 'disabled' ? [] : await fixture.evaluate(declarativeShadowWrites),
       ...(mode === 'delayed'
         ? {
             destination: new URL(fixture.url()).hash,

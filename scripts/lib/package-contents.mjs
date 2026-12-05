@@ -212,9 +212,9 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze(['dist/components.js', 'dist/next.js']),
     unmappedGeneratedWrappers: /^dist\/ki-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/u,
     assets: Object.freeze([]),
-    // The train with NJ1 measures 66,523 B packed. Reserve 64 B for compressed
-    // release metadata with the pinned compressor.
-    budget: Object.freeze({ packed: 66_587, unpacked: 495_840 }),
+    // NJ1's separate client slot payload measures 66,755 B packed.
+    // Reserve 64 B for compressed release metadata with the pinned compressor.
+    budget: Object.freeze({ packed: 66_819, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
