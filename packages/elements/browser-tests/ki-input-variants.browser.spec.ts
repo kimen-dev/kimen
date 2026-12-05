@@ -919,37 +919,67 @@ it.skipIf(server.browser !== 'chromium')(
 );
 
 it.skipIf(server.browser !== 'chromium')(
-  'S13 S20 resets during IME and introduces no edit when the browser ends composition',
+  'S13 S20 resets the commit baseline before a pending native composition commits',
   async () => {
     const fixture = await mount(`
-      <form><ki-textarea name="draft" label="Draft" maxlength="3" maxlength-mode="hard"></ki-textarea>
+      <form><ki-textarea name="draft" label="Draft" value="Ak" maxlength="3"
+        maxlength-mode="hard"></ki-textarea>
         <button type="button">Done</button></form>
     `);
     const form = fixture.querySelector('form');
     const host = fixture.querySelector<TextField>('ki-textarea');
     if (!form || !host) throw new Error('Missing textarea form');
     const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await expect.element(textbox).toHaveValue('Ak');
+    host.value = 'A';
+    await expect.element(textbox).toHaveValue('A');
     await textbox.click();
     const control = textbox.element() as HTMLTextAreaElement;
-    const editorInputs = vi.fn();
-    const hostInputs = vi.fn();
-    const change = vi.fn();
+    control.setSelectionRange(1, 1);
+    const editorInputs = vi.fn<(event: Event) => void>();
+    const hostInputs = vi.fn<(event: Event) => void>();
+    const started = vi.fn();
+    const ended = vi.fn();
+    const committed: string[] = [];
     control.addEventListener('input', editorInputs);
+    control.addEventListener('compositionstart', started);
+    control.addEventListener('compositionend', ended);
     host.addEventListener('input', hostInputs);
-    host.addEventListener('change', change);
+    host.addEventListener('change', () => committed.push(host.value));
 
     await commands.textareaComposition('k');
-    await expect.element(textbox).toHaveValue('k');
+    await expect.element(textbox).toHaveValue('Ak');
+    expect(started).toHaveBeenCalledOnce();
+    expect(hostInputs).toHaveBeenCalledOnce();
+    // The provisional text already equals the default, so reset can run
+    // without replacing the editor contents or ending the native session.
     form.reset();
-    expect(control.value).toBe('');
-    expect(new FormData(form).get('draft')).toBe('');
+    expect(control.value).toBe('Ak');
+    expect(new FormData(form).get('draft')).toBe('Ak');
+    expect(ended).not.toHaveBeenCalled();
+    expect(hostInputs).toHaveBeenCalledOnce();
+    expect(committed).toEqual([]);
 
-    await commands.textareaComposition('');
-    await page.getByRole('button', { name: 'Done' }).click();
+    await commands.textareaComposition('か', true);
+    await expect.element(textbox).toHaveValue('Aか');
+    expect(ended).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ data: 'か', isTrusted: true }),
+    );
+    expect(hostInputs).toHaveBeenCalledTimes(2);
     expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
-    expect(change).not.toHaveBeenCalled();
-    expect(control.value).toBe('');
-    expect(new FormData(form).get('draft')).toBe('');
+    expect(new FormData(form).get('draft')).toBe('Aか');
+    await page.getByRole('button', { name: 'Done' }).click();
+    expect(committed).toEqual(['Aか']);
+
+    await textbox.click();
+    control.setSelectionRange(2, 2);
+    await userEvent.keyboard('Z');
+    await expect.element(textbox).toHaveValue('AかZ');
+    expect(new FormData(form).get('draft')).toBe('AかZ');
+    expect(hostInputs).toHaveBeenCalledTimes(3);
+    expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
+    await page.getByRole('button', { name: 'Done' }).click();
+    expect(committed).toEqual(['Aか', 'AかZ']);
   },
 );
 
