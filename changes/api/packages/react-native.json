@@ -972,7 +972,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n}"
+          "signature": "interface KiDialogCloseDetail {\n    reason: KiDialogCloseReason;\n    openingId?: number;\n    phase?: 'request' | 'completion';\n}"
         },
         "KiDialogCloseReason": {
           "kinds": [
@@ -980,11 +980,17 @@
           ],
           "signature": "export type KiDialogCloseReason = 'method' | 'escape' | 'backdrop' | 'command';"
         },
+        "KiDialogOpenDetail": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KiDialogOpenDetail {\n    openingId: number;\n}"
+        },
         "KiDialogProps": {
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDialogProps {\n    closeLabel?: string;\n    closeOnBackdrop?: boolean;\n    confirmLabel?: string | undefined;\n    fullscreen?: \"always\" | \"compact\" | \"never\";\n    heading: string;\n    open?: boolean;\n    onKiClose?: (detail: KiDialogCloseDetail) => void;\n    onKiRequestClose?: (detail: KiDialogCloseDetail) => false | void;\n    onKiConfirm?: () => void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
+          "signature": "interface KiDialogProps {\n    closeLabel?: string;\n    closeOnBackdrop?: boolean;\n    confirmLabel?: string | undefined;\n    description?: string | undefined;\n    fullscreen?: \"always\" | \"compact\" | \"never\";\n    heading: string;\n    open?: boolean;\n    onKiClose?: (detail: KiDialogCloseDetail) => void;\n    onKiRequestClose?: (detail: KiDialogCloseDetail) => false | void;\n    onKiConfirm?: () => void;\n    onKiOpen?: (detail: KiDialogOpenDetail) => void;\n    children?: ReactNode;\n    footer?: ReactNode;\n    restoreFocus?: () => void;\n    initialFocus?: () => void;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n}"
         }
       },
       "target": "./dist/ki-dialog.js"

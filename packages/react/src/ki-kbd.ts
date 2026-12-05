@@ -16,6 +16,7 @@ export type KiKbdEvents = NonNullable<unknown>;
 
 export const KiKbd: StencilReactComponent<KiKbdElement, KiKbdEvents, Components.KiKbd> = /*@__PURE__*/ createComponent<KiKbdElement, KiKbdEvents, Components.KiKbd>({
     tagName: 'ki-kbd',
+    propResetData: "{\"defaults\":{\"altLabel\":\"Alt\",\"commandLabel\":\"Command\",\"controlLabel\":\"Control\",\"enterLabel\":\"Enter\",\"escapeLabel\":\"Escape\",\"keys\":\"\",\"metaLabel\":\"Meta\",\"optionLabel\":\"Option\",\"shiftLabel\":\"Shift\",\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiKbdElement,
     events: {} as KiKbdEvents,
     defineCustomElement: defineKiKbd,

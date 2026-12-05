@@ -27,7 +27,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "node scripts/generate-icons.mjs && node scripts/generate-subdivision-retry.mjs && stencil build && node scripts/write-hydrate-entry.mjs && node scripts/write-loader.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/write-react-next.mjs",
+    "build": "node scripts/generate-icons.mjs && node scripts/generate-subdivision-retry.mjs && stencil build && node scripts/write-hydrate-entry.mjs && node scripts/write-loader.mjs && node scripts/normalize-angular-proxies.mjs && node scripts/sync-components.mjs && node scripts/normalize-declaration-specifiers.mjs && node scripts/prune-package-outputs.mjs && node scripts/build-surfaces.mjs && node scripts/normalize-react-wrappers.mjs && node scripts/normalize-vue-dialog.mjs && node scripts/write-react-next.mjs",
     "test": "node --test scripts/icon-modules.test.mjs scripts/prune-package-outputs.test.mjs && vitest run && vitest run --config vitest.node.config.ts",
     "test-browser": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --config vitest.browser.config.ts",
     "test:coverage": "node scripts/ssr-probe.mjs --prepare-browser && vitest run --coverage --config vitest.browser.config.ts",

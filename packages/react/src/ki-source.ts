@@ -16,6 +16,7 @@ export type KiSourceEvents = NonNullable<unknown>;
 
 export const KiSource: StencilReactComponent<KiSourceElement, KiSourceEvents, Components.KiSource> = /*@__PURE__*/ createComponent<KiSourceElement, KiSourceEvents, Components.KiSource>({
     tagName: 'ki-source',
+    propResetData: "{\"defaults\":{},\"attributes\":{\"sourceId\":\"source-id\",\"sourceTitle\":\"title\"}}",
     elementClass: KiSourceElement,
     events: {} as KiSourceEvents,
     defineCustomElement: defineKiSource,

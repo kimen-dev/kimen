@@ -160,6 +160,7 @@ test('@spec:018 S3 outputs the generated-sync contract declares are excluded, ha
     { path: 'packages/react/src/next-client.ts', classification: 'core', runner: 'node' },
     { path: 'packages/react/src/next-server.ts', classification: 'core', runner: 'node' },
     { path: 'packages/react/src/runtime.ts', classification: 'core', runner: 'node' },
+    { path: 'packages/vue/src/dialog-container.ts', classification: 'core', runner: 'node' },
   ]);
 });
 

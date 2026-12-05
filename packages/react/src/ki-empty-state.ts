@@ -16,8 +16,9 @@ export type KiEmptyStateEvents = NonNullable<unknown>;
 
 export const KiEmptyState: StencilReactComponent<KiEmptyStateElement, KiEmptyStateEvents, Components.KiEmptyState, 'heading'> = /*@__PURE__*/ createComponent<KiEmptyStateElement, KiEmptyStateEvents, Components.KiEmptyState, 'heading'>({
     tagName: 'ki-empty-state',
+    initialAttributes: {"size":"size","surface":"surface"},
+    propResetData: "{\"defaults\":{\"announce\":false,\"headingLevel\":3,\"size\":\"md\",\"surface\":\"none\",\"tone\":\"neutral\"},\"attributes\":{\"iconName\":\"icon-name\"}}",
     elementClass: KiEmptyStateElement,
     events: {} as KiEmptyStateEvents,
-    initialAttributes: {"size":"size","surface":"surface"},
     defineCustomElement: defineKiEmptyState,
 });

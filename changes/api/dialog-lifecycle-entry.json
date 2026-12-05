@@ -1,0 +1,70 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-dialog/attributes/description": {
+      "after": "c96464ff8641c713b1598cf62319ef9fea2a954b7aa6ed19ec64dfc6c2f01e3b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-dialog/attributes/open/description": {
+      "after": "2b3f548e3058da71c621476b2da5390a5da49ba238be5f494d61d9062d14f821",
+      "before": "3f39eb476935900722010595d85880f01671d6ab39662dece74e9c80bac02822"
+    },
+    "/packages/@kimen~1elements/components/ki-dialog/events/ki-close/description": {
+      "after": "6ad4b38546fd7dc0f60c2fbb72b5f0df5ae093ba98a90cf0f61c2d79377167f3",
+      "before": "3c2a88ddfd6f5ce42c8cc22c701aa424d23fe3a7bf4d5aeaf5a7df4257553e08"
+    },
+    "/packages/@kimen~1elements/components/ki-dialog/events/ki-open": {
+      "after": "d617f5afbecf3e285555ab852d95cde0ff651d70e2f9b30d0a3982b2be97a0a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-dialog/properties/description": {
+      "after": "c96464ff8641c713b1598cf62319ef9fea2a954b7aa6ed19ec64dfc6c2f01e3b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-dialog/properties/open/description": {
+      "after": "2b3f548e3058da71c621476b2da5390a5da49ba238be5f494d61d9062d14f821",
+      "before": "3f39eb476935900722010595d85880f01671d6ab39662dece74e9c80bac02822"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiDialog": {
+      "after": "80b2744fe457871d5bda06b0fd77a049d63d8eedb7ddde18785bea8a31c5b241",
+      "before": "b796bc3a3e576f1c69152002fd8872e00da2f1bab94a3349b160050e0abe12c9"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiDialogCloseDetail": {
+      "after": "c5cb104c5000395404c470926d6f30ea4ad97844d8b20a66ac91ac11515f52c5",
+      "before": "afde89bcb6274331e610c2a1f23f06ba6b1a97c988565b8e3262a806748b5319"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiDialogCloseDetail": {
+      "after": "c5cb104c5000395404c470926d6f30ea4ad97844d8b20a66ac91ac11515f52c5",
+      "before": "afde89bcb6274331e610c2a1f23f06ba6b1a97c988565b8e3262a806748b5319"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiDialogOpenDetail": {
+      "after": "f0eca468db17a8d6a3855a462c711d2d3d9d5f77569e7da2eec8aad9cd30c4f0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-dialog/symbols/KiDialogCloseDetail": {
+      "after": "c5cb104c5000395404c470926d6f30ea4ad97844d8b20a66ac91ac11515f52c5",
+      "before": "afde89bcb6274331e610c2a1f23f06ba6b1a97c988565b8e3262a806748b5319"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-dialog/symbols/KiDialogOpenDetail": {
+      "after": "f0eca468db17a8d6a3855a462c711d2d3d9d5f77569e7da2eec8aad9cd30c4f0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiDialogCloseDetail": {
+      "after": "c5cb104c5000395404c470926d6f30ea4ad97844d8b20a66ac91ac11515f52c5",
+      "before": "afde89bcb6274331e610c2a1f23f06ba6b1a97c988565b8e3262a806748b5319"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiDialogOpenDetail": {
+      "after": "f0eca468db17a8d6a3855a462c711d2d3d9d5f77569e7da2eec8aad9cd30c4f0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Declare the Dialog opening lifecycle, close detail, and accessible description against the published API.",
+  "release": "major",
+  "schemaVersion": 3
+}

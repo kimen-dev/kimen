@@ -16,6 +16,8 @@ const native =
 module.exports = {
   preset: '@react-native/jest-preset',
   rootDir: __dirname,
+  // The preset's renderer has no native view to attach the scroll driver to.
+  setupFilesAfterEnv: ['<rootDir>/tests/jest-animated-scroll.ts'],
   testMatch: [`<rootDir>/${pattern}`],
   moduleNameMapper: {
     ...preset.moduleNameMapper,

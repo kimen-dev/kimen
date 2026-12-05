@@ -39,6 +39,7 @@
   "ki-date-picker-week-data": "packages/elements/src/components/ki-date-picker/ki-date-picker.week-data.ts",
   "ki-dialog-backdrop": "packages/elements/src/components/ki-dialog/ki-dialog.backdrop.ts",
   "ki-dialog-fullscreen": "packages/elements/src/components/ki-dialog/ki-dialog.fullscreen.ts",
+  "ki-dialog-presentation": "packages/elements/src/components/ki-dialog/ki-dialog.presentation.ts",
   "ki-drawer-gesture": "packages/elements/src/components/ki-drawer/ki-drawer.gesture.ts",
   "ki-fab-menu-actions": "packages/elements/src/components/ki-fab-menu/ki-fab-menu.actions.ts",
   "ki-fab-scroll": "packages/elements/src/components/ki-fab/ki-fab.scroll.ts",

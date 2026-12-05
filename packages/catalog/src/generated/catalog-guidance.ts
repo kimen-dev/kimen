@@ -1059,16 +1059,17 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-dialog": {
     "description": "A modal dialog for an interrupting decision or a focused task.",
     "events": {
-      "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
+      "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.",
       "ki-confirm": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application."
     },
     "props": {
       "close-label": "Accessible name for the fullscreen close button. Localize it or describe\nthe effect of dismissing, for example \"Discard and close\".",
       "close-on-backdrop": "Opts into backdrop light-dismiss. Omit this attribute for critical\nconfirmations.\nWhen to use: low-risk dialogs where an outside click may safely dismiss.\nWhen NOT to use: destructive confirmations or decisions that should not be\nlost to a stray click; omit the attribute entirely rather than setting it\nto `\"false\"`.",
       "confirm-label": "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.",
+      "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
       "fullscreen": "Layout for the native modal. Use `compact` to fill windows narrower than\n600 CSS pixels, or `always` to fill any window. Use `never` for a centered\ndialog at every width.",
       "heading": "Visible dialog title and accessible-name source. Always provide a heading;\nan empty value intentionally leaves the native dialog unnamed.\nWhen to use: name the interrupting decision, for example \"Delete\naccount?\". When NOT to use: do not omit it for production dialogs; APG\nmodal dialogs require an accessible name.",
-      "open": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth."
+      "open": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nAn accepted dismissal clears it before the exit settles.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly."
     },
     "slots": {
       "": "Dialog body content.",

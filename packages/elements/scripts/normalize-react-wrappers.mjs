@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 
-import { COMPONENT_TAG } from './component-metadata.mjs';
+import { COMPONENT_TAG, readComponentFormBindings } from './component-metadata.mjs';
 import requiredEvents from './react-required-events.json' with { type: 'json' };
 
 // Required keys from the pre-controlled-controls wrapper contract remain
@@ -71,7 +71,14 @@ export function initialPresentationByTag(manifest) {
   );
 }
 
-export function normalizeReactWrapper(source, file, initialAttributes) {
+export function normalizeReactWrapper(
+  source,
+  file,
+  mutableProps = [],
+  propDefaults = {},
+  propAttributes = {},
+  initialAttributes = {},
+) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const replacements = [];
   for (const statement of parsed.statements) {
@@ -93,26 +100,75 @@ export function normalizeReactWrapper(source, file, initialAttributes) {
     }
   }
   optionalEventKeys(parsed, replacements);
+  const options = [];
+  if (Object.keys(initialAttributes).length) options.push(['initialAttributes', initialAttributes]);
+  if (mutableProps.length) options.push(['mutableProps', mutableProps]);
+  // A single literal keeps generated source maps from mapping every field.
+  if (Object.keys(propDefaults).length || Object.keys(propAttributes).length) {
+    options.push([
+      'propResetData',
+      JSON.stringify({ defaults: propDefaults, attributes: propAttributes }),
+    ]);
+  }
+  if (options.length) {
+    const visit = (node) => {
+      if (
+        ts.isObjectLiteralExpression(node) &&
+        ts.isCallExpression(node.parent) &&
+        ts.isIdentifier(node.parent.expression) &&
+        node.parent.expression.text === 'createComponent'
+      ) {
+        const tag = node.properties.find((member) => member.name?.getText(parsed) === 'tagName');
+        const missing = [];
+        for (const [key, value] of options) {
+          const metadata = node.properties.find((member) => member.name?.getText(parsed) === key);
+          const option = `${key}: ${JSON.stringify(value)}`;
+          if (metadata) replacements.push([metadata.getStart(parsed), metadata.end, option]);
+          else missing.push(option);
+        }
+        if (tag && missing.length)
+          replacements.push([tag.end, tag.end, `,\n    ${missing.join(',\n    ')}`]);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(parsed);
+  }
   let normalized = source;
   for (const [start, end, value] of replacements.sort(([a], [b]) => b - a)) {
     normalized = normalized.slice(0, start) + value + normalized.slice(end);
   }
-  normalized = normalized
+  return normalized
     .replace(/^import React from 'react';\n/mu, '')
     .replace(
       /^ {4}\/\/ @ts-ignore - ignore potential React type mismatches[^\n]*\n {4}react: React,\n/mu,
       '',
-    )
-    .replace(/^ {4}initialAttributes: [^\n]*\n/mu, '');
-  if (initialAttributes === undefined) return normalized;
-  const anchor = /^ {4}defineCustomElement: /mu;
-  if (!anchor.test(normalized)) {
-    throw new Error(`React wrapper ${file} has no createComponent registration argument`);
+    );
+}
+
+function literalDefault(text) {
+  if (text === undefined || text === 'undefined') return undefined;
+  const [statement] = ts.createSourceFile('default.ts', text, ts.ScriptTarget.Latest).statements;
+  if (statement && ts.isExpressionStatement(statement)) {
+    const expression = statement.expression;
+    if (ts.isStringLiteralLike(expression)) return expression.text;
+    if (ts.isNumericLiteral(expression)) return Number(expression.text);
+    if (expression.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (expression.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isArrayLiteralExpression(expression) && expression.elements.length === 0) return [];
   }
-  return normalized.replace(
-    anchor,
-    (line) => `    initialAttributes: ${JSON.stringify(initialAttributes)},\n${line}`,
-  );
+  return undefined;
+}
+
+export function reactPropResets(props, mutable) {
+  const defaults = {};
+  const attributes = {};
+  for (const { name, attr, default: text } of props) {
+    if (mutable.has(name)) continue;
+    const value = literalDefault(text);
+    if (value !== undefined) defaults[name] = value;
+    else if (attr !== name) attributes[name] = attr || null;
+  }
+  return [defaults, attributes];
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -121,11 +177,31 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     readFileSync(new URL('../generated/custom-elements.json', import.meta.url), 'utf8'),
   );
   const attributes = initialPresentationByTag(manifest);
+  const componentsDirectory = fileURLToPath(new URL('../src/components/', import.meta.url));
+  const docs = JSON.parse(readFileSync(new URL('../generated/docs.json', import.meta.url), 'utf8'));
+  const mutableProps = new Map(
+    docs.components.map(({ tag, props }) => [
+      tag,
+      new Set(props.filter(({ mutable }) => mutable).map(({ name }) => name)),
+    ]),
+  );
+  for (const { prop, tags } of readComponentFormBindings(componentsDirectory)) {
+    for (const tag of tags) mutableProps.get(tag)?.add(prop);
+  }
+  const propsByTag = new Map(docs.components.map(({ tag, props }) => [tag, props]));
   for (const file of readdirSync(wrappersDirectory).sort()) {
     if (!file.endsWith('.ts') || !COMPONENT_TAG.test(file.slice(0, -3))) continue;
+    const tag = file.slice(0, -3);
+    const mutable = mutableProps.get(tag) ?? new Set();
     const path = join(wrappersDirectory, file);
     const source = readFileSync(path, 'utf8');
-    const normalized = normalizeReactWrapper(source, file, attributes.get(file.slice(0, -3)));
+    const normalized = normalizeReactWrapper(
+      source,
+      file,
+      [...mutable].sort(),
+      ...reactPropResets(propsByTag.get(tag) ?? [], mutable),
+      attributes.get(tag),
+    );
     if (normalized !== source) writeFileSync(path, normalized);
   }
 }

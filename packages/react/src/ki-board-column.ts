@@ -19,6 +19,7 @@ export type KiBoardColumnEvents = {
 
 export const KiBoardColumn: StencilReactComponent<KiBoardColumnElement, KiBoardColumnEvents, Components.KiBoardColumn> = /*@__PURE__*/ createComponent<KiBoardColumnElement, KiBoardColumnEvents, Components.KiBoardColumn>({
     tagName: 'ki-board-column',
+    propResetData: "{\"defaults\":{\"addLabel\":\"Add to {column}\",\"addable\":false,\"countLabel\":\"{count} cards\",\"label\":\"\",\"limitLabel\":\"{count} cards, limit {limit}\",\"overLimitLabel\":\"{count} cards, limit {limit}, over limit\"},\"attributes\":{\"columnId\":\"column-id\",\"singularCountLabel\":\"singular-count-label\",\"singularLimitLabel\":\"singular-limit-label\",\"singularOverLimitLabel\":\"singular-over-limit-label\",\"wipLimit\":\"wip-limit\"}}",
     elementClass: KiBoardColumnElement,
     events: {
       onKiCardAdd: 'ki-card-add'

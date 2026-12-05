@@ -20,6 +20,8 @@ export type KiDiffEvents = {
 
 export const KiDiff: StencilReactComponent<KiDiffElement, KiDiffEvents, Components.KiDiff> = /*@__PURE__*/ createComponent<KiDiffElement, KiDiffEvents, Components.KiDiff>({
     tagName: 'ki-diff',
+    mutableProps: ["layout"],
+    propResetData: "{\"defaults\":{\"acceptLabel\":\"Accept\",\"actions\":false,\"addedLabel\":\"Added\",\"changeLabel\":\"Change\",\"emptyLabel\":\"No lines\",\"hideContextLabel\":\"Hide unchanged lines\",\"invalidPatchLabel\":\"Invalid unified patch\",\"label\":\"Changes\",\"layoutLabel\":\"Layout\",\"moreLabel\":\"Show more\",\"new\":\"\",\"newLineLabel\":\"New line\",\"old\":\"\",\"oldLineLabel\":\"Old line\",\"previousLabel\":\"Previous rows\",\"rejectLabel\":\"Reject\",\"removedLabel\":\"Removed\",\"showContextLabel\":\"Show unchanged lines\",\"sourceLabel\":\"Source\",\"splitLabel\":\"Split\",\"unifiedLabel\":\"Unified\",\"unresolvedLabel\":\"Unresolved lines\"},\"attributes\":{}}",
     elementClass: KiDiffElement,
     events: {
       onKiAccept: 'ki-accept',

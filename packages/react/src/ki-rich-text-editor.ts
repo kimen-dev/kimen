@@ -16,6 +16,8 @@ export type KiRichTextEditorEvents = NonNullable<unknown>;
 
 export const KiRichTextEditor: StencilReactComponent<KiRichTextEditorElement, KiRichTextEditorEvents, Components.KiRichTextEditor, 'label'> = /*@__PURE__*/ createComponent<KiRichTextEditorElement, KiRichTextEditorEvents, Components.KiRichTextEditor, 'label'>({
     tagName: 'ki-rich-text-editor',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"applyLinkLabel\":\"Apply link\",\"boldLabel\":\"Bold\",\"bulletListLabel\":\"Bulleted list\",\"cancelLinkLabel\":\"Cancel\",\"codeLabel\":\"Inline code\",\"disabled\":false,\"format\":\"html\",\"headingLabel\":\"Heading {level}\",\"htmlLabel\":\"Value: HTML\",\"italicLabel\":\"Italic\",\"linkErrorLabel\":\"Enter an allowed link address.\",\"linkLabel\":\"Link\",\"linkUrlLabel\":\"Link address\",\"markdownLabel\":\"Value: Markdown\",\"maxlengthLabel\":\"Shorten the text to fit the character limit.\",\"orderedListLabel\":\"Numbered list\",\"paragraphLabel\":\"Paragraph\",\"quoteLabel\":\"Quote\",\"readonly\":false,\"redoLabel\":\"Redo\",\"removeLinkLabel\":\"Remove link\",\"required\":false,\"requiredLabel\":\"Enter text.\",\"toolbar\":\"bold italic | p h2 ul ol blockquote | link code | undo redo\",\"toolbarLabel\":\"Formatting\",\"undoLabel\":\"Undo\",\"wordCountLabel\":\"{count} words\",\"wordCountSingularLabel\":\"{count} word\"},\"attributes\":{\"errorText\":\"error-text\",\"helpText\":\"help-text\"}}",
     elementClass: KiRichTextEditorElement,
     events: {} as KiRichTextEditorEvents,
     defineCustomElement: defineKiRichTextEditor,

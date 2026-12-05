@@ -23,6 +23,7 @@ export type KiDataTableEvents = {
 
 export const KiDataTable: StencilReactComponent<KiDataTableElement, KiDataTableEvents, Components.KiDataTable> = /*@__PURE__*/ createComponent<KiDataTableElement, KiDataTableEvents, Components.KiDataTable>({
     tagName: 'ki-data-table',
+    propResetData: "{\"defaults\":{\"actionsLabel\":\"Actions\",\"activatable\":false,\"bulkActions\":[],\"bulkActionsLabel\":\"Bulk actions\",\"caption\":\"\",\"clearFiltersLabel\":\"Clear filters\",\"clearSelectionLabel\":\"Clear selection\",\"columns\":[],\"compactPageLabel\":\"Page {page} of {pages}\",\"density\":\"default\",\"emptyDescriptionLabel\":\"Check the spelling or remove a filter.\",\"emptyLabel\":\"No matching rows\",\"gridLabel\":\"Data table\",\"loading\":false,\"loadingLabel\":\"Loading records\",\"nextPageLabel\":\"Next page\",\"pageLabel\":\"Page {page}\",\"pageSize\":5,\"paginationLabel\":\"Table pages\",\"previousPageLabel\":\"Previous page\",\"resultCountLabel\":\"Showing {from}–{to} of {total}\",\"rowActions\":[],\"rowActionsLabel\":\"Actions for {row}\",\"rowSelectionLabel\":\"Select {row}\",\"rows\":[],\"searchLabel\":\"Search records\",\"searchPlaceholderLabel\":\"Search\",\"selectAllLabel\":\"Select all rows on this page\",\"selectable\":false,\"selectionCountLabel\":\"{count} selected\",\"server\":false,\"stickyHeader\":false,\"trendLabel\":\"Trend: {values}\"},\"attributes\":{}}",
     elementClass: KiDataTableElement,
     events: {
       onKiQueryChange: 'ki-query-change',

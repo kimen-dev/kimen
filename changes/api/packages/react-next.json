@@ -416,7 +416,7 @@
   "KiDialog": {
     "signatures": [
       {
-        "effectiveProps": "d4728fddd26d9992d49a2401eb4708ac8853a03e2993a3b3310535e344c277ab",
+        "effectiveProps": "b065ecd3e67c815856e28c9ce110e655bedbf8d24e7478708134aa11dd0f7c85",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

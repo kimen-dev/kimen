@@ -24725,6 +24725,14 @@
               "description": "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer."
             },
             {
+              "name": "description",
+              "fieldName": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it."
+            },
+            {
               "name": "fullscreen",
               "fieldName": "fullscreen",
               "type": {
@@ -24749,7 +24757,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth."
+              "description": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nAn accepted dismissal clears it before the exit settles.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly."
             }
           ],
           "members": [
@@ -24790,6 +24798,17 @@
             },
             {
               "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
+              "attribute": "description",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "fullscreen",
               "privacy": "public",
               "type": {
@@ -24820,7 +24839,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.",
+              "description": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nAn accepted dismissal clears it before the exit settles.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.",
               "attribute": "open",
               "reflects": true
             },
@@ -24857,7 +24876,7 @@
               "type": {
                 "text": "CustomEvent<KiDialogCloseDetail>"
               },
-              "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture."
+              "description": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision."
             },
             {
               "name": "ki-confirm",
@@ -24865,6 +24884,13 @@
                 "text": "CustomEvent<void>"
               },
               "description": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application."
+            },
+            {
+              "name": "ki-open",
+              "type": {
+                "text": "CustomEvent<KiDialogOpenDetail>"
+              },
+              "description": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision."
             }
           ],
           "slots": [

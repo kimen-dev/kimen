@@ -23,6 +23,7 @@ export type KiConversationListEvents = {
 
 export const KiConversationList: StencilReactComponent<KiConversationListElement, KiConversationListEvents, Components.KiConversationList> = /*@__PURE__*/ createComponent<KiConversationListElement, KiConversationListEvents, Components.KiConversationList>({
     tagName: 'ki-conversation-list',
+    propResetData: "{\"defaults\":{\"cancelLabel\":\"Cancel\",\"confirmDeleteLabel\":\"Delete this conversation?\",\"deleteLabel\":\"Delete\",\"emptyLabel\":\"No conversations\",\"label\":\"Chats\",\"nameLabel\":\"Chat name\",\"newLabel\":\"New chat\",\"optionsLabel\":\"Options for\",\"pinLabel\":\"Pin\",\"pinnedLabel\":\"Pinned\",\"readOnly\":false,\"recentLabel\":\"Previous 7 days\",\"renameLabel\":\"Rename\",\"runningLabel\":\"Agent working\",\"searchLabel\":\"Search chats\",\"searchable\":false,\"todayLabel\":\"Today\",\"unpinLabel\":\"Unpin\",\"yesterdayLabel\":\"Yesterday\"},\"attributes\":{\"items\":null,\"itemsJson\":\"items\"}}",
     elementClass: KiConversationListElement,
     events: {
       onKiOpenConversation: 'ki-open-conversation',

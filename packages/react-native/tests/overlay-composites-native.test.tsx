@@ -140,6 +140,7 @@ it('S5 shows the pilot loading affordance and rejects repeat decision activation
     />,
     { motion: true },
   );
+  await fireEvent(modal(), 'show');
   await fireEvent(action('Publish'), 'accessibilityTap');
   expect(screen.getByRole('button', { busy: true })).toBeDisabled();
   await fireEvent(screen.getByRole('button', { busy: true }), 'accessibilityTap');

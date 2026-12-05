@@ -21,6 +21,8 @@ export type KiChipEvents = {
 
 export const KiChip: StencilReactComponent<KiChipElement, KiChipEvents, Components.KiChip> = /*@__PURE__*/ createComponent<KiChipElement, KiChipEvents, Components.KiChip>({
     tagName: 'ki-chip',
+    mutableProps: ["selected"],
+    propResetData: "{\"defaults\":{\"disabled\":false,\"removable\":false,\"removeLabel\":\"Remove\",\"reorderHelp\":\"Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.\",\"reorderLabel\":\"Move\",\"size\":\"md\",\"value\":\"\"},\"attributes\":{\"removeAriaLabel\":\"remove-aria-label\"}}",
     elementClass: KiChipElement,
     events: {
       onKiChange: 'ki-change',

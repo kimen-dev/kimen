@@ -9,7 +9,7 @@ A single opt-in variant of `ki-dialog` supports longer modal tasks. In fullscree
 | Family | Scenarios | Evidence |
 | --- | --- | --- |
 | Core behavior | S1, S2, S3, S4, S10 | Responsive placement, scroll, confirmation |
-| Keyboard path | S5, S6, S7, S8, S9 | Entry, dismissal, focus return and wrap |
+| Keyboard path | S5, S6, S7, S8, S9, S16 | Entry, dismissal, focus return and wrap |
 | Assistive-tech outcome | S1, S5, S8, S12 | Modal role, accessible names, focus, axe |
 | Form participation | S10 | Confirmation leaves submission to the application |
 | Theming | S11, S12, S13, S14, S15 | Motion, forced colors, RTL, touch and visual matrix |
@@ -26,11 +26,6 @@ Each item is an agent's choice, pending founder confirmation, unless it says the
 - The close control is a native button with a decorative `ki-icon`. The dialog reuses the ghost treatment and density tokens to fit the component bundle budget. Confirm uses the registered `ki-button`. A native fallback keeps it operable when a direct consumer only registers `ki-dialog`.
 - **Confirmed by the founder on 2026-11-21 (`154-action-per-event`).** A catalog node bound by name with a nonblank confirm label fires its action on `ki-confirm`. Without a label, the action keeps its existing `ki-close` binding.
 - The API gate classifies the changed published TypeScript signatures as major. The API declaration records that classification.
-
-## Known limits
-
-Fullscreen follows the [dialog focus limits](../012-ki-dialog/spec.md#known-limits)
-for positive `tabindex`, shadow content, native media controls and image maps.
 
 ## Gherkin
 
@@ -106,6 +101,13 @@ Feature: Complete a longer task in a fullscreen dialog
       Then the user can reach the header actions and the fields
       And focus wraps inside the modal in either direction
       And a footer action added just before opening is reachable on the first Shift+Tab from Close
+
+    # S16
+    Scenario: The header stays in the focus cycle with authored controls
+      Given the fullscreen dialog has authored controls in open shadow roots or an image map
+      When the user tabs through its controls in either direction
+      Then focus follows each scope's sequential tabindex order
+      And focus wraps between the header and the last available control
 
   Rule: The application controls what confirming does
 

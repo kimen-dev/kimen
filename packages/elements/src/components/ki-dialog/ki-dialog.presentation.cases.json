@@ -1,0 +1,12 @@
+[
+  { "actual": "closed", "desired": false, "transition": null },
+  { "actual": "closed", "desired": true, "transition": "opening" },
+  { "actual": "opening", "desired": false, "transition": null },
+  { "actual": "opening", "desired": true, "transition": null },
+  { "actual": "open", "desired": false, "transition": "closing" },
+  { "actual": "open", "desired": true, "transition": null },
+  { "actual": "closing", "desired": false, "transition": null },
+  { "actual": "closing", "desired": true, "transition": null },
+  { "actual": "open", "desired": false, "dispatching": true, "transition": null },
+  { "actual": "closed", "desired": true, "dispatching": true, "transition": null }
+]

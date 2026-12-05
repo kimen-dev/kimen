@@ -1,19 +1,18 @@
 // @native:ki-confirmation
 // @spec:098-ki-confirmation
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { KiConfirmation } from '@kimen/react-native/ki-confirmation';
 import { compositeTests } from './composite-support.js';
-import { action, modal, modalContainer } from './overlay-support.js';
+import { action, first, hosts, modal, modalContainer, styles } from './overlay-support.js';
 
-import { act } from '@testing-library/react-native';
 import { Animated, Platform } from 'react-native';
 
 const { renderOverlay } = compositeTests('ki-confirmation', 'ki-checkbox', 'ki-dialog');
 
 it.each(['android', 'ios'] as const)(
-  'S8 closes before the fade and rejects a queued decision on %s',
+  'S8 plays the exit and rejects a queued decision on %s',
   async (os) => {
     jest.replaceProperty(Platform, 'OS', os);
     const start = jest.fn<ReturnType<typeof Animated.timing>['start']>();
@@ -31,21 +30,35 @@ it.each(['android', 'ios'] as const)(
       />,
       { motion: true },
     );
+    const progress = timing.mock.lastCall?.[0];
+    if (!(progress instanceof Animated.Value)) throw new Error('Missing confirmation entry');
+    await act(() => {
+      progress.setValue(0.5);
+    });
+    const surface = () => first(hosts('View').filter((node) => node.props.role === 'dialog'));
+    expect(styles(surface()).opacity ?? 1).toBe(1);
     const queued = action('Delete report').props.onAccessibilityTap as () => void;
+    await act(queued);
+    expect(approve).not.toHaveBeenCalled();
+    await fireEvent(modal(), 'show');
+    const dismiss = action('Close').props.onAccessibilityTap as () => void;
 
-    await fireEvent.press(action('Close'));
+    await act(() => {
+      dismiss();
+      queued();
+    });
     await act(queued);
 
     expect(approve).not.toHaveBeenCalled();
-    expect(timing).toHaveBeenLastCalledWith(
-      expect.anything(),
-      expect.objectContaining({ toValue: 0 }),
-    );
     expect(modal().props.visible).toBe(true);
+    expect(styles(surface()).opacity).toBe(1);
     expect(modalContainer().props).toMatchObject({
       pointerEvents: 'none',
       accessibilityElementsHidden: true,
-      importantForAccessibility: 'no-hide-descendants',
     });
+    await act(() => {
+      start.mock.lastCall?.[0]?.({ finished: true });
+    });
+    expect(screen.queryByText('Delete?', { includeHiddenElements: true })).toBeNull();
   },
 );

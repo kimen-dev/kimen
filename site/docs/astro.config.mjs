@@ -10,13 +10,13 @@ const { componentRegistrationPlugin } = await import(
   new URL('../../packages/elements/scripts/component-registration-plugin.mjs', import.meta.url).href
 );
 
+/** @type {import('astro').AstroIntegration} */
 const preserveBuildServerDirAdapter = {
   name: 'kimen-docs-preserve-build-server-dir',
   hooks: {
     'astro:config:done'({ setAdapter }) {
       setAdapter({
         name: 'kimen-docs-preserve-build-server-dir',
-        hooks: {},
         adapterFeatures: {
           buildOutput: 'static',
           preserveBuildServerDir: true,
@@ -32,13 +32,15 @@ const preserveBuildServerDirAdapter = {
 // imported as a module) so a config file consulting a sibling data file
 // stays outside the Nx project graph, and only when analytics is on — a
 // malformed analytics.json must not break the docs build when it is off.
+/** @typedef {NonNullable<Parameters<typeof starlight>[0]['head']>} HeadEntries */
+/** @type {HeadEntries} */
 const analyticsHead =
   process.env.KIMEN_ANALYTICS === '1'
     ? (() => {
         const analytics = JSON.parse(
           readFileSync(new URL('../analytics.json', import.meta.url), 'utf8'),
         );
-        return [
+        return /** @satisfies {HeadEntries} */ ([
           {
             tag: 'script',
             attrs: {
@@ -48,7 +50,7 @@ const analyticsHead =
               'data-domains': analytics.domains,
             },
           },
-        ];
+        ]);
       })()
     : [];
 
@@ -56,6 +58,7 @@ const analyticsHead =
 // theme-color follows the visitor's system scheme (paper or charcoal, as on
 // the landing, playground and privacy pages), and og:image is the 1200×630
 // card scripts/build-site.sh publishes at the site root.
+/** @type {HeadEntries} */
 const siteHead = [
   {
     tag: 'meta',

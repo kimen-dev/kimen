@@ -52,7 +52,9 @@ Below 600 CSS pixels the modal fills the window and keeps its heading and
 actions visible above the scrollable body. At wider widths `Save` moves to
 the centered dialog's footer. Handle `ki-confirm` to save the form and call
 `close()` after success. In fullscreen, call `preventDefault()` on
-`ki-close` to veto Escape or the header close button while editing.
+`ki-close` to veto Escape or the header close button while editing. Check
+`detail.phase === 'request'` and match `detail.openingId` to the opening from
+`ki-open` before vetoing the request.
 
 When importing the dialog directly, register `ki-button` to use the themed
 confirmation button. A single-element import still provides a native
@@ -70,9 +72,10 @@ confirmation button with the same label and event.
 - `close-label` (string, default 'Close'): Accessible name for the fullscreen close button. Localize it or describe the effect of dismissing, for example "Discard and close".
 - `close-on-backdrop` (boolean, default false): Opts into backdrop light-dismiss. Omit this attribute for critical confirmations. When to use: low-risk dialogs where an outside click may safely dismiss. When NOT to use: destructive confirmations or decisions that should not be lost to a stray click; omit the attribute entirely rather than setting it to `"false"`.
 - `confirm-label` (string | undefined): Label for the optional confirmation button. Use an action verb such as "Save". The button is in the fullscreen header or the centered footer.
+- `description` (string | undefined): Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
 - `fullscreen` ("always" | "compact" | "never", default 'never'): Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
 - `heading` (string, required): Visible dialog title and accessible-name source. Always provide a heading; an empty value intentionally leaves the native dialog unnamed. When to use: name the interrupting decision, for example "Delete account?". When NOT to use: do not omit it for production dialogs; APG modal dialogs require an accessible name.
-- `open` (boolean, default false): Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+- `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
 
 ## Slots
 
@@ -89,8 +92,9 @@ confirmation button with the same label and event.
 
 ## Events
 
-- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and focus restoration. A veto has no effect there, and the event can fire without a gesture.
+- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. Use `detail.phase` to distinguish a fullscreen dismissal request from a completion. Compare its opening ID with the one from `ki-open` before updating the active decision.
 - `ki-confirm` (CustomEvent<void>): The user activated the confirmation button. Handle validation, submission and dismissal in the application.
+- `ki-open` (CustomEvent<KiDialogOpenDetail>): Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
 
 ## Methods
 

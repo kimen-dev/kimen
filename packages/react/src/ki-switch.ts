@@ -16,6 +16,8 @@ export type KiSwitchEvents = NonNullable<unknown>;
 
 export const KiSwitch: StencilReactComponent<KiSwitchElement, KiSwitchEvents, Components.KiSwitch> = /*@__PURE__*/ createComponent<KiSwitchElement, KiSwitchEvents, Components.KiSwitch>({
     tagName: 'ki-switch',
+    mutableProps: ["checked"],
+    propResetData: "{\"defaults\":{\"disabled\":false,\"size\":\"md\"},\"attributes\":{\"customError\":\"custom-error\",\"helpText\":\"help-text\"}}",
     elementClass: KiSwitchElement,
     events: {} as KiSwitchEvents,
     defineCustomElement: defineKiSwitch,

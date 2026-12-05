@@ -60,7 +60,8 @@ export const packageContentRules = Object.freeze({
     // The merged package measures 15,161,266 B unpacked. Leave 64 B above it.
     // Sharing Calendar's week resolution with the server uses 15,161,624 B
     // unpacked. Leave 64 B above the measurement.
-    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 + 29_531 + 358 }),
+    // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
+    budget: Object.freeze({ packed: 3_618_380, unpacked: 15_131_799 + 29_531 + 358 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -158,7 +159,8 @@ export const packageContentRules = Object.freeze({
     // unpacked. Keep 64 B above each measurement.
     // The train measures 1,432,593 B packed and 5,614,876 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 1_432_849, unpacked: 5_615_900 }),
+    // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
+    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_619_500 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -232,7 +234,8 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The merged server slot URL policy brings the staged tarball to 68,571 B.
     // Reserve 64 B for compressed release metadata with the pinned compressor.
-    budget: Object.freeze({ packed: 68_635, unpacked: 495_840 }),
+    // The merged reset metadata and SSR client slots measure 81,516 B packed.
+    budget: Object.freeze({ packed: 81_580, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,

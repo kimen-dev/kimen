@@ -1284,6 +1284,7 @@ export const catalogStructure: Catalog = {
         "close-label": {"type":"string","description":"","default":"Close"},
         "close-on-backdrop": {"type":"boolean","description":"","default":false},
         "confirm-label": {"type":"string","description":""},
+        "description": {"type":"string","description":""},
         "fullscreen": {"type":"enum","values":["always","compact","never"],"description":"","default":"never"},
         "heading": {"type":"string","description":"","required":true},
         "open": {"type":"boolean","description":"","default":false}

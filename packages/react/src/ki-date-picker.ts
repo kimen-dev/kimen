@@ -19,6 +19,8 @@ export type KiDatePickerEvents = {
 
 export const KiDatePicker: StencilReactComponent<KiDatePickerElement, KiDatePickerEvents, Components.KiDatePicker, 'label'> = /*@__PURE__*/ createComponent<KiDatePickerElement, KiDatePickerEvents, Components.KiDatePicker, 'label'>({
     tagName: 'ki-date-picker',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"applyLabel\":\"Apply\",\"cancelLabel\":\"Cancel\",\"changeLabel\":\"Change date, {date}\",\"chooseLabel\":\"Choose date\",\"confirm\":false,\"disabled\":false,\"invalidDateLabel\":\"Enter a valid date within the allowed range.\",\"mode\":\"single\",\"nextMonthLabel\":\"Next month\",\"previousMonthLabel\":\"Previous month\",\"required\":false},\"attributes\":{\"customError\":\"custom-error\",\"errorText\":\"error-text\",\"firstDayOfWeek\":\"first-day-of-week\",\"helpText\":\"help-text\"}}",
     elementClass: KiDatePickerElement,
     events: {
       onKiChange: 'ki-change'

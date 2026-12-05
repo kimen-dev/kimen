@@ -1,6 +1,6 @@
 {
   "./genui": 73975,
-  "./genui/all": 197726,
+  "./genui/all": 200612,
   "genui:ten-tag-app": 119585,
   "./genui-inventory": 699,
   "./locale-subdivisions": 5168,
@@ -144,8 +144,8 @@
   "./theme/material3/ki-tab-panel": 625,
   "./theme/material3/ki-tabs": 700,
   "./ki-alert": 3150,
-  "./ki-dialog": 5626,
-  "./ki-drawer": 4953,
+  "./ki-dialog": 5969,
+  "./ki-drawer": 5044,
   "./ki-popover": 6326,
   "./ki-progress": 1800,
   "./ki-toast": 7556,

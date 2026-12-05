@@ -16,6 +16,7 @@ export type KiAccordionEvents = NonNullable<unknown>;
 
 export const KiAccordion: StencilReactComponent<KiAccordionElement, KiAccordionEvents, Components.KiAccordion> = /*@__PURE__*/ createComponent<KiAccordionElement, KiAccordionEvents, Components.KiAccordion>({
     tagName: 'ki-accordion',
+    propResetData: "{\"defaults\":{\"exclusive\":false},\"attributes\":{}}",
     elementClass: KiAccordionElement,
     events: {} as KiAccordionEvents,
     defineCustomElement: defineKiAccordion,

@@ -1,14 +1,14 @@
 import { isDownwardSwipe } from '#kimen-shared/ki-drawer-gesture';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { Ref } from 'react';
 import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import type { KiDrawerCloseReason, KiDrawerProps } from './generated/ki-drawer.js';
 import { resolveKiDrawerProps } from './generated/ki-drawer.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
-import { useOverlayDismissal } from './overlay-dismissal.js';
+import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { OverlayModal } from './overlay-modal.js';
+import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -32,6 +32,27 @@ function drawerSize(size: string | number | undefined, viewport: number, fallbac
 }
 
 export function KiDrawer(props: KiDrawerProps) {
+  const resolved = resolveKiDrawerProps(props);
+  const presentation = <DrawerPresentation {...resolved} />;
+  return presentation as typeof presentation | null;
+}
+
+function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
+  const { open: requested } = props;
+  const closeGuard = useRef(props.onKiClose);
+  useLayoutEffect(() => {
+    closeGuard.current = props.onKiClose;
+  }, [props.onKiClose]);
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
+  const { height, width } = useWindowDimensions();
+  const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
+    useOverlayDismissal<KiDrawerCloseReason>(
+      requested,
+      (reason): unknown => closeGuard.current?.({ reason }),
+      'method',
+      props.restoreFocus,
+      props.modal,
+    );
   const {
     children,
     closeLabel,
@@ -40,28 +61,34 @@ export function KiDrawer(props: KiDrawerProps) {
     headerActions,
     heading,
     initialFocus,
-    modal,
-    onKiClose,
     openerRef,
-    open: requested,
     placement,
-    restoreFocus,
     size,
-  } = resolveKiDrawerProps(props);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
-  const { height, width } = useWindowDimensions();
-  const { close, open } = useOverlayDismissal<KiDrawerCloseReason>(
-    requested,
-    (reason) => onKiClose?.({ reason }),
-    'method',
-  );
-  const { present, opacity } = useOverlayMotion(
+  } = usePresentedProps(props, open);
+
+  const {
+    present,
+    opacity: progress,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-motion-duration-medium-2'],
     tokens['ki-motion-easing-standard'],
+    true,
   );
-  const gesture = useRef<{ identifier: number; x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    if (modal) return;
+    if (open) shown();
+    else if (!present) settled();
+  }, [modal, open, present, shown, settled]);
+  const isPresented = () => isCurrent() && (!modal || attempt.openingId !== undefined);
+  const dismiss = (reason: KiDrawerCloseReason) => {
+    if (isPresented()) close(reason);
+  };
+  const gesture = useRef<{ openingId: number; identifier: number; x: number; y: number } | null>(
+    null,
+  );
   const bottom = placement === 'bottom';
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = tokens['ki-layout-spacing-md'];
@@ -70,7 +97,7 @@ export function KiDrawer(props: KiDrawerProps) {
 
   const towardStart = (placement === 'start') === (direction === 'ltr');
   const distance = tokens['ki-motion-distance-md'];
-  const translation = opacity.interpolate({
+  const translation = progress.interpolate({
     inputRange: [0, 1],
     outputRange: [bottom || !towardStart ? distance : -distance, zero],
   });
@@ -90,7 +117,7 @@ export function KiDrawer(props: KiDrawerProps) {
         role="dialog"
         accessibilityLabel={heading}
         style={{
-          opacity,
+          opacity: exitOpacity,
           transform: reducedMotion
             ? undefined
             : bottom
@@ -111,22 +138,34 @@ export function KiDrawer(props: KiDrawerProps) {
           <View
             testID="kimen-drawer-handle"
             onTouchStart={({ nativeEvent }) => {
+              if (!isPresented()) return;
               gesture.current = {
+                openingId: attempt.id,
                 identifier: nativeEvent.identifier,
                 x: nativeEvent.pageX,
                 y: nativeEvent.pageY,
               };
             }}
-            onTouchCancel={() => {
-              gesture.current = null;
+            onTouchCancel={({ nativeEvent }) => {
+              const start = gesture.current;
+              if (
+                isPresented() &&
+                start?.openingId === attempt.id &&
+                start.identifier === nativeEvent.identifier
+              ) {
+                gesture.current = null;
+              }
             }}
             onTouchEnd={({ nativeEvent }) => {
               const start = gesture.current;
-              gesture.current = null;
               if (
-                start?.identifier === nativeEvent.identifier &&
-                isDownwardSwipe(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y)
+                !isPresented() ||
+                start?.openingId !== attempt.id ||
+                start.identifier !== nativeEvent.identifier
               )
+                return;
+              gesture.current = null;
+              if (isDownwardSwipe(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y))
                 close('swipe');
             }}
             style={{
@@ -178,7 +217,7 @@ export function KiDrawer(props: KiDrawerProps) {
             <OverlayAction
               label={closeLabel}
               onPress={() => {
-                close('button');
+                dismiss('button');
               }}
               color={ink}
               size={tokens['ki-drawer-close-size']}
@@ -213,25 +252,33 @@ export function KiDrawer(props: KiDrawerProps) {
 
   if (modal) {
     return (
-      <OverlayModal
+      <KeyedOverlayModal
         present={present}
+        presentationId={attempt.id}
+        onShow={() => {
+          attempt.openingId = attempt.id;
+          shown();
+        }}
+        onSettled={settled}
+        interactive={open}
+        focusReady={open}
         label={heading}
         onEscape={() => {
-          close('escape');
+          dismiss('escape');
         }}
         onScrim={
           closeOnBackdrop
             ? () => {
-                close('backdrop');
+                dismiss('backdrop');
               }
             : undefined
         }
         openerRef={openerRef}
         initialFocus={initialFocus}
-        restoreFocus={restoreFocus}
+        restoration={restoration}
       >
         {panel}
-      </OverlayModal>
+      </KeyedOverlayModal>
     );
   }
   return present ? (
