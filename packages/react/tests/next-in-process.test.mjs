@@ -18,6 +18,9 @@ test('S18: the compiled App Router page renders the open sources and citation', 
     assert.match(response.body, /<details\b(?=[^>]*part="disclosure")(?=[^>]*\bopen="")[^>]*>/u);
     assert.match(response.body, /<a\b[^>]*href="#details"[^>]*aria-label="Source 1: Evidence"/u);
     assert.match(response.body, /<a\b[^>]*part="source"[^>]*data-source-id="evidence"/u);
+    assert.match(response.body, /<a id="safe-slot-url" href="\/details">Details<\/a>/u);
+    assert.match(response.body, /<a id="blocked-slot-url">Unavailable<\/a>/u);
+    assert.match(response.body, /<iframe id="blocked-slot-frame" title="Preview"><\/iframe>/u);
     assert.doesNotMatch(
       response.body,
       /BAILOUT_TO_CLIENT_SIDE_RENDERING|NEXT_HTTP_ERROR_FALLBACK/u,

@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { HydratedHost } from './next-client.js';
+import { hasExecutableSlotUrl } from './slot-url-policy.js';
 
 interface ServerComponentOptions {
   tagName: string;
@@ -145,6 +146,14 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
     return;
   }
   const attribute = slotAttributeName(node, name);
+  if (node.localName === 'iframe' && attribute.toLowerCase() === 'srcdoc') return;
+  if (
+    node.localName === 'meta' &&
+    /^http-?equiv$/iu.test(attribute) &&
+    typeof value === 'string' &&
+    /^refresh$/iu.test(value.trim())
+  )
+    return;
   if (node.localName === 'template' && attribute.toLowerCase() === 'shadowrootmode') {
     throw new TypeError('Server-rendered slots cannot declare shadow roots');
   }
@@ -163,7 +172,8 @@ function setAttribute(node: HTMLElement | SVGElement, name: string, value: unkno
     attribute.startsWith('data-') ||
     booleanStrings.has(attribute.toLowerCase())
   ) {
-    node.setAttribute(attribute, String(value));
+    const text = String(value);
+    if (!hasExecutableSlotUrl(node.localName, attribute, text)) node.setAttribute(attribute, text);
   } else if (value) {
     node.setAttribute(attribute, '');
   }
@@ -341,7 +351,9 @@ export function createServerComponent<
         ? properties[name]
         : Object.values(properties).find((attribute) => attribute === name);
       if (attribute !== undefined) {
-        node.setAttribute(attribute, String(hydrateModule.serializeProperty(value)));
+        const text = String(hydrateModule.serializeProperty(value));
+        if (!hasExecutableSlotUrl(node.localName, attribute, text))
+          node.setAttribute(attribute, text);
         return;
       }
     }

@@ -1,6 +1,7 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
 import { idReferences } from './ssr-id-references.mjs';
 import { deferredAction, needsEnhancement } from './ssr-native-actions.mjs';
+import { hasExecutableSlotUrl } from '../../react/src/slot-url-policy.ts';
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
 const authoredReferences = [
@@ -196,6 +197,8 @@ export function checkFirstPaint(root, authored) {
       )
         failures.add(`${node.localName} invalid style="${style}"`);
       for (const { name, value } of node.attributes) {
+        if (hasExecutableSlotUrl(node.localName, name, value))
+          failures.add(`${node.localName} has an executable URL in ${name}`);
         if (invalidValue.test(value) && source?.getAttribute(name) !== value)
           failures.add(`${node.localName} invalid ${name}="${value}"`);
         if (idReferences.includes(name)) {

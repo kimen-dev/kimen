@@ -58,6 +58,15 @@ export default async function Page() {
       <section dir="rtl">
         <KiCalendar id="rtl-calendar" date="2026-12-05" />
       </section>
+      <KiAlert hidden id="slot-url-check">
+        <a id="safe-slot-url" href="/details">
+          Details
+        </a>
+        <a id="blocked-slot-url" href={' \tJaVa\nscript:void 0'}>
+          Unavailable
+        </a>
+        <iframe id="blocked-slot-frame" title="Preview" src="data:text/html,Preview" />
+      </KiAlert>
       <Interaction />
       <GlobalAttributes revised={(await cookies()).has('updated-attributes')} />
       <Link href="/attributes">Open attribute fixture</Link>

@@ -97,3 +97,19 @@ it('S18: global attributes retain their native client mount values', async () =>
   expect(visible.props).not.toHaveProperty('attributes.hidden');
   expect(visible.props).not.toHaveProperty('attributes.inert');
 });
+
+it('S18: static slot URL attributes retain links and discard executable destinations', async () => {
+  const page = await KiAlert({
+    children: [
+      createElement('a', { href: '/details' }, 'Details'),
+      createElement('a', { href: ' \tJaVa\nscript:void 0' }, 'Unavailable'),
+      createElement('button', { formAction: 'javascript:void 0' }, 'Save'),
+      createElement('iframe', { title: 'Preview', src: 'data:text/html,Preview' }),
+      createElement('svg', null, createElement('use', { xlinkHref: 'javascript:void 0' })),
+    ],
+  });
+  const html = renderToStaticMarkup(page);
+  expect(html).toContain('<a href="/details">Details</a>');
+  expect(html).toContain('<a>Unavailable</a>');
+  expect(html).not.toMatch(/(?:href|forma[cC]tion)="[^"]*script:|data:text\/html/u);
+});
