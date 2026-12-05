@@ -352,6 +352,15 @@ export class KiInput {
     this.syncValidity();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const input = this.host.shadowRoot?.querySelector('input');
+    if (input?.defaultValue === this.value && input.value !== this.value) {
+      this.customErrorWithdrawn = true;
+      this.value = input.value;
+    }
+  }
+
   componentDidLoad(): void {
     this.syncFormValue();
     this.syncValidity();

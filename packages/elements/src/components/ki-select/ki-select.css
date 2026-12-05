@@ -379,7 +379,22 @@
   cursor: not-allowed;
 }
 
-.data-slot,
+.data-slot {
+  display: none;
+}
+
+.native-fallback {
+  background: var(--_ki-select-bg);
+  color: var(--_ki-select-fg);
+  font: inherit;
+  inline-size: 100%;
+  min-block-size: var(--_ki-select-height);
+}
+
+.native-fallback[aria-invalid="true"] {
+  box-shadow: var(--ki-focus-danger);
+}
+
 .validity-donor {
   display: none;
 }

@@ -79,6 +79,8 @@ export class KiRadioGroup {
   private readonly labelId = 'group-label';
   private rosterObserver?: MutationObserver;
   private resetValue = '';
+  private initialRoster = true;
+  private earlyResetValue: string | undefined;
   private group: HTMLElement | undefined;
   private labelElement: HTMLElement | undefined;
   private suppressValueWatch = false;
@@ -341,7 +343,7 @@ export class KiRadioGroup {
     // The roster observer was released too, and the options may have changed
     // while the group was out of the document. On the first connection the
     // slot is not rendered yet: componentDidLoad reads the roster.
-    this.syncRoster();
+    if (!this.initialRoster) this.syncRoster();
   }
 
   componentWillLoad(): void {
@@ -352,7 +354,8 @@ export class KiRadioGroup {
   }
 
   componentDidLoad(): void {
-    if (Build.isBrowser) this.syncRoster();
+    this.initialRoster = false;
+    if (Build.isBrowser) this.syncRoster(true);
     else this.reconcileSelection();
   }
 
@@ -369,7 +372,8 @@ export class KiRadioGroup {
   }
 
   formAssociatedCallback(): void {
-    this.resetValue = this.value;
+    this.resetValue = this.earlyResetValue ?? this.value;
+    this.earlyResetValue = undefined;
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -384,7 +388,7 @@ export class KiRadioGroup {
   }
 
   private readonly handleSlotChange = (): void => {
-    this.syncRoster();
+    if (!this.initialRoster) this.syncRoster();
   };
 
   private readonly handleInvalid = (): void => {
@@ -475,7 +479,7 @@ export class KiRadioGroup {
     input.click();
   };
 
-  private syncRoster(): void {
+  private syncRoster(adoptEarlyEdit = false): void {
     const slot = this.host.shadowRoot?.querySelector('slot');
     if (!slot) {
       // Nothing rendered yet: there is no roster to read.
@@ -509,6 +513,20 @@ export class KiRadioGroup {
       // when that render lands in its shadow root.
       if (radio.shadowRoot && !this.inputFor(radio)) {
         this.rosterObserver.observe(radio.shadowRoot, { childList: true });
+      }
+    }
+    if (adoptEarlyEdit && !this.effectiveDisabled) {
+      const edits = this.roster.filter((radio) => {
+        const input = this.inputFor(radio);
+        return input?.checked && !input.defaultChecked && !this.isOutOfReach(radio);
+      });
+      const edited = edits.find((radio) => radio.shadowRoot?.activeElement) ?? edits[0];
+      if (edited) {
+        this.earlyResetValue = this.resetValue = this.value;
+        this.pendingValue = '';
+        this.customErrorWithdrawn = true;
+        this.setSelectedRadio(edited);
+        return;
       }
     }
     this.reconcileSelection();

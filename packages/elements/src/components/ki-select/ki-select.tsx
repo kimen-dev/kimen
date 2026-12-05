@@ -223,6 +223,8 @@ export class KiSelect {
     | Promise<{ createManagedListbox: typeof createManagedListbox }>
     | undefined;
   private donorElement?: HTMLSelectElement;
+  private hadNativeSelect = false;
+  private restoreNativeFocus = false;
   // True while `value` is written to project the selection, so the watch does
   // not take the projection for a new request and drop the pending one.
   private projecting = false;
@@ -332,12 +334,28 @@ export class KiSelect {
   }
 
   private componentWillLoad(): void {
-    if (!Build.isBrowser) this.reconcileRoster();
+    if (!Build.isBrowser) {
+      this.reconcileRoster();
+      return;
+    }
+    const root = this.host.shadowRoot;
+    const native = root?.querySelector<HTMLSelectElement>('select:not(.validity-donor)');
+    if (!native) return;
+    this.hadNativeSelect = true;
+    this.restoreNativeFocus = root?.activeElement === native;
+    const defaultValue =
+      Array.from(native.options).find((option) => option.hasAttribute('selected'))?.value ?? '';
+    if (!this.effectiveDisabled && native.value !== defaultValue && defaultValue === this.value) {
+      this.customErrorWithdrawn = true;
+      this.requestValue(native.value);
+      this.syncSelection();
+    }
   }
 
   componentDidLoad(): void {
     if (Build.isBrowser) this.reconcileRoster();
     this.syncValidity();
+    if (this.restoreNativeFocus) this.triggerElement?.focus({ preventScroll: true });
   }
 
   disconnectedCallback(): void {
@@ -729,6 +747,12 @@ export class KiSelect {
 
     const submittedValue = selectFormValue(this.selectedOption);
     this.internals.setFormValue(submittedValue);
+    if (
+      this.hadNativeSelect &&
+      this.donorElement &&
+      this.donorElement.value !== (submittedValue ?? '')
+    )
+      this.donorElement.value = submittedValue ?? '';
 
     // `required` is read from the property, never from the host attribute:
     // Stencil un-reflects a cleared property only at the next render, so the
@@ -793,6 +817,8 @@ export class KiSelect {
 
   render() {
     const selected = this.selectedOption;
+    const nativeId = `${this.triggerId}-native`;
+    const nativeOptions = !Build.isBrowser || this.hadNativeSelect;
     const displayValue = selected?.label ?? this.placeholder;
     const activeId = this.open ? this.roster[this.highlightedIndex]?.id : undefined;
     // A listener can reopen during the commit before Stencil renders the
@@ -822,64 +848,93 @@ export class KiSelect {
     // Fixed nodes use stable keys to avoid shipping Stencil's generated hashes.
     return (
       <Host key="select">
-        <label key="label" id={this.labelId} part="label" htmlFor={this.triggerId}>
+        <label
+          key="label"
+          id={this.labelId}
+          part="label"
+          htmlFor={Build.isBrowser ? this.triggerId : nativeId}
+        >
           {this.label}
           {h(LabelHint, { hint: fieldText(this.labelHint) })}
         </label>
-        <button
-          key="trigger"
-          ref={triggerRef}
-          id={this.triggerId}
-          part="trigger"
-          type="button"
-          tabIndex={this.effectiveDisabled ? -1 : 0}
-          role="combobox"
-          aria-expanded={this.open ? 'true' : 'false'}
-          aria-controls={this.listboxId}
-          aria-activedescendant={activeId}
-          aria-required={this.required ? 'true' : null}
-          aria-invalid={fieldInvalid(messages)}
-          aria-describedby={fieldDescribedBy(messages)}
-          disabled={this.effectiveDisabled}
-          onClick={this.handleTriggerClick}
-          onKeyDown={this.handleKeyDown}
+        <select
+          key="donor"
+          ref={this.setDonorRef}
+          {...(nativeOptions && { id: nativeId })}
+          class={Build.isBrowser ? 'validity-donor' : 'native-fallback'}
+          {...(Build.isBrowser && { tabIndex: -1 })}
+          aria-hidden={Build.isBrowser ? 'true' : undefined}
+          aria-describedby={!Build.isBrowser ? fieldDescribedBy(messages) : undefined}
+          aria-invalid={!Build.isBrowser ? fieldInvalid(messages) : undefined}
+          disabled={!Build.isBrowser && this.effectiveDisabled}
+          required={Build.isBrowser || this.required}
         >
-          <span
-            key="value"
-            part="value"
-            {...selected?.language}
-            data-placeholder={selected ? null : 'true'}
+          {nativeOptions && (
+            <option key="empty" value="" selected={!selected}>
+              {this.placeholder}
+            </option>
+          )}
+          {nativeOptions &&
+            this.roster.map((option) => (
+              <option
+                key={option.id}
+                value={option.value}
+                disabled={option.disabled}
+                selected={option === selected}
+                {...option.language}
+              >
+                {option.label}
+              </option>
+            ))}
+        </select>
+        {Build.isBrowser && (
+          <button
+            key="trigger"
+            ref={triggerRef}
+            id={this.triggerId}
+            part="trigger"
+            type="button"
+            tabIndex={this.effectiveDisabled ? -1 : 0}
+            role="combobox"
+            aria-expanded={this.open ? 'true' : 'false'}
+            aria-controls={this.listboxId}
+            aria-activedescendant={activeId}
+            aria-required={this.required ? 'true' : null}
+            aria-invalid={fieldInvalid(messages)}
+            aria-describedby={fieldDescribedBy(messages)}
+            disabled={this.effectiveDisabled}
+            onClick={this.handleTriggerClick}
+            onKeyDown={this.handleKeyDown}
           >
-            {displayValue}
-          </span>
-          <span key="indicator" part="indicator" aria-hidden="true" />
-        </button>
+            <span
+              key="value"
+              part="value"
+              {...selected?.language}
+              data-placeholder={selected ? null : 'true'}
+            >
+              {displayValue}
+            </span>
+            <span key="indicator" part="indicator" aria-hidden="true" />
+          </button>
+        )}
         {h(FieldMessage, messages)}
-        <div
-          key="listbox"
-          ref={this.setListboxRef}
-          id={this.listboxId}
-          part="listbox"
-          role="listbox"
-          aria-labelledby={this.labelId}
-          popover="manual"
-          hidden={!this.open}
-        >
-          {this.roster.map((option, index) => this.renderOption(option, index))}
-        </div>
+        {Build.isBrowser && (
+          <div
+            key="listbox"
+            ref={this.setListboxRef}
+            id={this.listboxId}
+            part="listbox"
+            role="listbox"
+            aria-labelledby={this.labelId}
+            popover="manual"
+            hidden={!this.open}
+          >
+            {this.roster.map((option, index) => this.renderOption(option, index))}
+          </div>
+        )}
         <div key="data-slot" class="data-slot" hidden>
           <slot key="options" onSlotchange={this.handleSlotChange} />
         </div>
-        {Build.isBrowser && (
-          <select
-            key="donor"
-            ref={this.setDonorRef}
-            class="validity-donor"
-            tabindex="-1"
-            aria-hidden="true"
-            required
-          />
-        )}
       </Host>
     );
   }

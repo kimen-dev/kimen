@@ -125,6 +125,23 @@ const expandedTree = `<ki-tree label="Project files">
 </ki-tree>`;
 
 export const browserFixtures = {
+  'early-native-controls': {
+    document: fixtureDocument(
+      'early-native-controls',
+      `<form id="native-edits">
+        <ki-checkbox name="updates" value="yes">Updates</ki-checkbox>
+        <ki-switch name="notify" checked>Notify</ki-switch>
+        <ki-input name="topic" label="Topic" value="Original"></ki-input>
+        <ki-radio-group name="region" value="us" label="Region">
+          <ki-radio value="us">United States</ki-radio><ki-radio value="eu">Europe</ki-radio>
+        </ki-radio-group>
+        <ki-select name="choice" label="Choice" value="one">
+          <ki-option value="one">One</ki-option><ki-option value="two">Two</ki-option>
+        </ki-select>
+      </form>`,
+    ),
+    registration: lazyRegistration,
+  },
   'alert-dismiss': {
     document: fixtureDocument(
       'alert-dismiss',

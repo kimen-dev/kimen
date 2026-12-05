@@ -191,6 +191,62 @@ async function withSsrFixture<T>(
   );
 }
 
+export const ssrEarlyNativeControls = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'early-native-controls', async ({ fixture, errors, release }) => {
+    const checkbox = fixture.locator('ki-checkbox input');
+    const toggle = fixture.locator('ki-switch input');
+    const input = fixture.locator('ki-input input');
+    const radio = fixture.locator('ki-radio[value="eu"] input');
+    const select = fixture.locator('ki-select select');
+    await checkbox.check();
+    await toggle.uncheck();
+    await input.fill('Early edit');
+    await input.evaluate((field: HTMLInputElement) => field.setSelectionRange(1, 5));
+    await radio.check();
+    await select.selectOption('two');
+    await checkbox.focus();
+    const fields = [checkbox, toggle, input, radio, select];
+    const original = await Promise.all(fields.map((field) => field.elementHandle()));
+    const form = fixture.locator('#native-edits');
+    const values = () => form.evaluate((node: HTMLFormElement) => Array.from(new FormData(node)));
+    const before = await values();
+    release();
+    await waitForUpgrade(fixture, [
+      'ki-checkbox',
+      'ki-switch',
+      'ki-input',
+      'ki-radio-group',
+      'ki-select',
+    ]);
+    await fixture.locator('ki-select [part="trigger"]').waitFor({ state: 'visible' });
+    await fixture.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    const same = await Promise.all(
+      fields.map((field, index) =>
+        field.evaluate((node, previous) => node === previous, original[index]),
+      ),
+    );
+    const focused = await checkbox.evaluate((node) => node.matches(':focus'));
+    const selection = await input.evaluate((node: HTMLInputElement) => [
+      node.selectionStart,
+      node.selectionEnd,
+    ]);
+    const checked = await Promise.all([
+      checkbox.isChecked(),
+      toggle.isChecked(),
+      radio.isChecked(),
+    ]);
+    const after = await values();
+    await form.evaluate((node: HTMLFormElement) => node.reset());
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector<HTMLFormElement>('#native-edits');
+      return form && new FormData(form).get('choice') === 'one';
+    });
+    return { before, after, reset: await values(), same, focused, selection, checked, errors };
+  }),
+);
+
 export const ssrAlertDismiss = defineBrowserCommand(async ({ page }) =>
   withSsrFixture(page, 'delayed', 'alert-dismiss', async ({ fixture, errors, release }) => {
     const dismiss = fixture.locator('ki-alert [part="dismiss"]');
@@ -479,7 +535,13 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
           variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
         }
       }
-      const invalidSelectRing = await ring('#country [part="trigger"]');
+      const selectRing = async (id: string) => {
+        const native = fixture.locator(`#${id} .native-fallback`);
+        if (await native.isVisible())
+          return native.evaluate((node) => getComputedStyle(node).boxShadow);
+        return ring(`#${id} [part="trigger"]`);
+      };
+      const invalidSelectRing = await selectRing('country');
       return {
         corrections,
         variantPaint,
@@ -491,8 +553,7 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          invalidSelectRing !== 'none' &&
-          invalidSelectRing !== (await ring('#valid-country [part="trigger"]')),
+          invalidSelectRing !== 'none' && invalidSelectRing !== (await selectRing('valid-country')),
         groupPaint: await fixture
           .locator('#regions')
           .getByRole('group', { name: 'Regions', exact: true })

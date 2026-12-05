@@ -10,6 +10,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { earlyCheckedEdit } from '../../utils/early-checked-edit';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { FieldMessage, fieldDescribedBy, fieldInvalid, fieldText } from '../../utils/field-message';
 import { forwardHostClick } from '../../utils/host-click';
@@ -147,6 +148,7 @@ export class KiSwitch {
 
   private input: HTMLInputElement | undefined;
   private resetChecked = false;
+  private earlyDefaultChecked: boolean | undefined;
   private releaseHostClick: (() => void) | undefined;
 
   /** Whether the default slot holds label content (S33, S34). */
@@ -239,6 +241,16 @@ export class KiSwitch {
     });
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const input = this.host.shadowRoot?.querySelector('input');
+    const edit = earlyCheckedEdit(input, this.checked);
+    if (edit === undefined) return;
+    this.earlyDefaultChecked = this.resetChecked = this.checked;
+    this.customErrorWithdrawn = true;
+    this.checked = edit;
+  }
+
   componentDidLoad(): void {
     this.syncInput();
     this.syncFormValue();
@@ -277,7 +289,8 @@ export class KiSwitch {
   }
 
   formAssociatedCallback(): void {
-    this.resetChecked = this.checked;
+    this.resetChecked = this.earlyDefaultChecked ?? this.checked;
+    this.earlyDefaultChecked = undefined;
     this.syncFormValue();
   }
 

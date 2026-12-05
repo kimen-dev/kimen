@@ -400,3 +400,32 @@ declare module 'vitest/browser' {
 it('S19: Dismiss leaves the tab order until its original action works', async () => {
   expect(await commands.ssrAlertDismiss()).toEqual({ skipped: true, focused: true, errors: [] });
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrEarlyNativeControls: () => Promise<unknown>;
+  }
+}
+
+it('S17: edited native component fields retain their nodes, state and form values on upgrade', async () => {
+  expect(await commands.ssrEarlyNativeControls()).toEqual({
+    before: [],
+    after: [
+      ['updates', 'yes'],
+      ['topic', 'Early edit'],
+      ['region', 'eu'],
+      ['choice', 'two'],
+    ],
+    reset: [
+      ['notify', 'on'],
+      ['topic', 'Original'],
+      ['region', 'us'],
+      ['choice', 'one'],
+    ],
+    same: [true, true, true, true, true],
+    focused: true,
+    selection: [1, 5],
+    checked: [true, false, true],
+    errors: [],
+  });
+});

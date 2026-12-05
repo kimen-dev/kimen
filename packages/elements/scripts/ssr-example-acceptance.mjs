@@ -164,7 +164,7 @@ function assertComponentChoices(authored, output) {
       assert.ok(host, tag);
       if (tag === 'ki-select') {
         assert.equal(
-          renderedPart(host, '[part="value"]')?.textContent?.trim(),
+          renderedPart(host, 'select > option[selected]')?.textContent?.trim(),
           optionName(control, value),
           tag,
         );

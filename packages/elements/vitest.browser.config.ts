@@ -24,6 +24,7 @@ import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
   ssrAlertDismiss,
+  ssrEarlyNativeControls,
   ssrBooleans,
   ssrOpenDialog,
   ssrDisabledCheckboxGroup,
@@ -322,6 +323,7 @@ export default defineConfig({
         followDocPagination,
         ssrBadgePilot,
         ssrAlertDismiss,
+        ssrEarlyNativeControls,
         ssrBooleans,
         ssrOpenDialog,
         ssrDisabledCheckboxGroup,
