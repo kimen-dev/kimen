@@ -282,6 +282,33 @@ if (probe) {
     },
   );
 
+  it('S10 fits the exact Android host bounds when a landscape cutout exceeds the fallback', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(I18nManager, 'isRTL', false);
+    jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+      ...DeviceInfo.getConstants(),
+      isEdgeToEdge: true,
+    });
+    const dimensions = { width: 600, height: 320, scale: 1, fontScale: 1 };
+    jest.spyOn(Dimensions, 'get').mockReturnValue(dimensions);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" size="100%" />, {
+      safeAreaInsets: { top: 14, bottom: 29, start: 64, end: 35 },
+    });
+    const root = modalContainer();
+    const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+    const container = first([panel.parent].filter((node) => node !== null));
+    const [, , drawer] = measureYoga(probe, dimensions.width, dimensions.height, [
+      yogaNode(-1, styles(area)),
+      yogaNode(0, styles(container)),
+      yogaNode(1, styles(panel)),
+      yogaNode(2, { height: dimensions.height }),
+    ]);
+    expect(drawer).toEqual({ x: 64, y: 14, width: 501, height: 277 });
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
+  });
+
   it.each([
     { width: 320, height: 600, windowHeight: 600, top: 30, bottom: 48, inline: 0 },
     { width: 320, height: 600, windowHeight: 528, top: 30, bottom: 72, inline: 0 },
@@ -322,6 +349,7 @@ if (probe) {
         paddingEnd: inline,
       });
       expect(modal().props.navigationBarTranslucent).toBe(true);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('exact display cutout bounds'));
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
 
       const [, , drawer] = measureYoga(probe, width, height, [

@@ -71,10 +71,14 @@ Feature: Native overlay primitives
     Then the measured panel fits inside the updated usable screen area
 
   # S10
-  Scenario: An Android drawer stays above the navigation bar
+  Scenario: An Android drawer respects the available system-bar bounds
     Given a fitted or edge-to-edge Android window
     When a bottom drawer opens
-    Then the drawer fits within the usable screen area
+    Then it fits within the fitted window or the host's complete inset snapshot
+    And without a snapshot in edge-to-edge mode it reserves the measured status-bar
+      height with a 24 dp minimum, at least 48 dp at the bottom, and at least 48 dp
+      on each landscape inline edge, increasing the estimate where dimensions differ
+    And exact display cutout bounds require the host's complete inset snapshot
 ```
 
 ## Scenario Family Coverage

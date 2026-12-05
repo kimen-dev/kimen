@@ -53,7 +53,7 @@ export function OverlayModal({
   useEffect(() => {
     if (__DEV__ && present && estimated) {
       console.warn(
-        '[Kimen] Android edge-to-edge modal is using fallback padding. Pass safeAreaInsets to KimenThemeProvider for the full window.',
+        '[Kimen] Android edge-to-edge modal is using estimated system-bar padding. Pass the full safeAreaInsets snapshot to KimenThemeProvider for exact display cutout bounds.',
       );
     }
   }, [estimated, present]);
