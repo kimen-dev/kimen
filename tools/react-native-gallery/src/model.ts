@@ -5,6 +5,7 @@ import type {
   NativeThemeSource,
   NativeTokenGroup,
 } from '@kimen/react-native/theme';
+import type { AccessibilityRole, Role } from 'react-native';
 
 export interface ThemeEntry {
   readonly id: string;
@@ -25,6 +26,39 @@ export interface DeviceCheck {
   readonly id: string;
   readonly outcome: string;
   readonly states?: readonly string[];
+  readonly exercises?: readonly DeviceExercise[];
+}
+
+type DeviceTarget =
+  | { readonly role: AccessibilityRole | Role; readonly name: string; readonly index?: number }
+  | { readonly label: string }
+  | { readonly text: string }
+  | { readonly testId: string };
+
+export type ExerciseStep =
+  | {
+      readonly op: 'press' | 'visible' | 'absent' | 'passive' | 'target' | 'focus' | 'longPress';
+      readonly target: DeviceTarget;
+    }
+  | {
+      readonly op: 'type' | 'event' | 'accessibility';
+      readonly target: DeviceTarget;
+      readonly value: string;
+    }
+  | {
+      readonly op: 'style' | 'prop';
+      readonly target: DeviceTarget;
+      readonly key: string;
+      readonly value: unknown;
+    }
+  | { readonly op: 'state'; readonly target: DeviceTarget; readonly value: object }
+  | { readonly op: 'announcement'; readonly value: string }
+  | { readonly op: 'swipe'; readonly target: DeviceTarget; readonly x: number; readonly y: number }
+  | { readonly op: 'scrollBack' | 'scrollEnd' | 'compact' | 'scrimInside' | 'scrimOutside' };
+
+interface DeviceExercise {
+  readonly state: string;
+  readonly steps: readonly ExerciseStep[];
 }
 
 interface FixtureState {

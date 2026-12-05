@@ -6,8 +6,8 @@
   "scripts": {
     "build": "node scripts/generate.mjs",
     "start": "node scripts/generate.mjs && expo start",
-    "test": "node --test tests/*.test.mjs && node scripts/generate.mjs && jest --runInBand",
-    "typecheck": "node scripts/generate.mjs && tsc --noEmit"
+    "test": "node --test tests/*.test.mjs && node scripts/generate.mjs --fixtures-only && jest --runInBand",
+    "typecheck": "node scripts/generate.mjs --fixtures-only && tsc --noEmit"
   },
   "dependencies": {
     "@kimen/react-native": "workspace:*",

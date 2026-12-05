@@ -940,6 +940,7 @@ function ProgrammaticOpenExample({ node }: { readonly node: FixtureNode }) {
 }
 
 function TraversalExample({ node }: { readonly node: FixtureNode }) {
+  const feedback = use(ActionFeedback);
   const [selected, setSelected] = useState<string>();
   const [toolbar, setToolbar] = useState(true);
   const toggle = node.state?.demo === 'toggle-toolbar';
@@ -957,7 +958,15 @@ function TraversalExample({ node }: { readonly node: FixtureNode }) {
         />
       )}
       {stop(copy.earlierControl)}
-      {nativeExample(node, 0, toggle ? { toolbar } : undefined)}
+      {nativeExample(
+        node,
+        0,
+        node.tag === 'ki-fab'
+          ? { onClick: () => feedback?.(String(node.props['label'] ?? node.children[0])) }
+          : toggle
+            ? { toolbar }
+            : undefined,
+      )}
       {node.tag !== 'ki-fab' && stop(copy.laterControl)}
     </>
   );
@@ -1024,12 +1033,13 @@ function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
       ) : (
         <GalleryText>{copy.dismissals(dismissed)}</GalleryText>
       )}
-      {!passive && action && <GalleryText>{action}</GalleryText>}
+      {!passive && action && <GalleryText>{copy.activated(action)}</GalleryText>}
     </>
   );
 }
 
 function ExampleContent({ node }: { readonly node: FixtureNode }) {
+  const feedback = use(ActionFeedback);
   switch (node.state?.demo) {
     case 'alert-actions':
     case 'passive-alert':
@@ -1057,6 +1067,35 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   if (node.tag === 'ki-menu') return <MenuExample node={node} />;
   if (node.tag === 'ki-popover') return <PopoverExample node={node} />;
   if (node.tag === 'ki-card') return <CardExample node={node} />;
+  const label = String(node.props['label'] ?? node.children[0] ?? node.tag);
+  if (node.tag === 'ki-button' || node.tag === 'ki-icon-button' || node.tag === 'ki-fab') {
+    const props = node.props['href']
+      ? node.props
+      : { ...node.props, onClick: () => feedback?.(label) };
+    return <>{paint({ ...node, props }, 0)}</>;
+  }
+  if (node.tag === 'ki-fab-menu-item')
+    return nativeExample(node, 0, { onKiSelect: () => feedback?.(label) });
+  if (node.tag === 'ki-prompt-input')
+    return (
+      <>
+        {paint(
+          {
+            ...node,
+            props: { ...node.props, onKiSubmit: ({ text }: { text: string }) => feedback?.(text) },
+          },
+          0,
+        )}
+      </>
+    );
+  if (node.tag === 'ki-plan') {
+    const heading = String(node.props['heading'] ?? '');
+    return nativeExample(node, 0, {
+      onKiPlanApprove: () => feedback?.(`Approve ${heading}`),
+      onKiPlanEdit: () => feedback?.(`Edit ${heading}`),
+      onKiPlanReject: () => feedback?.(`Reject ${heading}`),
+    });
+  }
   return <>{paint(node, 0)}</>;
 }
 

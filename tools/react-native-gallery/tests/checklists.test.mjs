@@ -38,7 +38,10 @@ test('every previously applicable device row links to an exercise on its page', 
   );
   assert.equal(Object.values(prior).flat().length, 155);
   const gallery = fileURLToPath(new URL('../', import.meta.url));
-  execFileSync(process.execPath, ['scripts/generate.mjs'], { cwd: gallery, stdio: 'pipe' });
+  execFileSync(process.execPath, ['scripts/generate.mjs', '--fixtures-only'], {
+    cwd: gallery,
+    stdio: 'pipe',
+  });
   const pages = JSON.parse(readFileSync(new URL('../generated/pages.json', import.meta.url)));
   const missing = [];
   for (const [tag, ids] of Object.entries(prior)) {
@@ -50,12 +53,27 @@ test('every previously applicable device row links to an exercise on its page', 
       const row = page?.checks.find((check) => check.id === id);
       if (
         !row?.states?.length ||
-        row.states.some((state) => !page.states.some(({ id: key }) => key === state))
+        row.states.some(
+          (state) =>
+            !page.states.some(({ id: key }) => key === state) ||
+            !row.exercises?.some((exercise) => exercise.state === state && exercise.steps.length),
+        )
       )
         missing.push(`${tag}: ${id}`);
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('generation rejects a real state that has no executable scenario outcome', () => {
+  const tag = 'ki-icon';
+  assert.throws(
+    () =>
+      deviceChecks(tag, manifest[tag].traceability, workspace, [{ id: 'alternate' }], {
+        '069-ki-icon S2': ['alternate'],
+      }),
+    /ki-icon.*069-ki-icon S2.*no executable outcome.*alternate/u,
+  );
 });
 
 test('generation rejects an explicitly declared scenario that is not applicable on native', () => {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { checklistExercise } from './device-exercises.mjs';
 
 const explicitDeviceCheck = /^\*\*Device check\.\*\*\s+/u;
 const deviceOutcome =
@@ -37,7 +38,8 @@ export function deviceChecks(tag, traceability, workspace, states, declarations 
       );
     }
     const instruction = outcome.replace(explicitDeviceCheck, '').replaceAll('`', '');
-    checks.push({ id, outcome: instruction, states: required });
+    const exercises = required.map((state) => checklistExercise(tag, id, state));
+    checks.push({ id, outcome: instruction, states: required, exercises });
   }
   for (const id of Object.keys(declarations)) {
     const row = rows.get(id);

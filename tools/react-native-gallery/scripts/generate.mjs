@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -135,3 +136,15 @@ writeFileSync(join(output, 'glyph-witnesses.json'), `${JSON.stringify(glyphWitne
 console.log(
   `Generated ${tags.length} component pages, ${pages.reduce((total, page) => total + page.examples.length, 0)} example states and ${themes.length} themes.`,
 );
+if (!process.argv.includes('--fixtures-only')) {
+  execFileSync(
+    process.execPath,
+    [
+      join(gallery, 'node_modules/jest/bin/jest.js'),
+      '--runInBand',
+      '--runTestsByPath',
+      'tests/checklist-exercises.test.tsx',
+    ],
+    { cwd: gallery, stdio: 'inherit' },
+  );
+}

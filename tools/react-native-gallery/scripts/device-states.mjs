@@ -165,8 +165,12 @@ export function declareDeviceStates(examples) {
       state: { id, title, ...(demo ? { demo } : {}) },
     });
   }
-  const routeCard = ({ props }) => props.href === '#incident-42';
-  name('ki-card', routeCard, 'card-link', 'Linked incident', 'routing');
+  name(
+    'ki-card',
+    ({ slots }) => slots.header?.some((child) => child.props?.href === '/projects'),
+    'card-link',
+    'Linked Projects header',
+  );
   name(
     'ki-pagination',
     ({ props }) => props.page === 5,
@@ -256,13 +260,18 @@ export function declareDeviceStates(examples) {
   const address = examples['ki-form'].find(({ props }) => props.heading === 'Shipping address');
   const [city] = address.children;
   add('ki-form', address, 'invalid-address', 'Submit with two required fields empty', {
-    children: [
-      { ...city, props: { ...city.props, errorText: 'Enter the city' } },
-      {
-        ...city,
-        props: { ...city.props, label: 'Postal code', errorText: 'Enter the postal code' },
+    props: {
+      ...address.props,
+      schema: {
+        type: 'object',
+        required: ['city', 'postalCode'],
+        properties: {
+          city: { type: 'string', title: city.props.label },
+          postalCode: { type: 'string', title: 'Postal code' },
+        },
       },
-    ],
+      requiredFieldLabel: 'Enter a value',
+    },
   });
   const conversation = examples['ki-conversation'].find(({ props }) => props.stickToBottom);
   add(

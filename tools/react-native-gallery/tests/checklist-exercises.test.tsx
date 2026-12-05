@@ -1,0 +1,202 @@
+// @spec:295-react-native-expo-gallery
+import { expect, it, jest } from '@jest/globals';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { AccessibilityInfo, Image, Platform, StyleSheet, View } from 'react-native';
+import { requireNativeModule } from 'expo';
+import type * as ReactNative from 'react-native';
+import type { TestInstance } from 'test-renderer';
+import { themes } from '../generated/registry';
+import { Gallery, pages } from '../src/Gallery';
+import { copy } from '../src/copy';
+import type { ExerciseStep } from '../src/model';
+import { layoutOverlay, measureOverlays, scrollTranscript } from './overlay-layout';
+import { inspectFocus, inspectTouchTargets, visible } from './rendered-invariants';
+
+jest.mock('expo', () => ({ requireNativeModule: jest.fn(), Clipboard: {} }));
+jest.mock('react-native', () => {
+  const native = jest.requireActual<typeof ReactNative>('react-native');
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(native),
+      SafeAreaView: { value: native.View },
+    },
+  );
+});
+
+const theme = themes[0];
+if (!theme) throw new Error('The gallery has no theme for checklist verification');
+const focusColors = new Set(
+  [
+    theme.select().tokens,
+    ...theme.groups.map((group) => group.select({ scheme: 'light' })),
+  ].flatMap(Object.values),
+);
+
+function bounds(x: number, y: number) {
+  return { nativeEvent: { pageX: x, pageY: y, identifier: 0 } };
+}
+
+async function runStep(example: TestInstance, step: ExerciseStep) {
+  if (step.op === 'announcement') {
+    const regular = jest.mocked(AccessibilityInfo.announceForAccessibility).mock.calls;
+    const queued = jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions).mock.calls;
+    expect([...regular, ...queued].map(([message]) => message)).toContain(step.value);
+    return;
+  }
+  if (step.op === 'compact') {
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    return;
+  }
+  if (step.op === 'scrollBack' || step.op === 'scrollEnd') {
+    await scrollTranscript(example, step.op === 'scrollEnd');
+    return;
+  }
+  if (step.op === 'scrimInside' || step.op === 'scrimOutside') {
+    const scrim = within(example).getByTestId('kimen-overlay-scrim', {
+      includeHiddenElements: true,
+    });
+    const panel = View as unknown as {
+      prototype: {
+        measureLayout: (
+          relative: unknown,
+          measure: (x: number, y: number, w: number, h: number) => void,
+        ) => void;
+      };
+    };
+    jest.spyOn(panel.prototype, 'measureLayout').mockImplementation((_relative, measure) => {
+      measure(50, 50, 200, 300);
+    });
+    await fireEvent.press(scrim, {
+      nativeEvent: { locationX: step.op === 'scrimInside' ? 51 : 25, locationY: 110 },
+    });
+    await layoutOverlay(example);
+    return;
+  }
+  if (!('target' in step)) throw new Error(`Invalid step ${JSON.stringify(step)}`);
+  const query = within(example);
+  const target = step.target;
+  const matches =
+    'role' in target
+      ? query.queryAllByRole(target.role, { name: target.name })
+      : 'label' in target
+        ? query.queryAllByLabelText(target.label)
+        : 'text' in target
+          ? query.queryAllByText(target.text, { includeHiddenElements: step.op !== 'absent' })
+          : query.queryAllByTestId(target.testId);
+  if (step.op === 'absent') {
+    if (matches.length) throw new Error(`Still rendered: ${JSON.stringify(target)}`);
+    return;
+  }
+  const host = matches['index' in target ? (target.index ?? 0) : 0];
+  if (!host) throw new Error(`No rendered target for ${JSON.stringify(step)}`);
+  switch (step.op) {
+    case 'press':
+      await fireEvent.press(host);
+      break;
+    case 'swipe':
+      await fireEvent(host, 'touchStart', bounds(0, 0));
+      await fireEvent(host, 'touchEnd', bounds(step.x, step.y));
+      break;
+    case 'longPress':
+      await fireEvent(host, 'longPress', { nativeEvent: {}, defaultPrevented: false });
+      break;
+    case 'type':
+      await fireEvent.changeText(host, step.value);
+      break;
+    case 'accessibility':
+      await fireEvent(host, 'accessibilityAction', { nativeEvent: { actionName: step.value } });
+      break;
+    case 'event':
+      await fireEvent(host, step.value);
+      break;
+    case 'visible':
+      expect(host).toBeVisible();
+      return;
+    case 'passive':
+      expect(visible(host)).toBe(true);
+      expect(host.props['focusable']).not.toBe(true);
+      expect(host.props['onPress']).toBeUndefined();
+      return;
+    case 'focus': {
+      const violations: string[] = [];
+      await inspectFocus([host], focusColors, violations);
+      expect(violations).toEqual([]);
+      return;
+    }
+    case 'target': {
+      const violations: string[] = [];
+      inspectTouchTargets([host], violations);
+      expect(violations).toEqual([]);
+      return;
+    }
+    case 'state':
+      expect(host.props['accessibilityState']).toMatchObject(step.value);
+      return;
+    case 'prop':
+      expect(host.props[step.key]).toEqual(step.value);
+      return;
+    case 'style':
+      expect(StyleSheet.flatten(host.props['style'])[step.key]).toEqual(step.value);
+      return;
+  }
+  await layoutOverlay(example);
+}
+
+const exercises = pages.flatMap((page) =>
+  page.checks.flatMap((check) => {
+    const expected = check.states ?? [];
+    const defined = check.exercises ?? [];
+    if (!expected.length || defined.length !== expected.length) {
+      throw new Error(`${page.tag}: ${check.id} does not exercise every linked state`);
+    }
+    return defined.map((exercise) => ({
+      tag: page.tag,
+      id: check.id,
+      title: page.states.find(({ id }) => id === exercise.state)?.title,
+      exercise,
+    }));
+  }),
+);
+
+it.each(exercises)('S4 executes $tag $id from $title', async ({ tag, id, title, exercise }) => {
+  measureOverlays();
+  if (tag === 'ki-list' || tag === 'ki-list-item') jest.replaceProperty(Platform, 'OS', 'android');
+  jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+  jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+    .mockImplementation(() => undefined);
+  jest
+    .mocked(requireNativeModule)
+    .mockReturnValue({ setStringAsync: jest.fn<() => Promise<boolean>>().mockResolvedValue(true) });
+  jest.spyOn(Image, 'resolveAssetSource').mockReturnValue({
+    uri: 'http://127.0.0.1:8081/assets/hills.png',
+    width: 400,
+    height: 300,
+    scale: 1,
+  });
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+  await fireEvent.press(screen.getByRole('button', { name: tag }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  if (!title) throw new Error(`Missing linked state for ${tag} ${id}`);
+  await fireEvent.press(screen.getByRole('button', { name: copy.openCheckState(id, title) }));
+  if (id !== '115-ki-conversation S17') {
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  }
+  const example = screen.getByTestId(`example:${tag}`);
+  await layoutOverlay(example);
+  for (const [index, step] of exercise.steps.entries()) {
+    try {
+      await runStep(example, step);
+    } catch (error) {
+      throw new Error(`Step ${index + 1} of ${tag} ${id}: ${JSON.stringify(step)}`, {
+        cause: error,
+      });
+    }
+  }
+});
