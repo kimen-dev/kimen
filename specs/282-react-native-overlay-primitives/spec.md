@@ -63,13 +63,25 @@ Feature: Native overlay primitives
     When a dialog with a long title opens
     Then its title is allowed to wrap
     And its scrollable body remains available
+
+  # S9
+  Scenario: An iOS overlay respects the safe area after rotation
+    Given an iOS overlay using either system or application insets
+    When the screen rotates
+    Then the measured panel fits inside the updated usable screen area
+
+  # S10
+  Scenario: An Android drawer stays above the navigation bar
+    Given a fitted or edge-to-edge Android window
+    When a bottom drawer opens
+    Then the drawer fits within the usable screen area
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5 | |
+| Core behavior | S1, S3, S4, S5, S9, S10 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
@@ -91,6 +103,12 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 - `ki-toast` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-toaster` reuses [049-ki-toast](../049-ki-toast/feature.feature).
 - `ki-tooltip` reuses [013-ki-tooltip](../013-ki-tooltip/feature.feature).
+
+Modal and fixed overlays use a complete window snapshot from the host’s theme
+provider when supplied. All four edges are required, with logical inline edges. iOS otherwise uses the core safe-area view. With host
+insets, Android modals extend behind the system bars and inset their content
+inside that window. Without host insets, Android uses the system window defaults. Anchored panels continue
+to measure and clamp to the resulting content area.
 
 ## Native applicability
 
@@ -334,18 +352,18 @@ uses the Modal dismissal callback for both Back and hardware Escape.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
-| S2 | Adapted | Release or losing focus clears the touch preview. |
+| S1 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
+| S2 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
 | S12 | Not applicable | The touch bubble is supplementary and receives no pointer input. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
-| S4 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S5 | Adapted | iOS hardware Escape is unavailable in the pure-JavaScript baseline. Release or move focus to dismiss the preview. |
-| S6 | Adapted | Release or losing focus clears the touch preview. |
+| S6 | Adapted | Releasing the held trigger or moving hardware focus dismisses the corresponding preview. |
 | S15 | Not applicable | A touch bubble has no page-wide keyboard shortcut. |
 | S16 | Not applicable | A touch bubble has no global keyboard listener that can intercept a dialog dismissal. |
-| S7 | Adapted | A long press reveals supplementary content and the trigger exposes it as an accessibility hint. |
+| S7 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |
 | S8 | Adapted | The duplicate visual preview stays out of the accessibility tree. The trigger owns the hint. |
 | S9 | Applies | A second theme restyles the tooltip through tokens alone. |
 | S10 | Applies | The tooltip honors a forced dark scheme. |

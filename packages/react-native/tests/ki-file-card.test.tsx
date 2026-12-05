@@ -1,17 +1,14 @@
 // @native:ki-file-card
 // @spec:213-ki-file-card
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialFile } from '@kimen/react-native/theme/material3/ki-file-card';
-import { tokens as materialButton } from '@kimen/react-native/theme/material3/ki-button';
-import { tokens as materialProgress } from '@kimen/react-native/theme/material3/ki-progress';
 import { formContrast } from '../src/form-contrast.js';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiFileCard } from '@kimen/react-native/ki-file-card';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-file-card';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Blob as NodeBlob, Buffer } from 'node:buffer';
 import { Platform } from 'react-native';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 import { tokens as progress } from '@kimen/react-native/theme/onmars/ki-progress';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
@@ -82,29 +79,18 @@ it('S1 S2 delegates open and download independently and falls back when a thumbn
   expect(download).toHaveBeenCalledWith({ name: file.name, action: 'download' });
 });
 
-const profiles = [selectNativeTheme, material].flatMap((selectTheme) =>
-  (['light', 'dark'] as const).flatMap((scheme) =>
-    [false, true].map((increasedContrast) => ({
-      selectTheme,
-      scheme,
-      increasedContrast,
-      reducedMotion: true,
-    })),
-  ),
-);
+const profiles = themeProfiles.map((profile) => ({ ...profile, reducedMotion: true }));
 
 it.each(profiles)(
   'S2 paints a visible download indicator with reduced motion in %o',
   async (profile) => {
-    const { selectTheme } = profile;
-    const fileTokens = selectTheme === material ? materialFile : tokens;
-    const groups =
-      selectTheme === material ? [materialFile, materialButton, materialProgress] : options.groups;
-    const surface = String(fileTokens.select(profile)['ki-file-card-bg']);
-    const page = selectTheme(profile).tokens['ki-surface-base'];
+    const groups = themeGroups(profile.name, 'ki-file-card', 'ki-button', 'ki-progress');
+    const theme = themeSelector(profile.name)(profile);
+    const surface = String(first(groups).select(profile)['ki-file-card-bg']);
+    const page = theme.tokens['ki-surface-base'];
     await renderThemed(<KiFileCard {...file} action="download" />, {
       groups,
-      theme: () => selectTheme(profile),
+      theme: () => theme,
     });
     const download = () => screen.getByRole('button', { name: 'Download q3-runs.csv' });
     const marks = () =>
@@ -135,4 +121,67 @@ it('S3 S4 exposes live upload progress and failure on Android without a hardware
   );
   expect(screen.getByText('Network interrupted').props.accessibilityLiveRegion).toBe('polite');
   expect(screen.queryByLabelText('Uploading q3-runs.csv')).toBeNull();
+});
+
+it('S6 S7 reads a host Blob for native Image and drops failed and stale previews', async () => {
+  const readers: { onload: (() => void) | null; result: string | null; abort: () => void }[] = [];
+  const read = jest.fn<(blob: Blob) => void>();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'FileReader');
+  Object.defineProperty(globalThis, 'FileReader', {
+    configurable: true,
+    value: class {
+      onload: (() => void) | null = null;
+      result: string | null = null;
+      abort = jest.fn();
+      readAsDataURL = read;
+      constructor() {
+        readers.push(this);
+      }
+    },
+  });
+  const png =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQbzzyHwAEawJc7p8AbQAAAABJRU5ErkJggg==';
+  const bytes = Uint8Array.from(Buffer.from(png, 'base64'));
+  const firstBlob = new NodeBlob([bytes], { type: 'image/png' });
+  const secondBlob = new NodeBlob([bytes], { type: 'IMAGE/PNG' });
+  // The Jest Blob lowercases MIME types. React Native's Blob preserves them.
+  Object.defineProperty(secondBlob, 'type', { value: 'IMAGE/PNG' });
+  try {
+    const view = await renderThemed(<KiFileCard {...file} thumbnailBlob={firstBlob} />, options);
+    expect(read).toHaveBeenLastCalledWith(firstBlob);
+    const previousLoad = readers[0]?.onload;
+    await view.rerender(themed(<KiFileCard {...file} thumbnailBlob={secondBlob} />, options));
+    expect(readers[0]?.abort).toHaveBeenCalledTimes(1);
+    expect(read.mock.calls.at(-1)?.[0]).toBe(secondBlob);
+    const [previous, active] = readers;
+    if (!previous || !active) throw new Error('Missing native image reads');
+    const uri = `data:image/png;base64,${png}`;
+    await act(() => {
+      active.result = uri;
+      active.onload?.();
+      previous.result = 'data:image/png;base64,Zmlyc3Q=';
+      previousLoad?.();
+    });
+    const image = first(hosts('Image'));
+    expect(image).toHaveProp('source', { uri });
+    await fireEvent(image, 'error');
+    expect(hosts('Image')).toHaveLength(0);
+    await view.rerender(
+      themed(
+        <KiFileCard
+          {...file}
+          thumbnailBlob={secondBlob}
+          thumbnail="https://example.org/rotated.png"
+        />,
+        options,
+      ),
+    );
+    expect(hosts('Image')).toHaveLength(0);
+    expect(read).toHaveBeenCalledTimes(2);
+    await view.rerender(themed(<KiFileCard {...file} thumbnail="blob:local" />, options));
+    expect(hosts('Image')).toHaveLength(0);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'FileReader', descriptor);
+    else Reflect.deleteProperty(globalThis, 'FileReader');
+  }
 });

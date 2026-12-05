@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { plainText } from './ai-content.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';

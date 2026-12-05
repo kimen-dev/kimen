@@ -15,7 +15,7 @@ import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native
 import type { TextProps, TextStyle } from 'react-native';
 
 import { DisclosureAction } from './ai-disclosure.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { conversationMarkdown } from './conversation-markers.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMarkdownProps } from './generated/ki-markdown.js';

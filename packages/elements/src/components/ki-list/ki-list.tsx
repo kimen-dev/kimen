@@ -1,5 +1,6 @@
 import {
   AttachInternals,
+  Build,
   Component,
   Element,
   Event,
@@ -99,6 +100,7 @@ export class KiList {
   private pendingValue: Set<string> | undefined;
   private replacePendingValue = true;
   private readonly initialSelection = new WeakMap<Element, boolean>();
+  private authoredChildren?: Element[];
 
   private get mode(): KiListSelection {
     return normalizeListSelection(this.selection);
@@ -110,6 +112,7 @@ export class KiList {
   }
 
   componentWillLoad(): void {
+    if (Build.isServer) this.authoredChildren = Array.from(this.host.children);
     // Default role applies only if the author has not provided one.
     if (!this.host.hasAttribute('role')) this.host.setAttribute('role', 'list');
     if (this.value !== null) this.initialValue = selectionValues(this.value);
@@ -241,7 +244,7 @@ export class KiList {
   private readonly syncRows = (preferred?: ListRow): void => {
     if (!this.ready || this.updating || !this.host.isConnected) return;
     this.updating = true;
-    this.rows = Array.from(this.host.children).flatMap((child) => {
+    this.rows = (this.authoredChildren ?? Array.from(this.host.children)).flatMap((child) => {
       const row = listRows.get(child);
       if (!row || child.getAttribute('slot')) return [];
       if (!this.initialSelection.has(child)) this.initialSelection.set(child, row.selected);

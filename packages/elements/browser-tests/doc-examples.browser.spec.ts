@@ -79,6 +79,14 @@ it('S1: loads the Vite client without HMR errors and reports the example error',
   ]);
 });
 
+it('S1: runs the authored setup module before auditing the rendered example', async () => {
+  const issues = await commands.auditDocExample(
+    '<button id="action" type="button"></button>',
+    "document.querySelector('#action').textContent = 'Save';",
+  );
+  expect(issues).toEqual([]);
+});
+
 it('S1: reports an error after an inline module awaits setup', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>
@@ -141,6 +149,31 @@ it('S4: awaits successful example timers before inspecting the rendered content'
     </script>
   `);
   expect(issues).toEqual([]);
+});
+
+it('S4: reports the listener error when an unavailable tour ends during startup', async () => {
+  const issues = await commands.auditDocExample(`
+    <ki-tour open><ki-tour-step for="missing" heading="First step">Tour text</ki-tour-step></ki-tour>
+    <script>
+      document.querySelector('ki-tour').addEventListener('ki-tour-end', () => {
+        throw new Error('tour end listener failed');
+      });
+    </script>
+  `);
+  expectSingleTimerError(issues, 'tour end listener failed');
+});
+
+it('S4: reports an error on the second tick of a repeating interval', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      let ticks = 0;
+      setInterval(() => {
+        if (++ticks === 2) throw new Error('second interval tick failed');
+      }, 1000);
+    </script>
+  `);
+  expectSingleTimerError(issues, 'second interval tick failed');
 });
 
 it('S4: reports the delay of startup work pending at the five-second cap', async () => {

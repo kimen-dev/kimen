@@ -1,17 +1,110 @@
+import '#kimen-glyph/check';
+import { menuKeepsOpen, menuSelection } from '#kimen-shared/ki-menu-selection';
+import { use, useId } from 'react';
+import { Text, View } from 'react-native';
+
 import { canonicalGenUiViews } from './genui-registry.js';
+import { CompositeAction } from './composite-action.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { feedbackText } from './feedback-announcement.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
-import { resolveAccessibleName } from './inline-label.js';
-import { useMenuItem } from './menu-item-control.js';
-import { menuItemType } from './menu-item-type.js';
+import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
+import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
+import { OverlayContent } from './overlay-content.js';
+import { useOverlayValue } from './overlay-value.js';
+import { useComponentTheme } from './theme-context.js';
 
 export type { KiMenuItemProps } from './generated/ki-menu-item.js';
 
 export function KiMenuItem(props: KiMenuItemProps) {
-  const options = resolveKiMenuItemProps(props);
-  const name = resolveAccessibleName(options) ?? '';
-  return useMenuItem(options, name);
+  const { checked, children, disabled, onClick, provided, shortcut, start, tone, type, value } =
+    resolveKiMenuItemProps(props);
+  const { tokens } = useComponentTheme('ki-menu');
+  const report = use(MenuActions);
+  const row = use(MenuRow);
+  const hostChecked = use(MenuHostChecked);
+  const entry = use(MenuEntry);
+  const radios = use(MenuRadios);
+  const id = useId();
+  const [localChecked, setChecked] = useOverlayValue(checked, provided.checked);
+  const checkable = type !== 'item';
+  const selected = hostChecked
+    ? checked
+    : (row?.checked ??
+      (type === 'radio' && radios?.selected != null ? radios.selected === id : localChecked));
+  const role = type === 'item' ? 'menuitem' : type;
+  function activate() {
+    const selection = menuSelection({ value, type, checked: selected, disabled });
+    if (!selection) return;
+    if (selection.checked !== undefined && !hostChecked) {
+      if (row) row.select(selection.checked);
+      else if (type === 'radio' && radios) radios.select(id);
+      else setChecked(selection.checked);
+    }
+    report?.(
+      hostChecked && checkable ? { value, checked: selected } : selection,
+      !menuKeepsOpen(type),
+    );
+    onClick?.();
+  }
+  const presentation = menuItemPresentation(tokens, tone);
+  return (
+    <CompositeAction
+      label={feedbackText(children)}
+      controlRef={entry}
+      accessibilityRole={role}
+      accessibilityState={checkable ? { checked: selected } : undefined}
+      onActivate={activate}
+      disabled={disabled}
+      {...presentation}
+      paint={{
+        fill: selected ? tokens['ki-surface-primary-low-em'] : presentation.paint.fill,
+        ink: disabled
+          ? tokens['ki-menu-item-disabled-fg']
+          : selected
+            ? tokens['ki-text-primary-on-primary-light']
+            : presentation.paint.ink,
+      }}
+    >
+      {(ink) => (
+        <>
+          {start != null && (
+            <View
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+              pointerEvents="none"
+            >
+              <OverlayContent style={{ color: ink }}>{start}</OverlayContent>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <OverlayContent style={menuItemTextStyle(tokens, ink)}>{children}</OverlayContent>
+          </View>
+          {!!shortcut && (
+            <Text
+              accessible={false}
+              importantForAccessibility="no"
+              style={{
+                color: ink,
+                fontSize: tokens['ki-menu-meta-font-size'],
+              }}
+            >
+              {shortcut}
+            </Text>
+          )}
+          {checkable && selected && (
+            <DecorativeGlyph
+              name="check"
+              size={tokens['ki-menu-item-icon-size']}
+              ink={ink}
+              strokeWidth={tokens['ki-glyph-stroke-width']}
+            />
+          )}
+        </>
+      )}
+    </CompositeAction>
+  );
 }
 
-(KiMenuItem as unknown as Record<symbol, boolean>)[menuItemType] = true;
 canonicalGenUiViews.set(KiMenuItem, 'ki-menu-item');

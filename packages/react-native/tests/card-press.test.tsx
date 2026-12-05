@@ -5,11 +5,8 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 import { KiCard } from '@kimen/react-native/ki-card';
-import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
-import { tokens as onmarsCard } from '@kimen/react-native/theme/onmars/ki-card';
-import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { tokens as materialCard } from '@kimen/react-native/theme/material3/ki-card';
 import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 function contrast(ink: string, surface: string) {
   function luma(hex: string) {
@@ -23,26 +20,16 @@ function contrast(ink: string, surface: string) {
   return (Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05);
 }
 
-const profiles = [
-  ['Onmars light standard', onmars, onmarsCard, 'light', false],
-  ['Onmars light increased', onmars, onmarsCard, 'light', true],
-  ['Onmars dark standard', onmars, onmarsCard, 'dark', false],
-  ['Onmars dark increased', onmars, onmarsCard, 'dark', true],
-  ['Material 3 light standard', material, materialCard, 'light', false],
-  ['Material 3 light increased', material, materialCard, 'light', true],
-  ['Material 3 dark standard', material, materialCard, 'dark', false],
-  ['Material 3 dark increased', material, materialCard, 'dark', true],
-] as const;
-
-it.each(profiles)(
-  'S6 S7 measures the card press outline in %s against the resting and surrounding fills',
-  async (_, select, group, scheme, increasedContrast) => {
+it.each(themeProfiles)(
+  'S6 S7 measures the card press outline in $name $scheme contrast=$increasedContrast against the resting and surrounding fills',
+  async ({ name, scheme, increasedContrast }) => {
+    const select = themeSelector(name);
     jest.replaceProperty(Platform, 'OS', 'android');
     const preferences = { scheme, increasedContrast };
     const semantic = select(preferences).tokens;
     const theme = {
       scheme,
-      groups: [group],
+      groups: themeGroups(name, 'ki-card'),
       theme: (input: Parameters<typeof select>[0]) => select({ ...input, increasedContrast }),
     };
     const card = (variant: 'default' | 'elevated' | 'filled' | 'outlined') => (

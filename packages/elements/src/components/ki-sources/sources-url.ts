@@ -11,7 +11,7 @@ export function readSourceUrl(href: string, base: string): SourceDestination | u
   }
   const url = URL.parse(href, base);
   if (url?.hostname && (url.protocol === 'https:' || url.protocol === 'http:')) {
-    return { href: url.href, domain: url.hostname };
+    return { href, domain: url.hostname };
   }
   return undefined;
 }

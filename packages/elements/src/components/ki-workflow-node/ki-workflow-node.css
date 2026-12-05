@@ -29,10 +29,11 @@
   color: var(--ki-workflow-node-selected-fg);
 }
 
+/* These minimum insets keep the marker clear of the rounded corners. */
 .selection-marker {
   position: absolute;
-  inset-block: var(--ki-layout-spacing-md);
-  inset-inline-start: var(--ki-layout-spacing-xs);
+  inset-block: max(var(--ki-layout-spacing-md), calc(var(--ki-workflow-node-radius) / 2));
+  inset-inline-start: max(var(--ki-layout-spacing-xs), calc(var(--ki-workflow-node-radius) / 4));
   inline-size: var(--ki-workflow-node-selected-marker-width);
   background-color: var(--ki-workflow-node-selected-fg);
   pointer-events: none;
@@ -71,7 +72,7 @@
   place-items: center;
   inline-size: var(--ki-layout-spacing-5xl);
   block-size: var(--ki-layout-spacing-5xl);
-  border-radius: var(--ki-button-xs-radius);
+  border-radius: var(--ki-workflow-node-icon-radius, var(--ki-button-xs-radius));
   background-color: var(--ki-surface-s2);
   color: var(--ki-text-high-em);
 }

@@ -1,8 +1,7 @@
 // A control its component took out of the Tab order (`tabindex="-1"`: the
 // play button of a ki-video that has yielded to the native player, the inner
 // button of a disabled ki-button) is not a focus stop, whatever its tag.
-const FOCUSABLE =
-  ':is(a[href],area[href],button,input,select,textarea,[tabindex]):not([tabindex="-1"])';
+const FOCUSABLE = 'a[href],area[href],button,input,select,textarea,[tabindex]';
 
 /**
  * The control inside `element`'s own shadow root that takes focus on its
@@ -12,7 +11,10 @@ const FOCUSABLE =
  * walks the light DOM, whether or not it opts into `delegatesFocus`.
  */
 export function shadowFocusTarget(element: Element): HTMLElement | null {
-  return element.shadowRoot?.querySelector<HTMLElement>(FOCUSABLE) ?? null;
+  const candidates = element.shadowRoot?.querySelectorAll<HTMLElement>(FOCUSABLE);
+  return (
+    Array.from(candidates ?? []).find((node) => node.getAttribute('tabindex') !== '-1') ?? null
+  );
 }
 
 /**

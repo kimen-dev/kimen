@@ -168,7 +168,7 @@ export class KiStepper {
         slot = `step-${String(++nextSlotId)}`;
         this.slotByStep.set(element, slot);
       }
-      if (element.slot !== slot) element.slot = slot;
+      if (element.getAttribute('slot') !== slot) element.setAttribute('slot', slot);
       const anchor = anchorChild(element);
       steps.push({
         element,
@@ -182,7 +182,10 @@ export class KiStepper {
     }
 
     for (const { element, slot } of this.steps) {
-      if ((element.parentElement !== this.host || element.hidden) && element.slot === slot) {
+      if (
+        (element.parentElement !== this.host || element.hidden) &&
+        element.getAttribute('slot') === slot
+      ) {
         element.removeAttribute('slot');
       }
     }

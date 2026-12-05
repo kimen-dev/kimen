@@ -1,15 +1,55 @@
 {
-  "baselineSha256": "b5cf9427802783f74a2b3467a3f02bb3207a7064be984e086fa2dcbccbfb71c7",
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
   "baselineVersions": {
-    "@kimen/tokens": "0.0.0"
+    "@kimen/tokens": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette": "bfea08877f721d21b5d0f24d4cf00a6015c5249b730d09c4442b32ca621bceaf"
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-backdrop-filter": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-border-width": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-danger-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-danger-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-danger-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-font-family": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-font-weight": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-info-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-info-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-info-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-md-font-size": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-md-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-md-line-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-md-padding-inline": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-md-radius": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-neutral-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-neutral-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-neutral-border-width": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-neutral-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-sm-font-size": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-sm-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-sm-line-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-sm-padding-inline": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-sm-radius": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-success-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-success-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-success-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-warning-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-warning-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-warning-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-xs-font-size": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-xs-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-xs-line-height": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-xs-padding-inline": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-badge-xs-radius": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-bg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-border": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-fg": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-min-size": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-radius": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec",
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-command-palette/--ki-kbd-cap-sm-min-size": "e10a6f7cd9c4f2f75ce49f1938646266143f38d277c509b6726e17be6713d9ec"
   },
   "packages": [
     "@kimen/tokens"
   ],
-  "reason": "Register the keycap tokens included in the command palette tag sheet.",
+  "reason": "Record the badge and keycap tokens included in the command palette tag sheet.",
   "release": "minor",
   "schemaVersion": 2
 }

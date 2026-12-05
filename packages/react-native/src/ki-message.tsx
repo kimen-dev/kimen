@@ -15,7 +15,7 @@ import { Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript } from './conversation-context.js';
 import { conversationMessage } from './conversation-markers.js';

@@ -252,6 +252,7 @@ Feature: Native form composites expose mobile actions
 | S13 | Not applicable | React boolean props replace markup attribute coercion. |
 | S14 | Adapted | The generated native theme styles each grip independently of the track. |
 | S15 | Adapted | The theme supplies disabled thumb paint. |
+| S16 | Applies | The track or its outline contrasts against the adjoining surfaces by at least 3:1. |
 
 ### ki-select
 
@@ -265,7 +266,7 @@ Feature: Native form composites expose mobile actions
 | S4 | Not applicable | The companion `ki-option` covers this scenario. |
 | S5 | Applies | An unmatched host value shows the placeholder. |
 | S20 | Adapted | The modal scrim dismisses without committing. |
-| S25 | Adapted | Selection belongs to the reconciled React row. Removing a selected keyed row without a controlled match restores the placeholder. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
+| S25 | Adapted | The shared reconciliation model tracks the React row key. An uncontrolled choice follows its changed effective value. A controlled choice re-resolves the host value. Removing a selected keyed row clears the selection even when another option has its value. Unkeyed arrays reconcile by position. Give rows stable keys when inserting, removing or reordering them. |
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
@@ -289,6 +290,9 @@ Feature: Native form composites expose mobile actions
 | S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
+| S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
+| S33 | Not applicable | The native option contract has no per-option language or direction props. The platform supplies language and direction for the picker. |
+| S34 | Adapted | The native controlled `value` distinguishes an explicit empty string from an omitted prop. Native select has no HTML form data. |
 
 ### ki-option
 
@@ -326,6 +330,9 @@ Feature: Native form composites expose mobile actions
 | S29 | Not applicable | The companion `ki-select` covers this scenario. |
 | S30 | Not applicable | The companion `ki-select` covers this scenario. |
 | S31 | Not applicable | The companion `ki-select` covers this scenario. |
+| S32 | Not applicable | Native rows are inside the select modal and use its layout. |
+| S33 | Not applicable | The native option contract has no per-option language or direction props. |
+| S34 | Not applicable | The companion `ki-select` resolves the value and exposes the selected label. |
 
 ### ki-combobox
 

@@ -6,12 +6,17 @@ The normative schema is
 
 ## Layout
 
-- `baselines/<version>.json` is the canonical snapshot of a protected release.
-  It is authoritative in shallow and offline checkouts and must never be
-  regenerated from a later worktree.
+- The production baseline comes from the newest `published/vX.Y.Z` marker on
+  protected main. The release workflow writes the marker after completing npm
+  publication for the entire candidate. Until the first marker exists, the gate
+  uses the newest stable tag from before the marker protocol. The gate verifies
+  the tag's index and component shards together. A local run needs the tag and
+  its Git objects. `baselines/<version>.json` holds frozen snapshots for
+  explicit historical comparisons.
 - `<feature>.json` declares one public change. It records the protected
-  baseline, affected packages, release class, rationale and exact delta
-  fingerprints. The gate reads every declaration at this directory level.
+  baseline, affected packages, release class, rationale and per-member
+  before and after signatures. The gate also reads existing fingerprint
+  declarations at this directory level.
 - `archive/` contains historical declarations. `pre-067.json` refers to the
   archived cumulative record for `4bc11b8` and its immutable snapshot in
   `accepted/`. The archive uses gzip to keep the frozen record separate from
@@ -53,16 +58,17 @@ snapshots carry no baseline, declaration or release class.
 Regenerate the candidate from the branch's source. On a branch with one public
 change, run `pnpm api:declare <slug> <patch|minor|major> "<reason>"` to capture
 the deltas the active ledger does not cover yet. Review and commit the new
-file. The gate matches each delta's classified before/after values to its
-declaration. The release class is the highest class among matching
-declarations, and each delta must meet its own release floor.
+file. The gate follows each member's declarations from its published
+signature. The declaration that reaches the current signature determines
+the release class for that member, subject to its release floor.
 
 When two branches change the same public member, resolve the source and
-regenerate it. Declare the resulting value if its fingerprint has changed.
-When reverting an unreleased delta to the protected baseline, retire the
-obsolete entry from the active declaration and archive the file if it has no
-remaining deltas. Archive completed declarations when advancing the protected
-release baseline.
+regenerate it. Declare the resulting value if its signature has changed.
+`api:declare` extends a member's chain when it has one reachable tip.
+Keep that chain's predecessors until publication. Publication of a changed
+member retires its earlier declarations, including superseded targets.
+Other members keep their own declarations. A member that already matches
+the published signature needs no declaration.
 
 ## Migrate a cumulative declaration
 
@@ -78,11 +84,13 @@ pnpm check:api
 
 The commit argument defaults to `ORIG_HEAD` after a merge. Use the explicit
 pre-merge branch tip after rebasing or amending. The command checks the legacy
-declaration against its original sealed candidate and copies its rationale
-and release class. Its output covers only missing deltas that match the
-original declaration. If source conflicts changed a declared delta during
-the merge, review the new behavior, retire the cumulative file to the
-archive and author a fresh declaration with `pnpm api:declare`.
+declaration against its original baseline and sealed candidate. That baseline
+can be the frozen bootstrap snapshot or a verified release. Migration
+requires the uncovered deltas to match the latest published comparison.
+If an intervening release or source
+conflict changed a declared delta, review the new transition,
+retire the cumulative file to the archive and author a fresh declaration
+with `pnpm api:declare`.
 
 ## Bootstrap baseline 0.0.0
 

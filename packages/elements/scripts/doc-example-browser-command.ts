@@ -4,12 +4,14 @@ import { createFragment, serializeNodeToHtml } from '@stencil/core/mock-doc';
 import { defineBrowserCommand } from '@vitest/browser-playwright';
 import type { Route } from 'playwright';
 import type { ExampleLocation } from '../browser-tests/axe-known-findings.ts';
-import type { ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
+import type { ExampleAudit, ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
 import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
 
 // Vite serves Animation builds outside the Elements root through its filesystem mount.
 const animationRuntime = new URL('../../animation/dist/components/', import.meta.url).pathname;
 const animationRuntimePrefixes = [`/@fs${animationRuntime}`, `/@fs/${animationRuntime}`];
+const startupPath = '/__kimen_doc_example_startup__.js';
+type ExampleWindow = Window & { kimenDocExampleAudit?: ExampleAudit };
 
 // Inline example setup runs as a native module in the standalone page.
 // Map public entry names to Vite-served package builds for its bare imports.
@@ -40,7 +42,14 @@ const captions = {
 };
 
 const stubs = new Map<string, NonNullable<Parameters<Route['fulfill']>[0]>>([
-  // Image, avatar, carousel, empty state and lightbox examples use illustrative URLs.
+  [
+    startupPath,
+    {
+      contentType: 'text/javascript',
+      path: fileURLToPath(new URL('./doc-example-startup.js', import.meta.url)),
+    },
+  ],
+  // Image, avatar, card, carousel, empty state and lightbox examples use illustrative URLs.
   ...[
     '/images/coast-thumb.webp',
     '/images/coast.webp',
@@ -97,7 +106,13 @@ export const auditDocExample = defineBrowserCommand(
       exampleContainer(fragment) === 'main'
         ? `<main id="kimen-doc-example">${markup}</main>`
         : `<div id="kimen-doc-example">${markup}</div>`;
-    const example = await page.context().newPage();
+    const browser = page.context().browser();
+    if (!browser) throw new Error('The example audit requires a Playwright browser');
+    // Playwright's clock is shared by every page in its context. Give the
+    // example its own clock so advancing it cannot affect another spec.
+    const viewport = page.viewportSize();
+    const context = await browser.newContext(viewport ? { viewport } : {});
+    const example = await context.newPage();
     const url = new URL('/__kimen_doc_example__.html', page.url());
     const viteClientUrl = new URL('/@vite/client', url);
     const issues: string[] = [];
@@ -115,9 +130,7 @@ export const auditDocExample = defineBrowserCommand(
       issues.push(`Console error: ${error}`);
     });
     try {
-      await example.addInitScript({
-        path: fileURLToPath(new URL('./doc-example-startup.js', import.meta.url)),
-      });
+      await example.clock.install();
       // Pass the authored source as data for the second, inert markup parse.
       await example.addInitScript(
         (input) => {
@@ -171,9 +184,11 @@ export const auditDocExample = defineBrowserCommand(
           contentType: 'text/html',
           body: `<!doctype html><html lang="en" data-ki-color-scheme="light">
           <head><meta charset="utf-8"><title>Kimen usage example</title><link rel="icon" href="data:,">
+            <script src="${startupPath}"></script>
             <script>
               // The standalone document needs native imports, without the Vitest runner's mocks.
-              globalThis.__vitest_browser_runner__ = { wrapDynamicImport: load => load() };
+              // Vitest passes computed specifiers separately from their import callbacks.
+              globalThis.__vitest_browser_runner__ = { wrapDynamicImport: (load, specifier) => load(specifier) };
             </script>
             <script type="importmap">
               ${JSON.stringify({
@@ -197,8 +212,7 @@ export const auditDocExample = defineBrowserCommand(
             </script>
             <script type="module">
               import { auditExample } from '/browser-tests/doc-example-fixture.ts';
-              window.kimenDocExampleResult = auditExample(window.kimenDocExampleInput)
-                .catch(error => [String(error)]);
+              window.kimenDocExampleAudit = auditExample(window.kimenDocExampleInput);
             </script>
           </head>
           <body>${body}</body></html>`,
@@ -209,11 +223,23 @@ export const auditDocExample = defineBrowserCommand(
       // Await the page's promise directly so runner polling cannot appear in its timer stack.
       const deadline = new AbortController();
       const findings = await Promise.race([
-        example.evaluate(
-          () =>
-            (window as Window & { kimenDocExampleResult?: Promise<string[]> })
-              .kimenDocExampleResult,
-        ),
+        (async () => {
+          const remaining = await example.evaluate(
+            () => (window as ExampleWindow).kimenDocExampleAudit?.ready,
+          );
+          // runFor fires every tick in order. fastForward fires a recurring
+          // timer at most once and would miss exactly the error we audit.
+          if (remaining) {
+            try {
+              await example.clock.runFor(remaining);
+            } catch (error) {
+              // Playwright drains the window before raising its first timer error.
+              const message = error instanceof Error ? error.message : String(error);
+              issues.push(`Page error: ${message.replace(/^page\.clock\.runFor:\s*/u, '')}`);
+            }
+          }
+          return example.evaluate(() => (window as ExampleWindow).kimenDocExampleAudit?.finish());
+        })(),
         wait(10_000, undefined, { signal: deadline.signal }),
       ]).finally(() => deadline.abort());
       if (!findings) throw new Error('The example audit did not return a result');
@@ -235,7 +261,7 @@ export const auditDocExample = defineBrowserCommand(
     } catch (error) {
       issues.push(error instanceof Error ? error.message : String(error));
     } finally {
-      await example.close();
+      await context.close();
     }
     return [...new Set(issues)];
   },

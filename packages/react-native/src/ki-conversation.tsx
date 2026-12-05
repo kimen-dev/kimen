@@ -11,7 +11,7 @@ import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { FlatList, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { authoredChildren } from './authored-children.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationTranscript } from './conversation-context.js';

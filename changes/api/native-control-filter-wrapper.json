@@ -1,0 +1,15 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/tokens": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1native-chip/attributeValues": "d6f8b53855d34897dabe7cca61314c47b5ca9c850ee388112e12e9937110bd8e"
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Add an opt-in wrapper that anchors a native filter chip's keyboard focus.",
+  "release": "minor",
+  "schemaVersion": 2
+}

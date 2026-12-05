@@ -20,7 +20,51 @@ export function SaveAction({ label, onSave }: { label: string; onSave: () => voi
 }
 ```
 
-For Material 3, import the selector and groups from `theme/material3`. Install the matching `ki-icon` group when rendering a `KiIcon`. Register each glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app owns native font registration and handles relative links through the provider's `onNavigate` callback.
+The themes registered in `@kimen/tokens` generate matching native entries.
+Import the selector from `theme/<brand>` and the groups your screen uses from
+`theme/<brand>/<component>`. Each theme includes light and dark schemes.
+Apps can supply their own selector and matching groups to `KimenThemeProvider`
+or pass token overrides to customize a reference theme.
+
+The native contrast guarantee covers registered themes whose tokens pass the
+build gate. The gate requires an opaque `ki-surface-base` in every scheme and
+contrast mode. Apps that override component tokens are responsible for checking
+contrast with their overrides. Calendar resolves its text ink against the
+painted backdrop and preserves 4.5:1 when an app overrides its colors.
+
+Install the matching `ki-icon` group when rendering a `KiIcon`. Register each
+glyph with a side-effect import such as `@kimen/react-native/icons/x`. The app
+owns native font registration and handles relative links through the provider's
+`onNavigate` callback.
+
+### Window safe-area insets
+
+For full-window overlays and fixed controls, forward the insets from your app’s
+existing safe-area provider to `KimenThemeProvider`. With
+`react-native-safe-area-context` in the host app, the component that renders the
+theme provider can read them with `useSafeAreaInsets()`.
+
+```tsx
+const { top, bottom, left, right } = useSafeAreaInsets();
+const { isRTL } = I18nManager;
+
+<KimenThemeProvider
+  theme={selectNativeTheme}
+  groups={groups}
+  safeAreaInsets={{ top, bottom, start: isRTL ? right : left, end: isRTL ? left : right }}
+>
+  {children}
+</KimenThemeProvider>
+```
+
+Pass all four edges from the same window snapshot. Use zero for an unobstructed
+edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
+a complete replacement. On iOS, overlays use React
+Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
+insets and avoids that deprecated view. On Android, supplying insets presents
+modal windows edge to edge and pads their content within the system bars. Use
+insets relative to the full window. Omitting insets uses the Android modal
+window defaults.
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
@@ -219,8 +263,9 @@ function IncidentEditor() {
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Its long press reveals the preview and a
-  normal tap runs the original action. For a rich tooltip, pass the trigger
+  and a supplementary `label`. Hardware focus or a long press reveals the
+  preview. A tap runs the original action. The tooltip also accepts a
+  `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
   React Native delivers their `onPress` events through Pressability. An
@@ -306,5 +351,7 @@ function NextResults({ onNext }: { onNext: () => void }) {
 ```
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
+
+For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](docs/date-time-composites.md#exact-locale-subdivisions).
 
 [Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)

@@ -49,6 +49,8 @@ Place separate controls in the body or footer.
 
 `default` uses the theme's card. Use `elevated` for a raised surface,
 `filled` for a tint or `outlined` for a visible border.
+An omitted `variant` uses the default treatment and leaves the host attribute absent.
+Explicit variant selections reflect on the host.
 
 <Demo
   layout="block"
@@ -75,6 +77,20 @@ When both options are present, the card follows `href`.
   <p>Review the new report before publishing it.</p>
 </ki-card>`}
 />
+
+## Appearance and motion
+
+| Outlined token | Controls |
+| --- | --- |
+| `--ki-card-outlined-bg` | Surface background |
+| `--ki-card-outlined-fg` | Text and inherited foreground |
+| `--ki-card-outlined-border` | Border color |
+| `--ki-card-outlined-border-width` | Border width |
+
+Card translates into place at full opacity and skips entry motion when
+the user requests reduced motion. Disable entry for an individual card
+with `style="animation: none"` in HTML or `style={{ animation: 'none' }}`
+on the React wrapper.
 
 ## API reference
 

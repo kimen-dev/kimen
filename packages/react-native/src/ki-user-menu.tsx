@@ -20,11 +20,10 @@ import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiUserMenuProps } from './generated/ki-user-menu.js';
 import type { KiUserMenuProps } from './generated/ki-user-menu.js';
 import { KiAvatar } from './ki-avatar.js';
-import { KiMenu } from './ki-menu.js';
 import { KiMenuGroup } from './ki-menu-group.js';
-import { isMenuItemType } from './menu-item-type.js';
-import { NamedMenuItem } from './menu-item-control.js';
+import { KiMenuItem } from './ki-menu-item.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
+import { MenuView } from './menu-view.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useOverlayValue } from './overlay-value.js';
 import { SheetFocusOnMount } from './sheet-entry-focus.js';
@@ -85,7 +84,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
   const plainItems = overlayTextRuns(children).flatMap((run) =>
     typeof run !== 'string' &&
     isValidElement<KiMenuItemProps>(run.node) &&
-    isMenuItemType(run.node.type) &&
+    run.node.type === KiMenuItem &&
     plainAccountItem(run.node.props.type)
       ? [run.node]
       : [],
@@ -114,7 +113,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
   return (
     <SheetFocusOnMount.Provider value={false}>
       <Theme.Provider value={themedMenu}>
-        <KiMenu
+        <MenuView
           closeLabel={closeLabel}
           label={menuLabel}
           {...(provided.open ? { open } : {})}
@@ -154,14 +153,14 @@ export function KiUserMenu(props: KiUserMenuProps) {
           }
         >
           {!!workspace && (
-            <NamedMenuItem value="workspace" start={glyph('chevrons-up-down')}>
+            <KiMenuItem value="workspace" start={glyph('chevrons-up-down')}>
               {workspace}
-            </NamedMenuItem>
+            </KiMenuItem>
           )}
           {!!theme && (
             <KiMenuGroup label={themeLabel}>
               {accountThemes.map(({ value, icon }) => (
-                <NamedMenuItem
+                <KiMenuItem
                   key={value}
                   type="radio"
                   value={value}
@@ -169,15 +168,15 @@ export function KiUserMenu(props: KiUserMenuProps) {
                   start={glyph(icon)}
                 >
                   {labels[value]}
-                </NamedMenuItem>
+                </KiMenuItem>
               ))}
             </KiMenuGroup>
           )}
           {plainItems}
-          <NamedMenuItem value="sign-out" start={glyph('log-out')}>
+          <KiMenuItem value="sign-out" start={glyph('log-out')}>
             {signOutLabel}
-          </NamedMenuItem>
-        </KiMenu>
+          </KiMenuItem>
+        </MenuView>
       </Theme.Provider>
     </SheetFocusOnMount.Provider>
   );

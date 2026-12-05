@@ -101,6 +101,9 @@ Feature: Native conversation and composition
 | S5 | Adapted | The native rename editor commits using its keyboard action or the named confirmation control. |
 | S6 | Adapted | The native confirmation sheet dispatches deletion once after approval. Android Back or Escape, or iOS Cancel or Accessibility Escape, dismisses. Screen-reader focus returns to a surviving control. |
 | S7 | Adapted | The generated history surface token paints the enclosure. |
+| S8 | Adapted | A typed destination gives the current Pressable a link role when the provider router handles the relative path or Linking opens HTTP(S). Relative rows without a router keep the open button and request. |
+| S9 | Adapted | Plain metadata uses the supporting typography and is included in the accessible row name, which remains available when VoiceOver hints are off. |
+| S10 | Not applicable | Native rows change role on the same focus target. This scenario covers replacement of the web control. |
 
 ### ki-message
 

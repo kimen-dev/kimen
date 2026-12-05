@@ -68,3 +68,10 @@ The card announces upload progress and failures. Omitting progress leaves the up
 Markdown accepts inert text and uses native views for blocks, code, images and links. Allowed origins use canonical HTTP(S) origins. An empty origin list blocks all destinations. With the origin list omitted, relative links go to the theme provider's router. Inline links are individually focusable native controls in reading order, with a visible theme focus ring. Copy controls appear when the app supplies a clipboard callback.
 
 Give the transcript a bounded parent when its cues should scroll independently. Pass `src` and `loadCaptions(url, signal)` to read WebVTT through the app. Inline segments take precedence. Update `currentTime` from playback and handle seek requests in the app. The current cue uses the selected-row theme and is announced while focus stays where the reader left it.
+
+### Local file thumbnails
+
+Pass a small image Blob from the host to `KiFileCard` as `thumbnailBlob`.
+The native reader supplies the preview to the image view. A failed read or
+decode shows the file-type icon. Clear `thumbnailBlob` to use `thumbnail`
+with its standard URL policy.

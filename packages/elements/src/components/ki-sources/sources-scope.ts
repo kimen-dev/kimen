@@ -1,3 +1,4 @@
+import { Build } from '@stencil/core';
 import { anchorChild } from '../../utils/anchor-child';
 import { orderSources } from './sources-model';
 import { readSourceUrl } from './sources-url';
@@ -5,6 +6,8 @@ import { readSourceUrl } from './sources-url';
 const SOURCE = 'ki-source';
 const SOURCES = 'ki-sources';
 const CITATION = 'ki-citation';
+const citationReference = (host: Element) =>
+  host.getAttribute('ref') ?? host.getAttribute('data-ki-citation-ref') ?? '';
 const SCOPE_ELEMENTS = [SOURCE, SOURCES, CITATION, 'base'].join(',');
 const sourceScopeKey = Symbol.for('kimen.sources.render-scope.v1');
 
@@ -59,6 +62,7 @@ export function sameSource(a: NumberedSource | undefined, b: NumberedSource | un
     a?.id === b?.id &&
     a?.number === b?.number &&
     a?.href === b?.href &&
+    a?.domain === b?.domain &&
     a?.title === b?.title &&
     a?.snippet === b?.snippet &&
     a?.authored?.anchor === b?.authored?.anchor
@@ -66,8 +70,8 @@ export function sameSource(a: NumberedSource | undefined, b: NumberedSource | un
 }
 
 function scopeFor(host: HTMLElement): SourcesScope | undefined {
-  const root = host.getRootNode();
-  if (!(root instanceof Document || root instanceof DocumentFragment)) {
+  const root = host.getRootNode() as SourceRoot;
+  if (root.nodeType !== 9 && root.nodeType !== 11) {
     return undefined;
   }
   let scope = scopes.get(root);
@@ -82,10 +86,13 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
   const id = element.getAttribute('source-id') ?? element.id;
   const anchor = anchorChild(element);
   const label = anchor?.getAttribute('aria-label')?.trim();
-  const title = label?.length ? label : (anchor?.text ?? element.getAttribute('title'))?.trim();
-  const href = anchor?.href ?? element.getAttribute('href');
+  const title = label?.length
+    ? label
+    : (anchor?.textContent ?? element.getAttribute('title'))?.trim();
+  const href = anchor?.getAttribute('href') ?? element.getAttribute('href');
   const snippet = element.getAttribute('snippet') ?? '';
-  const destination = href === null ? undefined : readSourceUrl(href, element.baseURI);
+  const base = Build.isBrowser ? element.baseURI : element.ownerDocument.baseURI;
+  const destination = href === null ? undefined : readSourceUrl(href, base);
   if (
     !id ||
     !title ||
@@ -98,7 +105,10 @@ function definitionFor(element: HTMLElement): SourceDefinition | undefined {
     id,
     title,
     snippet,
-    ...destination,
+    ...(destination &&
+      (Build.isBrowser || /^([a-z]+:)?\/\//iu.test(destination.href)
+        ? destination
+        : { href: destination.href })),
     ...(anchor ? { authored: { element, anchor } } : {}),
   };
 }
@@ -121,6 +131,7 @@ function affectsSources(record: MutationRecord): boolean {
 class SourcesScope {
   private readonly lists = new Map<HTMLElement, SourceList>();
   private readonly citations = new Map<HTMLElement, CitationListener>();
+  private readonly serverDefinitions = new WeakMap<HTMLElement, SourceDefinition[]>();
   private readonly observer: MutationObserver;
   private pending = false;
 
@@ -138,6 +149,7 @@ class SourcesScope {
         'id',
         'source-id',
         'ref',
+        'data-ki-citation-ref',
         'href',
         'title',
         'snippet',
@@ -149,6 +161,7 @@ class SourcesScope {
   }
 
   registerList(host: HTMLElement, list: SourceList): () => void {
+    if (!Build.isBrowser) this.serverDefinitions.set(host, this.definitionsFor(host));
     return this.register(this.lists, host, list);
   }
 
@@ -171,6 +184,10 @@ class SourcesScope {
   }
 
   private scheduleUpdate(): void {
+    if (!Build.isBrowser) {
+      this.update();
+      return;
+    }
     if (this.pending) {
       return;
     }
@@ -180,6 +197,19 @@ class SourcesScope {
       if (this.lists.size || this.citations.size) {
         this.update();
       }
+    });
+  }
+
+  private definitionsFor(host: HTMLElement): SourceDefinition[] {
+    const group = referenceGroup(host);
+    return Array.from(host.children).flatMap((child) => {
+      const source =
+        child instanceof HTMLElement &&
+        child.localName === SOURCE &&
+        referenceGroup(child) === group
+          ? definitionFor(child)
+          : undefined;
+      return source ? [source] : [];
     });
   }
 
@@ -195,14 +225,13 @@ class SourcesScope {
       const ownerById = ownersByGroup.get(group) ?? new Map<string, SourceList>();
       ownersByGroup.set(group, ownerById);
       const definitions: SourceDefinition[] = [];
-      for (const child of host.children) {
-        const source =
-          child instanceof HTMLElement &&
-          child.localName === SOURCE &&
-          referenceGroup(child) === group
-            ? definitionFor(child)
-            : undefined;
-        if (source && !ownerById.has(source.id)) {
+      // Scoped rendering can relocate a definition before another citation
+      // registers. Keep its ownership and authored destination.
+      const candidates = Build.isBrowser
+        ? this.definitionsFor(host)
+        : (this.serverDefinitions.get(host) ?? []);
+      for (const source of candidates) {
+        if (!ownerById.has(source.id)) {
           definitions.push(source);
           ownerById.set(source.id, list);
         }
@@ -215,7 +244,7 @@ class SourcesScope {
 
     const referencesByList = new Map<SourceList, string[]>();
     for (const citation of this.root.querySelectorAll(CITATION)) {
-      const id = citation.getAttribute('ref');
+      const id = citationReference(citation);
       const list = id ? ownerOf(citation, id) : undefined;
       if (list && id) {
         const references = referencesByList.get(list) ?? [];
@@ -236,7 +265,7 @@ class SourcesScope {
       );
     }
     for (const [host, update] of this.citations) {
-      const id = host.getAttribute('ref') ?? '';
+      const id = citationReference(host);
       const list = ownerOf(host, id);
       update(list ? targetsByList.get(list)?.get(id) : undefined);
     }

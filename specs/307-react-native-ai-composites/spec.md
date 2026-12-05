@@ -125,6 +125,8 @@ Feature: Native AI and content composites
 | S3 | Adapted | Native progress exposes its name and value and the status is announced politely. |
 | S4 | Adapted | The supplied upload error remains visible and is announced politely. |
 | S5 | Adapted | The generated enclosure token controls the native surface. |
+| S6 | Adapted | React Native FileReader reads the host Blob into an image source for the native Image. |
+| S7 | Adapted | A failed read or image decode leaves the native file-type glyph visible. |
 
 ### ki-markdown
 

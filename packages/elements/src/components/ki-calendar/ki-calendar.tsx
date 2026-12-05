@@ -2,6 +2,7 @@ import '../../../icons/chevron-left.js';
 import '../../../icons/chevron-right.js';
 
 import { Component, Element, Event, type EventEmitter, Prop, State, h } from '@stencil/core';
+import { isRtl, isServer } from '../../utils/is-server';
 
 import {
   endKeyboardPress,
@@ -11,12 +12,12 @@ import {
 import {
   calendarFormats,
   calendarLocale,
-  firstWeekday,
   fromIso,
   moveDate,
   todayDate,
   weekdayDates,
 } from '../ki-date-picker/ki-date-picker.dates';
+import { prepareWeekData, webFirstWeekday } from '../ki-date-picker/ki-date-picker.week-data.web';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -131,6 +132,10 @@ export class KiCalendar {
   private declarationsObserver?: MutationObserver;
 
   connectedCallback(): void {
+    if (isServer) {
+      this.readDeclarations();
+      return;
+    }
     this.declarationsObserver = new MutationObserver(this.readDeclarations);
     this.declarationsObserver.observe(this.host, {
       childList: true,
@@ -143,6 +148,10 @@ export class KiCalendar {
 
   disconnectedCallback(): void {
     this.declarationsObserver?.disconnect();
+  }
+
+  componentWillRender(): Promise<void> | undefined {
+    return prepareWeekData(this.language, this.firstDayOfWeek);
   }
 
   componentDidRender(): void {
@@ -185,7 +194,7 @@ export class KiCalendar {
   }
 
   private get weekStart(): number {
-    return firstWeekday(this.language, this.firstDayOfWeek);
+    return webFirstWeekday(this.language, this.firstDayOfWeek);
   }
 
   private changePeriod = (direction: number): void => {
@@ -211,13 +220,7 @@ export class KiCalendar {
     const pageKey = event.key === 'PageUp' || event.key === 'PageDown';
     const target = pageKey
       ? changeCalendarPeriod(day, this.#mode, event.key === 'PageUp' ? -1 : 1)
-      : moveDate(
-          day,
-          event.key,
-          this.weekStart,
-          event.shiftKey,
-          getComputedStyle(this.host).direction === 'rtl',
-        );
+      : moveDate(day, event.key, this.weekStart, event.shiftKey, isRtl(this.host));
     if (!target) return;
     event.preventDefault();
     if (target !== day) {
@@ -376,7 +379,7 @@ export class KiCalendar {
     const events = (this.events ?? this.declarations).flatMap(
       (event) => parseCalendarEvent(event) ?? [],
     );
-    const rtl = getComputedStyle(this.host).direction === 'rtl';
+    const rtl = isRtl(this.host);
     return (
       <div class="calendar">
         <div class="toolbar">

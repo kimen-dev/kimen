@@ -1,7 +1,17 @@
 #!/usr/bin/env node
 // @spec:018-project-integrity-hardening#S8
 import { spawnSync } from 'node:child_process';
-import { lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TextDecoder } from 'node:util';
@@ -10,7 +20,11 @@ import ts from 'typescript';
 
 import { testPackedAnimation } from './consumer-animation.mjs';
 import { bundleLoaderApplications, runLoaderBundleSmoke } from './consumer-loader-bundles.mjs';
-import { loadElementsPlaywright } from './lib/elements-playwright.mjs';
+import {
+  consumerBrowserLaunchOptions,
+  loadElementsPlaywright,
+} from './lib/elements-playwright.mjs';
+import { installLockedConsumer } from './release/consumer-install.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const browserOrigin = 'https://consumer.kimen.invalid';
@@ -195,16 +209,18 @@ function isPackageManagerCommand(command) {
   return /^(?:bun|npm|pnpm|yarn)\b/u.test(command);
 }
 
+export const CONSUMER_INSTALL_MANAGERS = Object.freeze(['npm', 'pnpm']);
+
 function parseInstallExample(source) {
   const command = source.trim().replace(/^\$\s+/u, '');
-  const installCommandPrefix = /^(?:pnpm\s+add|npm\s+(?:install|i)|yarn\s+add|bun\s+add)\b/u;
+  const installCommandPrefix = /^(?:pnpm\s+add|npm\s+(?:install|i))\b/u;
   if (!installCommandPrefix.test(command)) {
     if (isPackageManagerCommand(command) && command.includes('@kimen/')) {
       fail(`unsupported installation command: ${command}`);
     }
     return null;
   }
-  const installCommand = /^(?:pnpm\s+add|npm\s+(?:install|i)|yarn\s+add|bun\s+add)(?:\s+(.+))?$/u;
+  const installCommand = /^(?:pnpm\s+add|npm\s+(?:install|i))(?:\s+(.+))?$/u;
   const match = installCommand.exec(command);
   const packages = match?.[1]?.trim().split(/\s+/u).filter(Boolean) ?? [];
   if (packages.length === 0) {
@@ -260,7 +276,7 @@ export function createInstallInvocation(example, tarballsByPackage) {
   const [executable, action] = example.command.split(/\s+/u);
   const supportedAction =
     (executable === 'npm' && (action === 'install' || action === 'i')) ||
-    (['bun', 'pnpm', 'yarn'].includes(executable) && action === 'add');
+    (executable === 'pnpm' && action === 'add');
   if (!supportedAction) {
     fail(`unsupported installation command: ${example.command}`);
   }
@@ -946,7 +962,7 @@ export async function runBrowserSmoke(
   const browserType = playwright[engine];
   let browser;
   try {
-    browser = await browserType.launch({ headless: true });
+    browser = await browserType.launch(consumerBrowserLaunchOptions(engine));
   } catch (error) {
     fail(`${engine} could not launch from PLAYWRIGHT_BROWSERS_PATH: ${error.message}`);
   }
@@ -1127,10 +1143,10 @@ export async function runBrowserSmoke(
 }
 
 function installRuntime(overrides) {
-  return { lstat, mkdir, readdir, realpath, runCommand, writeFile, ...overrides };
+  return { lstat, mkdir, readdir, realpath, installLockedConsumer, ...overrides };
 }
 
-export async function installTarballs(options, installationExamples, overrides = {}) {
+export async function installTarballs(options, example, overrides = {}) {
   const runtime = installRuntime(overrides);
   const consumerPath = options['consumer-dir'];
   const existingConsumer = await runtime.lstat(consumerPath).catch((error) => {
@@ -1169,65 +1185,32 @@ export async function installTarballs(options, installationExamples, overrides =
   ) {
     fail('cache directory must be outside the clean consumer directory');
   }
-  await runtime.writeFile(
-    join(consumerRealpath, 'package.json'),
-    `${JSON.stringify({ name: 'kimen-clean-consumer', private: true, type: 'module' }, null, 2)}\n`,
-  );
-  const npmCache = join(options['cache-dir'], 'npm');
-  const pnpmStore = join(options['cache-dir'], 'pnpm-store');
-  const xdgCache = join(options['cache-dir'], 'xdg');
-  const environment = {
-    ...process.env,
-    COREPACK_HOME: process.env.COREPACK_HOME ?? join(options['cache-dir'], 'corepack'),
-    NPM_CONFIG_AUDIT: 'false',
-    NPM_CONFIG_CACHE: npmCache,
-    NPM_CONFIG_FUND: 'false',
-    NPM_CONFIG_IGNORE_SCRIPTS: 'true',
-    NPM_CONFIG_OFFLINE: 'true',
-    NPM_CONFIG_STORE_DIR: pnpmStore,
-    PNPM_CONFIG_STORE_DIR: pnpmStore,
-    pnpm_config_store_dir: pnpmStore,
-    PNPM_HOME: process.env.PNPM_HOME ?? join(options['cache-dir'], 'pnpm-home'),
-    XDG_CACHE_HOME: xdgCache,
-    npm_config_audit: 'false',
-    npm_config_cache: npmCache,
-    npm_config_fund: 'false',
-    npm_config_ignore_scripts: 'true',
-    npm_config_offline: 'true',
-    npm_config_store_dir: pnpmStore,
-  };
-  await Promise.all(
-    [
-      environment.COREPACK_HOME,
-      environment.PNPM_HOME,
-      environment.XDG_CACHE_HOME,
-      environment.npm_config_cache,
-      environment.npm_config_store_dir,
-    ].map((directory) => runtime.mkdir(directory, { recursive: true })),
-  );
-  const tarballsByPackage = new Map([
+  const tarballs = new Map([
     ['@kimen/elements', options['elements-tarball']],
     ['@kimen/tokens', options['tokens-tarball']],
   ]);
-  const installationRuns = [];
-  for (const example of installationExamples) {
-    const invocation = createInstallInvocation(example, tarballsByPackage);
-    runtime.runCommand(invocation.executable, invocation.arguments, {
-      cwd: consumerRealpath,
-      env: environment,
-    });
-    installationRuns.push({
-      command: example.command,
-      manager: invocation.executable,
-      status: 'passed',
-    });
+  if (options['animation-tarball'] !== undefined) {
+    tarballs.set('@kimen/animation', options['animation-tarball']);
   }
-  return { consumerDirectory: consumerRealpath, installationRuns };
+  const {
+    executable: manager,
+    arguments: [action],
+  } = createInstallInvocation(example, tarballs);
+  await runtime.installLockedConsumer({
+    root: consumerRealpath,
+    cacheDirectory: cacheRealpath,
+    tarballs,
+    managers: [manager],
+    requestedPackages: example.packages,
+    action,
+  });
+  return { consumerDirectory: consumerRealpath, manager };
 }
 
 export function consumerRuntime(overrides = {}) {
   return {
     assertImportsAreExported,
+    audit: process.env.KIMEN_RELEASE_AUDIT === '1',
     bundleLoaderApplications,
     compileSnippets,
     installTarballs,
@@ -1245,28 +1228,13 @@ export function consumerRuntime(overrides = {}) {
   };
 }
 
-export async function executeConsumerContract(options, overrides = {}) {
-  const runtime = consumerRuntime(overrides);
-  const engine = runtime.selectBrowserEngine();
-  await Promise.all([
-    runtime.requireRegularFile(options['elements-tarball'], 'elements tarball'),
-    runtime.requireRegularFile(options['tokens-tarball'], 'tokens tarball'),
-    runtime.requireRegularFile(options.llms, 'llms.txt'),
-    runtime.mkdir(dirname(options.report), { recursive: true }),
-  ]);
-  const [providedLlmsBytes, archiveLlmsBytes] = await Promise.all([
-    runtime.readFile(options.llms),
-    Promise.resolve(runtime.readPackedLlmsFromTarball(options['elements-tarball'])),
-  ]);
-  if (!providedLlmsBytes.equals(archiveLlmsBytes)) {
-    fail('llms.txt bytes do not match the guidance shipped in the elements tarball');
-  }
-  const packedLlms = decodeUtf8(archiveLlmsBytes, 'packed llms.txt');
-  const installationExamples = extractInstallExamples(packedLlms);
-  const { consumerDirectory, installationRuns } = await runtime.installTarballs(
-    options,
-    installationExamples,
-  );
+async function checkInstalledRecipe(
+  runtime,
+  consumerDirectory,
+  archiveLlmsBytes,
+  packedLlms,
+  engine,
+) {
   const installedPackages = new Map(
     await Promise.all(
       ['@kimen/elements', '@kimen/tokens'].map(async (name) => [
@@ -1290,6 +1258,56 @@ export async function executeConsumerContract(options, overrides = {}) {
     }
     packageReport.push({ name, source: 'tarball', workspaceLinked: false });
   }
+  const failures = [];
+  let quickstart;
+  let loader;
+  try {
+    quickstart = await checkInstalledQuickstart({
+      runtime,
+      installedPackages,
+      consumerDirectory,
+      archiveLlmsBytes,
+      packedLlms,
+      engine,
+    });
+  } catch (error) {
+    if (!runtime.audit) throw error;
+    failures.push(new Error(`Quickstart: ${error.message}`, { cause: error }));
+  }
+  try {
+    const buildFailures = [];
+    const bundles = await runtime.bundleLoaderApplications({
+      consumerDirectory,
+      onBuildFailure: (failure, bundler) =>
+        buildFailures.push(
+          new Error(`${failure}\n${bundler} browser probe: not run (blocked by ${bundler} build)`),
+        ),
+    });
+    failures.push(...buildFailures);
+    if (bundles.length || buildFailures.length === 0) {
+      loader = await runtime.runLoaderBundleSmoke({
+        bundles,
+        engine,
+        allowPartial: buildFailures.length > 0,
+      });
+    }
+  } catch (error) {
+    failures.push(new Error(`Packed Elements loader: ${error.message}`, { cause: error }));
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
+  return { packages: packageReport, ...quickstart, loader };
+}
+
+async function checkInstalledQuickstart({
+  runtime,
+  installedPackages,
+  consumerDirectory,
+  archiveLlmsBytes,
+  packedLlms,
+  engine,
+}) {
   const elements = installedPackages.get('@kimen/elements');
   const packedLlmsPath = join(elements.packageRoot, 'llms.txt');
   await runtime.requireRegularFile(packedLlmsPath, 'packed llms.txt');
@@ -1315,30 +1333,107 @@ export async function executeConsumerContract(options, overrides = {}) {
     installedPackages,
     tokenCssSpecifiers: snippetContract.tokenCssSpecifiers,
   });
-  // The lazy loader, bundled by an application (scripts/consumer-loader-bundles.mjs).
-  const loader = await runtime.runLoaderBundleSmoke({
-    bundles: await runtime.bundleLoaderApplications({ consumerDirectory }),
-    engine,
-  });
-  const animation =
-    options['animation-tarball'] === undefined
-      ? undefined
-      : await testPackedAnimation({
-          tarball: options['animation-tarball'],
+  return { snippets: snippetReport, browser };
+}
+
+async function inFreshConsumer(baseDirectory, callback) {
+  // Sibling directories cannot resolve one another's node_modules.
+  const directory = await mkdtemp(join(dirname(resolve(baseDirectory)), 'kimen-consumer-'));
+  try {
+    return await callback(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function checkElementsRecipes(options, runtime, engine) {
+  await Promise.all([
+    runtime.requireRegularFile(options['elements-tarball'], 'elements tarball'),
+    runtime.requireRegularFile(options['tokens-tarball'], 'tokens tarball'),
+    ...(options.llms === undefined ? [] : [runtime.requireRegularFile(options.llms, 'llms.txt')]),
+    runtime.mkdir(dirname(options.report), { recursive: true }),
+  ]);
+  const [providedLlmsBytes, archiveLlmsBytes] = await Promise.all([
+    options.llms === undefined ? undefined : runtime.readFile(options.llms),
+    Promise.resolve(runtime.readPackedLlmsFromTarball(options['elements-tarball'])),
+  ]);
+  if (providedLlmsBytes !== undefined && !providedLlmsBytes.equals(archiveLlmsBytes)) {
+    fail('llms.txt bytes do not match the guidance shipped in the elements tarball');
+  }
+  const packedLlms = decodeUtf8(archiveLlmsBytes, 'packed llms.txt');
+  const installationExamples = extractInstallExamples(packedLlms);
+  const installationRuns = [];
+  const failures = [];
+  let quickstart;
+  for (const [index, example] of installationExamples.entries()) {
+    async function checkRecipe(directory) {
+      const { consumerDirectory, manager } = await runtime.installTarballs(
+        { ...options, 'consumer-dir': directory },
+        example,
+      );
+      const evidence = await checkInstalledRecipe(
+        runtime,
+        consumerDirectory,
+        archiveLlmsBytes,
+        packedLlms,
+        engine,
+      );
+      installationRuns.push({ command: example.command, manager, status: 'passed' });
+      return evidence;
+    }
+    try {
+      if (index === 0) {
+        quickstart = await checkRecipe(options['consumer-dir']);
+      } else {
+        await inFreshConsumer(options['consumer-dir'], checkRecipe);
+      }
+    } catch (error) {
+      failures.push(new Error(`${example.command}: ${error.message}`, { cause: error }));
+    }
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
+  return { installationExamples, installationRuns, ...quickstart };
+}
+
+export async function executeConsumerContract(options, overrides = {}) {
+  const runtime = consumerRuntime(overrides);
+  const engine = runtime.selectBrowserEngine();
+  const failures = [];
+  let elements;
+  let animation;
+  try {
+    elements = await checkElementsRecipes(options, runtime, engine);
+  } catch (error) {
+    failures.push(error);
+  }
+  if (options['animation-tarball'] !== undefined) {
+    try {
+      animation = await inFreshConsumer(options['consumer-dir'], async (directory) => {
+        const packages = ['@kimen/animation', '@kimen/tokens'];
+        const { consumerDirectory } = await runtime.installTarballs(
+          { ...options, 'consumer-dir': directory },
+          { command: `npm install ${packages.join(' ')}`, packages },
+        );
+        const tokens = await runtime.loadInstalledPackage(consumerDirectory, '@kimen/tokens');
+        return testPackedAnimation({
           consumerDirectory,
           engine,
-          run: runCommand,
-          tokenPackageRoot: installedPackages.get('@kimen/tokens').packageRoot,
+          tokenPackageRoot: tokens.packageRoot,
         });
+      });
+    } catch (error) {
+      failures.push(new Error(`Packed Animation: ${error.message}`, { cause: error }));
+    }
+  }
+  if (failures.length > 0) {
+    throw new AggregateError(failures, failures.map(({ message }) => message).join('\n'));
+  }
   const report = {
     schemaVersion: 1,
     ...(animation === undefined ? {} : { animation }),
-    installationExamples,
-    installationRuns,
-    packages: packageReport,
-    snippets: snippetReport,
-    browser,
-    loader,
+    ...elements,
   };
   await runtime.writeFile(options.report, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   return report;

@@ -1,6 +1,7 @@
 // @spec:094-toggle-icon-button
 // @spec:002-ki-button
 // @spec:022-ki-icon-button
+import { browserCheckApplies } from './suite-applicability';
 import '../icons/bookmark.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -245,33 +246,35 @@ it('S6 gives both toggles stable accessible names and exposes the pressed state'
   await expectAccessible(main);
 });
 
-it.for(tags)('S7 %s has distinct selected paint in forced colors', async (tag, test) => {
-  const emulated = await browserCommands.emulateForcedColors('active');
-  try {
-    if (emulated === false) {
-      test.skip('this engine cannot emulate forced colors');
-    }
-    await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
-    const main = fixture();
-    const { control: off } = await mount(tag, 'toggle variant="outline"', main);
-    const { control: on } = await mount(tag, 'toggle selected variant="outline"', main);
-    const palette = document.createElement('span');
-    palette.style.cssText =
-      'forced-color-adjust:none;background-color:Highlight;color:HighlightText';
-    main.append(palette);
+if (browserCheckApplies('forced-colors')) {
+  it.for(tags)('S7 %s has distinct selected paint in forced colors', async (tag, test) => {
+    const emulated = await browserCommands.emulateForcedColors('active');
+    try {
+      if (emulated === false) {
+        test.skip('this engine cannot emulate forced colors');
+      }
+      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+      const main = fixture();
+      const { control: off } = await mount(tag, 'toggle variant="outline"', main);
+      const { control: on } = await mount(tag, 'toggle selected variant="outline"', main);
+      const palette = document.createElement('span');
+      palette.style.cssText =
+        'forced-color-adjust:none;background-color:Highlight;color:HighlightText';
+      main.append(palette);
 
-    await expect
-      .poll(() => getComputedStyle(on).backgroundColor)
-      .toBe(getComputedStyle(palette).backgroundColor);
-    expect(getComputedStyle(on).color).toBe(getComputedStyle(palette).color);
-    expect(getComputedStyle(on).backgroundColor).not.toBe(getComputedStyle(off).backgroundColor);
-    expect(getComputedStyle(on).borderStartStartRadius).not.toBe(
-      getComputedStyle(off).borderStartStartRadius,
-    );
-  } finally {
-    await browserCommands.emulateForcedColors(null);
-  }
-});
+      await expect
+        .poll(() => getComputedStyle(on).backgroundColor)
+        .toBe(getComputedStyle(palette).backgroundColor);
+      expect(getComputedStyle(on).color).toBe(getComputedStyle(palette).color);
+      expect(getComputedStyle(on).backgroundColor).not.toBe(getComputedStyle(off).backgroundColor);
+      expect(getComputedStyle(on).borderStartStartRadius).not.toBe(
+        getComputedStyle(off).borderStartStartRadius,
+      );
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
+}
 
 it.each(['submit', 'reset'])(
   'S8 toggle activation leaves the form alone with type=%s',
