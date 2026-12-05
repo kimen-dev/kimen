@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:108-ki-time-input
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -299,42 +299,40 @@ it('aligns the popup and moves the clock trigger to the inline end in a narrow R
     .toBeLessThan(1);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('keeps selected, active and plain options visibly distinct in forced colours', async (test) => {
-    await browserCommands.emulateForcedColors('active');
-    try {
-      if (
-        !navigator.userAgent.includes('Chrome/') &&
-        !matchMedia('(forced-colors: active)').matches
-      ) {
-        test.skip('this engine cannot emulate forced colours');
-      }
-      await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
-      await mount('lang="en-GB" value="09:30" min="09:00" max="10:00"');
-      await openWithArrow();
-      await userEvent.keyboard('{ArrowDown}');
-      const plain = option(/^0?9:00$/u).element();
-      const selected = option(/^0?9:30$/u).element();
-      const active = option('10:00').element();
-      await expect.element(field()).toHaveAttribute('aria-activedescendant', active.id);
-
-      const paint = (element: Element) => {
-        const css = getComputedStyle(element);
-        return [
-          css.backgroundColor,
-          css.color,
-          css.outlineStyle,
-          css.outlineWidth,
-          css.outlineColor,
-        ].join('|');
-      };
-      await expect.poll(() => new Set([paint(plain), paint(selected), paint(active)]).size).toBe(3);
-      expect(getComputedStyle(active).color).not.toBe(getComputedStyle(active).backgroundColor);
-    } finally {
-      await browserCommands.emulateForcedColors(null);
+it('keeps selected, active and plain options visibly distinct in forced colours', async (test) => {
+  await browserCommands.emulateForcedColors('active');
+  try {
+    if (
+      !navigator.userAgent.includes('Chrome/') &&
+      !matchMedia('(forced-colors: active)').matches
+    ) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
-  });
-}
+    await expect.poll(() => matchMedia('(forced-colors: active)').matches).toBe(true);
+    await mount('lang="en-GB" value="09:30" min="09:00" max="10:00"');
+    await openWithArrow();
+    await userEvent.keyboard('{ArrowDown}');
+    const plain = option(/^0?9:00$/u).element();
+    const selected = option(/^0?9:30$/u).element();
+    const active = option('10:00').element();
+    await expect.element(field()).toHaveAttribute('aria-activedescendant', active.id);
+
+    const paint = (element: Element) => {
+      const css = getComputedStyle(element);
+      return [
+        css.backgroundColor,
+        css.color,
+        css.outlineStyle,
+        css.outlineWidth,
+        css.outlineColor,
+      ].join('|');
+    };
+    await expect.poll(() => new Set([paint(plain), paint(selected), paint(active)]).size).toBe(3);
+    expect(getComputedStyle(active).color).not.toBe(getComputedStyle(active).backgroundColor);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
 
 it('opens the material3 suggestions without running motion when reduced motion is requested', async () => {
   try {

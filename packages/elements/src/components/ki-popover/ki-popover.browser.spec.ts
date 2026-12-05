@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:080-ki-popover
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -329,38 +329,36 @@ it('S9 follows an override of the semantic surface', async () => {
   expect(getComputedStyle(surface()).backgroundColor).toBe('rgb(240, 246, 252)');
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S10 aligns at RTL inline-start and keeps a visible border without motion', async (test) => {
-    fixture.dir = 'rtl';
-    await browserCommands.emulateReducedMotion('reduce');
-    await browserCommands.emulateForcedColors('active');
-    try {
-      if (
-        !matchMedia('(forced-colors: active)').matches &&
-        !navigator.userAgent.includes('Chrome/')
-      ) {
-        test.skip('This engine does not emulate forced colours');
-      }
-      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-      expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-      const { trigger } = await mount();
-      await trigger.click();
-
-      await expect.element(dialog()).toBeVisible();
-      const anchor = required(fixture, '#filters');
-      await expect
-        .poll(() => surface().getBoundingClientRect().right - anchor.getBoundingClientRect().right)
-        .toBeCloseTo(0, 0);
-      const paint = getComputedStyle(surface());
-      expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
-      expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
-      expect(surface().getAnimations()).toHaveLength(0);
-    } finally {
-      await browserCommands.emulateForcedColors(null);
-      await browserCommands.emulateReducedMotion(null);
+it('S10 aligns at RTL inline-start and keeps a visible border without motion', async (test) => {
+  fixture.dir = 'rtl';
+  await browserCommands.emulateReducedMotion('reduce');
+  await browserCommands.emulateForcedColors('active');
+  try {
+    if (
+      !matchMedia('(forced-colors: active)').matches &&
+      !navigator.userAgent.includes('Chrome/')
+    ) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
-  });
-}
+    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    const { trigger } = await mount();
+    await trigger.click();
+
+    await expect.element(dialog()).toBeVisible();
+    const anchor = required(fixture, '#filters');
+    await expect
+      .poll(() => surface().getBoundingClientRect().right - anchor.getBoundingClientRect().right)
+      .toBeCloseTo(0, 0);
+    const paint = getComputedStyle(surface());
+    expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
+    expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
+    expect(surface().getAnimations()).toHaveLength(0);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
 
 it('S11 reflects application-driven open and close with one event per transition', async () => {
   const { popover, trigger } = await mount();

@@ -1,3 +1,4 @@
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:244-ki-meter
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -209,7 +210,7 @@ it.each([
   },
 );
 
-it('paints the bullet reference with system colors distinct from the filled bar', async () => {
+it('paints the bullet reference with system colors distinct from the filled bar', async (context) => {
   const meter = mount({ variant: 'bullet', target: 40 });
   await expect.element(page.getByRole('meter')).toBeVisible();
   const media = commands as unknown as {
@@ -217,7 +218,7 @@ it('paints the bullet reference with system colors distinct from the filled bar'
   };
   try {
     await media.emulateForcedColors('active');
-    if (!matchMedia('(forced-colors: active)').matches) return;
+    await requireForcedColorsQuery(context);
     const indicator = getComputedStyle(part(meter, 'indicator'));
     const target = getComputedStyle(part(meter, 'target'));
     const witness = document.createElement('span');

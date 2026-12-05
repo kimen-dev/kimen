@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:088-ki-stat
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -48,7 +49,7 @@ it('S12 preserves the visible value and comparison at coarse pointer and touch d
   const padding = getComputedStyle(card).paddingInlineStart;
 
   if (!(await browser.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
 
   try {

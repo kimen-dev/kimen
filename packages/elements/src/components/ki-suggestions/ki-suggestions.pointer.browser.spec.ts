@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:117-ki-suggestions
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -34,14 +35,14 @@ afterAll(() => {
 
 it.for(['chips', 'cards'])(
   'S10 gives %s 44 px touch targets under a coarse pointer',
-  async (variant, { skip }) => {
+  async (variant, context) => {
     const emulated = await pointer.emulateHoverCapability('none');
     const coarse = () => matchMedia('(pointer: coarse)').matches;
     if (navigator.userAgent.includes('Chrome/')) {
       expect(emulated).toBe(true);
       await expect.poll(coarse).toBe(true);
     } else if (!coarse()) {
-      skip('This engine cannot emulate a coarse primary pointer');
+      markBrowserNotApplicable(context, 'chromium-cdp-axis');
       return;
     }
 

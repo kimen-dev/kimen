@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:125-ki-audio
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -521,9 +522,7 @@ it('mirrors control placement and timeline navigation in RTL', async () => {
   await expect.poll(() => media.currentTime).toBe(89);
 });
 
-it('keeps a visible edge and distinguishable seek progress with forced colors', async ({
-  skip,
-}) => {
+it('keeps a visible edge and distinguishable seek progress with forced colors', async (context) => {
   await browser.emulateForcedColors('active');
   try {
     fixture.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -533,7 +532,7 @@ it('keeps a visible edge and distinguishable seek progress with forced colors', 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      skip('This browser does not paint a forced palette under emulation');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const { host } = await mountRecording({ currentTime: 84 });
     const player = getComputedStyle(part(host, 'player'));

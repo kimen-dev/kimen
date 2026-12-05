@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
@@ -148,66 +149,64 @@ function comparePaint(
 }
 
 for (const { id, define, input, profile } of examples) {
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `matches the captured ${id} step ends, allowing the recorded production deviations`,
-    async (context) => {
-      const prefix = `./fixtures/references/${id}/card/captured/step-`;
-      const frames = Object.keys(captured).filter((key) => key.startsWith(prefix));
-      if (!frames.length && !(await commands.referenceGateArmed())) {
-        context.skip('Reference capture pending on a browser-capable checkout');
-        return;
-      }
-      expect(frames).toHaveLength(profile.times.length);
-      const style = document.createElement('style');
-      const tag = `ki-scene-${id}`;
-      style.textContent = base + `${tag} { --ki-scene-font-body: "Instrument Sans"; }`;
-      document.head.append(style);
-      const font = new FontFace(profile.bodyFont, `url(${fontUrl})`, { weight: '100 900' });
-      document.fonts.add(await font.load());
-      define();
-      const scene = await mountQuantities(tag, input);
-      scene.lang = profile.locale;
-      try {
-        for (const [index, time] of profile.times.entries()) {
-          await scene.seek(time);
-          const records = (scenePaintRecords(stageSvg(scene)) as readonly RecordOfPaint[]).filter(
-            isPainted,
+  it(`matches the captured ${id} step ends, allowing the recorded production deviations`, async (context) => {
+    requireChromiumReference(context);
+    const prefix = `./fixtures/references/${id}/card/captured/step-`;
+    const frames = Object.keys(captured).filter((key) => key.startsWith(prefix));
+    if (!frames.length && !(await commands.referenceGateArmed())) {
+      context.skip('Reference capture pending on a browser-capable checkout');
+      return;
+    }
+    expect(frames).toHaveLength(profile.times.length);
+    const style = document.createElement('style');
+    const tag = `ki-scene-${id}`;
+    style.textContent = base + `${tag} { --ki-scene-font-body: "Instrument Sans"; }`;
+    document.head.append(style);
+    const font = new FontFace(profile.bodyFont, `url(${fontUrl})`, { weight: '100 900' });
+    document.fonts.add(await font.load());
+    define();
+    const scene = await mountQuantities(tag, input);
+    scene.lang = profile.locale;
+    try {
+      for (const [index, time] of profile.times.entries()) {
+        await scene.seek(time);
+        const records = (scenePaintRecords(stageSvg(scene)) as readonly RecordOfPaint[]).filter(
+          isPainted,
+        );
+        const rings = records.filter(({ part }) => part.startsWith('mark-ring-'));
+        if (id === 'unit-chart') {
+          expect(rings.map(({ part }) => part)).toEqual(
+            index === 1
+              ? Array.from(
+                  { length: input.data.markedCount },
+                  (_, index) => `mark-ring-${String(index * 4)}`,
+                )
+              : [],
           );
-          const rings = records.filter(({ part }) => part.startsWith('mark-ring-'));
-          if (id === 'unit-chart') {
-            expect(rings.map(({ part }) => part)).toEqual(
-              index === 1
-                ? Array.from(
-                    { length: input.data.markedCount },
-                    (_, index) => `mark-ring-${String(index * 4)}`,
-                  )
-                : [],
-            );
-          }
-          const painted = records.filter((record) => !rings.includes(record));
-          const key = `${prefix}${String(index).padStart(2, '0')}.json`;
-          const expected = captured[key];
-          if (!expected) throw new Error(`Missing reference frame ${key}`);
-          const reference = referenceParts(id, expected);
-          const label = `${id} step ${String(index + 1)}`;
-          expect(
-            painted.map(({ part, kind }) => [part, kind]),
-            label,
-          ).toEqual(reference.map(({ part, kind }) => [part, kind]));
-          for (const [position, entry] of reference.entries()) {
-            const actual = painted[position];
-            if (!actual) throw new Error(`${label} is missing ${entry.part}`);
-            const mark = `${label} ${entry.part} ${entry.kind}`;
-            expect(actual.text, mark).toBe(entry.text);
-            compareGeometry(id, actual, entry, mark);
-            comparePaint(id, actual, entry, index, mark);
-          }
         }
-      } finally {
-        style.remove();
-        scene.remove();
-        document.fonts.delete(font);
+        const painted = records.filter((record) => !rings.includes(record));
+        const key = `${prefix}${String(index).padStart(2, '0')}.json`;
+        const expected = captured[key];
+        if (!expected) throw new Error(`Missing reference frame ${key}`);
+        const reference = referenceParts(id, expected);
+        const label = `${id} step ${String(index + 1)}`;
+        expect(
+          painted.map(({ part, kind }) => [part, kind]),
+          label,
+        ).toEqual(reference.map(({ part, kind }) => [part, kind]));
+        for (const [position, entry] of reference.entries()) {
+          const actual = painted[position];
+          if (!actual) throw new Error(`${label} is missing ${entry.part}`);
+          const mark = `${label} ${entry.part} ${entry.kind}`;
+          expect(actual.text, mark).toBe(entry.text);
+          compareGeometry(id, actual, entry, mark);
+          comparePaint(id, actual, entry, index, mark);
+        }
       }
-    },
-  );
+    } finally {
+      style.remove();
+      scene.remove();
+      document.fonts.delete(font);
+    }
+  });
 }

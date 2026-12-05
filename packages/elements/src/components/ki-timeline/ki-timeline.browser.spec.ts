@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:114-ki-timeline
 import '../../../icons/circle-alert.js';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -287,7 +288,7 @@ it('S8 applies consumer colors to the marker, connecting rule, and time', async 
   );
 });
 
-it('S9 retains a visible marker outline and connector in forced colours', async ({ skip }) => {
+it('S9 retains a visible marker outline and connector in forced colours', async (context) => {
   const witness = document.createElement('span');
   witness.style.backgroundColor = 'rgb(1, 2, 3)';
   const timeline = await mount(event('Deploy finished', deploy) + event('Review complete', review));
@@ -301,7 +302,7 @@ it('S9 retains a visible marker outline and connector in forced colours', async 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applied).toBe(true);
     } else if (!applied()) {
-      skip('This engine does not repaint with the emulated forced palette.');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const canvas = getComputedStyle(witness).backgroundColor;

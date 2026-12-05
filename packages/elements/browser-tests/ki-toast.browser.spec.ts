@@ -1,4 +1,4 @@
-import { browserCheckApplies } from './suite-applicability';
+import { markBrowserNotApplicable } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:049-ki-toast
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -810,63 +810,55 @@ describe('ki-toast theming', () => {
     }
   });
 
-  if (browserCheckApplies('reduced-transparency')) {
-    it('S41 stays opaque and raised under reduced transparency', async (test) => {
-      document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
-      if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
-        test.skip('this engine cannot emulate prefers-reduced-transparency');
-      }
-      try {
-        const el = await mountToast({ tone: 'success' });
-        const surface = getComputedStyle(part(el, 'toast'));
+  it('S41 stays opaque and raised under reduced transparency', async (test) => {
+    document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
+    if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
+      markBrowserNotApplicable(test, 'reduced-transparency');
+    }
+    try {
+      const el = await mountToast({ tone: 'success' });
+      const surface = getComputedStyle(part(el, 'toast'));
 
-        expect(surface.backdropFilter).toBe('none');
-        expect(surface.backgroundColor).toMatch(/^rgb\(/u);
-        expect(surface.boxShadow).not.toBe('none');
-      } finally {
-        await browserCommands.emulateReducedTransparency(null);
-      }
-    });
-  }
+      expect(surface.backdropFilter).toBe('none');
+      expect(surface.backgroundColor).toMatch(/^rgb\(/u);
+      expect(surface.boxShadow).not.toBe('none');
+    } finally {
+      await browserCommands.emulateReducedTransparency(null);
+    }
+  });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S42 keeps its edge and a visible icon under forced colors', async (test) => {
+  it('S42 keeps its edge and a visible icon under forced colors', async (test) => {
+    if ((await browserCommands.emulateForcedColors('active')) === false) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
+    }
+    try {
+      const el = await mountToast({ tone: 'info' });
+      const surface = getComputedStyle(part(el, 'toast'));
+      const forced = canvasText();
+
+      expect(surface.borderTopStyle).toBe('solid');
+      expect(surface.borderTopColor).toBe(forced);
+      expect(getComputedStyle(part(el, 'icon')).color).toBe(forced);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
+
+  it('uses the forced button color for the dismiss glyph', async (test) => {
+    const toast = await mountToast({ duration: 0 });
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
       if ((await browserCommands.emulateForcedColors('active')) === false) {
-        test.skip('this engine cannot emulate forced colors');
+        markBrowserNotApplicable(test, 'forced-colors-query');
       }
-      try {
-        const el = await mountToast({ tone: 'info' });
-        const surface = getComputedStyle(part(el, 'toast'));
-        const forced = canvasText();
-
-        expect(surface.borderTopStyle).toBe('solid');
-        expect(surface.borderTopColor).toBe(forced);
-        expect(getComputedStyle(part(el, 'icon')).color).toBe(forced);
-      } finally {
-        await browserCommands.emulateForcedColors(null);
-      }
-    });
-  }
-
-  if (browserCheckApplies('forced-colors')) {
-    it('uses the forced button color for the dismiss glyph', async (test) => {
-      const toast = await mountToast({ duration: 0 });
-      await browserCommands.emulateReducedMotion('reduce');
-      try {
-        if ((await browserCommands.emulateForcedColors('active')) === false) {
-          test.skip('this engine cannot emulate forced colors');
-        }
-        const dismissPath = part(toast, 'dismiss').querySelector('path');
-        if (dismissPath === null) throw new Error('Expected a dismiss glyph');
-        expect(getComputedStyle(dismissPath).fill).toBe(
-          getComputedStyle(dismissButton(toast)).color,
-        );
-      } finally {
-        await browserCommands.emulateForcedColors(null);
-        await browserCommands.emulateReducedMotion(null);
-      }
-    });
-  }
+      const dismissPath = part(toast, 'dismiss').querySelector('path');
+      if (dismissPath === null) throw new Error('Expected a dismiss glyph');
+      expect(getComputedStyle(dismissPath).fill).toBe(getComputedStyle(dismissButton(toast)).color);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
 
   it('S43 keeps both touch targets reachable in a 320px viewport', async () => {
     await page.viewport(320, 640);

@@ -1,3 +1,4 @@
+import { type BrowserAssertion, markBrowserNotApplicable } from './suite-applicability';
 // Measurement helpers for the user-preference modes (specs 043 and 044).
 //
 // Every helper reads what the browser computed for real components — the
@@ -167,12 +168,6 @@ async function nextFrame(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
-/** Wait until a media query reports the emulated value, or fail on the PR engine. */
-/** The part of a Vitest test context a measurement needs: skipping aloud. */
-export interface SkippableTest {
-  skip: (note?: string) => void;
-}
-
 /**
  * Wait until a media query reports the emulated value. On the PR gate's engine
  * an emulation that does not apply is a failure. Elsewhere (Firefox and
@@ -185,7 +180,7 @@ async function settleMedia(
   query: string,
   expected: boolean,
   emulated: boolean,
-  test: SkippableTest,
+  test: BrowserAssertion,
 ): Promise<void> {
   const deadline = Date.now() + SETTLE_DEADLINE_MS;
   while (emulated && matchMedia(query).matches !== expected && Date.now() < deadline) {
@@ -195,7 +190,10 @@ async function settleMedia(
   if (MUST_EMULATE) {
     expect(emulated && settled, `Chromium did not apply ${query} = ${String(expected)}`).toBe(true);
   } else if (!settled) {
-    test.skip(`${navigator.userAgent} cannot emulate ${query} = ${String(expected)}`);
+    markBrowserNotApplicable(
+      test,
+      query === '(prefers-contrast: more)' ? 'prefers-contrast' : 'reduced-transparency',
+    );
   }
   await reparseStaleStylesheets();
   await settleAnimations();
@@ -235,7 +233,7 @@ async function reparseStaleStylesheets(): Promise<void> {
 
 export async function underContrast(
   contrast: 'more' | 'no-preference',
-  test: SkippableTest,
+  test: BrowserAssertion,
 ): Promise<void> {
   const emulated = await modeCommands.emulateContrast(contrast);
   await settleMedia('(prefers-contrast: more)', contrast === 'more', emulated, test);
@@ -243,7 +241,7 @@ export async function underContrast(
 
 export async function underTransparency(
   transparency: 'reduce' | 'no-preference',
-  test: SkippableTest,
+  test: BrowserAssertion,
 ): Promise<void> {
   const emulated = await modeCommands.emulateReducedTransparency(transparency);
   await settleMedia(

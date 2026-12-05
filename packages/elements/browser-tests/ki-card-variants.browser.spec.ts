@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:079-card-variants
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -248,14 +249,14 @@ it.each([
   await compare('outlined', 'outlined-bg', 'elevation-none');
 });
 
-it('S9 retains the border and full-card keyboard outline in forced colours', async ({ skip }) => {
+it('S9 retains the border and full-card keyboard outline in forced colours', async (context) => {
   await browserCommands.emulateForcedColors('active');
   try {
     if (
       !matchMedia('(forced-colors: active)').matches &&
       !navigator.userAgent.includes('Chrome/')
     ) {
-      skip('This engine does not emulate forced colours');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const card = await mount(link, { before: beforeButton, after: afterButton });

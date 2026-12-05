@@ -17,7 +17,7 @@ import { runtimeExportName } from '../../packages/elements/scripts/write-loader.
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
 import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
-import { packageContentRules } from '../lib/package-contents.mjs';
+import { packageContentBudget, packageContentRules } from '../lib/package-contents.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtPackageOutputs } from '../release/stage-package.mjs';
 
@@ -61,6 +61,14 @@ test('the release guide points to the source-map rules and explains the explaine
   const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
   assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
   assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+});
+
+test('the changelog attributes capability binding to Linux release CI', async () => {
+  const note = await readFile(join(workspaceRoot, 'changes/release-tarball-validation.md'), 'utf8');
+  const binding = note.split('\n').filter((line) => /bind.*capability evidence/u.test(line));
+  assert.equal(binding.length, 1);
+  assert.match(binding[0], /Linux release CI/u);
+  assert.match(note, /local audit diagnostic/u);
 });
 
 test('packaging reports both publint failures and still checks Angular types', async () => {
@@ -441,6 +449,23 @@ test('each release package has positive tarball and unpacked size budgets', () =
       assert.ok(Number.isSafeInteger(limit) && limit > 0, `${name} needs a ${metric} size budget`);
     }
   }
+});
+
+test('the published Stencil 4.45.6 output fits the unpacked caps with release metadata headroom', () => {
+  const measured = [
+    ['@kimen/elements', 13_056_335],
+    ['@kimen/animation', 4_211_873],
+    ['@kimen/adapter-mcp-apps', 2_907_646],
+  ];
+  const overBudget = measured.filter(
+    ([name, bytes]) => packageContentBudget(name).unpacked < bytes + 64,
+  );
+  assert.deepEqual(overBudget, []);
+});
+
+test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata headroom', () => {
+  const measured = 702_121;
+  assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
 });
 
 test('the legacy Elements loader application has zero bundle size growth', async () => {

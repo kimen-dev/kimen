@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:105-ki-top-nav
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -631,32 +631,30 @@ it('S16: lays out the brand and trailing actions in RTL', async () => {
   );
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S17: keeps a drawn current-page indicator in forced colors', async (test) => {
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    fixture.append(witness);
-    await media.emulateForcedColors('active');
-    try {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const applied =
-        matchMedia('(forced-colors: active)').matches &&
-        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-      if (navigator.userAgent.includes('Chrome/')) expect(applied).toBe(true);
-      else if (!applied) test.skip('This browser does not apply a forced palette under emulation');
-      const host = wideHeader();
-      await expect.element(page.getByRole('link', { name: 'Projects' })).toBeVisible();
-      const indicator = getComputedStyle(required(host.querySelector('[aria-current="page"]')));
-      expect(indicator.borderBlockEndStyle).toBe('solid');
-      expect(indicator.borderBlockEndColor).not.toBe(
-        getComputedStyle(part(host, 'bar')).backgroundColor,
-      );
-      expect(Number.parseFloat(indicator.borderBlockEndWidth)).toBeGreaterThanOrEqual(2);
-    } finally {
-      await media.emulateForcedColors(null);
-    }
-  });
-}
+it('S17: keeps a drawn current-page indicator in forced colors', async (test) => {
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'rgb(1, 2, 3)';
+  fixture.append(witness);
+  await media.emulateForcedColors('active');
+  try {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const applied =
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+    if (navigator.userAgent.includes('Chrome/')) expect(applied).toBe(true);
+    else if (!applied) markBrowserNotApplicable(test, 'forced-palette');
+    const host = wideHeader();
+    await expect.element(page.getByRole('link', { name: 'Projects' })).toBeVisible();
+    const indicator = getComputedStyle(required(host.querySelector('[aria-current="page"]')));
+    expect(indicator.borderBlockEndStyle).toBe('solid');
+    expect(indicator.borderBlockEndColor).not.toBe(
+      getComputedStyle(part(host, 'bar')).backgroundColor,
+    );
+    expect(Number.parseFloat(indicator.borderBlockEndWidth)).toBeGreaterThanOrEqual(2);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
+});
 
 it('S18: changes to the compact height with no transition under reduced motion', async () => {
   await media.emulateReducedMotion('reduce');

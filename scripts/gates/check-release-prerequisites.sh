@@ -2,24 +2,25 @@
 # Probe browsers available to the local audit before running their suites.
 set -uo pipefail
 
-platform="$(uname -s)"
-node --input-type=module - "$platform" "$@" <<'JS'
+node --input-type=module - "$@" <<'JS'
 import { realpathSync } from 'node:fs';
 import { consumerBrowserLaunchOptions, loadElementsPlaywright } from './scripts/lib/elements-playwright.mjs';
 
-const [, , platform, ...requested] = process.argv;
+const [, , ...requested] = process.argv;
 const engines = ['chromium', 'firefox', 'webkit'];
-if (requested.some((engine) => !engines.includes(engine))) {
-  throw new Error('expected chromium, firefox, or webkit');
+const capabilities = [...engines, 'mcp-export'];
+if (requested.some((name) => !capabilities.includes(name))) {
+  throw new Error('expected chromium, firefox, webkit, or mcp-export');
 }
 const playwright = loadElementsPlaywright();
-for (const engine of requested.length ? requested : engines) {
+for (const capability of requested.length ? requested : engines) {
+  const engine = capability === 'mcp-export' ? 'chromium' : capability;
   let browser;
   let executablePath;
   const failures = [];
   try {
     const launch = consumerBrowserLaunchOptions(engine);
-    if (engine === 'chromium' && platform === 'Linux') {
+    if (capability === 'mcp-export') {
       launch.chromiumSandbox = true;
     }
     const executable = playwright[engine].executablePath();
@@ -39,10 +40,10 @@ for (const engine of requested.length ? requested : engines) {
     }
   }
   if (failures.length) {
-    console.error(`${engine}: not run (${failures.join('; ')})`);
+    console.error(`${capability}: not run (${failures.join('; ')})`);
     process.exitCode = 1;
   } else {
-    console.log(`${engine}: launched ${executablePath}`);
+    console.log(`${capability}: launched ${executablePath}`);
   }
 }
 JS

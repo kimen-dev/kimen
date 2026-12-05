@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { afterEach, beforeAll, expect, it } from 'vitest';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
@@ -292,67 +293,63 @@ afterEach(() => {
 });
 
 for (const { type } of examples) {
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `${type} preserves the painted card-size landmarks at each step end`,
-    async () => {
-      const directory = `./fixtures/references/${type}/card`;
-      const profile = profiles[`${directory}/profile.json`];
-      const spec = specs[`${directory}/spec.json`];
-      if (!profile || !spec) throw new Error('Missing authored reference input');
-      const files = Object.keys(captured).filter((file) =>
-        file.startsWith(`${directory}/captured/`),
-      );
-      expect(files).toHaveLength(profile.times.length);
-      const style = document.createElement('style');
-      style.textContent = base + `ki-scene-${type} { --ki-scene-font-body: "Instrument Sans"; }`;
-      document.body.append(style);
-      const scene = await mountCodeAi({
-        ...spec,
-        data: { ...spec.data, ...profile.packageData },
-      });
-      scene.setAttribute('locale', profile.locale);
-      scene.motion = 'full';
-      for (const [index, time] of profile.times.entries()) {
-        await scene.seek(time);
-        const svg = stage(scene);
-        const stem = `${directory}/captured/step-${String(index).padStart(2, '0')}`;
-        const reference = captured[`${stem}.json`];
-        const xml = markup[`${stem}.svg`];
-        if (!reference || !xml) throw new Error('Missing captured step');
-        const referenceSvg = new DOMParser().parseFromString(xml, 'text/html').querySelector('svg');
-        if (!referenceSvg) throw new Error('Missing captured SVG');
-        const actual = scenePaintRecords(svg) as unknown as readonly PaintRecord[];
-        for (const id of geometryParts[type]) {
-          const [expected] = records(reference, expectedPart(type, id), 'rect').filter(painted);
-          const [received] = records(actual, id, 'rect').filter(painted);
-          if (type === 'trace' && index === 4 && id === 'cur') {
-            // The final output is the only accent. The cursor still reaches the final code line.
-            expect(received).toBeUndefined();
-            const [cursor] = records(actual, id, 'rect');
-            expect(cursor && box(cursor)).toEqual(expected && box(expected));
-            continue;
-          }
-          expect(Boolean(received), id).toBe(Boolean(expected));
-          if (!received || !expected) continue;
-          const previous = box(expected);
-          box(received).forEach((value, dimension) => {
-            expect(value, id).toBeCloseTo(previous[dimension] ?? 0, 0);
-          });
+  it(`${type} preserves the painted card-size landmarks at each step end`, async (context) => {
+    requireChromiumReference(context);
+    const directory = `./fixtures/references/${type}/card`;
+    const profile = profiles[`${directory}/profile.json`];
+    const spec = specs[`${directory}/spec.json`];
+    if (!profile || !spec) throw new Error('Missing authored reference input');
+    const files = Object.keys(captured).filter((file) => file.startsWith(`${directory}/captured/`));
+    expect(files).toHaveLength(profile.times.length);
+    const style = document.createElement('style');
+    style.textContent = base + `ki-scene-${type} { --ki-scene-font-body: "Instrument Sans"; }`;
+    document.body.append(style);
+    const scene = await mountCodeAi({
+      ...spec,
+      data: { ...spec.data, ...profile.packageData },
+    });
+    scene.setAttribute('locale', profile.locale);
+    scene.motion = 'full';
+    for (const [index, time] of profile.times.entries()) {
+      await scene.seek(time);
+      const svg = stage(scene);
+      const stem = `${directory}/captured/step-${String(index).padStart(2, '0')}`;
+      const reference = captured[`${stem}.json`];
+      const xml = markup[`${stem}.svg`];
+      if (!reference || !xml) throw new Error('Missing captured step');
+      const referenceSvg = new DOMParser().parseFromString(xml, 'text/html').querySelector('svg');
+      if (!referenceSvg) throw new Error('Missing captured SVG');
+      const actual = scenePaintRecords(svg) as unknown as readonly PaintRecord[];
+      for (const id of geometryParts[type]) {
+        const [expected] = records(reference, expectedPart(type, id), 'rect').filter(painted);
+        const [received] = records(actual, id, 'rect').filter(painted);
+        if (type === 'trace' && index === 4 && id === 'cur') {
+          // The final output is the only accent. The cursor still reaches the final code line.
+          expect(received).toBeUndefined();
+          const [cursor] = records(actual, id, 'rect');
+          expect(cursor && box(cursor)).toEqual(expected && box(expected));
+          continue;
+        }
+        expect(Boolean(received), id).toBe(Boolean(expected));
+        if (!received || !expected) continue;
+        const previous = box(expected);
+        box(received).forEach((value, dimension) => {
+          expect(value, id).toBeCloseTo(previous[dimension] ?? 0, 0);
+        });
+        checkPaint(svg, expected, received, type);
+      }
+      for (const id of textParts[type])
+        compareText(svg, referenceSvg, reference, actual, type, id, index);
+      if (type === 'agent-loop') {
+        for (const id of ['dn', 'up']) {
+          const [expected] = records(reference, id, 'path').filter(painted);
+          const [received] = records(actual, id, 'path').filter(painted);
+          if (!expected || !received) throw new Error(`Missing connector ${id}`);
+          expect(received.geometry['d'], id).toBe(expected.geometry['d']);
+          expect(received.marker?.kind, id).toBe('marker');
           checkPaint(svg, expected, received, type);
         }
-        for (const id of textParts[type])
-          compareText(svg, referenceSvg, reference, actual, type, id, index);
-        if (type === 'agent-loop') {
-          for (const id of ['dn', 'up']) {
-            const [expected] = records(reference, id, 'path').filter(painted);
-            const [received] = records(actual, id, 'path').filter(painted);
-            if (!expected || !received) throw new Error(`Missing connector ${id}`);
-            expect(received.geometry['d'], id).toBe(expected.geometry['d']);
-            expect(received.marker?.kind, id).toBe('marker');
-            checkPaint(svg, expected, received, type);
-          }
-        }
       }
-    },
-  );
+    }
+  });
 }

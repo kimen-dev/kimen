@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:073-ki-note
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -171,7 +172,7 @@ it('S9: the icon leads and aligns with the start of wrapped RTL text', async () 
   expect(glyph.bottom).toBeLessThan(text.bottom);
 });
 
-it('S10: forced colors keep a visible edge, text and icon', async ({ skip }) => {
+it('S10: forced colors keep a visible edge, text and icon', async (context) => {
   await browser.emulateForcedColors('active');
   try {
     fixture.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -181,7 +182,7 @@ it('S10: forced colors keep a visible edge, text and icon', async ({ skip }) => 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      skip('This browser does not paint a forced palette under emulation');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     await mount(`<ki-note tone="warning">${message}</ki-note>`);
     const surface = getComputedStyle(part('note'));

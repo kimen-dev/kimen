@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:130-ki-markdown
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -33,14 +34,12 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S12 preserves the full touch hit area of a rendered snippet’s copy button', async ({
-  skip,
-}) => {
+it('S12 preserves the full touch hit area of a rendered snippet’s copy button', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (!emulated && !coarse()) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(coarse).toBe(true);
   const host = document.createElement('ki-markdown');

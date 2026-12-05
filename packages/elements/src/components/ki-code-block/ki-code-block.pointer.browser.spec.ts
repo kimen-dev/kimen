@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:127-ki-code-block
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,7 +32,7 @@ afterAll(() => {
 
 it('S11 preserves the full touch target inside the code header', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    test.skip('This browser cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

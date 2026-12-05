@@ -96,9 +96,24 @@ setTimeout(() => {
   const load = () => void import('../dist/ki-button2.js');
   if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
   else setTimeout(load, 2_000);
-}, 90_000);
+}, 9_000);
 ${elementsLoader}
 `;
+
+const intervalButtonLoader = `
+const startup = setInterval(() => {
+  clearInterval(startup);
+  void import('../dist/ki-button2.js');
+}, 750);
+${elementsLoader}
+`;
+
+const startupButtonLoaders = new Map([
+  [true, eagerButtonLoader],
+  ['dynamic', eagerDynamicButtonLoader],
+  ['deferred', deferredButtonLoader],
+  ['interval', intervalButtonLoader],
+]);
 
 const buttonRegistration = `
 import { defineCustomElement as register } from './ki-button2.js';
@@ -123,6 +138,11 @@ export function defineCustomElements() {
   return watchButton();
 }
 `;
+
+const dialogLoaders = new Map([
+  [true, eagerDialogLoader],
+  ['inline', inlineDialogLoader],
+]);
 
 const tokensCss = `
 :root {
@@ -192,6 +212,7 @@ export async function createConsumerFixture(
     buttonModule = elementsModule,
     guidance,
     importPath = '@kimen/elements/ki-button',
+    includeAnchorButton = false,
     includeRegistration = true,
     includeRuntime = true,
     installCommands = null,
@@ -291,17 +312,7 @@ export async function createConsumerFixture(
     writeFixtureFile(
       fixture.elementsPackage,
       'loader/index.js',
-      preloadButton === 'deferred'
-        ? deferredButtonLoader
-        : preloadButton === 'dynamic'
-          ? eagerDynamicButtonLoader
-          : preloadButton
-            ? eagerButtonLoader
-            : preloadDialog === 'inline'
-              ? inlineDialogLoader
-              : preloadDialog
-                ? eagerDialogLoader
-                : elementsLoader,
+      startupButtonLoaders.get(preloadButton) ?? dialogLoaders.get(preloadDialog) ?? elementsLoader,
     ),
     ...(preloadDialog
       ? [
@@ -326,17 +337,35 @@ export async function createConsumerFixture(
         name: '@kimen/tokens',
         version: fixtureVersion,
         type: 'module',
-        files: ['dist'],
+        files: includeAnchorButton ? ['dist', 'css'] : ['dist'],
         dependencies: tokenDependencies,
         exports: {
           './css': './dist/tokens.css',
           './css/core': './dist/tokens.css',
           './css/ki-button': './dist/tokens.css',
+          ...(includeAnchorButton
+            ? Object.fromEntries(
+                ['./css/anchor-button', './css/anchor-button.css'].map((name) => [
+                  name,
+                  { types: './css/css.d.ts', default: './css/anchor-button.css' },
+                ]),
+              )
+            : {}),
           ...(pageContractStyles === null ? {} : { './css/base': './dist/base.css' }),
         },
       }),
     ),
     writeFixtureFile(fixture.tokensPackage, 'dist/tokens.css', tokenStyles),
+    ...(includeAnchorButton
+      ? [
+          writeFixtureFile(
+            fixture.tokensPackage,
+            'css/anchor-button.css',
+            'a[href][data-ki-button] {}\n',
+          ),
+          writeFixtureFile(fixture.tokensPackage, 'css/css.d.ts', 'export {};\n'),
+        ]
+      : []),
     ...(pageContractStyles === null
       ? []
       : [writeFixtureFile(fixture.tokensPackage, 'dist/base.css', pageContractStyles)]),
@@ -377,11 +406,13 @@ export async function packConsumerCandidate(fixture) {
   };
 }
 
-export function runConsumerContract(fixture, environment = {}) {
+export function runConsumerContract(fixture, environment = {}, check = 'all') {
   return spawnSync(
     process.execPath,
     [
       consumerContract,
+      '--check',
+      check,
       '--elements-tarball',
       fixture.elementsTarball,
       '--tokens-tarball',

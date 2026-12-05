@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { afterEach, expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
@@ -139,95 +140,91 @@ for (const [file, input] of Object.entries(inputs)) {
   const profile = profiles[`${directory}profile.json`];
   const witnesses = probes[input.type];
   if (!profile || !witnesses) continue;
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `${input.type} matches its captured held geometry and narration marks`,
-    async () => {
-      const frames = Object.keys(captures).filter((file) => file.startsWith(directory));
-      expect(frames).toHaveLength(profile.times.length);
-      paintStyles(base + `ki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`);
-      const font = await new FontFace('Instrument Sans', `url(${fontUrl})`, {
-        weight: '100 900',
-      }).load();
-      document.fonts.add(font);
-      await defineCustomElements(window);
-      const scene = await mountMechanism(input, { motion: 'full' });
-      try {
-        for (const [step, time] of profile.times.entries()) {
-          await scene.seek(time);
-          const actual = scenePaintRecords(stageOf(scene)) as readonly PaintSnapshot[];
-          const path = `${directory}captured/step-${String(step).padStart(2, '0')}.json`;
-          const reference = captures[path];
-          if (!reference) throw new Error(`Missing reference ${path}`);
-          let compared = 0;
-          for (const probe of witnesses) {
-            const dashed = probe.paint === 'backed-dash';
-            const original = witness(reference, probe.reference ?? probe.part, probe.kind, dashed);
-            const painted = witness(actual, probe.part, probe.kind, dashed);
-            // Tree omits the off-branch marks in the zoomed-in step so they
-            // cannot be clipped unpredictably at the edge of the stage.
-            const offBranch =
-              input.type === 'tree' &&
-              step === 3 &&
-              ['html', 'head', 'title', 'ehead', 'ebody', 'etitle'].includes(probe.part);
-            const description = `Step ${String(step + 1)} ${probe.part} ${probe.kind}`;
-            expect(!!painted, description).toBe(!offBranch && !!original);
-            if (!original || !painted) continue;
-            compared += 1;
+  it(`${input.type} matches its captured held geometry and narration marks`, async (context) => {
+    requireChromiumReference(context);
+    const frames = Object.keys(captures).filter((file) => file.startsWith(directory));
+    expect(frames).toHaveLength(profile.times.length);
+    paintStyles(base + `ki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`);
+    const font = await new FontFace('Instrument Sans', `url(${fontUrl})`, {
+      weight: '100 900',
+    }).load();
+    document.fonts.add(font);
+    await defineCustomElements(window);
+    const scene = await mountMechanism(input, { motion: 'full' });
+    try {
+      for (const [step, time] of profile.times.entries()) {
+        await scene.seek(time);
+        const actual = scenePaintRecords(stageOf(scene)) as readonly PaintSnapshot[];
+        const path = `${directory}captured/step-${String(step).padStart(2, '0')}.json`;
+        const reference = captures[path];
+        if (!reference) throw new Error(`Missing reference ${path}`);
+        let compared = 0;
+        for (const probe of witnesses) {
+          const dashed = probe.paint === 'backed-dash';
+          const original = witness(reference, probe.reference ?? probe.part, probe.kind, dashed);
+          const painted = witness(actual, probe.part, probe.kind, dashed);
+          // Tree omits the off-branch marks in the zoomed-in step so they
+          // cannot be clipped unpredictably at the edge of the stage.
+          const offBranch =
+            input.type === 'tree' &&
+            step === 3 &&
+            ['html', 'head', 'title', 'ehead', 'ebody', 'etitle'].includes(probe.part);
+          const description = `Step ${String(step + 1)} ${probe.part} ${probe.kind}`;
+          expect(!!painted, description).toBe(!offBranch && !!original);
+          if (!original || !painted) continue;
+          compared += 1;
+          expect(
+            painted.effects.every(({ opacity }) => opacity >= 0.99),
+            description,
+          ).toBe(true);
+          if (probe.kind === 'text') {
+            expect(painted.text, description).toBe(original.text);
+            expect(painted.paint['fill'], description).not.toBe('none');
+            expect(painted.paint['text-anchor'], description).toBe(original.paint['text-anchor']);
+            expect(Number(painted.geometry['x']), description).toBeCloseTo(
+              Number(original.geometry['x']),
+              2,
+            );
+            // Box labels center using measured font metrics.
+            const baselineTolerance = input.type === 'tree' || input.type === 'network' ? 5 : 0.05;
             expect(
-              painted.effects.every(({ opacity }) => opacity >= 0.99),
+              Math.abs(Number(painted.geometry['y']) - Number(original.geometry['y'])),
               description,
-            ).toBe(true);
-            if (probe.kind === 'text') {
-              expect(painted.text, description).toBe(original.text);
-              expect(painted.paint['fill'], description).not.toBe('none');
-              expect(painted.paint['text-anchor'], description).toBe(original.paint['text-anchor']);
-              expect(Number(painted.geometry['x']), description).toBeCloseTo(
-                Number(original.geometry['x']),
-                2,
+            ).toBeLessThanOrEqual(baselineTolerance);
+          } else if (probe.paint === 'ribbon') {
+            compareRibbon(painted, original);
+          } else if (probe.kind === 'path') {
+            expect(vertices(painted), description).toEqual(vertices(original));
+            expect(painted.paint['fill'], description).toBe('none');
+            expect(painted.paint['stroke'], description).not.toBe('none');
+            expect(painted.paint['stroke-opacity'], description).toBe(
+              original.paint['stroke-opacity'],
+            );
+            expect(Number.parseFloat(painted.paint['stroke-width'] ?? ''), description).toBeCloseTo(
+              Number.parseFloat(original.paint['stroke-width'] ?? ''),
+              2,
+            );
+            expect(painted.paint['stroke-linecap'], description).toBe(
+              original.paint['stroke-linecap'],
+            );
+            expect(painted.geometry['pathLength'], description).toBe(
+              original.geometry['pathLength'],
+            );
+            expect(painted.transform, description).toEqual(original.transform);
+          } else {
+            expect(painted.paint['fill'], description).not.toBe('none');
+            const expected = bounds(original);
+            bounds(painted).forEach((value, i) => {
+              expect(Math.abs(value - (expected[i] ?? Number.NaN)), probe.part).toBeLessThanOrEqual(
+                probe.tolerance ?? 0.5,
               );
-              // Box labels center using measured font metrics.
-              const baselineTolerance =
-                input.type === 'tree' || input.type === 'network' ? 5 : 0.05;
-              expect(
-                Math.abs(Number(painted.geometry['y']) - Number(original.geometry['y'])),
-                description,
-              ).toBeLessThanOrEqual(baselineTolerance);
-            } else if (probe.paint === 'ribbon') {
-              compareRibbon(painted, original);
-            } else if (probe.kind === 'path') {
-              expect(vertices(painted), description).toEqual(vertices(original));
-              expect(painted.paint['fill'], description).toBe('none');
-              expect(painted.paint['stroke'], description).not.toBe('none');
-              expect(painted.paint['stroke-opacity'], description).toBe(
-                original.paint['stroke-opacity'],
-              );
-              expect(
-                Number.parseFloat(painted.paint['stroke-width'] ?? ''),
-                description,
-              ).toBeCloseTo(Number.parseFloat(original.paint['stroke-width'] ?? ''), 2);
-              expect(painted.paint['stroke-linecap'], description).toBe(
-                original.paint['stroke-linecap'],
-              );
-              expect(painted.geometry['pathLength'], description).toBe(
-                original.geometry['pathLength'],
-              );
-              expect(painted.transform, description).toEqual(original.transform);
-            } else {
-              expect(painted.paint['fill'], description).not.toBe('none');
-              const expected = bounds(original);
-              bounds(painted).forEach((value, i) => {
-                expect(
-                  Math.abs(value - (expected[i] ?? Number.NaN)),
-                  probe.part,
-                ).toBeLessThanOrEqual(probe.tolerance ?? 0.5);
-              });
-            }
+            });
           }
-          expect(compared).toBeGreaterThan(0);
         }
-      } finally {
-        document.fonts.delete(font);
+        expect(compared).toBeGreaterThan(0);
       }
-    },
-  );
+    } finally {
+      document.fonts.delete(font);
+    }
+  });
 }

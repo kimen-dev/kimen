@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:089-ki-ai-label
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,7 +32,7 @@ afterAll(() => {
 
 it('S13 grows the interactive target in touch density on a coarse-pointer page', async (context) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    context.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

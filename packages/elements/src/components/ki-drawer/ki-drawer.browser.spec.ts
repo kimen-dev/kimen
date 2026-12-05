@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:103-ki-drawer
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -477,29 +477,27 @@ it('S10 follows the raised surface and size tokens and accepts an explicit botto
   await expect.poll(() => body.tabIndex).toBe(0);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it.for(['onmars', 'material3'])(
-    'S12 preserves the drawer edge and close affordance in %s forced colors',
-    async (theme, test) => {
-      await browser.emulateForcedColors('active');
-      if (!matchMedia('(forced-colors: active)').matches)
-        test.skip('Browser lacks forced-colors emulation');
-      fixture.setAttribute('data-ki-theme', theme);
-      const drawer = mount();
-      drawer.style.setProperty('--ki-drawer-bg-image', 'linear-gradient(red, blue)');
+it.for(['onmars', 'material3'])(
+  'S12 preserves the drawer edge and close affordance in %s forced colors',
+  async (theme, test) => {
+    await browser.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches)
+      markBrowserNotApplicable(test, 'forced-colors-query');
+    fixture.setAttribute('data-ki-theme', theme);
+    const drawer = mount();
+    drawer.style.setProperty('--ki-drawer-bg-image', 'linear-gradient(red, blue)');
 
-      await open(drawer);
+    await open(drawer);
 
-      const surface = getComputedStyle(part(drawer, 'dialog'));
-      const close = getComputedStyle(part(drawer, 'close'));
-      expect(surface.backgroundImage).toBe('none');
-      expect(Number.parseFloat(surface.borderBlockStartWidth)).toBeGreaterThan(0);
-      expect(surface.borderBlockStartColor).not.toBe(surface.backgroundColor);
-      expect(close.color).not.toBe(close.backgroundColor);
-      await expect.element(closeButton()).toBeVisible();
-    },
-  );
-}
+    const surface = getComputedStyle(part(drawer, 'dialog'));
+    const close = getComputedStyle(part(drawer, 'close'));
+    expect(surface.backgroundImage).toBe('none');
+    expect(Number.parseFloat(surface.borderBlockStartWidth)).toBeGreaterThan(0);
+    expect(surface.borderBlockStartColor).not.toBe(surface.backgroundColor);
+    expect(close.color).not.toBe(close.backgroundColor);
+    await expect.element(closeButton()).toBeVisible();
+  },
+);
 
 it('S19: an initially open non-modal drawer preserves the focused page control', async () => {
   fixture.innerHTML = '<input aria-label="Page search">';

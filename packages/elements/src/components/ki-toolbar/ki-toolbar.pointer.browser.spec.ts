@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:111-ki-toolbar
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,14 +32,14 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S16: reserves separate 44px touch targets even for small icon buttons', async ({ skip }) => {
+it('S16: reserves separate 44px touch targets even for small icon buttons', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   fixture.innerHTML = `
     <ki-toolbar label="Formatting" data-ki-density="touch">

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:049-ki-toast
 // The toaster's placement on a narrow touch screen. Emulating a device
 // without a hovering pointer changes the page's input device through CDP,
@@ -47,7 +48,7 @@ async function frames(count = 6): Promise<void> {
 it('S17 sits at the bottom center on a narrow touch screen', async (test) => {
   await page.viewport(NARROW_VIEWPORT.width, NARROW_VIEWPORT.height);
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a touch screen');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

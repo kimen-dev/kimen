@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -449,9 +450,7 @@ it('S11 places row actions at inline end in a narrow RTL container', async () =>
   expect(upload.scrollWidth).toBeLessThanOrEqual(231);
 });
 
-it('S11 keeps file error text and the drop-zone boundary distinct in forced colours', async ({
-  skip,
-}) => {
+it('S11 keeps file error text and the drop-zone boundary distinct in forced colours', async (context) => {
   const witness = document.createElement('span');
   witness.style.backgroundColor = 'rgb(1, 2, 3)';
   fixture.append(witness);
@@ -463,7 +462,7 @@ it('S11 keeps file error text and the drop-zone boundary distinct in forced colo
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(repaints).toBe(true);
     } else if (!repaints()) {
-      skip('This browser cannot repaint author colors with a forced palette.');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const { upload } = await mount({
       initial: [{ name: 'runbook.pdf', size: 1000, status: 'error', error: 'Upload failed.' }],

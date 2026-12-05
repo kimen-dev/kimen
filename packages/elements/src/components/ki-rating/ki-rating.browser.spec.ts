@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:120-ki-rating
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import '../../../icons/heart.js';
 
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -538,48 +538,46 @@ it.each(['light', 'dark'])('S24 preserves the Material 3 palette in %s', async (
   }
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S15 keeps filled and outlined glyphs distinct in forced colours', async (test) => {
-    const { shadow } = await mount(
-      '<ki-rating label="Usefulness" value="3"></ki-rating>',
-      'Usefulness',
-    );
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    fixture.append(witness);
-    try {
-      await browserCommands.emulateForcedColors('active');
-      if (
-        !navigator.userAgent.includes('Chrome/') &&
-        getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)'
-      ) {
-        test.skip('This engine does not apply an emulated forced palette');
-        return;
-      }
-      await expect.poll(() => getComputedStyle(witness).backgroundColor).not.toBe('rgb(1, 2, 3)');
-      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-      await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 1, 0, 0]);
-      const [filled, , , empty] = glyphs(shadow);
-      if (!filled || !empty) throw new Error('Expected a filled and empty glyph');
-      witness.style.backgroundColor = 'Canvas';
-      await expect
-        .poll(() => {
-          const canvas = getComputedStyle(witness).backgroundColor;
-          const selected = glyphPaint(filled).at(-1);
-          const unselected = glyphPaint(empty)[0];
-          return Math.min(
-            paintContrast(selected?.fill ?? 'transparent', canvas),
-            paintContrast(selected?.stroke ?? 'transparent', canvas),
-            paintContrast(unselected?.stroke ?? 'transparent', canvas),
-          );
-        })
-        .toBeGreaterThanOrEqual(3);
-      await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
-    } finally {
-      await browserCommands.emulateForcedColors(null);
+it('S15 keeps filled and outlined glyphs distinct in forced colours', async (test) => {
+  const { shadow } = await mount(
+    '<ki-rating label="Usefulness" value="3"></ki-rating>',
+    'Usefulness',
+  );
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'rgb(1, 2, 3)';
+  fixture.append(witness);
+  try {
+    await browserCommands.emulateForcedColors('active');
+    if (
+      !navigator.userAgent.includes('Chrome/') &&
+      getComputedStyle(witness).backgroundColor === 'rgb(1, 2, 3)'
+    ) {
+      markBrowserNotApplicable(test, 'forced-palette');
+      return;
     }
-  });
-}
+    await expect.poll(() => getComputedStyle(witness).backgroundColor).not.toBe('rgb(1, 2, 3)');
+    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await expect.poll(() => filledCounts(shadow)).toEqual([1, 1, 1, 0, 0]);
+    const [filled, , , empty] = glyphs(shadow);
+    if (!filled || !empty) throw new Error('Expected a filled and empty glyph');
+    witness.style.backgroundColor = 'Canvas';
+    await expect
+      .poll(() => {
+        const canvas = getComputedStyle(witness).backgroundColor;
+        const selected = glyphPaint(filled).at(-1);
+        const unselected = glyphPaint(empty)[0];
+        return Math.min(
+          paintContrast(selected?.fill ?? 'transparent', canvas),
+          paintContrast(selected?.stroke ?? 'transparent', canvas),
+          paintContrast(unselected?.stroke ?? 'transparent', canvas),
+        );
+      })
+      .toBeGreaterThanOrEqual(3);
+    await expect.element(page.getByText('3 of 5', { exact: true })).toBeVisible();
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
 
 it('S16 applies the changed score without motion under reduced motion', async () => {
   await browserCommands.emulateReducedMotion('reduce');

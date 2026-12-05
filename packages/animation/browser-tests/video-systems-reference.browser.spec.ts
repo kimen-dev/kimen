@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
@@ -235,62 +236,60 @@ function writtenSpans(root: Document | SVGSVGElement) {
 }
 
 for (const { define, profile, input } of videoScenes) {
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `matches the captured authored ${input.type} step-end composition`,
-    async (context) => {
-      const prefix = `./fixtures/references/${input.type}/card/captured/step-`;
-      const frames = Object.keys(captured).filter((path) => path.startsWith(prefix));
-      if (frames.length === 0 && !(await commands.referenceGateArmed())) {
-        context.skip('Reference capture pending on a browser-capable checkout');
-        return;
-      }
-      expect(frames).toHaveLength(profile.times.length);
-      const styling = paintStyles(
-        base + `\nki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`,
-      );
-      const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
-      document.fonts.add(await font.load());
-      define();
-      const scene = await mountVideoScene(input);
-      const times = profile.productionTimes ?? profile.times;
-      try {
-        for (const [index, time] of times.entries()) {
-          await scene.seek(time);
-          const key = `${prefix}${String(index).padStart(2, '0')}.json`;
-          const expected = captured[key];
-          expect(expected).toBeDefined();
-          const stage = stageSvg(scene);
-          const sample = () =>
-            comparable(scenePaintRecords(stage) as PaintRecord[], input.type, index, stage, false);
-          const reference = comparable(
-            capturedParts(expected ?? [], input.type),
-            input.type,
-            index,
-            stage,
-            true,
-          );
-          expect(reference.length).toBeGreaterThan(0);
-          expect(sample(), `step ${String(index + 1)}`).toEqual(reference);
-          if (input.type === 'title-card') {
-            const markup = capturedMarkup[key.replace(/\.json$/u, '.svg')];
-            expect(markup).toBeDefined();
-            const source = new DOMParser().parseFromString(markup ?? '', 'text/html');
-            expect(writtenSpans(stage)).toEqual(writtenSpans(source));
-            if (index === 2) {
-              svgPart(stage, 'r').style.strokeDashoffset = '1';
-              expect(sample(), 'an undrawn rule must fail comparison').not.toEqual(reference);
-            }
-          }
-          if (input.type === 'lower-third' && index === 2) {
-            clipRect(stage, 'rt').setAttribute('width', '1');
-            expect(sample(), 'a clipped role must fail comparison').not.toEqual(reference);
+  it(`matches the captured authored ${input.type} step-end composition`, async (context) => {
+    requireChromiumReference(context);
+    const prefix = `./fixtures/references/${input.type}/card/captured/step-`;
+    const frames = Object.keys(captured).filter((path) => path.startsWith(prefix));
+    if (frames.length === 0 && !(await commands.referenceGateArmed())) {
+      context.skip('Reference capture pending on a browser-capable checkout');
+      return;
+    }
+    expect(frames).toHaveLength(profile.times.length);
+    const styling = paintStyles(
+      base + `\nki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`,
+    );
+    const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
+    document.fonts.add(await font.load());
+    define();
+    const scene = await mountVideoScene(input);
+    const times = profile.productionTimes ?? profile.times;
+    try {
+      for (const [index, time] of times.entries()) {
+        await scene.seek(time);
+        const key = `${prefix}${String(index).padStart(2, '0')}.json`;
+        const expected = captured[key];
+        expect(expected).toBeDefined();
+        const stage = stageSvg(scene);
+        const sample = () =>
+          comparable(scenePaintRecords(stage) as PaintRecord[], input.type, index, stage, false);
+        const reference = comparable(
+          capturedParts(expected ?? [], input.type),
+          input.type,
+          index,
+          stage,
+          true,
+        );
+        expect(reference.length).toBeGreaterThan(0);
+        expect(sample(), `step ${String(index + 1)}`).toEqual(reference);
+        if (input.type === 'title-card') {
+          const markup = capturedMarkup[key.replace(/\.json$/u, '.svg')];
+          expect(markup).toBeDefined();
+          const source = new DOMParser().parseFromString(markup ?? '', 'text/html');
+          expect(writtenSpans(stage)).toEqual(writtenSpans(source));
+          if (index === 2) {
+            svgPart(stage, 'r').style.strokeDashoffset = '1';
+            expect(sample(), 'an undrawn rule must fail comparison').not.toEqual(reference);
           }
         }
-      } finally {
-        scene.remove();
-        styling.remove();
-        document.fonts.delete(font);
+        if (input.type === 'lower-third' && index === 2) {
+          clipRect(stage, 'rt').setAttribute('width', '1');
+          expect(sample(), 'a clipped role must fail comparison').not.toEqual(reference);
+        }
       }
-    },
-  );
+    } finally {
+      scene.remove();
+      styling.remove();
+      document.fonts.delete(font);
+    }
+  });
 }

@@ -6,13 +6,19 @@ import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { expectFocused } from '../../../browser-tests/release-focus';
 
+import {
+  displayed,
+  expectOneAdvance,
+  stageOf,
+  swipeGallery,
+} from '../../../browser-tests/ki-lightbox-swipe.fixture';
+import { coast, hills, swipeImages } from './gallery';
+
 interface Point {
   x: number;
   y: number;
 }
 const browser = commands as unknown as {
-  emulateHoverCapability(capability: 'hover' | 'none' | null): Promise<boolean>;
-  swipeWithCoarsePointer(selector: string): Promise<void>;
   pressAndReleasePointer(start: Point, end: Point): Promise<void>;
 };
 
@@ -34,12 +40,6 @@ afterAll(() => {
   styles.remove();
 });
 
-const hills = new URL('../ki-image/fixtures/hills.svg?no-inline', import.meta.url).href;
-const coast = new URL(
-  '../../../../catalog/browser-tests/fixtures/wide.svg?no-inline',
-  import.meta.url,
-).href;
-
 function gallery(index = 0, invoker = false) {
   fixture.innerHTML = `
     <ki-image src="${hills}" alt="Coast" lightbox="gallery" lightbox-item="coast" loading="eager"></ki-image>
@@ -50,23 +50,6 @@ function gallery(index = 0, invoker = false) {
   const viewer = fixture.querySelector('ki-lightbox');
   if (!viewer) throw new Error('Missing lightbox');
   return viewer;
-}
-
-function stageOf(viewer: HTMLElement): HTMLDivElement {
-  const stage = viewer.shadowRoot?.querySelector<HTMLDivElement>('[part="stage"]');
-  if (!stage) throw new Error('Missing stage');
-  return stage;
-}
-
-async function displayed(viewer: HTMLElement, name: string, src: string) {
-  const image = () =>
-    viewer.shadowRoot?.querySelector('[part="stage"] ki-image')?.shadowRoot?.querySelector('img');
-  await expect.poll(() => image()?.currentSrc ?? '').toBe(src);
-  await expect.poll(() => image()?.naturalWidth ?? 0).toBeGreaterThan(0);
-  const native = image();
-  if (!native) throw new Error('Missing loaded image');
-  expect(native.alt).toBe(name);
-  return native;
 }
 
 it('S1: Next updates the image, caption and position', async () => {
@@ -107,26 +90,23 @@ it('S3: the modal and thumbnail expose the active image and position', async () 
   await expectAccessible(native);
 });
 
-if (navigator.userAgent.includes('Chrome/')) {
-  it('S4: a trusted touch swipe advances the viewer by one image', async (context) => {
-    const viewer = gallery();
-    await expect.element(page.getByRole('dialog', { name: 'Dunes' })).toBeVisible();
-    if (!(await browser.emulateHoverCapability('none'))) context.skip();
-
-    const stage = stageOf(viewer);
-    let capturedTouch = false;
-    stage.addEventListener('gotpointercapture', (event) => {
-      capturedTouch = event.isTrusted && event.pointerType === 'touch';
-    });
-    try {
-      await browser.swipeWithCoarsePointer('ki-lightbox [part="stage"]');
-      expect(capturedTouch).toBe(true);
-      await displayed(viewer, 'Coast', coast);
-    } finally {
-      await browser.emulateHoverCapability(null);
-    }
+it('S4: a trusted mouse swipe advances the viewer by one image', async () => {
+  const { viewer, changes } = swipeGallery(fixture);
+  await displayed(viewer, swipeImages[0].alt, swipeImages[0].src);
+  const stage = stageOf(viewer);
+  const { left, top, width, height } = stage.getBoundingClientRect();
+  const y = top + height / 2;
+  let capturedMouse = false;
+  stage.addEventListener('gotpointercapture', (event) => {
+    capturedMouse = event.isTrusted && event.pointerType === 'mouse';
   });
-}
+  await browser.pressAndReleasePointer(
+    { x: left + width * 0.75, y },
+    { x: left + width * 0.25, y },
+  );
+  expect(capturedMouse).toBe(true);
+  await expectOneAdvance(viewer, changes);
+});
 
 it('S5: Zoom in magnifies the loaded image inside the stage', async () => {
   const viewer = gallery(1);

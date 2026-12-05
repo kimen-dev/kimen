@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:088-ki-stat
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -210,36 +210,32 @@ it('S8 paints the theme surface and keeps the text visible', async () => {
   await expect.poll(() => part('value')?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S9 preserves a visible falling trend and number in a forced palette', async (test) => {
-    mount({ delta: '-9' });
-    fixture.style.backgroundColor = 'rgb(1, 2, 3)';
-    await renderComparison();
-    await browser.emulateForcedColors('active');
+it('S9 preserves a visible falling trend and number in a forced palette', async (test) => {
+  mount({ delta: '-9' });
+  fixture.style.backgroundColor = 'rgb(1, 2, 3)';
+  await renderComparison();
+  await browser.emulateForcedColors('active');
 
-    try {
-      const paletteApplies = () =>
-        matchMedia('(forced-colors: active)').matches &&
-        getComputedStyle(fixture).backgroundColor !== 'rgb(1, 2, 3)';
-      if (navigator.userAgent.includes('Chrome/')) {
-        await expect.poll(paletteApplies).toBe(true);
-      } else if (!paletteApplies()) {
-        test.skip('this engine does not apply a forced palette under emulation');
-      }
-
-      await expect
-        .poll(() => part('trend')?.getBoundingClientRect().height ?? 0)
-        .toBeGreaterThan(0);
-      await expect.poll(trendName).toBe('trending-down');
-      await expectText('delta', '9 ms');
-      const surface = getComputedStyle(paintedPart('card')).backgroundColor;
-      expect(getComputedStyle(paintedPart('trend')).color).not.toBe(surface);
-      expect(getComputedStyle(paintedPart('delta')).color).not.toBe(surface);
-    } finally {
-      await browser.emulateForcedColors(null);
+  try {
+    const paletteApplies = () =>
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(fixture).backgroundColor !== 'rgb(1, 2, 3)';
+    if (navigator.userAgent.includes('Chrome/')) {
+      await expect.poll(paletteApplies).toBe(true);
+    } else if (!paletteApplies()) {
+      markBrowserNotApplicable(test, 'forced-palette');
     }
-  });
-}
+
+    await expect.poll(() => part('trend')?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0);
+    await expect.poll(trendName).toBe('trending-down');
+    await expectText('delta', '9 ms');
+    const surface = getComputedStyle(paintedPart('card')).backgroundColor;
+    expect(getComputedStyle(paintedPart('trend')).color).not.toBe(surface);
+    expect(getComputedStyle(paintedPart('delta')).color).not.toBe(surface);
+  } finally {
+    await browser.emulateForcedColors(null);
+  }
+});
 
 it('S10 stays visible and still under reduced motion', async () => {
   await browser.emulateReducedMotion('reduce');

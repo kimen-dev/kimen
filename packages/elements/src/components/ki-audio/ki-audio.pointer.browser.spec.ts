@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -28,16 +29,14 @@ afterAll(() => {
   styles.remove();
 });
 
-it('keeps each transport control and the transcript reachable with a coarse pointer', async ({
-  skip,
-}) => {
+it('keeps each transport control and the transcript reachable with a coarse pointer', async (context) => {
   const emulated = await browser.emulateHoverCapability('none');
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   if (navigator.userAgent.includes('Chrome/')) {
     expect(emulated).toBe(true);
     await expect.poll(coarse).toBe(true);
   } else if (!coarse()) {
-    skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   fixture.setAttribute('data-ki-density', 'touch');
   fixture.innerHTML = '<ki-audio title="Interview" transcript-href="/ep4/transcript"></ki-audio>';

@@ -78,6 +78,7 @@ const subdivisionRetryChunk = /\/ki-date-picker\.subdivisions-retry\d*\.js(?:\?|
 type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
 const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
+const lightboxTouchSpec = 'src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -577,8 +578,6 @@ export default defineConfig({
         // touches through the browser's own gesture detection on every platform,
         // the same path tapWithCoarsePointer relies on.
         swipeWithCoarsePointer: defineBrowserCommand(async ({ page }, selector: string) => {
-          const session = await cdpSessions.get(page);
-          if (!session) throw new Error('Touch emulation must be enabled before swiping');
           for (const frame of page.frames()) {
             const target = frame.locator(selector);
             if ((await target.count()) === 0) continue;
@@ -605,21 +604,28 @@ export default defineConfig({
               new Promise((resolve) => {
                 setTimeout(resolve, milliseconds);
               });
-            await session.send('Input.dispatchTouchEvent', {
-              type: 'touchStart',
-              touchPoints: [{ x: start, y }],
-            });
-            for (let step = 1; step <= steps; step += 1) {
-              await pause(16);
+            // The caller supplies the touch-capable page. Open a session for
+            // its gesture independently of the hover emulation commands.
+            const session = await page.context().newCDPSession(page);
+            try {
               await session.send('Input.dispatchTouchEvent', {
-                type: 'touchMove',
-                touchPoints: [{ x: start - (distance * step) / steps, y }],
+                type: 'touchStart',
+                touchPoints: [{ x: start, y }],
               });
+              for (let step = 1; step <= steps; step += 1) {
+                await pause(16);
+                await session.send('Input.dispatchTouchEvent', {
+                  type: 'touchMove',
+                  touchPoints: [{ x: start - (distance * step) / steps, y }],
+                });
+              }
+              // Rest the finger before lifting it: a release that still carries
+              // velocity starts a fling, which could carry past the next position.
+              await pause(200);
+              await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            } finally {
+              await session.detach();
             }
-            // Rest the finger before lifting it: a release that still carries
-            // velocity starts a fling, which could carry past the next position.
-            await pause(200);
-            await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
             return;
           }
           throw new Error(`Swipe target not found: ${selector}`);
@@ -927,6 +933,51 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        verifyDetailsTextSearch: defineBrowserCommand(
+          async ({ page }, kind: 'ordinary' | 'marked') => {
+            return withIsolatedPage(page, {}, async (searchPage) => {
+              // Text directives require a top-level page. Firefox also exposes
+              // the native search and reveal through window.find().
+              const url = new URL('/browser-tests/fixtures/details-text-search.html', page.url());
+              url.searchParams.set('answer', kind);
+              await searchPage.goto(url.href);
+              const answer = searchPage.locator('ki-details p');
+              const output = searchPage.locator('output');
+              await searchPage.locator('ki-details details summary').waitFor();
+              const capability = await searchPage.evaluate(() => ({
+                beforematch:
+                  Object.hasOwn(window, 'onbeforematch') || 'onbeforematch' in document.body,
+                directive: 'fragmentDirective' in document,
+                find: typeof Reflect.get(window, 'find') === 'function',
+              }));
+              if (kind === 'marked' && !capability.beforematch)
+                return { unsupported: 'The driver has no beforematch event' };
+              const useFind = capability.find && (browser === 'firefox' || !capability.directive);
+              if (!useFind && !capability.directive) {
+                return { unsupported: 'The driver has no text fragment search API' };
+              }
+              const match = await answer.textContent();
+              const initialOpen = await searchPage.locator('ki-details').getAttribute('open');
+              const initialHidden = await answer.getAttribute('hidden');
+              if (useFind) {
+                const found = await searchPage.evaluate(
+                  (text) => Reflect.get(window, 'find').call(window, text),
+                  match,
+                );
+                if (!found) throw new Error('Native Find could not match the collapsed answer');
+              } else {
+                await searchPage.getByRole('link', { name: 'Find the answer by text' }).click();
+              }
+              await searchPage.waitForFunction(() => {
+                const host = document.querySelector('ki-details');
+                const answer = host?.querySelector('p');
+                return host?.hasAttribute('open') && answer?.hasAttribute('hidden') === false;
+              });
+              await answer.waitFor({ state: 'visible' });
+              return { match, initialOpen, initialHidden, evidence: await output.textContent() };
+            });
+          },
+        ),
         nativeControlsWithoutJavaScript: defineBrowserCommand(
           ({ page }, css: string, markup: string, probe: NativeControlProbe) =>
             nativeControlsWithoutJavaScript(page, css, markup, probe),
@@ -973,8 +1024,8 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
-            ...(browser === 'webkit' ? ['browser-tests/forced-colors.browser.spec.ts'] : []),
             overlayArrowSpec,
+            lightboxTouchSpec,
             ...visualExcludes,
           ],
           // Files in one browser setup have isolated DOMs but share the
@@ -1005,6 +1056,16 @@ export default defineConfig({
           // restore the page's original hover capability, so it must not
           // share a project/page with ordinary hover behavior contracts.
           include: browser === 'chromium' ? inputDeviceSpecs : crossEngineInputDeviceSpecs,
+          fileParallelism: false,
+        },
+        {
+          browser,
+          name: `${browser}-lightbox-touch`,
+          include: [lightboxTouchSpec],
+          provider: playwright({
+            ...(launchOptions && { launchOptions }),
+            contextOptions: { hasTouch: true },
+          }),
           fileParallelism: false,
         },
         // Rasterize the seam at actual device scales in each release engine.

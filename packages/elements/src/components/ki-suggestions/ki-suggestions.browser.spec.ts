@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:117-ki-suggestions
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -334,7 +335,7 @@ it('S6 paints the card with the overridden surface token', async () => {
 
 it.for(['chips', 'cards'])(
   'S7 keeps the %s control border and keyboard focus visible in forced colours',
-  async (variant, { skip }) => {
+  async (variant, context) => {
     fixture.innerHTML = `<button tabindex="0">Before</button>${group(`variant="${variant}"`)}`;
     const witness = document.createElement('span');
     witness.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -348,7 +349,7 @@ it.for(['chips', 'cards'])(
       if (navigator.userAgent.includes('Chrome/')) {
         await expect.poll(applied).toBe(true);
       } else if (!applied()) {
-        skip('This engine does not apply an emulated forced palette');
+        markBrowserNotApplicable(context, 'forced-palette');
         return;
       }
 

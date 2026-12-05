@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
@@ -101,82 +102,80 @@ function numericPath(path: string): number[] {
 }
 
 for (const { id, directory, define, times, parts, renamed, adapted } of cases) {
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `matches the authored ${id} composition at all captured step ends`,
-    async () => {
-      const prefix = `./fixtures/references/${id}/${directory}/captured/step-`;
-      const captures = Object.entries(references).filter(([path]) => path.startsWith(prefix));
-      expect(captures).toHaveLength(times.length);
-      const style = document.createElement('style');
-      style.textContent = tokens + `ki-scene-${id} { --ki-scene-font-body: "Instrument Sans"; }`;
-      document.head.append(style);
-      const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
-      document.fonts.add(await font.load());
-      define();
-      const scene = await mountScene(id, examples[id].card);
-      scene.locale = 'en';
-      try {
-        for (const [index, time] of times.entries()) {
-          await scene.seek(time);
-          const actual = scenePaintRecords(stageOf(scene)) as readonly Paint[];
-          const path = `${prefix}${String(index).padStart(2, '0')}.json`;
-          const expected = references[path];
-          if (!expected) throw new Error(`Missing reference frame ${path}`);
-          for (const part of parts) {
-            const original = comparable(expected, part);
-            const rendered = comparable(actual, (renamed as Record<string, string>)[part] ?? part);
-            const evidence = `${id} step ${String(index + 1)} ${part}`;
-            expect(
-              rendered.map(({ kind }) => kind),
-              evidence,
-            ).toEqual(original.map(({ kind }) => kind));
-            original.forEach((source, row) => {
-              const target = rendered[row];
-              if (!target) throw new Error(`Missing ${evidence}`);
-              for (const field of ['x', 'y', 'cx', 'cy', 'r', 'width', 'height'] as const) {
-                if (source.geometry[field] === undefined || target.geometry[field] === undefined)
-                  continue;
-                const drift =
-                  source.kind === 'text' && id === 'states' && part.startsWith('s') ? 3 : 0.01;
-                expect(
-                  Math.abs(Number(target.geometry[field]) - Number(source.geometry[field])),
-                  `${evidence} ${field}`,
-                ).toBeLessThanOrEqual(drift);
-              }
-              if (source.kind === 'path')
-                expect(numericPath(target.geometry['d'] ?? ''), evidence).toEqual(
-                  numericPath(source.geometry['d'] ?? ''),
-                );
-              if (source.kind === 'text') expect(target.text, evidence).toBe(source.text);
-              // The era growth completes in its own cue.
-              if (id !== 'timeline' || part !== 'era' || index !== 2)
-                expect(target.transform, evidence).toEqual(source.transform);
-              if (id === 'states' && source.kind === 'rect') {
-                // Inactive states use a higher-contrast outline, including the exit.
-                const active = part === `s${String(Math.min(index, 3))}`;
-                const localPart = (renamed as Record<string, string>)[part] ?? part;
-                const shape = stageOf(scene).querySelector<SVGRectElement>(
-                  `[part="${localPart}"] > rect`,
-                );
-                expect(shape?.style.stroke, evidence).toBe(
-                  active ? 'var(--_scene-accent)' : 'var(--_scene-connector)',
-                );
-              }
-              if (!adapted.includes(part) && source.kind !== 'text') {
-                const paint = source.kind === 'path' ? 'stroke' : 'fill';
-                expect(target.paint[paint], evidence).toBe(source.paint[paint]);
-              }
-            });
-          }
-          expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(
-            examples[id].card.say[index],
-          );
+  it(`matches the authored ${id} composition at all captured step ends`, async (context) => {
+    requireChromiumReference(context);
+    const prefix = `./fixtures/references/${id}/${directory}/captured/step-`;
+    const captures = Object.entries(references).filter(([path]) => path.startsWith(prefix));
+    expect(captures).toHaveLength(times.length);
+    const style = document.createElement('style');
+    style.textContent = tokens + `ki-scene-${id} { --ki-scene-font-body: "Instrument Sans"; }`;
+    document.head.append(style);
+    const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
+    document.fonts.add(await font.load());
+    define();
+    const scene = await mountScene(id, examples[id].card);
+    scene.locale = 'en';
+    try {
+      for (const [index, time] of times.entries()) {
+        await scene.seek(time);
+        const actual = scenePaintRecords(stageOf(scene)) as readonly Paint[];
+        const path = `${prefix}${String(index).padStart(2, '0')}.json`;
+        const expected = references[path];
+        if (!expected) throw new Error(`Missing reference frame ${path}`);
+        for (const part of parts) {
+          const original = comparable(expected, part);
+          const rendered = comparable(actual, (renamed as Record<string, string>)[part] ?? part);
+          const evidence = `${id} step ${String(index + 1)} ${part}`;
+          expect(
+            rendered.map(({ kind }) => kind),
+            evidence,
+          ).toEqual(original.map(({ kind }) => kind));
+          original.forEach((source, row) => {
+            const target = rendered[row];
+            if (!target) throw new Error(`Missing ${evidence}`);
+            for (const field of ['x', 'y', 'cx', 'cy', 'r', 'width', 'height'] as const) {
+              if (source.geometry[field] === undefined || target.geometry[field] === undefined)
+                continue;
+              const drift =
+                source.kind === 'text' && id === 'states' && part.startsWith('s') ? 3 : 0.01;
+              expect(
+                Math.abs(Number(target.geometry[field]) - Number(source.geometry[field])),
+                `${evidence} ${field}`,
+              ).toBeLessThanOrEqual(drift);
+            }
+            if (source.kind === 'path')
+              expect(numericPath(target.geometry['d'] ?? ''), evidence).toEqual(
+                numericPath(source.geometry['d'] ?? ''),
+              );
+            if (source.kind === 'text') expect(target.text, evidence).toBe(source.text);
+            // The era growth completes in its own cue.
+            if (id !== 'timeline' || part !== 'era' || index !== 2)
+              expect(target.transform, evidence).toEqual(source.transform);
+            if (id === 'states' && source.kind === 'rect') {
+              // Inactive states use a higher-contrast outline, including the exit.
+              const active = part === `s${String(Math.min(index, 3))}`;
+              const localPart = (renamed as Record<string, string>)[part] ?? part;
+              const shape = stageOf(scene).querySelector<SVGRectElement>(
+                `[part="${localPart}"] > rect`,
+              );
+              expect(shape?.style.stroke, evidence).toBe(
+                active ? 'var(--_scene-accent)' : 'var(--_scene-connector)',
+              );
+            }
+            if (!adapted.includes(part) && source.kind !== 'text') {
+              const paint = source.kind === 'path' ? 'stroke' : 'fill';
+              expect(target.paint[paint], evidence).toBe(source.paint[paint]);
+            }
+          });
         }
-      } finally {
-        scene.remove();
-        document.fonts.delete(font);
-        style.remove();
+        expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(
+          examples[id].card.say[index],
+        );
       }
-    },
-  );
+    } finally {
+      scene.remove();
+      document.fonts.delete(font);
+      style.remove();
+    }
+  });
 }

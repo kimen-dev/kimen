@@ -1,6 +1,6 @@
 // @spec:102-ki-slider
 // @spec:043-contrast-more
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -260,44 +260,36 @@ describe('ki-slider', () => {
     expect(new FormData(required(fixture.querySelector('form'))).has('volume')).toBe(false);
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S16 paints enabled and disabled rail boundaries with forced-colors system colors', async (context) => {
-      try {
-        await media.emulateForcedColors('active');
-        const paletteActive = () => matchMedia('(forced-colors: active)').matches;
-        if (navigator.userAgent.includes('Chrome/')) {
-          await expect.poll(paletteActive).toBe(true);
-        } else if (!paletteActive()) {
-          context.skip();
-          return;
-        }
-        const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
-        const palette = document.createElement('span');
-        palette.style.forcedColorAdjust = 'none';
-        fixture.append(palette);
-        const systemColor = (name: string) => {
-          palette.style.color = name;
-          return getComputedStyle(palette).color;
-        };
-        const track = part(host, 'track');
-        const enabledRail = getComputedStyle(track);
-        const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
-        const grip = getComputedStyle(part(host, 'thumb'), '::before');
-        expect(enabledRail.backgroundColor).toBe(systemColor('CanvasText'));
-        expect(enabledRail.outlineStyle).toBe('none');
-        expect(fill).not.toBe(enabledRail.backgroundColor);
-        expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
+  it('S16 paints enabled and disabled rail boundaries with forced-colors system colors', async (context) => {
+    try {
+      await media.emulateForcedColors('active');
+      await requireForcedColorsQuery(context);
+      const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');
+      const palette = document.createElement('span');
+      palette.style.forcedColorAdjust = 'none';
+      fixture.append(palette);
+      const systemColor = (name: string) => {
+        palette.style.color = name;
+        return getComputedStyle(palette).color;
+      };
+      const track = part(host, 'track');
+      const enabledRail = getComputedStyle(track);
+      const fill = getComputedStyle(part(host, 'fill')).backgroundColor;
+      const grip = getComputedStyle(part(host, 'thumb'), '::before');
+      expect(enabledRail.backgroundColor).toBe(systemColor('CanvasText'));
+      expect(enabledRail.outlineStyle).toBe('none');
+      expect(fill).not.toBe(enabledRail.backgroundColor);
+      expect(grip.borderInlineStartColor).not.toBe(grip.backgroundColor);
 
-        host.setAttribute('disabled', '');
-        await expect.element(thumb('Volume')).toHaveAttribute('aria-disabled', 'true');
-        const disabledRail = getComputedStyle(track);
-        expect(disabledRail.backgroundColor).toBe(systemColor('GrayText'));
-        expect(disabledRail.outlineStyle).toBe('none');
-      } finally {
-        await media.emulateForcedColors(null);
-      }
-    });
-  }
+      host.setAttribute('disabled', '');
+      await expect.element(thumb('Volume')).toHaveAttribute('aria-disabled', 'true');
+      const disabledRail = getComputedStyle(track);
+      expect(disabledRail.backgroundColor).toBe(systemColor('GrayText'));
+      expect(disabledRail.outlineStyle).toBe('none');
+    } finally {
+      await media.emulateForcedColors(null);
+    }
+  });
 
   it('S16 keeps the default rail edge if forced-colors media queries never match', async () => {
     const host = await mount('<ki-slider label="Volume" value="60"></ki-slider>');

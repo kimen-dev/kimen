@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:085-ki-details
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ afterEach(async () => {
 
 it('S15 provides a 44px summary without hover paint under coarse touch density', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    test.skip('This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

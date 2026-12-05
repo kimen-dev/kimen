@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:103-ki-drawer
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -34,7 +35,7 @@ it('S13 gives the Close button a 44 by 44 CSS pixel target in touch density for 
   if (!(await browser.emulateHoverCapability('none'))) {
     if (navigator.userAgent.includes('Chrome/'))
       throw new Error('Chromium did not emulate coarse input');
-    test.skip('This browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML =

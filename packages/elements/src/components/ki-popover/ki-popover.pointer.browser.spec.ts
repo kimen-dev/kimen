@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:080-ki-popover
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it } from 'vitest';
@@ -26,7 +27,7 @@ it('S10 keeps normal density under a coarse pointer and follows the inherited de
     !matchMedia('(pointer: coarse)').matches &&
     !navigator.userAgent.includes('Chrome/')
   ) {
-    test.skip('This engine does not emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   const fixture = document.createElement('main');

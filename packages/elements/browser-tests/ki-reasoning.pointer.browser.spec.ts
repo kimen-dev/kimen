@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:118-ki-reasoning
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -31,12 +32,12 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S12 gives the summary a 44 by 44 CSS pixel target in touch density', async ({ skip }) => {
+it('S12 gives the summary a 44 by 44 CSS pixel target in touch density', async (context) => {
   const coarsePointer = matchMedia('(pointer: coarse)');
   const emulated = await browser.emulateHoverCapability('none');
   if (!emulated && !coarsePointer.matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    skip('The browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => coarsePointer.matches).toBe(true);
 

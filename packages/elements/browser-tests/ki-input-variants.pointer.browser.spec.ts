@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:112-input-variants
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -19,12 +20,10 @@ afterEach(async () => {
   resetRoot();
 });
 
-it('S7 preserves touch density and native text size on an outlined input and filled textarea', async ({
-  skip,
-}) => {
+it('S7 preserves touch density and native text size on an outlined input and filled textarea', async (context) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    skip('CDP touch emulation is available in Chromium');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

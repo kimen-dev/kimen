@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:082-ki-segmented-control
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -241,34 +241,32 @@ it.each([
   expect(control.getBoundingClientRect().height).toBe(height);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S8 paints the selected border in the forced-colours Highlight colour', async (context) => {
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    witness.style.color = 'Highlight';
-    await mount(group());
-    fixture.append(witness);
-    await media.emulateForcedColors('active');
+it('S8 paints the selected border in the forced-colours Highlight colour', async (context) => {
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'rgb(1, 2, 3)';
+  witness.style.color = 'Highlight';
+  await mount(group());
+  fixture.append(witness);
+  await media.emulateForcedColors('active');
 
-    const applied = () =>
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-    if (navigator.userAgent.includes('Chrome/')) {
-      await expect.poll(applied).toBe(true);
-    } else if (!applied()) {
-      context.skip('This engine does not apply an emulated forced palette');
-    }
+  const applied = () =>
+    matchMedia('(forced-colors: active)').matches &&
+    getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+  if (navigator.userAgent.includes('Chrome/')) {
+    await expect.poll(applied).toBe(true);
+  } else if (!applied()) {
+    markBrowserNotApplicable(context, 'forced-palette');
+  }
 
-    await expect.element(radio('Week')).toBeChecked();
-    const selected = getComputedStyle(radio('Week').element());
-    const unselected = getComputedStyle(radio('Day').element());
-    expect(Number.parseFloat(selected.borderBlockStartWidth)).toBeGreaterThan(0);
-    // The witness resolves the system keyword to the browser's actual palette.
-    witness.style.forcedColorAdjust = 'none';
-    expect(selected.borderBlockStartColor).toBe(getComputedStyle(witness).color);
-    expect(unselected.borderBlockStartColor).not.toBe(selected.borderBlockStartColor);
-  });
-}
+  await expect.element(radio('Week')).toBeChecked();
+  const selected = getComputedStyle(radio('Week').element());
+  const unselected = getComputedStyle(radio('Day').element());
+  expect(Number.parseFloat(selected.borderBlockStartWidth)).toBeGreaterThan(0);
+  // The witness resolves the system keyword to the browser's actual palette.
+  witness.style.forcedColorAdjust = 'none';
+  expect(selected.borderBlockStartColor).toBe(getComputedStyle(witness).color);
+  expect(unselected.borderBlockStartColor).not.toBe(selected.borderBlockStartColor);
+});
 
 it('S9 changes selection without motion when reduced motion is requested', async () => {
   await media.emulateReducedMotion('reduce');

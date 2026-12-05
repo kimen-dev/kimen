@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // Cross-cutting contracts: what EVERY component owes a user, in every theme
 // and scheme, asserted once over the whole published set instead of being
 // re-written (or forgotten) per component.
@@ -13,7 +14,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import onmarsCss from '@kimen/tokens/css?raw';
 import axe from 'axe-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { commands, page } from 'vitest/browser';
+import { commands, page, server } from 'vitest/browser';
 
 import { applicationPages } from '../src/components/ki-app-shell/gallery';
 import { componentTags, defineAllComponents } from './all-components';
@@ -264,33 +265,33 @@ describe('contracts under user-controlled layout', () => {
   });
 });
 
-it.runIf(navigator.userAgent.includes('Chrome/'))(
-  'verifies Process indices when axe flags short SVG text',
-  async () => {
-    applyCombination(defaultCombination);
-    const wrapper = await mountGallery('ki-scene-process');
-    await document.fonts.ready;
-    const scene = wrapper.querySelector('ki-scene-process');
-    const firstIndex = () =>
-      scene?.shadowRoot?.querySelector<SVGTextElement>('svg[part="stage"] [part="n0"] > text');
-    await expect
-      .poll(() => {
-        const index = firstIndex();
-        return index?.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-          ? index.textContent
-          : null;
-      })
-      .toBe('1');
+it('verifies Process indices when axe flags short SVG text', async (context) => {
+  if (server.browser !== 'chromium') {
+    markBrowserNotApplicable(context, 'svg-axe-chromium');
+  }
+  applyCombination(defaultCombination);
+  const wrapper = await mountGallery('ki-scene-process');
+  await document.fonts.ready;
+  const scene = wrapper.querySelector('ki-scene-process');
+  const firstIndex = () =>
+    scene?.shadowRoot?.querySelector<SVGTextElement>('svg[part="stage"] [part="n0"] > text');
+  await expect
+    .poll(() => {
+      const index = firstIndex();
+      return index?.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+        ? index.textContent
+        : null;
+    })
+    .toBe('1');
 
-    await expectAccessible(wrapper);
+  await expectAccessible(wrapper);
 
-    const index = firstIndex();
-    if (!index?.ownerSVGElement) throw new Error('Missing painted Process index');
-    index.style.fill = getComputedStyle(index.ownerSVGElement).backgroundColor;
-    expect(svgTextMeasurement(index).ratio).toBeLessThan(4.5);
-    await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
-  },
-);
+  const index = firstIndex();
+  if (!index?.ownerSVGElement) throw new Error('Missing painted Process index');
+  index.style.fill = getComputedStyle(index.ownerSVGElement).backgroundColor;
+  expect(svgTextMeasurement(index).ratio).toBeLessThan(4.5);
+  await expect(expectAccessible(wrapper)).rejects.toThrow(/color-contrast/u);
+});
 
 it('measures scene glyph ink over transformed SVG fills and clip reveals', async () => {
   const scope = document.createElement('ki-scene-contrast-fixture');

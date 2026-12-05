@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:098-ki-confirmation
 import tokensCss from '@kimen/tokens/css?raw';
 import pageCss from '@kimen/tokens/css/base?raw';
@@ -340,7 +341,7 @@ it('S14: the leading decision sits at the right in RTL', async () => {
   );
 });
 
-it('S15: a forced palette preserves the prompt boundary and controls', async ({ skip }) => {
+it('S15: a forced palette preserves the prompt boundary and controls', async (context) => {
   const original = 'rgb(1, 2, 3)';
   fixture.style.backgroundColor = original;
   await browser.emulateForcedColors('active');
@@ -351,7 +352,7 @@ it('S15: a forced palette preserves the prompt boundary and controls', async ({ 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      skip('This browser does not paint a forced palette under emulation');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     const host = mount({ tone: 'danger' });
     const { denied } = watchDecisions(host);

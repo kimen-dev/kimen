@@ -343,67 +343,15 @@ export function loaderBundleEvidence({
   return evidence;
 }
 
-function trackStartupCallbacks() {
-  const timeouts = new Map();
-  const idleCallbacks = new Set();
-  const schedule = globalThis.setTimeout;
-  const cancel = globalThis.clearTimeout;
-  globalThis.setTimeout = (callback, milliseconds, ...args) => {
-    if (typeof callback !== 'function') throw new TypeError('Expected a loader timer callback');
-    const handle = schedule(() => {
-      timeouts.delete(handle);
-      callback(...args);
-    }, milliseconds);
-    timeouts.set(handle, Date.now() + Math.max(0, Number(milliseconds) || 0));
-    return handle;
-  };
-  globalThis.clearTimeout = (handle) => {
-    timeouts.delete(handle);
-    cancel(handle);
-  };
-  if (typeof globalThis.requestIdleCallback === 'function') {
-    const scheduleIdle = globalThis.requestIdleCallback;
-    const cancelIdle = globalThis.cancelIdleCallback;
-    globalThis.requestIdleCallback = (callback, options) => {
-      const handle = scheduleIdle((deadline) => {
-        idleCallbacks.delete(handle);
-        callback(deadline);
-      }, options);
-      idleCallbacks.add(handle);
-      return handle;
-    };
-    globalThis.cancelIdleCallback = (handle) => {
-      idleCallbacks.delete(handle);
-      cancelIdle(handle);
-    };
-  }
-  globalThis.kimenStartupDelay = () =>
-    Math.max(
-      idleCallbacks.size ? 50 : 0,
-      ...[...timeouts.values()].map((deadline) => Math.max(1, deadline - Date.now())),
-    );
-}
+const STARTUP_WINDOW_MS = 30_000;
 
-async function settleStartup(tab, network, timeout) {
+async function waitForStartupRequests(network, timeout) {
   const deadline = performance.now() + timeout;
   while (performance.now() < deadline) {
-    const { empty, delay: scheduled } = await tab.evaluate(
-      () => ({
-        empty: globalThis.document.querySelector('ki-button') === null,
-        delay: globalThis.kimenStartupDelay(),
-      }),
-      'startup',
-    );
-    if (!empty) return false;
-    if (scheduled > 0) {
-      await tab.clock.fastForward(Math.min(2_147_483_647, scheduled + 1));
-    } else if (network.pending.size === 0 && performance.now() - network.lastRequest >= 50) {
-      return true;
-    } else {
-      await delay(50);
-    }
+    if (network.pending.size === 0 && performance.now() - network.lastRequest >= 50) return;
+    await delay(50);
   }
-  fail('startup callbacks or requests did not settle with an empty page');
+  fail('startup requests did not settle with an empty page');
 }
 
 /**
@@ -423,128 +371,143 @@ export async function runLoaderBundleSmoke(
     fail(`expected one bundle from each of ${LOADER_BUNDLERS.join(', ')}`);
   }
   let browser;
-  try {
-    browser = await playwright[engine].launch(consumerBrowserLaunchOptions(engine));
-  } catch (error) {
-    fail(`${engine} could not launch from PLAYWRIGHT_BROWSERS_PATH: ${error.message}`);
-  }
-  try {
-    const evidence = [];
-    const failures = [];
-    for (const { bundler, directory, outputs } of bundles) {
-      let context;
+  const evidence = [];
+  const failures = [];
+  for (const { bundler, directory, outputs } of bundles) {
+    if (!browser) {
       try {
-        context = await browser.newContext({ serviceWorkers: 'block' });
-        const requested = [];
-        const startupRequested = [];
-        let mounted = false;
-        const network = { pending: new Set(), lastRequest: performance.now() };
-        context.on('request', (request) => {
-          network.pending.add(request);
-          network.lastRequest = performance.now();
-        });
-        for (const event of ['requestfinished', 'requestfailed']) {
-          context.on(event, (request) => {
-            network.pending.delete(request);
-            network.lastRequest = performance.now();
-          });
-        }
-        const blocked = new Set();
-        const errors = [];
-        await context.routeWebSocket(/.*/u, async (webSocket) => {
-          blocked.add(webSocket.url());
-          await webSocket.close({ code: 1008, reason: 'the loader check blocks browser egress' });
-        });
-        await context.route('**/*', async (route) => {
-          const url = route.request().url();
-          const file = await bundleFile(directory, url);
-          if (file === null) {
-            blocked.add(url);
-            await route.abort('blockedbyclient');
-            return;
-          }
-          const output = relative(directory, file).split(sep).join('/');
-          requested.push(output);
-          if (!mounted) startupRequested.push(output);
-          const html = output === 'index.html';
-          const body = html
-            ? (await readFile(file, 'utf8')).replaceAll(
-                '<head>',
-                `<head><script>(${trackStartupCallbacks})()</script>`,
-              )
-            : await readFile(file);
-          await route.fulfill({
-            body,
-            contentType: CONTENT_TYPES.get(extname(file)),
-            status: 200,
-          });
-        });
-        const tab = await context.newPage();
-        await tab.clock.install();
-        tab.on('pageerror', (error) => errors.push(error.message));
-        tab.on('console', (message) => {
-          if (message.type() === 'error') errors.push(message.text());
-        });
-        await tab.goto(`${origin}/`, { waitUntil: 'load', timeout });
-        await tab.waitForFunction(() => typeof globalThis.kimenMountButton === 'function', null, {
-          timeout,
-        });
-        const startupPageEmpty = await settleStartup(tab, network, timeout);
-        const startup = startupChunks(outputs, startupRequested);
-        if (
-          !startupPageEmpty ||
-          buttonImplementationChunks(outputs).some((file) => startup.has(file))
-        ) {
-          loaderBundleEvidence({
-            bundler,
-            engine,
-            observation: { startupPageEmpty },
-            requested,
-            startupRequested,
-            blocked,
-            errors,
-            outputs,
-          });
-        }
-        mounted = true;
-        await tab.evaluate(() => globalThis.kimenMountButton());
-        await tab
-          .waitForFunction(
-            () =>
-              globalThis.document.querySelector('ki-button')?.shadowRoot?.querySelector('button') !=
-              null,
-            null,
-            { timeout },
-          )
-          .catch(() => undefined);
-        const observation = await tab.evaluate(() => {
-          const host = globalThis.document.querySelector('ki-button');
-          return {
-            hydrated: host?.classList.contains('hydrated') ?? false,
-            shadowButtonRendered: host?.shadowRoot?.querySelector('button') != null,
-          };
-        });
-        evidence.push(
-          loaderBundleEvidence({
-            bundler,
-            engine,
-            observation: { ...observation, startupPageEmpty },
-            requested,
-            startupRequested,
-            blocked,
-            errors,
-            outputs,
-          }),
-        );
+        browser = await playwright[engine].launch(consumerBrowserLaunchOptions(engine));
       } catch (error) {
-        failures.push(`${bundler}: ${error.message}`);
-      } finally {
-        await context?.close();
+        failures.push(
+          `${bundler}: consumer-loader: ${engine} could not launch from PLAYWRIGHT_BROWSERS_PATH: ${error.message}`,
+        );
+        continue;
       }
     }
-    if (failures.length > 0) throw new Error(failures.join('\n'));
-    return evidence;
-  } finally {
-    await browser.close();
+    let context;
+    try {
+      context = await browser.newContext({ serviceWorkers: 'block' });
+      const requested = [];
+      const startupRequested = [];
+      let mounted = false;
+      const network = { pending: new Set(), lastRequest: performance.now() };
+      context.on('request', (request) => {
+        network.pending.add(request);
+        network.lastRequest = performance.now();
+      });
+      for (const event of ['requestfinished', 'requestfailed']) {
+        context.on(event, (request) => {
+          network.pending.delete(request);
+          network.lastRequest = performance.now();
+        });
+      }
+      const blocked = new Set();
+      const errors = [];
+      await context.routeWebSocket(/.*/u, async (webSocket) => {
+        blocked.add(webSocket.url());
+        await webSocket.close({ code: 1008, reason: 'the loader check blocks browser egress' });
+      });
+      await context.route('**/*', async (route) => {
+        const url = route.request().url();
+        const file = await bundleFile(directory, url);
+        if (file === null) {
+          blocked.add(url);
+          await route.abort('blockedbyclient');
+          return;
+        }
+        const output = relative(directory, file).split(sep).join('/');
+        requested.push(output);
+        if (!mounted) startupRequested.push(output);
+        await route.fulfill({
+          body: await readFile(file),
+          contentType: CONTENT_TYPES.get(extname(file)),
+          status: 200,
+        });
+      });
+      const tab = await context.newPage();
+      await tab.clock.install();
+      tab.on('pageerror', (error) => errors.push(error.message));
+      tab.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      await tab.goto(`${origin}/`, { waitUntil: 'load', timeout });
+      await tab.waitForFunction(() => typeof globalThis.kimenMountButton === 'function', null, {
+        timeout,
+      });
+      await tab.clock.runFor(STARTUP_WINDOW_MS);
+      await waitForStartupRequests(network, timeout);
+      const startupPageEmpty = await tab.evaluate(
+        () => globalThis.document.querySelector('ki-button') === null,
+        'startup',
+      );
+      const startup = startupChunks(outputs, startupRequested);
+      if (
+        !startupPageEmpty ||
+        buttonImplementationChunks(outputs).some((file) => startup.has(file))
+      ) {
+        loaderBundleEvidence({
+          bundler,
+          engine,
+          observation: { startupPageEmpty },
+          requested,
+          startupRequested,
+          blocked,
+          errors,
+          outputs,
+        });
+      }
+      mounted = true;
+      await tab.evaluate(() => globalThis.kimenMountButton());
+      await tab
+        .waitForFunction(
+          () =>
+            globalThis.document.querySelector('ki-button')?.shadowRoot?.querySelector('button') !=
+            null,
+          null,
+          { timeout },
+        )
+        .catch(() => undefined);
+      const observation = await tab.evaluate(() => {
+        const host = globalThis.document.querySelector('ki-button');
+        return {
+          hydrated: host?.classList.contains('hydrated') ?? false,
+          shadowButtonRendered: host?.shadowRoot?.querySelector('button') != null,
+        };
+      });
+      evidence.push(
+        loaderBundleEvidence({
+          bundler,
+          engine,
+          observation: { ...observation, startupPageEmpty },
+          requested,
+          startupRequested,
+          blocked,
+          errors,
+          outputs,
+        }),
+      );
+    } catch (error) {
+      failures.push(`${bundler}: ${error.message}`);
+    } finally {
+      try {
+        await context?.close();
+      } catch (error) {
+        failures.push(`${bundler} context teardown: ${error.message}`);
+        await closeBrowser(bundler);
+      }
+    }
+  }
+  await closeBrowser(engine);
+  if (failures.length > 0) throw new Error(failures.join('\n'));
+  return evidence;
+
+  async function closeBrowser(label) {
+    try {
+      await browser?.close();
+    } catch (error) {
+      failures.push(`${label} browser teardown: ${error.message}`);
+    } finally {
+      browser = undefined;
+    }
   }
 }
