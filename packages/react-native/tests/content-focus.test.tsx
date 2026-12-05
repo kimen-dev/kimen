@@ -33,7 +33,7 @@ it('paints two border outlines on older Android and keeps them out of interactio
   ).toHaveLength(0);
 });
 
-it('S14 leaves iOS Full Keyboard Access in charge even if a test injects a View focus event', async () => {
+it('S14 paints genuine iOS View focus events and clears paint on blur', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const activated = jest.fn();
   await renderThemed(
@@ -54,12 +54,15 @@ it('S14 leaves iOS Full Keyboard Access in charge even if a test injects a View 
         styles(node).borderWidth !== undefined,
     );
   expect(action.props.focusable).toBe(true);
+  expect(visibleOutlines()).toHaveLength(0);
   await fireEvent(action, 'focus');
+  expect(visibleOutlines()).toHaveLength(2);
+  await fireEvent(action, 'blur');
   expect(visibleOutlines()).toHaveLength(0);
   const choice = screen.getByRole('radio', { name: 'North' });
   expect(choice.props.focusable).toBe(true);
   await fireEvent(choice, 'focus');
-  expect(visibleOutlines()).toHaveLength(0);
+  expect(visibleOutlines()).toHaveLength(2);
   await fireEvent(action, 'accessibilityTap');
   expect(activated).toHaveBeenCalledTimes(1);
 });

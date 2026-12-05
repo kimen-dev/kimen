@@ -359,7 +359,11 @@ Import each view from its own entry. Add the following groups from your selected
 | `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
 | `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
 
-Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device. Relative time with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date.
+Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device.
+
+`KiRelativeTime` and `KiTimelineItem` use `Intl.RelativeTimeFormat` for relative wording. When the runtime provides the formatter, `KiRelativeTime` with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date. On stock React Native 0.88 Hermes, both views show a localized absolute date from first render, including in both `numeric` modes and with `sync` enabled. [Hermes Intl constructors](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+
+On iOS Hermes, `KiFormatNumber` can display the platform’s converted measurement when Foundation prevents compact formatting in the requested unit. A US device can show `37 mi` for `59320` meters with compact notation and zero fraction digits.
 
 Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement against a benchmark. Pass `label` to name the reading and `unit` for the displayed unit. For a supporting trend, use a short sequence in `KiSparkline` and describe the period and finding. Its neutral ink follows the selected theme scheme.
 
@@ -371,7 +375,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
+Timeline orders declared `KiTimelineItem` rows newest first, with stable ties and undated rows last. Set `order="oldest-first"` to reverse dated chronology. Arrays and transparent fragments participate in that order. Explicit React keys preserve disclosure across row edits. Unkeyed rows are identified by their date and readable summary. Rows rendered inside custom components, Suspense or Activity keep their enclosing React boundary, so place those boundaries in the desired order. Connectors use each row’s measured position in the shared vertical stack.
 
 Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Later edits stay silent.
 

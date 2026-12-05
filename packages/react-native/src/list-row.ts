@@ -1,4 +1,15 @@
+import {
+  listItemLabel,
+  listItemOptionValue,
+  normalizeListItemText,
+} from '#kimen-shared/list-item-text';
 import { createContext } from 'react';
+import type { ReactNode } from 'react';
+
+import { readAccessibleContent } from './accessible-name.js';
+import { hasAuthoredName, isAuthoredControl } from './authored-interaction.js';
+import type { KiListItemProps } from './generated/ki-list-item.js';
+import { inlineLabel } from './inline-label.js';
 
 export interface ListRow {
   readonly id: string;
@@ -19,3 +30,38 @@ export interface ListRowContextValue {
 }
 
 export const ListRowContext = createContext<ListRowContextValue | null>(null);
+
+function rowText(content: ReactNode, authoredValue = false): string {
+  return readAccessibleContent(content, {
+    textOnly: true,
+    authoredValue,
+    exclude: (node) => {
+      const { props } = node;
+      if (isAuthoredControl(node)) return true;
+      if (!authoredValue && props.importantForAccessibility === 'no') return false;
+      const role = props.role ?? props.accessibilityRole;
+      return (
+        hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
+      );
+    },
+  });
+}
+
+export function listRowIdentity(props: KiListItemProps): {
+  label: string;
+  value: string;
+  primary: string;
+  detail: string;
+} {
+  const { children, secondary, value } = props;
+  const primary = normalizeListItemText(
+    rowText(children) || inlineLabel(children, false, isAuthoredControl),
+  );
+  const detail = normalizeListItemText(rowText(secondary));
+  return {
+    primary,
+    detail,
+    value: listItemOptionValue(value, normalizeListItemText(rowText(children, true))),
+    label: listItemLabel(primary, detail),
+  };
+}

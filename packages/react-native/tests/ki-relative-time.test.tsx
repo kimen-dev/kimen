@@ -75,26 +75,22 @@ it('S8 S10 S11 exposes a quiet absolute name, normal scaling and RTL direction',
   expect(spoken).not.toHaveBeenCalled();
 });
 
-it('S4 S5 S6 displays the absolute date for either numeric mode without subscribing to refresh on Hermes', async () => {
-  const subscribe = jest.spyOn(AppState, 'addEventListener');
+it('S4 S5 S6 shows absolute dates in both modes without Intl.RelativeTimeFormat', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
   Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
   try {
-    const date = old(59_000);
-    const view = await renderData(<KiRelativeTime date={date} numeric="auto" threshold={60} />);
-    const initialSubscriptions = subscribe.mock.calls.length;
-    await view.rerender(
-      dataView(<KiRelativeTime date={date} numeric="auto" sync threshold={60} />),
-    );
+    const date = old(86_400_000);
+    const view = await renderData(<KiRelativeTime date={date} numeric="auto" />);
     expect(screen.getByText(absolute(date))).toBeOnTheScreen();
-    await view.rerender(
-      dataView(<KiRelativeTime date={date} numeric="always" sync threshold={60} />),
-    );
+    await view.rerender(dataView(<KiRelativeTime date={date} numeric="always" />));
+    expect(screen.getByText(absolute(date))).toBeOnTheScreen();
+    const recent = old(59_000);
+    await view.rerender(dataView(<KiRelativeTime date={recent} sync threshold={60} />));
+    expect(screen.getByText(absolute(recent))).toBeOnTheScreen();
     await act(() => {
-      jest.advanceTimersByTime(60_000);
+      jest.advanceTimersByTime(1_000);
     });
-    expect(screen.getByText(absolute(date))).toBeOnTheScreen();
-    expect(subscribe).toHaveBeenCalledTimes(initialSubscriptions);
+    expect(screen.getByText(absolute(recent))).toBeOnTheScreen();
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
   }

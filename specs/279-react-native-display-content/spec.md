@@ -141,10 +141,11 @@ Article XII covers generated contracts, native views and token groups.
 
 Visual parts derive from the counterpart of the same name. The empty-state tile derives from `ki-feature-icon` and the list uses the existing list-item choice tokens.
 
-On Android, the card, image invoker and list option paint a custom outline
-when React Native dispatches View focus. On iOS, Full Keyboard Access supplies
-the visible focus indicator. React Native 0.88 keeps View focus dispatch
-behind the default-off imperative-focus flag.
+The card, image invoker and list option paint a custom outline when React Native
+reports native focus. iOS Full Keyboard Access supplies its system indicator.
+On default iOS Fabric, the UIKit keyboard focus engine can focus a View without
+sending JavaScript a focus event. The React Native View bridge gates responder
+focus events and links UIKit focus updates to them only on tvOS.
 
 ### ki-card
 
@@ -230,7 +231,7 @@ behind the default-off imperative-focus flag.
 | S3 | Applies | One failure per request shows the fallback and calls onKiError. |
 | S4 | Applies | Refused sources do not reach the native image. |
 | S5 | Applies | A changed source starts a fresh attempt. |
-| S6 | Adapted | A passive figure adds no hardware focus stop. The optional invoker uses system focus paint on iOS. |
+| S6 | Adapted | A passive figure adds no hardware focus stop. The invoker paints focus on reported View events and participates in the iOS system focus path. |
 | S7 | Adapted | Native image semantics expose the supplied description. |
 | S8 | Applies | The fallback retains the description. |
 | S9 | Adapted | A decorative visual hides its descendants. |
@@ -267,7 +268,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The item owns navigation. |
-| S2 | Adapted | A single new choice replaces the old one. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
+| S2 | Applies | An activated single choice replaces the old one. Selection follows an explicit key or an inferred option value and label across insertion or reordering. |
 | S3 | Not applicable | The item reports conflicts. |
 | S4 | Applies | Disabled options cannot change the selection. |
 | S5 | Adapted | Enabled options use platform Tab, D-pad, Full Keyboard Access and swipe order. |
@@ -279,7 +280,7 @@ behind the default-off imperative-focus flag.
 | S11 | Not applicable | Native views have no browser validity. |
 | S12 | Not applicable | The host resets selection through value. |
 | S13 | Applies | The active theme paints selection. |
-| S14 | Adapted | Increased contrast uses native tokens. iOS Full Keyboard Access provides visible focus. |
+| S14 | Adapted | Increased contrast and focus use native tokens on reported focus. iOS Full Keyboard Access supplies a system indicator independently of Fabric. |
 | S15 | Not applicable | The item owns the chevron. |
 | S16 | Adapted | Changes render immediately. |
 | S17 | Not applicable | The item owns touch size. |
@@ -316,7 +317,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | The link routes through the provider or Linking. |
-| S2 | Adapted | An activated single option replaces the prior choice. An omitted value uses the authored row text, including text hidden from assistive technology. The spoken name omits hidden text. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
+| S2 | Applies | The activated option replaces the prior choice. Explicit keys and inferred value and label preserve the selected row when an identifiable duplicate arrives. An omitted value still includes authored text hidden from assistive technology. The spoken name omits hidden text. |
 | S3 | Adapted | A conflicting row warns in development. A generated destination and an authored control retain independent native activation. |
 | S4 | Applies | Disabled options cannot activate. |
 | S5 | Adapted | Each enabled option has a platform focus stop in source order. |
@@ -328,7 +329,7 @@ behind the default-off imperative-focus flag.
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |
 | S13 | Applies | Native theme paints the selected row. |
-| S14 | Adapted | Native increased contrast and Android focus tokens preserve state. iOS Full Keyboard Access paints focus. |
+| S14 | Adapted | Native increased contrast and focus tokens preserve state on reported focus. iOS Full Keyboard Access provides its own indicator when Fabric does not dispatch an event. |
 | S15 | Applies | The chevron faces inline end. |
 | S16 | Adapted | Native paint changes render immediately. |
 | S17 | Applies | The accessible link host and selection target each meet the themed 44 dp floor, including dense rows with a separate trailing action. |

@@ -34,7 +34,7 @@ import { GroupedControl } from './grouped-control.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineContext } from './timeline-context.js';
+import { registerTimelineItemType, TimelineContext } from './timeline-context.js';
 import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
@@ -298,3 +298,5 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     </View>
   );
 }
+
+registerTimelineItemType(KiTimelineItem);

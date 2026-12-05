@@ -7,7 +7,8 @@ import {
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
-import type { TextInputProps, TextStyle } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
+import type { AccessibilityProps, TextInputProps, TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
@@ -98,6 +99,73 @@ interface TextFieldProps {
   readonly action?: ReactNode;
 }
 
+interface ReadOnlyAndroidTextProps {
+  accessibility: Pick<
+    AccessibilityProps,
+    'accessibilityHint' | 'accessibilityLabel' | 'accessibilityState'
+  >;
+  value: string;
+  selectable: boolean;
+  multiline: boolean;
+  style: TextStyle;
+  placeholder?: string | undefined;
+  placeholderColor: string;
+  focusEvents: { onFocus: () => void; onBlur: () => void };
+}
+
+function ReadOnlyAndroidText({
+  accessibility,
+  value,
+  selectable,
+  multiline,
+  style,
+  placeholder,
+  placeholderColor,
+  focusEvents,
+}: ReadOnlyAndroidTextProps): ReactElement {
+  const accessibilityValue = value ? { text: value } : undefined;
+  const text = (
+    <Text
+      {...(selectable && {
+        ...accessibility,
+        accessible: true,
+        accessibilityRole: 'text' as const,
+        accessibilityValue,
+      })}
+      selectable={selectable}
+      numberOfLines={multiline ? undefined : 1}
+      style={value ? style : [style, { color: placeholderColor }]}
+    >
+      {value || placeholder}
+    </Text>
+  );
+  // Android Text emits native focus through its View manager. Listen at the
+  // wrapper so the selectable text stays the only hardware focus target.
+  if (selectable) {
+    return (
+      <View {...focusEvents} accessible={false} focusable={false} style={{ flex: 1 }}>
+        {text}
+      </View>
+    );
+  }
+  const enabled = !accessibility.accessibilityState?.disabled;
+  return (
+    <View
+      {...accessibility}
+      {...focusEvents}
+      accessible={enabled}
+      focusable={enabled}
+      screenReaderFocusable={!enabled}
+      importantForAccessibility="yes"
+      accessibilityRole="text"
+      accessibilityValue={accessibilityValue}
+      style={{ flex: 1 }}
+    >
+      {text}
+    </View>
+  );
+}
+
 export function TextField(options: TextFieldProps): ReactElement {
   const { tag, value, disabled } = options;
   const theme = useComponentTheme(tag);
@@ -106,8 +174,9 @@ export function TextField(options: TextFieldProps): ReactElement {
   const [previous, setPrevious] = useState(controlled);
   const [local, setLocal] = useState(value);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus(!disabled);
   const androidReadonly = Platform.OS === 'android' && options.readonly;
+  const iosReadonly = Platform.OS === 'ios' && options.readonly && tag === 'ki-input';
   const [touched, setTouched] = useState(false);
   const [announcement, setAnnouncement] = useState<string>();
   const custom = useFieldError(options.customError);
@@ -118,7 +187,6 @@ export function TextField(options: TextFieldProps): ReactElement {
     // or an unrelated host write replaces the draft without committing it.
     if (previous === undefined || controlled !== editSession?.text) setEditSession(undefined);
   }
-  if (androidReadonly && focused) setFocused(false);
   const settled = controlled ?? local;
   const draft = editSession?.text ?? settled;
   useAnnouncement(announcement);
@@ -218,7 +286,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   }
 
   function commit(): void {
-    setFocused(false);
+    focusEvents.onBlur();
     if (!editable) return;
     setTouched(true);
     if (!editSession) return;
@@ -226,6 +294,28 @@ export function TextField(options: TextFieldProps): ReactElement {
     if (controlled === undefined) setLocal(draft);
     if (draft !== editSession.start) options.onChange?.({ value: draft });
   }
+
+  const editor = !androidReadonly && (
+    <TextInput
+      {...(iosReadonly ? { accessible: false } : accessibility)}
+      accessibilityRole={options.search ? 'search' : undefined}
+      autoComplete={autocomplete(options.autocomplete)}
+      editable={editable}
+      focusable={!disabled && !iosReadonly}
+      keyboardType={options.keyboardType}
+      secureTextEntry={options.secureTextEntry}
+      placeholder={options.placeholder}
+      placeholderTextColor={paint.placeholder}
+      maxLength={options.softMaxlength ? undefined : nativeMax}
+      multiline={multiline}
+      submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
+      onChangeText={edit}
+      onFocus={focusEvents.onFocus}
+      onBlur={commit}
+      value={draft}
+      style={editorStyle}
+    />
+  );
 
   return (
     <View style={{ direction, gap: tokens[`${tag}-label-gap`] }}>
@@ -268,41 +358,36 @@ export function TextField(options: TextFieldProps): ReactElement {
       >
         <FieldAffix>{options.start}</FieldAffix>
         {androidReadonly ? (
-          // A changed accessibility disabled state can enable Android's editor
-          // when Fabric has no changed editable prop to send.
-          <Text
+          <ReadOnlyAndroidText
+            accessibility={accessibility}
+            value={readOnlyValue}
+            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
+            multiline={multiline}
+            style={editorStyle}
+            placeholder={options.placeholder}
+            placeholderColor={paint.placeholder}
+            focusEvents={focusEvents}
+          />
+        ) : iosReadonly ? (
+          // A noneditable UITextField is disabled by React Native. A native
+          // View offers a reading and system-focus target for its value.
+          <View
             {...accessibility}
+            {...focusEvents}
             accessible
             accessibilityRole="text"
-            accessibilityValue={readOnlyValue ? { text: readOnlyValue } : undefined}
-            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
-            numberOfLines={multiline ? undefined : 1}
-            style={readOnlyValue ? editorStyle : [editorStyle, { color: paint.placeholder }]}
-          >
-            {readOnlyValue || options.placeholder}
-          </Text>
-        ) : (
-          <TextInput
-            {...accessibility}
-            accessibilityRole={options.search ? 'search' : undefined}
-            autoComplete={autocomplete(options.autocomplete)}
-            editable={editable}
+            accessibilityValue={
+              draft
+                ? { text: options.secureTextEntry ? '•'.repeat(draft.length) : draft }
+                : undefined
+            }
             focusable={!disabled}
-            keyboardType={options.keyboardType}
-            secureTextEntry={options.secureTextEntry}
-            placeholder={options.placeholder}
-            placeholderTextColor={paint.placeholder}
-            maxLength={options.softMaxlength ? undefined : nativeMax}
-            multiline={multiline}
-            submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
-            onChangeText={edit}
-            onFocus={() => {
-              setFocused(true);
-            }}
-            onBlur={commit}
-            value={draft}
-            style={editorStyle}
-          />
+            style={{ flex: 1 }}
+          >
+            {editor}
+          </View>
+        ) : (
+          editor
         )}
         <FieldAffix>{options.end}</FieldAffix>
         <FieldAffix>{options.action}</FieldAffix>

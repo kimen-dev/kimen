@@ -38,7 +38,7 @@ Use `KiList` with direct `KiListItem` children. Import the `ki-list` token group
 
 Trailing controls keep their explicit names. When they contain exposed content, React Native computes the name from that content. An unnamed control with no exposed content, such as a button containing only an accessibility-hidden icon, inherits the row text. Nested actions inside the trailing control are not supported.
 
-Selection follows each row's mounted React instance. Give rows stable keys when inserting, removing, or reordering them. React reconciles unkeyed arrays by position, so prepending a row can transfer the existing selection to the instance at that position, even when both rows have the same `value`.
+Selection follows each row’s explicit React key or its inferred identity. For unkeyed rows, the list uses `value` first and the label to distinguish repeated values. When a repeated value has multiple possible matches after a label edit, the list clears the ambiguous choice. Give those rows explicit keys to keep the selection through the edit.
 
 Set `selection="single"` or `selection="multiple"` and give the list a `label`. Selection changes on activation. Each enabled option has its own stop for the platform focus engine. Use stable React reconciliation keys for reordered children and give items explicit `value` props when the host needs identifiers other than the displayed text. Omit list `value` to start with the authored `selected` rows. Supply `null` or `[]` to clear the selection. A subsequent host update is silent, and `onKiChange` reports a user change after the selection has rendered.
 

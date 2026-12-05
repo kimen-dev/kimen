@@ -82,8 +82,13 @@ it('S3 keeps day selection untouched by focus and changes it on activation', asy
   expect(state(find(19)).selected).toBe(true);
 });
 
-it('S1 keeps the absolute timestamp visible across the threshold on Hermes', async () => {
+it('S1 keeps the absolute date stable without the platform relative formatter', async () => {
   jest.useFakeTimers({ now: new Date('2026-11-19T12:00:59Z') });
+  const schedule = jest.spyOn(globalThis, 'setTimeout');
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((event, listener) => {
+    if (event === 'change') listener('active');
+    return { remove: jest.fn() };
+  });
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
   Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
   try {
@@ -94,6 +99,7 @@ it('S1 keeps the absolute timestamp visible across the threshold on Hermes', asy
     }).format(new Date(date));
     await renderData(<KiRelativeTime date={date} threshold={60} sync />);
     expect(screen.getByText(absolute)).toBeOnTheScreen();
+    expect(schedule.mock.calls.some(([, delay]) => delay === 1_000)).toBe(false);
     await act(() => {
       jest.advanceTimersByTime(2_000);
     });

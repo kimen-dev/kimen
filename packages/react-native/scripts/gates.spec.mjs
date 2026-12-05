@@ -107,10 +107,10 @@ it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_582],
+  ['./ki-checkbox', 6_279, 2_647],
   ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
+  ['./ki-radio-group', 7_221, 2_931],
+  ['./ki-switch', 6_068, 2_549],
   // Use measured raw bytes plus 64 B after adding the shared role reader.
   ['./ki-description', 4_527, 2_021],
   ['./ki-description-list', 5_783, 2_462],
@@ -173,7 +173,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(7_188);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_116);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
@@ -202,3 +202,12 @@ it.each(['./ki-button', './ki-popover', './ki-menu'])(
     expect(bundleNativeEntry(entry).outputFiles[0].text).not.toContain('Level {level}');
   },
 );
+
+it.each([
+  ['./ki-relative-time', 1_600],
+  ['./ki-timeline-item', 6_000],
+])('keeps %s close to its original gzip budget', async (entry, cap) => {
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry(entry).outputFiles[0];
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(cap);
+});

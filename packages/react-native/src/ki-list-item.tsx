@@ -4,11 +4,6 @@ import '#kimen-glyph/chevron-right';
 
 import { generatedListItemHref, listItemHasConflict } from '#kimen-shared/list-item-policy';
 import {
-  listItemLabel,
-  listItemOptionValue,
-  normalizeListItemText,
-} from '#kimen-shared/list-item-text';
-import {
   cloneElement,
   isValidElement,
   use,
@@ -23,7 +18,6 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewProps, ViewStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
-import { readAccessibleContent } from './accessible-name.js';
 import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import { authoredChildren } from './authored-children.js';
 import {
@@ -32,13 +26,14 @@ import {
   isAuthoredControl,
   isDisabledAction,
 } from './authored-interaction.js';
+import { ContentFocus } from './content-focus.js';
 import { canonicalGenUiViews } from './genui-registry.js';
-import { ContentFocus, useContentFocus } from './content-focus.js';
+import { useNativeFocus } from './native-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiListItemProps } from './generated/ki-list-item.js';
 import type { KiListItemProps } from './generated/ki-list-item.js';
-import { inlineLabel, resolveAccessibleName } from './inline-label.js';
-import { ListRowContext } from './list-row.js';
+import { resolveAccessibleName } from './inline-label.js';
+import { listRowIdentity, ListRowContext } from './list-row.js';
 import { isNativeLink, isNativeLinkType } from './native-link-type.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
@@ -70,22 +65,6 @@ function hasTextOrContent(content: ReactNode): boolean {
   return authoredChildren(content).some(
     (entry) => typeof entry !== 'string' || entry.trim() !== '',
   );
-}
-
-function rowText(content: ReactNode, authoredValue = false): string {
-  return readAccessibleContent(content, {
-    textOnly: true,
-    authoredValue,
-    exclude: (node) => {
-      const { props } = node;
-      if (isAuthoredControl(node)) return true;
-      if (!authoredValue && props.importantForAccessibility === 'no') return false;
-      const role = props.role ?? props.accessibilityRole;
-      return (
-        hasAuthoredName(props) || (role !== undefined && role !== 'none' && role !== 'presentation')
-      );
-    },
-  });
 }
 
 // Preserve the native name when the action already has an authored caption.
@@ -157,7 +136,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const { route } = useThemeContext();
   const group = use(ListRowContext);
   const id = useId();
-  const { focused, focusEvents } = useContentFocus();
+  const { focused, focusEvents } = useNativeFocus();
   const [pressed, setPressed] = useState(false);
   const warned = useRef(false);
   const register = group?.register;
@@ -168,12 +147,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const checked = option && (group?.selected.has(id) ?? false);
   const authored = isNativeLink(children) && children.props.href !== undefined;
   const caption = authored ? children.props.children : children;
-  const primary = normalizeListItemText(
-    rowText(caption) || inlineLabel(caption, false, isAuthoredControl),
-  );
-  const detail = normalizeListItemText(rowText(secondary));
-  const label = listItemLabel(primary, detail);
-  const rowValue = listItemOptionValue(value, normalizeListItemText(rowText(caption, true)));
+  const {
+    primary,
+    detail,
+    label,
+    value: rowValue,
+  } = listRowIdentity({
+    children: caption,
+    secondary,
+    value,
+  });
   const unavailable = disabled;
   const endControls = countAuthoredControls(end);
   const primaryControls = authored && !option ? 0 : countAuthoredControls(children);

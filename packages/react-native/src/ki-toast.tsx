@@ -5,6 +5,7 @@ import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timin
 import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, Text, View } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 import Svg, { Path } from 'react-native-svg';
 
 import { canonicalGenUiViews } from './genui-registry.js';
@@ -79,13 +80,13 @@ export function KiToast(props: KiToastProps) {
   const stack = use(ToastStack);
   const [dismissed, setDismissed] = useState(requested === true);
   const [previous, setPrevious] = useState(requested);
-  const [focused, setFocused] = useState(false);
   const [hovering, setHovering] = useState(false);
   if (previous !== requested) {
     setPrevious(requested);
     setDismissed(requested === true);
   }
   const active = !dismissed && !queued;
+  const { focused, focusEvents } = useNativeFocus(active, stack?.onFocus);
   const leaving = useRef<KiToastDismissDetail['reason'] | null>(null);
   const role = liveRoleForTone(requestedTone);
   const foreground = useAppForeground();
@@ -113,8 +114,7 @@ export function KiToast(props: KiToastProps) {
     if (!active || leaving.current) return;
     leaving.current = reason;
     stack?.onEngage(false);
-    stack?.onFocus(false);
-    setFocused(false);
+    focusEvents.onBlur();
     setHovering(false);
     setDismissed(true);
   }
@@ -139,14 +139,8 @@ export function KiToast(props: KiToastProps) {
       pointerEvents={active ? 'auto' : 'none'}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
-      onFocusCapture={() => {
-        setFocused(true);
-        stack?.onFocus(true);
-      }}
-      onBlurCapture={() => {
-        setFocused(false);
-        stack?.onFocus(false);
-      }}
+      onFocusCapture={focusEvents.onFocus}
+      onBlurCapture={focusEvents.onBlur}
       onPointerEnter={({ nativeEvent }) => {
         if (nativeEvent.pointerType === 'touch') return;
         setHovering(true);

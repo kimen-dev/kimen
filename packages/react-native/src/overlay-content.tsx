@@ -1,7 +1,8 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
 import type { AccessibilityRole, TextStyle, ViewStyle } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -45,7 +46,7 @@ export function OverlayAction({
   children,
 }: OverlayActionProps) {
   const { tokens } = useThemeContext().value;
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus();
   const target = Math.max(tokens['ki-layout-touch-target'], size ?? 0);
   return (
     <Pressable
@@ -53,12 +54,7 @@ export function OverlayAction({
       accessibilityRole={role}
       accessibilityLabel={label}
       onPress={onPress}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={() => {
-        setFocused(false);
-      }}
+      {...focusEvents}
       onAccessibilityTap={onPress}
       style={({ pressed }) => ({
         outlineColor: focused ? tokens['ki-focus-ring-color'] : pressed ? pressOutline : undefined,

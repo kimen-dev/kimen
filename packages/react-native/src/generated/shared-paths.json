@@ -151,6 +151,9 @@
       "#kimen-shared/ki-form-validity": [
         "../../../elements/src/components/ki-form/ki-form.validity.ts"
       ],
+      "#kimen-shared/ki-format-number-fallback": [
+        "../../../elements/src/components/ki-format-number/ki-format-number.fallback.ts"
+      ],
       "#kimen-shared/ki-format-number-options": [
         "../../../elements/src/components/ki-format-number/ki-format-number.options.ts"
       ],

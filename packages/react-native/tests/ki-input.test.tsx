@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Platform, Text } from 'react-native';
 
 import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
@@ -68,9 +68,10 @@ it('S3 S4 S7 S11 S22 S24 guards disabled and read-only input', async () => {
     fields(<KiInput label="Email" value="saved" readonly onInput={input} />, [tokens]),
   );
   expect(state(editor()).disabled).toBe(false);
-  expect(editor()).toHaveProp('editable', false);
-  expect(editor()).toHaveProp('value', 'saved');
-  await fireEvent.changeText(editor(), 'override');
+  expect(editor()).toHaveProp('focusable', true);
+  const readonlyInput = screen.getByDisplayValue('saved');
+  expect(readonlyInput).toHaveProp('editable', false);
+  await fireEvent.changeText(readonlyInput, 'override');
   expect(input).not.toHaveBeenCalled();
   await view.rerender(fields(<KiInput label="Email" value="saved" />, [tokens]));
   await fireEvent(editor(), 'focus');
@@ -194,4 +195,21 @@ it.each(fieldSizes.map(([size]) => size))(
       [materialTokens],
       'ki-input',
     ),
+);
+
+it.each(['', 'saved'])(
+  'S22 paints an Android read-only field on focus and clears it on blur (%j)',
+  async (value) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const input = jest.fn();
+    await renderFields(<KiInput label="Email" value={value} readonly onInput={input} />, [tokens]);
+    const hasRing = () => hosts('View').some((node) => Number(styles(node).outlineWidth) > 0);
+    expect(hasRing()).toBe(false);
+    await fireEvent(editor(), 'focus');
+    expect(hasRing()).toBe(true);
+    await fireEvent.changeText(editor(), 'edited');
+    expect(input).not.toHaveBeenCalled();
+    await fireEvent(editor(), 'blur');
+    expect(hasRing()).toBe(false);
+  },
 );

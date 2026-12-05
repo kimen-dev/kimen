@@ -49,6 +49,7 @@
   "ki-form-email": "packages/elements/src/components/ki-form/ki-form.email.ts",
   "ki-form-schema": "packages/elements/src/components/ki-form/ki-form.schema-data.ts",
   "ki-form-validity": "packages/elements/src/components/ki-form/ki-form.validity.ts",
+  "ki-format-number-fallback": "packages/elements/src/components/ki-format-number/ki-format-number.fallback.ts",
   "ki-format-number-options": "packages/elements/src/components/ki-format-number/ki-format-number.options.ts",
   "ki-image-presentation": "packages/elements/src/components/ki-image/ki-image.presentation.ts",
   "ki-indicator-position": "packages/elements/src/components/ki-indicator/ki-indicator.position.ts",

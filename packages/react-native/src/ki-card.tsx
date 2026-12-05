@@ -6,7 +6,8 @@ import type { TextStyle } from 'react-native';
 
 import { readAccessibleContent } from './accessible-name.js';
 import { countAuthoredControls } from './authored-interaction.js';
-import { ContentFocus, useContentFocus } from './content-focus.js';
+import { useNativeFocus } from './native-focus.js';
+import { ContentFocus } from './content-focus.js';
 import { resolveKiCardProps } from './generated/ki-card.js';
 import type { KiCardProps } from './generated/ki-card.js';
 import { resolveAccessibleName } from './inline-label.js';
@@ -37,7 +38,7 @@ export function KiCard(props: KiCardProps): ReactElement {
   } = resolveKiCardProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-card');
   const { route } = useThemeContext();
-  const { focused, focusEvents } = useContentFocus();
+  const { focused, focusEvents } = useNativeFocus();
   const [pressed, setPressed] = useState(false);
   const authored = isNativeLink(header) && header.props.href !== undefined;
   const name =

@@ -314,6 +314,14 @@ it('records the shared weekday resolver and opt-in native validation', () => {
   expect(decision).toContain('registerLocaleSubdivisions()');
 });
 
+it('093 S4–S6 and 114 S3 document the native relative formatter requirement', () => {
+  const section = read('packages/react-native/README.md')
+    .split('\n## Data and time views\n')[1]
+    ?.split('\n## ')[0];
+  expect(section).toMatch(/`KiRelativeTime` and `KiTimelineItem` use `Intl\.RelativeTimeFormat`/u);
+  expect(section).toMatch(/Hermes[^\n]*localized absolute date[^\n]*`numeric`[^\n]*`sync`/u);
+});
+
 it('records the iOS Fabric focus limitation for ButtonGroup and standalone Tooltip', () => {
   const buttonGroup = read('specs/284-react-native-navigation/spec.md')
     .split(/^### /mu)

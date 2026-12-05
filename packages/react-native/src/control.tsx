@@ -8,6 +8,7 @@ import type {
   NativeSyntheticEvent,
   ViewStyle,
 } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 
 import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
@@ -114,7 +115,7 @@ export function Control({
   const [pressed, setPressed] = useState(false);
   const [keyPressed, setKeyPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const { focused, focusEvents } = useNativeFocus(!disabled);
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
@@ -243,11 +244,9 @@ export function Control({
       focusable={!disabled}
       {...disclosure}
       {...group?.host}
-      onFocus={() => {
-        setFocused(true);
-      }}
+      {...focusEvents}
       onBlur={() => {
-        setFocused(false);
+        focusEvents.onBlur();
         setKeyPressed(false);
       }}
       {...(Platform.OS === 'android' && {
