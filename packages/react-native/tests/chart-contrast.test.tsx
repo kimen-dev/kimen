@@ -5,7 +5,7 @@ import { KiChart } from '@kimen/react-native/ki-chart';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
-import { first, hosts, paint, styles } from './support.js';
+import { first, hosts, styles, svgColor, svgHost, svgStrokeColor } from './support.js';
 import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const base = {
@@ -20,15 +20,6 @@ function area(count: number) {
     { month: 'April', revenue: 52, series: `Series ${String(index + 1)}` },
     { month: 'May', revenue: 80, series: `Series ${String(index + 1)}` },
   ]).flat();
-}
-
-function css(brush: unknown, opacity = 1): string {
-  const color = paint(brush);
-  if (typeof color !== 'number') throw new Error('Expected native paint');
-  const rgb = (color & 0xffffff).toString(16).padStart(6, '0');
-  return `#${rgb}${Math.round((color >>> 24) * opacity)
-    .toString(16)
-    .padStart(2, '0')}`;
 }
 
 function blend(over: string, under: string): string {
@@ -61,16 +52,19 @@ it.each(themeProfiles.filter((profile) => !profile.increasedContrast))(
     const contrastOfLines = () => {
       const surface = styles(first(hosts('View'))).backgroundColor;
       if (typeof surface !== 'string') throw new Error('Expected chart surface');
-      return hosts('RNSVGLine').map((line) => {
+      const lines = hosts('RNSVGLine');
+      const plot = first(lines).props;
+      expect(Math.abs(Number(plot.x2) - Number(plot.x1))).toBeGreaterThan(
+        Number(svgHost().props.vbWidth) / 2,
+      );
+      return lines.map((line) => {
         const { props } = line;
-        let opacity = Number(props.strokeOpacity ?? 1);
-        for (let layer: typeof line | null = line; layer; layer = layer.parent) {
-          opacity *= Number(layer.props.opacity ?? styles(layer).opacity ?? 1);
-        }
+        expect([props.x1, props.x2]).toEqual([plot.x1, plot.x2]);
+        expect(props.y1).toBe(props.y2);
         expect(Number(props.strokeWidth)).toBeGreaterThan(0);
         return {
           y: Number(props.y1),
-          contrast: formContrast(css(props.stroke, opacity), surface, surface),
+          contrast: formContrast(svgStrokeColor(line), surface, surface),
         };
       });
     };
@@ -126,14 +120,16 @@ it.each(themeProfiles)(
       const [halo, ink] = guides;
       if (!halo || !ink) throw new Error('Expected guide bands');
       expect(Number(halo.strokeWidth)).toBeGreaterThan(Number(ink.strokeWidth));
-      expect(formContrast(css(ink.stroke), css(halo.stroke), surface)).toBeGreaterThanOrEqual(3);
+      expect(
+        formContrast(svgColor(ink.stroke), svgColor(halo.stroke), surface),
+      ).toBeGreaterThanOrEqual(3);
       let fill = surface;
       for (const layer of areaFills) {
-        fill = blend(css(layer.fill, layer.opacity), fill);
+        fill = blend(svgColor(layer.fill, layer.opacity), fill);
         expect(
           Math.max(
-            formContrast(css(ink.stroke), fill, surface),
-            formContrast(css(halo.stroke), fill, surface),
+            formContrast(svgColor(ink.stroke), fill, surface),
+            formContrast(svgColor(halo.stroke), fill, surface),
           ),
         ).toBeGreaterThanOrEqual(3);
       }
@@ -188,6 +184,6 @@ it.each(themeProfiles)(
             .length > 0,
       ),
     );
-    expect(formContrast(css(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(formContrast(svgColor(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
   },
 );
