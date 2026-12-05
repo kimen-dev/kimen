@@ -29,6 +29,7 @@ import {
   checked,
   exposeContent,
   inspectAuthored,
+  inspectConversationActions,
   inspectEdits,
   inspectFocus,
   inspectNamedGlyphs,
@@ -137,12 +138,8 @@ it.each(combinations)(
       if (fixture.props['open'] === true) await layoutOverlay(example);
       await inspect();
       checked.values += inspectFixtureValue(example, fixture, stateViolations);
-      const opener = within(example).queryByRole('button', { name: copy.open });
-      if (opener && ['ki-dialog', 'ki-drawer'].includes(fixture.tag)) {
-        await fireEvent.press(opener);
-        await layoutOverlay(example);
-        await inspect();
-      }
+      if (fixture.tag === 'ki-conversation-list' && fixture.props['itemsJson'])
+        await inspectConversationActions(example, inspect);
       await exposeContent(example, inspect);
       if (fixture.tag === 'ki-tooltip') {
         for (const trigger of fixtureNodes(fixture)) {
@@ -182,7 +179,7 @@ it.each(combinations)(
           await act(async () => {
             await jest.advanceTimersByTimeAsync(500);
           });
-          text.push(renderedText(example));
+          await inspect();
         }
       }
       inspectNamedGlyphs(example, fixture, stateViolations);

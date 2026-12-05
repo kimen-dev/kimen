@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import {
   computeAccessibleName,
   isAccessibilityElement,
@@ -9,6 +9,7 @@ import { StyleSheet, processColor } from 'react-native';
 import type { ColorValue, TextStyle, ViewStyle } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import glyphWitnesses from '../generated/glyph-witnesses.json';
+import { copy } from '../src/copy';
 import type { FixtureNode } from '../src/model';
 import { fixtureNodes } from '../src/model';
 import { layoutOverlay } from './overlay-layout';
@@ -566,6 +567,7 @@ export async function exposeContent(example: TestInstance, inspect: () => Promis
         !disabled(node) &&
         !visited.has(identity(node)) &&
         (state(node).expanded === false ||
+          (role(node) === 'button' && name(node) === copy.open) ||
           (role(node) === 'tab' && state(node).selected === false)),
     );
     if (!action) break;
@@ -573,6 +575,23 @@ export async function exposeContent(example: TestInstance, inspect: () => Promis
     await fireEvent.press(action);
     await layoutOverlay(example);
     await inspect();
+  }
+}
+
+export async function inspectConversationActions(
+  example: TestInstance,
+  inspect: () => Promise<void>,
+) {
+  const view = within(example);
+  for (const action of ['Rename', 'Delete']) {
+    await fireEvent.press(view.getByRole('button', { name: 'Options for Release notes' }));
+    await layoutOverlay(example);
+    await inspect();
+    await fireEvent.press(view.getByRole('menuitem', { name: action }));
+    await layoutOverlay(example);
+    await inspect();
+    await fireEvent.press(view.getByRole('button', { name: 'Cancel' }));
+    await layoutOverlay(example);
   }
 }
 
