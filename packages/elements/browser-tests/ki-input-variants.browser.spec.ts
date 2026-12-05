@@ -582,7 +582,7 @@ it.for(['typing', 'pasting'] as const)(
   },
 );
 
-it('S2 S6 S9 a native paste of the same answer keeps the custom error and forwards browser events', async () => {
+it('S2 S6 S9 a native paste of the same answer keeps the error and collapses the caret', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="answer" label="Answer" value="ABC" maxlength="3"
       maxlength-mode="hard" custom-error="Server rejected ABC"></ki-textarea></form>
@@ -605,11 +605,19 @@ it('S2 S6 S9 a native paste of the same answer keeps the custom error and forwar
   await pasteText(fixture, control, 'ABCD');
 
   await expect.element(textbox).toHaveValue('ABC');
+  expect([control.selectionStart, control.selectionEnd]).toEqual([3, 3]);
+  expect(new FormData(form).get('answer')).toBe('ABC');
   await expect.element(textbox).toHaveAccessibleDescription('Server rejected ABC');
   expect(host.validity.customError).toBe(true);
   expect(input.mock.calls).toEqual(nativeInput.mock.calls);
   form.requestSubmit();
   expect(submit).not.toHaveBeenCalled();
+
+  await userEvent.keyboard('{Backspace}');
+  await expect.element(textbox).toHaveValue('AB');
+  expect(new FormData(form).get('answer')).toBe('AB');
+  expect(host.validity.customError).toBe(false);
+  expect(input.mock.calls).toEqual(nativeInput.mock.calls);
 });
 
 it('S8 S9 lets an ancestor cancel a clipped paste and keeps undo for an accepted paste', async () => {
