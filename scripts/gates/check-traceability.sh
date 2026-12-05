@@ -321,7 +321,9 @@ discover_marked_tests() {
     [ -d "$root" ] || continue
     while IFS= read -r -d '' candidate; do
       if [ -z "$TEST_ROOT_OVERRIDE" ]; then
-        case "$candidate" in packages/react-native/*) continue ;; esac
+        # Jest proves native view behavior. Native build scripts still carry
+        # tool contract evidence, including dynamic theme generation.
+        case "$candidate" in packages/react-native/tests/*) continue ;; esac
       fi
       case "$candidate" in
         *$'\t'* | *$'\n'*)
