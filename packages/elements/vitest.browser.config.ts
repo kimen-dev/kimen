@@ -327,11 +327,6 @@ export default defineConfig({
         ssrForm,
         prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
           await page.bringToFront();
-          if (browser === 'chromium') {
-            await page.context().grantPermissions(['clipboard-write'], {
-              origin: new URL(page.url()).origin,
-            });
-          }
         }),
         holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
           subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));

@@ -467,31 +467,18 @@ declare module 'vitest/browser' {
 
 async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, value: string) {
   const { selectionStart, selectionEnd } = target;
-  const source = document.createElement('button');
-  source.type = 'button';
-  source.textContent = 'Copy paste fixture';
+  const source = document.createElement('input');
+  source.setAttribute('aria-label', 'Copy paste fixture');
+  source.value = value;
   fixture.append(source);
   try {
     await commands.prepareClipboardPaste();
-    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
-    const written = new Promise<string | undefined>((resolve) => {
-      source.addEventListener(
-        'click',
-        () => {
-          void write(value).then(
-            () => {
-              resolve(undefined);
-            },
-            (error: unknown) => {
-              resolve(String(error));
-            },
-          );
-        },
-        { once: true },
-      );
-    });
     await page.elementLocator(source).click();
-    expect(await written).toBeUndefined();
+    source.select();
+    const copies: ClipboardEvent[] = [];
+    source.addEventListener('copy', (event) => copies.push(event), { once: true });
+    await userEvent.copy();
+    expect(copies[0]?.isTrusted).toBe(true);
 
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
