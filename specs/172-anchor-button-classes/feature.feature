@@ -1,6 +1,6 @@
-Feature: Native navigation with the Kimen button appearance
-  Navigation calls to action retain a destination and a button appearance
-  when the page cannot run JavaScript.
+Feature: Native links and actions with the Kimen button appearance
+  Links and form actions keep their browser behavior and their button
+  appearance when the page cannot run JavaScript.
 
   # S1
   Scenario: A call to action navigates without JavaScript
@@ -61,3 +61,30 @@ Feature: Native navigation with the Kimen button appearance
     Given a button-styled link with an empty or unrecognized variant
     When a reader views the link
     Then the link has the secondary button appearance
+
+  # S10
+  Scenario: A native button keeps its action and Kimen appearance
+    Given a styled native button labeled "Reset preferences" in a form with edited values
+    When the user activates the focused button with Space
+    Then the form returns to its initial values
+    And assistive technology exposes a button named "Reset preferences"
+
+  # S11
+  Scenario: Clicking a native submit button submits the edited values without scripts
+    Given a script-free form with topic "Early edit" and updates checked
+    When the user clicks the styled "Save preferences" button
+    Then the browser sends topic "Early edit" and updates "yes" to the form destination
+
+  # S12
+  Scenario: A disabled native button looks unavailable and cannot activate
+    Given a disabled native "Save preferences" button
+    When the user tries to activate the button
+    Then the button keeps the unavailable palette and the form stays open
+    And assistive technology exposes the button as disabled
+
+  # S13
+  Scenario: Native button paint matches Kimen in the reader's theme
+    Given a native button, link and Kimen button with the same hierarchy, intent, size and text
+    When the reader views or interacts with the controls in their theme
+    Then their available palettes, dimensions, corners and typography match
+    And focus, hover and press feedback respect the reader's appearance and motion preferences

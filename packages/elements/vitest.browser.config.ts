@@ -38,6 +38,7 @@ import {
   ssrValidation,
   ssrCssExperiment,
   ssrForm,
+  ssrNativeSubmit,
   ssrFixturePlugin,
   withIsolatedPage,
 } from './scripts/ssr-browser-command.ts';
@@ -335,6 +336,7 @@ export default defineConfig({
         ssrValidation,
         ssrCssExperiment,
         ssrForm,
+        ssrNativeSubmit,
         prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
           await page.bringToFront();
           if (browser !== 'chromium') return false;

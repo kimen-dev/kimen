@@ -241,6 +241,12 @@ test('anchor button attribute additions are MINOR and removals or renames are MA
     classifyPublicApiChange({ baseline: before, candidate: after }).release;
   assert.equal(classify(legacy, baseline), 'minor');
 
+  contract.nativeButton = true;
+  const withButton = createPublicApiSnapshot(surface);
+  assert.equal(classify(baseline, withButton), 'minor');
+  assert.equal(classify(withButton, baseline), 'major');
+  delete contract.nativeButton;
+
   contract.attributeValues['data-ki-tone'].push('success');
   const added = createPublicApiSnapshot(surface);
   assert.equal(classify(baseline, added), 'minor');

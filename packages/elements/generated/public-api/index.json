@@ -40823,6 +40823,7 @@
                 "success"
               ]
             },
+            "nativeButton": true,
             "target": "./css/anchor-button.css"
           },
           "./css/base": {
@@ -144078,5 +144079,5 @@
       }
     }
   },
-  "surfaceSha256": "f1d1bd1254291c30d735256aff4a4970f5de57a708ab968cc243c67ac1eb0a1c"
+  "surfaceSha256": "53e9980e56020d0db3c795c348e0cc42d2fd075ab322a52547906db98ea4cc1c"
 }

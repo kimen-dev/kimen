@@ -58,8 +58,11 @@ function loadSsrAssets(workspace: string) {
     for (const sheet of fixture.sheets) {
       const file = `${sheet}.css`;
       const url = `/__kimen_ssr__/tokens/${file}`;
-      if (!assets.has(url))
-        assets.set(url, { body: readFileSync(join(tokenCss, file), 'utf8'), mime: 'text/css' });
+      if (!assets.has(url)) {
+        const directory =
+          sheet === 'anchor-button' ? join(workspace, 'packages/tokens/css') : tokenCss;
+        assets.set(url, { body: readFileSync(join(directory, file), 'utf8'), mime: 'text/css' });
+      }
     }
   }
 
@@ -321,6 +324,21 @@ export const ssrForm = defineBrowserCommand(
         .evaluate((form: HTMLFormElement) => Array.from(new FormData(form).entries()));
       return { field, checkbox, values, inert, errors, sameNested };
     }),
+);
+
+export const ssrNativeSubmit = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'disabled', 'form-submit', async ({ fixture, errors }) => {
+    const sentinel = await fixture.locator('#script-sentinel').textContent();
+    await fixture.getByRole('textbox', { name: 'Topic' }).fill('Early edit');
+    await fixture.getByRole('checkbox', { name: 'Updates' }).check();
+    const button = fixture.getByRole('button', { name: 'Save preferences' });
+    const display = await button.evaluate((element) => getComputedStyle(element).display);
+    await Promise.all([
+      fixture.waitForURL((next) => next.searchParams.has('topic')),
+      button.click(),
+    ]);
+    return { sentinel, display, values: [...new URL(fixture.url()).searchParams], errors };
+  }),
 );
 
 export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) =>

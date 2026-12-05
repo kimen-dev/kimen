@@ -1,5 +1,6 @@
 // @spec:309-web-ssr-progressive-enhancement
 // @spec:122-ki-tree
+// @spec:172-anchor-button-classes
 import { commands } from 'vitest/browser';
 import { expect, it } from 'vitest';
 
@@ -14,6 +15,12 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     ssrForm: (mode: SsrMode, contract: FormFixture) => Promise<FormFixtureResult>;
     ssrBooleans: (mode: SsrMode) => Promise<BooleanFixtureResult>;
+    ssrNativeSubmit: () => Promise<{
+      sentinel: string | null;
+      display: string;
+      values: [string, string][];
+      errors: string[];
+    }>;
   }
 }
 
@@ -53,6 +60,19 @@ it('S17: the delayed harness detects an intentional late overwrite', async () =>
   expect(result.field.value).toBe('Late overwrite');
   expect(result.values).toContainEqual(['topic', 'Late overwrite']);
   expect(result.errors).toEqual([]);
+});
+
+it('S11: clicking the styled native submitter sends the edited fields without scripts', async () => {
+  expect(await commands.ssrNativeSubmit()).toEqual({
+    sentinel: 'Awaiting enhancement',
+    display: 'inline-flex',
+    values: [
+      ['topic', 'Early edit'],
+      ['updates', 'yes'],
+      ['intent', 'save'],
+    ],
+    errors: [],
+  });
 });
 
 it('S19: DSD and the lazy runtime agree on false, empty, absent and default-true', async () => {

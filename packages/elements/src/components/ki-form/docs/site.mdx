@@ -17,6 +17,31 @@ Built-in Submit validates the fields and emits a submission on click or Enter
 from a single-line field. Reset restores native field defaults. To supply your
 own native submit or reset controls, place them in the `actions` slot.
 
+## Submit without JavaScript
+
+In a server-rendered page, author a light-DOM `<form>` with an `action`,
+named native fields, and a native submit button. Slot the button into
+`ki-form`'s `actions` footer. Load `@kimen/tokens/css/anchor-button` with
+`@kimen/tokens/css/core` and `@kimen/tokens/css/ki-button`, or add it to the
+full token sheet.
+
+```html
+<form action="/preferences" method="post">
+  <ki-form heading="Preferences">
+    <label>Display name <input name="displayName" required></label>
+    <button slot="actions" type="submit" data-ki-button="primary">
+      Save preferences
+    </button>
+  </ki-form>
+</form>
+```
+
+Before enhancement, the browser validates the fields and sends their values
+to the form's `action`. After enhancement, handle `ki-submit` for valid form
+data. The schema-driven form and the built-in actions require JavaScript.
+
+## Validation and schema mode
+
 An invalid submission announces a summary and focuses the first invalid field.
 A valid `ki-submit` supplies `event.detail.formData`, including repeated field
 names and files. In a guarded spec, bind an action to the form and use
