@@ -64,6 +64,7 @@ it.each(selectValueCases.filter(({ webOnly }) => webOnly === undefined))(
         await fireEvent.press(screen.getByRole('option', { name: choice(op.id).label.trim() }));
       } else {
         if (op.kind === 'request' || op.kind === 'attribute') value = op.value;
+        if (op.kind === 'replace' && op.request !== undefined) value = op.request;
         if (op.kind === 'release') value = undefined;
         choices = updateChoices(choices, op);
         await view.rerender(themed(element(), { groups }));

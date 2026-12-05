@@ -181,6 +181,29 @@ async function expectChromiumLanguages(...runs: [role: RegExp, text: string, lan
 }
 
 describe('shared Select value model', () => {
+  it('S1 S25 ignores a click on a row whose option was replaced in the same task', async () => {
+    const { el, form } = await mountForm(
+      'value="fr"',
+      '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+    );
+    const input = vi.fn();
+    const change = vi.fn();
+    el.addEventListener('input', input);
+    el.addEventListener('change', change);
+    trigger(el).click();
+    await expect.element(trigger(el)).toHaveAttribute('aria-expanded', 'true');
+    const stale = rowAt(el, 1);
+
+    el.innerHTML = '<ki-option value="es">España</ki-option>';
+    stale.click();
+
+    await expect.poll(() => rows(el).map((row) => row.textContent.trim())).toEqual(['España']);
+    expect(valueText(el)).toBe('Choose a country');
+    expect(new FormData(form).has('country')).toBe(false);
+    expect(input).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+  });
+
   it.each(selectValueCases)('$name', async ({ start, initialValue, expected, steps }) => {
     function optionElement(choice: Choice): HTMLKiOptionElement {
       const option = document.createElement('ki-option');
@@ -257,6 +280,7 @@ describe('shared Select value model', () => {
           break;
         case 'replace':
           el.replaceChildren(...op.options.map(optionElement));
+          if (op.request !== undefined) el.value = op.request;
           break;
         case 'choose': {
           trigger(el).click();

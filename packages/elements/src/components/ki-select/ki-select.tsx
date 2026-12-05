@@ -564,7 +564,7 @@ export class KiSelect {
   private requestValue(value: string | null | undefined): void {
     this.controlledValue = value ?? undefined;
     this.selection = selectRequest(value, this.selection);
-    if (this.listboxElement) this.syncSelection();
+    if (this.listboxElement) this.reconcileRoster();
   }
 
   private syncSelection(): void {
@@ -583,12 +583,16 @@ export class KiSelect {
 
   private commit(index: number): void {
     if (!this.open || !this.listboxElement?.matches(':popover-open')) return;
+    // The rendered row can outlive its light-DOM option until slotchange.
+    const target = this.roster[index]?.identity;
+    this.reconcileRoster();
+    const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
     // Select-only combobox: DOM focus belongs on the trigger. A pointer press
     // moves it onto the pressed row, which is then hidden with the popup (focus
     // falls to the body) or, for a disabled row, stays open with the keyboard
     // handlers out of reach. Keyboard commits are already there: a no-op.
     this.triggerElement?.focus();
-    const option = committableOption(this.roster, index);
+    const option = committableOption(this.roster, liveIndex);
     // Activating a disabled (or missing) option does nothing and leaves the
     // popup open — closing first would change interaction state and force a
     // reopen (S4 / research D5, codex review).
@@ -596,7 +600,7 @@ export class KiSelect {
       return;
     }
     this.close();
-    if (this.selectedIndex === index) {
+    if (this.selectedIndex === liveIndex) {
       return;
     }
     this.triggerElement?.setAttribute('aria-expanded', 'false');

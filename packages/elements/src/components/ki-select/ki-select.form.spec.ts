@@ -71,6 +71,9 @@ it.each(selectValueCases)('$name', ({ start, initialValue, expected, steps }) =>
     if (op.kind === 'request' || op.kind === 'attribute' || op.kind === 'release') {
       controlled = op.kind === 'release' ? undefined : op.value;
       state = selectRequest(controlled, state);
+    } else if (op.kind === 'replace' && op.request !== undefined) {
+      controlled = op.request;
+      state = selectRequest(controlled, state);
     } else if (op.kind === 'choose') {
       controlled = undefined;
       state = { identity: op.id };

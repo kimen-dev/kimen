@@ -12,7 +12,7 @@ export type Operation =
   | { kind: 'edit'; id: string; label?: string; value?: string | null }
   | { kind: 'language'; id: string; lang: string; dir: 'ltr' | 'rtl' }
   | { kind: 'remove'; id: string }
-  | { kind: 'replace'; options: readonly Choice[] }
+  | { kind: 'replace'; options: readonly Choice[]; request?: string }
   | { kind: 'choose'; id: string }
   | { kind: 'reset' };
 
@@ -73,6 +73,22 @@ export function updateChoices(choices: readonly Choice[], op: Operation): readon
 }
 
 export const selectValueCases: readonly SelectCase[] = [
+  {
+    name: 'S5 S25 resolves a write in the same update as a roster replacement',
+    start: [france, spain],
+    initialValue: 'fr',
+    expected: selected('fr', 'fr'),
+    steps: [
+      {
+        operation: {
+          kind: 'replace',
+          options: [{ id: 'new-es', value: 'es', label: 'España' }],
+          request: 'es',
+        },
+        expected: selected('new-es', 'es'),
+      },
+    ],
+  },
   {
     name: 'S24 S34 distinguishes omission and an explicit same-empty request',
     start: [all, france],
