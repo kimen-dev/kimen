@@ -5,8 +5,7 @@ export const isServer = !Build.isBrowser;
 
 /** Read inherited markup direction before layout is available. */
 export function isRtl(host: HTMLElement): boolean {
-  const direction = isServer
-    ? host.closest('[dir]')?.getAttribute('dir')
-    : getComputedStyle(host).direction;
-  return direction?.toLowerCase() === 'rtl';
+  return isServer
+    ? host.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
+    : getComputedStyle(host).direction === 'rtl';
 }
