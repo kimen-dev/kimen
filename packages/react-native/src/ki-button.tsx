@@ -9,7 +9,7 @@ import { Control, controlSize, controlTone, controlVariant, useSelection } from 
 import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
-import { textContent } from './text-content.js';
+import { plainText } from './plain-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiButtonProps } from './generated/ki-button.js';
@@ -45,13 +45,11 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const selection = useSelection(selected, interactiveToggle, onKiChange, controlled, onKiActivate);
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
-  const label =
-    (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel ??
-    (textContent(children) || undefined);
+  const label = (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel;
   const disclosure = standaloneDisclosure(
     expanded === undefined || destination ? undefined : expanded === 'true',
     disabled || loading,
-    label,
+    label ?? (expanded === undefined ? undefined : plainText(children)?.trim()),
     onClick,
   );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);

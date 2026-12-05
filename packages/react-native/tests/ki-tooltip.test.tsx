@@ -67,6 +67,21 @@ it('S7 deduplicates a text button’s resolved name and preserves its authored h
   expect(action('Send report').props.accessibilityHint).toBe('Uploads immediately');
 });
 
+it('S7 leaves a composed button name to native and keeps its tooltip hint', async () => {
+  function Filename() {
+    return <Text>budget.csv</Text>;
+  }
+  await renderOverlay(
+    <KiTooltip label="Delete">
+      <KiButton>
+        Delete <Filename />
+      </KiButton>
+    </KiTooltip>,
+  );
+  expect(action('Delete budget.csv').props.accessibilityLabel).toBeUndefined();
+  expect(action('Delete budget.csv').props.accessibilityHint).toBe('Delete');
+});
+
 it('S4 S6 shows the measured tooltip on focus and removes it on blur on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   measureFrames([40, 200, 44, 44]);

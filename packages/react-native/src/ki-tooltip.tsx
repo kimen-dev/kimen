@@ -28,6 +28,7 @@ import { GroupedOverlayTrigger } from './grouped-overlay-trigger.js';
 import { isOverlayPressDisabled } from './overlay-activation.js';
 import { isOverlayControl } from './overlay-control.js';
 import type { TriggerProps } from './overlay-trigger.js';
+import { plainText } from './plain-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
@@ -39,7 +40,7 @@ export function KiTooltip(props: KiTooltipProps) {
   const measureInsets = Platform.OS === 'ios' && !insets;
   const group = use(GroupedAnchorPresentation);
   const candidate = external ?? children;
-  const trigger = isValidElement<TriggerProps & { loading?: boolean }>(candidate)
+  const trigger = isValidElement<TriggerProps & { label?: string; loading?: boolean }>(candidate)
     ? candidate
     : undefined;
   const triggerType = trigger?.type;
@@ -60,6 +61,9 @@ export function KiTooltip(props: KiTooltipProps) {
       )
     : label.trim();
   const hint = rich ? title && [title, text].filter(Boolean).join(' ') : text;
+  const authored = trigger?.props;
+  const triggerText =
+    typeof authored?.children === 'function' ? undefined : plainText(authored?.children);
   const eligible =
     Boolean(hint) &&
     trigger !== undefined &&
@@ -124,6 +128,12 @@ export function KiTooltip(props: KiTooltipProps) {
     const original = trigger.props;
     const disabled =
       isOverlayPressDisabled(original) || (pilot && original.accessibilityState?.busy);
+    const repeatsName = [
+      original.accessibilityLabel,
+      authored?.label,
+      authored?.['aria-label'],
+      triggerText,
+    ].some((name) => name?.trim() === hint);
     return cloneElement(trigger, {
       onBlur: (event) => {
         original.onBlur?.(event);
@@ -133,7 +143,7 @@ export function KiTooltip(props: KiTooltipProps) {
       },
       ...(hint && !disabled
         ? {
-            ...(hint !== original.accessibilityLabel
+            ...(!repeatsName
               ? { accessibilityHint: [original.accessibilityHint, hint].filter(Boolean).join(' ') }
               : {}),
             onFocus: (event: Parameters<NonNullable<TriggerProps['onFocus']>>[0]) => {
