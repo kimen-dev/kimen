@@ -46,11 +46,17 @@ export function KiButton(props: KiButtonProps): ReactElement {
   const resolvedSize = controlSize(size);
   const { tokens, boldText } = theme;
   const label = (resolved as typeof resolved & { accessibilityLabel?: string }).accessibilityLabel;
+  function activate() {
+    if (!destination) selection.activate();
+    else if (allowsNavigation(onClick)) navigateNative(destination, route);
+    onClick?.();
+  }
+
   const disclosure = standaloneDisclosure(
     expanded === undefined || destination ? undefined : expanded === 'true',
     disabled || loading,
     label ?? (expanded === undefined ? undefined : plainText(children)?.trim()),
-    onClick,
+    interactiveToggle || onClick ? activate : undefined,
   );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
@@ -71,11 +77,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
       loading={loading}
       selected={selection.selected}
       toggle={interactiveToggle}
-      onActivate={() => {
-        if (!destination) selection.activate();
-        else if (allowsNavigation(onClick)) navigateNative(destination, route);
-        onClick?.();
-      }}
+      onActivate={activate}
     >
       {(ink) => (
         <>

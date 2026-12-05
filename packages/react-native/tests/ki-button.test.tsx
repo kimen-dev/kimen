@@ -350,6 +350,43 @@ it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
   expect(painted().elevation).toBeUndefined();
 });
 
+it('S19 S39 S40 proposes a controlled selection through either disclosure or press', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  const change = jest.fn();
+  const click = jest.fn();
+  const render = (loading = false) => (
+    <KiButton
+      toggle
+      controlled
+      expanded="false"
+      loading={loading}
+      onKiActivate={activate}
+      onKiChange={change}
+      onClick={click}
+    >
+      Filters
+    </KiButton>
+  );
+  const view = await renderThemed(render());
+  const control = () => screen.getByRole('togglebutton', { name: 'Filters' });
+  const expand = { nativeEvent: { actionName: 'kimen-expand' } };
+  await fireEvent(control(), 'accessibilityAction', expand);
+  await fireEvent.press(control());
+  expect(activate.mock.calls).toEqual([
+    [{ current: false, proposed: true }],
+    [{ current: false, proposed: true }],
+  ]);
+  expect(state(control()).checked).toBe(false);
+  expect(click).toHaveBeenCalledTimes(2);
+  expect(change).not.toHaveBeenCalled();
+
+  await view.rerender(themed(render(true)));
+  await fireEvent(control(), 'accessibilityAction', expand);
+  expect(activate).toHaveBeenCalledTimes(2);
+  expect(click).toHaveBeenCalledTimes(2);
+});
+
 it('S39 leaves a controlled toggle unselected until the host accepts a retry', async () => {
   const activateToggle = jest.fn();
   const change = jest.fn();

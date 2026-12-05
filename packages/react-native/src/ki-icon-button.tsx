@@ -36,7 +36,17 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   const theme = useComponentTheme('ki-icon-button');
   const selection = useSelection(selected, toggle, onKiChange);
   const checked = toggle ? selection.selected : pressed;
-  const disclosure = standaloneDisclosure(expanded, disabled || loading, label, onClick);
+  function activate() {
+    selection.activate();
+    onClick?.();
+  }
+
+  const disclosure = standaloneDisclosure(
+    expanded,
+    disabled || loading,
+    label,
+    toggle || onClick ? activate : undefined,
+  );
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
@@ -57,10 +67,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
       toggle={toggle}
       iconOnly
       counter={counter}
-      onActivate={() => {
-        selection.activate();
-        onClick?.();
-      }}
+      onActivate={activate}
     >
       {() => (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

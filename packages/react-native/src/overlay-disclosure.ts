@@ -37,8 +37,12 @@ export function prepareOverlayDisclosure(
       accessibilityActions: [...(extraActions ?? []), ...(action ? [action] : [])],
       onAccessibilityAction(event: AccessibilityActionEvent) {
         const { actionName } = event.nativeEvent;
-        if (actionName === action?.name) requestOpen(!expanded);
-        else if (!isDisclosure(actionName)) original.onAccessibilityAction?.(event);
+        if (actionName === action?.name) {
+          original.onAccessibilityTap?.();
+          requestOpen(!expanded);
+        } else if (!isDisclosure(actionName)) {
+          original.onAccessibilityAction?.(event);
+        }
       },
     }),
   });

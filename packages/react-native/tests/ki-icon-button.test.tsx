@@ -127,6 +127,24 @@ it('S19 S24 S26 S27 toggles selection, paints the selected outline and sizes bot
   expect(svgHost().props.bbWidth).toBe(29);
 });
 
+it('S19 S20 toggles an Android icon button through either disclosure or press', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const click = jest.fn();
+  const change = jest.fn();
+  await renderThemed(
+    <KiIconButton label="Filters" toggle expanded={false} onClick={click} onKiChange={change} />,
+  );
+  const control = () => screen.getByRole('togglebutton', { name: 'Filters' });
+  await fireEvent(control(), 'accessibilityAction', {
+    nativeEvent: { actionName: 'kimen-expand' },
+  });
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(control());
+  expect(state(control()).checked).toBe(false);
+  expect(change.mock.calls).toEqual([[{ selected: true }], [{ selected: false }]]);
+  expect(click).toHaveBeenCalledTimes(2);
+});
+
 it('S20 removes both optional states after exposing explicit false', async () => {
   const view = await renderThemed(<KiIconButton label={label} pressed={false} expanded={false} />);
   expect(screen.getByRole('togglebutton').props.accessibilityState).toMatchObject({

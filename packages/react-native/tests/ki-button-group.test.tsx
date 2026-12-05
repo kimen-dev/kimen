@@ -249,7 +249,7 @@ it('S4 opens and collapses the split menu through TalkBack without invoking Save
   expect(state(trigger()).expanded).toBeUndefined();
   expect(screen.queryByRole('menuitem', { name: 'Save a copy' })).toBeNull();
   expect(save).not.toHaveBeenCalled();
-  expect(anchorPress).not.toHaveBeenCalled();
+  expect(anchorPress).toHaveBeenCalledTimes(2);
 });
 
 it.each(['disabled', 'loading'] as const)(
