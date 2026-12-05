@@ -62,6 +62,20 @@ async function checkFormDefaults(page) {
 }
 
 async function checkFirstPaintContext(page) {
+  const calendar = page.locator('#rtl-calendar');
+  assert.equal(await calendar.getAttribute('dir'), null);
+  const chevrons = await calendar
+    .locator('ki-icon.directional')
+    .evaluateAll((icons) =>
+      icons.map((icon) => [
+        icon.shadowRoot.querySelector('path').getAttribute('d'),
+        getComputedStyle(icon).scale,
+      ]),
+    );
+  assert.deepEqual(chevrons, [
+    ['m15 18-6-6 6-6', '-1 1'],
+    ['m9 18 6-6-6-6', '-1 1'],
+  ]);
   const disabled = page.getByRole('textbox', { name: 'Disabled topic' });
   const legend = page.getByRole('textbox', { name: 'Legend topic' });
   assert.notEqual(await disabled.getAttribute('disabled'), null);

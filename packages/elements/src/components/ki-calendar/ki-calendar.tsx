@@ -375,7 +375,6 @@ export class KiCalendar {
     const events = (this.events ?? this.declarations).flatMap(
       (event) => parseCalendarEvent(event) ?? [],
     );
-    const rtl = isRtl(this.host);
     return (
       <div class="calendar">
         <div class="toolbar">
@@ -398,7 +397,7 @@ export class KiCalendar {
               this.changePeriod(-1);
             }}
           >
-            <ki-icon name={rtl ? 'chevron-right' : 'chevron-left'} />
+            <ki-icon class="directional" name="chevron-left" />
           </ki-icon-button>
           <ki-icon-button
             size="sm"
@@ -408,7 +407,7 @@ export class KiCalendar {
               this.changePeriod(1);
             }}
           >
-            <ki-icon name={rtl ? 'chevron-left' : 'chevron-right'} />
+            <ki-icon class="directional" name="chevron-right" />
           </ki-icon-button>
           <ki-segmented-control
             size="sm"

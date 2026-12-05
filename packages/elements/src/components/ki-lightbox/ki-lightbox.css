@@ -166,3 +166,7 @@ ki-dialog {
     outline-color: Highlight;
   }
 }
+
+.directional:dir(rtl) {
+  scale: -1 1;
+}

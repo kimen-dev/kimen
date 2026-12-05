@@ -222,3 +222,7 @@ h2 {
     border: var(--ki-control-border-width) solid CanvasText;
   }
 }
+
+.directional:dir(rtl) {
+  scale: -1 1;
+}

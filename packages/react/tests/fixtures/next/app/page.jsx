@@ -1,7 +1,15 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { KiAlert, KiCitation, KiInput, KiMenu, KiPopover, KiSources } from '@kimen/react/next';
+import {
+  KiAlert,
+  KiCalendar,
+  KiCitation,
+  KiInput,
+  KiMenu,
+  KiPopover,
+  KiSources,
+} from '@kimen/react/next';
 
 import { GlobalAttributes } from './global-attributes';
 import { Interaction } from './interaction';
@@ -47,6 +55,9 @@ export default async function Page() {
           Read details
         </a>
       </KiAlert>
+      <section dir="rtl">
+        <KiCalendar id="rtl-calendar" date="2026-12-05" />
+      </section>
       <Interaction />
       <GlobalAttributes revised={(await cookies()).has('updated-attributes')} />
       <Link href="/attributes">Open attribute fixture</Link>
