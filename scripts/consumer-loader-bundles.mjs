@@ -206,7 +206,12 @@ const builders = {
  * bundle was written.
  */
 export async function bundleLoaderApplications(
-  { consumerDirectory, name = 'loader-application', source = LOADER_PROBE_APPLICATION },
+  {
+    consumerDirectory,
+    name = 'loader-application',
+    source = LOADER_PROBE_APPLICATION,
+    onBuildFailure,
+  },
   { bundlers = workspaceBundlers() } = {},
 ) {
   const application = join(consumerDirectory, name);
@@ -229,7 +234,9 @@ export async function bundleLoaderApplications(
       failures.push(`${bundler} could not bundle @kimen/elements/loader: ${error.message}`);
     }
   }
-  if (failures.length > 0) fail(failures.join('\n'));
+  if (onBuildFailure) {
+    for (const failure of failures) onBuildFailure(failure);
+  } else if (failures.length > 0) fail(failures.join('\n'));
   return bundles;
 }
 
@@ -404,10 +411,14 @@ async function settleStartup(tab, network, timeout) {
  * chunk without any request outside the bundle.
  */
 export async function runLoaderBundleSmoke(
-  { bundles, engine },
+  { bundles, engine, allowPartial = false },
   { playwright = loadElementsPlaywright(), timeout = 30_000 } = {},
 ) {
-  if (bundles.map(({ bundler }) => bundler).join() !== LOADER_BUNDLERS.join()) {
+  const names = bundles.map(({ bundler }) => bundler);
+  const expected = allowPartial
+    ? LOADER_BUNDLERS.filter((name) => names.includes(name))
+    : LOADER_BUNDLERS;
+  if (!names.length || names.join() !== expected.join()) {
     fail(`expected one bundle from each of ${LOADER_BUNDLERS.join(', ')}`);
   }
   let browser;

@@ -54,12 +54,6 @@ run_check() {
 
 if [ "$audit" = true ]; then
   export KIMEN_GATE_SCOPE=full KIMEN_RELEASE_AUDIT=1 KIMEN_LOCAL_BROWSER_AUDIT=1
-  if ! run_check 'Browser preflight' "$candidate/prerequisites.log" bash scripts/gates/check-release-prerequisites.sh; then
-    for engine in "${engines[@]}"; do
-      not_run "Browser suite $engine" 'browser preflight'
-    done
-    exit "$status"
-  fi
   run_check 'Workspace build' "$candidate/build.log" pnpm exec nx run-many -t build || :
   run_check 'Packaging diagnostics' "$candidate/packaging.log" pnpm run packaging || :
 fi
@@ -84,6 +78,12 @@ fi
 
 for engine in "${engines[@]}"; do
   if [ "$audit" = true ]; then
+    if ! run_check "Browser preflight $engine" "$candidate/prerequisites-$engine.log" \
+      bash scripts/gates/check-release-prerequisites.sh "$engine"; then
+      not_run "Browser suite $engine" "$engine launch"
+      not_run "Packed consumer $engine" "$engine launch"
+      continue
+    fi
     run_check "Browser suite $engine" "$candidate/browser-$engine.log" \
       env KIMEN_BROWSER_SHARD=1/1 KIMEN_GATE_EVIDENCE_READY=0 \
       KIMEN_GATE_EVIDENCE_FILE="$candidate/browser-$engine.tsv" bash scripts/gates/gates-browser.sh "$engine" || :

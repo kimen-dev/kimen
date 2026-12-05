@@ -1275,10 +1275,19 @@ async function checkInstalledRecipe(
     failures.push(new Error(`Quickstart: ${error.message}`, { cause: error }));
   }
   try {
-    loader = await runtime.runLoaderBundleSmoke({
-      bundles: await runtime.bundleLoaderApplications({ consumerDirectory }),
-      engine,
+    const buildFailures = [];
+    const bundles = await runtime.bundleLoaderApplications({
+      consumerDirectory,
+      onBuildFailure: (failure) => buildFailures.push(new Error(failure)),
     });
+    failures.push(...buildFailures);
+    if (bundles.length || buildFailures.length === 0) {
+      loader = await runtime.runLoaderBundleSmoke({
+        bundles,
+        engine,
+        allowPartial: buildFailures.length > 0,
+      });
+    }
   } catch (error) {
     failures.push(new Error(`Packed Elements loader: ${error.message}`, { cause: error }));
   }

@@ -33,6 +33,7 @@ import {
   bundleLoaderApplications,
   LOADER_PROBE_APPLICATION,
   loaderBundleEvidence,
+  workspaceBundlers,
 } from '../consumer-loader-bundles.mjs';
 import {
   createConsumerFixture,
@@ -99,6 +100,42 @@ test('S8 a broken quickstart still checks the installed loader during a release 
       },
     ),
     /registration call[\s\S]*injected loader failure/u,
+  );
+});
+
+test('S8 a failed esbuild build still runs the browser probe on the successful Vite bundle', async (t) => {
+  const fixture = await createConsumerFixture(t);
+  await assert.rejects(
+    executeConsumerContract(
+      {
+        'elements-tarball': fixture.elementsTarball,
+        'tokens-tarball': fixture.tokensTarball,
+        'consumer-dir': fixture.consumer,
+        'cache-dir': join(fixture.root, 'cache'),
+        report: fixture.report,
+      },
+      {
+        audit: true,
+        runBrowserSmoke: async () => ({}),
+        bundleLoaderApplications: (input) =>
+          bundleLoaderApplications(input, {
+            bundlers: {
+              ...workspaceBundlers(),
+              esbuild: () => {
+                throw new Error('injected esbuild failure');
+              },
+            },
+          }),
+        runLoaderBundleSmoke: async ({ bundles }) => {
+          assert.deepEqual(
+            bundles.map(({ bundler }) => bundler),
+            ['vite'],
+          );
+          throw new Error('injected Vite browser failure');
+        },
+      },
+    ),
+    /injected esbuild failure[\s\S]*injected Vite browser failure/u,
   );
 });
 

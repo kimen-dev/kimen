@@ -89,6 +89,10 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
       import { join } from 'node:path';
       const args = process.argv.slice(2);
       if (args[0] === 'build') {
+        if (process.env.FIXTURE_OVERRUN) {
+          console.error('fixture Elements budget overrun');
+          process.exit(7);
+        }
         const directory = args[args.indexOf('--output-directory') + 1];
         mkdirSync(directory, { recursive: true });
         const archivePath = join(directory, 'candidate.tar');
@@ -196,7 +200,7 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
 
   await writeFile(
     join(gates, 'check-release-prerequisites.sh'),
-    'echo "fixture WebKit missing library" >&2\nexit 1\n',
+    'if [ "$1" = webkit ] || [ -z "$1" ]; then echo "fixture WebKit missing library" >&2; exit 1; fi\n',
   );
   await writeFile(calls, '');
   const blocked = spawnSync(
@@ -207,5 +211,21 @@ test('S6 and S8 the local dry run checks both consumers in the required release 
   assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
   assert.match(blocked.stdout, /fixture WebKit missing library/u);
   assert.match(blocked.stdout, /local audit — not release evidence/u);
-  assert.equal(await readFile(calls, 'utf8'), '');
+  assert.match(blocked.stdout, /Browser suite webkit: not run \(blocked by webkit launch\)/u);
+  assert.deepEqual(
+    (await readFile(calls, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line)[0]),
+    ['smoke', 'chromium', 'firefox'],
+  );
+  const mixed = spawnSync(
+    'bash',
+    ['scripts/gates/gates-tarballs.sh', '--audit', join(checkout, 'release-mixed'), cache],
+    { ...options, env: { ...options.env, FIXTURE_SUITES: suites, FIXTURE_OVERRUN: '1' } },
+  );
+  assert.notEqual(mixed.status, 0);
+  assert.match(mixed.stderr, /fixture Elements budget overrun/u);
+  assert.match(mixed.stdout, /fixture WebKit missing library/u);
+  assert.match(mixed.stdout, /Node consumer: not run \(blocked by candidate build\)/u);
 });
