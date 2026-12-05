@@ -5,18 +5,29 @@ import { lightTableCss, tagSheets } from './token-sheets.mjs';
 
 export { serializeProperty } from './renderer.mjs';
 
-function namespaceAnnotations(document) {
+const idNodes = ['[id]', '[href^="#"]', ...idReferences.map((name) => `[${name}]`)].join(',');
+
+function namespaceAnnotations(document, authoredIds) {
   const namespace = randomBytes(12).toString('base64url');
   const scopedIds = new Map();
+  const scopedNodes = new Set();
   let index = 0;
   for (const [host, elements] of document.__kimenScopedElements ?? []) {
     const prefix = `${namespace}_s${++index}`;
     const annotation = host.getAttribute('s-id');
     if (annotation) scopedIds.set(annotation, prefix);
-    namespaceScopedElements(elements, prefix);
+    for (const element of elements) scopedNodes.add(element);
+    namespaceElementIds(elements, prefix);
     isolateScopedFormControls(elements);
     hideUnassignedContent(host, elements);
   }
+  // Coordination such as Tabs assigns IDs to slotted author elements without
+  // a VNode. Retain the author's own IDs and namespace the ones SSR assigned.
+  namespaceElementIds(
+    document.body.querySelectorAll(idNodes),
+    `${namespace}_light`,
+    (node) => !authoredIds.has(node) && !scopedNodes.has(node),
+  );
   const hostId = (id) => scopedIds.get(id) ?? `${namespace}_${id}`;
   function annotate(parts, owner) {
     // Stencil accepts zero as the owner of any authored slot child. Its
@@ -41,12 +52,12 @@ function namespaceAnnotations(document) {
   visit(document.body);
 }
 
-function namespaceScopedElements(elements, prefix) {
+function namespaceElementIds(elements, prefix, shouldNamespace = () => true) {
   const ids = new Map();
   const references = [];
   for (const node of elements) {
     if (node.nodeType !== 1) continue;
-    if (node.id) {
+    if (node.id && shouldNamespace(node)) {
       const id = `${prefix}_${node.id}`;
       ids.set(node.id, id);
       node.id = id;
@@ -103,17 +114,19 @@ function hideUnassignedContent(host, nodes) {
 
 export async function renderToString(html, options) {
   const visibleTables = [];
+  const authoredIds = new Set();
   const result = await stencilRender(html, {
     ...options,
     async beforeHydrate(document) {
       await options?.beforeHydrate?.(document);
+      for (const node of document.querySelectorAll('[id]')) authoredIds.add(node);
       visibleTables.push(...document.querySelectorAll('ki-table > table:not([hidden])'));
     },
     async afterHydrate(document) {
       // The light-DOM table has no virtual children. Stencil hides its authored
       // table during SSR, so restore the visibility captured before rendering.
       for (const table of visibleTables) table.removeAttribute('hidden');
-      namespaceAnnotations(document);
+      namespaceAnnotations(document, authoredIds);
       await options?.afterHydrate?.(document);
       if (options?.fullDocument !== false) return;
       const table = document.querySelector('ki-table');

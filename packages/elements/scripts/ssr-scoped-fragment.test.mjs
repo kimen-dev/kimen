@@ -6,6 +6,34 @@ import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 
+test('S2: independently rendered tab groups keep generated ID references within their own fragment', async () => {
+  const markup =
+    '<ki-tabs value="account"><ki-tab value="account">Account</ki-tab><ki-tab-panel value="account"><a id="settings-link" href="/settings">Settings</a></ki-tab-panel></ki-tabs>';
+  for (const serializeShadowRoot of ['scoped', 'declarative-shadow-dom']) {
+    const render = async (label) =>
+      (
+        await renderToString(markup.replace('settings-link', label), {
+          fullDocument: false,
+          serializeShadowRoot,
+          clientHydrateAnnotations: false,
+        })
+      ).html;
+    const page = createFragment((await render('settings-one')) + (await render('settings-two')));
+    const tabs = page.querySelectorAll('ki-tab');
+    const panels = page.querySelectorAll('ki-tab-panel');
+    assert.notEqual(tabs[0].id, tabs[1].id);
+    assert.notEqual(panels[0].id, panels[1].id);
+    tabs.forEach((tab, index) => {
+      assert.equal(tab.getAttribute('aria-controls'), panels[index].id);
+      assert.equal(panels[index].getAttribute('aria-labelledby'), tab.id);
+    });
+    assert.deepEqual(
+      page.querySelectorAll('a[id]').map((link) => link.id),
+      ['settings-one', 'settings-two'],
+    );
+  }
+});
+
 test('S2: scoped fields keep label and description references local to each instance', async () => {
   for (const serializeShadowRoot of [
     'scoped',
