@@ -2,7 +2,7 @@ export const idnaBase = 'https://base.example/';
 
 // Audit 31 uses the review URLs as written. The network-path reference gets a
 // scheme from the web base so that the test compares hosts at the same boundary.
-export const reviewedIdnaUrls = [
+const reviewedIdnaUrls = [
   ...[
     'xn---bba',
     'XN---BBA',

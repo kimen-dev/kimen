@@ -56,9 +56,7 @@ function extractData() {
     const prefix = process.env.ICU_PREFIX;
     const flags = prefix
       ? [`-I${join(prefix, 'include')}`, `-L${join(prefix, 'lib')}`, '-licuuc']
-      : execFileSync('pkg-config', ['--cflags', '--libs', 'icu-uc'], { encoding: 'utf8' })
-          .trim()
-          .split(/\s+/u);
+      : ['-licuuc'];
     execFileSync(process.env.CC ?? 'cc', [source, ...flags, '-o', program], { stdio: 'inherit' });
     return execFileSync(program, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
   } finally {

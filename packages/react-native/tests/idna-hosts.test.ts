@@ -3,7 +3,7 @@
 import { URL as NodeURL } from 'node:url';
 import { expect, it } from '@jest/globals';
 import { idnaBase, idnaUrls } from '../../elements/browser-tests/fixtures/idna-hosts.js';
-import { parseHttpSource } from '../../elements/src/components/ki-sources/sources-hostname.js';
+import { parseHttpSource } from '#kimen-shared/sources-hostname';
 
 it.each(idnaUrls)('S2 S4 canonicalizes the host of %s', (input, expected, ada) => {
   const absolute = input.startsWith('//') ? `https:${input}` : input;
