@@ -131,7 +131,8 @@ export const packageContentRules = Object.freeze({
     // The combined tarball is 1,374,258 B packed with bundled zlib. Allow 64 B.
     // The merged ceiling retains both branches' allowances above their common base.
     // Select localization and managed layout unpack to 5,572,684 B. Allow 64 B.
-    budget: Object.freeze({ packed: 1_374_414, unpacked: 5_572_748 }),
+    // Shared Select reconciliation unpacks to 5,572,812 B. Allow 64 B.
+    budget: Object.freeze({ packed: 1_374_414, unpacked: 5_572_876 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

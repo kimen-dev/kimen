@@ -745,6 +745,12 @@ const SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS = {
   mcpServer: { brotli: 397 },
 };
 
+// Shared Select reconciliation brings the form document to 397,338 B raw
+// and 77,082 B Brotli with bundled zlib. Keep 64 B above each measurement.
+const SELECT_RECONCILIATION_SHARED_DELTAS = {
+  mcpAppsForm: { raw: 128, brotli: 69 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -817,6 +823,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     OVERLAY_STYLE_TRACKING_SHARED_DELTAS,
     SELECT_STENCIL_4456_MERGE_SHARED_DELTAS,
     SELECT_LOCALIZATION_AND_LAYOUT_SHARED_DELTAS,
+    SELECT_RECONCILIATION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
