@@ -11,6 +11,18 @@ it('279 S7 runs the Yoga layout probe through the native package test target', (
   expect(manifest.scripts['test-native']).toContain('tests/test-note-layout.sh');
 });
 
+it('reports a required Yoga prerequisite before starting Jest', () => {
+  const script = fileURLToPath(new URL('../tests/test-note-layout.sh', import.meta.url));
+  const result = spawnSync('bash', [script, '--version'], {
+    env: { ...process.env, CXX: 'kimen-missing-cxx-fixture' },
+    encoding: 'utf8',
+  });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('Native Yoga layout probe is required');
+  expect(result.stderr).toContain('C++20 compiler');
+  expect(result.stdout).toBe('');
+});
+
 it('finding 8 resolves Babel helpers for transformed Elements sources without NODE_PATH', () => {
   const request = '@babel/runtime/helpers/interopRequireDefault';
   const fromNative = createRequire(new URL('../package.json', import.meta.url));
