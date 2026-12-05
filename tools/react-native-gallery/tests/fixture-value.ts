@@ -127,7 +127,7 @@ interface FieldReading {
 }
 
 export function readFields(example: TestInstance): FieldReading[] {
-  return example.queryAll(visible).flatMap((host) => {
+  return example.queryAll(visible).flatMap<FieldReading>((host) => {
     const label = host.props['accessibilityLabel'];
     const editor = /(?:TextInput|TextField|TextView)$/u.test(host.type);
     if (editor)
