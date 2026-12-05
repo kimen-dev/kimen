@@ -259,3 +259,29 @@ it('S12 submits the text that remains visible before the host echoes it', async 
   expect(form.submitted).toHaveBeenCalledWith({ values: { email: 'pending' } });
   expect(await form.entries()).toEqual([['email', 'pending']]);
 });
+
+it('S28 validates absolute URLs with React Native’s URL installed', async () => {
+  const rn = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: rn.URL, writable: true });
+  try {
+    const form = await renderAuthoredForm(
+      <KiInput name="site" label="Site" type="url" errorText="Enter an absolute URL" />,
+      [tokens],
+    );
+    const input = screen.getByLabelText('Site');
+    for (const invalid of ['example.test/path', 'https://example.test:99999']) {
+      await fireEvent.changeText(input, invalid);
+      await form.submit();
+      expect(form.submitted).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Site: Enter an absolute URL' })).toBeTruthy();
+    }
+    for (const valid of ['https://example.test/path', 'mailto:team@example.test']) {
+      await fireEvent.changeText(input, valid);
+      await form.submit();
+      expect(form.submitted).toHaveBeenLastCalledWith({ values: { site: valid } });
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'URL', original);
+  }
+});

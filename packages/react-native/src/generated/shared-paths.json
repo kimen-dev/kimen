@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/absolute-url": [
+        "../../../elements/src/utils/absolute-url.ts"
+      ],
       "#kimen-shared/anchored-overlay-position": [
         "../../../elements/src/utils/anchored-overlay-position.ts"
       ],

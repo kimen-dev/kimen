@@ -1,4 +1,3 @@
-import { isSchemaEmail } from '#kimen-shared/ki-form-email';
 import {
   countText,
   fieldCountAnnouncement,
@@ -61,18 +60,9 @@ function autocomplete(value: string | undefined): Autocomplete | undefined {
   return candidate && autocompleteOptions.has(candidate) ? candidate : undefined;
 }
 
-function isAbsoluteUrl(value: string): boolean {
-  try {
-    new URL(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 interface TextFieldProps {
   readonly tag: FieldTag;
-  readonly type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
+  readonly acceptsKind?: ((value: string) => boolean) | undefined;
   readonly name?: string | undefined;
   readonly defaultValue?: string;
 
@@ -150,9 +140,7 @@ export function TextField(options: TextFieldProps): ReactElement {
       return fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText) ?? true;
     if (fieldTextLength(text) === 0) return options.required && (options.errorText ?? true);
     const invalid =
-      (min !== undefined && fieldTextLength(text) < min) ||
-      (options.type === 'email' && !isSchemaEmail(text)) ||
-      (options.type === 'url' && !isAbsoluteUrl(text));
+      (min !== undefined && fieldTextLength(text) < min) || options.acceptsKind?.(text) === false;
     return invalid && (options.errorText ?? true);
   }
   const over = tooLong(draft);
