@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
 import { packedTarballSize as gzip } from '../../../scripts/lib/packed-tarball-size.mjs';
 import { nativeRoot } from './shared-logic.mjs';
@@ -53,7 +54,7 @@ function staticOutputs(outputs, root) {
 }
 
 /** Measure actual splitting-consumer files, using their logical roots or owners. */
-export function measureNativeSplit(entry) {
+export function measureNativeSplit(entry, compress = gzip) {
   const { metafile, outputFiles } = bundleNativeEntry(entry, { splitting: true });
   const { outputs } = metafile;
   const entryFiles = Object.keys(outputs).filter((path) => outputs[path].entryPoint === '<stdin>');
@@ -62,7 +63,7 @@ export function measureNativeSplit(entry) {
   const measured = new Map(
     outputFiles.map(({ path, contents }) => [
       relative(nativeRoot, path).replaceAll(sep, '/'),
-      gzip(contents),
+      compress(contents),
     ]),
   );
   const roots = new Map();
@@ -97,21 +98,42 @@ export function measureNativeSplit(entry) {
   return { initial: initialBytes, deferred };
 }
 
-export function measureNativeInitialSize(entry) {
-  return measureNativeSplit(entry).initial;
+export function deferredBudgetErrors(deferred, budgets) {
+  const errors = [];
+  for (const [name, size] of Object.entries(deferred)) {
+    const limit = budgets[name];
+    if (!Number.isSafeInteger(limit)) errors.push(`${name}: missing deferred budget`);
+    else if (size > limit) errors.push(`${name}: ${size} B gzip exceeds the budget of ${limit} B`);
+  }
+  for (const name of Object.keys(budgets)) {
+    if (!Object.hasOwn(deferred, name)) errors.push(`${name}: deferred budget has no output`);
+  }
+  return errors;
 }
 
-function measureSizes() {
+function measureComponentSplits(initialBudgets, compress) {
+  return Object.fromEntries(
+    entries
+      .filter((entry) => entry.startsWith('./ki-'))
+      .map((entry) => [entry, measureNativeSplit(entry, compress)])
+      .filter(
+        ([entry, split]) =>
+          Object.hasOwn(initialBudgets, entry) || Object.keys(split.deferred).length > 0,
+      ),
+  );
+}
+
+function measureSizes(compress) {
   const sizes = Object.fromEntries(
     entries
       .filter((entry) => entry !== './icons/*')
-      .map((entry) => [entry, gzip(bundleNativeEntry(entry).outputFiles[0].contents)]),
+      .map((entry) => [entry, compress(bundleNativeEntry(entry).outputFiles[0].contents)]),
   );
   const example = buildSync({
     ...shared,
     entryPoints: ['scripts/fixtures/genui-ten-tags.ts'],
   });
-  sizes[genUiExample] = gzip(example.outputFiles[0].contents);
+  sizes[genUiExample] = compress(example.outputFiles[0].contents);
   const glyphDirectory = join(nativeRoot, 'dist/icons');
   const glyphs = readdirSync(glyphDirectory).filter((file) => file.endsWith('.js'));
   if (glyphs.length === 0) throw new Error('No built native glyph entries');
@@ -124,55 +146,77 @@ function measureSizes() {
     outdir: 'glyph-measurements',
   });
   const [largestGlyph] = glyphBundles.outputFiles
-    .map(({ path, contents }) => ({ name: basename(path), size: gzip(contents) }))
+    .map(({ path, contents }) => ({ name: basename(path), size: compress(contents) }))
     .sort((left, right) => right.size - left.size);
   sizes['./icons/*'] = largestGlyph.size;
 
   return { sizes, glyphs, largestGlyph };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { sizes, glyphs, largestGlyph } = measureSizes();
-  if (process.argv.includes('--measure-initial')) {
-    const initial = read('../initial-size-budgets.json');
-    console.log(
-      JSON.stringify(
-        Object.fromEntries(
-          Object.keys(initial).map((entry) => [entry, measureNativeInitialSize(entry)]),
-        ),
-        null,
-        2,
-      ),
-    );
-  } else if (process.argv.includes('--measure')) {
-    console.log(JSON.stringify(sizes, null, 2));
-    console.log(
-      `Largest of ${glyphs.length} glyphs: ${largestGlyph.name} (${largestGlyph.size} B gzip)`,
-    );
-  } else {
-    const budgets = read('../size-budgets.json');
-    if (Object.keys(budgets).some((entry) => !Object.hasOwn(sizes, entry)))
-      throw new Error('Native gzip budgets must refer to measured entries.');
-    for (const [entry, size] of Object.entries(sizes)) {
-      // Newly generated theme entries inherit the single-digit KB ceiling.
-      // Existing entries retain their measured budgets.
-      const limit = budgets[entry] ?? (entry.startsWith('./theme/') ? 9_999 : undefined);
-      if (!Number.isSafeInteger(limit) || size > limit) {
-        console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
-        process.exitCode = 1;
-      } else {
-        console.log(`${entry}: ${size} / ${limit} B gzip`);
-      }
+function verifyComplete({ sizes, glyphs, largestGlyph }, budgets) {
+  if (Object.keys(budgets).some((entry) => !Object.hasOwn(sizes, entry)))
+    throw new Error('Native gzip budgets must refer to measured entries.');
+  for (const [entry, size] of Object.entries(sizes)) {
+    // Newly generated theme entries inherit the single-digit KB ceiling.
+    const limit = budgets[entry] ?? (entry.startsWith('./theme/') ? 9_999 : undefined);
+    if (!Number.isSafeInteger(limit) || size > limit) {
+      console.error(`${entry}: ${size} B gzip exceeds the budget of ${limit} B`);
+      process.exitCode = 1;
+    } else {
+      console.log(`${entry}: ${size} / ${limit} B gzip`);
     }
-    console.log(`Measured ${glyphs.length} glyph entries. Largest: ${largestGlyph.name}`);
-    for (const [entry, limit] of Object.entries(read('../initial-size-budgets.json'))) {
-      const size = measureNativeInitialSize(entry);
-      if (!Number.isSafeInteger(limit) || size > limit || size >= 10_000) {
-        console.error(`${entry}: initial ${size} B gzip exceeds the ceiling (budget ${limit} B)`);
-        process.exitCode = 1;
-      } else {
-        console.log(`${entry}: initial ${size} / ${limit} B gzip`);
-      }
+  }
+  console.log(`Measured ${glyphs.length} glyph entries. Largest: ${largestGlyph.name}`);
+}
+
+function verifySplits(splits, initialBudgets, deferredBudgets) {
+  for (const entry of [...Object.keys(initialBudgets), ...Object.keys(deferredBudgets)]) {
+    if (!Object.hasOwn(splits, entry)) throw new Error(`Unmeasured native split entry: ${entry}.`);
+  }
+  for (const [entry, { initial, deferred }] of Object.entries(splits)) {
+    const limit = initialBudgets[entry];
+    if (!Number.isSafeInteger(limit) || initial > limit || initial >= 10_000) {
+      console.error(`${entry}: initial ${initial} B gzip exceeds the ceiling (budget ${limit} B)`);
+      process.exitCode = 1;
+    } else {
+      console.log(`${entry}: initial ${initial} / ${limit} B gzip`);
+    }
+    const budgets = deferredBudgets[entry] ?? {};
+    for (const error of deferredBudgetErrors(deferred, budgets)) {
+      console.error(`${entry}: ${error}`);
+      process.exitCode = 1;
+    }
+    for (const [name, size] of Object.entries(deferred)) {
+      console.log(`${entry} / ${name}: deferred ${size} / ${budgets[name]} B gzip`);
+    }
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const compress = process.argv.includes('--bundled-zlib')
+    ? (contents) => gzipSync(contents, { level: 9 }).length
+    : gzip;
+  const initialBudgets = read('../initial-size-budgets.json');
+  if (process.argv.includes('--measure-split') || process.argv.includes('--measure-initial')) {
+    const splits = measureComponentSplits(initialBudgets, compress);
+    const result = process.argv.includes('--measure-initial')
+      ? Object.fromEntries(Object.entries(splits).map(([entry, split]) => [entry, split.initial]))
+      : splits;
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    const complete = measureSizes(compress);
+    if (process.argv.includes('--measure')) {
+      console.log(JSON.stringify(complete.sizes, null, 2));
+      console.log(
+        `Largest of ${complete.glyphs.length} glyphs: ${complete.largestGlyph.name} (${complete.largestGlyph.size} B gzip)`,
+      );
+    } else {
+      verifyComplete(complete, read('../size-budgets.json'));
+      verifySplits(
+        measureComponentSplits(initialBudgets, compress),
+        initialBudgets,
+        read('../deferred-size-budgets.json'),
+      );
     }
   }
 }

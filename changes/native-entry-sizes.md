@@ -2,5 +2,6 @@
 '@kimen/react-native': patch
 ---
 
-- Defer native menu panels, wizard steps defined from schema, and Markdown code and callout views until their components need them.
-- Keep native startup bundles within dedicated gzip budgets and continue measuring the full consumer bundles.
+- Keep account, toolbar and history menus dismissible while their actions load.
+- Keep Markdown text and the wizard's first heading and progress visible while enhanced views load.
+- Enforce separate gzip caps for component startup, each deferred chunk and complete consumers.

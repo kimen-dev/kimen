@@ -17,7 +17,7 @@ it.each([
   ['./ki-icon-button', 3_306],
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_447],
-  ['./ki-markdown', 12_650],
+  ['./ki-markdown', 13_735],
   ['./ki-skeleton', 1_625],
   // Keep the larger approved source cap after combining the lots.
   ['./ki-source', 4_094],
