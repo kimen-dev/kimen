@@ -606,7 +606,7 @@ it('S1 follows authored pagination links within the gallery', async () => {
   expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
 });
 
-it('S1 animates the drawer to full opacity and removes it after closing', async () => {
+it('S1 slides the opaque drawer into view and removes it after the exit fade', async () => {
   // Frame timers may be virtual even when the host still supplies a real Date.
   jest.useFakeTimers({ doNotFake: ['Date'] });
   await render(<Gallery />);
@@ -614,14 +614,21 @@ it('S1 animates the drawer to full opacity and removes it after closing', async 
   await advanceExamples(2);
   const drawer = () =>
     screen.getByTestId('example:ki-drawer').queryAll((node) => node.props['role'] === 'dialog')[0];
+  const style = () => StyleSheet.flatten(drawer()?.props['style']);
+  const restingTransform = [{ translateX: 0 }];
   await fireEvent.press(screen.getByRole('button', { name: copy.open }));
-  expect(drawer()).toHaveStyle({ opacity: 0 });
+  expect(style().opacity ?? 1).toBe(1);
+  expect(style().transform).toEqual([{ translateX: expect.any(Number) }]);
+  expect(style().transform).not.toEqual(restingTransform);
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });
-  expect(drawer()).toHaveStyle({ opacity: 1 });
+  expect(style().transform).toEqual(restingTransform);
+  expect(style().opacity ?? 1).toBe(1);
   expect(screen.getByText('Edit incident')).toBeVisible();
+  await confirmModalPresentation();
   await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  expect(style().opacity).toBe(1);
   await act(async () => {
     await jest.advanceTimersByTimeAsync(500);
   });
