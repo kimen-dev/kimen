@@ -697,6 +697,14 @@ function checkProp(
   issues: ValidationIssue[],
 ): void {
   if (constraint.scene !== undefined && typeof value === 'string') {
+    if (typeof constraint.scene.issues !== 'function') {
+      issues.push({
+        code: 'invalid-scene',
+        message: 'This scene requires a local Animation catalog validator.',
+        path,
+      });
+      return;
+    }
     for (const detail of constraint.scene.issues(value)) {
       issues.push({
         code: 'invalid-scene',

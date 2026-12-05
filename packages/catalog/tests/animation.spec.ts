@@ -2,10 +2,11 @@
 // @spec:274-animation-explainer
 import { expect, it } from 'vitest';
 
-// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only authored scene examples.
+ 
 import { examples } from '../../animation/browser-tests/fixtures/compose-time.js';
 import { animationCatalog, sceneCatalog, validateSceneSpec } from '../src/animation.js';
 import { catalogData, createLiveSurface, validateUiSpec } from '../src/index.js';
+import type { Catalog } from '../src/index.js';
 
 const valid = {
   type: 'process',
@@ -41,6 +42,14 @@ it('S12 exposes a separate catalog and projects every independent issue', () => 
       'data.items[0].label must be text',
       'say needs 3 lines, one per step (got 1)',
     ],
+  });
+});
+
+it('S12 reports a scene contract whose local validator was lost during serialization', () => {
+  const catalog = JSON.parse(JSON.stringify(animationCatalog)) as Catalog;
+  expect(validateUiSpec(tree(valid), { catalog })).toMatchObject({
+    ok: false,
+    issues: [{ code: 'invalid-scene', path: 'root.slots.[0].props.spec' }],
   });
 });
 
