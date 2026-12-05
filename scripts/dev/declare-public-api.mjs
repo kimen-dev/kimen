@@ -77,6 +77,10 @@ async function declare([mode, name, releaseOrRef, reason, ...extra]) {
   if (mode === 'migrate') {
     const declaration = await readCanonicalJson('legacy declaration', path);
     options.legacy = {
+      baseline:
+        declaration.baselineVersion === '0.0.0'
+          ? await readCanonicalJson('legacy baseline', join(directory, 'baselines/0.0.0.json'))
+          : undefined,
       declaration,
       candidate: legacySnapshot(candidate, declaration, releaseOrRef),
     };

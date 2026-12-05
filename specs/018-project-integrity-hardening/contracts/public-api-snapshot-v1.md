@@ -88,32 +88,38 @@ directory level.
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "packages": ["@kimen/elements"],
   "baselineVersions": { "@kimen/elements": "0.9.0" },
   "baselineSha256": "<64-hex>",
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-button/properties/legacy": "<64-hex>"
+    "/packages/@kimen~1elements/components/ki-button/properties/legacy": {
+      "before": "<64-hex>",
+      "after": "<64-hex>"
+    }
   },
   "release": "major",
   "reason": "Remove the deprecated legacy property after one minor cycle."
 }
 ```
 
-Each JSON Pointer names an exact delta. Its digest covers the classified
-before and after values, the package, the change kind and the minimum release
-class. A newly published collection has a presence marker and fingerprints
-for its members. This lets another declaration add a sibling without changing
-the first declaration's digest. Each declaration's package list matches its
-deltas and its package versions match the verified baseline it names.
+Each JSON Pointer names a member. Its before and after signatures are SHA-256
+digests of canonical arrays containing the bound member value. An empty array
+represents absence. A newly added collection or set member can bind its
+presence separately from its contents. Each declaration's package list
+matches its deltas and its package versions match the verified baseline it
+names. Existing schema v2 files continue to bind exact before-to-after deltas
+through their original fingerprints.
 
-Every public delta requires a matching fingerprint from a declaration whose
-release class meets its minimum. The highest matching class sets the release
-class for the combined candidate. A verified publication retires each delta
-whose target signature shipped. A declaration can still cover another member
-when the fingerprint recomputed against the latest published signature
-matches. A later declaration can cover an updated value at the same path.
-Remove a pending declaration when its change is withdrawn. Unknown unowned
+The gate starts at the latest published signature for each changed member.
+It follows declared transitions to find a declaration that targets the
+candidate signature. Only declarations for that target contribute to the
+release class. The declared class must meet the floor computed against the
+published baseline. A superseded or stale entry can coexist with a matching
+declaration for the same member. A verified publication of that member
+retires its earlier entries, including superseded targets. Declarations for
+other members remain eligible across the release. A member whose signature
+already matches the published snapshot needs no declaration. Unknown unowned
 deltas and new frozen-root symbols always fail.
 
 The one-time `pre-067.json` record rehydrates the already accepted deltas

@@ -671,63 +671,173 @@ test('[S2] changing the declared value requires a new declaration at that path',
   );
 });
 
-test('[S1] cumulative migration upgrades only the exact deltas outside the active ledger', () => {
-  const baseline = createPublicApiSnapshot(aSurface());
-  const browser = aSurface();
-  browser.browserBaseline.push('servo');
-  const first = createPublicApiDeclaration({
-    baseline,
-    candidate: createPublicApiSnapshot(browser),
-    release: 'minor',
-    reason: 'Support Servo.',
-  });
-  const surface = JSON.parse(JSON.stringify(browser));
-  surface.packages[elementsPackage].components['ki-button'].description = 'An action trigger.';
-  const candidate = createPublicApiSnapshot(surface);
-  const legacy = {
+const memberSnapshot = (version, description) => {
+  const surface = aSurface(version);
+  surface.packages[elementsPackage].components['ki-button'].description = description;
+  return createPublicApiSnapshot(surface);
+};
+const originalMember = memberSnapshot('1.2.0', 'Button');
+const firstEdit = memberSnapshot('1.2.0', 'Action button');
+const revisedEdit = memberSnapshot('1.2.0', 'Run an action');
+const publishedEdit = memberSnapshot('1.3.0', 'Run an action');
+const restoredMember = memberSnapshot('1.4.0', 'Button');
+const declareMember = (candidate, declarations = []) =>
+  createPublicApiDeclaration({
+    baseline: originalMember,
     candidate,
-    declaration: {
-      baselineSha256: baseline.surfaceSha256,
-      baselineVersion: '1.2.0',
-      candidateSha256: candidate.surfaceSha256,
-      packages: [elementsPackage],
-      reason: 'Support Servo and clarify the action button.',
-      release: 'minor',
-      schemaVersion: 1,
-    },
-  };
+    declarations,
+    release: 'patch',
+    reason: 'Describe the action button.',
+  });
+const firstMemberDeclaration = { ...declareMember(firstEdit), release: 'major' };
+const revisedMemberDeclaration = declareMember(revisedEdit);
+const chainedMemberDeclaration = declareMember(revisedEdit, [firstMemberDeclaration]);
+const supersededDeclarations = [revisedMemberDeclaration, firstMemberDeclaration];
+const chainedDeclarations = [chainedMemberDeclaration, firstMemberDeclaration];
+const fingerprintDeclarations = ['Action button', 'Run an action'].map((after) => ({
+  ...firstMemberDeclaration,
+  schemaVersion: 2,
+  deltas: {
+    '/packages/@kimen~1elements/components/ki-button/description': canonicalJsonSha256({
+      before: ['Button'],
+      after: [after],
+      container: false,
+      kind: 'documentation',
+      packageName: elementsPackage,
+      release: 'patch',
+    }),
+  },
+}));
 
-  const migrated = createPublicApiDeclaration({
-    baseline,
-    candidate,
-    declarations: [first],
-    legacy,
-  });
-  assert.deepEqual(Object.keys(migrated.deltas), [
-    '/packages/@kimen~1elements/components/ki-button/description',
-  ]);
-  assert.equal(migrated.reason, legacy.declaration.reason);
-  assert.equal(
-    evaluatePublicApiChange({
+const memberDeclarationCases = [
+  ['superseded', originalMember, revisedEdit, supersededDeclarations, [], 'passed'],
+  ['chained', originalMember, revisedEdit, chainedDeclarations, [], 'passed'],
+  [
+    'chained without its predecessor',
+    originalMember,
+    revisedEdit,
+    [chainedMemberDeclaration],
+    [],
+    'blocked',
+  ],
+  ['stale', originalMember, revisedEdit, [firstMemberDeclaration], [], 'blocked'],
+  ['published', publishedEdit, publishedEdit, supersededDeclarations, [originalMember], 'passed'],
+  [
+    'published chain',
+    publishedEdit,
+    publishedEdit,
+    chainedDeclarations,
+    [originalMember],
+    'passed',
+  ],
+  [
+    'published with superseded fingerprint declarations',
+    publishedEdit,
+    publishedEdit,
+    fingerprintDeclarations,
+    [originalMember],
+    'passed',
+  ],
+  [
+    'published with a replayed predecessor',
+    publishedEdit,
+    firstEdit,
+    supersededDeclarations,
+    [originalMember],
+    'blocked',
+  ],
+  [
+    'published and subsequently restored to the original signature',
+    restoredMember,
+    firstEdit,
+    supersededDeclarations,
+    [publishedEdit, originalMember],
+    'blocked',
+  ],
+];
+
+for (const [
+  name,
+  baseline,
+  candidate,
+  declarations,
+  previousPublications,
+  decision,
+] of memberDeclarationCases) {
+  test(`[S10 S2] resolves a member declaration by signature when ${name}`, () => {
+    const result = evaluatePublicApiChange({
       baseline,
       candidate,
-      declarations: [first, migrated],
-    }).decision,
-    'passed',
-  );
+      declarations,
+      previousPublications,
+    });
+    assert.equal(result.decision, decision, result.reasons.join('\n'));
+    assert.equal(result.release, 'patch');
+  });
+}
 
-  surface.browserBaseline.push('edge');
-  assert.throws(
-    () =>
-      createPublicApiDeclaration({
+for (const originalVersion of ['1.2.0', '0.0.0']) {
+  test(`[S1] cumulative migration from ${originalVersion} upgrades only exact uncovered deltas`, () => {
+    const baseline = createPublicApiSnapshot(aSurface());
+    const original = createPublicApiSnapshot(aSurface(originalVersion));
+    const browser = aSurface();
+    browser.browserBaseline.push('servo');
+    const first = createPublicApiDeclaration({
+      baseline,
+      candidate: createPublicApiSnapshot(browser),
+      release: 'minor',
+      reason: 'Support Servo.',
+    });
+    const surface = JSON.parse(JSON.stringify(browser));
+    surface.packages[elementsPackage].components['ki-button'].description = 'An action trigger.';
+    const candidate = createPublicApiSnapshot(surface);
+    const legacy = {
+      baseline: original,
+      candidate,
+      declaration: {
+        baselineSha256: original.surfaceSha256,
+        baselineVersion: originalVersion,
+        candidateSha256: candidate.surfaceSha256,
+        packages: [elementsPackage],
+        reason: 'Support Servo and clarify the action button.',
+        release: 'minor',
+        schemaVersion: 1,
+      },
+    };
+
+    const migrated = createPublicApiDeclaration({
+      baseline,
+      candidate,
+      declarations: [first],
+      legacy,
+    });
+    assert.deepEqual(Object.keys(migrated.deltas), [
+      '/packages/@kimen~1elements/components/ki-button/description',
+    ]);
+    assert.equal(migrated.baselineSha256, baseline.surfaceSha256);
+    assert.equal(migrated.reason, legacy.declaration.reason);
+    assert.equal(
+      evaluatePublicApiChange({
         baseline,
-        candidate: createPublicApiSnapshot(surface),
-        declarations: [first],
-        legacy,
-      }),
-    /Legacy declaration does not match the uncovered delta at \/browserBaseline\/edge/u,
-  );
-});
+        candidate,
+        declarations: [first, migrated],
+      }).decision,
+      'passed',
+    );
+
+    surface.browserBaseline.push('edge');
+    assert.throws(
+      () =>
+        createPublicApiDeclaration({
+          baseline,
+          candidate: createPublicApiSnapshot(surface),
+          declarations: [first],
+          legacy,
+        }),
+      /Legacy declaration does not match the uncovered delta at \/browserBaseline\/edge/u,
+    );
+  });
+}
 
 test('[S10] non-canonical snapshot bytes are rejected', async (t) => {
   const root = await createFixture(t);

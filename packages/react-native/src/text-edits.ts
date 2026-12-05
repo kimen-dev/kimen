@@ -1,3 +1,4 @@
+import { fieldTextLength } from '#kimen-shared/field-count';
 import { changedRange } from '#kimen-shared/ki-prompt-input-mentions';
 
 export interface DraftSelection {
@@ -51,7 +52,7 @@ export function fitTextEdit(
   limit: number,
   selection: DraftSelection | undefined,
 ): string {
-  if (next.length <= limit) return next;
+  if (fieldTextLength(next) <= limit) return next;
   const change = editedRange(previous, next, selection);
   if (!change.insertedLength) return next;
   const nextEnd = change.start + change.insertedLength;
@@ -62,12 +63,12 @@ export function fitTextEdit(
     Number(splitsCodePoint(previous, change.start) || splitsCodePoint(next, change.start));
   const extendEnd = Number(splitsCodePoint(previous, change.end) || splitsCodePoint(next, nextEnd));
   const end = change.end + extendEnd;
-  const capacity = limit - (previous.length - (end - start));
+  const capacity = limit - (fieldTextLength(previous) - (end - start));
   if (capacity <= 0) return previous;
   const inserted = next.slice(start, nextEnd + extendEnd);
   let accepted = '';
   for (const character of inserted) {
-    if (accepted.length + character.length > capacity) break;
+    if (fieldTextLength(accepted) + fieldTextLength(character) > capacity) break;
     accepted += character;
   }
   return accepted ? previous.slice(0, start) + accepted + previous.slice(end) : previous;
