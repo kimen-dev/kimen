@@ -555,7 +555,7 @@ it('S9 replaces a selection and counts a supplementary character as two UTF-16 u
   expect(new FormData(form).get('code')).toBe('A😀');
 });
 
-it('S9 S10 counts a pasted CR separately from the retained LF', async () => {
+it('S9 S10 preserves the retained newline through a trusted clipped paste', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="notes" label="Notes" maxlength="5" maxlength-mode="hard"
       show-count></ki-textarea><button type="button">Done</button></form>
@@ -568,10 +568,32 @@ it('S9 S10 counts a pasted CR separately from the retained LF', async () => {
   await textbox.click();
   const control = textbox.element() as HTMLTextAreaElement;
   control.setSelectionRange(1, 1);
-  const clipboard = new DataTransfer();
-  clipboard.setData('text/plain', 'X\r');
   let commits = 0;
   host.addEventListener('change', () => commits++);
+  await pasteText(fixture, control, 'X\nY');
+  await expect.element(textbox).toHaveValue('AX\n\nB');
+  expect(host.validity.valid).toBe(true);
+  expect(fixture.querySelector('form')?.checkValidity()).toBe(true);
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(commits).toBe(1);
+});
+
+it('S9 a script-dispatched paste leaves the value and callbacks unchanged', async () => {
+  const fixture = await mount(`
+    <ki-textarea label="Notes" value="A" maxlength="3" maxlength-mode="hard"></ki-textarea>
+    <button type="button">Done</button>
+  `);
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Notes' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 1);
+  const clipboard = new DataTransfer();
+  clipboard.setData('text/plain', 'BCDE');
+  const events: string[] = [];
+  host.addEventListener('input', () => events.push('input'));
+  host.addEventListener('change', () => events.push('change'));
   control.dispatchEvent(
     new ClipboardEvent('paste', {
       clipboardData: clipboard,
@@ -580,11 +602,10 @@ it('S9 S10 counts a pasted CR separately from the retained LF', async () => {
       composed: true,
     }),
   );
-  await expect.element(textbox).toHaveValue('AX\n\nB');
-  expect(host.validity.valid).toBe(true);
-  expect(fixture.querySelector('form')?.checkValidity()).toBe(true);
+  await expect.element(textbox).toHaveValue('A');
   await page.getByRole('button', { name: 'Done' }).click();
-  expect(commits).toBe(1);
+  expect(host.value).toBe('A');
+  expect(events).toEqual([]);
 });
 
 it.for([

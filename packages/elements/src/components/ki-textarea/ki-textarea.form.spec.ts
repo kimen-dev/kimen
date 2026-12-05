@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeKiTextareaRows } from './ki-textarea.form';
+import { fitKiTextareaReplacement, normalizeKiTextareaRows } from './ki-textarea.form';
 
 // @spec:004-ki-textarea
 describe('normalizeKiTextareaRows', () => {
@@ -17,4 +17,13 @@ describe('normalizeKiTextareaRows', () => {
     expect(normalizeKiTextareaRows(0)).toBe(2);
     expect(normalizeKiTextareaRows(-1)).toBe(2);
   });
+});
+
+// @spec:112-input-variants
+it.for([
+  ['standalone CR before a retained LF', 'X\r', 5, 'X\n'],
+  ['CR clipped ahead of the retained LF', 'X\r', 4, 'X'],
+  ['a single CRLF at the clipping boundary', 'X\r\nY', 5, 'X\n'],
+] as const)('S9 S10 fits %s', ([, clipboard, maximum, expected]) => {
+  expect(fitKiTextareaReplacement('A\nB', 1, 1, clipboard, maximum)).toBe(expected);
 });

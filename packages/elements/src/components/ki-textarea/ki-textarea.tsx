@@ -427,7 +427,11 @@ export class KiTextarea {
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (): void => {
+  private readonly handleInput = (event: Event): void => {
+    if (event.isTrusted) this.applyInput();
+  };
+
+  private applyInput(): void {
     if (!this.textarea?.validity) {
       return;
     }
@@ -446,9 +450,10 @@ export class KiTextarea {
     }
     this.syncFormValue();
     this.syncValidity();
-  };
+  }
 
-  private readonly handleBlur = (): void => {
+  private readonly handleBlur = (event: FocusEvent): void => {
+    if (!event.isTrusted) return;
     const value = normalizeKiTextareaNewlines(this.value);
     if (value === this.commitBaseline) return;
     this.commitBaseline = value;
@@ -457,6 +462,7 @@ export class KiTextarea {
   };
 
   private readonly handlePaste = (event: ClipboardEvent): void => {
+    if (!event.isTrusted) return;
     const control = this.textarea;
     const maximum = this.nativeMaximum;
     const insertion = event.clipboardData?.getData('text/plain');
@@ -483,6 +489,7 @@ export class KiTextarea {
     if (fitted === undefined) return;
 
     control.setRangeText(fitted, selectionStart, selectionEnd, 'end');
+    this.applyInput();
     control.dispatchEvent(
       new InputEvent('input', {
         bubbles: true,

@@ -13,12 +13,14 @@ vi.mock('@stencil/core', () => ({
   Watch: () => vi.fn(),
 }));
 
+const trustedEvent = { isTrusted: true };
+
 function textareaFixture() {
   const field = new KiTextarea();
   const handlers = field as unknown as {
-    handleInput(): void;
+    handleInput(event: Pick<Event, 'isTrusted'>): void;
     handlePaste(event: ClipboardEvent): void;
-    handleBlur(): void;
+    handleBlur(event: Pick<FocusEvent, 'isTrusted'>): void;
     valueChanged(): void;
   };
   const host = { dispatchEvent: vi.fn() };
@@ -29,7 +31,9 @@ function textareaFixture() {
     setRangeText(value: string) {
       this.value = value;
     },
-    dispatchEvent: vi.fn(() => { handlers.handleInput(); }),
+    dispatchEvent: vi.fn((event: Event) => {
+      handlers.handleInput(event);
+    }),
     validity: { customError: false, valueMissing: false, tooShort: false, tooLong: false },
     validationMessage: '',
     setCustomValidity: vi.fn(),
@@ -58,6 +62,19 @@ function pasteEvent(text: string, isTrusted = true): ClipboardEvent {
   } as unknown as ClipboardEvent;
 }
 
+it('S9 ignores a paste dispatched by a script', () => {
+  const { field, handlers, host, control } = textareaFixture();
+  vi.stubGlobal('InputEvent', Event);
+  field.maxlength = 3;
+  field.maxlengthMode = 'hard';
+  handlers.handlePaste(pasteEvent('ABCD', false));
+  expect(control.value).toBe('');
+  expect(field.value).toBe('');
+  expect(control.dispatchEvent).not.toHaveBeenCalled();
+  handlers.handleBlur(trustedEvent);
+  expect(host.dispatchEvent).not.toHaveBeenCalled();
+});
+
 it.for([
   ['user paste', undefined, 1],
   ['host replacement', 'XYZ', 0],
@@ -74,8 +91,10 @@ it.for([
     handlers.valueChanged();
     expect(control.value).toBe(assigned);
   }
-  handlers.handleBlur();
-  handlers.handleBlur();
+  handlers.handleBlur({ isTrusted: false });
+  expect(host.dispatchEvent).not.toHaveBeenCalled();
+  handlers.handleBlur(trustedEvent);
+  handlers.handleBlur(trustedEvent);
   expect(host.dispatchEvent).toHaveBeenCalledTimes(commits);
 });
 
@@ -84,7 +103,7 @@ it('S6 computes minimum validity after a fitted edit and after a normalized host
   field.minlength = 3;
   field.maxlength = 3;
   control.value = 'AB';
-  handlers.handleInput();
+  handlers.handleInput(trustedEvent);
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true, tooLong: false }),
     'Enter at least 3 characters.',
