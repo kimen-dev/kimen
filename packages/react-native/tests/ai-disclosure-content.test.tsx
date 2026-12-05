@@ -80,7 +80,9 @@ function Counter() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Increment"
-      onPress={() => { setCount((current) => current + 1); }}
+      onPress={() => {
+        setCount((current) => current + 1);
+      }}
     >
       <Text>{count}</Text>
     </Pressable>
@@ -91,7 +93,12 @@ it('S7 hides the reasoning body and its host-owned window while retaining child 
   function Host() {
     const [open, setOpen] = useState(true);
     return (
-      <KiReasoning open={open} onKiToggle={({ open: next }) => { setOpen(next); }}>
+      <KiReasoning
+        open={open}
+        onKiToggle={({ open: next }) => {
+          setOpen(next);
+        }}
+      >
         <Counter />
         <Modal visible={open} testID="reasoning-modal">
           <Text>More detail</Text>
