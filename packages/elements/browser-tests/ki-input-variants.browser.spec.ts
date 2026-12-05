@@ -538,19 +538,42 @@ async function pasteText(fixture: HTMLElement, target: HTMLTextAreaElement, valu
     target.focus();
     target.setSelectionRange(selectionStart, selectionEnd);
     let trusted = false;
+    let payload: string | undefined;
     target.addEventListener(
       'paste',
       (event) => {
         trusted = event.isTrusted;
+        // The clipboard is only readable during dispatch.
+        payload = event.clipboardData?.getData('text/plain');
       },
       { once: true },
     );
     await userEvent.paste();
     expect(trusted).toBe(true);
+    expect(payload?.replace(/\r\n?/gu, '\n'), 'Trusted paste payload').toBe(
+      value.replace(/\r\n?/gu, '\n'),
+    );
   } finally {
     source.remove();
   }
 }
+
+it('S9 rejects a trusted paste fixture when the delivered payload differs', async () => {
+  const fixture = await mount('<ki-textarea label="Notes"></ki-textarea>');
+  const textbox = page.getByRole('textbox', { name: 'Notes' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+  const substitute = vi
+    .spyOn(navigator.clipboard, 'writeText')
+    .mockImplementationOnce(() => write('ABC'));
+  try {
+    await expect(pasteText(fixture, control, 'ABCD')).rejects.toThrow('Trusted paste payload');
+    await expect.element(textbox).toHaveValue('ABC');
+  } finally {
+    substitute.mockRestore();
+  }
+});
 
 it.for(['typing', 'pasting'] as const)(
   'S5 S8 keeps soft edits and caps hard edits by %s',
