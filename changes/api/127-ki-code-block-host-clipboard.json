@@ -4,17 +4,51 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-code-block/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
-    "/packages/@kimen~1elements/components/ki-copy-button/properties/writeClipboard": "9d56f1f42e6baeb4293d13321b60d7ef0312c98228926892538ff6e8bfdb32e9",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-code-block/properties/writeClipboard": {
+      "after": "2a57d29062a1e9f7427149af726ee70d180efb21b5d9770b8ae6f2987e937023",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-copy-button/properties/writeClipboard": {
+      "after": "2a57d29062a1e9f7427149af726ee70d180efb21b5d9770b8ae6f2987e937023",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCodeBlock/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiCopyButton/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCodeBlock/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCodeBlock/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiCopyButton/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCodeBlock/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiCopyButton/properties/writeClipboard": {
+      "after": "75c19f9756991ec8879ced86d948b94b81360d5d91677f02785bb52245dd2ec0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Let web code blocks and copy buttons delegate writes to the application clipboard.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

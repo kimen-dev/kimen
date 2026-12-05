@@ -6,6 +6,7 @@ import {
   hasCompatibleElementsClassAddition,
   hasCompatibleElementsNamespaceAddition,
   hasCompatibleInterfaceAddition,
+  projectInterfaceMembers,
 } from './public-api-namespaces.mjs';
 
 const RELEASE_RANK = Object.freeze({ patch: 0, minor: 1, major: 2 });
@@ -562,6 +563,53 @@ function elementsModuleRelease(subpath, symbol, before, after) {
   return 'major';
 }
 
+function compareInterfaceMembers(before, after, symbolPath, packageName, addChange) {
+  const { signature: oldSignature = '', ...oldMetadata } = before ?? {};
+  const { signature: newSignature = '', ...newMetadata } = after ?? {};
+  if (
+    (before && after && !isDeepStrictEqual(oldMetadata.kinds, newMetadata.kinds)) ||
+    ![oldSignature, newSignature].some((source) => /\binterface\s/u.test(source))
+  )
+    return false;
+  const previous = projectInterfaceMembers(oldSignature);
+  const next = projectInterfaceMembers(newSignature);
+  if (!previous.interfaces.size && !next.interfaces.size) return false;
+
+  function compare(path, oldValue, newValue, additive = true) {
+    if (isDeepStrictEqual(oldValue, newValue)) return;
+    const kind =
+      oldValue === undefined ? 'added' : newValue === undefined ? 'removed' : 'signature';
+    const release = kind === 'added' && additive ? 'minor' : 'major';
+    addChange(release, path, kind, packageName, { values: [oldValue, newValue] });
+  }
+
+  compare(
+    symbolPath,
+    before && { ...oldMetadata, signature: previous.rest },
+    after && { ...newMetadata, signature: next.rest },
+  );
+  for (const key of new Set([...previous.interfaces.keys(), ...next.interfaces.keys()])) {
+    const old = previous.interfaces.get(key);
+    const current = next.interfaces.get(key);
+    const interfacePath = [...symbolPath, 'interfaces', ...(old ?? current).path];
+    compare(interfacePath, old?.headers, current?.headers);
+    for (const name of new Set([
+      ...(old?.properties.keys() ?? []),
+      ...(current?.properties.keys() ?? []),
+    ])) {
+      const prior = old?.properties.get(name);
+      const property = current?.properties.get(name);
+      compare(
+        [...interfacePath, 'properties', name],
+        prior?.signatures,
+        property?.signatures,
+        !old || property?.optional,
+      );
+    }
+  }
+  return true;
+}
+
 function compareModules(before, after, path, packageName, addChange, removals, historical) {
   const beforeModules = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterModules = assertRecord(after ?? {}, `${path.join('.')} candidate`);
@@ -596,14 +644,18 @@ function compareModules(before, after, path, packageName, addChange, removals, h
     const afterSymbols = assertRecord(afterModule.symbols ?? {}, `${modulePath}.symbols candidate`);
     for (const symbol of new Set([...Object.keys(beforeSymbols), ...Object.keys(afterSymbols)])) {
       const symbolPath = [...modulePath, 'symbols', symbol];
+      const previous = beforeSymbols[symbol];
+      const candidate = afterSymbols[symbol];
       if (!Object.hasOwn(afterSymbols, symbol)) {
-        addChange('major', symbolPath, 'removed', packageName);
+        if (!compareInterfaceMembers(previous, undefined, symbolPath, packageName, addChange))
+          addChange('major', symbolPath, 'removed', packageName);
         removals.push({ path: symbolPath.join('.'), packageName, entry: beforeSymbols[symbol] });
       } else if (!Object.hasOwn(beforeSymbols, symbol)) {
-        addChange('minor', symbolPath, 'added', packageName);
-      } else if (!isDeepStrictEqual(beforeSymbols[symbol], afterSymbols[symbol])) {
-        const previous = beforeSymbols[symbol];
-        const candidate = afterSymbols[symbol];
+        if (!compareInterfaceMembers(undefined, candidate, symbolPath, packageName, addChange))
+          addChange('minor', symbolPath, 'added', packageName);
+      } else if (!isDeepStrictEqual(previous, candidate)) {
+        if (compareInterfaceMembers(previous, candidate, symbolPath, packageName, addChange))
+          continue;
         const release =
           packageName === ELEMENTS_PACKAGE
             ? elementsModuleRelease(subpath, symbol, previous, candidate)
@@ -896,7 +948,7 @@ function bindDelta(
   beforeSurface,
   afterSurface,
   classification,
-  { bindingRelease = classification.release } = {},
+  { bindingRelease = classification.release, values } = {},
 ) {
   const save = (segments, before, after, container = false) => {
     const pointer = jsonPointer(segments);
@@ -917,9 +969,28 @@ function bindDelta(
     });
   };
 
+  if (values) {
+    save(path, ...values);
+    return;
+  }
+
   // A newly added collection has its own presence marker and per-member
   // bindings. Adding a sibling must leave already declared members valid.
   const bindAddition = (segments, value) => {
+    if (
+      segments.length === 6 &&
+      segments[2] === 'modules' &&
+      segments[4] === 'symbols' &&
+      compareInterfaceMembers(
+        undefined,
+        value,
+        segments,
+        classification.packageName,
+        (_release, memberPath, _kind, _owner, { values: memberValues }) =>
+          save(memberPath, ...memberValues),
+      )
+    )
+      return;
     const collections = addedCollections(segments);
     if (!collections || value === null || typeof value !== 'object' || Array.isArray(value)) {
       save(segments, undefined, value);

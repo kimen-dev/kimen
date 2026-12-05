@@ -75,6 +75,62 @@ function omitSpans(source, spans) {
   return source;
 }
 
+/** Separate addressable interface members from export, namespace and interface headers. */
+export function projectInterfaceMembers(signature) {
+  const parse = (source) =>
+    ts.createSourceFile('signature.d.ts', source, ts.ScriptTarget.Latest, true);
+  const file = parse(signature);
+  const printer = ts.createPrinter({ removeComments: true });
+  const print = (node) => printer.printNode(ts.EmitHint.Unspecified, node, file);
+  const interfaces = new Map();
+  const spans = [];
+
+  function visit(statements, scope) {
+    for (const statement of statements) {
+      if (ts.isModuleDeclaration(statement) && statement.body) {
+        const body = ts.isModuleBlock(statement.body)
+          ? statement.body.statements
+          : [statement.body];
+        visit(body, [...scope, statement.name.text]);
+      }
+      if (!ts.isInterfaceDeclaration(statement)) continue;
+      const path = [...scope, statement.name.text];
+      const key = JSON.stringify(path);
+      if (!interfaces.has(key)) interfaces.set(key, { path, headers: [], properties: new Map() });
+      const entry = interfaces.get(key);
+      const other = [];
+      for (const member of statement.members) {
+        if (!ts.isPropertySignature(member) && !ts.isMethodSignature(member)) {
+          other.push(member);
+          continue;
+        }
+        const name = nameOf(member) ?? member.name.getText(file);
+        if (!entry.properties.has(name))
+          entry.properties.set(name, { signatures: [], optional: true });
+        const property = entry.properties.get(name);
+        property.signatures.push(print(member));
+        property.optional &&= Boolean(member.questionToken);
+      }
+      entry.headers.push(
+        print(
+          ts.factory.updateInterfaceDeclaration(
+            statement,
+            statement.modifiers,
+            statement.name,
+            statement.typeParameters,
+            statement.heritageClauses,
+            other,
+          ),
+        ),
+      );
+      spans.push([statement.getFullStart(), statement.end]);
+    }
+  }
+
+  visit(file.statements, []);
+  return { interfaces, rest: printer.printFile(parse(omitSpans(signature, spans))) };
+}
+
 function optionalAdditions(old, declaration) {
   const existing = new Set(old.members.map(nameOf));
   const additions = [];

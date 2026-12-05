@@ -359,6 +359,72 @@ test('[S10] publishing Button leaves a Textarea declaration from the same baseli
   assert.match(replay.reasons.join('\n'), /Undeclared.*ki-textarea/u);
 });
 
+test('[S10 S1 S2] publishing Button preserves unrelated interface member declarations', () => {
+  const names = ['KiButton', 'KiTextarea', 'KiFileCard'];
+  const snapshot = (version, changed = []) => {
+    const surface = aSurface(version);
+    const elements = surface.packages[elementsPackage];
+    const interfaces = names.map(
+      (name) =>
+        `interface ${name} { value: string; ${changed.includes(name) ? 'optional?: number;' : ''} }`,
+    );
+    const symbols = {
+      Components: {
+        kinds: ['namespace'],
+        signature: `declare namespace Components { ${interfaces.join(' ')} }`,
+      },
+      JSX: {
+        kinds: ['namespace'],
+        signature: `declare namespace LocalJSX { ${interfaces.join(' ')} }`,
+      },
+      ...(changed.length > 0 && {
+        HTMLElementTagNameMap: {
+          kinds: ['type'],
+          signature: `interface HTMLElementTagNameMap { existing: HTMLElement; ${changed
+            .map((name) => `${name}?: HTMLElement;`)
+            .join(' ')} }`,
+        },
+      }),
+    };
+    elements.modules = Object.fromEntries(
+      ['./components', './loader'].map((path) => [
+        path,
+        { target: './dist/index.js', declaration: './dist/types/components.d.ts', symbols },
+      ]),
+    );
+    return createPublicApiSnapshot(surface);
+  };
+  const original = snapshot('0.9.0');
+  const buttonRelease = snapshot('0.9.1', [names[0]]);
+  const candidate = snapshot('0.9.2', names);
+  const declarations = names.map((name) =>
+    createPublicApiDeclaration({
+      baseline: original,
+      candidate: snapshot('0.9.0', [name]),
+      release: 'minor',
+      reason: `Add an optional declaration for ${name}.`,
+    }),
+  );
+  const evaluation = {
+    baseline: buttonRelease,
+    candidate,
+    declarations,
+    previousPublications: [original],
+  };
+  const result = evaluatePublicApiChange(evaluation);
+  assert.equal(result.decision, 'passed', result.reasons.join('\n'));
+  const paths = result.changes.map(({ path }) => path);
+  assert.equal(paths.length, 12);
+  assert.ok(paths.every((path) => !path.includes('KiButton')));
+  const missingFileCard = evaluatePublicApiChange({
+    ...evaluation,
+    declarations: declarations.slice(0, 2),
+  });
+  assert.equal(missingFileCard.decision, 'blocked');
+  assert.equal(missingFileCard.reasons.length, 6);
+  assert.ok(missingFileCard.reasons.every((reason) => reason.includes('KiFileCard')));
+});
+
 test('[S10] candidate tags leave the API declaration pending until confirmed publication', () => {
   const directory = 'packages/elements/generated/public-api/';
   const markerScript = 'scripts/release/record-publication.mjs';

@@ -4,20 +4,63 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-tool-call/attributes/passive": "d5c1e32b3bb8a6ed15dde335708f0fe5c23b5675ea16b48c594dbe7f80d2c64e",
-    "/packages/@kimen~1elements/components/ki-tool-call/events/ki-tool-toggle": "de61beef80331f4f84739938511996155fd4dabe075e5ebde2aa4514843f67b3",
-    "/packages/@kimen~1elements/components/ki-tool-call/parts/disclosure/description": "900836b1f38df95f1426fb883ce0fc5b8efb7f0520fa99557d4e1957e9dfdfce",
-    "/packages/@kimen~1elements/components/ki-tool-call/parts/summary/description": "b644999a0688fe1646058ad90e7a8021631c8df51c8e92d654347903bbea26d5",
-    "/packages/@kimen~1elements/components/ki-tool-call/properties/passive": "d5c1e32b3bb8a6ed15dde335708f0fe5c23b5675ea16b48c594dbe7f80d2c64e",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-tool-call/attributes/passive": {
+      "after": "939891473de4f28a60a8eef33c2d7c7c52dc5c029f4e16ed6839bc6742a9a7ec",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tool-call/events/ki-tool-toggle": {
+      "after": "2f6a3090027d972dc99548b38063e668e38dee176508a62e45c94576f541a978",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tool-call/parts/disclosure/description": {
+      "after": "416e5085b6112d3e6e4440192762ef4f8027f935bc2694311f7a0301274261fa",
+      "before": "f39035da57266fa076929cafbe8679280f6d0af2e71d1a30c206b52accdcdf7b"
+    },
+    "/packages/@kimen~1elements/components/ki-tool-call/parts/summary/description": {
+      "after": "576125adf2369bde497fad55df15b9137b79dad293a7b7ae8f4806f7ad375075",
+      "before": "b95f3e13a4528f5766bf6952d88fa6ef868e4ea5bd4609a5056b6417022e1c16"
+    },
+    "/packages/@kimen~1elements/components/ki-tool-call/properties/passive": {
+      "after": "939891473de4f28a60a8eef33c2d7c7c52dc5c029f4e16ed6839bc6742a9a7ec",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiToolCall/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiToolCall/properties/onKi-tool-toggle": {
+      "after": "cc9597bd7645a8c1606cf99b346dfeaa7cc35c61b880146a4acd078e4ffad085",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiToolCall/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiToolCallAttributes/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiToolCall/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiToolCall/properties/onKi-tool-toggle": {
+      "after": "cc9597bd7645a8c1606cf99b346dfeaa7cc35c61b880146a4acd078e4ffad085",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiToolCall/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiToolCallAttributes/properties/passive": {
+      "after": "5c710996d3a8b3e9a4cb14fe9387cc7a6b6f760dd2796e6a44f878c01bf9fe8b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Expose a passive status row and reader-driven tool-call disclosure notifications.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

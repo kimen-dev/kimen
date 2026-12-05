@@ -4,16 +4,31 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-file-card/properties/thumbnailBlob": "ab2ddfb3796bf9afb1a3776c5913666e87e2043e6f2afd616715bce951ea7baf",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-file-card/properties/thumbnailBlob": {
+      "after": "181e13ae22e52d4fd0eae9f8eb0c2be31a0706e7b3fe59e5c98f12a7d3ddd539",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiFileCard/properties/thumbnailBlob": {
+      "after": "b94535c60b727d961dba1925c6c79aa0978882ae4714c9aca816ffcb2954955b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiFileCard/properties/thumbnailBlob": {
+      "after": "b94535c60b727d961dba1925c6c79aa0978882ae4714c9aca816ffcb2954955b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiFileCard/properties/thumbnailBlob": {
+      "after": "b94535c60b727d961dba1925c6c79aa0978882ae4714c9aca816ffcb2954955b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiFileCard/properties/thumbnailBlob": {
+      "after": "b94535c60b727d961dba1925c6c79aa0978882ae4714c9aca816ffcb2954955b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add an application-owned Blob preview to ki-file-card.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

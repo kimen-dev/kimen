@@ -4,21 +4,107 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-count-label": "877778d3cb6ec81995ae3d3b80a34a15f4a60a3179a88d7a8b61c41ae8ec6c24",
-    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-limit-label": "e8b9874b126e486f1ed00eabc3f7a653a98589c136584490c04e988b2da4fafc",
-    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-over-limit-label": "a374ee39cdc8d278f46f59132029c4a86924bc257d2c58f8daed8bda1d9b2628",
-    "/packages/@kimen~1elements/components/ki-board-column/properties/singularCountLabel": "877778d3cb6ec81995ae3d3b80a34a15f4a60a3179a88d7a8b61c41ae8ec6c24",
-    "/packages/@kimen~1elements/components/ki-board-column/properties/singularLimitLabel": "e8b9874b126e486f1ed00eabc3f7a653a98589c136584490c04e988b2da4fafc",
-    "/packages/@kimen~1elements/components/ki-board-column/properties/singularOverLimitLabel": "a374ee39cdc8d278f46f59132029c4a86924bc257d2c58f8daed8bda1d9b2628",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-count-label": {
+      "after": "87b5894debf8a7bf04fe060b701a6dc5ad40e974cf286597c07ff19542bb3b89",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-limit-label": {
+      "after": "9f257356e451baf01d4d70215a431e551aaf7d2164aa66bc05eed3b4429d691e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-board-column/attributes/singular-over-limit-label": {
+      "after": "65532987b9023dc6382cc086a4ab6dc821a253e96af7515995ef0a5955aa0494",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-board-column/properties/singularCountLabel": {
+      "after": "87b5894debf8a7bf04fe060b701a6dc5ad40e974cf286597c07ff19542bb3b89",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-board-column/properties/singularLimitLabel": {
+      "after": "9f257356e451baf01d4d70215a431e551aaf7d2164aa66bc05eed3b4429d691e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-board-column/properties/singularOverLimitLabel": {
+      "after": "65532987b9023dc6382cc086a4ab6dc821a253e96af7515995ef0a5955aa0494",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiBoardColumn/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumn/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularCountLabel": {
+      "after": "2229fefc886bc633c7bde0f6ebcb54a254767b45f646d9b5fbab4148bf22baca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularLimitLabel": {
+      "after": "216c9d8ea7921449d5ab0c88e97595a75cea728aa7338938ae28318750c39419",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiBoardColumnAttributes/properties/singularOverLimitLabel": {
+      "after": "00fc20b637a4284968ffe567f18853709e5fafcaf9d748d3480cc332cba9ba00",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add optional singular labels to ki-board-column while preserving existing count templates.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

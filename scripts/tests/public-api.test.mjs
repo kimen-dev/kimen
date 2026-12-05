@@ -872,9 +872,9 @@ test('[S10] uses the published component shard when only a direct import changes
     .map(([path, bytes]) => [path.slice('components/'.length, -'.json'.length), JSON.parse(bytes)]);
   assert.equal(index.surface.packages[elementsPackage].modules[subpath], undefined);
   const baseline = assemblePublicApiSnapshot(index, shards);
-  for (const [candidateSymbol, expected] of [
-    [fixture("'closed'", '\n    requestId?: string;'), 'minor'],
-    [fixture('string'), 'major'],
+  for (const [candidateSymbol, expected, member] of [
+    [fixture("'closed'", '\n    requestId?: string;'), 'minor', 'requestId'],
+    [fixture('string'), 'major', 'reason'],
   ]) {
     module.symbols.FixtureDetail = candidateSymbol;
     const candidate = createPublicApiSnapshot(surface);
@@ -882,7 +882,9 @@ test('[S10] uses the published component shard when only a direct import changes
     assert.equal(result.release, expected);
     assert.deepEqual(
       result.changes.map(({ path }) => path),
-      ['packages.@kimen/elements.modules../ki-button.symbols.FixtureDetail'],
+      [
+        `packages.@kimen/elements.modules../ki-button.symbols.FixtureDetail.interfaces.FixtureDetail.properties.${member}`,
+      ],
     );
   }
 });

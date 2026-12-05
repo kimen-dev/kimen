@@ -4,18 +4,47 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-menu/attributes/label": "58f0d603a3734641e6d77319e96961e40919408e88bce1df1273549a9fae6fde",
-    "/packages/@kimen~1elements/components/ki-menu/description": "ba698fe06b34da40a92654b8103212136124af7d4425232aa5cca3cb72273060",
-    "/packages/@kimen~1elements/components/ki-menu/properties/label": "58f0d603a3734641e6d77319e96961e40919408e88bce1df1273549a9fae6fde",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-menu/attributes/label": {
+      "after": "773cbafef41e9c61a1b78ad926a586a9bee3f72a1eedb811c9535c24f97e6f95",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu/description": {
+      "after": "7ecea6aa88ecc6ea95840f231cbc2d3109e9125286b229075f5df17935e940dd",
+      "before": "542fe585933367aceb0f68328731c414d1989926148a428915d3280d6591fded"
+    },
+    "/packages/@kimen~1elements/components/ki-menu/properties/label": {
+      "after": "773cbafef41e9c61a1b78ad926a586a9bee3f72a1eedb811c9535c24f97e6f95",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiMenu/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiMenu/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiMenuAttributes/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiMenu/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiMenu/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiMenuAttributes/properties/label": {
+      "after": "95e89a9a5cd92140ba46299c16fa111cc04e436eafae33607d3918e9a7ffed9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add an optional accessible label to the action menu and its generated JSX attribute types",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

@@ -4,20 +4,79 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-button/attributes/aria-controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
-    "/packages/@kimen~1elements/components/ki-button/attributes/aria-expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
-    "/packages/@kimen~1elements/components/ki-button/properties/controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
-    "/packages/@kimen~1elements/components/ki-button/properties/expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
-    "/packages/@kimen~1elements/modules/./symbols/KiButton": "e79f488b6d50571c240ea1b6693b7ebdb78d28a452e808442e6344c3e1dd34e9",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "9c65e95195e21ba06736281f95cf594abfe76065679af4455f7c23f1c8ac3681",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "97f6fc82cd41055be993f9a2dc798563eaca51da2820bcabe4e879864c08c2a5"
+    "/packages/@kimen~1elements/components/ki-button/attributes/aria-controls": {
+      "after": "e0d9b48a9cf2e18b4e555ad20b9a3aad753cdbe31a24ab58d875ae59a8cbb678",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-button/attributes/aria-expanded": {
+      "after": "1518cd2a376115ba091db2d4369d48f373c87d89e42ece194a81fdca236bf604",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-button/properties/controls": {
+      "after": "e0d9b48a9cf2e18b4e555ad20b9a3aad753cdbe31a24ab58d875ae59a8cbb678",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-button/properties/expanded": {
+      "after": "1518cd2a376115ba091db2d4369d48f373c87d89e42ece194a81fdca236bf604",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": {
+      "after": "2a740d2a7b4f32ef5660e27c55cde9bb425e7e2febe36a2c2577517f86a5b3ca",
+      "before": "9c4cc3b36463abffbafcd612916e3f61b91bd4c4e89295bd4729cd5192891774"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiButton/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components/interfaces/Components/KiButton/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButton/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButton/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiButton/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components/interfaces/Components/KiButton/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButton/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButton/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/controls": {
+      "after": "f7bb6b4ad509412aa9bb7b09573bfeb55e8413a0fc726b11ecdd3db7c37e4224",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX/interfaces/LocalJSX/KiButtonAttributes/properties/expanded": {
+      "after": "806505a652068f4e62debe6b112fe9838bd9360a0b5321c180b44c403fa60b65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Forward application-owned disclosure state and panel relationships through the button shadow root.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

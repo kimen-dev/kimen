@@ -61,6 +61,9 @@ the deltas the active ledger does not cover yet. Review and commit the new
 file. The gate follows each member's declarations from its published
 signature. The declaration that reaches the current signature determines
 the release class for that member, subject to its release floor.
+Generated TypeScript interfaces use an individual path for each property,
+including interfaces inside `Components` and `LocalJSX`. Publishing one
+property leaves declarations for other properties eligible.
 
 When two branches change the same public member, resolve the source and
 regenerate it. Declare the resulting value if its signature has changed.

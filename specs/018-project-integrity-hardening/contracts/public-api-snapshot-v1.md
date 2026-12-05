@@ -110,6 +110,9 @@ presence separately from its contents. Each declaration's package list
 matches its deltas and its package versions match the verified baseline it
 names. Existing schema v2 files continue to bind exact before-to-after deltas
 through their original fingerprints.
+TypeScript interfaces use a member path below the module symbol, such as
+`/symbols/JSX/interfaces/LocalJSX/KiTextarea/properties/maxlengthMode`.
+Interface headers and the remaining symbol signature have separate paths.
 
 The gate starts at the latest published signature for each changed member.
 It follows declared transitions to find a declaration that targets the

@@ -4,14 +4,31 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items/description": "3b36adfb5818e51629136caa4e9d9a7b9a624ed868fd70b47e5fa7850b726abb",
-    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem": "33a85202f44736177740b2ab01e6d3ceac50ce743243340b93b5ec22b236e43a",
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem": "33a85202f44736177740b2ab01e6d3ceac50ce743243340b93b5ec22b236e43a"
+    "/packages/@kimen~1elements/components/ki-conversation-list/properties/items/description": {
+      "after": "b9b186f4de3a0ea91d210a0557c377c368951cc9da5cad327e464e595f3e8f32",
+      "before": "eb343de492e7aae3fcaa8039316fdd967c3b26b0c774bd5a92f1a0d923f74fc4"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem/interfaces/KiConversationHistoryItem/properties/href": {
+      "after": "9034d9e55071e6e5a37a4db9082cc7541a020e4749b3e8ffcae8f3639b4ab4ac",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiConversationHistoryItem/interfaces/KiConversationHistoryItem/properties/metadata": {
+      "after": "30b4131cde3363e4be48f3fd584ec50ef19982f3345b39a46b8049dc841296b8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem/interfaces/KiConversationHistoryItem/properties/href": {
+      "after": "9034d9e55071e6e5a37a4db9082cc7541a020e4749b3e8ffcae8f3639b4ab4ac",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiConversationHistoryItem/interfaces/KiConversationHistoryItem/properties/metadata": {
+      "after": "30b4131cde3363e4be48f3fd584ec50ef19982f3345b39a46b8049dc841296b8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add optional conversation destinations and plain-text metadata.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }
