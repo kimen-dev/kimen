@@ -107,8 +107,9 @@ export interface KiSelectProps {
   size?: "lg" | "md" | "sm" | "xl" | "xs";
   /**
    * Live projection of the selected option value, or `""` when unselected.
-   * Assigning it selects the first matching option silently; the attribute is
-   * the reset/default declaration and is not updated by user commits.
+   * An equal write preserves the selected option.
+   * Otherwise the first matching `ki-option` is selected silently.
+   * The attribute declares the initial and reset value.
    *
    * @defaultValue ''
    */
