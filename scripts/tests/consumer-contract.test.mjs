@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
   copyFile,
+  chmod,
   mkdir,
   mkdtemp,
   readFile,
@@ -44,6 +45,39 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
+
+test('S8 the isolated fixture can reuse the workspace Corepack shim with egress disabled', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  const cache = join(fixture.root, 'workspace-corepack');
+  await writeFixtureFile(cache, 'prepared', '');
+  const pinnedPnpm = spawnSync('sh', ['-c', 'command -v pnpm'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(pinnedPnpm);
+  await writeFixtureFile(fixture.root, 'bin/workspace-pnpm-path', `${pinnedPnpm}\n`);
+  await writeFixtureFile(
+    fixture.root,
+    'bin/pnpm',
+    `#!/bin/sh
+test "$COREPACK_ENABLE_NETWORK" = 0 && test -f "$COREPACK_HOME/prepared" || {
+  echo 'fixture Corepack shim needs its prepared pnpm' >&2
+  exit 91
+}
+IFS= read -r workspace_pnpm <"$(dirname "$0")/workspace-pnpm-path"
+exec "$workspace_pnpm" "$@"
+`,
+  );
+  await chmod(join(fixture.root, 'bin/pnpm'), 0o755);
+  const previous = process.env.COREPACK_HOME;
+  process.env.COREPACK_HOME = cache;
+  t.after(() => {
+    if (previous === undefined) delete process.env.COREPACK_HOME;
+    else process.env.COREPACK_HOME = previous;
+  });
+  const result = runConsumerContract(fixture, {
+    PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+  });
+  assert.equal(result.status, 1);
+  assert.match(diagnostic(result), /registration call/u);
+});
 
 test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRegistration: false });

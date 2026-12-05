@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { workspaceCorepackHome } from '../../release/consumer-install.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const consumerContract = join(repositoryRoot, 'scripts/consumer-contract.mjs');
@@ -134,7 +135,7 @@ export async function writeFixtureFile(root, path, contents) {
 function fixtureEnvironment(fixture) {
   return {
     CI: 'true',
-    COREPACK_HOME: fixture.corepackHome,
+    COREPACK_HOME: workspaceCorepackHome(),
     HOME: fixture.home,
     LC_ALL: 'C',
     npm_config_audit: 'false',
@@ -205,7 +206,6 @@ export async function createConsumerFixture(
   const fixture = {
     root,
     consumer: join(root, 'consumer'),
-    corepackHome: join(root, 'corepack'),
     elementsPackage: join(root, 'packages/elements'),
     home: join(root, 'home'),
     llms: join(root, 'llms.txt'),
@@ -248,7 +248,6 @@ export async function createConsumerFixture(
 
   await Promise.all([
     mkdir(fixture.consumer, { recursive: true }),
-    mkdir(fixture.corepackHome, { recursive: true }),
     mkdir(fixture.home, { recursive: true }),
     mkdir(fixture.npmCache, { recursive: true }),
     mkdir(fixture.pnpmHome, { recursive: true }),
