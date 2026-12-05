@@ -64,15 +64,41 @@ export const compactStencilHydration = {
         'for (const childRenderNode of childRenderNodes) {',
       ],
       [
-        /const snLen = slottedNodes\.length;\s+let snIndex = 0;\s+let slotGroup;\s+let snGroupIdx;\s+let snGroupLen;\s+let slottedItem;\s+let currentPos = 0;\s+for \(snIndex; snIndex < snLen; snIndex\+\+\) \{\s+slotGroup = slottedNodes\[snIndex\];\s+if \(!slotGroup \|\| !slotGroup\.length\) continue;\s+snGroupLen = slotGroup\.length;\s+snGroupIdx = 0;\s+for \(snGroupIdx; snGroupIdx < snGroupLen; snGroupIdx\+\+\) \{\s+slottedItem = slotGroup\[snGroupIdx\];/gu,
-        'let currentPos = 0; for (const slotGroup of slottedNodes) { if (!slotGroup) continue; for (let snGroupIdx = 0; snGroupIdx < slotGroup.length; snGroupIdx++) { const slottedItem = slotGroup[snGroupIdx];',
+        /const snLen = slottedNodes\.length;[\s\S]*?^ {2}if \(BUILD14\.scoped && scopeId2 && slotNodes\.length\) \{$/gmu,
+        `let currentPos = 0;
+        for (const group of slottedNodes) {
+          if (!group) continue;
+          for (let index = 0; index < group.length; index++) {
+            const [slot, node, owner] = group[index];
+            const host = hosts[owner] ??= plt.$orgLocNodes$.get(owner);
+            if (!host) continue;
+            if (host.shadowRoot && node.parentElement !== host) {
+              host.insertBefore(node, group[index - 1]?.[1].nextSibling);
+            }
+            const shadow = host.shadowRoot;
+            if (!shadow || !shadowRoot) {
+              if (!slot["s-cr"]) {
+                slot["s-cr"] = shadow && !host["s-cr"] ? host : (host.__childNodes || host.childNodes)[0];
+              }
+              addSlotRelocateNode(node, slot, false, node["s-oo"] || currentPos);
+              if (node.parentElement?.shadowRoot && node.getAttribute?.("slot")) node.removeAttribute("slot");
+              if (BUILD14.experimentalSlotFixes) patchSlottedNode(node);
+            }
+            currentPos = (node["s-oo"] || currentPos) + 1;
+          }
+        }
+        if (BUILD14.scoped && scopeId2 && slotNodes.length) {`,
+      ],
+      [
+        /slottedNodes\[slotNodeId\]\.push\(\{ slot: slotNode, node: slottedNode, hostId \}\);/gu,
+        'slottedNodes[slotNodeId].push([slotNode, slottedNode, hostId]);',
       ],
       [
         /let rnIdex = 0;\s+const rnLen = shadowRootNodes\.length;\s+if \(rnLen\) \{\s+for \(rnIdex; rnIdex < rnLen; rnIdex\+\+\) \{\s+const node = shadowRootNodes\[rnIdex\];/gu,
         'if (shadowRootNodes.length) { for (const node of shadowRootNodes) {',
       ],
       [
-        /^ {8}childVNode = createSimpleVNode\(\{/gmu,
+        /^ {8}childVNode = createSimpleVNode\(\{[\s\S]*?^ {8}\}\);$/gmu,
         // Scoped HTML namespaces generated IDs while the nodes share the
         // document. Restore their local references as Stencil adopts them
         // into a shadow root, including attributes absent from its VNode.
@@ -80,7 +106,51 @@ export const compactStencilHydration = {
           const prefix = hostId + "_";
           if (attr.value.includes(prefix)) attr.value = attr.value.replaceAll(prefix, "");
         }
-        childVNode = createSimpleVNode({`,
+        childVNode = createSimpleVNode(childIdSplt, 0, node);`,
+      ],
+      [
+        /^ {6}childVNode = createSimpleVNode\(\{[\s\S]*?^ {6}\}\);$/gmu,
+        'childVNode = createSimpleVNode(childIdSplt, 1, node);',
+      ],
+      [
+        /^var createSimpleVNode = \(vnode\) => \{[\s\S]*?^\};$/gmu,
+        // Element annotations start with the host ID. Comments add a type
+        // prefix and use zero when their child index is absent.
+        `var createSimpleVNode = (parts, offset, node) => ({
+          $flags$: 0,
+          $hostId$: parts[offset],
+          $nodeId$: parts[offset + 1],
+          $depth$: parts[offset + 2],
+          $index$: offset ? parts[4] || "0" : parts[3],
+          $elm$: node,
+          $attrs$: offset ? null : { class: node.className || "" },
+          $children$: null,
+          $key$: null,
+          $name$: null,
+          $tag$: offset ? null : node.tagName.toLowerCase(),
+          $text$: null
+        });`,
+      ],
+      [
+        /^ {4}if \(node\.shadowRoot\) \{\n {6}for \(i2 = node\.shadowRoot\.childNodes\.length[^\n]*\n[\s\S]*?^ {4}\}\n {2}\} else if \(node\.nodeType === 8 \/\* CommentNode \*\/\) \{$/gmu,
+        `for (const root of [node.shadowRoot, node]) {
+          if (!root) continue;
+          const children = root.__childNodes || root.childNodes;
+          for (let index = children.length; index--;) {
+            clientHydrate(parentVNode, childRenderNodes, slotNodes, shadowRootNodes, hostElm,
+              children[index], hostId, slottedNodes);
+          }
+        }
+      } else if (node.nodeType === 8) {`,
+      ],
+      [
+        /^ {4}let i2 = 0;\n {4}if \(node\.shadowRoot\) \{[\s\S]*?^ {4}\}\n {2}\} else if \(node\.nodeType === 8 \/\* CommentNode \*\/\) \{$/gmu,
+        `for (const root of [node.shadowRoot, node]) {
+          if (root) for (const child of root.__childNodes || root.childNodes) {
+            initializeDocumentHydrate(child, orgLocNodes);
+          }
+        }
+      } else if (node.nodeType === 8) {`,
       ],
       [
         /^ {2}endHydrate\(\);$/gmu,
