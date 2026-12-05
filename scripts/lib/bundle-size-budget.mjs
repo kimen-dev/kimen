@@ -729,6 +729,13 @@ const STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS = {
   mcpServer: { raw: 89 },
 };
 
+// With the first-paint direction and slot styles, bundled-zlib release
+// documents measure 2,008,712 B raw for MCP Apps and 4,451,345 B for startup.
+const SSR_FIRST_PAINT_STYLE_SHARED_DELTAS = {
+  mcpApps: { raw: 65 },
+  mcpServer: { raw: 65 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -799,6 +806,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SSR_INVARIANTS_SHARED_DELTAS,
     SSR_SCOPED_EQUIVALENCE_SHARED_DELTAS,
     STENCIL_FIELD_INITIALIZATION_SHARED_DELTAS,
+    SSR_FIRST_PAINT_STYLE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
