@@ -21,7 +21,7 @@ export const compactStencilHydration = {
     if (!isStencilClientRuntime(id)) return null;
     const patches = [
       [
-        /^  const shadowRoot = hostElm\.shadowRoot;$/gmu,
+        /^ {2}const shadowRoot = hostElm\.shadowRoot;$/gmu,
         `const shadowRoot = hostElm.shadowRoot;
         const focusRoot = hostElm.getRootNode();
         const focused = focusRoot.activeElement;
@@ -51,7 +51,7 @@ export const compactStencilHydration = {
         childVNode = createSimpleVNode({`,
       ],
       [
-        /^  endHydrate\(\);$/gmu,
+        /^ {2}endHydrate\(\);$/gmu,
         // Moving an adopted slot child can blur its focused field even though
         // the input and its selection survive. Respect any new focus target.
         `if (keepFocus && focused.isConnected &&
