@@ -1,42 +1,87 @@
-const validityFlags = [
-  'badInput',
-  'customError',
-  'patternMismatch',
-  'rangeOverflow',
-  'rangeUnderflow',
-  'stepMismatch',
-  'tooLong',
-  'tooShort',
-  'typeMismatch',
-  'valueMissing',
-  'valid',
-];
+/** Self-contained Playwright evaluation function. Read each native control in place. */
+export function formSnapshot(browserDocument = document, emulateAssociation = false) {
+  const view = browserDocument.defaultView;
+  const validityFlags = [
+    'badInput',
+    'customError',
+    'patternMismatch',
+    'rangeOverflow',
+    'rangeUnderflow',
+    'stepMismatch',
+    'tooLong',
+    'tooShort',
+    'typeMismatch',
+    'valueMissing',
+    'valid',
+  ];
 
-/** Snapshot native form association and constraint validation before registration. */
+  // The server-side test DOM does not implement external form ownership or
+  // fieldset exemptions. Browsers supply both through their native APIs.
+  function owner(field) {
+    return field.hasAttribute('form')
+      ? browserDocument.getElementById(field.getAttribute('form'))
+      : field.closest('form');
+  }
+
+  function disabled(field) {
+    if (field.disabled) return true;
+    for (let child = field, parent; (parent = child.parentElement); child = parent) {
+      if (parent.localName !== 'fieldset' || !parent.disabled) continue;
+      const legend = Array.from(parent.children).find((element) => element.localName === 'legend');
+      if (child !== legend) return true;
+    }
+    return false;
+  }
+
+  function submitted(field) {
+    if (!field.name || disabled(field)) return [];
+    if (field.localName === 'button' || /^(button|submit|reset|image)$/u.test(field.type))
+      return [];
+    if (/^(radio|checkbox)$/u.test(field.type) && !field.checked) return [];
+    if (field.localName === 'select') {
+      return Array.from(field.selectedOptions)
+        .filter((option) => !option.disabled && !option.closest('optgroup[disabled]'))
+        .map((option) => [field.name, option.value]);
+    }
+    return [[field.name, field.value]];
+  }
+
+  const candidates = emulateAssociation
+    ? Array.from(browserDocument.querySelectorAll('input, textarea, select, button'))
+    : [];
+
+  return Array.from(browserDocument.forms)
+    .filter((form) => form.hasAttribute('data-ssr-source'))
+    .map((form) => {
+      const fields = emulateAssociation
+        ? candidates.filter((field) => owner(field) === form)
+        : Array.from(form.elements).filter((field) => field.validity);
+      const controls = fields.map((field) => ({
+        source: field.getAttribute('data-ssr-source'),
+        tag: field.localName,
+        name: field.name,
+        willValidate: field.willValidate && (!emulateAssociation || !disabled(field)),
+        validity: validityFlags.filter((flag) => field.validity[flag]),
+      }));
+      return {
+        source: form.getAttribute('data-ssr-source'),
+        valid: emulateAssociation
+          ? controls.every((field) => !field.willValidate || field.validity.includes('valid'))
+          : form.checkValidity(),
+        controls,
+        entries: emulateAssociation
+          ? fields.flatMap(submitted)
+          : Array.from(new view.FormData(form), ([name, value]) => [
+              name,
+              typeof value === 'string'
+                ? value
+                : { name: value.name, size: value.size, type: value.type },
+            ]),
+      };
+    });
+}
+
 export function nativeFormValidity(document, html) {
   document.body.innerHTML = html;
-  for (const field of document.querySelectorAll('[form]')) {
-    if (!field.validity) continue;
-    const id = field.getAttribute('form');
-    const target = id && document.getElementById(id);
-    const owner = target?.localName === 'form' ? target : null;
-    // Happy DOM prefers the nearest ancestor form over an explicit form ID.
-    // Correct its form.elements membership before using its validity engine.
-    if (field.closest('form') !== owner) (owner ?? document.body).append(field);
-  }
-  return Array.from(document.forms)
-    .filter((form) => form.hasAttribute('data-ssr-source'))
-    .map((form) => ({
-      source: form.getAttribute('data-ssr-source'),
-      valid: form.checkValidity(),
-      controls: Array.from(form.elements)
-        .filter((field) => field.validity)
-        .map((field) => ({
-          source: field.getAttribute('data-ssr-source'),
-          tag: field.localName,
-          name: field.name,
-          willValidate: field.willValidate,
-          validity: validityFlags.filter((flag) => field.validity[flag]),
-        })),
-    }));
+  return formSnapshot(document, true);
 }

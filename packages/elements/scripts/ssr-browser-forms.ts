@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+
+import { defineBrowserCommand } from '@vitest/browser-playwright';
+
+import { withIsolatedPage } from './ssr-browser-command.ts';
+import { firstPaintDocuments } from './ssr-browser-documents.ts';
+import { documentedExamples } from './ssr-example-fixtures.mjs';
+import { composeExample } from './ssr-example-states.mjs';
+import { formSnapshot } from './ssr-form-validity.mjs';
+
+const externalForm = {
+  name: 'externally associated field in a disabled fieldset',
+  markup: `<form id="settings"><input type="checkbox" name="remember" checked></form>
+    <fieldset disabled><input name="address" form="settings" required></fieldset>`,
+};
+
+export const ssrNativeForms = defineBrowserCommand(async ({ page }) =>
+  withIsolatedPage(page, { javaScriptEnabled: false }, async (fixture) => {
+    const documents = await firstPaintDocuments(fixture);
+    let checked = 0;
+    for (const { name, markup } of [
+      externalForm,
+      ...documentedExamples.filter(({ markup }) => /<form[\s>]/iu.test(markup)),
+    ]) {
+      const input = composeExample(markup, true);
+      await documents.load(input);
+      // Playwright transfers the self-contained function without referring to node-side modules.
+      const expected = await fixture.evaluate(formSnapshot, undefined);
+      for (const shadow of ['declarative-shadow-dom', 'scoped'] as const) {
+        await documents.render(input, shadow);
+        assert.deepEqual(
+          await fixture.evaluate(formSnapshot, undefined),
+          expected,
+          `${name} (${shadow})`,
+        );
+        checked += expected.length;
+      }
+    }
+
+    const enabled = composeExample(
+      externalForm.markup.replace(/fieldset disabled/u, 'fieldset'),
+      true,
+    );
+    await documents.load(enabled);
+    const enabledForm = (await fixture.evaluate(formSnapshot, undefined))[0];
+    assert.equal(enabledForm?.valid, false, 'An external required control must validate in place');
+    await documents.load(composeExample(externalForm.markup, true));
+    const disabledForm = (await fixture.evaluate(formSnapshot, undefined))[0];
+    assert.equal(disabledForm?.valid, true);
+    assert.deepEqual(disabledForm?.entries, [['remember', 'on']]);
+    await documents.load(composeExample(externalForm.markup.replace(/ checked/u, ''), true));
+    const uncheckedForm = (await fixture.evaluate(formSnapshot, undefined))[0];
+    assert.deepEqual(uncheckedForm?.entries, []);
+    return checked;
+  }),
+);

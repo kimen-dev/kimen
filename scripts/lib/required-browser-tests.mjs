@@ -2,6 +2,9 @@ const requiredSsrTests = {
   'ssr-badge.browser.spec.ts': [
     'S1, S4, S13: the static badge remains styled and readable through all three SSR modes',
   ],
+  'ssr-forms.browser.spec.ts': [
+    'S16: native forms keep their ownership, validity and submitted values without scripts',
+  ],
   'ssr-upgrade.browser.spec.ts': [
     ...['disabled', 'delayed', 'normal'].map(
       (mode) => `S17: native form state in ${mode} mode (form)`,

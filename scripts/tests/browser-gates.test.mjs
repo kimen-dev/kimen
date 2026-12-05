@@ -781,9 +781,15 @@ test('S14 a green runner without executed acceptance tests fails discovery', asy
   ]);
   const badge = spec('ssr-badge', [[badgeTitle, 'passed']]);
   const upgrade = spec('ssr-upgrade', formCases);
+  const forms = spec('ssr-forms', [
+    [
+      'S16: native forms keep their ownership, validity and submitted values without scripts',
+      'passed',
+    ],
+  ]);
   assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
   assert.match(verifyBrowserDiscovery([unrelated, badge], true), /ssr-upgrade/u);
-  assert.equal(verifyBrowserDiscovery([badge, upgrade], true), undefined);
+  assert.equal(verifyBrowserDiscovery([badge, upgrade, forms], true), undefined);
   for (const [title] of formCases) {
     const skipped = spec(
       'ssr-upgrade',

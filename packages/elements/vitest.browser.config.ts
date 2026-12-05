@@ -13,6 +13,7 @@ import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import { ssrNativeForms } from './scripts/ssr-browser-forms.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
@@ -300,6 +301,7 @@ export default defineConfig({
         ssrValidation,
         ssrCssExperiment,
         ssrForm,
+        ssrNativeForms,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([

@@ -41,6 +41,37 @@ test('S2: generated scoped editors do not add invalidity to an authored form', a
   }
 });
 
+test('S2: native form snapshots retain fieldset context and optional checked values', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window();
+  try {
+    const markup = `<form id="settings" data-ssr-source="form">
+      <input type="checkbox" name="remember" checked>
+    </form>
+    <fieldset disabled><input name="address" form="settings" required></fieldset>`;
+    const { document } = window;
+    const [original] = nativeFormValidity(document, markup);
+    assert.equal(
+      document.querySelector('input[name="address"]').parentElement.localName,
+      'fieldset',
+    );
+    assert.equal(original.valid, true);
+    assert.deepEqual(original.entries, [['remember', 'on']]);
+    const [enabled] = nativeFormValidity(
+      document,
+      markup.replace(/fieldset disabled/u, 'fieldset'),
+    );
+    assert.equal(enabled.valid, false);
+    const [unchecked] = nativeFormValidity(document, markup.replace(/ checked/u, ''));
+    assert.deepEqual(unchecked.entries, []);
+    assert.deepEqual(unchecked.controls, original.controls);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
 test('S2: scoped markup hides unassigned source while preserving the original text for upgrade', async () => {
   const source = 'const sample = load(3);';
   const markup = `<ki-code-block language="js">${source}</ki-code-block>`;
