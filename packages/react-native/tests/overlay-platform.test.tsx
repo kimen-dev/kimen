@@ -20,6 +20,7 @@ import {
   I18nManager,
   Platform,
   Pressable,
+  StatusBar,
   Text,
 } from 'react-native';
 
@@ -266,15 +267,18 @@ it.each(['fitted', 'edge-to-edge'] as const)(
 );
 
 it.each([
-  { windowHeight: 600, bottom: 48 },
-  { windowHeight: 528, bottom: 72 },
+  { width: 320, height: 600, windowHeight: 600, bottom: 48, inline: 0 },
+  { width: 320, height: 600, windowHeight: 528, bottom: 72, inline: 0 },
+  { width: 600, height: 320, windowHeight: 320, bottom: 48, inline: 48 },
 ])(
-  'S10 keeps a drawer above the enforced Android navigation bar without host insets ($bottom dp)',
-  async ({ windowHeight, bottom }) => {
+  'S10 keeps a full Android drawer within fallback insets in a $width x $height window',
+  async ({ width, height, windowHeight, bottom, inline }) => {
     jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(I18nManager, 'isRTL', false);
+    jest.replaceProperty(StatusBar, 'currentHeight', 30);
     const device = DeviceInfo.getConstants();
     jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({ ...device, isEdgeToEdge: true });
-    const dimensions = { width: 320, height: 600, scale: 1, fontScale: 1 };
+    const dimensions = { width, height, scale: 1, fontScale: 1 };
     const getDimensions = Dimensions.get.bind(Dimensions);
     jest
       .spyOn(Dimensions, 'get')
@@ -286,25 +290,36 @@ it.each([
             : getDimensions(name),
       );
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
+    await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" size="100%" />);
     const root = modalContainer();
     const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
     const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
     const container = first([panel.parent].filter((node) => node !== null));
 
-    expect(styles(area).paddingBottom).toBe(bottom);
+    expect(styles(area)).toMatchObject({
+      paddingTop: 30,
+      paddingBottom: bottom,
+      paddingStart: inline,
+      paddingEnd: inline,
+    });
     expect(modal().props.navigationBarTranslucent).toBe(true);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
 
     const probe = process.env.KIMEN_NOTE_YOGA;
     if (!probe) return;
-    const [, , drawer] = measureYoga(probe, 320, 600, [
+    const [, , drawer] = measureYoga(probe, width, height, [
       yogaNode(-1, styles(area)),
       yogaNode(0, styles(container)),
-      yogaNode(1, { ...styles(panel), minHeight: 100 }),
+      yogaNode(1, styles(panel)),
+      yogaNode(2, { height }),
     ]);
     if (!drawer) throw new Error('Yoga did not report the drawer bounds');
-    expect(drawer.y + drawer.height).toBe(600 - bottom);
+    expect(drawer).toEqual({
+      x: inline,
+      y: 30,
+      width: width - 2 * inline,
+      height: height - 30 - bottom,
+    });
   },
 );
 

@@ -49,8 +49,10 @@ Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the hos
 insets and avoids that deprecated view. On Android, supplying insets presents
 modal windows edge to edge and pads their content within the system bars. Use
 insets relative to the full window. When Android enforces edge-to-edge and the
-host omits insets, Kimen reserves the greater of the screen-to-window height
-difference and the standard 48 dp navigation-bar height. Development builds
+host omits insets, Kimen reserves the status bar at the top and the greater of
+the screen-to-window height difference and the standard 48 dp navigation bar
+at the bottom. Landscape also reserves space on both inline edges for bars
+and cutouts. Development builds
 warn when an open modal uses this estimate. Supply the full window snapshot
 for device-specific bars and cutouts. Fitted Android windows use system
 padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
