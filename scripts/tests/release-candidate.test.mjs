@@ -912,10 +912,11 @@ test('refuses a tarball over its packed-size budget', async (t) => {
   );
 });
 
-test('S7 independent verification measures the bytes in the MCP gzip archive', async (t) => {
+test('S7 independent verification rejects an MCP archive above the measured packed cap', async (t) => {
   const fixture = await createRepositoryFixture(t);
   const { packed, unpacked } = packageContentRules[mcpName].budget;
-  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(packed + 1024));
+  // Keep the fixture within the old recompression-based cap.
+  await writeInPackage(fixture, mcpName, 'README.md', 'a'.repeat(1_390_000));
   const built = await buildFixture(t, fixture);
   const { directory } = await extractCandidate(t, built.archivePath);
   const files = new Map(
@@ -932,7 +933,7 @@ test('S7 independent verification measures the bytes in the MCP gzip archive', a
   const larger = gzipSync(tar, { level: 0 });
   assert.ok(original.length <= packed);
   assert.ok(tar.length <= unpacked);
-  assert.ok(larger.length > packed);
+  assert.ok(larger.length >= 1_400_000 && larger.length < 1_415_428);
   files.set(mcpFile, larger);
   const manifest = {
     ...built.manifest,

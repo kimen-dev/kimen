@@ -129,9 +129,9 @@ export const packageContentRules = Object.freeze({
     // The browser paste range fix measures 1,415,364 B pinned and
     // 5,573,481 B unpacked. Reserve 64 B.
     // Shared-prefix recovery measures 5,573,567 B unpacked. Reserve 64 B.
-    // The editor's selection and IME handlers bring the actual npm archive to
-    // 1,370,040 B packed and 5,573,915 B unpacked. Reserve 64 B for unpacked size.
-    budget: Object.freeze({ packed: 1_415_428, unpacked: 5_573_979 }),
+    // The actual npm archive measures 1,374,097 B packed with bundled zlib
+    // and 5,571,963 B unpacked. Reserve 64 B above each measurement.
+    budget: Object.freeze({ packed: 1_374_161, unpacked: 5_572_027 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
