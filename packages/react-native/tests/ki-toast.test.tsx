@@ -12,7 +12,6 @@ import {
   action,
   first,
   hosts,
-  material,
   paint,
   queuedSpeech,
   overlayTests,
@@ -20,7 +19,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-toast', 'ki-alert');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-toast', 'ki-alert');
 
 const title = 'Draft saved';
 const content = 'Your work is ready.';
@@ -172,8 +171,7 @@ it('S1 S2 S13 S35 S36 S40 S41 changes only the glyph by tone and follows the acc
   expect(hosts('RNSVGPath')[0]?.props.fill).not.toEqual(neutral);
   await view.rerender(overlayTheme(toast({ tone: 'unspecified' })));
   expect(hosts('RNSVGPath')[0]?.props.fill).toEqual(neutral);
-  await view.rerender(overlayTheme(toast(), { theme: material, scheme: 'dark' }));
-  expect(styles(surface()).backgroundColor).not.toBe(bg);
+  await expectProfilePaint(view, toast(), 'ki-toast-bg', () => styles(surface()).backgroundColor);
   expect(styles(surface()).borderWidth).toBeGreaterThan(0);
   expect(styles(surface()).boxShadow).toBeDefined();
   expect(animation).not.toHaveBeenCalled();

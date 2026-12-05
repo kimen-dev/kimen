@@ -74,6 +74,23 @@ export function paint(brush: unknown) {
       : brush;
 }
 
+export function svgStrokeColor(node: ReturnType<typeof hosts>[number]): string {
+  let opacity = Number(node.props.strokeOpacity ?? 1);
+  for (let layer: typeof node | null = node; layer; layer = layer.parent) {
+    opacity *= Number(layer.props.opacity ?? styles(layer).opacity ?? 1);
+  }
+  return svgColor(node.props.stroke, opacity);
+}
+
+export function svgColor(brush: unknown, opacity = 1): string {
+  const color = paint(brush);
+  if (typeof color !== 'number') throw new Error('Expected native paint');
+  const rgb = (color & 0xffffff).toString(16).padStart(6, '0');
+  return `#${rgb}${Math.round((color >>> 24) * opacity)
+    .toString(16)
+    .padStart(2, '0')}`;
+}
+
 export function first<T>(items: readonly T[]): T {
   const item = items[0];
   if (item === undefined) throw new Error('Expected a rendered host node');

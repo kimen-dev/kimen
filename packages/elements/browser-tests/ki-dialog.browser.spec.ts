@@ -17,6 +17,9 @@ import { whileKeyHeld } from './keyboard';
 import { moveToNewParent } from './reconnect';
 
 type CloseReason = 'method' | 'escape' | 'backdrop';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
+
 type KiCloseEvent = CustomEvent<{ reason: CloseReason }>;
 type KiDialogElement = HTMLElement & {
   close: () => Promise<void>;
@@ -149,15 +152,6 @@ function activeElementDeep(root: Document | ShadowRoot = document): Element | nu
     return activeElementDeep(active.shadowRoot);
   }
   return active;
-}
-
-function isInsideDialog(el: KiDialogElement, active: Element | null): boolean {
-  if (!active) {
-    return false;
-  }
-
-  const dialog = internalDialog(el);
-  return active === dialog || dialog.contains(active) || el.contains(active);
 }
 
 function footerButton(el: KiDialogElement, label: string): HTMLButtonElement {
@@ -353,27 +347,34 @@ describe('ki-dialog in a real browser', () => {
     expect(internalDialog(el).matches(':modal')).toBe(true);
   });
 
-  it('S2 footer action wired to close emits one method ki-close event', async () => {
+  it('S2 activating Cancel closes the modal and reports one method dismissal to the page', async () => {
     cleanup();
-    const el = await mountDialog();
+    const region = document.createElement('main');
+    document.body.append(region);
+    const el = await mountDialog({}, region);
     const cancel = footerButton(el, 'Cancel');
-    cancel.addEventListener('click', () => {
-      void el.close();
+    cancel.addEventListener('click', () => void el.close());
+    const events: KiCloseEvent[] = [];
+    region.addEventListener('ki-close', (event) => {
+      event.preventDefault();
+      events.push(event as KiCloseEvent);
     });
     await openDialog(el);
-    el.addEventListener('ki-close', (event) => {
-      event.preventDefault();
-    });
-    const closed = nextClose(el);
 
     await userEvent.click(cancel);
-    const event = await closed;
 
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
+    await expect.poll(() => events.map(({ detail }) => detail.reason)).toEqual(['method']);
+    expect(internalDialog(el).open).toBe(false);
     expect(el.open).toBe(false);
-    expect(event.bubbles).toBe(true);
-    expect(event.composed).toBe(true);
-    expect(event.cancelable).toBe(true);
-    expect(event.detail.reason).toBe('method');
+    expect(events[0]).toMatchObject({
+      target: el,
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    });
   });
 
   it('S3 clicking the backdrop does not close the dialog by default', async () => {
@@ -432,6 +433,10 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
     await waitFor(() => events.length === 1, 'method close emitted once');
     expect(events).toEqual(['method']);
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
+    expect(internalDialog(el).matches(':modal')).toBe(false);
 
     await el.close();
     await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -653,16 +658,26 @@ describe('ki-dialog in a real browser', () => {
     const withAutofocus = await mountDialog(
       {},
       document.body,
-      '<button type="button" autofocus>Keep account</button><button type="button">Delete</button>',
+      '<ki-button autofocus>Keep account</ki-button><button type="button">Delete</button>',
     );
     opener.addEventListener('click', () => {
       void withAutofocus.show();
     });
 
+    const keep = requireEl(withAutofocus, '[autofocus]');
+    await waitFor(
+      () => Boolean(keep.shadowRoot?.querySelector('button')),
+      'autofocus action rendered',
+    );
     opener.focus();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => withAutofocus.open, 'autofocus dialog opened');
-    expect(activeElementDeep()).toBe(withAutofocus.querySelector('[autofocus]'));
+    const keepButton = page.getByRole('button', { name: 'Keep account' });
+    await expect.poll(() => activeElementDeep()).toBe(keepButton.element());
+    const ring = getComputedStyle(keepButton.element());
+    expect(keepButton.element().matches(':focus-visible')).toBe(true);
+    expect(ring.outlineStyle).toBe('solid');
+    expect(parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
+    expect(ring.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
     await withAutofocus.close();
 
     const firstFocusable = await mountDialog(
@@ -873,27 +888,28 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
   });
 
-  it('S7 Tab from the last focusable action keeps focus inside the open dialog', async () => {
+  it('S7 Tab and Shift+Tab wrap between Close and Delete in a fullscreen dialog', async () => {
     cleanup();
     const behind = document.createElement('button');
     behind.textContent = 'Background action';
     document.body.append(behind);
-    const el = await mountDialog();
+    const el = await mountDialog(
+      { fullscreen: 'always' },
+      document.body,
+      '<button slot="footer" type="button" tabindex="0">Delete</button>',
+    );
     await openDialog(el);
+    const close = page.getByRole('button', { name: 'Close', exact: true });
     const deleteButton = footerButton(el, 'Delete');
 
     deleteButton.focus();
-    deleteButton.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        key: 'Tab',
-      }),
-    );
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => activeElementDeep()).toBe(close.element());
 
-    expect(activeElementDeep()).not.toBe(behind);
-    expect(isInsideDialog(el, activeElementDeep())).toBe(true);
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    await expect.element(deleteButton).toHaveFocus();
+    expect(internalDialog(el).matches(':modal')).toBe(true);
+    await el.close();
   });
 
   it('S8 Escape closes the dialog with reason escape and returns focus to the opener', async () => {
@@ -909,13 +925,19 @@ describe('ki-dialog in a real browser', () => {
     opener.focus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() => el.open, 'dialog opened from keyboard');
+    const reasons: CloseReason[] = [];
+    el.addEventListener('ki-close', (event) => reasons.push((event as KiCloseEvent).detail.reason));
     const closed = nextClose(el);
     await userEvent.keyboard('{Escape}');
-    const event = await closed;
+    await closed;
 
+    await expect
+      .element(page.getByRole('dialog', { name: 'Delete account?' }))
+      .not.toBeInTheDocument();
+    await expect.element(opener).toHaveFocus();
     expect(el.open).toBe(false);
-    expect(event.detail.reason).toBe('escape');
-    expect(document.activeElement).toBe(opener);
+    expect(internalDialog(el).matches(':modal')).toBe(false);
+    expect(reasons).toEqual(['escape']);
   });
 
   it('S9 exposes the open dialog as a named modal dialog with zero axe violations', async () => {
@@ -1001,34 +1023,31 @@ describe('ki-dialog in a real browser', () => {
   it('S11 material3 restyles the dialog surface and backdrop through tokens alone', async () => {
     cleanup();
     ensureTokens();
-    const baseline = await mountDialog();
-    await openDialog(baseline);
-    const baselineDialog = internalDialog(baseline);
-    const onmarsBg = getComputedStyle(baselineDialog).backgroundColor;
-    const onmarsRadius = getComputedStyle(baselineDialog).borderRadius;
-    await baseline.close();
-    baseline.remove();
-
     ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
     const el = await mountDialog();
     await openDialog(el);
     const dialog = internalDialog(el);
-    // Both themes paint a solid surface after #343. Check the fill change.
-    await waitFor(
-      () => getComputedStyle(dialog).backgroundColor !== onmarsBg,
-      'dialog surface repainted for material3',
-    );
-    const styles = getComputedStyle(dialog);
-    const backdrop = getComputedStyle(dialog, '::backdrop');
-
-    expect(styles.backgroundImage).toBe('none');
-    expect(styles.borderRadius).not.toBe(onmarsRadius);
+    const onmarsRadius = getComputedStyle(dialog).borderRadius;
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        const styles = getComputedStyle(dialog);
+        expect(styles.backgroundColor, `${theme} ${scheme} surface`).toBe(
+          resolvedColorToken('--ki-dialog-bg', scheme),
+        );
+        expect(styles.backgroundImage).toBe('none');
+        expect(
+          getComputedStyle(dialog, '::backdrop').backgroundColor,
+          `${theme} ${scheme} backdrop`,
+        ).toBe(resolvedColorToken('--ki-dialog-backdrop-bg', scheme));
+      }
+    }
+    expect(getComputedStyle(dialog).borderRadius).not.toBe(onmarsRadius);
     const footerStyle = getComputedStyle(requireEl(dialog, '[part="footer"]'));
     expect(footerStyle.paddingBlockStart).toBe('0px');
     expect(footerStyle.paddingBlockEnd).toBe('24px');
-    // The page behind stays dimmed under the second theme too.
-    expect(backdrop.backgroundColor).not.toMatch(/, 0\)$/u);
+    await el.close();
   });
 
   it('S1 S3 renders the solid onmars modal surface, typography, and centering', async () => {

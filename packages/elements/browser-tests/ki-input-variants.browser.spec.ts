@@ -12,12 +12,14 @@ import {
   parseColor,
   resetRoot,
   SCHEMES,
+  settleAnimations,
   surfaceOf,
   THEMES,
   themeDocument,
   uninstallKimen,
   unmountAll,
 } from './modes';
+import { resolvedColorToken } from './resolved-token';
 
 type TextField = HTMLElement & {
   maxlength: number | undefined;
@@ -31,6 +33,7 @@ type TextField = HTMLElement & {
 const tags = ['ki-input', 'ki-textarea'] as const;
 const appearances = ['outlined', 'filled'] as const;
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+const onmarsRadii = { xs: '6px', sm: '8px', md: '10px', lg: '12px', xl: '14px' } as const;
 const geometryCases = [
   { tag: 'ki-input', control: 'input', onmarsId: 'S30', materialId: 'S31', invalidId: 'S32' },
   { tag: 'ki-textarea', control: 'textarea', onmarsId: 'S26', materialId: 'S27', invalidId: 'S28' },
@@ -61,6 +64,28 @@ function part(host: Element, name: string): HTMLElement {
 function ringOf(field: HTMLElement) {
   const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(field);
   return { outlineColor, outlineOffset, outlineStyle, outlineWidth };
+}
+
+function focusPaintContrast(
+  field: HTMLElement,
+  restShadow: string,
+  canvas: ReturnType<typeof surfaceOf>,
+) {
+  const ring = ringOf(field);
+  const ratio = (ink: string) => contrast(over(parseColor(ink), canvas), canvas);
+  const outline =
+    ['solid', 'dashed', 'dotted', 'double'].includes(ring.outlineStyle) &&
+    parseFloat(ring.outlineWidth) > 0
+      ? ratio(ring.outlineColor)
+      : 0;
+  const shadow = getComputedStyle(field).boxShadow;
+  const layers = shadow === restShadow ? [] : shadow.split(/,(?![^()]*\))/u);
+  const shadows = layers.map((layer) => {
+    const color = /(?:rgba?|color)\([^)]*\)/u.exec(layer)?.[0];
+    const spread = layer.match(/-?[\d.]+px/gu)?.[3];
+    return color && spread && parseFloat(spread) > 0 && !layer.includes('inset') ? ratio(color) : 0;
+  });
+  return Math.max(outline, ...shadows);
 }
 
 function cornersOf(field: HTMLElement) {
@@ -136,7 +161,7 @@ it.for(tags)('S1 keeps labels above the fields and paints each appearance on %s'
 });
 
 for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
-  it(`${onmarsId} uses the default field's radius at every size with no focus indicator on ${tag}`, async () => {
+  it(`${onmarsId} uses the default field's radius at every size with a focus ring and unchanged bottom edge on ${tag}`, async () => {
     const fixture = await mount(
       sizes
         .flatMap((size) =>
@@ -151,7 +176,7 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
     for (const size of sizes) {
       const reference = fieldOf(fixture, `default ${size}`).field;
       const corners = cornersOf(reference);
-      expect(Number.parseFloat(corners[0] ?? '')).toBeGreaterThan(0);
+      expect(corners).toEqual(Array(4).fill(onmarsRadii[size]));
       for (const appearance of appearances) {
         const { host, field } = fieldOf(fixture, `${appearance} ${size}`);
         expect(cornersOf(field)).toEqual(corners);
@@ -163,9 +188,15 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
           style.borderBlockEndWidth,
         ]).toEqual(Array(4).fill(getComputedStyle(reference).borderBlockEndWidth));
         const bottom = bottomEdge(style);
+        const restShadow = style.boxShadow;
 
         part(host, control).focus();
-        expect(ringOf(field).outlineStyle).toBe('solid');
+        await settleAnimations();
+        expect(
+          focusPaintContrast(field, restShadow, surfaceOf(fixture)),
+          `${tag} ${appearance} ${size}`,
+        ).toBeGreaterThanOrEqual(3);
+        expect(cornersOf(field)).toEqual(corners);
         expect(bottomEdge(style)).toEqual(bottom);
         part(host, control).blur();
       }
@@ -205,11 +236,24 @@ for (const { tag, control, onmarsId, materialId, invalidId } of geometryCases) {
         style.borderBlockEndWidth,
       ]).toEqual(['0px', '0px', '0px', '1px']);
 
+      const restIndicator = colorChannels(style.borderBlockEndColor);
       part(host, control).focus();
+      await settleAnimations();
+      expect(cornersOf(field)).toEqual(['4px', '4px', '0px', '0px']);
+      expect(
+        edgesOf(style)
+          .slice(0, 3)
+          .map(([width]) => width),
+      ).toEqual(['0px', '0px', '0px']);
       expect(style.borderBlockEndWidth).toBe('2px');
-      expect(colorChannels(style.borderBlockEndColor)).toEqual(
-        colorChannels(ringOf(field).outlineColor),
-      );
+      expect(colorChannels(style.borderBlockEndColor)).not.toEqual(restIndicator);
+      const expected = resolvedColorToken(`--${tag}-focus-ring-color`, 'light');
+      const surface = over(parseColor(style.backgroundColor), surfaceOf(fixture));
+      const focusedInk = parseColor(style.borderBlockEndColor);
+      expect(colorChannels(style.borderBlockEndColor)).toEqual(colorChannels(expected));
+      expect(colorChannels(ringOf(field).outlineColor)).toEqual(colorChannels(expected));
+      expect(contrast(over(focusedInk, surface), surface)).toBeGreaterThanOrEqual(3);
+      part(host, control).blur();
     }
   });
 

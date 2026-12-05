@@ -10,7 +10,13 @@ import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-input';
-import { fields, renderFields } from './fields-support.js';
+import {
+  expectMaterialFieldGeometry,
+  expectOnmarsFieldGeometry,
+  fields,
+  fieldSizes,
+  renderFields,
+} from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const editor = () => screen.getByLabelText('Email');
@@ -99,7 +105,7 @@ it('S5 S6 S10 S23 S25 S33 S34 exposes type, label and autofill independently', a
   expect(editor()).toHaveProp('secureTextEntry', false);
 });
 
-it('S16 S17 S18 S29 S30 S31 S32 applies appearance, error and layout tokens', async () => {
+it('S16 S17 S18 S29 S32 applies appearance, error and layout tokens', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const control = (
     <KiInput
@@ -169,3 +175,23 @@ it('S10 announces the localized required instruction and the AI affix independen
   expect(screen.getByLabelText('Destino (obligatorio)')).toBeOnTheScreen();
   expect(screen.getByLabelText('Sugerido por IA')).toHaveProp('accessible', true);
 });
+
+it.each(fieldSizes)(
+  'S30 preserves onmars %s corners and bottom edge while showing focus',
+  (size, radius) =>
+    expectOnmarsFieldGeometry(
+      (appearance) => <KiInput label="Geometry" size={size} appearance={appearance} />,
+      [tokens],
+      radius,
+    ),
+);
+
+it.each(fieldSizes.map(([size]) => size))(
+  'S31 keeps Material 3 %s geometry and thickens the filled focus indicator',
+  (size) =>
+    expectMaterialFieldGeometry(
+      (appearance) => <KiInput label="Geometry" size={size} appearance={appearance} />,
+      [materialTokens],
+      'ki-input',
+    ),
+);

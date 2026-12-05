@@ -5,7 +5,7 @@ import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as nativeTokenGroup } from '@kimen/react-native/theme/onmars/ki-chart';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 
 import { first, hosts, paint, svgHost } from './support.js';
@@ -55,7 +55,7 @@ it('S8 explains an unavailable dataset', async () => {
   expect(screen.getByText('No data to display')).toBeOnTheScreen();
 });
 
-it('S1 S4 S9 S13 draws and activates a measured, horizontally scrollable comparison', async () => {
+it('S4 S13 draws and activates a horizontally scrollable comparison', async () => {
   const onKiSelect = jest.fn();
   const data = {
     rows: Array.from({ length: 16 }, (_, index) => ({
@@ -64,74 +64,333 @@ it('S1 S4 S9 S13 draws and activates a measured, horizontally scrollable compari
       series: 'Actual',
     })),
   };
-  const rendered = await renderData(<KiChart {...props} data={data} onKiSelect={onKiSelect} />, [
-    nativeTokenGroup,
-  ]);
+  await renderData(<KiChart {...props} data={data} onKiSelect={onKiSelect} />, [nativeTokenGroup]);
   expect(hosts('RNSVGPath').length).toBeGreaterThanOrEqual(16);
   expect(svgHost().props.vbWidth).toBeGreaterThanOrEqual(16 * 44);
   const target = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
   await fireEvent.press(target, { nativeEvent: { locationX: 120, locationY: 72 } });
   expect(onKiSelect).toHaveBeenCalledTimes(1);
-  const before = first(hosts('RNSVGPath')).props.d;
-  await rendered.rerender(
-    dataView(
-      <KiChart
-        {...props}
-        orientation="horizontal"
-        stacked
-        color={{ field: 'series' }}
-        data={data}
-      />,
-      [nativeTokenGroup],
+});
+
+const aprilActual = { month: 'April', revenue: 20, series: 'Actual' };
+const mayActual = { month: 'May', revenue: 60, series: 'Actual' };
+const comparisonRows = [
+  aprilActual,
+  { month: 'April', revenue: 40, series: 'Forecast' },
+  mayActual,
+  { month: 'May', revenue: 20, series: 'Forecast' },
+];
+
+function coordinates(path: string) {
+  return (path.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/giu) ?? []).map(Number);
+}
+
+function bars() {
+  return hosts('RNSVGPath').map((path) => {
+    const { d } = path.props as { d: string };
+    const matrix = path.parent?.props.matrix as number[] | undefined;
+    if (!matrix) throw new Error('Expected the bar placement matrix');
+    const [a, b, c, dScale, x, y] = matrix;
+    const length = -Math.min(...coordinates(d));
+    // The final quadratic ends on the bar's far edge before it returns to zero.
+    const tip = /Q([^Q]+)V0Z$/u.exec(d)?.[1];
+    if (!tip) throw new Error('Expected the bar tip');
+    const width = Number(coordinates(tip)[0]);
+    return {
+      axes: [a, b, c, dScale],
+      x: Number(x),
+      y: Number(y),
+      length,
+      width,
+      horizontalLength: Math.abs(Number(c)) * length,
+    };
+  });
+}
+
+it('S1 positions single, grouped, stacked and horizontal bars on common baselines', async () => {
+  const single = <KiChart {...props} data={{ rows: [aprilActual, mayActual] }} />;
+  const series = { ...props, color: { field: 'series' }, data: { rows: comparisonRows } };
+  const view = await renderData(single, [nativeTokenGroup]);
+  const gap = 2;
+
+  const singleBars = bars();
+  const singleScale = measureScale('y');
+  expect(singleBars).toHaveLength(2);
+  [aprilActual, mayActual].forEach(({ month, revenue }, index) => {
+    const bar = first(singleBars.slice(index));
+    expect(bar.axes).toEqual([1, 0, 0, 1]);
+    expect(bar.x + bar.width / 2).toBeCloseTo(labelCoordinate(month, 'x'));
+    expect(bar.y).toBeCloseTo(singleScale(0));
+    expect(bar.y - bar.length).toBeCloseTo(singleScale(revenue));
+  });
+
+  await view.rerender(dataView(<KiChart {...series} />, [nativeTokenGroup]));
+  const grouped = bars();
+  const groupedScale = measureScale('y');
+  expect(grouped).toHaveLength(comparisonRows.length);
+  for (const [index, { month, revenue }] of comparisonRows.entries()) {
+    const bar = first(grouped.slice(index));
+    const center = labelCoordinate(month, 'x');
+    expect(bar.axes).toEqual([1, 0, 0, 1]);
+    expect(bar.y).toBeCloseTo(groupedScale(0));
+    expect(bar.y - bar.length).toBeCloseTo(groupedScale(revenue));
+    const offset = (bar.width + gap) / 2;
+    expect(bar.x + bar.width / 2).toBeCloseTo(center + (index % 2 === 0 ? -offset : offset));
+  }
+
+  await view.rerender(dataView(<KiChart {...series} stacked />, [nativeTokenGroup]));
+  const stacked = bars();
+  const stackedScale = measureScale('y');
+  expect(stacked).toHaveLength(comparisonRows.length);
+  let total = 0;
+  comparisonRows.forEach(({ month, revenue }, index) => {
+    const bar = first(stacked.slice(index));
+    const upper = index % 2 === 1;
+    const start = upper ? total : 0;
+    total = start + revenue;
+    const segmentGap = upper ? gap : 0;
+    expect(bar.axes).toEqual([1, 0, 0, 1]);
+    expect(bar.x + bar.width / 2).toBeCloseTo(labelCoordinate(month, 'x'));
+    expect(bar.y).toBeCloseTo(stackedScale(start) - segmentGap);
+    expect(bar.length + segmentGap).toBeCloseTo(stackedScale(start) - stackedScale(total));
+    expect(bar.y - bar.length).toBeCloseTo(stackedScale(total));
+  });
+
+  await view.rerender(
+    dataView(<KiChart {...series} orientation="horizontal" />, [nativeTokenGroup]),
+  );
+  const horizontal = bars();
+  const horizontalScale = measureScale('x');
+  expect(horizontal).toHaveLength(comparisonRows.length);
+  comparisonRows.forEach(({ month, revenue }, index) => {
+    const bar = first(horizontal.slice(index));
+    const center = labelCoordinate(month, 'y');
+    expect(bar.axes).toEqual([0, 1, -1, 0]);
+    expect(bar.x).toBeCloseTo(horizontalScale(0));
+    expect(bar.x + bar.horizontalLength).toBeCloseTo(horizontalScale(revenue));
+    const offset = (bar.width + gap) / 2;
+    expect(bar.y + bar.width / 2).toBeCloseTo(center + (index % 2 === 0 ? -offset : offset));
+  });
+});
+
+const trendRows = [
+  { month: 1, revenue: 20 },
+  { month: 2, revenue: 80 },
+  { month: 5, revenue: 40 },
+];
+
+const trend: KiChartProps = {
+  ...props,
+  x: { field: 'month', type: 'quantitative' },
+  y: { field: 'revenue', type: 'quantitative', zero: true },
+  data: { rows: trendRows },
+};
+
+function labelText(label: ReturnType<typeof chartLabel>) {
+  return String(first(label.children.filter((child) => typeof child !== 'string')).props.content);
+}
+
+function scale(ticks: readonly { value: number; position: number }[]) {
+  const start = first(ticks);
+  const end = first(ticks.slice(-1));
+  expect(end.value).not.toBe(start.value);
+  return (value: number) =>
+    start.position +
+    ((value - start.value) / (end.value - start.value)) * (end.position - start.position);
+}
+
+function measureScale(axis: 'x' | 'y') {
+  // Each measure tick and its grid line share a group. The standalone
+  // zero-baseline line has no label and does not participate in the scale.
+  return scale(
+    hosts('RNSVGLine').flatMap((line) => {
+      const label = line.parent?.children.find(
+        (child) => typeof child !== 'string' && child.type === 'RNSVGText',
+      );
+      return label && typeof label !== 'string'
+        ? [{ value: Number(labelText(label)), position: Number(line.props[`${axis}1`]) }]
+        : [];
+    }),
+  );
+}
+
+it.each(['line', 'area', 'scatter'] as const)(
+  'S2 places %s marks on proportional X and Y measure scales',
+  async (type) => {
+    await renderData(<KiChart {...trend} type={type} />, [nativeTokenGroup]);
+    const yAt = measureScale('y');
+    const xAt =
+      type === 'scatter'
+        ? scale(
+            hosts('RNSVGText')
+              .filter((label) => coordinateOf(label, 'y') === Number(svgHost().props.vbHeight) - 20)
+              .map((label) => ({
+                value: Number(labelText(label)),
+                position: coordinateOf(label, 'x'),
+              })),
+          )
+        : (value: number) => labelCoordinate(String(value), 'x');
+    const expected = trendRows.flatMap(({ month, revenue }) => [
+      expect.closeTo(xAt(month)),
+      expect.closeTo(yAt(revenue)),
+    ]);
+
+    if (type === 'scatter') {
+      expect(
+        hosts('RNSVGCircle').flatMap(({ props }) => [Number(props.cx), Number(props.cy)]),
+      ).toEqual(expected);
+      return;
+    }
+    const paths = hosts('RNSVGPath').map(({ props }) => String(props.d));
+    const line = first(paths.filter((path) => !path.endsWith('Z')));
+    expect(coordinates(line)).toEqual(expected);
+    if (type === 'area') {
+      const area = first(paths.filter((path) => path.endsWith('Z')));
+      const lineVertices = coordinates(line);
+      const fillVertices = coordinates(area);
+      expect(fillVertices).toHaveLength(lineVertices.length + 4);
+      expect(fillVertices.slice(0, lineVertices.length)).toEqual(lineVertices);
+
+      const [left, , , , right] = lineVertices;
+      const [rightEdge, rightBase, leftEdge, leftBase] = fillVertices.slice(lineVertices.length);
+      expect(rightEdge).toBeCloseTo(Number(right), 2);
+      expect(leftEdge).toBeCloseTo(Number(left), 2);
+      const zero = hosts('RNSVGLine').at(-1)?.props;
+      expect(Number(zero?.y1)).toBeCloseTo(yAt(0));
+      expect(rightBase).toBe(Number(zero?.y1));
+      expect(leftBase).toBe(Number(zero?.y2));
+      expect(rightBase).toBeGreaterThan(Math.max(...lineVertices.filter((_, index) => index % 2)));
+    }
+  },
+);
+
+function chartLabel(text: string) {
+  return first(
+    hosts('RNSVGText').filter((node) =>
+      node.children.some((child) => typeof child !== 'string' && child.props.content === text),
     ),
   );
-  expect(first(hosts('RNSVGPath')).props.d).not.toBe(before);
-});
+}
 
-it('S2 draws trend, area and scatter marks on the same pair of measures', async () => {
-  const points: KiChartProps = {
-    ...props,
-    x: { field: 'month', type: 'quantitative' },
-    data: {
-      rows: [
-        { month: 1, revenue: 52 },
-        { month: 2, revenue: 80 },
-      ],
-    },
-  };
-  const view = await renderData(<KiChart {...points} type="line" />, [nativeTokenGroup]);
-  expect(hosts('RNSVGPath').length).toBeGreaterThan(0);
-  await view.rerender(dataView(<KiChart {...points} type="area" />, [nativeTokenGroup]));
-  expect(hosts('RNSVGPath').length).toBeGreaterThan(1);
-  await view.rerender(dataView(<KiChart {...points} type="scatter" />, [nativeTokenGroup]));
-  expect(hosts('RNSVGCircle')).toHaveLength(2);
-});
+function labelCoordinate(label: string, axis: 'x' | 'y') {
+  return coordinateOf(chartLabel(label), axis);
+}
 
-it('S3 identifies donut parts and exposes their shares', async () => {
+function coordinateOf(label: ReturnType<typeof chartLabel>, axis: 'x' | 'y') {
+  const { props } = label;
+  const geometry = props as { x: number[]; y: number[]; matrix?: number[] };
+  const component = axis === 'x' ? 0 : 3;
+  // react-native-svg passes the font-scaled coordinates and the inverse scale
+  // separately to the native text host. Compare positions in viewBox units.
+  return Number(geometry[axis][0]) * (geometry.matrix?.[component] ?? 1);
+}
+
+function outerArc(path: string, [cx, cy]: readonly [number, number]) {
+  const match = /^M([^A]+)A([^L]+)L/u.exec(path);
+  const move = match?.[1];
+  const arc = match?.[2];
+  if (!move || !arc) throw new Error('Expected the outer arc of a donut slice');
+  const [startX, startY] = coordinates(move);
+  const [, , , large, sweep, endX, endY] = coordinates(arc);
+  const angle = (x: number | undefined, y: number | undefined) =>
+    Math.atan2(Number(x) - cx, cy - Number(y));
+  const turn = 2 * Math.PI;
+  const span = (angle(endX, endY) - angle(startX, startY) + turn) % turn;
+  expect(sweep).toBe(1);
+  expect(large).toBe(Number(span > Math.PI));
+  return { start: [startX, startY], end: [endX, endY], span };
+}
+
+it('S3 draws a ring, centers the total and names every donut share', async () => {
   await renderData(
     <KiChart
       {...props}
       centerLabel="Total revenue"
       type="donut"
-      data={{ rows: [april, { month: 'May', revenue: 48 }] }}
+      data={{
+        rows: [
+          { month: 'April', revenue: 75 },
+          { month: 'May', revenue: 25 },
+        ],
+      }}
     />,
     [nativeTokenGroup],
   );
-  expect(hosts('RNSVGPath')).toHaveLength(2);
-  expect(screen.getByText('April · 52 · 52%')).toBeOnTheScreen();
+  const arcs = hosts('RNSVGPath').map(({ props }) => String(props.d));
+  expect(arcs).toHaveLength(2);
+  expect(new Set(arcs).size).toBe(2);
+  const radii = arcs.map((arc) =>
+    [...arc.matchAll(/A([\d.]+),/gu)].map((match) => Number(match[1])),
+  );
+  expect(radii[0]).toEqual(radii[1]);
+  expect(radii[0]).toHaveLength(2);
+  expect(radii[0]?.[0]).toBeGreaterThan(radii[0]?.[1] ?? 0);
+  expect(radii[0]?.[1]).toBeGreaterThan(0);
+
+  const center = labelCoordinate('100', 'x');
+  expect(center).toBeCloseTo(Number(svgHost().props.vbWidth) / 2);
+  const centerY = Number(svgHost().props.vbHeight) / 2;
+  const [aprilArc, mayArc] = arcs.map((arc) => outerArc(arc, [center, centerY]));
+  const radius = Number(radii[0]?.[0]);
+  const top = [expect.closeTo(center), expect.closeTo(centerY - radius)];
+  expect(aprilArc?.start).toEqual(top);
+  expect(aprilArc?.span).toBeCloseTo(1.5 * Math.PI);
+  expect(mayArc?.start).toEqual(
+    aprilArc?.end.map((coordinate) => expect.closeTo(Number(coordinate))),
+  );
+  expect(mayArc?.span).toBeCloseTo(0.5 * Math.PI);
+  expect(mayArc?.end).toEqual(top);
+  expect(labelCoordinate('Total revenue', 'x')).toBe(center);
+  expect(labelCoordinate('100', 'y')).toBeLessThan(labelCoordinate('Total revenue', 'y'));
+  expect(screen.getByText('April · 75 · 75%')).toBeOnTheScreen();
+  expect(screen.getByText('May · 25 · 25%')).toBeOnTheScreen();
 });
 
-it('S10 uses stronger grid and baseline inks in increased contrast', async () => {
-  const graphic = <KiChart {...props} />;
-  const view = await renderData(graphic, [nativeTokenGroup], { scheme: 'light' });
-  const before = first(hosts('RNSVGLine')).props.stroke;
-  await view.rerender(
-    dataView(graphic, [nativeTokenGroup], {
-      scheme: 'light',
-      theme: (options) => selectNativeTheme({ ...options, increasedContrast: true }),
-    }),
-  );
-  expect(first(hosts('RNSVGLine')).props.stroke).not.toEqual(before);
+it('S9 remeasures the mounted RTL plot and keeps April to the right of May', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  const getDimensions = Dimensions.get.bind(Dimensions);
+  jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({
+    ...getDimensions(name),
+    fontScale: 1,
+  }));
+  await renderData(<KiChart {...props} data={{ rows: [april, { month: 'May', revenue: 48 }] }} />, [
+    nativeTokenGroup,
+  ]);
+  const frame = first(hosts('View').filter(({ props }) => typeof props.onLayout === 'function'));
+  const resize = (width: number) =>
+    fireEvent(frame, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width, height: 200 } },
+    });
+  const labelX = (text: string) => labelCoordinate(text, 'x');
+
+  const expectViewportFit = (width: number) => {
+    expect(svgHost().props.vbWidth).toBe(width);
+    expect(Number(svgHost().props.bbWidth)).toBe(width);
+    expect(first(hosts('RCTScrollView')).props.scrollEnabled).toBe(false);
+    const yAt = measureScale('y');
+    const marks = bars();
+    expect(marks).toHaveLength(2);
+    [april, { month: 'May', revenue: 48 }].forEach(({ month, revenue }, index) => {
+      const bar = first(marks.slice(index));
+      expect(bar.axes).toEqual([1, 0, 0, 1]);
+      expect(bar.x + bar.width / 2).toBeCloseTo(labelX(month));
+      expect(bar.y).toBeCloseTo(yAt(0));
+      expect(bar.y - bar.length).toBeCloseTo(yAt(revenue));
+    });
+  };
+
+  await resize(320);
+  expectViewportFit(320);
+  const wide = labelX('April') - labelX('May');
+  expect(wide).toBeGreaterThan(0);
+
+  await resize(180);
+  expectViewportFit(180);
+  const [right, left] = [labelX('April'), labelX('May')];
+  expect(left).toBeGreaterThan(0);
+  expect(right).toBeLessThan(180);
+  expect(right - left).toBeGreaterThan(0);
+  expect(right - left).toBeLessThan(wide);
 });
 
 const matrix: KiChartProps = {
@@ -248,8 +507,12 @@ it('S24 S30 lists reference measurements and repaints histogram bins', async () 
   );
   expect(hosts('RNSVGPath').map(({ props }) => paint(props.fill))).toContain(paint('#112244'));
   await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
-  expect(screen.getByRole('button', { name: /20.*30.*2/ })).toBeOnTheScreen();
-  expect(screen.getByText(/Reference.*15/)).toBeOnTheScreen();
+  const rows = screen.getAllByRole('button', { name: /^\d+–\d+, value \d+$/u });
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toHaveAccessibleName('0–10, value 1');
+  expect(rows[1]).toHaveAccessibleName('10–20, value 1');
+  expect(rows[2]).toHaveAccessibleName('20–30, value 2');
+  expect(screen.getByText('Range Reference, Count —, Reference value 15')).toBeOnTheScreen();
 });
 
 it('S25 gives the bar and overlay value for one category', async () => {

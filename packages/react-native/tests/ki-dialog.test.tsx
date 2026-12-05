@@ -9,7 +9,6 @@ import {
   action,
   first,
   hosts,
-  material,
   measurePanel,
   modal,
   modalContainer,
@@ -18,7 +17,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-dialog');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-dialog');
 
 const heading = 'Delete account';
 
@@ -108,19 +107,12 @@ it('S8 uses accessibility escape on iOS', async () => {
 it('S5 S11 S12 S13 S14 S18 uses token-backed scheme, reading direction and a wrapping footer', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const surface = () => styles(first(hosts('View').filter((node) => node.props.role === 'dialog')));
-  const view = await renderOverlay(
-    <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />,
+  const dialog = (
+    <KiDialog heading={heading} open confirmLabel="Delete" fullscreen={'bogus' as 'never'} />
   );
+  const view = await renderOverlay(dialog, { scheme: 'light' });
   expect(surface()).toMatchObject({ direction: 'rtl', opacity: 1 });
-  const firstPaint = surface().backgroundColor;
-  await view.rerender(
-    overlayTheme(<KiDialog heading={heading} open confirmLabel="Delete" />, {
-      theme: material,
-      scheme: 'dark',
-      density: 'compact',
-    }),
-  );
-  expect(surface().backgroundColor).not.toBe(firstPaint);
+  await expectProfilePaint(view, dialog, 'ki-dialog-bg', () => surface().backgroundColor);
   expect(hosts('View').some((node) => styles(node).flexWrap === 'wrap')).toBe(true);
   expect(screen.getByText(heading).props.numberOfLines).toBeUndefined();
   expect(modal().props.animationType).toBe('none');

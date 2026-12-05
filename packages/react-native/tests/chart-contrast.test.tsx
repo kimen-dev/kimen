@@ -5,7 +5,7 @@ import { KiChart } from '@kimen/react-native/ki-chart';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { formContrast } from '../src/form-contrast.js';
-import { first, hosts, paint, svgHost } from './support.js';
+import { first, hosts, styles, svgColor, svgHost, svgStrokeColor } from './support.js';
 import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const onmars = themeSelector('onmars');
@@ -23,15 +23,6 @@ function area(count: number) {
     { month: 'April', revenue: 52, series: `Series ${String(index + 1)}` },
     { month: 'May', revenue: 80, series: `Series ${String(index + 1)}` },
   ]).flat();
-}
-
-function css(brush: unknown, opacity = 1): string {
-  const color = paint(brush);
-  if (typeof color !== 'number') throw new Error('Expected native paint');
-  const rgb = (color & 0xffffff).toString(16).padStart(6, '0');
-  return `#${rgb}${Math.round((color >>> 24) * opacity)
-    .toString(16)
-    .padStart(2, '0')}`;
 }
 
 function blend(over: string, under: string): string {
@@ -65,8 +56,8 @@ function expectLabelHalo(name: string | number, surface: string) {
   expect(halo.props.x).toEqual(ink.props.x);
   expect(halo.props.y).toEqual(ink.props.y);
   expect(Number(halo.props.strokeWidth)).toBeGreaterThan(0);
-  const inkColor = css(ink.props.fill);
-  expect(formContrast(inkColor, css(halo.props.stroke), surface)).toBeGreaterThanOrEqual(4.5);
+  const inkColor = svgColor(ink.props.fill);
+  expect(formContrast(inkColor, svgColor(halo.props.stroke), surface)).toBeGreaterThanOrEqual(4.5);
   return inkColor;
 }
 
@@ -100,7 +91,7 @@ it('S28 keeps Sankey endpoint labels readable over the inactive and active flow'
   expect(Number(flow().props.fillOpacity)).toBe(1);
   const ink = expectLabelHalo('Intake 100', surface);
   expectLabelHalo('Resolved 100', surface);
-  expect(formContrast(ink, css(flow().props.fill), surface)).toBeLessThan(4.5);
+  expect(formContrast(ink, svgColor(flow().props.fill), surface)).toBeLessThan(4.5);
 });
 
 it('S26 paints a readable radar label above the plot marks', async () => {
@@ -125,6 +116,56 @@ it('S26 paints a readable radar label above the plot marks', async () => {
   );
   expectLabelHalo('Quality', surface);
 });
+
+it.each(themeProfiles.filter((profile) => !profile.increasedContrast))(
+  'S10 increases grid and zero-baseline contrast independently in $name $scheme',
+  async ({ name, scheme }) => {
+    const theme = themeSelector(name);
+    const group = first(themeGroups(name, 'ki-chart'));
+    const chart = (increasedContrast: boolean) => (
+      <KimenThemeProvider
+        theme={(options) => theme({ ...options, increasedContrast })}
+        scheme={scheme}
+        groups={[group]}
+      >
+        <KiChart {...base} type="bar" data={{ rows: [{ month: 'April', revenue: 52 }] }} />
+      </KimenThemeProvider>
+    );
+    const contrastOfLines = () => {
+      const surface = styles(first(hosts('View'))).backgroundColor;
+      if (typeof surface !== 'string') throw new Error('Expected chart surface');
+      const lines = hosts('RNSVGLine');
+      const plot = first(lines).props;
+      expect(Math.abs(Number(plot.x2) - Number(plot.x1))).toBeGreaterThan(
+        Number(svgHost().props.vbWidth) / 2,
+      );
+      return lines.map((line) => {
+        const { props } = line;
+        expect([props.x1, props.x2]).toEqual([plot.x1, plot.x2]);
+        expect(props.y1).toBe(props.y2);
+        expect(Number(props.strokeWidth)).toBeGreaterThan(0);
+        return {
+          y: Number(props.y1),
+          contrast: formContrast(svgStrokeColor(line), surface, surface),
+        };
+      });
+    };
+    const view = await render(chart(false));
+    const normal = contrastOfLines();
+    const baseline = normal.at(-1);
+    expect(normal.length).toBeGreaterThan(2);
+    expect(baseline?.y).toBe(Math.max(...normal.map(({ y }) => y)));
+
+    await view.rerender(chart(true));
+
+    const more = contrastOfLines();
+    expect(more.map(({ y }) => y)).toEqual(normal.map(({ y }) => y));
+    normal.forEach(({ contrast }, index) => {
+      expect(more[index]?.contrast).toBeGreaterThanOrEqual(3);
+      expect(more[index]?.contrast).toBeGreaterThan(contrast);
+    });
+  },
+);
 
 it.each(themeProfiles)(
   'S4 keeps both guide bands distinct across area fills in $name $scheme contrast=$increasedContrast',
@@ -161,14 +202,16 @@ it.each(themeProfiles)(
       const [halo, ink] = guides;
       if (!halo || !ink) throw new Error('Expected guide bands');
       expect(Number(halo.strokeWidth)).toBeGreaterThan(Number(ink.strokeWidth));
-      expect(formContrast(css(ink.stroke), css(halo.stroke), surface)).toBeGreaterThanOrEqual(3);
+      expect(
+        formContrast(svgColor(ink.stroke), svgColor(halo.stroke), surface),
+      ).toBeGreaterThanOrEqual(3);
       let fill = surface;
       for (const layer of areaFills) {
-        fill = blend(css(layer.fill, layer.opacity), fill);
+        fill = blend(svgColor(layer.fill, layer.opacity), fill);
         expect(
           Math.max(
-            formContrast(css(ink.stroke), fill, surface),
-            formContrast(css(halo.stroke), fill, surface),
+            formContrast(svgColor(ink.stroke), fill, surface),
+            formContrast(svgColor(halo.stroke), fill, surface),
           ),
         ).toBeGreaterThanOrEqual(3);
       }
@@ -223,6 +266,6 @@ it.each(themeProfiles)(
             .length > 0,
       ),
     );
-    expect(formContrast(css(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(formContrast(svgColor(code.props.fill), ink, surface)).toBeGreaterThanOrEqual(4.5);
   },
 );

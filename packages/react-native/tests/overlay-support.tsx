@@ -1,10 +1,14 @@
-import { afterEach, beforeEach, jest } from '@jest/globals';
+import { afterEach, beforeEach, expect, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, AppState, View } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import type { KimenThemeProviderProps, NativeComponentTag } from '@kimen/react-native/theme';
+import type {
+  KimenThemeProviderProps,
+  NativeComponentTag,
+  NativeComponentTokens,
+} from '@kimen/react-native/theme';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 
 import { first, state } from './support.js';
@@ -42,7 +46,26 @@ export function overlayTests(...tags: readonly NativeComponentTag[]) {
       </KimenThemeProvider>
     );
   }
+  async function expectProfilePaint(
+    view: Awaited<ReturnType<typeof render>>,
+    node: ReactElement,
+    token: keyof NativeComponentTokens,
+    actual: () => unknown,
+  ) {
+    for (const name of ['onmars', 'material3'] as const) {
+      const group = first(themeGroups(name, first(tags)));
+      const theme = themeSelector(name);
+      for (const scheme of ['light', 'dark'] as const) {
+        const expected = group.select({ scheme })[token];
+        expect(typeof expected).toBe('string');
+        await view.rerender(overlayTheme(node, { theme, scheme }));
+        expect({ name, scheme, paint: actual() }).toEqual({ name, scheme, paint: expected });
+      }
+    }
+  }
+
   return {
+    expectProfilePaint,
     overlayTheme,
     renderOverlay: (node: ReactElement, settings?: Settings) =>
       render(overlayTheme(node, settings)),

@@ -12,6 +12,8 @@ import { expectAccessible } from './axe';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { disableComponentEffectShadows } from './flat-effects';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiAlertElement = HTMLElement & {
   dismissed: boolean;
@@ -386,33 +388,35 @@ describe('ki-alert in a real browser', () => {
     await expectAccessible(main);
   });
 
-  it('S3 dismissing a dismissible alert hides it and dispatches one non-cancelable event', async () => {
+  it('S3 a keyboard dismissal hides the alert and notifies the page exactly once', async () => {
     cleanup();
-    const el = await mount('Backup completed', { dismissible: true });
-    const button = dismissButton(el);
+    const region = document.createElement('main');
+    document.body.append(region);
+    const el = await mount('Backup completed', { dismissible: true }, region);
+    const message = page.getByText('Backup completed', { exact: true });
+    const button = page.getByRole('button', { name: 'Dismiss' });
     const events: CustomEvent<null>[] = [];
-    el.addEventListener('ki-dismiss', (event) => {
+    region.addEventListener('ki-dismiss', (event) => {
       event.preventDefault();
       events.push(event as CustomEvent<null>);
     });
 
-    expect(button).toBeInstanceOf(HTMLButtonElement);
-    if (!button) {
-      throw new Error('ki-alert did not render a dismiss button');
-    }
-    await userEvent.click(button);
-    await nextFrame();
+    await expect.element(message).toBeVisible();
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => el.shadowRoot?.activeElement).toBe(button.element());
+    await userEvent.keyboard(' ');
 
+    await expect.element(el).not.toBeVisible();
+    await expect.element(button).not.toBeInTheDocument();
     expect(el.dismissed).toBe(true);
-    expect(el.hasAttribute('dismissed')).toBe(true);
-    expect(getComputedStyle(el).display).toBe('none');
-    expect(el.shadowRoot?.querySelector('[part="alert"]')).toBeNull();
     expect(events).toHaveLength(1);
-    expect(events[0]?.bubbles).toBe(true);
-    expect(events[0]?.composed).toBe(true);
-    expect(events[0]?.cancelable).toBe(false);
-    expect(events[0]?.detail).toBeNull();
-    expect(el.dismissed).toBe(true);
+    expect(events[0]).toMatchObject({
+      target: el,
+      bubbles: true,
+      composed: true,
+      cancelable: false,
+      detail: null,
+    });
   });
 
   // A press shows whatever the input. Firefox never matches `:active` on a
@@ -467,16 +471,18 @@ describe('ki-alert in a real browser', () => {
     expect(dismissButton(el)).toBeNull();
   });
 
-  it('S19 clearing dismissed displays the alert again with a populated live wrapper', async () => {
+  it('S19 clearing dismissed restores the visible message and its live region', async () => {
     cleanup();
-    const el = await mount('Backup completed', { dismissed: true });
+    const el = await mount('Backup completed', { dismissed: true, dismissible: true });
+    const message = page.getByText('Backup completed', { exact: true });
+    await expect.element(el).not.toBeVisible();
 
-    expect(el.shadowRoot?.querySelector('[part="alert"]')).toBeNull();
     el.dismissed = false;
-    await nextFrame();
 
-    expect(part(el, 'alert')).toBeInstanceOf(HTMLElement);
-    expect(liveWrapper(el).querySelector('[part="message"] slot')).toBeInstanceOf(HTMLSlotElement);
+    await expect.element(message).toBeVisible();
+    await expect.element(page.getByRole('status')).toBeVisible();
+    expect(liveText(el)).toBe('Backup completed');
+    await expect.element(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
   });
 
   it('S6 reaches the dismiss control with Tab and shows visible focus', async () => {
@@ -735,26 +741,21 @@ describe('ki-alert in a real browser', () => {
   it('S13 material3 restyles all five alert tones through tokens alone', async () => {
     cleanup();
     ensureTokens();
-    const onmars = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      onmars.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    cleanup();
-    ensureTokens();
     ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    const material3 = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      material3.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    for (const tone of tones) {
-      expect(material3.get(tone), `${tone} should restyle under material3`).not.toBe(
-        onmars.get(tone),
-      );
+    const alerts = await Promise.all(tones.map((tone) => mount(tone, { tone })));
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        for (const [index, tone] of tones.entries()) {
+          const el = alerts[index];
+          if (!el) throw new Error(`Missing ${tone} alert`);
+          expect(
+            getComputedStyle(part(el, 'card')).backgroundColor,
+            `${theme} ${scheme} ${tone}`,
+          ).toBe(resolvedColorToken(`--ki-alert-${tone}-bg`, scheme));
+        }
+      }
     }
   });
 
@@ -967,24 +968,42 @@ describe('ki-alert card, icon and actions', () => {
     expect(box(part(el, 'icon')).width).toBe(0);
   });
 
-  it('S39 the icon leads a headingless message, with actions below it and space for dismissal', async () => {
-    cleanup();
-    const el = await mountComposed({ dismissible: true, icon: ICON, actions: ['Retry'] });
-    el.style.inlineSize = '260px';
-    const icon = box(part(el, 'icon'));
-    const message = box(part(el, 'message'));
-    const actions = box(part(el, 'actions'));
-    const dismiss = box(part(el, 'dismiss'));
+  it.each(['ltr', 'rtl'])(
+    'S39 aligns the icon, wrapped message, Retry and dismissal in %s',
+    async (direction) => {
+      cleanup();
+      const text = 'Something went wrong while saving your changes. Try again.';
+      const el = await mountComposed({
+        message: text,
+        dismissible: true,
+        icon: ICON,
+        actions: ['Retry'],
+      });
+      el.dir = direction;
+      el.style.inlineSize = '260px';
+      const messagePart = part(el, 'message');
+      const message = box(messagePart);
+      const icon = box(part(el, 'icon'));
+      const retry = page.getByRole('button', { name: 'Retry' });
+      await expect.element(retry).toBeVisible();
+      const action = box(retry.element());
+      const dismiss = box(part(el, 'dismiss'));
 
-    // The 24px frame shares the dismiss control's row, centred on the
-    // message's 20px first line.
-    expect(icon.top).toBeCloseTo(dismiss.top, 0);
-    expect(middle(icon)).toBeCloseTo(firstLineCenter(part(el, 'message')), 0);
-    expect(message.left - icon.right).toBeCloseTo(12, 0);
-    expect(actions.left).toBeCloseTo(message.left, 0);
-    expect(actions.top - message.bottom).toBeCloseTo(12, 0);
-    expect(dismiss.left - message.right).toBeCloseTo(12, 0);
-  });
+      expect(message.height).toBeGreaterThan(parseFloat(getComputedStyle(messagePart).lineHeight));
+      expect(middle(icon)).toBeCloseTo(firstLineCenter(messagePart), 0);
+      expect(icon.top).toBeCloseTo(dismiss.top, 0);
+      expect(action.top - message.bottom).toBeCloseTo(12, 0);
+      if (direction === 'rtl') {
+        expect(icon.left - message.right).toBeCloseTo(12, 0);
+        expect(message.left - dismiss.right).toBeCloseTo(12, 0);
+        expect(action.right).toBeCloseTo(message.right, 0);
+      } else {
+        expect(message.left - icon.right).toBeCloseTo(12, 0);
+        expect(dismiss.left - message.right).toBeCloseTo(12, 0);
+        expect(action.left).toBeCloseTo(message.left, 0);
+      }
+    },
+  );
 
   it('S23 slotted actions sit in one row at the bottom of the card, 12px after the message', async () => {
     cleanup();

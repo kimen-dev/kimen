@@ -205,6 +205,11 @@ it.each(['end', 'bottom'])(
     fixture.append(trigger);
     const drawer = mount({ placement });
     const seen = reasons(drawer);
+    const onPageClose = vi.fn();
+    const pageRegion = document.createElement('section');
+    fixture.append(pageRegion);
+    pageRegion.append(trigger, drawer);
+    pageRegion.addEventListener('ki-close', onPageClose);
     trigger.addEventListener('click', () => void drawer.show());
     trigger.focus();
 
@@ -216,6 +221,10 @@ it.each(['end', 'bottom'])(
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.element(drawer).not.toHaveAttribute('open');
     await expect.element(trigger).toHaveFocus();
+    expect(part(drawer, 'dialog').matches(':modal')).toBe(false);
+    expect(onPageClose).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ target: drawer, cancelable: true, detail: { reason: 'backdrop' } }),
+    );
   },
 );
 
@@ -356,6 +365,11 @@ it('S7 focuses a slotted field, wraps Tab and restores the trigger on Escape', a
   `,
   );
   const input = drawer.querySelector('ki-input');
+  const seen = reasons(drawer);
+  const outside = document.createElement('button');
+  outside.textContent = 'Outside the drawer';
+  outside.tabIndex = 0;
+  fixture.append(outside);
   trigger.addEventListener('click', () => {
     void drawer.show();
   });
@@ -364,7 +378,9 @@ it('S7 focuses a slotted field, wraps Tab and restores the trigger on Escape', a
   await userEvent.keyboard('{Enter}');
 
   await expect.element(dialog()).toBeVisible();
-  await expect.poll(() => input?.shadowRoot?.activeElement?.localName).toBe('input');
+  const title = page.getByRole('textbox', { name: 'Title' });
+  await expect.element(title).toBeVisible();
+  await expect.poll(() => input?.shadowRoot?.activeElement).toBe(title.element());
   await userEvent.keyboard('{Tab}');
   await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
   await userEvent.keyboard('{Tab}');
@@ -376,6 +392,7 @@ it('S7 focuses a slotted field, wraps Tab and restores the trigger on Escape', a
 
   await expect.element(dialog()).not.toBeInTheDocument();
   await expect.element(trigger).toHaveFocus();
+  expect(seen).toEqual(['escape']);
 });
 
 it('S7 enters a forwarded field and wraps at both ends of the forwarded slot', async () => {
@@ -447,9 +464,13 @@ it('S10 follows the raised surface and size tokens and accepts an explicit botto
   expect(getComputedStyle(surface).backgroundColor).toBe('rgb(242, 246, 250)');
   await expect.poll(() => surface.getBoundingClientRect().width).toBeCloseTo(220);
 
-  drawer.size = '160px';
   drawer.placement = 'bottom';
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(220);
+
+  drawer.size = '160px';
   await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(160);
+  await settleEntryMotion();
+  expect(surface.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight, 0);
   const body = part(drawer, 'body');
   expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
   await expect.poll(() => body.tabIndex).toBe(0);

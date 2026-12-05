@@ -10,7 +10,13 @@ import { KiTextarea } from '@kimen/react-native/ki-textarea';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-textarea';
-import { fields, renderFields } from './fields-support.js';
+import {
+  expectMaterialFieldGeometry,
+  expectOnmarsFieldGeometry,
+  fields,
+  fieldSizes,
+  renderFields,
+} from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const editor = () => screen.getByLabelText(/^Instructions(?: \(required\))?$/u);
@@ -79,7 +85,7 @@ it('S4 S5 S7 S10 S11 S21 S22 S25 exposes editable, focusable and autofill state'
   expect(input).not.toHaveBeenCalled();
 });
 
-it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling in RTL', async () => {
+it('S3 S6 S17 S18 S24 S28 applies sized rows, scheme and error styling in RTL', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const shell = () =>
     first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
@@ -114,3 +120,23 @@ it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling i
     Number(styles(shell()).borderStartWidth),
   );
 });
+
+it.each(fieldSizes)(
+  'S26 preserves onmars %s corners and bottom edge while showing focus',
+  (size, radius) =>
+    expectOnmarsFieldGeometry(
+      (appearance) => <KiTextarea label="Geometry" size={size} appearance={appearance} />,
+      [tokens],
+      radius,
+    ),
+);
+
+it.each(fieldSizes.map(([size]) => size))(
+  'S27 keeps Material 3 %s geometry and thickens the filled focus indicator',
+  (size) =>
+    expectMaterialFieldGeometry(
+      (appearance) => <KiTextarea label="Geometry" size={size} appearance={appearance} />,
+      [materialTokens],
+      'ki-textarea',
+    ),
+);
