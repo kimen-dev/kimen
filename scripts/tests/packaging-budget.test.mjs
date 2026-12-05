@@ -466,7 +466,9 @@ test('a composite takes its largest reviewed marginal ceiling without changing o
   );
 });
 
-for (const tag of ['ki-calendar', 'ki-select']) {
+const deferredWeekDataStartup = new Set(['ki-form', 'ki-wizard']);
+
+for (const tag of ['ki-calendar', 'ki-select', ...deferredWeekDataStartup]) {
   test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
     const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
     assert.equal(results.length, 2);
@@ -476,6 +478,10 @@ for (const tag of ['ki-calendar', 'ki-select']) {
       const headroom = sizeLimit - size;
       t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
       assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
+      if (deferredWeekDataStartup.has(tag)) {
+        // Allow small compressor differences across the supported build hosts.
+        assert.ok(headroom <= 128, `${name} must keep the subdivision table outside startup`);
+      }
     }
   });
 }

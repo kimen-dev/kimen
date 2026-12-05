@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { RUNTIME_CHUNK } from './component-chunk-names.mjs';
@@ -58,6 +58,8 @@ export const WORST_CASE_CEILING = 12_199;
 // Both ceilings must reject the audited Number Input regression.
 export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 5_825, worstCase: 12_182 };
 const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
+const SUBDIVISION_MODULE = 'ki-date-picker.subdivisions';
+const weekDataConsumers = new Set(['ki-calendar', 'ki-date-picker', 'ki-form', 'ki-wizard']);
 
 /**
  * A composite uses the largest reviewed ceiling declared by its members.
@@ -144,23 +146,40 @@ export function createSizeLimitConfig({
     })),
   ];
 
-  return subjects.flatMap((subject) => {
+  const checks = subjects.flatMap((subject) => {
     const paths = subject.members.map((tag) => toDistPath(tag, projectRoot));
     const path = subject.composite ? (compositeEntries[subject.id] ?? paths) : paths[0];
+    // Size Limit follows the selected entry's static imports and leaves its
+    // dynamic imports out of the initial download.
+    const startup = weekDataConsumers.has(subject.id)
+      ? { entry: [path].flat().map((entryPath) => basename(entryPath, extname(entryPath))) }
+      : {};
     return [
       {
+        ...startup,
         name: `${subject.id} marginal cost (runtime excluded)`,
         path,
         ignore: [...RUNTIME],
         limit: componentLimit(subject.members, metadataByTag, 'marginal', MARGINAL_CEILING),
       },
       {
+        ...startup,
         name: `${subject.id} worst case (full Stencil runtime)`,
         path,
         limit: componentLimit(subject.members, metadataByTag, 'worstCase', WORST_CASE_CEILING),
       },
     ];
   });
+  if (!onlyTag && subjects.some(({ id }) => weekDataConsumers.has(id))) {
+    checks.push({
+      name: 'Calendar subdivision data (deferred)',
+      path: toDistPath(SUBDIVISION_MODULE, projectRoot),
+      rolldown: false,
+      // The published deferred chunk is 4,550 B Brotli with bundled zlib.
+      limit: '4614 B',
+    });
+  }
+  return checks;
 }
 
 /** Give the excluded runtime one import spelling regardless of the bundle entry location. */
