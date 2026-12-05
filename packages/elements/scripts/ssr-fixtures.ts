@@ -124,7 +124,18 @@ const expandedTree = `<ki-tree label="Project files">
   </ki-tree-item>
 </ki-tree>`;
 
+const ratingForm = '<form><ki-rating name="score" label="Score" value="2"></ki-rating></form>';
+
 export const browserFixtures = {
+  'rating-dsd': {
+    document: fixtureDocument('rating-dsd', ratingForm),
+    registration: lazyRegistration,
+  },
+  'rating-scoped': {
+    document: fixtureDocument('rating-scoped', ratingForm),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
   'early-native-controls': {
     document: fixtureDocument(
       'early-native-controls',

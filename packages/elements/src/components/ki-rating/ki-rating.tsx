@@ -1,6 +1,16 @@
 import '../../../icons/star.js';
 
-import { AttachInternals, Component, Element, Event, h, Prop, State, Watch } from '@stencil/core';
+import {
+  AttachInternals,
+  Build,
+  Component,
+  Element,
+  Event,
+  h,
+  Prop,
+  State,
+  Watch,
+} from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
@@ -117,6 +127,19 @@ export class KiRating {
 
   componentWillLoad(): void {
     this.initialValue = this.value;
+    if (Build.isBrowser && !this.controlled && !this.readonly && !this.unavailable) {
+      const root = this.host.shadowRoot;
+      const picked = root?.querySelector<HTMLInputElement>('input:checked');
+      if (picked && !picked.disabled && !picked.defaultChecked) {
+        const initial = root?.querySelector<HTMLInputElement>('input[checked]');
+        if (
+          Number(initial?.value ?? 0) ===
+          ratingValue(this.value, ratingMax(this.max), ratingStep(this.precision))
+        ) {
+          this.value = Number(picked.value);
+        }
+      }
+    }
     this.normalizeAndSync();
   }
 

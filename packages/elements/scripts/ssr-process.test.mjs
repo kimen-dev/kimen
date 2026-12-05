@@ -301,7 +301,7 @@ test('S17: the shipped loader adopts dirty native controls before its first rend
       '<ki-radio value="us">United States</ki-radio><ki-radio value="eu">Europe</ki-radio>' +
       '</ki-radio-group><ki-select name="locale" label="Locale" value="en">' +
       '<ki-option value="en">English</ki-option><ki-option value="es">Spanish</ki-option>' +
-      '</ki-select></form>',
+      '</ki-select><ki-rating name="score" label="Score" value="2"></ki-rating></form>',
     { fullDocument: false, serializeShadowRoot: 'scoped' },
   );
   const happyDom = createRequire(import.meta.resolve('vitest')).resolve('happy-dom');
@@ -360,6 +360,10 @@ test('S17: the shipped loader adopts dirty native controls before its first rend
       const originalSelect = select.querySelector('select');
       assert.equal(originalSelect.value, 'en');
       originalSelect.value = 'es';
+      const rating = document.querySelector('ki-rating');
+      const picked = rating.querySelector('input[value="3"]');
+      picked.checked = true;
+      assert.equal(rating.querySelector('input[value="2"]').checked, false);
       const { defineCustomElements } = await import(${JSON.stringify(loader)});
       await defineCustomElements();
       await window.happyDOM.whenAsyncComplete();
@@ -379,6 +383,13 @@ test('S17: the shipped loader adopts dirty native controls before its first rend
       assert.equal(select.shadowRoot.querySelector('select'), originalSelect);
       assert.equal(originalSelect.value, 'es');
       assert.equal(submissions.get(select), 'es');
+      assert.equal(rating.shadowRoot.querySelector('input[value="3"]'), picked);
+      assert.equal(picked.checked, true);
+      assert.equal(submissions.get(rating), '3');
+      rating.formResetCallback();
+      await window.happyDOM.whenAsyncComplete();
+      assert.equal(rating.shadowRoot.querySelector('input:checked').value, '2');
+      assert.equal(submissions.get(rating), '2');
     } finally {
       await window.happyDOM.close();
     }

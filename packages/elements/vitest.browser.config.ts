@@ -28,6 +28,7 @@ import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
   ssrAlertDismiss,
+  ssrRatingUpgrade,
   ssrEarlyNativeControls,
   ssrBooleans,
   ssrOpenDialog,
@@ -327,6 +328,7 @@ export default defineConfig({
         followDocPagination,
         ssrBadgePilot,
         ssrAlertDismiss,
+        ssrRatingUpgrade,
         ssrEarlyNativeControls,
         ssrBooleans,
         ssrOpenDialog,

@@ -1,5 +1,6 @@
 // @spec:309-web-ssr-progressive-enhancement
 // @spec:122-ki-tree
+// @spec:120-ki-rating
 import { commands } from 'vitest/browser';
 import { expect, it } from 'vitest';
 
@@ -429,3 +430,28 @@ it('S17: edited native component fields retain their nodes, state and form value
     errors: [],
   });
 });
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    ssrRatingUpgrade: (name: string) => Promise<{
+      same: boolean;
+      checked: boolean;
+      submitted: FormDataEntryValue | null;
+      reset: FormDataEntryValue | null;
+      errors: string[];
+    }>;
+  }
+}
+
+it.each(['rating-dsd', 'rating-scoped'])(
+  'S17, S10, S12: Rating keeps the native choice through upgrade and submits it in %s',
+  async (name) => {
+    expect(await commands.ssrRatingUpgrade(name)).toEqual({
+      same: true,
+      checked: true,
+      submitted: '3',
+      reset: '2',
+      errors: [],
+    });
+  },
+);

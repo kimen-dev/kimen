@@ -247,6 +247,36 @@ export const ssrEarlyNativeControls = defineBrowserCommand(async ({ page }) =>
   }),
 );
 
+export const ssrRatingUpgrade = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'delayed', name, async ({ fixture, errors, release }) => {
+    const form = fixture.locator('form');
+    const picked = fixture.getByRole('radio', { name: '3 stars', exact: true });
+    const original = await picked.elementHandle();
+    await picked.check();
+    release();
+    await waitForUpgrade(fixture, ['ki-rating']);
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector('form');
+      return form && new FormData(form).has('score');
+    });
+    const same = await picked.evaluate((radio, previous) => radio === previous, original);
+    const checked = await picked.isChecked();
+    const submitted = await form.evaluate((node: HTMLFormElement) =>
+      new FormData(node).get('score'),
+    );
+    await form.evaluate((node: HTMLFormElement) => node.reset());
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector('form');
+      const restored = form?.querySelector('ki-rating')?.shadowRoot?.querySelector('input:checked');
+      return (
+        form && restored?.getAttribute('value') === '2' && new FormData(form).get('score') === '2'
+      );
+    });
+    const reset = await form.evaluate((node: HTMLFormElement) => new FormData(node).get('score'));
+    return { same, checked, submitted, reset, errors };
+  }),
+);
+
 export const ssrAlertDismiss = defineBrowserCommand(async ({ page }) =>
   withSsrFixture(page, 'delayed', 'alert-dismiss', async ({ fixture, errors, release }) => {
     const dismiss = fixture.locator('ki-alert [part="dismiss"]');
