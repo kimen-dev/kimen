@@ -12,7 +12,8 @@ const position: OverlayPositioner = (popup, trigger, view, onMove, onDisconnect)
     update(triggerRect = trigger.getBoundingClientRect()) {
       const offset = readGap();
       const { clientWidth: width, clientHeight: height } = popup.ownerDocument.documentElement;
-      const room = Math.max(0, Math.max(triggerRect.top, height - triggerRect.bottom) - offset);
+      const available = Math.max(triggerRect.top, height - triggerRect.bottom) - offset;
+      const room = Math.min(height, Math.max(0, available));
       popup.style.setProperty(
         '--_ki-select-managed-anchor-width',
         `${String(Math.min(triggerRect.width, width))}px`,

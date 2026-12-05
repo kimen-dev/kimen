@@ -1096,6 +1096,54 @@ describe('ki-select in a real browser', () => {
     }
   });
 
+  it('S32 bounds the open managed list after the trigger scrolls above the viewport', async () => {
+    await page.viewport(320, 180);
+    const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
+    try {
+      const options = Array.from(
+        { length: 28 },
+        (_, index) => `<ki-option>Country ${String(index)}</ki-option>`,
+      ).join('');
+      const el = await mountSelect(
+        'style="--ki-select-listbox-max-block-size:400px;--ki-select-listbox-offset:8px"',
+        options,
+      );
+      const pane = document.createElement('div');
+      pane.style.cssText =
+        'position:fixed;inset-block-start:12px;inset-inline-start:8px;inline-size:170px;block-size:100px;overflow:auto';
+      const spacer = document.createElement('div');
+      spacer.style.blockSize = '500px';
+      el.before(pane);
+      pane.append(el, spacer);
+      const control = trigger(el);
+      const panel = el.shadowRoot?.querySelector<HTMLElement>('[part="listbox"]');
+      if (!panel) throw new Error('missing listbox');
+      control.click();
+      await expect.poll(() => panel.matches(':popover-open')).toBe(true);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const initialLimit = getComputedStyle(panel).maxBlockSize;
+
+      pane.scrollTop = 240;
+      await expect.poll(() => control.getBoundingClientRect().bottom).toBeLessThan(0);
+      await expect.poll(() => getComputedStyle(panel).maxBlockSize).not.toBe(initialLimit);
+      const { clientHeight, clientWidth } = document.documentElement;
+      await expect
+        .poll(() => panel.getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(clientHeight + 0.5);
+      const box = panel.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(-0.5);
+      expect(box.left).toBeGreaterThanOrEqual(-0.5);
+      expect(box.right).toBeLessThanOrEqual(clientWidth + 0.5);
+      expect(box.height).toBeGreaterThan(0);
+      expect(panel.matches(':popover-open')).toBe(true);
+      expect(control.getAttribute('aria-expanded')).toBe('true');
+    } finally {
+      supports.mockRestore();
+      cleanup();
+      await page.viewport(414, 896);
+    }
+  });
+
   it('S32 wraps an unbroken option inside a narrow managed list', async () => {
     await page.viewport(320, 520);
     const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false);
