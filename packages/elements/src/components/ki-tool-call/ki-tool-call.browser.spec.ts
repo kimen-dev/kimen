@@ -277,7 +277,8 @@ it.each(['disclosure', 'passive'])(
   async (mode) => {
     fixture.innerHTML = `<ki-tool-call name="run_tests" status="running" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
     const host = tool();
-    await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Running');
     expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
     await browser.emulateReducedMotion('no-preference');
     const spinner = host.shadowRoot?.querySelector('ki-spinner');
@@ -300,7 +301,8 @@ it.each(['disclosure', 'passive'])(
   async (mode) => {
     fixture.innerHTML = `<ki-tool-call name="search_docs" status="done" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
     const host = tool();
-    await expect.element(page.getByText('Done', { exact: true })).toBeVisible();
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Done');
     expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
     const identity = part(host, 'name');
     const status = part(host, 'status');
