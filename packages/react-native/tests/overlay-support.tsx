@@ -1,14 +1,10 @@
 import { afterEach, beforeEach, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, AppState, View } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import type {
-  KimenThemeProviderProps,
-  NativeComponentTag,
-  NativeSafeAreaInsets,
-} from '@kimen/react-native/theme';
+import type { KimenThemeProviderProps, NativeComponentTag } from '@kimen/react-native/theme';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 
 import { first, state } from './support.js';
@@ -87,27 +83,6 @@ export const queuedSpeech = () =>
 
 export function layout(width: number, height: number) {
   return { nativeEvent: { layout: { x: 0, y: 0, width, height } } };
-}
-
-export async function reportSystemInsets(
-  width: number,
-  height: number,
-  { top, bottom, start, end }: NativeSafeAreaInsets,
-  direction: 'ltr' | 'rtl' = 'ltr',
-) {
-  const box = screen.getByTestId('kimen-system-inset-content', { includeHiddenElements: true });
-  const area = first([box.parent].filter((node) => node !== null));
-  await fireEvent(area, 'layout', layout(width, height));
-  await fireEvent(box, 'layout', {
-    nativeEvent: {
-      layout: {
-        x: direction === 'rtl' ? end : start,
-        y: top,
-        width: width - start - end,
-        height: height - top - bottom,
-      },
-    },
-  });
 }
 
 interface ViewMeasurement {

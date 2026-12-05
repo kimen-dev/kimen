@@ -28,15 +28,20 @@ import {
   hosts,
   layout,
   measureFrames,
-  measurePanel,
   modal,
   modalContainer,
   queuedSpeech,
-  reportSystemInsets,
   overlayTests,
   styles,
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
+
+const modalContent = () =>
+  first(
+    modalContainer().queryAll(
+      ({ type, props }) => type === 'View' && props.pointerEvents === 'box-none',
+    ),
+  );
 
 const { renderOverlay } = overlayTests(
   'ki-dialog',
@@ -204,10 +209,8 @@ it('S4 applies updated host safe-area insets to the iOS modal content view', asy
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
-  const safeArea = () =>
-    first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'));
-  expect(safeArea().type).toBe('View');
-  expect(styles(safeArea())).toMatchObject({
+  const area = modalContent();
+  expect(styles(area)).toMatchObject({
     paddingTop: 24,
     paddingBottom: 34,
     paddingStart: 5,
@@ -216,59 +219,20 @@ it('S4 applies updated host safe-area insets to the iOS modal content view', asy
   await rerender(
     overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
   );
-  expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
-  expect(styles(safeArea()).paddingTop).toBe(0);
+  expect(modalContent()).toBe(area);
+  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingStart: 48, paddingEnd: 30 });
 });
 
-it('keeps default iOS modal content inside the system safe area', async () => {
+it('S12 places the first iOS drawer frame inside the native safe area', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
-  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
-  const area = modalContainer().queryAll(({ type }) => type === 'SafeAreaView');
-  expect(area).toHaveLength(1);
-  expect(screen.getByText('Archive report')).toBeOnTheScreen();
+  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" size="100%" />);
+  const nativeArea = first(modalContainer().queryAll(({ type }) => type === 'SafeAreaView'));
+  const panel = first(modalContainer().queryAll(({ props }) => props.role === 'dialog'));
+  expect(nativeArea.queryAll(({ props }) => props.role === 'dialog')).toContain(panel);
+  expect(nativeArea.props.onLayout).toBeUndefined();
 });
 
-it.each([
-  { width: 320, height: 600, inline: 0 },
-  { width: 600, height: 320, inline: 64 },
-])(
-  'S12 protects the first iOS drawer frame in a $width x $height window',
-  async ({ width, height, inline }) => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    const dimensions = { width, height, scale: 1, fontScale: 1 };
-    jest.spyOn(Dimensions, 'get').mockReturnValue(dimensions);
-    await renderOverlay(<KiDrawer heading="Report" open placement="bottom" size="100%" />);
-    const modal = modalContainer();
-    const area = first(modal.queryAll(({ props }) => props.pointerEvents === 'box-none'));
-    const panel = first(modal.queryAll(({ props }) => props.role === 'dialog'));
-    expect(styles(area)).toMatchObject({
-      paddingTop: 64,
-      paddingBottom: 34,
-      paddingStart: inline,
-      paddingEnd: inline,
-    });
-
-    await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
-    expect(styles(area)).toMatchObject({
-      paddingTop: 64,
-      paddingBottom: 34,
-      paddingStart: inline,
-      paddingEnd: inline,
-    });
-    await reportSystemInsets(width, height, { top: 0, bottom: 0, start: 0, end: 0 });
-    expect(styles(area).paddingBottom).toBe(34);
-    await reportSystemInsets(width, height, { top: 21, bottom: 28, start: 5, end: 9 });
-    expect(styles(area)).toMatchObject({
-      paddingTop: 21,
-      paddingBottom: 28,
-      paddingStart: 5,
-      paddingEnd: 9,
-    });
-    expect(first(modal.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
-  },
-);
-
-it('S9 refreshes conservative iOS clearance on rotation and accepts a zero layout on the same host', async () => {
+it('S9 keeps the same native safe area and panel through iOS rotation', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
   const landscape = { ...portrait, width: 600, height: 320 };
@@ -278,33 +242,17 @@ it('S9 refreshes conservative iOS clearance on rotation and accepts a zero layou
   });
   try {
     await renderOverlay(<KiDrawer heading="Report" open placement="start" size="100%" />);
-    const root = modalContainer();
-    const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
-    const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
-    await reportSystemInsets(320, 600, { top: 24, bottom: 34, start: 0, end: 0 });
-    expect(styles(area).paddingStart).toBe(0);
+    const area = modalContent();
+    const nativeArea = area.parent;
+    const panel = first(area.queryAll(({ props }) => props.role === 'dialog'));
+    expect(nativeArea?.type).toBe('SafeAreaView');
+
     await act(() => {
       Dimensions.set({ window: landscape, screen: landscape });
     });
-    expect(styles(area)).toMatchObject({ paddingStart: 64, paddingEnd: 64 });
-    const unpadded = { top: 0, bottom: 0, start: 0, end: 0 };
-    const initialProbe = screen.getByTestId('kimen-system-inset-content', {
-      includeHiddenElements: true,
-    });
-    await reportSystemInsets(600, 320, unpadded);
-    expect(styles(area)).toMatchObject({ paddingTop: 64, paddingBottom: 34 });
-    expect(screen.getByTestId('kimen-system-inset-content', { includeHiddenElements: true })).toBe(
-      initialProbe,
-    );
-    measurePanel(0, 0, 600, 320);
-    await reportSystemInsets(600, 320, unpadded);
-    expect(styles(area)).toMatchObject({
-      paddingTop: 0,
-      paddingBottom: 0,
-      paddingStart: 0,
-      paddingEnd: 0,
-    });
-    expect(first(root.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
+    expect(modalContent()).toBe(area);
+    expect(area.parent).toBe(nativeArea);
+    expect(first(area.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
   } finally {
     await act(() => {
       Dimensions.set(previous);
@@ -333,33 +281,24 @@ it.each(['system', 'host'] as const)(
     );
     const view = await renderOverlay(drawer, initial === 'host' ? settings : undefined);
     const editor = screen.getByLabelText('Draft');
-    const overlay = first(
-      modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'),
-    );
+    const overlay = modalContent();
+    const nativeArea = overlay.parent;
     await fireEvent(editor, 'focus');
     await fireEvent.changeText(editor, 'Edited draft');
     expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
 
     await view.rerender(overlayTheme(drawer, initial === 'system' ? settings : undefined));
-    expect(
-      first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none')),
-    ).toBe(overlay);
+    expect(modalContent()).toBe(overlay);
+    expect(overlay.parent).toBe(nativeArea);
     expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
     expect(focus).toHaveBeenCalledTimes(1);
     expect(blur).not.toHaveBeenCalled();
     if (initial === 'host') {
-      await reportSystemInsets(600, 320, { top: 11, bottom: 17, start: 48, end: 36 });
-      expect(styles(overlay)).toMatchObject({
-        paddingTop: 11,
-        paddingBottom: 17,
-        paddingStart: 48,
-        paddingEnd: 36,
-      });
+      expect(styles(overlay)).toMatchObject({ flex: 1 });
+      expect(styles(overlay).paddingBottom).toBeUndefined();
     } else {
-      expect(
-        screen.queryByTestId('kimen-system-inset-content', { includeHiddenElements: true }),
-      ).toBeNull();
       expect(styles(overlay)).toMatchObject({
+        position: 'absolute',
         paddingTop: 10,
         paddingBottom: 30,
         paddingStart: 5,
@@ -623,6 +562,7 @@ if (probe) {
   it.each([
     ['system', 'start'],
     ['system', 'end'],
+    ['system', 'bottom'],
     ['host', 'start'],
     ['host', 'end'],
     ['host', 'bottom'],
@@ -652,42 +592,47 @@ if (probe) {
           'landscape',
         ]);
 
-        async function checkBounds(insets: NativeSafeAreaInsets, layoutProbe: string) {
+        function checkBounds(insets: NativeSafeAreaInsets, layoutProbe: string) {
           const root = modalContainer();
-          const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
-          const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+          const area = modalContent();
+          const nativeArea = first([area.parent].filter((node) => node !== null));
+          expect(nativeArea.type).toBe('SafeAreaView');
+          const panel = first(area.queryAll(({ props }) => props.role === 'dialog'));
           const placement = first([panel.parent].filter((node) => node !== null));
-          expect(area.type).toBe('View');
           const { width, height } = Dimensions.get('window');
-          if (source === 'system') await reportSystemInsets(width, height, insets);
-          const padding = {
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom,
-            paddingStart: insets.start,
-            paddingEnd: insets.end,
-          };
-          expect(styles(area)).toMatchObject(padding);
-          const [, , , frame] = measureYoga(layoutProbe, width, height, [
+          // Yoga models the padding supplied by UIKit on the native parent. The
+          // host path must fit the supplied snapshot even when the native padding differs.
+          const nativePadding =
+            source === 'system'
+              ? {
+                  paddingTop: insets.top,
+                  paddingBottom: insets.bottom,
+                  paddingStart: insets.start,
+                  paddingEnd: insets.end,
+                }
+              : { paddingTop: 20, paddingBottom: 34, paddingStart: 7, paddingEnd: 15 };
+          const [, , , , frame] = measureYoga(layoutProbe, width, height, [
             yogaNode(-1, styles(root)),
-            yogaNode(0, styles(area)),
-            yogaNode(1, styles(placement)),
-            yogaNode(2, styles(panel)),
-            yogaNode(3, { width, height }),
+            yogaNode(0, { ...styles(nativeArea), ...nativePadding }),
+            yogaNode(1, styles(area)),
+            yogaNode(2, styles(placement)),
+            yogaNode(3, styles(panel)),
+            yogaNode(4, { width, height }),
           ]);
-          if (!frame) throw new Error('Yoga did not report the drawer bounds');
-          expect(frame.x).toBe(insets.start);
-          expect(frame.x + frame.width).toBe(width - insets.end);
-          expect(frame.y).toBe(insets.top);
-          expect(frame.y + frame.height).toBe(height - insets.bottom);
-          expect(frame.height).toBeGreaterThan(0);
+          expect(frame).toEqual({
+            x: insets.start,
+            y: insets.top,
+            width: width - insets.start - insets.end,
+            height: height - insets.top - insets.bottom,
+          });
         }
 
-        await checkBounds(portraitInsets, probe);
+        checkBounds(portraitInsets, probe);
         await act(() => {
           Dimensions.set({ window: rotated, screen: rotated });
         });
         await rerender(overlayTheme(drawer, settings(rotatedInsets)));
-        await checkBounds(rotatedInsets, probe);
+        checkBounds(rotatedInsets, probe);
       } finally {
         await act(() => {
           Dimensions.set(previous);
@@ -714,19 +659,20 @@ if (probe) {
       const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 
       function assertSizes(layoutProbe: string, insets: NativeSafeAreaInsets) {
-        const root = modalContainer();
-        const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
-        const surface = first(root.queryAll(({ props }) => props.role === 'dialog'));
+        const area = modalContent();
+        const nativeArea = first([area.parent].filter((node) => node !== null));
+        const surface = first(area.queryAll(({ props }) => props.role === 'dialog'));
         const wrapper = first([surface.parent].filter((node) => node !== null));
         const { width, height } = Dimensions.get('window');
         const usableWidth = width - insets.start - insets.end;
         const usableHeight = height - insets.top - insets.bottom;
         for (const intrinsic of [80, 800]) {
-          const [, , frame] = measureYoga(layoutProbe, width, height, [
-            yogaNode(-1, styles(area)),
-            yogaNode(0, styles(wrapper)),
-            yogaNode(1, styles(surface)),
-            yogaNode(2, { width: intrinsic, height: intrinsic }),
+          const [, , , frame] = measureYoga(layoutProbe, width, height, [
+            yogaNode(-1, styles(nativeArea)),
+            yogaNode(0, styles(area)),
+            yogaNode(1, styles(wrapper)),
+            yogaNode(2, styles(surface)),
+            yogaNode(3, { width: intrinsic, height: intrinsic }),
           ]);
           if (!frame) throw new Error('Yoga did not report the drawer bounds');
           if (placement === 'bottom') {

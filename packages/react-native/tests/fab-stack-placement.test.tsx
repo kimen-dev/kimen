@@ -8,7 +8,7 @@ import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, reportSystemInsets, styles } from './overlay-support.js';
+import { action, first, hosts, styles } from './overlay-support.js';
 import { yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
@@ -84,7 +84,11 @@ it.each(['ltr', 'rtl'] as const)(
         <KiFabMenuItem>New report</KiFabMenuItem>
         <KiFabMenuItem>New folder</KiFabMenuItem>
       </KiFabMenu>,
-      { direction, tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
+      {
+        direction,
+        safeAreaInsets: { top: 10, bottom: 20, start: 5, end: 9 },
+        tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 },
+      },
     );
 
     const close = action('Close menu');
@@ -94,7 +98,6 @@ it.each(['ltr', 'rtl'] as const)(
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
     const area = first([container.parent].filter((node) => node !== null));
-    await reportSystemInsets(600, 320, { top: 10, bottom: 20, start: 5, end: 9 }, direction);
     expect(styles(area)).toMatchObject({
       paddingTop: 10,
       paddingBottom: 20,

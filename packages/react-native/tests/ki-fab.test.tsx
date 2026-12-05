@@ -7,7 +7,7 @@ import { DeviceInfo, Dimensions, LayoutAnimation, Linking, Platform, Text } from
 import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, material, reportSystemInsets, styles } from './overlay-support.js';
+import { action, first, hosts, material, styles } from './overlay-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests('ki-fab');
 
@@ -60,6 +60,7 @@ it('S6 S10 S11 S12 S16 S18 S21 S23 keeps a logical fixed edge and token-backed c
   await renderOverlay(<KiFab label="Compose" position="fixed" bottomInset={20} />, {
     direction: 'rtl',
     increasedContrast: true,
+    safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
   });
   const frame = fixedArea();
   expect(styles(frame)).toMatchObject({ direction: 'rtl', paddingBottom: 20 });
@@ -135,7 +136,7 @@ it('S6 S12 reserves Android edge-to-edge system clearance without a host snapsho
 });
 
 it.each(['ltr', 'rtl'] as const)(
-  'S6 S12 keeps the system iOS inline area with a bottom override in %s',
+  'S6 S12 keeps native iOS clearance with an explicit minimum bottom inset in %s',
   async (direction) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     const fab = <KiFab label="Compose" position="fixed" bottomInset={20} />;
@@ -143,13 +144,10 @@ it.each(['ltr', 'rtl'] as const)(
     const control = action('Compose');
     const area = fixedArea();
     const offset = Number(fabBase.select({})['ki-fab-offset']);
-    await reportSystemInsets(600, 320, { top: 10, bottom: 34, start: 48, end: 36 }, direction);
-    expect(styles(area)).toMatchObject({
-      direction,
-      paddingStart: 48,
-      paddingEnd: 36,
-      paddingBottom: 20,
-    });
+    const nativeArea = first([area.parent].filter((node) => node !== null));
+    expect(nativeArea.type).toBe('SafeAreaView');
+    expect(styles(nativeArea).bottom).toBe(20);
+    expect(styles(area)).toMatchObject({ direction, flex: 1 });
     expect(styles(fixedOffset())).toMatchObject({ marginEnd: offset, marginBottom: offset });
 
     const safeAreaInsets = { top: 24, bottom: 48, start: 5, end: 9 };
@@ -159,8 +157,11 @@ it.each(['ltr', 'rtl'] as const)(
     expect(styles(area)).toMatchObject({ paddingStart: 5, paddingEnd: 9, paddingBottom: 20 });
 
     await view.rerender(overlayTheme(fab, { direction }));
-    await reportSystemInsets(320, 600, { top: 24, bottom: 48, start: 3, end: 7 }, direction);
     expect(action('Compose')).toBe(control);
-    expect(styles(area)).toMatchObject({ paddingStart: 3, paddingEnd: 7, paddingBottom: 20 });
+    expect(fixedArea()).toBe(area);
+    expect(area.parent).toBe(nativeArea);
+    expect(styles(nativeArea).bottom).toBe(20);
+    expect(styles(area)).toMatchObject({ direction, flex: 1 });
+    expect(styles(area).paddingBottom).toBeUndefined();
   },
 );

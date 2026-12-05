@@ -59,14 +59,11 @@ const { isRTL } = I18nManager;
 
 Pass all four edges from the same window snapshot. Use zero for an unobstructed
 edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
-a complete replacement. On iOS, overlays use React
-Native’s core `SafeAreaView` to measure the system insets by default. Passing
-`safeAreaInsets` uses the host snapshot and removes the measurement view. The
-overlay content stays mounted when the inset source changes. On iOS, the first
-frame without a host snapshot reserves 64 dp at the top, 34 dp at the bottom,
-and 64 dp at each inline edge in landscape. A window size change refreshes
-that estimate until the current core probe reports nonzero padding or
-measures zero after the native SafeAreaView reports layout. [UIKit safe area layout guide](https://developer.apple.com/documentation/uikit/uiview/safearealayoutguide)
+a complete replacement. On iOS, React Native’s core `SafeAreaView` lays out
+overlay content inside the system safe area on open and on rotation. With
+`safeAreaInsets`, the same content view spans the window and applies the host
+snapshot as padding. The view and its children stay mounted through inset
+source changes. [React Native SafeAreaView](https://reactnative.dev/docs/safeareaview)
 
 On Android, a modal mounted with host insets requests edge-to-edge presentation.
 Its window mode stays fixed when the host updates the snapshot. Edge-to-edge

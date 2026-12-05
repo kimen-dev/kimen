@@ -154,14 +154,8 @@ function FixedFabPosition({
       insets={insets}
       bottomInset={bottomInset}
       pointerEvents="box-none"
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          direction,
-          justifyContent: 'flex-end',
-          alignItems: 'flex-end',
-        },
-      ]}
+      style={StyleSheet.absoluteFill}
+      contentStyle={{ direction, justifyContent: 'flex-end', alignItems: 'flex-end' }}
     >
       <View pointerEvents="box-none" style={{ marginEnd: offset, marginBottom: offset }}>
         {children}
