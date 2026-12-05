@@ -718,6 +718,48 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        verifyDetailsTextSearch: defineBrowserCommand(async ({ page }) => {
+          return withIsolatedPage(page, {}, async (searchPage) => {
+            // Text directives require a top-level page. Firefox also exposes
+            // the native search and reveal through window.find().
+            const url = new URL('/browser-tests/fixtures/details-text-search.html', page.url());
+            await searchPage.goto(url.href);
+            const answer = searchPage.locator('ki-details p');
+            const output = searchPage.locator('output');
+            await searchPage.locator('ki-details details summary').waitFor();
+            const capability = await searchPage.evaluate(() => ({
+              beforematch:
+                Object.hasOwn(window, 'onbeforematch') || 'onbeforematch' in document.body,
+              directive: 'fragmentDirective' in document,
+              find: typeof Reflect.get(window, 'find') === 'function',
+            }));
+            if (!capability.beforematch)
+              return { unsupported: 'The driver has no beforematch event' };
+            const useFind = browser === 'firefox' && capability.find;
+            if (!useFind && !capability.directive) {
+              return { unsupported: 'The driver has no text fragment search API' };
+            }
+            const match = await answer.textContent();
+            const initialOpen = await searchPage.locator('ki-details').getAttribute('open');
+            const initialHidden = await answer.getAttribute('hidden');
+            if (useFind) {
+              const found = await searchPage.evaluate(
+                (text) => Reflect.get(window, 'find').call(window, text),
+                match,
+              );
+              if (!found) throw new Error('Native Find could not match the collapsed answer');
+            } else {
+              await searchPage.getByRole('link', { name: 'Find the answer by text' }).click();
+            }
+            await searchPage.waitForFunction(() => {
+              const host = document.querySelector('ki-details');
+              const answer = host?.querySelector('p');
+              return host?.hasAttribute('open') && answer?.hasAttribute('hidden') === false;
+            });
+            await answer.waitFor({ state: 'visible' });
+            return { match, initialOpen, initialHidden, evidence: await output.textContent() };
+          });
+        }),
         nativeAnchorWithoutJavaScript: defineBrowserCommand(async ({ page }, css: string) => {
           return withIsolatedPage(
             page,

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Details search verification</title>
+  <a href="#:~:text=Guests%20inherit%20workspace%20permissions">Find the answer by text</a>
+  <ki-details summary="Permissions">
+    <p hidden="until-found">Guests inherit workspace permissions</p>
+  </ki-details>
+  <output aria-label="Reveal evidence"></output>
+  <script type="module">
+    import { defineCustomElement } from '../../dist/components/ki-details.js';
+
+    const host = document.querySelector('ki-details');
+    const answer = host.querySelector('p');
+    const output = document.querySelector('output');
+    const beforematch = [];
+    const toggles = [];
+    function record() {
+      output.textContent = JSON.stringify({
+        beforematch,
+        toggles,
+        open: host.open === true,
+        reflected: host.hasAttribute('open'),
+      });
+    }
+    answer.addEventListener('beforematch', (event) => {
+      beforematch.push(event.isTrusted);
+      record();
+    });
+    host.addEventListener('ki-toggle', (event) => {
+      toggles.push(event.detail.open);
+      record();
+    });
+    new MutationObserver(record).observe(host, { attributeFilter: ['open'] });
+    defineCustomElement();
+    record();
+  </script>
+</html>

@@ -15,6 +15,10 @@ const fixture = document.createElement('main');
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+  verifyDetailsTextSearch: () => Promise<
+    | { unsupported: string }
+    | { match: string; initialOpen: string | null; initialHidden: string | null; evidence: string }
+  >;
 };
 
 beforeAll(() => {
@@ -236,7 +240,7 @@ it('S10 reflects a native reveal of the closed answer', async () => {
   await expectCollapsed(panel, summary);
 
   // Exercise the native state change the browser uses to reveal a matching
-  // ancestor. Browser chrome Find is covered by the manual walkthrough.
+  // ancestor. The separate search fixture verifies the native match.
   panel.open = true;
   await expect.poll(() => host.hasAttribute('open')).toBe(true);
   await expect.poll(() => states.slice()).toEqual([true]);
@@ -284,6 +288,20 @@ it('S10 reveals a closed native disclosure during fragment navigation', async ()
   } finally {
     window.history.replaceState(null, '', initialUrl);
   }
+});
+
+it('S10 reveals the matching answer during native text search', async (context) => {
+  const result = await browserCommands.verifyDetailsTextSearch();
+  if ('unsupported' in result) markBrowserNotApplicable(context, result.unsupported);
+  expect(result.initialOpen).toBeNull();
+  expect(result.initialHidden).toBe('until-found');
+  expect(result.match).toBe('Guests inherit workspace permissions');
+  expect(JSON.parse(result.evidence)).toEqual({
+    beforematch: [true],
+    toggles: [true],
+    open: true,
+    reflected: true,
+  });
 });
 
 it('S11 reads the surface, backdrop and hover color from theme tokens', async () => {

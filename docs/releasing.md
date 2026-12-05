@@ -361,6 +361,17 @@ The pinned Playwright `Touchscreen` can tap with `hasTouch`. Page-dispatched
 touch events are untrusted. The automated trusted touch movement uses Chromium
 CDP. Safari on iOS also supports touch actions through iOS WebDriver. [Playwright Touchscreen](https://playwright.dev/docs/api/class-touchscreen), [Playwright touch events](https://playwright.dev/docs/touch-events), [WebKit iOS WebDriver](https://webkit.org/blog/9395/webdriver-is-coming-to-safari-in-ios-13/).
 
+For Details 085 S10, verify native Find in Chromium, Firefox and Safari.
+After building Elements, start `pnpm --filter @kimen/elements exec vite --host 127.0.0.1`
+and open `/browser-tests/fixtures/details-text-search.html` on the printed
+local origin in each browser. Reload to start with a collapsed panel. Use
+the browser’s Find command to search for `Guests inherit workspace permissions`.
+Record the browser version and the matched answer, plus the fixture’s
+`open`, `reflected`, `beforematch` and `toggles` output. The answer should
+open with `open` and `reflected` both true, one trusted `beforematch`, and
+one `ki-toggle` event with `open: true`. The automated fixture also checks
+native text search in the pinned engines. [HTML Find-in-page processing](https://html.spec.whatwg.org/multipage/interaction.html#interaction-with-details-and-hidden=until-found).
+
 ## Immutable handoff and authority boundaries
 
 `validate-core` has `contents: read`. The workspace build supplies the

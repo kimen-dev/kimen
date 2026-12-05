@@ -264,6 +264,34 @@ test('085 S10 checks real fragment navigation on every release engine', async ()
   assert.match(source, /S10 native fragment navigation reveals a slotted answer/u);
 });
 
+test('085 S10 checks native text search separately from element fragment navigation', async () => {
+  const [source, fixture, config, guide] = await Promise.all([
+    readFile(
+      join(
+        repositoryRoot,
+        'packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      ),
+      'utf8',
+    ),
+    readFile(
+      join(repositoryRoot, 'packages/elements/browser-tests/fixtures/details-text-search.html'),
+      'utf8',
+    ).catch((error) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    }),
+    readFile(browserConfig, 'utf8'),
+    readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
+  ]);
+  assert.match(source, /S10 reveals the matching answer during native text search/u);
+  assert.match(fixture, /href="#:~:text=/u);
+  assert.match(fixture, /hidden="until-found"/u);
+  assert.match(fixture, /addEventListener\('beforematch'/u);
+  assert.match(fixture, /addEventListener\('ki-toggle'/u);
+  assert.match(config, /verifyDetailsTextSearch: defineBrowserCommand/u);
+  assert.match(guide, /085 S10.*Find/u);
+});
+
 test('235 S4 records the pinned trusted touch driver limit and a physical swipe on both devices', async () => {
   const fromElements = createRequire(join(repositoryRoot, 'packages/elements/package.json'));
   const fromPlaywright = createRequire(fromElements.resolve('playwright/package.json'));
