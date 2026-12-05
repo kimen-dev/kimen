@@ -858,8 +858,9 @@ const TRAIN_SHARED_DELTAS = {
   pages: { button: 138 },
   // The merged SSR runtime brings the ten-component full-sheet page to 68,650 B Brotli.
   fullSheetPages: { tenComponents: 79 },
-  mcpApps: { raw: 848, brotli: 216 },
-  mcpServer: { raw: 1562 },
+  // The Workflow shape tokens and styles bring these to 2,038,141 B and 4,481,372 B raw.
+  mcpApps: { raw: 1111, brotli: 216 },
+  mcpServer: { raw: 1925 },
 };
 
 // Merging controlled inputs into the Select lot raises a few combined sizes.
