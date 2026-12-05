@@ -602,6 +602,43 @@ it('S8 S9 lets an ancestor cancel a clipped paste and keeps undo for an accepted
   expect(new FormData(form).get('draft')).toBe('A');
 });
 
+it.for([
+  [5, 3, 'ABC'],
+  [3, 5, 'ABCDE'],
+] as const)(
+  'S8 S9 a trusted paste uses the maximum changed in beforeinput from %i to %i',
+  async ([initial, maximum, result]) => {
+    const fixture = await mount(`
+    <form><ki-textarea name="draft" label="Draft" value="A" maxlength="${String(initial)}"
+      maxlength-mode="hard"></ki-textarea></form>
+  `);
+    const form = fixture.querySelector('form');
+    const host = fixture.querySelector<TextField>('ki-textarea');
+    if (!form || !host) throw new Error('Missing textarea form');
+    form.addEventListener('beforeinput', (event) => {
+      if ((event).inputType === 'insertFromPaste') {
+        host.maxlength = maximum;
+        host.minlength = maximum + 1;
+      }
+    });
+    const inputs: string[] = [];
+    host.addEventListener('input', () => {
+      inputs.push(host.value);
+    });
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await textbox.click();
+    const control = textbox.element() as HTMLTextAreaElement;
+    control.setSelectionRange(1, 1);
+    await pasteText(fixture, control, 'BCDE');
+
+    await expect.element(textbox).toHaveValue(result);
+    expect(inputs).toEqual([result]);
+    expect(new FormData(form).get('draft')).toBe(result);
+    expect(host.validity.tooShort).toBe(true);
+    expect(host.validity.tooLong).toBe(false);
+  },
+);
+
 it('S9 replaces a selection and counts a supplementary character as two UTF-16 units', async () => {
   const fixture = await mount(`
     <form>

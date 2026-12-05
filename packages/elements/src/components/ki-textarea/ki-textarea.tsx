@@ -167,7 +167,7 @@ export class KiTextarea {
       const next = normalizeKiTextareaNewlines(value);
       if (next !== normalizeKiTextareaNewlines(this.text)) {
         this.commitBaseline = next;
-        this.fittedPaste = undefined;
+        this.pendingPaste = undefined;
       }
     }
     this.text = value;
@@ -289,7 +289,15 @@ export class KiTextarea {
   private updatingFromInput = false;
   private commitBaseline = '';
   private clipboardPaste: { event: ClipboardEvent; text: string } | undefined;
-  private fittedPaste: { before: InputEvent; value: string; caret: number } | undefined;
+  private pendingPaste:
+    | {
+        before: InputEvent;
+        value: string;
+        start: number;
+        end: number;
+        insertion: string;
+      }
+    | undefined;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -441,19 +449,29 @@ export class KiTextarea {
 
   private readonly handleInput = (event: InputEvent): void => {
     if (!event.isTrusted) return;
-    const paste = this.fittedPaste;
-    this.fittedPaste = undefined;
+    const paste = this.pendingPaste;
+    this.pendingPaste = undefined;
     this.clipboardPaste = undefined;
     const control = this.textarea;
+    const maximum = this.nativeMaximum;
     if (
       paste &&
       control &&
+      maximum !== undefined &&
       event.inputType === 'insertFromPaste' &&
-      !paste.before.defaultPrevented &&
-      control.value !== paste.value
+      !paste.before.defaultPrevented
     ) {
-      control.value = paste.value;
-      control.setSelectionRange(paste.caret, paste.caret);
+      // The browser has finished beforeinput propagation and used the live
+      // constraints. Repair only results that differ from that same fit.
+      const { value, start, end, insertion } = paste;
+      const fitted = fitKiTextareaReplacement(value, start, end, insertion, maximum);
+      const result =
+        fitted === undefined ? value : value.slice(0, start) + fitted + value.slice(end);
+      if (control.value !== result) {
+        const caret = fitted === undefined ? end : start + fitted.length;
+        control.value = result;
+        control.setSelectionRange(caret, caret);
+      }
     }
     if (!this.applyInput()) event.stopPropagation();
   };
@@ -492,20 +510,18 @@ export class KiTextarea {
     if (!event.isTrusted) return;
     const text = event.clipboardData?.getData('text/plain');
     this.clipboardPaste = text ? { event, text } : undefined;
-    this.fittedPaste = undefined;
+    this.pendingPaste = undefined;
   };
 
   private readonly handleBeforeInput = (event: InputEvent): void => {
     if (!event.isTrusted) return;
     const clipboard = this.clipboardPaste;
     this.clipboardPaste = undefined;
-    this.fittedPaste = undefined;
+    this.pendingPaste = undefined;
     const control = this.textarea;
-    const maximum = this.nativeMaximum;
     const insertion = clipboard?.text ?? event.data ?? event.dataTransfer?.getData('text/plain');
     if (
       event.inputType !== 'insertFromPaste' ||
-      maximum === undefined ||
       !control ||
       control.disabled ||
       control.readOnly ||
@@ -515,26 +531,12 @@ export class KiTextarea {
     )
       return;
     const { value, selectionStart, selectionEnd } = control;
-    const fitted = fitKiTextareaReplacement(
-      value,
-      selectionStart,
-      selectionEnd,
-      insertion,
-      maximum,
-    );
-    const unchanged = fitted === undefined || fitted === value.slice(selectionStart, selectionEnd);
-    if (unchanged && event.cancelable) {
-      event.preventDefault();
-      return;
-    }
-    // Let the browser complete the accepted paste and keep its undo step.
-    // The following trusted input can repair a different native fit.
-    this.fittedPaste = {
+    this.pendingPaste = {
       before: event,
-      value: unchanged
-        ? value
-        : value.slice(0, selectionStart) + fitted + value.slice(selectionEnd),
-      caret: unchanged ? selectionEnd : selectionStart + fitted.length,
+      value,
+      start: selectionStart,
+      end: selectionEnd,
+      insertion,
     };
   };
 

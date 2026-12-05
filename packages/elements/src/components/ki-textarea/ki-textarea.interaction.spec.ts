@@ -113,6 +113,38 @@ it.for([
   expect(control.setSelectionRange.mock.calls).toEqual(selectionChanges);
 });
 
+it.for([
+  [5, 3, 'ABC'],
+  [3, 5, 'ABCDE'],
+] as const)(
+  'S8 S9 applies live paste limits when the maximum changes from %i to %i',
+  ([initial, maximum, result]) => {
+    const { field, handlers, control, internals } = textareaFixture();
+    field.maxlength = initial;
+    field.maxlengthMode = 'hard';
+    field.value = 'A';
+    handlers.valueChanged();
+    control.selectionStart = control.selectionEnd = 1;
+
+    handlers.handlePaste(pasteEvent('BCDE'));
+    handlers.handleBeforeInput(editingEvent('beforeinput', 'insertFromPaste'));
+
+    field.maxlength = maximum;
+    field.minlength = maximum + 1;
+    control.value = result;
+    handlers.handleInput(editingEvent('input', 'insertFromPaste'));
+
+    expect(control.value).toBe(result);
+    expect(field.value).toBe(result);
+    expect(internals.setFormValue).toHaveBeenLastCalledWith(result);
+    expect(internals.setValidity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tooShort: true, tooLong: false }),
+      expect.any(String),
+      control,
+    );
+  },
+);
+
 it('S9 S20 does not apply an old paste fit after the host replaces the draft in beforeinput', () => {
   const { field, handlers, control } = textareaFixture();
   field.maxlength = 3;
@@ -156,7 +188,7 @@ it('S2 S6 preserves the custom error when a fitted paste leaves the value unchan
   control.selectionEnd = 3;
   internals.setFormValue.mockClear();
 
-  expect(pasteInto(fixture, 'ABCD', 'ABC').defaultPrevented).toBe(true);
+  expect(pasteInto(fixture, 'ABCD', 'ABC').defaultPrevented).toBe(false);
 
   expect(control.value).toBe('ABC');
   expect(control.setCustomValidity).toHaveBeenLastCalledWith('Server rejected ABC');
