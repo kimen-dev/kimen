@@ -418,16 +418,16 @@ it('S18 S19 S21 S22 paints the closed and open triggers and the menu actions on 
     },
   );
   const closed = action('Create');
-  await fireEvent(closed, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(closed, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(closed).backgroundColor).toBe('#223344');
   await fireEvent.press(closed);
   const expanded = first(expandedFab());
-  await fireEvent(expanded, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(expanded, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(expanded).backgroundColor).toBe('#334455');
   const issue = screen.getByRole('menuitem', { name: 'New issue' });
-  await fireEvent(issue, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(issue, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(issue).backgroundColor).toBe('#445566');
   const comment = screen.getByRole('menuitem', { name: 'New comment' });
-  await fireEvent(comment, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(comment, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(comment).backgroundColor).toBe('#556677');
 });

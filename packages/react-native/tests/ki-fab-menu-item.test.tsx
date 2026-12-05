@@ -66,7 +66,7 @@ it('S19 S22 uses the hovered link variant before press and restores its paint on
   );
   const row = screen.getByRole('link', { name: 'Reference' });
   const rest = styles(row);
-  await fireEvent(row, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(row, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(row)).toMatchObject({
     backgroundColor: '#224466',
     boxShadow: themeGroups('onmars', 'ki-fab-menu-item')[0]?.select({})[
@@ -76,6 +76,6 @@ it('S19 S22 uses the hovered link variant before press and restores its paint on
   expect(row.queryAll((node) => styles(node).backgroundColor === '#335577').length).toBeGreaterThan(
     0,
   );
-  await fireEvent(row, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(row, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(row)).toEqual(rest);
 });

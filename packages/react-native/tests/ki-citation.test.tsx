@@ -95,7 +95,7 @@ it('S3 previews the source on hover without expanding, following the link or mov
     <KiCitation citationRef="methods" citationSources={sources} citationOrder={['methods']} />,
   );
   const trigger = action('Source 1: Methods');
-  await fireEvent(trigger, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(trigger, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   const preview = screen.getByText('example.org', { includeHiddenElements: true });
   expect(screen.getByText('Methods', { includeHiddenElements: true })).toBeOnTheScreen();
   const surface = preview.parent;
@@ -108,6 +108,6 @@ it('S3 previews the source on hover without expanding, following the link or mov
   expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
   expect(focus).not.toHaveBeenCalled();
   expect(follow).not.toHaveBeenCalled();
-  await fireEvent(trigger, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(trigger, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(screen.queryByText('example.org', { includeHiddenElements: true })).toBeNull();
 });

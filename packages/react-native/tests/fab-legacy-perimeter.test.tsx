@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
-const { renderOverlay } = compositeTests();
+const { renderOverlay } = compositeTests('ki-fab');
 const cases = nativeThemeNames.flatMap((name) => [24, 27, 28].map((sdk) => ({ name, sdk })));
 
 it.each(cases)(
@@ -42,9 +42,9 @@ it('S17 raises the FAB on hover where Android cannot paint its outset shadow', a
   await renderOverlay(<KiFab label="Compose" variant="surface" />);
   const fab = action('Compose');
   const rest = styles(fab).elevation;
-  await fireEvent(fab, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(fab, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(Number(styles(fab).elevation)).toBeGreaterThan(Number(rest ?? 0));
   expect(styles(fab).boxShadow).toBeUndefined();
-  await fireEvent(fab, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(fab, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(fab).elevation).toBe(rest);
 });

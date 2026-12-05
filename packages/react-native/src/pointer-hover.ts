@@ -1,23 +1,33 @@
 import { useState } from 'react';
-import type { ViewProps } from 'react-native';
+import type { PointerEvent, ViewProps } from 'react-native';
 
 interface PointerHover {
   hovered: boolean;
-  pointer: Pick<ViewProps, 'onPointerEnter' | 'onPointerLeave'>;
+  pointer: Pick<ViewProps, 'onPointerEnterCapture' | 'onPointerLeaveCapture'>;
   clearHover: () => void;
 }
 
-/** Pointer events keep hover local and distinguish a mouse or pen from touch. */
+export function isHoverPointer(event: PointerEvent): boolean {
+  const { pointerType } = event.nativeEvent;
+  return pointerType === 'mouse' || pointerType === 'pen';
+}
+
+/** Fabric emits enter and leave at each boundary, including ancestors of the hit view. */
+export function isDirectHoverPointer(event: PointerEvent): boolean {
+  return event.target === event.currentTarget && isHoverPointer(event);
+}
+
+/** Capture retains the native pointer type when Pressability owns the target phase. */
 export function usePointerHover(): PointerHover {
   const [hovered, setHovered] = useState(false);
   return {
     hovered,
     pointer: {
-      onPointerEnter: ({ nativeEvent }) => {
-        if (nativeEvent.pointerType !== 'touch') setHovered(true);
+      onPointerEnterCapture: (event) => {
+        if (isDirectHoverPointer(event)) setHovered(true);
       },
-      onPointerLeave: ({ nativeEvent }) => {
-        if (nativeEvent.pointerType !== 'touch') setHovered(false);
+      onPointerLeaveCapture: (event) => {
+        if (isDirectHoverPointer(event)) setHovered(false);
       },
     },
     clearHover: () => {

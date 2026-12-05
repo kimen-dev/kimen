@@ -360,7 +360,7 @@ it('S4 previews a category independently of selection and clears the preview on 
   ).toBeOnTheScreen();
   expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
   expect(onKiSelect).not.toHaveBeenCalled();
-  await fireEvent(plot, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(plot, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(screen.queryByText(/April.*revenue.*52/i, { includeHiddenElements: true })).toBeNull();
   const target = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
   await fireEvent.press(target, { nativeEvent: { locationX: 120, locationY: 72 } });

@@ -518,8 +518,8 @@ it('S29 uses the themed trigger fill while the pointer is over it', async () => 
   });
   const control = screen.getByLabelText('Region');
   const rest = styles(control).backgroundColor;
-  await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(control).backgroundColor).toBe('#332244');
-  await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(control).backgroundColor).toBe(rest);
 });

@@ -185,18 +185,24 @@ it('S1 S2 S12 preserves hover from the trigger across the gap and onto the bubbl
   jest.useFakeTimers();
   measureFrames([60, 200, 44, 44]);
   await renderOverlay(tooltip());
-  await fireEvent(action('Graph'), 'pointerEnter', { nativeEvent: { pointerType: 'touch' } });
+  await fireEvent(action('Graph'), 'pointerEnterCapture', {
+    nativeEvent: { pointerType: 'touch' },
+  });
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
-  await fireEvent(action('Graph'), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(action('Graph'), 'pointerEnterCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
   await act(() => jest.runOnlyPendingTimersAsync());
   await fireEvent(preview(), 'layout', layout(106, 34));
   expect(styles(preview()).opacity).toBe(1);
-  await fireEvent(action('Graph'), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
-  await fireEvent(preview(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(action('Graph'), 'pointerLeaveCapture', {
+    nativeEvent: { pointerType: 'mouse' },
+  });
+  await fireEvent(preview(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(styles(preview()).opacity).toBe(1);
-  await fireEvent(preview(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(preview(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
 });

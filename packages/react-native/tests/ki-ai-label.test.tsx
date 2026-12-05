@@ -139,11 +139,11 @@ it('S15 shows the disclosure hover layer without opening the explanation', async
   await renderOverlay(<KiAiLabel explanation="Machine assistance" />, {
     tokens: { 'ki-ai-label-hover-overlay': '#223344' },
   });
-  await fireEvent(trigger(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(trigger(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(
     trigger().queryAll((node) => styles(node).backgroundColor === '#223344').length,
   ).toBeGreaterThan(0);
   expect(trigger().props.accessibilityState).toMatchObject({ expanded: false });
-  await fireEvent(trigger(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(trigger(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(trigger().queryAll((node) => styles(node).backgroundColor === '#223344')).toHaveLength(0);
 });

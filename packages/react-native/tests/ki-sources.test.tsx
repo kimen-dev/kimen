@@ -123,7 +123,7 @@ it('S19 shows the configured summary hover layer without opening the source list
     },
   );
   const summary = screen.getByRole('button', { name: '1 source' });
-  await fireEvent(summary, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(summary, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(summary).backgroundColor).toBe('#223344');
   expect(
     summary.queryAll((node) => styles(node).backgroundColor === '#334455').length,
@@ -149,7 +149,7 @@ it('S3 previews resolved source metadata without opening the source list or a mo
   const summary = screen.getByRole('button', { name: '1 source' });
   const marker = screen.getByRole('button', { name: 'Source 1: Methods' });
   expect(screen.queryAllByText('example.org', { includeHiddenElements: true })).toHaveLength(1);
-  await fireEvent(marker, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(marker, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(screen.getAllByText('example.org', { includeHiddenElements: true })).toHaveLength(2);
   expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
   expect(summary.props.accessibilityState).toMatchObject({ expanded: false });

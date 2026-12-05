@@ -90,6 +90,8 @@ The pilot uses [002 ki-button](../002-ki-button/feature.feature), [022 ki-icon-b
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 Each row preserves the source S-ID. Adapted rows test the native observable outcome. Device-only parts such as hardware focus traversal require verification on iOS and Android before publication.
 
 ### ki-icon
@@ -159,12 +161,12 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S24 | Not applicable | Native links have no browser form owner. |
 | S25 | Adapted | Native tokens style the link presentation. |
 | S26 | Adapted | Alignment themes position content at logical start. |
-| S27 | Applies | An enabled outline action changes its paint on pointer hover. |
-| S28 | Applies | Every unselected variant paints on pointer hover. |
-| S29 | Applies | Selected toggles preserve their selection surface on hover. |
-| S30 | Applies | Outline hover uses the configured background, foreground and border. |
+| S27 | Adapted | With native pointer delivery enabled, an enabled outline action changes its paint on pointer hover. |
+| S28 | Adapted | With native pointer delivery enabled, every unselected variant paints on pointer hover. |
+| S29 | Adapted | With native pointer delivery enabled, selected toggles preserve their selection surface on hover. |
+| S30 | Adapted | With native pointer delivery enabled, outline hover uses the configured background, foreground and border. |
 | S31 | Adapted | Theme override changes the selected outline ink. |
-| S32 | Applies | An unselected non-outline toggle uses the configured hover wash. |
+| S32 | Adapted | With native pointer delivery enabled, an unselected non-outline toggle uses the configured hover wash. |
 | S33 | Adapted | Theme glyph context sets the slot icon size. |
 | S34 | Adapted | Overriding the glyph-size token resizes it. |
 | S35 | Adapted | A supported theme layout value stretches both native action modes. |
@@ -196,14 +198,14 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S17 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle keeps selection and emits the change once. |
 | S20 | Adapted | Expose explicit false for both optional pressed and expanded states, and remove both accessibility states when their props are removed. |
-| S21 | Applies | Every unselected icon toggle variant paints on pointer hover. |
-| S22 | Applies | Selected icon toggles preserve their selection surface on hover. |
-| S23 | Applies | Outline hover uses the configured background, icon foreground and border. |
+| S21 | Adapted | With native pointer delivery enabled, every unselected icon toggle variant paints on pointer hover. |
+| S22 | Adapted | With native pointer delivery enabled, selected icon toggles preserve their selection surface on hover. |
+| S23 | Adapted | With native pointer delivery enabled, outline hover uses the configured background, icon foreground and border. |
 | S24 | Adapted | Theme override changes the selected outline ink. |
-| S25 | Applies | An unselected non-outline icon toggle uses the configured hover wash. |
+| S25 | Adapted | With native pointer delivery enabled, an unselected non-outline icon toggle uses the configured hover wash. |
 | S26 | Adapted | Size tokens set the native glyph diameter. |
 | S27 | Adapted | Override the shared glyph-size token in both selections. |
-| S28 | Applies | An enabled outline icon action changes its paint on pointer hover. |
+| S28 | Adapted | With native pointer delivery enabled, an enabled outline icon action changes its paint on pointer hover. |
 | S29 | Applies | Disabled paint follows tone. |
 | S30 | Applies | Holding uses the shared pressed palette. |
 

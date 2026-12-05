@@ -128,7 +128,7 @@ it('S11 paints the configured summary and gradient while the pointer is over it'
     },
   );
   const summary = screen.getByRole('button', { name: question });
-  await fireEvent(summary, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(summary, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(summary).backgroundColor).toBe('#223344');
   expect(styles(screen.getByText(question)).color).toBe('#334455');
   expect(

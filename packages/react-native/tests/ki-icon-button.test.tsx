@@ -198,12 +198,12 @@ it('S21 S22 S23 S25 S28 paints enabled hover, leaves selection fixed, and honors
   };
   const view = await renderThemed(sample('outline'), settings);
   const rest = painted();
-  await fireEvent(button(), 'pointerEnter', { nativeEvent: { pointerType: 'touch' } });
+  await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'touch' } });
   expect(painted()).toEqual(rest);
-  await fireEvent(button(), 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toMatchObject({ backgroundColor: '#223344', borderColor: '#445566' });
   expect(svgHost().props.color).toBe('#334455');
-  await fireEvent(button(), 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(button(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toEqual(rest);
   for (const variant of [
     'primary',
@@ -215,21 +215,21 @@ it('S21 S22 S23 S25 S28 paints enabled hover, leaves selection fixed, and honors
   ] as const) {
     await view.rerender(themed(sample(variant, true), settings));
     const control = screen.getByRole('togglebutton');
-    await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
     expect(
       control.queryAll(
         (child) =>
           styles(child).backgroundColor === (variant === 'outline' ? '#223344' : '#556677'),
       ).length,
     ).toBeGreaterThan(0);
-    await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
     await view.rerender(themed(sample(variant, true, true), settings));
     const selectedPaint = painted('togglebutton');
-    await fireEvent(control, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
     expect(painted('togglebutton')).toEqual(selectedPaint);
     expect(control.queryAll((child) => styles(child).backgroundColor === '#556677')).toHaveLength(
       0,
     );
-    await fireEvent(control, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   }
 });

@@ -200,8 +200,8 @@ it('S21 matches quaternary copy and reference paint before and during hover', as
   };
   match();
   const rest = face(copy);
-  await fireEvent(copy, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(copy, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(face(copy)).not.toEqual(rest);
-  await fireEvent(reference, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(reference, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   match();
 });

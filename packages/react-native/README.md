@@ -66,11 +66,6 @@ modal windows edge to edge and pads their content within the system bars. Use
 insets relative to the full window. Omitting insets uses the Android modal
 window defaults.
 
-On devices with a mouse or trackpad, the component token groups provide the
-same hover paints for native controls. Tooltips also support focus and long
-press. Hovering a citation or chart category previews its content. Activation
-opens the citation details or selects the chart datum.
-
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
@@ -81,6 +76,25 @@ The package is private during device review. [Foundation spec](../../specs/277-r
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+
+## Pointer hover
+
+Mouse, trackpad and pen hover depends on native W3C pointer dispatch. Stock
+React Native mobile builds have dispatch disabled. Touch activation, long
+press and focus work through the existing native paths. [Android flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt#L15-L24), [iOS flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Base/RCTConstants.m#L29-L41)
+
+To opt in, set the flag in the app's native startup code **before creating
+the React Native surface**, then rebuild the app.
+
+- Android sets `com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true` before the activity creates its React surface. [Android surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactSurfaceView.kt#L71-L76)
+- iOS calls `RCTSetDispatchW3CPointerEvents(YES)` from Objective-C startup code using `<React/RCTConstants.h>`. [iOS surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L148-L165)
+- Expo Go uses the native settings built into its binary. Use an Expo development build to set the startup flag. [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/)
+
+With dispatch enabled, eligible controls use theme hover paint, tooltips
+stay open as the pointer moves onto the bubble, citations and charts show
+passive previews, and earlier replies reveal their actions. Activating a
+citation opens its details. Activating a chart datum selects it.
+
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also

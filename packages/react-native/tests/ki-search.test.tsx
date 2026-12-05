@@ -480,9 +480,9 @@ it('S28 repaints the docked search bar and a medium input with matching hover fi
   const search = surface(searchEditor('docked'));
   const input = surface(screen.getByLabelText('Reference'));
   const rest = styles(search).borderColor;
-  await fireEvent(search, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(search, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(search).borderColor).not.toBe(rest);
-  await fireEvent(input, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(input, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(search)).toMatchObject({
     backgroundColor: styles(input).backgroundColor,
     borderColor: styles(input).borderColor,

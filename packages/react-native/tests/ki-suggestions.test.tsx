@@ -74,13 +74,13 @@ it('S16 applies secondary hover fill and layer to chips authored in the group', 
   const chip = screen.getByRole('button', { name: 'Start here' });
   const rest = styles(chip).backgroundColor;
   const secondary = KiButtonTokens.select({});
-  await fireEvent(chip, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(chip, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(chip).backgroundColor).toBe(secondary['ki-button-secondary-neutral-hover-bg']);
   expect(
     chip.queryAll(
       (node) => styles(node).backgroundColor === secondary['ki-button-secondary-hover-overlay'],
     ).length,
   ).toBeGreaterThan(0);
-  await fireEvent(chip, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(chip, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(chip).backgroundColor).toBe(rest);
 });

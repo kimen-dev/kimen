@@ -112,6 +112,8 @@ to measure and clamp to the resulting content area.
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-alert
 
 | Web S-ID | Native applicability | Outcome or reason |
@@ -293,7 +295,7 @@ to measure and clamp to the resulting content area.
 | S42 | Not applicable | Browser forced colors do not apply. Native high contrast uses the shared theme. |
 | S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
 | S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
-| S48 | Applies | Dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |
+| S48 | Adapted | With native pointer delivery enabled, dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |
 
 ### ki-toaster
 
@@ -352,10 +354,10 @@ to measure and clamp to the resulting content area.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | The pointer reveals supplementary text after the themed show delay. |
-| S2 | Applies | Leaving both the trigger and bubble hides the tooltip after the themed hide delay. |
+| S1 | Adapted | With native pointer delivery enabled, the pointer reveals supplementary text after the themed show delay. Touch hold or supported hardware focus reveals the hint on a stock host. |
+| S2 | Adapted | With native pointer delivery enabled, leaving both the trigger and bubble hides the tooltip after the themed hide delay. On a stock host, releasing the touch or moving focus dismisses the corresponding preview. |
 | S3 | Applies | Unknown placement values fall back to the default. |
-| S12 | Applies | Moving the pointer onto the bubble holds it open. |
+| S12 | Adapted | With native pointer delivery enabled, moving the pointer onto the bubble holds it open. On a stock host, the preview is available through touch hold or supported focus. |
 | S13 | Applies | An empty label never shows a tooltip. |
 | S14 | Adapted | Clamp the measured preview and respect the native reduced-motion setting. |
 | S4 | Adapted | Hardware focus or a long press reveals supplementary content. The trigger exposes supplemental text as an accessibility hint. |

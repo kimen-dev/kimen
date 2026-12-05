@@ -27,6 +27,7 @@ import { isOverlayPressDisabled } from './overlay-activation.js';
 import { isOverlayControl } from './overlay-control.js';
 import type { TriggerProps } from './overlay-trigger.js';
 import { useComponentTheme } from './theme-context.js';
+import { isDirectHoverPointer } from './pointer-hover.js';
 
 export type { KiTooltipProps } from './generated/ki-tooltip.js';
 
@@ -165,10 +166,11 @@ export function KiTooltip(props: KiTooltipProps) {
               original.onFocus?.(event);
               setFocused(true);
             },
-            onPointerEnter: (event: Parameters<NonNullable<TriggerProps['onPointerEnter']>>[0]) => {
-              original.onPointerEnter?.(event);
-              if (event.nativeEvent.pointerType === 'touch' || event.defaultPrevented === true)
-                return;
+            onPointerEnterCapture: (
+              event: Parameters<NonNullable<TriggerProps['onPointerEnterCapture']>>[0],
+            ) => {
+              original.onPointerEnterCapture?.(event);
+              if (!isDirectHoverPointer(event) || event.defaultPrevented === true) return;
               cancelHoverTimer();
               if (!hovered) {
                 hoverTimer.current = setTimeout(
@@ -179,9 +181,11 @@ export function KiTooltip(props: KiTooltipProps) {
                 );
               }
             },
-            onPointerLeave: (event: Parameters<NonNullable<TriggerProps['onPointerLeave']>>[0]) => {
-              original.onPointerLeave?.(event);
-              if (event.nativeEvent.pointerType !== 'touch') leaveHover();
+            onPointerLeaveCapture: (
+              event: Parameters<NonNullable<TriggerProps['onPointerLeaveCapture']>>[0],
+            ) => {
+              original.onPointerLeaveCapture?.(event);
+              if (isDirectHoverPointer(event)) leaveHover();
             },
             delayLongPress:
               original.delayLongPress ?? parseDelay(`${String(tokens['ki-tooltip-show-delay'])}ms`),
@@ -226,11 +230,11 @@ export function KiTooltip(props: KiTooltipProps) {
       {present && (
         <Animated.View
           pointerEvents={position && hovered ? 'auto' : 'none'}
-          onPointerEnter={({ nativeEvent }) => {
-            if (nativeEvent.pointerType !== 'touch') cancelHoverTimer();
+          onPointerEnterCapture={(event) => {
+            if (isDirectHoverPointer(event)) cancelHoverTimer();
           }}
-          onPointerLeave={({ nativeEvent }) => {
-            if (nativeEvent.pointerType !== 'touch') leaveHover();
+          onPointerLeaveCapture={(event) => {
+            if (isDirectHoverPointer(event)) leaveHover();
           }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"

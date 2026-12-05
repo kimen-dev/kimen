@@ -154,10 +154,10 @@ it('S2 reveals an earlier reply toolbar for a pointer without activating it', as
   expect(earlier).toBeDefined();
   if (!earlier) throw new Error('Expected the earlier reply');
   expect(screen.queryByRole('togglebutton', { name: 'Good response' })).toBeNull();
-  await fireEvent(earlier, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(earlier, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(rating('Good response')).toBeOnTheScreen();
   expect(onKiFeedback).not.toHaveBeenCalled();
-  await fireEvent(earlier, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(earlier, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(screen.queryByRole('togglebutton', { name: 'Good response' })).toBeNull();
   expect(action('Show reply actions')).toBeOnTheScreen();
 });

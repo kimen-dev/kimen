@@ -45,6 +45,8 @@ Feature: Native navigation and structure primitives
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-stack
 
 | Web S-ID | Applicability | Native evidence or reason |
@@ -113,7 +115,7 @@ Feature: Native navigation and structure primitives
 | S8 | Adapted | The platform activates and traverses enabled summary buttons. |
 | S9 | Adapted | A rich summary stays visible and supplies the button name. The decorative chevron is hidden from assistive technology. |
 | S10 | Not applicable | Script-free HTML and browser find-in-page are browser facilities. |
-| S11 | Adapted | The surface supports a native linear gradient and the summary uses its themed hover colors. Core View filters operate on the view and its descendants. They cannot filter content behind the surface. |
+| S11 | Adapted | The surface supports a native linear gradient and the summary uses its themed hover colors when the host enables pointer delivery. Core View filters operate on the view and its descendants. They cannot filter content behind the surface. |
 | S12 | Adapted | The chevron is at inline end through native direction. |
 | S13 | Adapted | Disclosure updates are immediate, including under reduced motion. |
 | S14 | Not applicable | The platform owns hardware focus and does not expose CSS forced colors. |

@@ -17,6 +17,7 @@ import { resolveKiChartProps } from './generated/ki-chart.js';
 import type { KiChartProps } from './generated/ki-chart.js';
 import { navigateNative } from './navigation.js';
 import { DataAction } from './data-action.js';
+import { isDirectHoverPointer, isHoverPointer } from './pointer-hover.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type {
@@ -372,13 +373,14 @@ export function KiChart(props: KiChartProps): ReactElement {
                 width={displayWidth}
                 height={height * fontScale}
                 viewBox={`0 0 ${String(plotWidth)} ${String(height)}`}
-                onPointerMove={({ nativeEvent }) => {
-                  if (nativeEvent.pointerType === 'touch') return;
+                onPointerMove={(event) => {
+                  if (!isHoverPointer(event)) return;
+                  const { nativeEvent } = event;
                   const index = targetAt(nativeEvent.offsetX, nativeEvent.offsetY);
                   if (index !== hovered) setPreview(index < 0 ? undefined : { model, index });
                 }}
-                onPointerLeave={({ nativeEvent }) => {
-                  if (nativeEvent.pointerType !== 'touch') setPreview(undefined);
+                onPointerLeaveCapture={(event) => {
+                  if (isDirectHoverPointer(event)) setPreview(undefined);
                 }}
               >
                 <Rect

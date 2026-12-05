@@ -109,14 +109,14 @@ it('S13 S16 uses the hover wash for a chip and hover description paint for a car
   };
   const view = await renderThemed(sample('chips'), settings);
   const chip = screen.getByRole('button', { name: 'Start here' });
-  await fireEvent(chip, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(chip, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(chip).backgroundColor).toBe('#223344');
   expect(
     chip.queryAll((node) => styles(node).backgroundColor === '#334455').length,
   ).toBeGreaterThan(0);
-  await fireEvent(chip, 'pointerLeave', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(chip, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   await view.rerender(themed(sample('cards'), settings));
-  await fireEvent(chip, 'pointerEnter', { nativeEvent: { pointerType: 'mouse' } });
+  await fireEvent(chip, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(screen.getByText('Sample description'))).toMatchObject({
     backgroundColor: '#445566',
     color: '#556677',
