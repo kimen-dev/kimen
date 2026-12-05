@@ -229,6 +229,7 @@ export class KiSelect {
   private readonly listboxId = 'listbox';
   private readonly optionIds = new WeakMap<HTMLElement, string>();
   private nextOptionId = 0;
+  private revealRosterHighlight = false;
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
@@ -267,10 +268,10 @@ export class KiSelect {
     return this.roster.findIndex(({ identity }) => identity === this.highlightedOption);
   }
 
-  private get activeRowId(): string | undefined {
+  private get activeRow(): HTMLElement | null {
     const option = this.highlightedOption;
     const id = this.open && option ? this.optionIds.get(option) : undefined;
-    return id && this.host.shadowRoot?.getElementById(id) ? id : undefined;
+    return id ? (this.host.shadowRoot?.getElementById(id) ?? null) : null;
   }
 
   // The application's own error (setCustomValidity); '' when none. It is
@@ -375,6 +376,11 @@ export class KiSelect {
 
   private componentDidRender(): void {
     this.syncDisclosureAttributes();
+    if (this.revealRosterHighlight) {
+      this.revealRosterHighlight = false;
+      const active = this.activeRow;
+      if (active && !this.rowFitsScrollport(active)) active.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   disconnectedCallback(): void {
@@ -533,7 +539,7 @@ export class KiSelect {
       return;
     }
     if (intent === 'activate') {
-      if (this.activeRowId) this.commit(this.highlightedOption);
+      if (this.activeRow) this.commit(this.highlightedOption);
       return;
     }
 
@@ -588,6 +594,8 @@ export class KiSelect {
     ) {
       return;
     }
+    const activeRow = this.activeRow;
+    if (activeRow && this.rowFitsScrollport(activeRow)) this.revealRosterHighlight = true;
     this.mutationObserver?.disconnect();
     this.mutationObserver = new MutationObserver(this.handleSlotChange);
 
@@ -787,7 +795,7 @@ export class KiSelect {
     const trigger = this.triggerElement;
     if (!trigger) return;
     trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
-    const activeId = this.activeRowId;
+    const activeId = this.activeRow?.id;
     if (activeId) trigger.setAttribute('aria-activedescendant', activeId);
     else trigger.removeAttribute('aria-activedescendant');
   }
@@ -796,17 +804,15 @@ export class KiSelect {
     this.highlightedOption = this.roster[index]?.identity;
     this.syncDisclosureAttributes();
     if (!this.open) return;
-    requestAnimationFrame(() => {
-      this.scrollHighlightedIntoView();
-    });
+    requestAnimationFrame(() => this.activeRow?.scrollIntoView({ block: 'nearest' }));
   }
 
-  private scrollHighlightedIntoView(): void {
-    const id = this.activeRowId;
-    if (!id) {
-      return;
-    }
-    this.host.shadowRoot?.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+  private rowFitsScrollport(row: HTMLElement): boolean {
+    const popup = this.listboxElement;
+    if (!popup) return false;
+    const top = popup.getBoundingClientRect().top + popup.clientTop;
+    const bounds = row.getBoundingClientRect();
+    return bounds.top >= top && bounds.bottom <= top + popup.clientHeight;
   }
 
   private syncValidity(): void {

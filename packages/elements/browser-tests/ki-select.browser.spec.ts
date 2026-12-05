@@ -1882,6 +1882,37 @@ describe('ki-select in a real browser', () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
+  it.each(['auto', 'none'])(
+    'S7 S22 S25 reveals the same highlighted option after insertion with overflow-anchor %s',
+    async (overflowAnchor) => {
+      const { el, form } = await mountForm('value="es"');
+      el.style.setProperty('--ki-select-listbox-max-block-size', '120px');
+      const control = trigger(el);
+      const popup = el.shadowRoot?.querySelector<HTMLElement>('[role="listbox"]');
+      if (!popup) throw new Error('missing listbox');
+      popup.style.setProperty('overflow-anchor', overflowAnchor);
+      control.focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const france = rowAt(el, 1);
+      const outside = () => {
+        const row = france.getBoundingClientRect();
+        const top = popup.getBoundingClientRect().top + popup.clientTop;
+        return Math.max(top - row.top, row.bottom - top - popup.clientHeight);
+      };
+      await expect.poll(outside).toBeLessThan(1);
+      el.prepend(
+        ...Array.from({ length: 10 }, (_, index) =>
+          propertyOption(`new-${String(index)}`, `New option ${String(index)}`),
+        ),
+      );
+      await expect.poll(() => rows(el).length).toBe(13);
+      expect(control.getAttribute('aria-activedescendant')).toBe(france.id);
+      await expect.poll(outside).toBeLessThan(1);
+      await userEvent.keyboard('{Enter}');
+      expect(new FormData(form).get('country')).toBe('fr');
+    },
+  );
+
   it('S9 Escape dismisses the select before the enclosing Kimen menu', async () => {
     const el = await mountSelect('value="es"');
     const menu = document.createElement('ki-menu');
