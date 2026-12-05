@@ -326,6 +326,39 @@ it('S16 a scrim touch that ends inside the measured drawer never reaches the clo
   expect(close).toHaveBeenCalledWith({ reason: 'backdrop' });
 });
 
+it.each([
+  [false, false],
+  [false, true],
+  [true, false],
+  [true, true],
+])(
+  'S4 guards an open=false edge when modal starts %s and the guard vetoes: %s',
+  async (modalBefore, veto) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const onKiClose = jest
+      .fn<NonNullable<KiDrawerProps['onKiClose']>>()
+      .mockReturnValue(veto ? false : undefined);
+    const view = await renderOverlay(drawer({ modal: modalBefore, onKiClose }));
+    let dismiss: (() => void) | undefined;
+    if (modalBefore) {
+      await fireEvent(modal(), 'show');
+      dismiss = modal().props.onDismiss as () => void;
+    }
+
+    await view.rerender(overlayTheme(drawer({ modal: !modalBefore, open: false, onKiClose })));
+    expect(onKiClose.mock.calls).toEqual([[{ reason: 'method' }]]);
+    if (!veto && dismiss) await act(dismiss);
+    if (veto) {
+      expect(screen.getByText(heading)).toBeOnTheScreen();
+      if (!modalBefore) expect(modal().props.visible).toBe(true);
+      else expect(hosts('Modal')).toHaveLength(0);
+    } else {
+      expect(screen.queryByText(heading)).toBeNull();
+    }
+    expect(onKiClose).toHaveBeenCalledTimes(1);
+  },
+);
+
 it('S3 S19 invalidates retained surface callbacks when switching drawer modes', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
   const view = await renderOverlay(drawer({ onKiClose: close }));

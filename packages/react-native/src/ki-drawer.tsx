@@ -38,18 +38,16 @@ export function KiDrawer(props: KiDrawerProps) {
 }
 
 function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
-  const { open: requested, modal } = props;
+  const { open: requested } = props;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { height, width } = useWindowDimensions();
-  const { close, open, attempt, restoration, isCurrent, shown, settled } =
+  const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDrawerCloseReason>(
       requested,
-      (reason, _fromProp, closingAttempt): unknown => {
-        if (!modal || closingAttempt.openingId !== undefined) return onKiClose?.({ reason });
-      },
+      (reason): unknown => onKiClose?.({ reason }),
       'method',
       props.restoreFocus,
-      modal,
+      props.modal,
     );
   const {
     children,
@@ -260,7 +258,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
         }}
         onSettled={settled}
         interactive={open}
-        focusReady={open && requested}
+        focusReady={open}
         label={heading}
         onEscape={() => {
           dismiss('escape');

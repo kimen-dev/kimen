@@ -12,6 +12,7 @@ interface OverlayAttempt {
 interface Presentation {
   phase: DialogPhase;
   attempt: OverlayAttempt;
+  modal: boolean;
   restoration?: OverlayFocusRestoration;
 }
 
@@ -32,6 +33,7 @@ interface OverlayDismissal<Reason> {
   attempt: OverlayAttempt;
   restoration: OverlayFocusRestoration | undefined;
   open: boolean;
+  modal: boolean;
   close: (reason: Reason) => void;
   isCurrent: () => boolean;
   shown: () => void;
@@ -44,17 +46,17 @@ export function useOverlayDismissal<Reason>(
   onClose: (reason: Reason, fromProp: boolean, attempt: OverlayAttempt) => unknown,
   programmatic: Reason,
   restoreFocus?: () => void,
-  modal = true,
+  requestedModal = true,
 ): OverlayDismissal<Reason> {
   const [presentation, setPresentation] = useState<Presentation>(() => ({
     phase: requestedOpen ? 'opening' : 'closed',
     attempt: { id: requestedOpen ? 1 : 0 },
+    modal: requestedModal,
   }));
-  const { phase, attempt } = presentation;
+  const { phase, attempt, modal } = presentation;
   const current = useRef(presentation);
   const desired = useRef(requestedOpen);
   const previous = useRef(requestedOpen);
-  const previousModal = useRef(modal);
   const mounted = useRef(false);
   const requesting = useRef(false);
 
@@ -80,11 +82,13 @@ export function useOverlayDismissal<Reason>(
 
       requesting.current = true;
       try {
-        if (onClose(reason, fromProp, attempt) === false || !ownsSurface()) return;
-        desired.current = false;
+        const accepted = onClose(reason, fromProp, attempt) !== false;
+        if (!ownsSurface()) return;
+        desired.current = !accepted;
+        if (!accepted) return;
         update({
+          ...current.current,
           phase: 'closing',
-          attempt,
           restoration: {
             openingId: attempt.id,
             restoreFocus,
@@ -104,32 +108,37 @@ export function useOverlayDismissal<Reason>(
       previous.current = requestedOpen;
       desired.current = requestedOpen;
     }
-    const switchedSurface = previousModal.current !== modal;
-    previousModal.current = modal;
-    if (changed && !requestedOpen && !switchedSurface) close(programmatic, true);
-    // Switching view types retires the surface without changing the open instruction.
+    if (changed && !requestedOpen) close(programmatic, true);
+    const active = current.current;
+    if (active.phase === 'closing') return;
+    // Keep an accepted dismissal on its outgoing surface until it settles.
     if (
-      switchedSurface ||
-      nextDialogTransition(current.current.phase, desired.current) === 'opening'
+      active.modal !== requestedModal ||
+      nextDialogTransition(active.phase, desired.current) === 'opening'
     ) {
-      update({ phase: desired.current ? 'opening' : 'closed', attempt: { id: attempt.id + 1 } });
+      update({
+        phase: desired.current ? 'opening' : 'closed',
+        attempt: { id: attempt.id + 1 },
+        modal: requestedModal,
+      });
     }
-  }, [requestedOpen, phase, attempt, close, modal, programmatic, update]);
+  }, [requestedOpen, phase, attempt, close, requestedModal, programmatic, update]);
 
   return {
     attempt,
     restoration: presentation.restoration,
     open: isOpen(phase),
+    modal,
     close,
     isCurrent: () => ownsSurface() && isOpen(current.current.phase),
     shown: () => {
       if (ownsSurface() && current.current.phase === 'opening') {
-        update({ phase: 'open', attempt });
+        update({ ...current.current, phase: 'open' });
       }
     },
     settled: () => {
       if (ownsSurface() && current.current.phase === 'closing') {
-        update({ phase: 'closed', attempt });
+        update({ ...current.current, phase: 'closed' });
       }
     },
   };
