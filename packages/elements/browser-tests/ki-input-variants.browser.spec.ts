@@ -720,7 +720,7 @@ it.for([
   [5, 3, 'ABC'],
   [3, 5, 'ABCDE'],
 ] as const)(
-  'S8 S9 a trusted paste uses the maximum changed in beforeinput from %i to %i',
+  'S8 S9 a trusted paste uses the maximum changed during paste from %i to %i',
   async ([initial, maximum, result]) => {
     const fixture = await mount(`
     <form><ki-textarea name="draft" label="Draft" value="A" maxlength="${String(initial)}"
@@ -729,12 +729,17 @@ it.for([
     const form = fixture.querySelector('form');
     const host = fixture.querySelector<TextField>('ki-textarea');
     if (!form || !host) throw new Error('Missing textarea form');
-    form.addEventListener('beforeinput', (event) => {
-      if (event.inputType === 'insertFromPaste') {
-        host.maxlength = maximum;
-        host.minlength = maximum + 1;
-      }
-    });
+    // WebKit can prepare the replacement before dispatching beforeinput.
+    form.addEventListener(
+      'paste',
+      (event) => {
+        if (event.isTrusted) {
+          host.maxlength = maximum;
+          host.minlength = maximum + 1;
+        }
+      },
+      { once: true },
+    );
     const inputs: string[] = [];
     host.addEventListener('input', () => {
       inputs.push(host.value);
@@ -746,6 +751,7 @@ it.for([
     await pasteText(fixture, control, 'BCDE');
 
     await expect.element(textbox).toHaveValue(result);
+    expect([control.selectionStart, control.selectionEnd]).toEqual([result.length, result.length]);
     expect(inputs).toEqual([result]);
     expect(new FormData(form).get('draft')).toBe(result);
     expect(host.validity.tooShort).toBe(true);
@@ -753,7 +759,7 @@ it.for([
   },
 );
 
-it('S9 uses the selection moved by the form even when trusted beforeinput stops bubbling', async () => {
+it('S9 uses the selection moved by the form during paste even when beforeinput stops bubbling', async () => {
   const fixture = await mount(`
     <form><ki-textarea name="draft" label="Draft" value="ABCD" maxlength="4"
       maxlength-mode="hard"></ki-textarea></form>
@@ -764,11 +770,15 @@ it('S9 uses the selection moved by the form even when trusted beforeinput stops 
   const textbox = page.getByRole('textbox', { name: 'Draft' });
   await textbox.click();
   const control = textbox.element() as HTMLTextAreaElement;
+  form.addEventListener(
+    'paste',
+    (event) => {
+      if (event.isTrusted) control.setSelectionRange(2, 4);
+    },
+    { once: true },
+  );
   const before = vi.fn((event: InputEvent) => {
-    if (event.inputType === 'insertFromPaste') {
-      control.setSelectionRange(2, 4);
-      event.stopPropagation();
-    }
+    if (event.inputType === 'insertFromPaste') event.stopPropagation();
   });
   const inputs: string[] = [];
   form.addEventListener('beforeinput', before);
