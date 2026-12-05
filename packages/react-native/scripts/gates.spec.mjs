@@ -87,15 +87,16 @@ it.each(['./ki-avatar', './ki-qr'])(
   },
 );
 
-// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+// Check raw bytes so the test is independent of compression.
+// Fields with form participation use their measured raw and gzip sizes plus 64 B.
 it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_582],
-  ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
+  ['./ki-checkbox', 7_694, 3_247],
+  ['./ki-number-input', 11_534, 4_889],
+  ['./ki-radio-group', 8_434, 3_440],
+  ['./ki-switch', 7_506, 3_120],
   ['./ki-description', 4_322, 1_925],
   ['./ki-description-list', 5_578, 2_368],
   ['./ki-image', 7_062, 3_130],

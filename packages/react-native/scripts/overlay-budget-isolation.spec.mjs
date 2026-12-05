@@ -14,7 +14,7 @@ it.each([
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 3_306],
+  ['./ki-icon-button', 3_638], // Authored form actions. 3,574 B gzip + 64 B.
   ['./ki-indicator', 1_200],
   ['./ki-link', 2_447],
   ['./ki-markdown', 12_650],
