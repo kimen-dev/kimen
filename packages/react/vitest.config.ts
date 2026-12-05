@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { playwright } from '@vitest/browser-playwright';
+import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
@@ -33,6 +33,13 @@ export default defineConfig({
               engine === 'chromium' ? { launchOptions: { channel: engine } } : {},
             ),
             screenshotFailures: false,
+            commands: {
+              emulateReducedMotion: defineBrowserCommand(
+                async ({ page }, value: 'reduce' | null) => {
+                  await page.emulateMedia({ reducedMotion: value ?? 'no-preference' });
+                },
+              ),
+            },
             instances: [{ browser: engine, fileParallelism: false }],
           },
         },
