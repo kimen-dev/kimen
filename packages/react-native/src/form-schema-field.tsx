@@ -130,6 +130,7 @@ export function FormSchemaField({
             paddingStart: tokens['ki-layout-spacing-sm'],
             paddingEnd: tokens['ki-layout-spacing-sm'],
             minHeight: tokens['ki-control-size-touch'],
+            minWidth: tokens['ki-control-size-touch'],
             color: ink,
             outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
             outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
