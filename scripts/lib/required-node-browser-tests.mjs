@@ -1,13 +1,15 @@
+import { resolve } from 'node:path';
+
 export default async function* requiredNodeBrowserTests(events) {
   const files = new Map();
   const required = JSON.parse(process.env.KIMEN_REQUIRED_NODE_TESTS ?? '{}');
   for await (const { type, data } of events) {
-    if (!data?.file) continue;
+    if (!data?.file || !['test:enqueue', 'test:pass', 'test:fail'].includes(type)) continue;
     if (!files.has(data.file)) files.set(data.file, { registered: new Map(), executed: new Map() });
     const { registered, executed } = files.get(data.file);
     // Node reports an empty file as one successful file-level test.
-    if (data.name === data.file) continue;
-    const id = data.testId ?? JSON.stringify([data.line, data.column, data.nesting, data.name]);
+    if (data.nesting === 0 && resolve(data.name) === resolve(data.file)) continue;
+    const id = JSON.stringify([data.testId, data.line, data.column, data.nesting, data.name]);
     if (type === 'test:enqueue' && data.type === 'test') {
       registered.set(id, { name: data.name, count: (registered.get(id)?.count ?? 0) + 1 });
     }

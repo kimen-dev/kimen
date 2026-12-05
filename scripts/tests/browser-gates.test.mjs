@@ -40,9 +40,10 @@ test('the Next gate rejects an empty Node test file', async () => {
         `--test-reporter=${reporter}`,
         '--test-reporter-destination=stderr',
         ...selection,
-        path,
+        './next.browser.spec.mjs',
       ],
       {
+        cwd: fixture,
         encoding: 'utf8',
         env,
       },
