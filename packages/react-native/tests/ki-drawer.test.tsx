@@ -31,7 +31,7 @@ import {
 const { overlayTheme, renderOverlay } = overlayTests('ki-drawer');
 
 const heading = 'Edit incident';
-const drawer = (props: Omit<KiDrawerProps, 'heading'> = {}) => (
+const drawer = (props: Partial<KiDrawerProps> = {}) => (
   <KiDrawer heading={heading} open {...props}>
     Incident notes
   </KiDrawer>
@@ -356,6 +356,25 @@ it.each([
     expect(onKiClose).toHaveBeenCalledTimes(1);
   },
 );
+
+it('S4 keeps the visible drawer and close guard current after a host close is vetoed', async () => {
+  const veto = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>().mockReturnValue(false);
+  const accept = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
+  const view = await renderOverlay(drawer({ modal: false, onKiClose: veto }));
+  await view.rerender(overlayTheme(drawer({ modal: false, open: false, onKiClose: veto })));
+  expect(veto.mock.calls).toEqual([[{ reason: 'method' }]]);
+
+  await view.rerender(
+    overlayTheme(
+      drawer({ modal: false, open: false, heading: 'Updated drawer', onKiClose: accept }),
+    ),
+  );
+  expect(screen.getByText('Updated drawer')).toBeOnTheScreen();
+  await fireEvent.press(action('Close'));
+  expect(accept.mock.calls).toEqual([[{ reason: 'button' }]]);
+  expect(veto).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Updated drawer')).toBeNull();
+});
 
 it('S3 S19 invalidates retained surface callbacks when switching drawer modes', async () => {
   const close = jest.fn<NonNullable<KiDrawerProps['onKiClose']>>();
