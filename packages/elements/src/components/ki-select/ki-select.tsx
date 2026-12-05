@@ -584,35 +584,36 @@ export class KiSelect {
   }
 
   private commit(target: HTMLElement | undefined): void {
-    if (!target || !this.open || !this.listboxElement?.matches(':popover-open')) return;
+    if (
+      !target ||
+      this.effectiveDisabled ||
+      !this.open ||
+      !this.listboxElement?.matches(':popover-open')
+    )
+      return;
     // The rendered row can outlive its light-DOM option until slotchange.
     this.reconcileRoster();
     const liveIndex = this.roster.findIndex(({ identity }) => identity === target);
-    // Select-only combobox: DOM focus belongs on the trigger. A pointer press
-    // moves it onto the pressed row, which is then hidden with the popup (focus
-    // falls to the body) or, for a disabled row, stays open with the keyboard
-    // handlers out of reach. Keyboard commits are already there: a no-op.
-    this.triggerElement?.focus();
     const option = committableOption(this.roster, liveIndex);
-    // Activating a disabled (or missing) option does nothing and leaves the
-    // popup open — closing first would change interaction state and force a
-    // reopen (S4 / research D5, codex review).
-    if (!option) {
-      return;
+    if (option) {
+      if (this.selectedIndex !== liveIndex) {
+        // Hiding the popup or restoring focus can run application handlers.
+        // Publish the clicked choice before either operation leaves the row.
+        this.open = false;
+        this.triggerElement?.setAttribute('aria-expanded', 'false');
+        this.triggerElement?.removeAttribute('aria-activedescendant');
+        this.selection = { identity: option.identity };
+        this.customErrorWithdrawn = true;
+        this.projectValue(option.value);
+        this.userInvalid = false;
+        this.syncValidity();
+        this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
+      this.close();
     }
-    this.close();
-    if (this.selectedIndex === liveIndex) {
-      return;
-    }
-    this.triggerElement?.setAttribute('aria-expanded', 'false');
-    this.triggerElement?.removeAttribute('aria-activedescendant');
-    this.selection = { identity: option.identity };
-    this.customErrorWithdrawn = true;
-    this.projectValue(option.value);
-    this.userInvalid = false;
-    this.syncValidity();
-    this.host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    // Keep keyboard interaction on the trigger, including after a disabled row click.
+    this.triggerElement?.focus();
   }
 
   private typeahead(character: string): void {

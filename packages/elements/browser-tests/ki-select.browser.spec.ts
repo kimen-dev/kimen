@@ -181,6 +181,43 @@ async function expectChromiumLanguages(...runs: [role: RegExp, text: string, lan
 }
 
 describe('shared Select value model', () => {
+  it('S1 S25 commits the clicked option before a focus handler can replace the roster', async () => {
+    const { el, form } = await mountForm(
+      'value="fr"',
+      '<ki-option value="fr">France</ki-option><ki-option value="es">Spain</ki-option>',
+    );
+    const control = trigger(el);
+    const seen: [string, string, FormDataEntryValue | null][] = [];
+    const record = (event: Event) => {
+      seen.push([event.type, el.value, new FormData(form).get('country')]);
+    };
+    el.addEventListener('input', record);
+    el.addEventListener('change', record);
+    control.click();
+    await expect.element(control).toHaveAttribute('aria-expanded', 'true');
+    expect(el.shadowRoot?.activeElement).not.toBe(control);
+    control.addEventListener(
+      'focus',
+      (event) => {
+        record(event);
+        el.innerHTML =
+          '<ki-option value="fr">France</ki-option><ki-option value="pt">Portugal</ki-option>';
+        el.value = 'fr';
+      },
+      { once: true },
+    );
+
+    rowAt(el, 1).click();
+
+    expect(seen).toEqual([
+      ['input', 'es', 'es'],
+      ['change', 'es', 'es'],
+      ['focus', 'es', 'es'],
+    ]);
+    expect(new FormData(form).get('country')).toBe('fr');
+    await expect.poll(() => valueText(el)).toBe('France');
+  });
+
   it.each([false, true])(
     'S1 S25 ignores a displaced row click with a same-turn write (%s)',
     async (write) => {
