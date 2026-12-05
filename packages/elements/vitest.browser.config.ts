@@ -274,7 +274,7 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
-        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }, reject = false) => {
           const hold: SubdivisionChunkHold = { requested: false };
           const held = new Promise<void>((release) => {
             hold.release = release;
@@ -283,7 +283,8 @@ export default defineConfig({
           await page.route(subdivisionChunk, async (route) => {
             hold.requested = true;
             await held;
-            await route.continue();
+            if (reject) await route.abort();
+            else await route.continue();
           });
         }),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {

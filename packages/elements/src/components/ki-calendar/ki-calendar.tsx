@@ -145,7 +145,7 @@ export class KiCalendar {
     this.declarationsObserver?.disconnect();
   }
 
-  componentWillRender(): Promise<void> | undefined {
+  componentWillRender(): Promise<boolean> | undefined {
     return prepareWeekData(this.language, this.firstDayOfWeek);
   }
 

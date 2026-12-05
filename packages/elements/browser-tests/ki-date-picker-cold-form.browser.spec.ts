@@ -5,12 +5,12 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { defineCustomElement } from '../dist/components/ki-date-picker.js';
 
-it('S6 S8 S11 S12 S13 queues calendar keys while keeping the editor and form ready', async () => {
+it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a failed load', async () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'Locale');
   const form = document.createElement('form');
   const styles = document.createElement('style');
   styles.textContent = tokensCss;
-  await commands.holdDatePickerSubdivisionChunk();
+  await commands.holdDatePickerSubdivisionChunk(true);
   Reflect.deleteProperty(Intl, 'Locale');
   try {
     defineCustomElement();
@@ -23,7 +23,9 @@ it('S6 S8 S11 S12 S13 queues calendar keys while keeping the editor and form rea
     const submitted = vi.fn((event: SubmitEvent) => {
       event.preventDefault();
     });
+    const changed = vi.fn();
     form.addEventListener('submit', submitted);
+    form.addEventListener('ki-change', changed);
     document.head.append(styles);
     document.body.append(form);
 
@@ -37,21 +39,24 @@ it('S6 S8 S11 S12 S13 queues calendar keys while keeping the editor and form rea
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
-    await expect.element(dialog).toHaveAttribute('aria-busy', 'true');
-    await expect.element(dialog).toHaveFocus();
-    expect(dialog.getByRole('grid').query()).toBeNull();
-    await userEvent.keyboard('{Home}{Enter}');
-    expect(new FormData(form).get('departure')).toBe('2026-11-12');
+    await expect.element(dialog.getByRole('columnheader').first()).toHaveAccessibleName('Monday');
+    await expect.element(dialog.getByRole('button', { name: '12 November 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect.element(dialog.getByRole('button', { name: '9 November 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-09');
+    expect(changed).toHaveBeenCalledTimes(1);
     expect(form.checkValidity()).toBe(false);
 
     await commands.releaseDatePickerSubdivisionChunk();
-    await expect.poll(() => new FormData(form).get('departure')).toBe('2026-11-08');
     await expect.element(dialog).not.toBeInTheDocument();
     expect(form.checkValidity()).toBe(false);
 
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const firstWeekday = dialog.getByRole('columnheader').first();
-    await expect.element(firstWeekday).toHaveAccessibleName('Sunday');
+    await expect.element(firstWeekday).toHaveAccessibleName('Monday');
+    expect(new FormData(form).get('departure')).toBe('2026-11-09');
+    expect(changed).toHaveBeenCalledTimes(1);
   } finally {
     await commands.releaseDatePickerSubdivisionChunk();
     styles.remove();
