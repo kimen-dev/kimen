@@ -307,7 +307,7 @@ Feature: Native form composites expose mobile actions
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
-| S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
+| S7 | Applies | Backspace removes the last choice from an empty query without closing or moving focus from the editor. |
 | S8 | Adapted | The field exposes its name, current text and announced result count. |
 | S9 | Applies | Each selected value has a separately named remove action. |
 | S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |

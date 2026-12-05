@@ -9,7 +9,7 @@ import { KiOption } from '@kimen/react-native/ki-option';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-combobox';
 import { modal } from './overlay-support.js';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens, chip];
 const options = [
@@ -53,7 +53,7 @@ it('S1 S2 S5 S6 S8 filters, announces count, and commits a result once', async (
   expect(screen.getByRole('combobox').props.value).toBe('Rome');
 });
 
-it('S3 S7 S9 S17 provides separately named touch-sized removal for free values', async () => {
+it('S3 S9 S17 provides separately named touch-sized removal for free values', async () => {
   const change = jest.fn();
   await renderThemed(
     <KiCombobox label="Cities" allowCustom multiple onChange={change}>
@@ -154,4 +154,28 @@ it('S6 stays closed after an open combobox is disabled then re-enabled', async (
   expect(screen.queryByRole('option')).toBeNull();
   await fireEvent(screen.getByRole('combobox'), 'focus');
   expect(screen.getByRole('option', { name: 'Rome' })).toBeTruthy();
+});
+
+it('S7 Backspace removes only the last chip from an empty query and keeps the editor open', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiCombobox label="Cities" multiple onChange={change}>
+      {options}
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.press(screen.getByRole('option', { name: 'Rome' }));
+  await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
+  change.mockClear();
+  const input = editor();
+  const backspace = { nativeEvent: { key: 'Backspace' } };
+  await fireEvent.changeText(input, 'x');
+  await fireEvent(input, 'keyPress', backspace);
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent.changeText(input, '');
+  await fireEvent(input, 'keyPress', backspace);
+  expect(change.mock.calls).toEqual([[{ value: ['ro'] }]]);
+  expect(editor()).toBe(input);
+  expect(state(editor()).expanded).toBe(true);
 });

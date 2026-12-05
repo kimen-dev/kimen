@@ -161,6 +161,18 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         onChangeText={(text) => {
           if (!modal || presentation.active()) edit(text);
         }}
+        onKeyPress={({ nativeEvent: { key } }) => {
+          if (
+            key === 'Backspace' &&
+            options.multiple &&
+            !options.disabled &&
+            !query &&
+            selected.length > 0 &&
+            (modal ? presentation.active() : !presented)
+          ) {
+            commit(selected.slice(0, -1));
+          }
+        }}
         submitBehavior={modal ? 'submit' : undefined}
         style={{
           ...typography['body-1'],
