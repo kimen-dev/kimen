@@ -721,7 +721,13 @@ it.for([
     const control = textbox.element() as HTMLTextAreaElement;
     control.removeAttribute('maxlength');
     control.setSelectionRange(draft.length, draft.length);
-    form.addEventListener('beforeinput', () => { control.setSelectionRange(0, end); }, { once: true });
+    form.addEventListener(
+      'beforeinput',
+      () => {
+        control.setSelectionRange(0, end);
+      },
+      { once: true },
+    );
     const inputs: string[] = [];
     host.addEventListener('input', () => inputs.push(host.value));
 
