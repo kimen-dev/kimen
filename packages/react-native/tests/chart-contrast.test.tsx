@@ -73,10 +73,18 @@ it.each(profiles.filter((profile) => !profile.increasedContrast))(
     const contrastOfLines = () => {
       const surface = styles(first(hosts('View'))).backgroundColor;
       if (typeof surface !== 'string') throw new Error('Expected chart surface');
-      return hosts('RNSVGLine').map(({ props }) => ({
-        y: Number(props.y1),
-        contrast: formContrast(css(props.stroke), surface, surface),
-      }));
+      return hosts('RNSVGLine').map((line) => {
+        const { props } = line;
+        let opacity = Number(props.strokeOpacity ?? 1);
+        for (let layer: typeof line | null = line; layer; layer = layer.parent) {
+          opacity *= Number(layer.props.opacity ?? styles(layer).opacity ?? 1);
+        }
+        expect(Number(props.strokeWidth)).toBeGreaterThan(0);
+        return {
+          y: Number(props.y1),
+          contrast: formContrast(css(props.stroke, opacity), surface, surface),
+        };
+      });
     };
     const view = await render(chart(false));
     const normal = contrastOfLines();
