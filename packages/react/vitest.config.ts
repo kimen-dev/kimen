@@ -5,6 +5,9 @@ import { join } from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- serve the same emitted Elements builds in isolated browser fixtures
+import { loaderBrowserPlugin } from '../elements/scripts/loader-browser-plugin.mjs';
+
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
 const reactModules = process.env['KIMEN_REACT_TEST_NODE_MODULES'];
 const reactMajor = process.env['KIMEN_REACT_TEST_MAJOR'] ?? '19';
@@ -42,6 +45,7 @@ export default defineConfig({
   test: {
     projects: [
       {
+        plugins: [loaderBrowserPlugin()],
         test: {
           name: 'react-wrapper-browser',
           include: ['tests/**/*.browser.spec.{ts,tsx}'],

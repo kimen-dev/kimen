@@ -598,6 +598,104 @@ it(`${pendingReleaseCase.name} in React ${version}`, async () => {
   }
 });
 
+const selectDeliveryEntries = {
+  'per-tag entry': `
+    import { defineCustomElement as defineOption } from '/kimen-loader-fixture/dist/components/ki-option.js';
+    import { defineCustomElement as defineSelect } from '/kimen-loader-fixture/dist/components/ki-select.js';
+    defineOption();
+    defineSelect();
+  `,
+  'npm loader': `
+    import { defineCustomElements } from '/kimen-loader-fixture/loader/index.js';
+    await defineCustomElements();
+  `,
+  'site lazy bundle': "import '/kimen-loader-fixture/dist/kimen/kimen.esm.js';",
+};
+
+it.each(Object.entries(selectDeliveryEntries))(
+  `S5 S25 S34 preserves React ${version} release order with the %s`,
+  async (_, entry) => {
+    expect(version.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    expect(domVersion.split('.')[0]).toBe(__KIMEN_EXPECTED_REACT_MAJOR__);
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const realm = frame.contentWindow as (Window & typeof globalThis) | null;
+    if (!realm) throw new Error('missing Select upgrade realm');
+    const fieldForm = realm.document.createElement('form');
+    realm.document.body.append(fieldForm);
+    const frameRoot = createRoot(fieldForm);
+    const changed = vi.fn();
+    fieldForm.addEventListener('input', changed);
+    fieldForm.addEventListener('change', changed);
+    const cases = [
+      { name: 'released-empty', value: '', label: placeholder, submit: null },
+      { name: 'released-fr', value: 'fr', label: placeholder, submit: null },
+      { name: 'new-empty', value: '', label: 'All', submit: '' },
+      { name: 'new-fr', value: 'fr', label: 'France', submit: 'fr' },
+    ];
+    const render = (supplied: boolean) => {
+      flushSync(() => {
+        frameRoot.render(
+          cases.map(({ name, value }) => (
+            <BeforeUpgradeSelect
+              key={name}
+              data-select-fixture-name={name}
+              label="Country"
+              name={name}
+              placeholder={placeholder}
+              ref={authorBeforeUpgrade}
+              {...(supplied ? { value } : {})}
+            />
+          )),
+        );
+      });
+    };
+
+    try {
+      expect(realm.customElements.get('ki-select')).toBeUndefined();
+      render(true);
+      const fields = [...fieldForm.querySelectorAll('ki-select')];
+      expect(fields.map(({ value }) => value)).toEqual(cases.map(({ value }) => value));
+      render(false);
+      expect(fields.map(({ value }) => value)).toEqual(cases.map(() => undefined));
+      for (const [index, field] of fields.entries()) {
+        const fixture = cases[index];
+        if (fixture?.submit != null) field.value = fixture.value;
+      }
+
+      const script = realm.document.createElement('script');
+      script.type = 'module';
+      const fixtureRealm = realm as typeof realm & { selectFixtureReady: () => void };
+      const loaded = new Promise<void>((resolve, reject) => {
+        fixtureRealm.selectFixtureReady = resolve;
+        script.addEventListener('error', reject, { once: true });
+      });
+      script.textContent = `${entry}\nglobalThis.selectFixtureReady();`;
+      realm.document.head.append(script);
+      await loaded;
+      await expect.poll(() => labels(fieldForm)).toEqual(cases.map(() => placeholder));
+
+      for (const field of fields) {
+        field.innerHTML =
+          '<ki-option value="">All</ki-option><ki-option value="fr">France</ki-option>';
+      }
+      await expect
+        .poll(() =>
+          fields.map((field) => field.shadowRoot?.querySelectorAll('[role="option"]').length),
+        )
+        .toEqual(cases.map(() => 2));
+      await expect.poll(() => labels(fieldForm)).toEqual(cases.map(({ label }) => label));
+      expect(cases.map(({ name }) => new realm.FormData(fieldForm).get(name))).toEqual(
+        cases.map(({ submit }) => submit),
+      );
+      expect(changed).not.toHaveBeenCalled();
+    } finally {
+      frameRoot.unmount();
+      frame.remove();
+    }
+  },
+);
+
 it.each([
   { reassert: false, value: 'es', label: 'Spain' },
   { reassert: true, value: 'fr', label: 'France' },

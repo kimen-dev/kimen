@@ -49,13 +49,16 @@ describe('same-empty Select value writes in Stencil', () => {
     const source = await readFile(require.resolve('@stencil/core/internal/client'), 'utf8');
     const rewritten = recognizeSelectEmptyWrites(source);
     expect(rewritten).toContain(
-      'const order = elm[sequence] = (elm[sequence] ?? 0) + 1; hostRef.$selectValueRequest$ = { value: newVal, order };',
+      'const order = hostRef.$selectValueReplayOrder$ ?? (elm[sequence] = (elm[sequence] ?? 0) + 1); hostRef.$selectValueRequest$ = { value: newVal, order };',
     );
     expect(rewritten).toContain(
       'hostRef.$selectValueRequest$ = { value: this.getAttribute("value"), order, reset: true };',
     );
     expect(rewritten).toContain(
       'hostRef.$selectDefaultAttribute$ = hostElement.getAttribute("value");',
+    );
+    expect(rewritten).toContain(
+      'hostRef.$selectValueReplayOrder$ = hostElement[Symbol.for("kimen.select.value-sequence.v1")];',
     );
     expect(rewritten).toContain(
       'if (initial == null || oldValue !== null || newValue !== initial) this[propName] = newValue;',

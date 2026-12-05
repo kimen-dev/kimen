@@ -272,8 +272,11 @@ specs (002–026) and are unchanged by wrapping.
   such as disabled, required, read-only, and name compares with
   the previous render. Removing a mutable prop releases control and preserves
   the element's live value and authored attribute. Release cancels any pending
-  request for that property at the time of release. An explicit Select write
-  after release starts a new request, including a write of the same value.
+  request for that property at the time of release. Select orders supplied
+  values, releases, explicit writes and resets from upgrade through rendering.
+  A Select write after release starts a new request, including a write of
+  the same value. An unresolved Select can accept a newer supplied value
+  even while its public property still shows an earlier write.
   Removing an ordinary prop removes its attribute and restores the default
   property value.
 - **FR-003**: The Vue wrapper MUST expose idiomatic typed components with

@@ -31,7 +31,7 @@ export function recognizeSelectEmptyWrites(source) {
         `if (${valueInstance[1]}.lazyLoad && !instance) {`,
         'if (cmpMeta.$tagName$ === "ki-select") {',
         'const sequence = Symbol.for("kimen.select.value-sequence.v1");',
-        'const order = elm[sequence] = (elm[sequence] ?? 0) + 1;',
+        'const order = hostRef.$selectValueReplayOrder$ ?? (elm[sequence] = (elm[sequence] ?? 0) + 1);',
         'hostRef.$selectValueRequest$ = { value: newVal, order };',
         '}',
         '} else instance?.captureSelectValueRequest?.(newVal, oldVal);',
@@ -46,10 +46,13 @@ export function recognizeSelectEmptyWrites(source) {
         // host receives its initial attribute callback.
         `if (${build}.lazyLoad && cmpMeta.$tagName$ === "ki-select" && Object.hasOwn(hostElement, "value")) {`,
         'const value = hostElement.value;',
-        'if (value !== void 0) hostRef.$selectDefaultAttribute$ = hostElement.getAttribute("value");',
         'delete hostElement.value;',
+        'if (value !== void 0) {',
+        'hostRef.$selectDefaultAttribute$ = hostElement.getAttribute("value");',
+        'hostRef.$selectValueReplayOrder$ = hostElement[Symbol.for("kimen.select.value-sequence.v1")];',
         'hostElement.value = value;',
-        '}',
+        'hostRef.$selectValueReplayOrder$ = void 0;',
+        '} }',
       ].join(' '),
     )
     .replace(ATTRIBUTE_REPLAY, (replay, build) =>

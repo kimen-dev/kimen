@@ -152,9 +152,7 @@ export class KiSelect {
   // Keep a request until its option arrives. During custom element upgrade
   // this reads the application's own property before the value field below
   // initializes and Stencil installs its setter.
-  private readonly upgradeValue = Object.getOwnPropertyDescriptor(this, 'value')?.value as
-    | string
-    | undefined;
+  private readonly upgradeValue = this.readUpgradeValue();
   private upgradeValueAttribute =
     this.upgradeValue === undefined ? null : this.host.getAttribute('value');
 
@@ -658,6 +656,16 @@ export class KiSelect {
         this.highlight(openHighlight(this.roster, this.selectedIndex));
       }
     }
+  }
+
+  private readUpgradeValue(): string | undefined {
+    if (!Object.hasOwn(this, 'value')) return undefined;
+    const value = Reflect.get(this, 'value') as string | undefined;
+    // A standalone pre-definition data property is first observable here.
+    if (value !== undefined && this.host[selectValueSequence] === undefined) {
+      this.nextValueSequence();
+    }
+    return value;
   }
 
   private nextValueSequence(): number {

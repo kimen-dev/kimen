@@ -33,6 +33,37 @@ const controlReleaseKey = Symbol.for('kimen.control-release.v1');
 const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
 type Release = ((sequence?: number) => void) | { value: unknown; sequence?: number };
 
+type ControlHost = HTMLElement & {
+  [controlReleaseKey]?: Map<string, Release>;
+  [selectValueSequence]?: number;
+};
+
+function advanceSelectValue(host: ControlHost): number {
+  const sequence = (host[selectValueSequence] ?? 0) + 1;
+  host[selectValueSequence] = sequence;
+  return sequence;
+}
+
+function trackSelectValueBeforeDefinition(host: ControlHost): boolean {
+  if (host.ownerDocument.defaultView?.customElements.get('ki-select')) return false;
+  const own = Object.getOwnPropertyDescriptor(host, 'value');
+  if (!own?.set) {
+    // Until upgrade, a plain own property cannot distinguish equal writes.
+    // The custom element consumes this temporary descriptor during upgrade.
+    let pending: unknown = own?.value;
+    Object.defineProperty(host, 'value', {
+      configurable: true,
+      enumerable: true,
+      get: () => pending,
+      set: (value: unknown) => {
+        advanceSelectValue(host);
+        pending = value;
+      },
+    });
+  }
+  return true;
+}
+
 export function createComponent<
   I extends HTMLElement,
   E extends EventNames = NoEvents,
@@ -80,14 +111,12 @@ export function createComponent<
       const node = host.current;
       if (!node) return;
       const properties = node as unknown as Record<PropertyKey, unknown>;
-      const releaseHost = node as I & {
-        [controlReleaseKey]?: Map<string, Release>;
-        [selectValueSequence]?: number;
-      };
+      const releaseHost: ControlHost = node;
       const old = previous.current;
       for (const key of new Set([...Object.keys(elementProps), ...Object.keys(old)])) {
         const value = elementProps[key];
         const selectValue = tagName === 'ki-select' && key === 'value';
+        const beforeDefinition = selectValue && trackSelectValueBeforeDefinition(releaseHost);
         const event = eventName(key);
         if (event) {
           const listener = listeners.current.get(event);
@@ -112,8 +141,13 @@ export function createComponent<
               const handlers = releaseHost[controlReleaseKey] ?? new Map<string, Release>();
               releaseHost[controlReleaseKey] = handlers;
               const release = handlers.get(key);
+              // The temporary setter stamps the release and clears its
+              // pending value. A subsequent bare write gets a newer number.
+              if (beforeDefinition) properties[key] = undefined;
               const sequence = selectValue
-                ? (releaseHost[selectValueSequence] = (releaseHost[selectValueSequence] ?? 0) + 1)
+                ? beforeDefinition
+                  ? releaseHost[selectValueSequence]
+                  : advanceSelectValue(releaseHost)
                 : undefined;
               if (typeof release === 'function') release(sequence);
               else
