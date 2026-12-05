@@ -106,6 +106,129 @@ function rebuildCatalog(catalog: ReturnType<typeof restrictCatalog>) {
   return { catalogSchemaVersion, components, elementsVersion, ...(restricted && { restricted }) };
 }
 
+const rootDerivations = [
+  [catalogPrompt, 'prompt'],
+  [uiSpecJsonSchema, 'compact'],
+  [uiSpecTool, 'compact'],
+] as const;
+
+function expectUnverifiedCatalog(
+  catalog: ReturnType<typeof restrictCatalog>,
+  options?: { components: readonly string[] },
+) {
+  for (const [derive, subpath] of rootDerivations) {
+    const outcome = derive(catalog, options);
+    expect(outcome).toMatchObject({
+      ok: false,
+      issues: [{ code: 'malformed-catalog', path: 'catalog' }],
+    });
+    expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+}
+
+it('S13 refuses a reconstructed chart with a hand-narrowed plot contract', () => {
+  const narrowed = restrictCatalog(catalogData, {
+    'ki-chart': {
+      ...catalogData.components['ki-chart'],
+      props: {
+        ...catalogData.components['ki-chart'].props,
+        type: { ...catalogData.components['ki-chart'].props.type, values: ['histogram'] },
+      },
+    },
+  });
+  const candidate = {
+    catalogSchemaVersion: narrowed.catalogSchemaVersion,
+    components: narrowed.components,
+  };
+  for (const [derive, subpath] of rootDerivations) {
+    const outcome = derive(candidate);
+    expect(outcome).toMatchObject({
+      ok: false,
+      issues: [{ code: 'restricted-catalog' }],
+    });
+    expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+  expectUnverifiedCatalog(structuredClone(candidate));
+});
+
+it('S13 checks the component map again when a previously accepted catalog is edited', () => {
+  const candidate: ReturnType<typeof restrictCatalog> = { ...catalogData };
+  for (const [derive] of rootDerivations) {
+    expect(derive(candidate, { components: ['ki-chart'] }).ok).toBe(true);
+  }
+  const narrowed = narrowChip().components['ki-chip'];
+  expect(narrowed).toBeDefined();
+  if (!narrowed) return;
+  Object.defineProperty(candidate, 'components', {
+    value: Object.defineProperty({}, 'ki-chip', { value: narrowed }),
+  });
+  expectUnverifiedCatalog(candidate, { components: ['ki-chip'] });
+});
+
+it('S12 declines a proxy around a known catalog without calling its read trap', () => {
+  const read = vi.fn(() => narrowChip().components);
+  const candidate = new Proxy(
+    { ...catalogData },
+    {
+      get(target, key, receiver) {
+        return key === 'components' ? read() : (Reflect.get(target, key, receiver) as unknown);
+      },
+    },
+  );
+  expectUnverifiedCatalog(candidate, { components: ['ki-chip'] });
+  expect(read).not.toHaveBeenCalled();
+});
+
+it('S12 does not read an inherited restriction marker on an issued catalog', () => {
+  const inherited = vi.fn(() => true);
+  const prior = Object.getOwnPropertyDescriptor(Object.prototype, 'restricted');
+  Object.defineProperty(Object.prototype, 'restricted', { configurable: true, get: inherited });
+  let available: boolean[];
+  try {
+    available = rootDerivations.map(
+      ([derive]) => derive(catalogData, { components: ['ki-card'] }).ok,
+    );
+  } finally {
+    if (prior) Object.defineProperty(Object.prototype, 'restricted', prior);
+    else Reflect.deleteProperty(Object.prototype, 'restricted');
+  }
+  expect(inherited).not.toHaveBeenCalled();
+  expect(available).toEqual([true, true, true]);
+});
+
+it('S13 refuses a rebuilt narrowed registration even after another registration extends it', () => {
+  const tag = 'host-status';
+  const entry = {
+    tag,
+    description: 'Shows a status.',
+    whenToUse: 'Show a status.',
+    whenNotToUse: 'Use a different component for metrics.',
+    props: { mode: { type: 'enum' as const, values: ['legacy', 'current'], description: 'Mode.' } },
+    slots: {},
+    events: {},
+  };
+  const registered = createCatalog({ components: { [tag]: entry } });
+  if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+  const narrowed = {
+    catalogSchemaVersion: registered.catalog.catalogSchemaVersion,
+    components: {
+      [tag]: { ...entry, props: { mode: { ...entry.props.mode, values: ['current'] } } },
+    },
+  };
+  expectUnverifiedCatalog(narrowed);
+  expect(hostSchema(narrowed).ok).toBe(true);
+
+  const extraTag = 'host-note';
+  const extension = createCatalog(
+    { components: { [extraTag]: { ...entry, tag: extraTag } } },
+    {
+      extend: narrowed,
+    },
+  );
+  if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
+  expectUnverifiedCatalog(extension.catalog);
+});
+
 const copies = [
   ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
   ['structured clone', structuredClone<ReturnType<typeof restrictCatalog>>],
@@ -293,12 +416,12 @@ it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
   const options = { components: ['ki-card'] };
   const restricted = narrowChip();
   const derives = [catalogPrompt, uiSpecJsonSchema, uiSpecTool];
-  const walk = vi.spyOn(Object, 'getOwnPropertyDescriptors');
+  const walk = vi.spyOn(globalThis, 'structuredClone');
   try {
     for (const derive of derives) {
       expect(derive({ ...catalogData }, options).ok).toBe(true);
     }
-    expect(walk.mock.calls.map(([value]) => value)).toContain(catalogData.components);
+    expect(walk).toHaveBeenCalledTimes(derives.length);
     walk.mockClear();
     for (const verified of [catalogData, registered.catalog]) {
       for (const derive of derives) {
@@ -312,11 +435,7 @@ it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
         issues: [{ code: 'restricted-catalog' }],
       });
     }
-    const roots = [catalogData, registered.catalog, restricted];
-    const walkedCatalogs = walk.mock.calls.filter(([value]) =>
-      roots.some((catalog) => value === catalog || value === catalog.components),
-    );
-    expect(walkedCatalogs).toHaveLength(0);
+    expect(walk).not.toHaveBeenCalled();
   } finally {
     walk.mockRestore();
   }

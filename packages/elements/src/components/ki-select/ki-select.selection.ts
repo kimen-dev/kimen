@@ -4,6 +4,8 @@ export interface SelectOptionRecord {
   disabled: boolean;
 }
 
+export type SelectState<Identity> = { identity: Identity } | { pending: string } | undefined;
+
 export function optionValue(value: string | null | undefined, label: string): string {
   return value ?? label.trim();
 }
@@ -13,6 +15,44 @@ export function resolveSelection<T extends SelectOptionRecord>(
   value: string,
 ): T | null {
   return options.find((option) => option.value === value) ?? null;
+}
+
+/** Record a host write, or release a binding while retaining a selected row. */
+export function selectRequest<Identity>(
+  value: string | null | undefined,
+  selection?: SelectState<Identity>,
+): SelectState<Identity> {
+  if (value != null) return { pending: value };
+  return selection && 'identity' in selection ? selection : undefined;
+}
+
+/** Reconcile the current selection against a new roster, using platform row identity. */
+export function reconcileSelection<
+  Identity,
+  Option extends SelectOptionRecord & { identity: Identity },
+>(
+  options: readonly Option[],
+  state: SelectState<Identity>,
+  controlledValue: string | undefined,
+): { state: SelectState<Identity>; option: Option | null } {
+  if (!state) return { state, option: null };
+  if ('identity' in state) {
+    const option = options.find(({ identity }) => identity === state.identity) ?? null;
+    if (!option) return { state: undefined, option };
+    if (controlledValue === undefined || option.value === controlledValue) {
+      return { state, option };
+    }
+    return matchRequest<Identity, Option>(options, { pending: controlledValue });
+  }
+  return matchRequest<Identity, Option>(options, state);
+}
+
+function matchRequest<Identity, Option extends SelectOptionRecord & { identity: Identity }>(
+  options: readonly Option[],
+  request: { pending: string },
+): { state: SelectState<Identity>; option: Option | null } {
+  const option = resolveSelection(options, request.pending);
+  return { state: option ? { identity: option.identity } : request, option };
 }
 
 export function selectFormValue(option: SelectOptionRecord | null): string | null {

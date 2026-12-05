@@ -34,31 +34,18 @@ export function offendingScheme(value: string): string | null {
   return SUPPORTED_SCHEMES.has(scheme) ? null : scheme;
 }
 
-/**
- * An unambiguous absolute HTTP(S) URL, or null. An absolute
- * URL must start with http:// or https:// and cannot contain inner whitespace
- * or control characters. The browser's URL parser resolves its origin.
- */
-export function absoluteHttpUrl(value: string): URL | null {
-  let start = 0;
-  let end = value.length;
-  while (start < end && value.charCodeAt(start) <= 0x20) {
-    start += 1;
-  }
-  while (end > start && value.charCodeAt(end - 1) <= 0x20) {
-    end -= 1;
-  }
-  const trimmed = value.slice(start, end);
-  for (const character of trimmed) {
-    if (isControlOrSpace(character.codePointAt(0) ?? 0)) {
-      return null;
-    }
-  }
-  if (!/^https?:\/\//iu.test(trimmed)) {
-    return null;
-  }
+/** Require an explicit HTTP(S) URL without embedded spaces or controls. */
+export function absoluteHttpInput(value: string): string | undefined {
+  if (/[\u007f-\u009f]/u.test(value)) return;
+  return /^[\p{Cc} ]*(https?:\/\/[^\p{Cc} ]*)[\p{Cc} ]*$/iu.exec(value)?.[1];
+}
+
+/** An unambiguous absolute HTTP(S) URL parsed by the browser. */
+function absoluteHttpUrl(value: string): URL | null {
+  const input = absoluteHttpInput(value);
+  if (!input) return null;
   try {
-    return new URL(trimmed);
+    return new URL(input);
   } catch {
     return null;
   }
@@ -67,6 +54,35 @@ export function absoluteHttpUrl(value: string): URL | null {
 /** Origin of an absolute HTTP(S) resource. */
 export function absoluteHttpOrigin(value: string): string | null {
   return absoluteHttpUrl(value)?.origin ?? null;
+}
+
+function escapeIsolatedSurrogates(value: string): string {
+  // Match a valid pair first, then replace any remaining surrogate code unit.
+  return value.replaceAll(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (unit) =>
+    unit.length === 2 ? unit : '%EF%BF%BD',
+  );
+}
+
+/** Apply the URL parser's USVString replacement and space encoding to a navigation tail. */
+export function escapeNavigationTail(value: string): string {
+  return escapeIsolatedSurrogates(value).replaceAll(' ', '%20');
+}
+
+/** Apply the shared replacement to userinfo and the tail while leaving host validation intact. */
+export function escapeHttpDestinationInput(value: string): string {
+  const authority = /^https?:\/\/[^/\\?#]*/iu.exec(value)?.[0];
+  if (!authority) return value;
+  const hostStart = authority.lastIndexOf('@') + 1;
+  return (
+    escapeIsolatedSurrogates(authority.slice(0, hostStart)) +
+    authority.slice(hostStart) +
+    escapeNavigationTail(value.slice(authority.length))
+  );
+}
+
+/** Serialize one absolute HTTP(S) destination for a link. */
+export function absoluteHttpDestination(value: string): string | undefined {
+  return absoluteHttpUrl(escapeHttpDestinationInput(value))?.href;
 }
 
 /** Absolute, credential-free HTTPS URL for a sandboxed artifact preview. */

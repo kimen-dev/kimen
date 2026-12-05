@@ -32,7 +32,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
   }
 
   const checked = group?.checked ?? options.checked;
-  const mixed = options.indeterminate && !mixedOverride;
+  const mixed = options.indeterminate && (options.controlled === true || !mixedOverride);
   const disabled = options.disabled || Boolean(group?.disabled);
   const invalidMessage =
     touched && options.required && !group && !checked ? options.errorText : undefined;
@@ -93,6 +93,8 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
         }}
         onActivate={() => {
           const next = !checked;
+          options.onKiActivate?.({ current: checked, proposed: next });
+          if (options.controlled) return;
           custom.withdraw();
           setMixedOverride(true);
           setTouched(true);

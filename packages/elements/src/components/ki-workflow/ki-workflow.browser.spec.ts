@@ -1,5 +1,6 @@
 // @spec:241-ki-workflow
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, type Locator, page, userEvent } from 'vitest/browser';
 
@@ -36,7 +37,7 @@ const nodes = [
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -278,6 +279,33 @@ it('S5 exposes ordered steps and annotated connections in an accessible list', a
   expect(activate).toHaveBeenCalledWith({ id: 'classify' });
   await expectAccessible(fixture);
 });
+
+it.each(['light', 'dark'])(
+  'S5 keeps the Material 3 %s list marker inside its row',
+  async (scheme) => {
+    const { element } = mount();
+    element.setAttribute('data-ki-theme', 'material3');
+    element.setAttribute('data-ki-color-scheme', scheme);
+    await showList();
+    const selected = button('Classify ticket');
+    await selected.click();
+    await expect.element(selected).toHaveAttribute('aria-current', 'true');
+    const row = selected.element();
+    const marker = one(row, '.selection-marker').getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    const radius = 8;
+    expect(getComputedStyle(row).borderRadius).toBe(`${String(radius)}px`);
+    expect(marker.height).toBeGreaterThan(0);
+    expect(marker.left).toBeGreaterThanOrEqual(bounds.left + radius / 4);
+    expect(marker.right).toBeLessThan(bounds.right);
+    expect(marker.top).toBeGreaterThanOrEqual(bounds.top + radius / 2);
+    expect(marker.bottom).toBeLessThanOrEqual(bounds.bottom - radius / 2);
+    element.style.setProperty('--ki-button-sm-radius', '3px');
+    expect(getComputedStyle(row).borderRadius).toBe('8px');
+    element.style.setProperty('--ki-workflow-list-step-radius', 'initial');
+    expect(getComputedStyle(row).borderRadius).toBe('3px');
+  },
+);
 
 it('S16 starts in the declared list and measures connections when the canvas opens', async () => {
   fixture.innerHTML = `

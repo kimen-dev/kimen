@@ -79,6 +79,8 @@ Feature: Native form controls participate in mobile accessibility
 | S25 | Not applicable | Native labels use platform touch and focus conventions. |
 | S26 | Not applicable | Native labels use platform touch and focus conventions. |
 | S28 | Adapted | The row can grow with scaled label text. |
+| S29 | Adapted | Press and accessibility activation report a proposal while preserving mixed state. The host writes checked and indeterminate. An explicit group value owns the checked state when present. |
+| S30 | Not applicable | HTML form reset and FormData are web APIs. The host can restore native props. |
 
 ### ki-checkbox-group
 
@@ -94,7 +96,7 @@ Feature: Native form controls participate in mobile accessibility
 | S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
 | S9 | Adapted | Disabled options stay selected and leave the hardware focus path. |
 | S10 | Adapted | Native logical horizontal layout uses the themed gap. |
-| S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. |
+| S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. With value omitted, a controlled child uses its checked prop even after the group cached an earlier selection. |
 | S12 | Not applicable | Native catalog and protocol rendering belong to a later lot. |
 | S13 | Applies | A hidden legend still names the group, and is announced once. |
 | S14 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
@@ -289,6 +291,21 @@ Feature: Native form controls participate in mobile accessibility
 | S26 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
+
+### ki-textarea length modes
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The native field appearance is already mapped under the textarea contract. |
+| S2 | Applies | An enabled count shows the displayed length and maximum. |
+| S3 | Not applicable | This scenario covers the single-line input. |
+| S4 | Adapted | The platform exposes the help hint and announces limit transitions. |
+| S6 | Not applicable | The application owns native form validation and submission. |
+| S7 | Not applicable | Native theme and focus treatment are mapped under the textarea contract. |
+| S5 | Adapted | Soft is the default on web and native. It retains edits. The error uses nonblank errorText, then nonblank maxlengthErrorText, then the shared default. The host owns submission. |
+| S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting. Kimen receives the full edit from TextInput before fitting it. The help hint remains available. |
+| S9 | Adapted | The shared UTF-16 count applies after newline normalization. The editor fits replacement text around the selection. Verify clipboard paste and caret placement on iOS and Android. |
+| S10 | Adapted | The editor normalizes CRLF and CR to LF before counting the draft or fitting an edit. It displays the host draft and exposes the length error. While the draft exceeds the hard limit, corrective edits can remove text and replacement text fits within the remaining UTF-16 capacity. Kimen applies the hard limit to normalized input. |
 
 ### ki-number-input
 

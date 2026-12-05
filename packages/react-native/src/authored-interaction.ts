@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Pressable, TextInput } from 'react-native';
 import type { ViewProps } from 'react-native';
 
+import { isAccessibilitySubtreeHidden } from './accessibility-visibility.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 
 type AccessibleNameProps = Pick<
@@ -92,9 +93,12 @@ export function isAuthoredControl(node: ReactNode): node is ReactElement<ActionP
 
 export function countAuthoredControls(content: ReactNode): number {
   return Children.toArray(content).reduce<number>((count, child) => {
-    if (isAuthoredControl(child)) return count + 1;
-    return isValidElement<ActionProps>(child)
-      ? count + countAuthoredControls(child.props.children)
-      : count;
+    if (
+      !isValidElement<ActionProps & ViewProps>(child) ||
+      isAccessibilitySubtreeHidden(child.props)
+    )
+      return count;
+    const { children } = child.props;
+    return count + (isAuthoredControl(child) ? 1 : countAuthoredControls(children));
   }, 0);
 }

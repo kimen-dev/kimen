@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - 'packages/react/tests/fixtures/next'
   - 'tools/*'
   - 'site/docs'
 # Transitive dependencies may not be installed from exotic/untrusted sources.
@@ -43,6 +44,14 @@ allowBuilds:
   # no cloud config) and package-json (manifest lookup) changed, with no new
   # network, exec or eval calls. 24.0.6 cleared minimumReleaseAge.
   'nx@24.0.6': true
+  # 24.1.0, reviewed for the batched Renovate update: package.json postinstall
+  # and dist/bin/post-install.js are byte-for-byte those of 24.0.6. Of the
+  # modules it requires, update-manager (a typed error for an unloadable Nx
+  # Cloud bundle; cloud stays off, nx.json has no cloud config),
+  # installation-directory, package-json and workspace-root (new trust checks
+  # through owned-private-dir, which uses only node:fs/os/path) changed. No
+  # network or child processes; 24.1.0 cleared minimumReleaseAge.
+  'nx@24.1.0': true
 
 # Resolution pins. These live here and not under `pnpm.overrides` in
 # package.json: pnpm 10 stopped reading that field, and a pin it does not read
@@ -61,12 +70,12 @@ overrides:
   # GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg and GHSA-rgw5-rvv9-x895. The
   # 1.x line carries no fix for the later ones, so both lines resolve to
   # 5.0.9. Then GHSA-6j4f-fj2g-mc7p, GHSA-qhr7-859c-m2p7 (High) and
-  # GHSA-q2hr-2g5m-vwhr, 5.0.9 → 5.0.12; then 5.0.12 → 5.0.13.
-  brace-expansion: 5.0.13
+  # GHSA-q2hr-2g5m-vwhr, 5.0.9 → 5.0.12; then 5.0.12 → 5.0.13 → 5.1.0 (#789).
+  brace-expansion: 5.1.0
   # GHSA-v2hh-gcrm-f6hx; then GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc,
   # GHSA-fph4-wmhf-6fwf, GHSA-jqff-g426-hqxp, GHSA-qw65-cvwx-89v3 (High)
   # and five Medium/Low, 4.1.2 → 4.2.3.
-  fast-uri: 4.2.3
+  fast-uri: 4.2.4
   # GHSA-5p4m-2wfm-xmqj. An override and not only a lockfile bump: a bump with
   # no range forcing it does not survive lockfile regeneration — the #104
   # rebase regenerated the lockfile and silently rolled this fix back.
@@ -75,7 +84,7 @@ overrides:
   # GHSA-2v37-7h3g-55p8. Same regeneration story as js-yaml above.
   nanoid: 6.0.2
   # GHSA-r28c-9q8g-f849.
-  postcss: 8.5.33
+  postcss: 8.5.34
   # Transitive advisories closed in the security batch of 2026-11. Each pin is
   # inside the range its dependents declare (checked with `npm view`), so
   # these move a patch/minor within the same major; none changes a public
@@ -85,7 +94,7 @@ overrides:
   # GHSA-mcm9-63f2-9j32, GHSA-r9w8-h9r3-54w4, GHSA-x5rw-q4pp-hg5g,
   # GHSA-j22f-vq7h-c4qm (High) and four Medium/Low, via astro (^5.8.1),
   # 5.9.0 → 5.9.3.
-  devalue: 6.0.3
+  devalue: 6.0.4
   # GHSA-8r9p-f939-6h3c, GHSA-mrwp-f3q8-3g9p, GHSA-q3jh-wrc6-jgq8, via axios
   # and nx (^1.16.0), 1.16.0 → 1.16.2.
   follow-redirects: 1.16.3
@@ -103,9 +112,9 @@ overrides:
   svgo: 4.1.0
   # GHSA-587h-7wmj-h5pm (High) and five Medium/Low, via astro (^8.0.13),
   # vitest, storybook and unplugin-stencil (all accept 8.x), 8.2.0 → 8.2.4.
-  vite: 8.3.8
+  vite: 8.4.0
   # GHSA-2wm5-q62r-hmrv, via stylelint (^2.9.3), 2.9.3 → 2.9.4.
-  colord: 2.14.0
+  colord: 2.14.1
   # GHSA-rj75-hqrm-r3gf on both majors in the tree: postcss-nested wants
   # ^6.1.1, stylelint and @csstools want ^7.1.4.
   postcss-selector-parser@6: 6.1.6

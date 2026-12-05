@@ -163,6 +163,7 @@ None.
 - `--ki-workflow-grid-color`: Canvas grid dots. Default: `var(--ki-outline-med-em)`.
 - `--ki-workflow-grid-dot`: Grid dot radius. Default: `var(--ki-size-border-hairline)`.
 - `--ki-workflow-grid-gap`: Grid pitch. Default: `var(--ki-space-3xl)`.
-- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-button-md-radius)`.
+- `--ki-workflow-list-step-radius`: Corner of a step in the accessible list. Default: `var(--ki-radius-component-sm)`.
+- `--ki-workflow-node-radius`: Step corner. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-card-radius)`.
 - `--ki-workflow-node-selected-bg`: Selected step surface. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-workflow-node-selected-fg`: Selected step ink. Default: `var(--ki-list-item-selected-fg)`.

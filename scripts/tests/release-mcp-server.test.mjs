@@ -7,8 +7,10 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { gunzipSync } from 'node:zlib';
 
 import { packageContentRules } from '../lib/package-contents.mjs';
+import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
 const run = promisify(execFile);
 const packageDirectory = fileURLToPath(new URL('../../packages/mcp-server/', import.meta.url));
@@ -24,16 +26,21 @@ test('S7 installs the locally packed MCP server and completes its stdio handshak
     cwd: staging,
     env: { HOME: root, PATH: process.env.PATH, npm_config_cache: join(root, 'cache') },
   });
-  const [{ filename, size, unpackedSize }] = JSON.parse(stdout);
-  const { budget } = packageContentRules['@kimen/mcp-server'];
+  const [{ filename, files, unpackedSize }] = JSON.parse(stdout);
+  const tarball = await readFile(join(staging, filename));
+  const size = packedTarballSize(gunzipSync(tarball));
+  const { assets, budget } = packageContentRules['@kimen/mcp-server'];
   assert.ok(size <= budget.packed, `Packed MCP tarball: ${size} B > ${budget.packed} B`);
   assert.ok(
     unpackedSize <= budget.unpacked,
     `Unpacked MCP tarball: ${unpackedSize} B > ${budget.unpacked} B`,
   );
+  assert.deepEqual(
+    files.map(({ path }) => path).sort(),
+    [...assets, 'dist/kimen-mcp.mjs', 'LICENSE', 'NOTICE', 'package.json', 'README.md'].sort(),
+  );
   const published = JSON.parse(await readFile(join(staging, 'package.json'), 'utf8'));
   assert.equal(published.nx, undefined);
-  const tarball = await readFile(join(staging, filename));
   assert.deepEqual(await verifyMcpTarball(tarball, manifest.version), {
     name: '@kimen/mcp-server',
     source: 'tarball',

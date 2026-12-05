@@ -4,6 +4,7 @@ import contracts from 'virtual:kimen-doc-example-contracts';
 import type { ExampleLocation } from './axe-known-findings';
 import { defineWithDependencies } from '../loader/with-dependencies.js';
 import { auditExampleAccessibility } from './doc-example-axe';
+import type { ExampleAudit } from './doc-example-command';
 import { contractIssues, exampleElements } from './doc-example-markup';
 
 const sceneModules = import.meta.glob<{ defineCustomElement: () => void }>(
@@ -15,10 +16,11 @@ interface ExampleInput {
   modules: readonly string[];
   setupPath?: string;
   location?: ExampleLocation;
+  standalone?: boolean;
 }
 
 async function prepareExample(
-  { html, modules, setupPath }: ExampleInput,
+  { html, modules, setupPath, standalone }: ExampleInput,
   issues: string[],
 ): Promise<void> {
   const root = document.getElementById('kimen-doc-example');
@@ -29,12 +31,14 @@ async function prepareExample(
   const tags = new Set(
     [...authoredElements, ...root.querySelectorAll('*')].map(({ localName }) => localName),
   );
-  const style = document.createElement('style');
-  style.textContent = `${tokensCss}\n${baseCss}\n
+  if (!standalone) {
+    const style = document.createElement('style');
+    style.textContent = `${tokensCss}\n${baseCss}\n
     body { background: var(--ki-surface-s0); color: var(--ki-text-high-em);
       font-family: var(--ki-typography-family-body); }
     #kimen-doc-example { padding: var(--ki-space-10xl); }`;
-  document.head.append(style);
+    document.head.append(style);
+  }
 
   if (setupPath) {
     try {
@@ -45,23 +49,25 @@ async function prepareExample(
     }
   }
 
-  // show() creates these two components. The toaster guide calls out both registrations.
-  if (tags.has('ki-toaster')) {
-    tags.add('ki-toast');
-    tags.add('ki-button');
+  if (!standalone) {
+    // show() creates these two components. The toaster guide calls out both registrations.
+    if (tags.has('ki-toaster')) {
+      tags.add('ki-toast');
+      tags.add('ki-button');
+    }
+    await Promise.all([
+      defineWithDependencies(
+        [...tags].filter((tag) => contracts.get(tag)?.packageName === 'elements'),
+      ),
+      ...[...tags]
+        .filter((tag) => contracts.get(tag)?.packageName === 'animation')
+        .map(async (tag) => {
+          const load = sceneModules[`../../animation/dist/components/${tag}.js`];
+          if (!load) throw new Error(`Missing built module for <${tag}>`);
+          (await load()).defineCustomElement();
+        }),
+    ]);
   }
-  await Promise.all([
-    defineWithDependencies(
-      [...tags].filter((tag) => contracts.get(tag)?.packageName === 'elements'),
-    ),
-    ...[...tags]
-      .filter((tag) => contracts.get(tag)?.packageName === 'animation')
-      .map(async (tag) => {
-        const load = sceneModules[`../../animation/dist/components/${tag}.js`];
-        if (!load) throw new Error(`Missing built module for <${tag}>`);
-        (await load()).defineCustomElement();
-      }),
-  ]);
 
   // The parsed template stays inert. The registry supplies only the built constructor metadata.
   issues.push(
@@ -86,21 +92,37 @@ async function prepareExample(
   } catch (error) {
     issues.push(pageError(error));
   }
+  // Give queued custom-element upgrades a frame to schedule their startup work.
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      resolve();
+    });
+  });
 }
 
-export async function auditExample(input: ExampleInput): Promise<string[]> {
+export function auditExample(input: ExampleInput): ExampleAudit {
   const issues: string[] = [];
   const startup = (
     window as Window & {
-      kimenDocExampleStartup?: { finish: (setup: Promise<void>) => Promise<string[]> };
+      kimenDocExampleStartup?: {
+        ready: Promise<number>;
+        finish: (setup: Promise<void>) => Promise<string[]>;
+      };
     }
   ).kimenDocExampleStartup;
   if (!startup) throw new Error('Missing example startup tracker');
-  const detached = await startup.finish(prepareExample(input, issues));
-  if (detached.length) return [...issues, ...detached];
-  // The rendered document includes overlays and nodes that scripts place outside the snippet.
-  const findings = await auditExampleAccessibility(document.body, input.location);
-  return [...new Set([...issues, ...findings])];
+  const startupIssues = startup
+    .finish(prepareExample(input, issues))
+    .catch((error: unknown) => [pageError(error)]);
+  return {
+    ready: startup.ready,
+    async finish() {
+      const detached = await startupIssues;
+      if (detached.length) return [...issues, ...detached];
+      const findings = await auditExampleAccessibility(document.body, input.location);
+      return [...new Set([...issues, ...findings])];
+    },
+  };
 }
 
 function pageError(error: unknown): string {

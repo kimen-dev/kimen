@@ -3,20 +3,30 @@ import { Children, Fragment, cloneElement, isValidElement, use } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { GroupedAnchorPresentation, groupedAnchorSlot } from './grouped-anchor.js';
 import { GroupedControl } from './grouped-control.js';
 import { resolveKiButtonGroupProps } from './generated/ki-button-group.js';
 import type { KiButtonGroupProps } from './generated/ki-button-group.js';
-import { KiButton } from './ki-button.js';
 import type { KiButtonProps } from './ki-button.js';
-import { KiIconButton } from './ki-icon-button.js';
 import type { KiIconButtonProps } from './ki-icon-button.js';
+import { isOverlayControl } from './overlay-control.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiButtonGroupProps } from './generated/ki-button-group.js';
 
 function isGroupButton(child: ReactNode): child is ReactElement<KiButtonProps | KiIconButtonProps> {
-  return isValidElement(child) && (child.type === KiButton || child.type === KiIconButton);
+  return isValidElement(child) && isOverlayControl(child.type);
+}
+
+function groupAction(child: ReactNode) {
+  if (isGroupButton(child)) return { button: child };
+  if (!isValidElement<{ anchor?: ReactNode; children?: ReactNode }>(child)) return undefined;
+  const slot = groupedAnchorSlot(child.type);
+  if (!slot) return undefined;
+  const anchor = child.props[slot];
+  if (isGroupButton(anchor)) return { button: anchor, overlay: child, slot };
+  return undefined;
 }
 
 export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
@@ -28,7 +38,8 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
       ? Children.toArray(child.props.children)
       : [child],
   );
-  const first = items.find(isGroupButton);
+  const actions = items.map(groupAction);
+  const first = actions.find((action) => action !== undefined);
   const square = tokens['ki-layout-spacing-zero'];
   const gap = attached
     ? tokens['ki-button-group-attached-gap']
@@ -54,16 +65,34 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
     >
       {label && <NavigationName label={label} role={toolbar ? 'toolbar' : 'group'} />}
       {Children.map(items, (child, index) => {
-        if (isGroupButton(child)) {
+        const action = actions[index];
+        if (action) {
+          const { button, overlay, slot } = action;
           const overrides = groupButtonOverrides({
             attached,
-            first: child === first,
-            firstSize: first?.props.size,
-            firstVariant: first?.props.variant,
+            first: action === first,
+            firstSize: first?.button.props.size,
+            firstVariant: first?.button.props.variant,
             size,
           });
-          const start = attached && isGroupButton(items[index - 1]);
-          const end = attached && isGroupButton(items[index + 1]);
+          const start = attached && actions[index - 1] !== undefined;
+          const end = attached && actions[index + 1] !== undefined;
+          const trigger = cloneElement(button, {
+            ...(overrides.size === undefined ? {} : { size: overrides.size }),
+            ...(overrides.variant === undefined ? {} : { variant: overrides.variant }),
+          });
+          const presentation = {
+            ...inherited,
+            host: disabledAndroidFocus(button.props.disabled === true),
+            joined: start || end,
+            startBorder: start ? square : undefined,
+            corners: {
+              borderTopStartRadius: start ? square : undefined,
+              borderBottomStartRadius: start ? square : undefined,
+              borderTopEndRadius: end ? square : undefined,
+              borderBottomEndRadius: end ? square : undefined,
+            },
+          };
           return (
             <View
               style={{
@@ -71,25 +100,13 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
                 marginStart: start && gap !== 0 ? -gap : undefined,
               }}
             >
-              <GroupedControl.Provider
-                value={{
-                  ...inherited,
-                  host: disabledAndroidFocus(child.props.disabled === true),
-                  joined: start || end,
-                  startBorder: start ? square : undefined,
-                  corners: {
-                    borderTopStartRadius: start ? square : undefined,
-                    borderBottomStartRadius: start ? square : undefined,
-                    borderTopEndRadius: end ? square : undefined,
-                    borderBottomEndRadius: end ? square : undefined,
-                  },
-                }}
-              >
-                {cloneElement(child, {
-                  ...(overrides.size === undefined ? {} : { size: overrides.size }),
-                  ...(overrides.variant === undefined ? {} : { variant: overrides.variant }),
-                })}
-              </GroupedControl.Provider>
+              {overlay ? (
+                <GroupedAnchorPresentation.Provider value={{ anchor: trigger, presentation }}>
+                  {cloneElement(overlay, { [slot]: trigger })}
+                </GroupedAnchorPresentation.Provider>
+              ) : (
+                <GroupedControl.Provider value={presentation}>{trigger}</GroupedControl.Provider>
+              )}
             </View>
           );
         }

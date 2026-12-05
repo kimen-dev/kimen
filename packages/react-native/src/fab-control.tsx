@@ -140,13 +140,13 @@ export function FabPosition({
     end: offset,
     bottom: offset + (bottomInset ?? tokens['ki-layout-spacing-zero']),
   };
-  return bottomInset === undefined ? (
-    <OverlaySafeArea pointerEvents="box-none" style={style}>
+  return (
+    <OverlaySafeArea
+      pointerEvents="box-none"
+      skipBottomInset={bottomInset !== undefined}
+      style={style}
+    >
       {children}
     </OverlaySafeArea>
-  ) : (
-    <View pointerEvents="box-none" style={style}>
-      {children}
-    </View>
   );
 }

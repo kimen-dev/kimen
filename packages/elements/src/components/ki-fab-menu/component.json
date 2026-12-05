@@ -11,6 +11,9 @@
     "members": ["ki-fab-menu", "ki-fab-menu-item"]
   },
   "sizeBudget": {
+    "worstCase": {
+      "brotli": 12281
+    },
     "mcpApps": {
       "raw": 9532,
       "gzip": 394,

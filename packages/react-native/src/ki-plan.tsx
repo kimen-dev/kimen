@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 
 import { announceNative } from './activity.js';
 import { contentItems, plainText } from './ai-content.js';
-import { passiveAccessibility } from './ai-passive-focus.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiPlanProps } from './generated/ki-plan.js';
 import type { KiPlanProps } from './generated/ki-plan.js';
 import { KiButton } from './ki-button.js';

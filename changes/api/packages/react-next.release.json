@@ -1,0 +1,11 @@
+{
+  "package": "@kimen/react",
+  "subpath": "./next",
+  "semver": "minor",
+  "entrypoint": {
+    "types": "./dist/next.d.ts",
+    "node": {
+      "import": "./dist/next.js"
+    }
+  }
+}

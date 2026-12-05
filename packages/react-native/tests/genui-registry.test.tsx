@@ -5,6 +5,11 @@ import { createGenUiStream, KiGenUiStreamView, KiGenUiView } from '@kimen/react-
 import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
 import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiButtonGroup } from '@kimen/react-native/ki-button-group';
+import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as buttonGroup } from '@kimen/react-native/theme/onmars/ki-button-group';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { KiBadge } from '@kimen/react-native/ki-badge';
 import { KiCard } from '@kimen/react-native/ki-card';
 import { KiRadio } from '@kimen/react-native/ki-radio';
@@ -12,7 +17,7 @@ import type { KiRadioProps } from '@kimen/react-native/ki-radio';
 import { KiRadioGroup } from '@kimen/react-native/ki-radio-group';
 import { tokens as radio } from '@kimen/react-native/theme/onmars/ki-radio';
 import { tokens as radioGroup } from '@kimen/react-native/theme/onmars/ki-radio-group';
-import { renderThemed } from './support.js';
+import { first, renderThemed, styles } from './support.js';
 
 it('S7 renders the surface’s registered view for an offered tag', async () => {
   const Badge = () => <KiBadge>From this surface</KiBadge>;
@@ -24,6 +29,40 @@ it('S7 renders the surface’s registered view for an offered tag', async () => 
     { groups: [badge] },
   );
   expect(screen.getByText('From this surface')).toBeVisible();
+});
+
+it('S7 joins canonical buttons offered by a surface with only the used theme groups', async () => {
+  const options = {
+    registry: {
+      'ki-button-group': { component: KiButtonGroup, themeGroups: ['ki-button-group'] as const },
+      'ki-button': { component: KiButton, themeGroups: ['ki-button', 'ki-spinner'] as const },
+    },
+  };
+  const spec = {
+    version: 1,
+    root: {
+      component: 'ki-button-group',
+      props: { label: 'Editing', attached: true },
+      slots: {
+        '': [
+          { component: 'ki-button', props: { variant: 'primary' }, slots: { '': ['Undo'] } },
+          { component: 'ki-button', slots: { '': ['Redo'] } },
+        ],
+      },
+    },
+  };
+  const onDiagnostic = jest.fn();
+  await renderThemed(<KiGenUiView spec={spec} options={options} onDiagnostic={onDiagnostic} />, {
+    groups: [button, buttonGroup, spinner],
+  });
+  const undo = screen.getByRole('button', { name: 'Undo' });
+  const redo = screen.getByRole('button', { name: 'Redo' });
+  const undoPaint = styles(first(undo.children.filter((child) => typeof child !== 'string')));
+  const redoPaint = styles(first(redo.children.filter((child) => typeof child !== 'string')));
+  expect(onDiagnostic).not.toHaveBeenCalled();
+  expect(undoPaint.borderTopEndRadius).toBe(0);
+  expect(redoPaint.borderTopStartRadius).toBe(0);
+  expect(redoPaint.backgroundColor).toBe(undoPaint.backgroundColor);
 });
 
 it.each([false, true])('S9 guards a nested radio registration (wrapped: %s)', async (wrapped) => {

@@ -122,6 +122,21 @@ it('S4: follows a named link through ancestor scroll and hides when it disappear
     .poll(() => indicator.getBoundingClientRect().top - link.getBoundingClientRect().top)
     .toBeCloseTo(0);
 
+  // Isolate one scroll frame after native scroll and observer events settle.
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const target = link.getBoundingClientRect();
+  const reads = vi.spyOn(link, 'getBoundingClientRect');
+  try {
+    scroller.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(reads).toHaveBeenCalledTimes(1);
+    const badge = indicator.getBoundingClientRect();
+    expect(badge.top).toBeCloseTo(target.top);
+    expect(badge.right).toBeCloseTo(target.right);
+  } finally {
+    reads.mockRestore();
+  }
+
   // Equal trailing padding and scrollport height leave the link touching
   // the clip edge at the scroll limit, with no visible area.
   scroller.scrollTop = scroller.scrollHeight;
@@ -154,6 +169,39 @@ it('rebinds a missing trigger when its ID appears in the same tree', async () =>
   expect(counterPart(host('ki-counter')).getBoundingClientRect().right).toBeCloseTo(
     trigger.getBoundingClientRect().right,
   );
+});
+
+it('S4 leaves a stationary, partially clipped anchor idle between updates', async () => {
+  mount(`
+    <div style="position: fixed; inset: 80px auto auto 120px;
+      inline-size: 70px; block-size: 80px; overflow: clip">
+      <button id="clipped-anchor" type="button" style="position: relative;
+        inset-inline-start: -20px; inline-size: 100px">Inbox</button>
+    </div>
+    <ki-counter for="clipped-anchor" value="3"></ki-counter>
+  `);
+  const anchor = host('#clipped-anchor');
+  const counter = host('ki-counter');
+  const read = vi.spyOn(anchor, 'getBoundingClientRect');
+  const nextFrame = window.requestAnimationFrame.bind(window);
+  const frames = async () => {
+    for (let frame = 0; frame < 8; frame += 1) await new Promise(nextFrame);
+  };
+  try {
+    await expect.poll(() => counter.hasAttribute('data-anchor-positioned')).toBe(true);
+    await frames();
+    read.mockClear();
+    await frames();
+    expect(read).not.toHaveBeenCalled();
+
+    const inline = counter.style.getPropertyValue('--_counter-anchor-inline');
+    anchor.style.insetInlineStart = '-8px';
+    await expect
+      .poll(() => counter.style.getPropertyValue('--_counter-anchor-inline'))
+      .not.toBe(inline);
+  } finally {
+    read.mockRestore();
+  }
 });
 
 // Regression: a zero outset for dots once made the anchored inset invalid,

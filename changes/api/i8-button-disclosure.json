@@ -1,0 +1,23 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-button/attributes/aria-controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
+    "/packages/@kimen~1elements/components/ki-button/attributes/aria-expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
+    "/packages/@kimen~1elements/components/ki-button/properties/controls": "588a054f4ede4661ac252652cf3913bfb3273d0211bf6afce0ed2d3a504582e5",
+    "/packages/@kimen~1elements/components/ki-button/properties/expanded": "80c40748720480b3a114091c6723e3e3fa9bcfbcffc553020f6a5c556b0166b9",
+    "/packages/@kimen~1elements/modules/./symbols/KiButton": "e79f488b6d50571c240ea1b6693b7ebdb78d28a452e808442e6344c3e1dd34e9",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": "74ea5ee8653180d3a13f67b41a94459e1c87c54928d15b59acf8d84e09b0fd5e",
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": "cdda419e3fc36c1805463545bbd924999ad76bf7d666a68207786f794e6e3345"
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Forward application-owned disclosure state and panel relationships through the button shadow root.",
+  "release": "minor",
+  "schemaVersion": 2
+}

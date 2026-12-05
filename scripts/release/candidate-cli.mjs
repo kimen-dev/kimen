@@ -4,8 +4,7 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { buildCandidate, verifyCandidate } from './build-candidate.mjs';
-import { smokeCandidate } from './consumer-smoke.mjs';
+import { buildCandidate, measureCandidatePackages, verifyCandidate } from './build-candidate.mjs';
 import { releasePackages } from './release-plan.mjs';
 
 function fail(message) {
@@ -31,6 +30,12 @@ function required(options, flag) {
   return value;
 }
 
+function packageDirectories(repositoryRoot) {
+  return [...releasePackages.values()].map((manifest) =>
+    resolve(repositoryRoot, dirname(manifest)),
+  );
+}
+
 async function build(arguments_, buildCandidateImpl) {
   const options = parseCandidateOptions(
     arguments_,
@@ -42,9 +47,7 @@ async function build(arguments_, buildCandidateImpl) {
   const result = await buildCandidateImpl({
     mode,
     outputDirectory: resolve(required(options, '--output-directory')),
-    packageDirectories: [...releasePackages.values()].map((manifest) =>
-      resolve(repositoryRoot, dirname(manifest)),
-    ),
+    packageDirectories: packageDirectories(repositoryRoot),
     protectedMainRef: 'refs/heads/main',
     repositoryRoot,
     sourceSha: required(options, '--source-sha'),
@@ -57,12 +60,18 @@ async function build(arguments_, buildCandidateImpl) {
   };
 }
 
-async function verify(arguments_, verifyCandidateImpl, environment) {
-  const options = parseCandidateOptions(arguments_, new Set(['--archive', '--sha256']));
+async function verify(arguments_, verifyCandidateImpl, environment, command = 'verify') {
+  const allowed = new Set(['--archive', '--sha256']);
+  if (command !== 'verify') allowed.add('--npm-cache');
+  const options = parseCandidateOptions(arguments_, allowed);
+  const cache = options.has('--npm-cache')
+    ? { npmCache: resolve(required(options, '--npm-cache')) }
+    : undefined;
   return verifyCandidateImpl({
     archivePath: resolve(required(options, '--archive')),
     environment,
     expectedSha256: required(options, '--sha256'),
+    ...(cache === undefined ? {} : { cache }),
   });
 }
 
@@ -72,16 +81,24 @@ export async function runCandidateCli({
   environment = process.env,
   buildCandidateImpl = buildCandidate,
   verifyCandidateImpl = verifyCandidate,
-  smokeCandidateImpl = smokeCandidate,
+  smokeCandidateImpl,
 } = {}) {
   const [command, ...commandArguments] = arguments_;
   let result;
   if (command === 'build') result = await build(commandArguments, buildCandidateImpl);
-  else if (command === 'verify') {
+  else if (command === 'measure') {
+    const options = parseCandidateOptions(commandArguments, new Set(['--repository-root']));
+    const repositoryRoot = resolve(required(options, '--repository-root'));
+    result = await measureCandidatePackages({
+      repositoryRoot,
+      packageDirectories: packageDirectories(repositoryRoot),
+    });
+  } else if (command === 'verify') {
     result = await verify(commandArguments, verifyCandidateImpl, environment);
   } else if (command === 'smoke') {
-    result = await verify(commandArguments, smokeCandidateImpl, environment);
-  } else fail('usage: candidate-cli.mjs <build|verify|smoke> [options]');
+    const smoke = smokeCandidateImpl ?? (await import('./consumer-smoke.mjs')).smokeCandidate;
+    result = await verify(commandArguments, smoke, environment, command);
+  } else fail('usage: candidate-cli.mjs <build|measure|verify|smoke> [options]');
   stdout.write(`${JSON.stringify(result)}\n`);
   return result;
 }
