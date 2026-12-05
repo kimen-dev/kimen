@@ -515,29 +515,80 @@ export const ssrTableVariants = defineBrowserCommand(
     }),
 );
 
-export const ssrOpenDialog = defineBrowserCommand(async ({ page }, mode: 'disabled' | 'delayed') =>
-  withSsrFixture(page, mode, 'dialog', async ({ fixture, errors, release }) => {
-    await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
-    await fixture.getByText('Review changes').waitFor({ state: 'visible' });
-    const footerLink = fixture.getByRole('link', { name: 'Help' });
-    await footerLink.waitFor({ state: 'visible' });
-    if (await fixture.getByRole('dialog').count()) {
-      throw new Error('The first response announces a modal');
-    }
-    if (mode === 'delayed') {
-      release();
-      await fixture.locator('ki-dialog dialog:modal').waitFor({ state: 'visible' });
-      await fixture.locator('[data-ssr-fallback]').waitFor({ state: 'detached' });
-      await fixture.getByRole('dialog', { name: 'Confirm' }).waitFor({ state: 'visible' });
+export const ssrOpenDialog = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed', name = 'dialog') =>
+    withSsrFixture(page, mode, name, async ({ fixture, errors, release }) => {
+      await fixture.getByRole('heading', { name: 'Confirm' }).waitFor({ state: 'visible' });
+      await fixture.getByText('Review changes').waitFor({ state: 'visible' });
+      const footerLink = fixture.getByRole('link', { name: 'Help' });
       await footerLink.waitFor({ state: 'visible' });
-      if (
-        !(await footerLink.evaluate((link) => link.assignedSlot?.closest('dialog:modal') != null))
-      ) {
-        throw new Error('The authored footer is outside the upgraded dialog');
+      if (await fixture.getByRole('dialog').count()) {
+        throw new Error('The first response announces a modal');
       }
-    }
-    return errors;
-  }),
+      if (mode === 'delayed') {
+        release();
+        await fixture.locator('ki-dialog dialog:modal').waitFor({ state: 'visible' });
+        await fixture.locator('[data-ssr-fallback]').waitFor({ state: 'detached' });
+        await fixture.getByRole('dialog', { name: 'Confirm' }).waitFor({ state: 'visible' });
+        await footerLink.waitFor({ state: 'visible' });
+        if (
+          !(await footerLink.evaluate((link) => link.assignedSlot?.closest('dialog:modal') != null))
+        ) {
+          throw new Error('The authored footer is outside the upgraded dialog');
+        }
+      }
+      return errors;
+    }),
+);
+
+export const ssrVisibleInitialStates = defineBrowserCommand(
+  async ({ page }, name: string, shown: string[], hidden: string[]) =>
+    withSsrFixture(page, 'disabled', name, async ({ fixture, errors }) => {
+      for (const selector of shown) await fixture.locator(selector).waitFor({ state: 'visible' });
+      for (const selector of hidden) await fixture.locator(selector).waitFor({ state: 'hidden' });
+      return errors;
+    }),
+);
+
+export const ssrDisabledCheckboxGroup = defineBrowserCommand(
+  async ({ page }, mode: 'disabled' | 'delayed') =>
+    withSsrFixture(page, mode, 'disabled-checkbox-group', async ({ fixture, errors, release }) => {
+      const options = fixture.getByRole('checkbox');
+      const check = async () => {
+        const state = await Promise.all(
+          (await options.all()).map(async (field) => [
+            await field.isDisabled(),
+            await field.isChecked(),
+          ]),
+        );
+        if (
+          !isDeepStrictEqual(state, [
+            [true, true],
+            [true, false],
+          ])
+        ) {
+          throw new Error(
+            `The disabled group changed its authored selection: ${JSON.stringify(state)}`,
+          );
+        }
+        await fixture.getByRole('button', { name: 'Before' }).focus();
+        await fixture.keyboard.press('Tab');
+        if (
+          !(await fixture
+            .getByRole('button', { name: 'After' })
+            .evaluate((button) => button === document.activeElement))
+        ) {
+          throw new Error('A disabled group option intercepted tab traversal');
+        }
+      };
+      await check();
+      if (mode === 'delayed') {
+        release();
+        await waitForUpgrade(fixture, ['ki-checkbox-group', 'ki-checkbox']);
+        await check();
+      }
+      return errors;
+    }),
 );
 
 export const ssrTranscript = defineBrowserCommand(async ({ page }) =>

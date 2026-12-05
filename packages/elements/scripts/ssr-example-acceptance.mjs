@@ -4,6 +4,13 @@ import { readFileSync } from 'node:fs';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { documentedExamples, exampleFixtures } from './ssr-example-fixtures.mjs';
+import { trackBrowserCalls } from './ssr-browser-apis.mjs';
+import {
+  checkFirstPaint,
+  composeExample,
+  firstPaintVisible,
+  stateExamples,
+} from './ssr-example-states.mjs';
 
 // Load the generated inventory at test runtime. The catalog build depends on Elements.
 const catalogSource = new URL('../../catalog/src/generated/catalog-structure.ts', import.meta.url);
@@ -29,6 +36,8 @@ const modes = [
 ];
 const seen = new Set();
 const failures = [];
+const stateFixtures = [...stateExamples(documentedExamples, inventory.components)];
+const fixtures = [...exampleFixtures, ...stateFixtures];
 let fetchAttempts = 0;
 globalThis.fetch = () => {
   fetchAttempts += 1;
@@ -204,6 +213,11 @@ const openSurfaces = {
   'ki-popover': '[part="surface"]:not([popover])',
   'ki-tour': '[part="panel"]:not([popover])',
   'ki-command-palette': 'ki-dialog[open]',
+  'ki-lightbox': 'ki-dialog[open]',
+  'ki-show-more': '[part="content"]:not(.clamped)',
+  'ki-tool-call': 'details[open]',
+  'ki-search': '[part="view"]:not([popover])',
+  'ki-fab-menu': '[part="menu"]',
 };
 
 function assertOpenStates(authored, output) {
@@ -218,17 +232,18 @@ function assertOpenStates(authored, output) {
     assert.ok(part, `Documented open ${tag} needs a first-paint assertion`);
     const surface = renderedPart(host, part);
     assert.ok(
-      surface && !surface.hasAttribute('hidden'),
+      firstPaintVisible(surface) && firstPaintVisible(host),
       `${tag} must expose its initial open surface`,
     );
     assert.notEqual(surface.getAttribute('aria-modal'), 'true', tag);
     if (tag === 'ki-sources')
       assert.ok(surface.querySelector('ol li'), 'Sources must show a citation');
-    if (tag === 'ki-command-palette') {
+    if (tag === 'ki-command-palette' || tag === 'ki-lightbox') {
       assert.ok(renderedPart(surface, '[data-ssr-fallback]'), tag);
     }
     if (tag === 'ki-tour') {
-      const firstStep = control.querySelector('ki-tour-step');
+      const steps = control.querySelectorAll('ki-tour-step');
+      const firstStep = steps[Number(control.getAttribute('current') ?? 0)] ?? steps[0];
       assert.equal(
         surface.querySelector('h2')?.textContent?.trim(),
         firstStep?.getAttribute('heading'),
@@ -236,29 +251,54 @@ function assertOpenStates(authored, output) {
       assert.ok(surface.textContent.includes(firstStep.textContent.trim()), tag);
     }
   }
+  for (const toast of output.querySelectorAll('ki-toast:not([queued], [dismissed])')) {
+    const toaster = toast.closest('ki-toaster');
+    if (toaster)
+      assert.ok(
+        firstPaintVisible(renderedPart(toaster, '[part="stack"]')),
+        'An active toast needs a visible stack',
+      );
+  }
 }
 
-for (const { name, markup } of exampleFixtures) {
+for (const { name, markup } of fixtures) {
   const authored = createFragment(markup);
   const tags = new Set(Array.from(authored.querySelectorAll('*'), (node) => node.localName));
   for (const tag of tags) seen.add(tag);
   for (const [mode, serializeShadowRoot] of modes) {
     for (const fullDocument of [true, false]) {
-      const input = fullDocument ? documentHtml(markup) : markup;
+      const input = composeExample(fullDocument ? documentHtml(markup) : markup, fullDocument);
+      const browserCalls = new Set();
+      const restores = [];
       try {
         const before = fetchAttempts;
         const result = await renderToString(input, {
           ...options,
           fullDocument,
           serializeShadowRoot,
+          beforeHydrate(document) {
+            trackBrowserCalls(document, browserCalls, restores);
+          },
         });
         assert.equal(fetchAttempts, before, 'SSR attempted to fetch');
         assert.deepEqual(result.diagnostics, []);
         const output = createFragment(result.html);
-        assertAuthoredErrors(authored, output);
-        assertFieldDefaults(authored, output);
-        assertComponentChoices(authored, output);
-        assertOpenStates(authored, output);
+        const both = createFragment(input);
+        const violations = checkFirstPaint(output);
+        for (const name of browserCalls) violations.push(`browser API ${name} ran during SSR`);
+        for (const check of [
+          assertAuthoredErrors,
+          assertFieldDefaults,
+          assertComponentChoices,
+          assertOpenStates,
+        ]) {
+          try {
+            check(both, output);
+          } catch (error) {
+            violations.push(error.message);
+          }
+        }
+        if (violations.length) throw new Error(violations.join(' | '));
         for (const tag of tags) {
           if (tag.startsWith('ki-')) {
             assert.ok(
@@ -282,8 +322,10 @@ for (const { name, markup } of exampleFixtures) {
           error.message,
         ];
         failures.push(
-          `${name} (${mode} ${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
+          `${name} [${[...tags].filter((tag) => tag.startsWith('ki-')).join(', ')}] (${mode} ${fullDocument ? 'document' : 'fragment'}): ${[...new Set(reasons)].join(' | ')}`,
         );
+      } finally {
+        for (const restore of restores.reverse()) restore();
       }
     }
   }
@@ -302,5 +344,5 @@ assert.deepEqual(
 );
 if (failures.length) throw new Error(failures.join('\n'));
 console.log(
-  `${String(documentedExamples.length)} documented HTML examples and ${String(exampleFixtures.length * modes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
+  `${String(documentedExamples.length)} documented HTML examples and ${String(stateFixtures.length)} metadata state variants, ${String(fixtures.length * modes.length * 2)} clean DSD, scoped and mixed document and fragment renders (${String(required.length)} required tags)`,
 );

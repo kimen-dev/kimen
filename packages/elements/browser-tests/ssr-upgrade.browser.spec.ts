@@ -125,7 +125,9 @@ it('S16: the HTTP settings response exposes a styled native table without script
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    ssrOpenDialog: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+    ssrOpenDialog: (mode: 'disabled' | 'delayed', name?: string) => Promise<string[]>;
+    ssrDisabledCheckboxGroup: (mode: 'disabled' | 'delayed') => Promise<string[]>;
+    ssrVisibleInitialStates: (name: string, shown: string[], hidden: string[]) => Promise<string[]>;
   }
 }
 
@@ -218,6 +220,45 @@ declare module 'vitest/browser' {
 it('S16: a sourced transcript loads its cues only after upgrade', async () => {
   expect(await commands.ssrTranscript()).toEqual({ initialBusy: 'true', requests: 1, errors: [] });
 });
+
+it.each(['dialog-scoped', 'dialog-mixed'])(
+  'S16: %s exposes the authored footer without scripts',
+  async (name) => {
+    expect(await commands.ssrOpenDialog('disabled', name)).toEqual([]);
+  },
+);
+
+it('S16: authored Search results are visible in docked and fullscreen first paint', async () => {
+  expect(
+    await commands.ssrVisibleInitialStates(
+      'initial-search',
+      [
+        '#docked-search [part="view"]',
+        '#full-search [part="view"]',
+        'a[href="/account"]',
+        'a[href="/privacy"]',
+      ],
+      [],
+    ),
+  ).toEqual([]);
+});
+
+it('S16: only the active toast is visible before registration', async () => {
+  expect(
+    await commands.ssrVisibleInitialStates(
+      'initial-toaster',
+      ['ki-toast:not([queued]) [part="toast"]'],
+      ['ki-toast[queued]'],
+    ),
+  ).toEqual([]);
+});
+
+it.each(['disabled', 'delayed'] as const)(
+  'S19: owned disabled checkbox options stay out of tab order in %s mode',
+  async (mode) => {
+    expect(await commands.ssrDisabledCheckboxGroup(mode)).toEqual([]);
+  },
+);
 
 declare module 'vitest/browser' {
   interface BrowserCommands {

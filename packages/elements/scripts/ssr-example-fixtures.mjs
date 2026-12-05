@@ -55,6 +55,9 @@ const firstPaintScenarios = [
   'textarea',
   'prompt-input',
   'transcript',
+  'initial-search',
+  'initial-toaster',
+  'disabled-checkbox-group',
 ].map((name) => ({ name: `SSR fixture ${name}`, markup: browserFixtures[name].document }));
 
 export const exampleFixtures = [...documentedExamples, nativeExample, ...firstPaintScenarios];

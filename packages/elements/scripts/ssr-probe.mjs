@@ -234,7 +234,7 @@ async function prepareBrowserFixtures() {
   const shadowAssets = {};
   for (const [name, fixture] of Object.entries(browserFixtures)) {
     const result = await renderToString(fixture.document, {
-      serializeShadowRoot: modes.dsd,
+      serializeShadowRoot: 'shadow' in fixture ? fixture.shadow : modes.dsd,
       removeUnusedStyles: false,
     });
     const sheets = tokenStylesheets(result.components.map(({ tag }) => tag)).map((specifier) =>
