@@ -28,8 +28,8 @@ it.each(['./ki-dialog', './ki-drawer', './ki-popover', './ki-toast', './ki-toolt
 );
 
 it.each([
-  ['./ki-drawer', 3_793 + 2],
-  // Navigation C's shared anchor measurement brings Popover to 5,599 B with bundled zlib.
+  // Focus entry and host portals use the measured production caps.
+  ['./ki-drawer', budgets['./ki-drawer']],
   ['./ki-popover', budgets['./ki-popover']],
 ])('keeps the production %s bundle within its approved footprint', (entry, cap) => {
   const { contents } = bundleNativeEntry(entry).outputFiles[0];
