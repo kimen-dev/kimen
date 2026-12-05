@@ -19,6 +19,8 @@ import { tokens as materialSpinner } from '@kimen/react-native/theme/material3/k
 
 const onmarsGroups = [button, icon, iconButton, spinner];
 export const materialGroups = [materialButton, materialIcon, materialIconButton, materialSpinner];
+export const reducedMotionTheme: typeof selectNativeTheme = (settings) =>
+  selectNativeTheme({ ...settings, reducedMotion: true });
 
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
   return (

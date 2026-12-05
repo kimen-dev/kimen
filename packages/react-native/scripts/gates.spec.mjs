@@ -4,9 +4,16 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
+import manifest from '../package.json' with { type: 'json' };
 import paritySize from './fixtures/native-parity-size-policy.json' with { type: 'json' };
 
 const roots = [];
+
+it('checks main-build parity in the ordinary native test target', () => {
+  expect(manifest.scripts.test.split(' && ')).toContain(
+    'node scripts/check-differential-parity.mjs',
+  );
+});
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
 });

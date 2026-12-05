@@ -111,7 +111,7 @@
           "disabled": 0
         },
         {
-          "navigate": [["/north"]],
+          "navigate": [],
           "remove": 0,
           "disabled": 0
         },
@@ -127,7 +127,7 @@
         }
       ],
       "scenario": "279/S12",
-      "reason": "Passive regions navigate. Enabled actions activate independently, and disabled actions consume the tap."
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
     },
     {
       "example": "ListItem View caption and trailing responders on ios",
@@ -207,7 +207,7 @@
           "disabled": 0
         },
         {
-          "navigate": [["/north"]],
+          "navigate": [],
           "remove": 0,
           "disabled": 0
         },
@@ -223,7 +223,7 @@
         }
       ],
       "scenario": "279/S12",
-      "reason": "Passive regions navigate. Enabled actions activate independently, and disabled actions consume the tap."
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
     },
     {
       "example": "ListItem plain caption and trailing responders on android",
@@ -303,7 +303,7 @@
           "disabled": 0
         },
         {
-          "navigate": [["/north"]],
+          "navigate": [],
           "remove": 0,
           "disabled": 0
         },
@@ -319,7 +319,7 @@
         }
       ],
       "scenario": "279/S12",
-      "reason": "Passive regions navigate. Enabled actions activate independently, and disabled actions consume the tap."
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
     },
     {
       "example": "ListItem View caption and trailing responders on android",
@@ -399,7 +399,7 @@
           "disabled": 0
         },
         {
-          "navigate": [["/north"]],
+          "navigate": [],
           "remove": 0,
           "disabled": 0
         },
@@ -415,7 +415,7 @@
         }
       ],
       "scenario": "279/S12",
-      "reason": "Passive regions navigate. Enabled actions activate independently, and disabled actions consume the tap."
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
     },
     {
       "example": "ListItem name with plain spans",
@@ -1437,6 +1437,36 @@
       "after": "Open file",
       "scenario": "081/S7",
       "reason": "Expose the visible item caption as the action name while preserving the submitted value."
+    },
+    {
+      "example": "Select custom caption with omitted value",
+      "field": "displayedClosed",
+      "before": [],
+      "after": ["Acme Corporation"],
+      "scenario": "005/S1",
+      "reason": "The collapsed trigger displays the selected authored caption while retaining its legacy empty submitted value."
+    },
+    {
+      "example": "Combobox controlled empty choice echo and clear",
+      "field": "displayedClosed",
+      "before": {
+        "echoed": "No company",
+        "cleared": "No company"
+      },
+      "after": {
+        "echoed": "No company",
+        "cleared": ""
+      },
+      "scenario": "281/S9",
+      "reason": "A controlled empty array clears the field even when an empty-valued option exists."
+    },
+    {
+      "example": "Combobox controlled empty choice echo and clear",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "281/S10",
+      "reason": "The host echo retains the selected state of the empty-valued choice when the picker reopens."
     }
   ]
 }

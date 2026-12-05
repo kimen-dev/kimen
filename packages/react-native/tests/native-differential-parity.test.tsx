@@ -31,7 +31,7 @@ import * as paginationEntry from '@kimen/react-native/ki-pagination';
 import { KiProgress } from '@kimen/react-native/ki-progress';
 import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
 import { KiSelect } from '@kimen/react-native/ki-select';
-import { announce, renderThemed, themed } from './support.js';
+import { announce, reducedMotionTheme, renderThemed, themed } from './support.js';
 import { markdownGroups } from './message-support.js';
 import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as button_group } from '@kimen/react-native/theme/onmars/ki-button-group';
@@ -194,10 +194,14 @@ function display(root = screen.container) {
 }
 
 function mount(view: ReactElement, onNavigate?: (href: string) => void) {
-  return renderThemed(view, { groups, ...(onNavigate ? { onNavigate } : {}) });
+  return renderThemed(view, {
+    groups,
+    theme: reducedMotionTheme,
+    ...(onNavigate ? { onNavigate } : {}),
+  });
 }
 function frame(view: ReactElement) {
-  return themed(view, { groups });
+  return themed(view, { groups, theme: reducedMotionTheme });
 }
 
 const cases: { example: string; observe: () => Promise<Observation> }[] = [];
@@ -255,15 +259,10 @@ function Textless() {
   return null;
 }
 function DisabledAction({ press }: { press: () => void }) {
-  const control = (
+  return (
     <Pressable disabled onPress={press} testID="disabled">
       <Text>Disabled Remove</Text>
     </Pressable>
-  );
-  return Object.hasOwn(listItem, 'KiListItemAction') ? (
-    <KiListItemAction disabled>{control}</KiListItemAction>
-  ) : (
-    control
   );
 }
 for (const os of ['ios', 'android'] as const) {
@@ -320,6 +319,60 @@ for (const os of ['ios', 'android'] as const) {
       return { displayedClosed, readingTargets, press };
     });
   }
+}
+for (const kind of ['direct', 'composed'] as const) {
+  example(`ListItem ${kind} action keeps its caption state when disabled`, async () => {
+    const activate = jest.fn();
+    const navigate = jest.fn();
+    function Caption() {
+      const [draft, setDraft] = useState(0);
+      return (
+        <Text
+          onPress={() => {
+            setDraft((current) => current + 1);
+          }}
+        >
+          Draft {draft}
+        </Text>
+      );
+    }
+    const row = (disabled: boolean) => {
+      const action = (
+        <Pressable role="button" disabled={disabled} onPress={activate} testID="draft-action">
+          <Caption />
+        </Pressable>
+      );
+      return (
+        <KiListItem
+          href="/north"
+          end={
+            kind === 'composed' && Object.hasOwn(listItem, 'KiListItemAction') ? (
+              <KiListItemAction disabled={disabled}>{action}</KiListItemAction>
+            ) : (
+              action
+            )
+          }
+        >
+          North
+        </KiListItem>
+      );
+    };
+    const settings = { groups, theme: reducedMotionTheme, onNavigate: navigate };
+    const mounted = await renderThemed(row(false), settings);
+    await fireEvent.press(screen.getByText('Draft 0'));
+    const edited = display();
+    await mounted.rerender(themed(row(true), settings));
+    const disabled = display();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    const blocked = activate.mock.calls.length;
+    await mounted.rerender(themed(row(false), settings));
+    const enabled = display();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    return {
+      displayedClosed: { edited, disabled, enabled },
+      press: { blocked, activated: activate.mock.calls.length, navigate: navigate.mock.calls },
+    };
+  });
 }
 for (const [kind, end] of [
   [
@@ -886,7 +939,7 @@ example('GenUI literal Message and explicit Markdown origin policy', async () =>
   );
   const mounted = await mount(view(false), onNavigate);
   const displayedClosed = display();
-  await mounted.rerender(themed(view(true), { groups, onNavigate }));
+  await mounted.rerender(themed(view(true), { groups, theme: reducedMotionTheme, onNavigate }));
   const readingTargets = reading();
   const link = screen.queryByRole('link', { name: 'Guide' });
   if (link) await fireEvent.press(link);

@@ -1515,7 +1515,7 @@
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
-    "test": "vitest run scripts && pnpm run test-native",
+    "test": "vitest run scripts && node scripts/check-differential-parity.mjs && pnpm run test-native",
     "test-native": "bash tests/test-note-layout.sh",
     "size": "node scripts/size.mjs"
   },
@@ -1566,6 +1566,7 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/specs/*/feature.feature",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
