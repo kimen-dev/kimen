@@ -77,7 +77,16 @@ function slotAppearance(keys: string[] | null) {
         }
       : null;
     if (interactive && focused) element.blur();
-    const text = element instanceof HTMLElement ? element.innerText : element.textContent;
+    // The host's innerText omits the shadow-rendered summary in DSD, while
+    // it includes that same summary in the scoped form. Read the rendered
+    // disclosure at the same boundary in both serializations.
+    const disclosure =
+      element.localName === 'ki-details'
+        ? (element.shadowRoot ?? element).querySelector('details')
+        : null;
+    const text =
+      disclosure?.innerText ??
+      (element instanceof HTMLElement ? element.innerText : element.textContent);
     results.push({ key, tag: element.localName, text, initial, before, after, focused });
   }
   return results.sort((left, right) => left.key.localeCompare(right.key));
