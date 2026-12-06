@@ -204,7 +204,9 @@ export const packageContentRules = Object.freeze({
     // 79,908 B packed and 289,476 B unpacked. With the root restriction guard
     // the tarball measures 80,073 B packed and 290,389 B unpacked. Reserve
     // 1,024 B packed and 4,096 B unpacked for release variance.
-    budget: Object.freeze({ packed: 82_952, unpacked: 294_485 }),
+    // formatCatalogMarkdown (spec 314) brings the unpacked size to 294,867 B in
+    // CI. The founder approved that size plus 64 B on 2026-12-06.
+    budget: Object.freeze({ packed: 82_952, unpacked: 294_931 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
