@@ -104,9 +104,9 @@ function roundedClip(bounds: DOMRect, viewport: DOMRect): PaintClip | undefined 
   return { x, y, width: right - x, height: bottom - y };
 }
 
-async function pixels(capture: CapturePaint, clip: PaintClip): Promise<ImageData> {
+async function pixels(capture: CapturePaint, clip: PaintClip, scale: number): Promise<ImageData> {
   const image = new Image();
-  image.src = `data:image/png;base64,${await capture(clip)}`;
+  image.src = `data:image/png;base64,${await capture(clip, scale)}`;
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
@@ -167,6 +167,7 @@ function matchesInk(
   required: number,
   referenceGround: number,
   referenceInk: number,
+  alignment: number,
 ) {
   const { width, height, data } = mask;
   if ([painted, background].some((image) => image.width !== width || image.height !== height))
@@ -215,8 +216,16 @@ function matchesInk(
       // Allow one CSS pixel for antialiasing and fractional alignment of the
       // reference. Every interior glyph region still needs visible ink.
       let visible = false;
-      for (let row = Math.max(0, y - 1); row <= Math.min(height - 1, y + 1); row += 1) {
-        for (let col = Math.max(0, x - 1); col <= Math.min(width - 1, x + 1); col += 1) {
+      for (
+        let row = Math.max(0, y - alignment);
+        row <= Math.min(height - 1, y + alignment);
+        row += 1
+      ) {
+        for (
+          let col = Math.max(0, x - alignment);
+          col <= Math.min(width - 1, x + alignment);
+          col += 1
+        ) {
           const near = 4 * (row * width + col);
           visible ||= ratio(near, coverage) >= required;
         }
@@ -252,8 +261,8 @@ export async function verifiesPaintedLabel(
   const viewport = (svg ? label.ownerSVGElement : label)?.getBoundingClientRect();
   const clip = viewport && roundedClip(getBounds(), viewport);
   if (!clip) return false;
-  const captureClip = () => pixels(capture, clip);
-  try {
+  const verifyAtScale = async (scale: number): Promise<boolean> => {
+    const captureClip = () => pixels(capture, clip, scale);
     const textRuns = svg ? exampleTextRuns(label) : [{ element: label }];
     if (!textRuns?.length) return false;
     const runs = new Set(textRuns.map(({ element }) => element));
@@ -278,9 +287,16 @@ export async function verifiesPaintedLabel(
           ? svgReference(label, matrix, run, ink)
           : htmlReference(label as HTMLElement, ink);
       const mask = await referenceMask(reference, ground, captureClip);
-      if (!matchesInk(painted, background, mask, required, ground, referenceInk)) return false;
+      const alignment = Math.max(1, Math.round(mask.width / clip.width));
+      if (!matchesInk(painted, background, mask, required, ground, referenceInk, alignment))
+        return false;
     }
     return true;
+  };
+  try {
+    // At CSS-pixel resolution every pixel in a thin stroke can be antialiased.
+    // Retry an inconclusive SVG capture at native subpixel resolution.
+    return (await verifyAtScale(1)) || (svg && (await verifyAtScale(4)));
   } catch {
     return false;
   }

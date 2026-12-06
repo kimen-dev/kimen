@@ -133,8 +133,8 @@ export const auditDocExample = defineBrowserCommand(
     });
     try {
       await example.clock.install();
-      await example.exposeFunction('kimenCaptureLabelPaint', (clip: PaintClip) =>
-        capturePaint(example, clip),
+      await example.exposeFunction('kimenCaptureLabelPaint', (clip: PaintClip, scale?: number) =>
+        capturePaint(example, clip, scale),
       );
       // Pass the authored source as data for the second, inert markup parse.
       await example.addInitScript(

@@ -8,7 +8,7 @@ export interface PaintClip {
   height: number;
 }
 
-export type CapturePaint = (clip: PaintClip) => Promise<string>;
+export type CapturePaint = (clip: PaintClip, scale?: number) => Promise<string>;
 
 export interface ExpectedExampleGlyph {
   label: string;
