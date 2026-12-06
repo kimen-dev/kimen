@@ -62,7 +62,8 @@ export const packageContentRules = Object.freeze({
     // unpacked. Leave 64 B above the measurement.
     // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
     // Train 2 CI measures 3,646,785 B packed. The founder approved 8,215 B of headroom.
-    budget: Object.freeze({ packed: 3_655_000, unpacked: 15_272_945 }),
+    // The founder approved the 15,290,000 B unpacked cap on 2026-12-06.
+    budget: Object.freeze({ packed: 3_655_000, unpacked: 15_290_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
