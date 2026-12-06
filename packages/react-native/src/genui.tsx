@@ -1,7 +1,7 @@
 import { createActionGate } from '#kimen-shared/catalog-action-budget';
 import { projectActionDetail, serializeFilterState } from '#kimen-shared/catalog-action-detail';
 import { liveActionData, matchesConstraint } from '#kimen-shared/catalog-action-payload';
-import { createPreparedStream, prepareUiSpec } from '#kimen-shared/catalog-prepare';
+import { createPreparedStream } from '#kimen-shared/catalog-prepare';
 import {
   DEFAULT_ACTION_BURST,
   DEFAULT_ACTION_REFILL_MS,
@@ -38,6 +38,7 @@ import {
   nativeReferences,
   nativeSpecGuard,
   nativeThemeDiagnostics,
+  prepareNativeSpec,
 } from './genui-plan.js';
 import type { NativeThemeGroups } from './genui-plan.js';
 import type { GenUiRegistry } from './genui-surface-registry.js';
@@ -111,17 +112,7 @@ export function KiGenUiView({
     [supplied],
   );
   const groups = use(Theme)?.groups;
-  const result = useMemo(() => {
-    const prepared = prepareUiSpec(spec, options, new Set(options.icons));
-    if (!prepared.ok) return prepared;
-    const diagnostics = nativeSpecGuard(options)(prepared.spec);
-    if (diagnostics.length === 0) {
-      diagnostics.push(
-        ...nativeThemeDiagnostics(prepared.spec.root, 'root', options.registry, groups),
-      );
-    }
-    return diagnostics.length ? { ok: false as const, diagnostics } : prepared;
-  }, [spec, options, groups]);
+  const result = useMemo(() => prepareNativeSpec(spec, options, groups), [spec, options, groups]);
   const onDiagnostic = useEffectEvent((diagnostic: RenderDiagnostic) =>
     channels.onDiagnostic?.(diagnostic),
   );
