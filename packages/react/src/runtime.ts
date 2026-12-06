@@ -200,6 +200,16 @@ export function createComponent<
               });
             continue;
           }
+          const presentationAttribute = Object.hasOwn(initialAttributes, key)
+            ? initialAttributes[key]
+            : undefined;
+          if (presentationAttribute !== undefined) {
+            // These props also describe the initial HTML. Releasing one
+            // restores omission so the element supplies its presentation.
+            properties[key] = undefined;
+            node.removeAttribute(presentationAttribute);
+            continue;
+          }
           resets ??= JSON.parse(propResetData) as PropResets;
           if (Object.hasOwn(resets.defaults, key)) {
             const fallback = resets.defaults[key];
