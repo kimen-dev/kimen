@@ -72,7 +72,7 @@ test('PR Chromium wrapper coverage runs the complete wrapper suite with pinned R
 // the ruleset requires. It has to be green only when every part is, and the
 // parts together have to be exactly `gates-suite.sh`: the core gates, and the
 // Chromium browser gate split into shards that cover its files once each.
-test('the required result is green only when the core job and every browser shard are', async () => {
+test('the required result is green only when every job and shard succeeds', async () => {
   const [workflow, suite] = await Promise.all([
     readRepositoryFile('.github/workflows/ci.yml'),
     readRepositoryFile('scripts/gates/gates-suite.sh'),
@@ -93,8 +93,16 @@ test('the required result is green only when the core job and every browser shar
       'bash scripts/gates/gates-browser.sh chromium',
     ],
   );
-  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh --built$/mu);
   assert.match(job('core'), /^ {10}bash scripts\/gates\/gates-tarballs\.sh /mu);
+  const { jobs } = parseYaml(workflow);
+  const groups = jobs['core-gates'];
+  assert.deepEqual(groups.strategy.matrix.group, ['static', 'budgets', 'infra', 'test']);
+  assert.equal(groups.strategy['fail-fast'], false);
+  assert.equal(groups.needs, 'core-build');
+  assert.match(
+    groups.steps.find(({ name }) => name === 'Run the core gate group').run,
+    /bash scripts\/gates\/gates-core\.sh --built --group "\$\{\{ matrix\.group \}\}"/u,
+  );
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);
@@ -110,16 +118,22 @@ test('the required result is green only when the core job and every browser shar
 
   // The required result waits for every job, also when one fails, and passes only
   // when each succeeded.
-  const quality = job('quality');
-  assert.match(quality, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
-  assert.match(quality, /^ {4}if: always\(\)$/mu);
-  assert.match(quality, /CORE_RESULT: \$\{\{ needs\.core\.result \}\}/u);
-  assert.match(quality, /BROWSER_RESULT: \$\{\{ needs\.browser\.result \}\}/u);
-  assert.match(quality, /PACKED_CONSUMER_RESULT: \$\{\{ needs\.packed-consumer\.result \}\}/u);
-  assert.match(
-    quality,
-    /\[ "\$CORE_RESULT" = 'success' \] && \[ "\$BROWSER_RESULT" = 'success' \] && \[ "\$PACKED_CONSUMER_RESULT" = 'success' \]/u,
-  );
+  const { quality, ...requiredJobs } = jobs;
+  assert.deepEqual(quality.needs.toSorted(), Object.keys(requiredJobs).sort());
+  assert.equal(quality.if, 'always()');
+  const verdict = quality.steps.find(({ name }) => name === 'Every part of the suite passed');
+  const success = Object.fromEntries(Object.keys(verdict.env).map((key) => [key, 'success']));
+  const evaluate = (env) => execFileSync('bash', ['-e', '-c', verdict.run], { env });
+  assert.doesNotThrow(() => evaluate(success));
+  for (const id of quality.needs) {
+    const key = Object.keys(verdict.env).find(
+      (key) => verdict.env[key] === `\${{ needs.${id}.result }}`,
+    );
+    assert.ok(key, id);
+    for (const result of ['failure', 'cancelled', 'skipped']) {
+      assert.throws(() => evaluate({ ...success, [key]: result }), { status: 1 });
+    }
+  }
 });
 
 test('dependency-only PRs keep one required result and run affected quality', async () => {
@@ -135,9 +149,9 @@ test('dependency-only PRs keep one required result and run affected quality', as
   assert.match(workflow, /classify-ci-scope\.mjs --github-event/u);
   assert.match(workflow, /gates-dependencies\.sh/u);
   assert.match(workflow, /steps\.scope\.outputs\.scope == 'full'/u);
-  assert.match(workflow, /steps\.scope\.outputs\.scope == 'dependencies'/u);
-  assert.match(workflow, /steps\.scope\.outputs\.scope == 'sandbox'/u);
-  assert.match(workflow, /steps\.scope\.outputs\.scope == 'workflows'/u);
+  assert.match(workflow, /needs\.core-build\.outputs\.scope == 'dependencies'/u);
+  assert.match(workflow, /needs\.core-build\.outputs\.scope == 'sandbox'/u);
+  assert.match(workflow, /needs\.core-build\.outputs\.scope == 'workflows'/u);
   assert.match(dependencyGate, /nx run-many -t build/u);
   assert.match(dependencyGate, /nx affected -t test/u);
   assert.match(dependencyGate, /nx affected -t size/u);
@@ -150,6 +164,23 @@ test('dependency-only PRs keep one required result and run affected quality', as
     /Install Chromium\n[\s\S]*?name: Allow sandboxed Chromium for MCP export\n\s+if: runner\.os == 'Linux' && steps\.browser-impact\.outputs\.needed == 'true'\n\s+run: bash scripts\/gates\/allow-chromium-userns\.sh[\s\S]*?name: Affected dependency quality/u,
   );
   assert.equal(nx.pluginsConfig?.['@nx/js']?.projectsAffectedByDependencyUpdates, 'auto');
+});
+
+test('core groups explicitly succeed for maintenance scopes and reject a missing build', async () => {
+  const { jobs } = parseYaml(await readRepositoryFile('.github/workflows/ci.yml'));
+  const { steps } = jobs['core-gates'];
+  const guard = steps.find(({ name }) => name === 'Check group scope');
+  const run = guard.run.replaceAll('${{ matrix.group }}', 'test');
+  const evaluate = (SCOPE, BUILD_ARTIFACT_ID = '') =>
+    execFileSync('bash', ['-e', '-c', run], { env: { SCOPE, BUILD_ARTIFACT_ID } }).toString();
+  for (const scope of ['dependencies', 'workflows', 'sandbox']) {
+    assert.match(evaluate(scope), /has no gates/u);
+  }
+  for (const scope of ['full', 'affected']) {
+    assert.doesNotThrow(() => evaluate(scope, '123'));
+    assert.throws(() => evaluate(scope), { status: 1 });
+  }
+  assert.throws(() => evaluate(''), { status: 1 });
 });
 
 // The expensive suite runs at most once per merge: on the pull request for
@@ -177,7 +208,7 @@ test('one classifier scopes every event and the nightly run is always complete',
     import('../gates/classify-ci-scope.mjs'),
   ]);
   const classify = 'run: |\n          node scripts/gates/classify-ci-scope.mjs --github-event';
-  assert.equal(workflow.split(classify).length - 1, 2, 'core and browser each classify');
+  assert.equal(workflow.split(classify).length - 1, 2, 'core-build and browser each classify');
   assert.equal(
     (
       workflow.match(/grep -Eqx 'scope=\(full\|affected\|dependencies\|workflows\|sandbox\)'/gu) ??
@@ -228,9 +259,12 @@ test('the affected scope is opt-in and only CI opts in', async () => {
   const select =
     'node scripts/gates/select-affected.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA" >"$RUNNER_TEMP/affected.env"';
 
-  assert.equal(workflow.split(select).length - 1, 2, 'core and browser each select');
+  assert.equal(workflow.split(select).length - 1, 2, 'core-gates and browser each select');
   for (const block of workflow.split('- name: Select the affected projects').slice(1)) {
-    assert.match(block, /^\s+if: steps\.scope\.outputs\.scope == 'affected'$/mu);
+    assert.match(
+      block,
+      /^\s+if: (?:needs\.core-build|steps\.scope)\.outputs\.scope == 'affected'$/mu,
+    );
     assert.match(block, /cat "\$RUNNER_TEMP\/affected\.env" >>"\$GITHUB_ENV"/u);
   }
   // Only the selection's own output sets them; no step assigns them itself.
@@ -268,7 +302,7 @@ test('browser shards prepare a browser only for planned suites', async () => {
   }
   // Cancellation is the only job-level guard. A shard with no planned
   // suites must still complete so quality sees an outcome.
-  for (const name of ['core', 'browser']) {
+  for (const name of ['core-build', 'browser']) {
     const job = workflow.slice(workflow.indexOf(`\n  ${name}:\n`) + 1);
     const header = job.slice(0, job.indexOf('    steps:'));
     assert.deepEqual(header.match(/^ {4}if: .+$/gmu), ['    if: ${{ !cancelled() }}'], name);

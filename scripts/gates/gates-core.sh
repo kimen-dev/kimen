@@ -4,15 +4,39 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
-[ "$#" -le 1 ] || {
-  echo 'gates-core: usage: gates-core.sh [--built | specs/NNN-feature]' >&2
+usage() {
+  echo 'gates-core: usage: gates-core.sh [--built] [--group static|budgets|infra|test] | gates-core.sh specs/NNN-feature' >&2
   exit 1
 }
+BUILT=false
+GROUP=""
 ONLY=""
 FEATURE_ARG=()
-if [ "${1:-}" != --built ]; then
+parse_options() {
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --built)
+        [ "$BUILT" = false ] || usage
+        BUILT=true
+        shift
+        ;;
+      --group)
+        [ -z "$GROUP" ] || usage
+        case "${2:-}" in
+          static|budgets|infra|test) GROUP="$2" ;;
+          *) usage ;;
+        esac
+        shift 2
+        ;;
+      *) usage ;;
+    esac
+  done
+}
+if [ "$#" -eq 1 ] && [[ "$1" != -* ]]; then
   ONLY="${1:-}"
   [ -n "$ONLY" ] && FEATURE_ARG+=("$ONLY")
+else
+  parse_options "$@"
 fi
 
 # Scope. Unset, the gate is complete: that is local readiness and release. CI
@@ -49,7 +73,7 @@ export NX_TUI=false
 export KNIP_DISABLE_RAW_TRANSFER=1
 
 EVIDENCE_DIRECTORY="${KIMEN_WORKTREE_CACHE_ROOT:-$KIMEN_CACHE_ROOT}/gate-evidence"
-KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run.tsv}"
+KIMEN_GATE_EVIDENCE_FILE="${KIMEN_GATE_EVIDENCE_FILE:-$EVIDENCE_DIRECTORY/current-run${GROUP:+-$GROUP}.tsv}"
 mkdir -p "$(dirname "$KIMEN_GATE_EVIDENCE_FILE")" || {
   echo 'gates-core: current-run evidence directory could not be created' >&2
   exit 1
@@ -119,19 +143,22 @@ affected_lint() {
   pnpm run lint:eslint --no-error-on-unmatched-pattern "${paths[@]}"
 }
 
-# Traceability is meaningful only for a synchronized behavior contract.
-if [ -z "$ONLY" ]; then
-  run_core_gate constitution bash scripts/gates/constitution-check.sh
-fi
-run_core_gate spec-contracts bash scripts/gates/check-spec-contracts.sh "${FEATURE_ARG[@]}"
-if [ -z "$ONLY" ]; then
-  # The native workspace test verifies its own freshly executed Jest evidence.
-  KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh
-else
-  run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
-fi
+contract_gates() {
+  # Traceability is meaningful only for a synchronized behavior contract.
+  if [ -z "$ONLY" ]; then
+    run_core_gate constitution bash scripts/gates/constitution-check.sh
+  fi
+  run_core_gate spec-contracts bash scripts/gates/check-spec-contracts.sh "${FEATURE_ARG[@]}"
+  if [ -z "$ONLY" ]; then
+    # The native workspace test verifies its own freshly executed Jest evidence.
+    KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh
+  else
+    run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
+  fi
+}
 
 if [ -n "$ONLY" ]; then
+  contract_gates
   echo "CORE CONTRACT GATES GREEN"
   exit 0
 fi
@@ -156,72 +183,102 @@ agent_skills() {
     [ -f .agents/skills/frontend-qa/SKILL.md ]
 }
 
-run_core_gate workflows pnpm run check:workflows
-# SAST early and on the pinned ruleset: it is part of what the required result
-# asserts, so the suite that defines local readiness has to run it too. A suite
-# that omits a gate CI enforces reports green for changes CI rejects.
-run_core_gate semgrep bash scripts/gates/semgrep-scan.sh
-run_core_gate agent-skills agent_skills
-run_core_gate nx-graph nx_graph
-run_core_gate format pnpm run format:check
-# Build precedes type-aware analysis because component tests and generated
-# contract sync both consume fresh dist output on a clean checkout. It stays
-# whole in the affected scope too: generated sync, typecheck and the infra
-# tests read every package's build output (scripts/tests/gate-build-order).
-if [ "${1:-}" = --built ]; then
-  # The workflow schedules this mode only on a successful build outcome.
-  record_core_evidence build green
-else
-  run_core_gate build pnpm exec nx run-many -t build
-fi
-run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
-run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
-run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
-run_core_gate wrappers-sync node scripts/gates/check-generated-sync.mjs wrappers
-run_core_gate design-provenance node scripts/gates/check-design-provenance.mjs
-run_core_gate public-api pnpm run check:api
-run_core_gate token-contract pnpm run check:tokens
-run_core_gate component-inventory pnpm run check:component-inventory
-if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-native,* ]]; then
-  run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
-  run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
-  run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
-fi
-if [ "${1:-}" != --built ]; then
-  run_core_gate packaging pnpm run packaging
-fi
-(
-  kimen_use_worktree_nx_graph
-  if [ "$SCOPE" = full ]; then
-    run_core_gate lint pnpm run lint
+static_gates() {
+  contract_gates
+  run_core_gate workflows pnpm run check:workflows
+  # SAST early and on the pinned ruleset: it is part of what the required result
+  # asserts, so the suite that defines local readiness has to run it too. A suite
+  # that omits a gate CI enforces reports green for changes CI rejects.
+  run_core_gate semgrep bash scripts/gates/semgrep-scan.sh
+  run_core_gate agent-skills agent_skills
+  run_core_gate nx-graph nx_graph
+  run_core_gate format pnpm run format:check
+  # Build precedes type-aware analysis because component tests and generated
+  # contract sync both consume fresh dist output on a clean checkout. It stays
+  # whole in the affected scope too: generated sync, typecheck and the infra
+  # tests read every package's build output (scripts/tests/gate-build-order).
+  if [ "$BUILT" = true ]; then
+    # The workflow schedules this mode only on a successful build outcome.
+    record_core_evidence build green
   else
-    run_affected_gate lint "$KIMEN_AFFECTED_LINT_PATHS" affected_lint
+    run_core_gate build pnpm exec nx run-many -t build
   fi
-) || exit 1
-run_core_gate styles pnpm run lint:styles
-run_core_gate typecheck pnpm run typecheck
-run_core_gate deadcode pnpm run deadcode
-run_core_gate contrast pnpm --filter @kimen/tokens contrast
-if [ "$SCOPE" = full ]; then
-  run_core_gate budgets pnpm exec nx run-many -t size
-else
-  run_affected_gate budgets "$KIMEN_AFFECTED_PROJECTS" \
-    pnpm exec nx run-many -t size --projects="$KIMEN_AFFECTED_PROJECTS"
+  run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
+  run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
+  run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
+  run_core_gate wrappers-sync node scripts/gates/check-generated-sync.mjs wrappers
+  run_core_gate design-provenance node scripts/gates/check-design-provenance.mjs
+  run_core_gate public-api pnpm run check:api
+  run_core_gate token-contract pnpm run check:tokens
+  run_core_gate component-inventory pnpm run check:component-inventory
+  if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-native,* ]]; then
+    run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
+    run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
+    run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
+  fi
+  if [ "$BUILT" = false ]; then
+    run_core_gate packaging pnpm run packaging
+  fi
+  (
+    kimen_use_worktree_nx_graph
+    if [ "$SCOPE" = full ]; then
+      run_core_gate lint pnpm run lint
+    else
+      run_affected_gate lint "$KIMEN_AFFECTED_LINT_PATHS" affected_lint
+    fi
+  ) || exit 1
+  run_core_gate styles pnpm run lint:styles
+  run_core_gate typecheck pnpm run typecheck
+  run_core_gate deadcode pnpm run deadcode
+  run_core_gate contrast pnpm --filter @kimen/tokens contrast
+}
+
+budgets_gates() {
+  if [ "$SCOPE" = full ]; then
+    run_core_gate budgets pnpm exec nx run-many -t size "${NX_TASK_OPTIONS[@]}"
+  else
+    run_affected_gate budgets "$KIMEN_AFFECTED_PROJECTS" \
+      pnpm exec nx run-many -t size --projects="$KIMEN_AFFECTED_PROJECTS" "${NX_TASK_OPTIONS[@]}"
+  fi
+}
+
+infra_gates() {
+  # Infrastructure tests assert the wiring promises above (workflow structure,
+  # gate composition, release invariants); capabilities keeps public status
+  # claims in sync with docs/capabilities.json.
+  run_core_gate infra-tests pnpm run test:infra
+  run_core_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
+  run_core_gate capabilities pnpm run check:capabilities
+}
+
+test_gates() {
+  if [ "$SCOPE" = full ]; then
+    run_core_gate test pnpm exec nx run-many -t test "${NX_TASK_OPTIONS[@]}"
+  else
+    run_affected_gate test "$KIMEN_AFFECTED_PROJECTS" \
+      pnpm exec nx run-many -t test --projects="$KIMEN_AFFECTED_PROJECTS" "${NX_TASK_OPTIONS[@]}"
+  fi
+}
+
+# Grouped CI consumes the build producer's outputs. The producer checks the
+# Nx task graph before these two groups omit their already-run prerequisites.
+NX_TASK_OPTIONS=()
+if [ "$BUILT" = true ] && [ -n "$GROUP" ]; then
+  NX_TASK_OPTIONS+=(--excludeTaskDependencies)
 fi
-# Infrastructure tests assert the wiring promises above (workflow structure,
-# gate composition, release invariants); capabilities keeps public status
-# claims in sync with docs/capabilities.json. Both are fast node checks.
-run_core_gate infra-tests pnpm run test:infra
-run_core_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
-run_core_gate capabilities pnpm run check:capabilities
-if [ "$SCOPE" = full ]; then
-  run_core_gate test pnpm exec nx run-many -t test
-else
-  run_affected_gate test "$KIMEN_AFFECTED_PROJECTS" \
-    pnpm exec nx run-many -t test --projects="$KIMEN_AFFECTED_PROJECTS"
-fi
+
+case "$GROUP" in
+  '') static_gates; budgets_gates; infra_gates; test_gates ;;
+  static) static_gates ;;
+  budgets) budgets_gates ;;
+  infra) infra_gates ;;
+  test) test_gates ;;
+esac
+
 if grep -q $'\tpartial$' "$KIMEN_GATE_EVIDENCE_FILE"; then
   echo 'CORE CHECKS PASSED WITH SKIPS'
+elif [ -n "$GROUP" ]; then
+  echo "CORE GROUP $GROUP PASSED ($SCOPE scope)"
 elif [ "$SCOPE" = affected ]; then
   echo "CORE QUALITY GREEN (affected scope: ${KIMEN_AFFECTED_PROJECTS:-no projects})"
 else

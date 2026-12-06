@@ -1,8 +1,8 @@
 # One required result: the `quality` job, green only when every part of the
 # suite that should run passed. The suite is split into jobs that run side by
-# side: `core` builds and checks release tarballs, and the independent
-# `browser` shards split gates-browser.sh chromium. The packed consumer job
-# starts when core's candidate is ready and reuses the already built bytes.
+# side: `core-build` shares a build with the `core-gates` matrix and `core`,
+# which validates the release tarballs. The independent `browser` shards split
+# gates-browser.sh chromium. The packed consumer job uses core's candidate.
 #
 # Each pull request and merge group is classified first
 # (scripts/gates/classify-ci-scope.mjs):
@@ -41,15 +41,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core:
+  # Publish one build of the exact checkout for the parallel core jobs.
+  core-build:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 20
     permissions:
       contents: read
     outputs:
-      candidate-artifact-id: ${{ steps.candidate-upload.outputs.artifact-id }}
-      candidate-sha256: ${{ steps.candidate.outputs.candidate-sha256 }}
+      scope: ${{ steps.scope.outputs.scope }}
+      base: ${{ steps.scope.outputs.base }}
+      head: ${{ steps.scope.outputs.head }}
+      build-artifact-id: ${{ steps.build-upload.outputs.artifact-id }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -60,6 +63,8 @@ jobs:
             api.github.com:443
             objects.githubusercontent.com:443
             release-assets.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
             registry.npmjs.org:443
             cdn.playwright.dev:443
             playwright.azureedge.net:443
@@ -89,15 +94,113 @@ jobs:
           grep -Eqx 'scope=(full|affected|dependencies|workflows|sandbox)' "$RUNNER_TEMP/scope.out"
           cat "$RUNNER_TEMP/scope.out" >>"$GITHUB_OUTPUT"
 
+      - name: Designate a temporary directory on its own filesystem
+        if: >-
+          steps.scope.outputs.scope == 'full' ||
+          steps.scope.outputs.scope == 'affected'
+        run: |
+          sudo mkdir -p /mnt/kimen-tmp
+          sudo mount -t tmpfs -o size=4g,mode=1777 tmpfs /mnt/kimen-tmp
+          printf 'TMPDIR=%s\n' /mnt/kimen-tmp >>"$GITHUB_ENV"
+
+      - name: Allocate isolated writable caches
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        with:
+          node-version-file: packages/mcp-server/.node-version
+          cache: pnpm
+
+      - name: Check release toolchain
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        run: bash scripts/gates/check-release-toolchain.sh
+
+      - name: Install
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the shared workspace
+        id: build
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          case "$SCOPE" in
+            full|affected)
+              pnpm exec nx run-many -t build
+              pnpm exec nx run-many -t build,size,test --graph="$RUNNER_TEMP/core-tasks.json"
+              node scripts/gates/archive-ci-build.mjs "$RUNNER_TEMP/core-tasks.json" "$RUNNER_TEMP/core-build.tar.gz"
+              ;;
+            dependencies|workflows|sandbox)
+              echo "The $SCOPE scope builds and validates packages in core."
+              ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Upload the workspace build
+        id: build-upload
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-build.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  core:
+    needs: core-build
+    if: ${{ !cancelled() && needs.core-build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    outputs:
+      candidate-artifact-id: ${{ steps.candidate-upload.outputs.artifact-id }}
+      candidate-sha256: ${{ steps.candidate.outputs.candidate-sha256 }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            registry.npmjs.org:443
+            cdn.playwright.dev:443
+            playwright.azureedge.net:443
+            playwright.download.prss.microsoft.com:443
+            packages.microsoft.com:443
+            dl.google.com:443
+            azure.archive.ubuntu.com:80
+            storage.googleapis.com:443
+            archive.ubuntu.com:443
+            security.ubuntu.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
       # The cross-device regressions (cache-env-reentry, site-publication)
       # require the caller to designate TMPDIR on a filesystem other than the
       # checkout's; the hosted runner sets none, so the job mounts a private
       # tmpfs and designates it, exactly as a local tmpfs /tmp would.
       - name: Designate a temporary directory on its own filesystem
         if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected' ||
-          steps.scope.outputs.scope == 'dependencies'
+          needs.core-build.outputs.scope == 'full' ||
+          needs.core-build.outputs.scope == 'affected' ||
+          needs.core-build.outputs.scope == 'dependencies'
         run: |
           sudo mkdir -p /mnt/kimen-tmp
           sudo mount -t tmpfs -o size=4g,mode=1777 tmpfs /mnt/kimen-tmp
@@ -119,10 +222,17 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Download the workspace build
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.core-build.outputs.build-artifact-id }}
+          path: ${{ runner.temp }}/workspace-build
+
       - name: Build packages for validation
         id: build
         env:
-          SCOPE: ${{ steps.scope.outputs.scope }}
+          SCOPE: ${{ needs.core-build.outputs.scope }}
         run: |
           case "$SCOPE" in
             workflows|sandbox)
@@ -130,14 +240,16 @@ jobs:
               projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys(), "@kimen/react-native"].join(","))')"
               pnpm exec nx run-many -t build --projects="$projects"
               ;;
-            *) pnpm exec nx run-many -t build ;;
+            full|affected) tar -xzf "$RUNNER_TEMP/workspace-build/core-build.tar.gz" ;;
+            dependencies) pnpm exec nx run-many -t build ;;
+            *) exit 1 ;;
           esac
 
       - name: Verify paired SSR client budget
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
-          KIMEN_BASE_SHA: ${{ steps.scope.outputs.base }}
-          KIMEN_HEAD_SHA: ${{ steps.scope.outputs.head }}
+          KIMEN_BASE_SHA: ${{ needs.core-build.outputs.base }}
+          KIMEN_HEAD_SHA: ${{ needs.core-build.outputs.head }}
         run: |
           if [[ -n "$KIMEN_BASE_SHA" && -n "$KIMEN_HEAD_SHA" ]] &&
              git diff --quiet --no-renames "$KIMEN_BASE_SHA" "$KIMEN_HEAD_SHA" -- \
@@ -150,41 +262,12 @@ jobs:
           fi
           node --test --test-name-pattern 'paired release measurements' packages/elements/scripts/ssr-probe.test.mjs
 
-      # The scan itself is a gate inside gates-core.sh, not a step here, so the
-      # command that defines local readiness runs exactly what this job does.
-      # Only the engine is installed here: on a runner it is not on PATH, and
-      # the gate would otherwise fetch it through uvx on every run.
-      #
-      # It scans the vendored ruleset (.semgrep/) rather than the registry, so
-      # the required check stays a pure function of the tree — `p/default`
-      # resolves server-side, and an upstream rule change could otherwise
-      # redden a pull request that changed nothing (Art. X). security.yml keeps
-      # the live registry on its schedule: the pinned set blocks, the live set
-      # explores.
-      - name: Install Semgrep (hash-locked)
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected'
-        run: bash scripts/gates/install-semgrep.sh "$RUNNER_TEMP/semgrep"
-
-      # Exports KIMEN_GATE_SCOPE and the affected lists to the steps below; it
-      # widens to the complete suite itself if anything about the range is off.
-      - name: Select the affected projects
-        if: steps.scope.outputs.scope == 'affected'
-        env:
-          KIMEN_BASE_SHA: ${{ steps.scope.outputs.base }}
-          KIMEN_HEAD_SHA: ${{ steps.scope.outputs.head }}
-        run: |
-          node scripts/gates/select-affected.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA" >"$RUNNER_TEMP/affected.env"
-          cat "$RUNNER_TEMP/affected.env"
-          cat "$RUNNER_TEMP/affected.env" >>"$GITHUB_ENV"
-
       - name: Detect browser-sensitive dependency changes
-        if: steps.scope.outputs.scope == 'dependencies'
+        if: needs.core-build.outputs.scope == 'dependencies'
         id: browser-impact
         env:
-          KIMEN_BASE_SHA: ${{ steps.scope.outputs.base }}
-          KIMEN_HEAD_SHA: ${{ steps.scope.outputs.head }}
+          KIMEN_BASE_SHA: ${{ needs.core-build.outputs.base }}
+          KIMEN_HEAD_SHA: ${{ needs.core-build.outputs.head }}
         run: |
           needed="$(node scripts/gates/dependency-browser-impact.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA")"
           printf 'needed=%s\n' "$needed" >>"$GITHUB_OUTPUT"
@@ -200,29 +283,23 @@ jobs:
         if: runner.os == 'Linux' && steps.browser-impact.outputs.needed == 'true'
         run: bash scripts/gates/allow-chromium-userns.sh
 
-      - name: Core quality
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected'
-        run: bash scripts/gates/gates-core.sh --built
-
       - name: Affected dependency quality
-        if: steps.scope.outputs.scope == 'dependencies'
+        if: needs.core-build.outputs.scope == 'dependencies'
         run: >-
           bash scripts/gates/gates-dependencies.sh
-          "${{ steps.scope.outputs.base }}"
-          "${{ steps.scope.outputs.head }}" --built
+          "${{ needs.core-build.outputs.base }}"
+          "${{ needs.core-build.outputs.head }}" --built
 
       # The workflow policy and every infrastructure test that reads a
       # workflow: what a workflow-only change can break.
       - name: Workflow maintenance quality
-        if: steps.scope.outputs.scope == 'workflows'
+        if: needs.core-build.outputs.scope == 'workflows'
         run: |
           node scripts/gates/check-workflows.mjs
           node scripts/run-infra-tests.mjs --workflows
 
       - name: Sandbox dependency handoff quality
-        if: steps.scope.outputs.scope == 'sandbox'
+        if: needs.core-build.outputs.scope == 'sandbox'
         run: node --test scripts/tests/sandbox-static-contract.test.mjs
 
       - name: Check package contents and entry points
@@ -262,6 +339,134 @@ jobs:
           node scripts/release/candidate-cli.mjs smoke
           --archive "$RUNNER_TEMP/release-candidate/candidate.tar"
           --sha256 "$CANDIDATE_SHA256"
+
+  core-gates:
+    name: core (${{ matrix.group }})
+    needs: core-build
+    if: ${{ !cancelled() && needs.core-build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [static, budgets, infra, test]
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            registry.npmjs.org:443
+            cdn.playwright.dev:443
+            playwright.azureedge.net:443
+            playwright.download.prss.microsoft.com:443
+            packages.microsoft.com:443
+            dl.google.com:443
+            azure.archive.ubuntu.com:80
+            storage.googleapis.com:443
+            archive.ubuntu.com:443
+            security.ubuntu.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      # A maintenance scope still returns an explicit successful result for
+      # each group, while an unexpected or missing scope fails closed.
+      - name: Check group scope
+        env:
+          SCOPE: ${{ needs.core-build.outputs.scope }}
+          BUILD_ARTIFACT_ID: ${{ needs.core-build.outputs.build-artifact-id }}
+        run: |
+          case "$SCOPE" in
+            full|affected) test -n "$BUILD_ARTIFACT_ID" ;;
+            dependencies|workflows|sandbox) echo "Core ${{ matrix.group }} has no gates for the $SCOPE scope." ;;
+            *) echo "Unexpected CI scope: $SCOPE" >&2; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Designate a temporary directory on its own filesystem
+        if: >-
+          needs.core-build.outputs.scope == 'full' ||
+          needs.core-build.outputs.scope == 'affected'
+        run: |
+          sudo mkdir -p /mnt/kimen-tmp
+          sudo mount -t tmpfs -o size=4g,mode=1777 tmpfs /mnt/kimen-tmp
+          printf 'TMPDIR=%s\n' /mnt/kimen-tmp >>"$GITHUB_ENV"
+
+      - name: Allocate isolated writable caches
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        run: bash scripts/gates/cache-env.sh --github-env "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        with:
+          node-version-file: packages/mcp-server/.node-version
+          cache: pnpm
+
+      - name: Check release toolchain
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        run: bash scripts/gates/check-release-toolchain.sh
+
+      - name: Install
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        run: pnpm install --frozen-lockfile
+
+      # The scan itself is a gate inside gates-core.sh, not a step here, so the
+      # command that defines local readiness runs exactly what this job does.
+      # Only the engine is installed here: on a runner it is not on PATH, and
+      # the gate would otherwise fetch it through uvx on every run.
+      #
+      # It scans the vendored ruleset (.semgrep/) rather than the registry, so
+      # the required check stays a pure function of the tree — `p/default`
+      # resolves server-side, and an upstream rule change could otherwise
+      # redden a pull request that changed nothing (Art. X). security.yml keeps
+      # the live registry on its schedule: the pinned set blocks, the live set
+      # explores.
+      - name: Install Semgrep (hash-locked)
+        if: matrix.group == 'static' && (needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected')
+        run: bash scripts/gates/install-semgrep.sh "$RUNNER_TEMP/semgrep"
+
+      - name: Download the workspace build
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.core-build.outputs.build-artifact-id }}
+          path: ${{ runner.temp }}/workspace-build
+
+      - name: Restore the workspace build
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        run: tar -xzf "$RUNNER_TEMP/workspace-build/core-build.tar.gz"
+
+      # Exports KIMEN_GATE_SCOPE and the affected lists to the steps below; it
+      # widens to the complete suite itself if anything about the range is off.
+      - name: Select the affected projects
+        if: needs.core-build.outputs.scope == 'affected'
+        env:
+          KIMEN_BASE_SHA: ${{ needs.core-build.outputs.base }}
+          KIMEN_HEAD_SHA: ${{ needs.core-build.outputs.head }}
+        run: |
+          node scripts/gates/select-affected.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA" >"$RUNNER_TEMP/affected.env"
+          cat "$RUNNER_TEMP/affected.env"
+          cat "$RUNNER_TEMP/affected.env" >>"$GITHUB_ENV"
+
+      - name: Run the core gate group
+        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
+        run: bash scripts/gates/gates-core.sh --built --group "${{ matrix.group }}"
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
@@ -521,7 +726,7 @@ jobs:
   # each of them is; a part that was cancelled or skipped is not a pass. A
   # part with nothing to verify for a change still runs, and succeeds.
   quality:
-    needs: [core, browser, packed-consumer]
+    needs: [core-build, core, core-gates, browser, packed-consumer]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -536,9 +741,16 @@ jobs:
 
       - name: Every part of the suite passed
         env:
+          CORE_BUILD_RESULT: ${{ needs.core-build.result }}
+          CORE_GATES_RESULT: ${{ needs.core-gates.result }}
           CORE_RESULT: ${{ needs.core.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
           PACKED_CONSUMER_RESULT: ${{ needs.packed-consumer.result }}
         run: |
-          printf 'core: %s\nbrowser: %s\npacked consumer: %s\n' "$CORE_RESULT" "$BROWSER_RESULT" "$PACKED_CONSUMER_RESULT"
-          [ "$CORE_RESULT" = 'success' ] && [ "$BROWSER_RESULT" = 'success' ] && [ "$PACKED_CONSUMER_RESULT" = 'success' ]
+          printf 'core build: %s\ncore gates: %s\ncore: %s\nbrowser: %s\npacked consumer: %s\n' \
+            "$CORE_BUILD_RESULT" "$CORE_GATES_RESULT" "$CORE_RESULT" "$BROWSER_RESULT" "$PACKED_CONSUMER_RESULT"
+          [ "$CORE_BUILD_RESULT" = 'success' ] &&
+            [ "$CORE_GATES_RESULT" = 'success' ] &&
+            [ "$CORE_RESULT" = 'success' ] &&
+            [ "$BROWSER_RESULT" = 'success' ] &&
+            [ "$PACKED_CONSUMER_RESULT" = 'success' ]
