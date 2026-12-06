@@ -1,5 +1,65 @@
 {
   "modules": {
+    "./build-theme": {
+      "declaration": "./dist/native-theme-builder.d.mts",
+      "symbols": {
+        "NativeConsumerTheme": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeConsumerTheme {\n    readonly theme: NativeThemeSource<NativeConsumerThemeId>;\n    readonly groups: readonly NativeTokenGroup<NativeConsumerThemeId>[];\n}"
+        },
+        "NativeConsumerThemeId": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type NativeConsumerThemeId = `consumer:${string}:${string}`;"
+        },
+        "NativeThemeIdentity": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type NativeThemeIdentity = NativeThemeName | NativeConsumerThemeId;"
+        },
+        "NativeThemeName": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type NativeThemeName = \"onmars\" | \"material3\";"
+        },
+        "NativeThemeOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeThemeOptions {\n    readonly deviceScheme?: NativeScheme | null;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly increasedContrast?: boolean;\n    readonly reducedTransparency?: boolean;\n    readonly reducedMotion?: boolean;\n    readonly boldText?: boolean;\n    readonly fontScale?: number;\n}"
+        },
+        "NativeThemeSource": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> = (options?: NativeThemeOptions) => NativeTheme<Identity>;"
+        },
+        "NativeTokenGroup": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {\n    readonly theme: Identity;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
+        },
+        "createNativeTheme": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export function createNativeTheme(compiled: CompiledConsumerTheme): NativeConsumerTheme;"
+        },
+        "nativeThemeModules": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export function nativeThemeModules(compiled: CompiledConsumerTheme): ReadonlyMap<string, string>;"
+        }
+      },
+      "target": "./dist/native-theme-builder.mjs"
+    },
     "./genui": {
       "declaration": "./dist/types/react-native/src/genui.d.ts",
       "symbols": {
@@ -3124,66 +3184,6 @@
         }
       },
       "target": "./dist/theme.js"
-    },
-    "./theme (node)": {
-      "declaration": "./dist/native-theme-builder.d.mts",
-      "symbols": {
-        "NativeConsumerTheme": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface NativeConsumerTheme {\n    readonly theme: NativeThemeSource<NativeConsumerThemeId>;\n    readonly groups: readonly NativeTokenGroup<NativeConsumerThemeId>[];\n}"
-        },
-        "NativeConsumerThemeId": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "export type NativeConsumerThemeId = `consumer:${string}:${string}`;"
-        },
-        "NativeThemeIdentity": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "export type NativeThemeIdentity = NativeThemeName | NativeConsumerThemeId;"
-        },
-        "NativeThemeName": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "export type NativeThemeName = \"onmars\" | \"material3\";"
-        },
-        "NativeThemeOptions": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface NativeThemeOptions {\n    readonly deviceScheme?: NativeScheme | null;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly increasedContrast?: boolean;\n    readonly reducedTransparency?: boolean;\n    readonly reducedMotion?: boolean;\n    readonly boldText?: boolean;\n    readonly fontScale?: number;\n}"
-        },
-        "NativeThemeSource": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> = (options?: NativeThemeOptions) => NativeTheme<Identity>;"
-        },
-        "NativeTokenGroup": {
-          "kinds": [
-            "type"
-          ],
-          "signature": "interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {\n    readonly theme: Identity;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
-        },
-        "createNativeTheme": {
-          "kinds": [
-            "value"
-          ],
-          "signature": "export function createNativeTheme(compiled: CompiledConsumerTheme): NativeConsumerTheme;"
-        },
-        "nativeThemeModules": {
-          "kinds": [
-            "value"
-          ],
-          "signature": "export function nativeThemeModules(compiled: CompiledConsumerTheme): ReadonlyMap<string, string>;"
-        }
-      },
-      "target": "./dist/native-theme-builder.mjs"
     },
     "./theme/material3": {
       "declaration": "./dist/types/react-native/src/generated/tokens/material3.d.ts",

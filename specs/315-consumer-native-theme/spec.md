@@ -2,7 +2,7 @@
 
 Apps keep DTCG sources in their own repositories and use the same validated
 appearance data for web and native. The Node build entry
-`@kimen/react-native/theme` converts version 1 `CompiledConsumerTheme` data
+`@kimen/react-native/build-theme` converts version 1 `CompiledConsumerTheme` data
 with `createNativeTheme(compiled)`. It returns a provider selector and
 component groups. The optional native output of `build-theme` emits a selector
 and individually importable groups. The application supplies only the groups

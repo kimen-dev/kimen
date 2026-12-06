@@ -520,16 +520,12 @@
       "import": "./dist/ki-wizard-step.js"
     },
     "./theme": {
-      "react-native": {
-        "types": "./dist/types/react-native/src/theme.d.ts",
-        "default": "./dist/theme.js"
-      },
-      "node": {
-        "types": "./dist/native-theme-builder.d.mts",
-        "default": "./dist/native-theme-builder.mjs"
-      },
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
+    },
+    "./build-theme": {
+      "types": "./dist/native-theme-builder.d.mts",
+      "node": "./dist/native-theme-builder.mjs"
     },
     "./icons/*": {
       "types": "./dist/icons/_glyph.d.ts",

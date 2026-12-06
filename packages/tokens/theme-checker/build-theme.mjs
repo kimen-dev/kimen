@@ -327,7 +327,7 @@ function comparableCss(value) {
 async function nativeThemeFiles(compiled, directory, configPath) {
   let modulePath;
   try {
-    modulePath = createRequire(configPath).resolve('@kimen/react-native/theme');
+    modulePath = createRequire(configPath).resolve('@kimen/react-native/build-theme');
   } catch (error) {
     throw new Error('Install @kimen/react-native in the app to build output.native.', {
       cause: error,

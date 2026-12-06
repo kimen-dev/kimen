@@ -10,7 +10,8 @@ export { gzip as measureGzipSize };
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const pkg = read('../package.json');
-const entries = Object.keys(pkg.exports);
+// The Node compiler has its own tarball check and no native startup entry.
+const entries = Object.keys(pkg.exports).filter((entry) => entry !== './build-theme');
 const genUiExample = 'genui:ten-tag-app';
 const idnaChunk = join(nativeRoot, 'dist/chunks/idna.js');
 // Match the packed-size compressor. Rebase an exceeded cap to the measured size plus 64 B.

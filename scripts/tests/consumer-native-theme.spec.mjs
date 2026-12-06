@@ -1,7 +1,7 @@
 // @spec:315-consumer-native-theme
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, realpath, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -23,6 +23,11 @@ async function installPackedNative(cwd, archive) {
   const installation = join(cwd, 'node_modules/@kimen/react-native');
   await mkdir(installation);
   await run('tar', ['-xzf', archive, '--strip-components', '1', '-C', installation]);
+  const manifest = JSON.parse(await readFile(join(installation, 'package.json'), 'utf8'));
+  assert.deepEqual(manifest.exports['./theme'], {
+    types: './dist/types/react-native/src/theme.d.ts',
+    import: './dist/theme.js',
+  });
   for (const name of [
     'react',
     'react-native',
@@ -53,7 +58,7 @@ async function nativeConsumer(t) {
   await writeFile(join(cwd, 'build.mjs'), snippet(markdown, 'js', 'Inspect native profiles'));
   await writeFile(
     join(cwd, 'factory.mjs'),
-    "export { createNativeTheme, nativeThemeModules } from '@kimen/react-native/theme';\n",
+    "export { createNativeTheme, nativeThemeModules } from '@kimen/react-native/build-theme';\n",
   );
   const importFromApp = (file) => import(pathToFileURL(join(cwd, file)).href);
   const api = await importFromApp('factory.mjs');
@@ -166,22 +171,47 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
         join(cwd, 'identity.mts'),
         `
 import type { CompiledConsumerTheme } from '@kimen/tokens/build-theme';
-import { createNativeTheme } from '@kimen/react-native/theme';
-import type { NativeConsumerThemeId, NativeThemeName } from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import type { KimenThemeProviderProps, NativeComponentTag, NativeConsumerThemeId, NativeThemeName } from '@kimen/react-native/theme';
+import { createNativeTheme } from '@kimen/react-native/build-theme';
 declare const compiled: CompiledConsumerTheme;
 const projected = createNativeTheme(compiled);
 const external: NativeConsumerThemeId = projected.theme().theme;
 const builtIn: NativeThemeName = 'onmars';
 // @ts-expect-error Consumer identities are excluded from the built-in name type.
 const invalid: NativeThemeName = external;
-void [builtIn, invalid];
+const props: KimenThemeProviderProps = { theme: projected.theme, groups: projected.groups };
+const tag: NativeComponentTag = 'ki-button';
+void [builtIn, invalid, props, tag, KimenThemeProvider, useKimenTheme];
 `,
       );
       const tsc = fileURLToPath(new URL('../../node_modules/typescript/bin/tsc', import.meta.url));
       const common = ['--noEmit', '--strict', '--skipLibCheck', '--target', 'es2022'];
-      await run(process.execPath, [tsc, ...common, '--module', 'NodeNext', 'identity.mts'], {
-        cwd,
-      });
+      for (const conditions of [[], ['--customConditions', 'node']]) {
+        await run(
+          process.execPath,
+          [
+            tsc,
+            ...common,
+            '--module',
+            'NodeNext',
+            '--moduleResolution',
+            'NodeNext',
+            ...conditions,
+            'identity.mts',
+          ],
+          { cwd },
+        );
+      }
+      await writeFile(
+        join(cwd, 'provider.mts'),
+        `import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import type { KimenThemeProviderProps, NativeComponentTag } from '@kimen/react-native/theme';
+declare const props: KimenThemeProviderProps;
+const tag: NativeComponentTag = 'ki-button';
+void [props, tag, KimenThemeProvider, useKimenTheme];
+`,
+      );
       await run(
         process.execPath,
         [
@@ -191,11 +221,10 @@ void [builtIn, invalid];
           'esnext',
           '--moduleResolution',
           'bundler',
-          '--customConditions',
-          'react-native',
           '--jsx',
           'react-jsx',
           'App.tsx',
+          'provider.mts',
         ],
         { cwd },
       );

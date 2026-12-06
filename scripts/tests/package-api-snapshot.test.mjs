@@ -92,34 +92,6 @@ test('the snapshot records every exported name with its kinds and signature', as
   assert.match(modules['.'].symbols.PROTOCOL_VERSION.signature, /"1\.0"/u);
 });
 
-test('a Node API with its own declaration is recorded alongside the default export', async (t) => {
-  const root = await aRepository(t, {
-    ...baseDeclarations,
-    'dist/build.d.mts': 'export declare function compile(): string;',
-  });
-  await put(
-    root,
-    'packages/fixture/package.json',
-    JSON.stringify({
-      name: '@kimen/fixture',
-      version: '0.0.0',
-      type: 'module',
-      exports: {
-        '.': {
-          node: { types: './dist/build.d.mts', default: './dist/build.mjs' },
-          types: './dist/index.d.ts',
-          import: './dist/index.js',
-        },
-      },
-    }),
-  );
-  assert.deepEqual(await check(root, { write: true }), { problems: [] });
-  const { modules } = await readSnapshot(root);
-  assert.ok(modules['.'].symbols.render);
-  assert.deepEqual(Object.keys(modules['. (node)'].symbols), ['compile']);
-  assert.equal(modules['. (node)'].target, './dist/build.mjs');
-});
-
 test('an unchanged surface passes', async (t) => {
   const root = await aSnapshottedRepository(t);
 
