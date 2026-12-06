@@ -2090,7 +2090,11 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{Escape}');
     await expect.poll(modalOpen).toBe(false);
     await expect.poll(() => closed.mock.calls.length).toBe(1);
-    expect(closed).toHaveBeenCalledWith(expect.objectContaining({ detail: { reason: 'escape' } }));
+    expect(closed).toHaveBeenCalledWith(
+      expect.objectContaining({
+        detail: { reason: 'escape', phase: 'completion', openingId: expect.any(Number) },
+      }),
+    );
   });
 
   it.each([true, false])(

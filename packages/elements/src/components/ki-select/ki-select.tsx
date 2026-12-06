@@ -255,6 +255,7 @@ export class KiSelect {
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
   private listboxElement?: HTMLElement;
+  private markedActiveRow: HTMLElement | null = null;
   private listboxOverlay?: ReturnType<typeof createManagedListbox>;
   private pendingPosition:
     | Promise<{ createManagedListbox: typeof createManagedListbox }>
@@ -616,7 +617,6 @@ export class KiSelect {
       event.preventDefault();
     }
 
-    if (intent === 'close') event.stopPropagation();
     if (intent === 'close' || intent === 'tab') {
       this.close();
       return;
@@ -920,8 +920,13 @@ export class KiSelect {
     const trigger = this.triggerElement;
     if (!trigger) return;
     trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
-    const activeId = this.activeRow?.id;
-    if (activeId) trigger.setAttribute('aria-activedescendant', activeId);
+    const active = this.activeRow;
+    if (this.markedActiveRow !== active) {
+      this.markedActiveRow?.removeAttribute('data-highlighted');
+      active?.setAttribute('data-highlighted', 'true');
+      this.markedActiveRow = active;
+    }
+    if (active) trigger.setAttribute('aria-activedescendant', active.id);
     else trigger.removeAttribute('aria-activedescendant');
   }
 
@@ -1018,7 +1023,6 @@ export class KiSelect {
   }
 
   private renderOption(option: RosterOption) {
-    const highlighted = this.open && this.highlightedOption === option.identity;
     const { lang, dir } = option.language;
     const selection = this.selection;
     const selected = selection && 'identity' in selection && selection.identity === option.identity;
@@ -1035,7 +1039,6 @@ export class KiSelect {
         {...(lang === undefined ? {} : { lang })}
         aria-selected={selected ? 'true' : 'false'}
         aria-disabled={option.disabled ? 'true' : null}
-        data-highlighted={highlighted ? 'true' : null}
         tabindex="-1"
         onClick={() => {
           this.commit(option.identity);
