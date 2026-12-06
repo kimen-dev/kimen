@@ -370,9 +370,10 @@ async function bundleStyle(subsetTags) {
     files.map(async (file) => {
       const css = await readFile(resolve(tokenStylesheetDir, file), 'utf8');
       if (file !== 'tokens.css') return css;
-      // The standalone host only registers the base Elements catalog.
+      // The standalone host registers the base catalog. Animation and the
+      // documentation table of contents have no components in that catalog.
       return css.replace(
-        /^\s*--ki-(?:scene-|graphic-(?:neutral-|stroke-)|typography-narrative|motion-narrative-)[^\r\n]+$/gmu,
+        /^\s*--ki-(?:scene-|graphic-(?:neutral-|stroke-)|typography-narrative|motion-narrative-|toc-)[^\r\n]+$/gmu,
         '',
       );
     }),

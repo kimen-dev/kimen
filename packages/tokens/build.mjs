@@ -172,6 +172,7 @@ const fullCss = compactTokenStylesheet(
     declarations: onmars,
     modes: baseModes,
     inline: isFoundation,
+    groupSchemeValues: true,
   },
 );
 assertNoPrivateFoundation(fullCss, 'tokens.css');

@@ -124,6 +124,10 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(text.includes('ki-scene-process')).toBe(false);
   });
 
+  it('omits documentation table-of-contents tokens from the base host', () => {
+    expect(createKimenSurfaceResource().text).not.toContain('--ki-toc-');
+  });
+
   it(
     'S1 keeps the self-contained document inside its declared size budget',
     () => {
