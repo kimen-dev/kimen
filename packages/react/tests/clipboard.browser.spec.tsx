@@ -46,8 +46,10 @@ async function hydrate(view: ReactElement, label: string) {
 
   const button = page.getByRole('button', { name: label, exact: true });
   await expect.element(button).toBeVisible();
+  // The custom element can paint its own button before React's layout effect
+  // installs the writer and releases the server hydration marker.
+  await expect.poll(() => original?.hasAttribute('defer-hydration')).toBe(false);
   expect(container.firstElementChild).toBe(original);
-  expect(original?.hasAttribute('defer-hydration')).toBe(false);
   expect(onRecoverableError).not.toHaveBeenCalled();
 
   return {
