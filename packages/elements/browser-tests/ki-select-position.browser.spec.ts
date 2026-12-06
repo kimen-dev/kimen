@@ -4,9 +4,11 @@ import { expect, it, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
+import type * as Position from '../src/components/ki-select/ki-select-managed-position';
 
 const browserCommands = commands as unknown as {
   holdSelectPositionImport: () => Promise<void>;
+  selectPositionImportRequested: () => Promise<boolean>;
   waitForSelectPositionImport: () => Promise<string>;
   releaseSelectPositionImport: () => Promise<void>;
 };
@@ -77,6 +79,7 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
       expectCollapsed();
       const positionModule = await browserCommands.waitForSelectPositionImport();
+      expect(await browserCommands.selectPositionImportRequested()).toBe(true);
       expectCollapsed();
       await userEvent.keyboard('{ArrowDown}{Enter}');
       expectCollapsed();
@@ -86,8 +89,8 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       await userEvent.keyboard('{Escape}');
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       await browserCommands.releaseSelectPositionImport();
-      await import(/* @vite-ignore */ positionModule);
-      await expect.poll(() => requests().length).toBeGreaterThan(0);
+      const position: typeof Position = await import(/* @vite-ignore */ positionModule);
+      expect(position.createManagedListbox).toBeTypeOf('function');
       await new Promise((resolve) => requestAnimationFrame(resolve));
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       expectCollapsed();
