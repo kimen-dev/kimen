@@ -161,8 +161,9 @@ function rendersPrimaryButton(script, componentPart) {
   });
 }
 const SCRIPT = /\.tsx?$/u;
-// Tests, stories, galleries and declarations are not the component.
-const NOT_THE_COMPONENT = /(?:\.spec|\.e2e|\.stories|\.d)\.tsx?$|(?:^|[\\/])gallery\.ts$/u;
+// Tests, stories, gallery examples and declarations are not the component.
+const NOT_THE_COMPONENT =
+  /(?:\.spec|\.e2e|\.stories|\.d)\.tsx?$|(?:^|[\\/])(?:gallery|examples)\.ts$/u;
 
 async function scriptsBelow(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
