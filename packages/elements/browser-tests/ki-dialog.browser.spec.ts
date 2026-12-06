@@ -2136,7 +2136,7 @@ describe('ki-dialog in a real browser', () => {
 
       openerA.focus();
       await userEvent.keyboard('{Enter}');
-      expect(dialog.matches(':modal')).toBe(true);
+      await waitFor(() => dialog.matches(':modal'), 'decision A opened from the keyboard');
       if (reopen === 'native close callback') {
         dialog.addEventListener('close', reopenFromB, { once: true });
       }
