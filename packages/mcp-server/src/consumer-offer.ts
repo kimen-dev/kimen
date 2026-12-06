@@ -1,10 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import {
-  defineKimenSurface,
-  type KimenSurface,
-  type KimenSurfaceArtifact,
-} from '@kimen/adapter-mcp-apps';
+import { defineKimenSurface, type KimenSurfaceArtifact } from '@kimen/adapter-mcp-apps';
 import {
   type Catalog,
   catalogData,
@@ -18,7 +14,7 @@ import type { KimenServerOptions, NativeDiscoverySurface } from './api/server.js
 
 interface DiscoveryOffer {
   readonly catalog: Catalog;
-  readonly apps: KimenSurface | undefined;
+  readonly apps: ReturnType<typeof defineKimenSurface> | undefined;
   readonly native: NativeDiscoverySurface | undefined;
   readonly emitter: HostOptions;
 }

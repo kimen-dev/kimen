@@ -97,7 +97,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenSurface {\n    readonly resource: KimenSurfaceResource;\n    readonly toolMeta: {\n        readonly ui: {\n            readonly resourceUri: string;\n        };\n    };\n    readonly actionTool: KimenActionTool;\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly policy?: KimenSurfacePolicy;\n    readonly validate: (spec: unknown) => RenderResult;\n    readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;\n}"
+          "signature": "interface KimenSurface {\n    readonly resource: KimenSurfaceResource;\n    readonly toolMeta: {\n        readonly ui: {\n            readonly resourceUri: string;\n        };\n    };\n    readonly actionTool: KimenActionTool;\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly policy?: KimenSurfacePolicy;\n    readonly validate: (spec: unknown) => RenderResult;\n}"
         },
         "KimenSurfaceArtifact": {
           "kinds": [
@@ -361,7 +361,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function defineKimenSurface(options?: KimenSurfaceOptions): KimenSurface;"
+          "signature": "export declare function defineKimenSurface(options?: KimenSurfaceOptions): KimenSurface & {\n    readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;\n};"
         },
         "isSupportedProtocolVersion": {
           "kinds": [

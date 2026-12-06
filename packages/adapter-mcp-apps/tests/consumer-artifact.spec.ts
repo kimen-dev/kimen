@@ -1,9 +1,9 @@
 // @spec:312-consumer-mcp-apps-catalog
 import { catalogData, createCatalog } from '@kimen/catalog';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { createKimenSurfaceArtifact, readKimenSurfaceArtifact } from '../src/surface-artifact.js';
-import { defineKimenSurface } from '../src/surface.js';
+import { defineKimenSurface, type KimenSurface } from '../src/surface.js';
 
 const tag = 'example-status';
 const entry = {
@@ -147,4 +147,10 @@ describe('prebuilt MCP Apps artifact', () => {
       /ki-badge/,
     );
   });
+});
+
+it('keeps the previous structural surface type while exposing preparation on the factory result', () => {
+  const { prepare, ...originalMembers } = defineKimenSurface();
+  expectTypeOf(originalMembers).toExtend<KimenSurface>();
+  expect(prepare({ version: 1, root: { component: 'ki-badge' } }).ok).toBe(true);
 });

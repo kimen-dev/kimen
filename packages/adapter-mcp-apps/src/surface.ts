@@ -89,8 +89,6 @@ export interface KimenSurface {
    * runs on each result. The glyphs the server process imported play no part.
    */
   readonly validate: (spec: unknown) => RenderResult;
-  /** Runs the document preflight and returns the expanded spec. With denyUrls, URL props are refused. */
-  readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;
 }
 
 // Read through the published Catalog shape, not the literal type of the data.
@@ -163,7 +161,10 @@ function withDocumentIcons<T>(icons: readonly string[], check: () => T): T {
  * Declares one Kimen surface: its resource, the tool metadata and action tool
  * that name it, and the catalog and preflight that judge its specs.
  */
-export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurface {
+export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurface & {
+  /** Returns the expanded spec. Pass true to refuse URL props. */
+  readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;
+} {
   const { artifact, profile } = options;
   if (artifact !== undefined && profile !== undefined) {
     throw new TypeError('defineKimenSurface accepts either an artifact or a profile');
@@ -194,7 +195,7 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
     Object.freeze(resource._meta);
     Object.freeze(resource);
   }
-  const prepare: KimenSurface['prepare'] = (spec, denyUrls) =>
+  const prepare = (spec: unknown, denyUrls?: true) =>
     withDocumentIcons(icons, () =>
       prepareUiSpec(spec, {
         catalog,
