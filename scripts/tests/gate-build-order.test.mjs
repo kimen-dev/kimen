@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -10,6 +19,18 @@ import { generatedGroups } from '../gates/check-generated-sync.mjs';
 import { createFixtureRepo } from './helpers/fixture-repo.mjs';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+// Every file under `root`, by relative path and exact bytes.
+async function fileTree(root) {
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
+  const paths = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+    .sort();
+  return Promise.all(
+    paths.map(async (path) => [path, (await readFile(join(root, path))).toString('base64')]),
+  );
+}
 
 // Gates that analyse the whole repository against the workspace packages'
 // published types (`exports.types` -> `dist/*.d.ts`) or generated output.
@@ -142,10 +163,11 @@ test('the CI build handoff carries complete dist trees and rejects unbuilt prere
   assert.equal(built.status, 0, built.stderr);
   execFileSync('tar', ['-xzf', archive], { cwd: consumer });
   for (const dist of [packageDist, 'packages/no-dist-output/dist']) {
-    const diff = spawnSync('diff', ['-qr', join(source, dist), join(consumer, dist)], {
-      encoding: 'utf8',
-    });
-    assert.equal(diff.status, 0, `${diff.stdout}${diff.stderr}`);
+    assert.deepEqual(
+      await fileTree(join(consumer, dist)),
+      await fileTree(join(source, dist)),
+      dist,
+    );
   }
   assert.equal(
     await readFile(join(consumer, 'generated.ts'), 'utf8'),
