@@ -537,6 +537,9 @@ const SHADOWED_BY_EMPTY_BOX = new Set(['radio-group']);
 // identical to the page. A control must survive the surfaces it is actually
 // dropped onto, not the one it was drawn on.
 const CONTROL_PAGE_SURFACES = ['--ki-surface-s0', '--ki-surface-s1', '--ki-surface-s2'];
+const BUTTON_PAGE_SURFACES = [...CONTROL_PAGE_SURFACES, '--ki-surface-s3', '--ki-surface-s4'];
+const BUTTON_SURFACE = /^--ki-(?:(?:icon-)?button-|fab-)/u;
+const BUTTON_OUTLINE_BG = /^--ki-(?:icon-)?button-outline-(?:rest|hover)-bg$/u;
 // A cell qualifies only if it declares an edge of its own — a `-border` or a
 // `-track`. A `-bg` alone is a floating surface (ki-select's listbox), which is
 // identified by elevation, not by a boundary, and is measured elsewhere.
@@ -1162,13 +1165,88 @@ function stateWash(surface) {
   if (FAB_STATE_BG.test(surface)) {
     return surface.replace(/-bg$/u, '-overlay');
   }
-  if (/^--ki-button-primary-[a-z]+-active-bg$/u.test(surface)) {
-    return '--ki-button-primary-active-overlay';
+  const primary = /^--ki-button-primary-[a-z]+-(hover|active)-bg$/u.exec(surface);
+  if (primary) {
+    return `--ki-button-primary-${primary[1]}-overlay`;
   }
-  if (/^--ki-button-(?:secondary|tertiary)-neutral-active-bg$/u.test(surface)) {
-    return '--ki-button-secondary-active-overlay';
+  const filled = /^--ki-button-(secondary|tertiary)-neutral-(hover|active)-bg$/u.exec(surface);
+  if (filled) {
+    const [, variant, state] = filled;
+    return `--ki-button-${state === 'active' ? 'secondary' : variant}-${state}-overlay`;
   }
   return null;
+}
+
+// Unselected toggles reuse these three palettes. Their hover wash is applied
+// above the same fill; pressing removes it and selected toggles keep their fill.
+const BUTTON_TOGGLE_HOVER_PAIRS = ['button', 'icon-button'].flatMap((kind) =>
+  [
+    { surface: '--ki-button-toggle-unselected-bg', text: '--ki-button-toggle-unselected-fg' },
+    { surface: '--ki-button-toggle-quiet-bg', text: '--ki-button-toggle-quiet-fg' },
+    { surface: '--ki-button-toggle-quiet-bg', text: '--ki-button-quaternary-neutral-rest-fg' },
+  ].map((pair) => ({
+    ...pair,
+    wash: `--ki-${kind}-toggle-unselected-hover-overlay`,
+    minRatio: kind === 'button' ? MIN_RATIO : NON_TEXT_MIN_RATIO,
+  })),
+);
+
+function pairBackdrops(pair, fill) {
+  if (fill.a < 1) {
+    if (BUTTON_SURFACE.test(pair.surface)) return BUTTON_PAGE_SURFACES;
+    if (pair.component === 'link' || pair.component === 'rating') return CONTROL_PAGE_SURFACES;
+  }
+  return ['--ki-surface-s0'];
+}
+
+function* paintedTextPairs(pairs, declarations) {
+  for (const pair of pairs) {
+    const text = resolveColour(pair.text, declarations);
+    const fill = resolveColour(pair.surface, declarations);
+    const washName = pair.wash ?? stateWash(pair.surface);
+    const wash = washName === null ? null : resolveColour(washName, declarations);
+    const backdrops = pairBackdrops(pair, fill);
+    for (const backdrop of backdrops) {
+      const base = fill.a < 1 ? compositeOver(fill, resolveColour(backdrop, declarations)) : fill;
+      const surface = wash === null ? base : compositeOver(wash, base);
+      const washLabel = pair.wash === undefined ? '' : ` with ${pair.wash}`;
+      const suffix = backdrops.length > 1 ? ` over ${backdrop}` : '';
+      yield { pair, text, surface, label: `${pair.text} on ${pair.surface}${washLabel}${suffix}` };
+    }
+  }
+}
+
+function sweepButtonEdges(theme, scheme, declarations, pairs) {
+  const outlines = pairs.filter((pair) => BUTTON_OUTLINE_BG.test(pair.surface));
+  const failures = [];
+  for (const backdrop of BUTTON_PAGE_SURFACES) {
+    const page = resolveColour(backdrop, declarations);
+    // Both rings have an outward offset, so the pixels beneath them are page
+    // pixels. Focus otherwise keeps the current rest, hover or pressed paint.
+    for (const ring of ['--ki-button-focus-ring-color', '--ki-focus-ring-color']) {
+      const ratio = contrastRatio(resolveColour(ring, declarations), page);
+      if (ratio < NON_TEXT_MIN_RATIO) {
+        failures.push(
+          `${theme}/${scheme} ${ring} over ${backdrop}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
+        );
+      }
+    }
+    // Outline makes the border part of the control's visible shape. Other
+    // button hairlines and bevels are decorative; the text or glyph carries
+    // the action. Outline uses its rest paint while pressed.
+    for (const { surface } of outlines) {
+      const border = surface.replace(/-bg$/u, '-border');
+      const fill = compositeOver(resolveColour(surface, declarations), page);
+      const edge = compositeOver(resolveColour(border, declarations), fill);
+      const ratio = Math.min(contrastRatio(edge, page), contrastRatio(edge, fill));
+      if (ratio < NON_TEXT_MIN_RATIO) {
+        failures.push(
+          `${theme}/${scheme} ${border} on ${surface} over ${backdrop}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
+        );
+      }
+    }
+  }
+  return failures;
 }
 
 export function chroma({ r, g, b }) {
@@ -1225,17 +1303,14 @@ function sweepEnhancedContrast(theme, scheme, declarations) {
     ...MOBILE_NAV_TEXT_PAIRS,
     ...DIAGRAM_TEXT_PAIRS,
     ...componentPairs(declarations).filter((pair) => pair.minRatio === MIN_RATIO),
+    ...BUTTON_TOGGLE_HOVER_PAIRS.filter((pair) => pair.minRatio === MIN_RATIO),
   ];
-  for (const pair of textPairs) {
-    const fill = painted(pair.surface);
-    const wash = stateWash(pair.surface);
-    const surface = wash === null ? fill : painted(wash, fill);
-    const text = painted(pair.text, surface);
-    if (!isNeutral(surface) || !isNeutral(text)) continue;
+  for (const { text, surface, label } of paintedTextPairs(textPairs, declarations)) {
+    if (!isNeutral(surface) || !isNeutral(compositeOver(text, surface))) continue;
     const ratio = contrastRatio(text, surface);
     if (ratio < ENHANCED_TEXT_RATIO) {
       failures.push(
-        `${theme}/${scheme} ${pair.text} on ${pair.surface}: ${formatRatio(ratio)} (min ${ENHANCED_TEXT_RATIO} for neutral text)`,
+        `${theme}/${scheme} ${label}: ${formatRatio(ratio)} (min ${ENHANCED_TEXT_RATIO} for neutral text)`,
       );
     }
   }
@@ -1370,6 +1445,7 @@ function sweepChartMarks(theme, scheme, declarations) {
 function evaluateContext(theme, scheme, declarations) {
   const failures = [];
   const swept = componentPairs(declarations);
+  failures.push(...sweepButtonEdges(theme, scheme, declarations, swept));
   failures.push(...sweepControlBoundaries(theme, scheme, declarations));
   failures.push(...sweepToggleButtonFills(theme, scheme, declarations));
   failures.push(...sweepSwitchGlyphs(theme, scheme, declarations));
@@ -1404,38 +1480,22 @@ function evaluateContext(theme, scheme, declarations) {
     const ink = surface.replace(/-bg$/u, '-icon');
     return declarations.has(ink) ? [{ text: ink, surface, minRatio: NON_TEXT_MIN_RATIO }] : [];
   });
-  for (const pair of [
+  const pairs = [
     ...CONTRAST_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
     ...DIAGRAM_TEXT_PAIRS,
     ...MOBILE_NAV_STATE_PAIRS,
     ...DIAGRAM_MARK_PAIRS,
     ...swept,
+    ...BUTTON_TOGGLE_HOVER_PAIRS,
     ...icons,
     ...marks,
-  ]) {
-    const text = parseColor(resolveCustomProperty(pair.text, declarations));
-    const rawSurface = parseColor(resolveCustomProperty(pair.surface, declarations));
-    const backdrops =
-      (pair.component === 'link' || pair.component === 'rating') && rawSurface.a < 1
-        ? CONTROL_PAGE_SURFACES
-        : ['--ki-surface-s0'];
+  ];
+  for (const { pair, text, surface, label } of paintedTextPairs(pairs, declarations)) {
     const min = pair.minRatio ?? MIN_RATIO;
-
-    for (const backdrop of backdrops) {
-      const fill =
-        rawSurface.a < 1
-          ? compositeOver(rawSurface, parseColor(resolveCustomProperty(backdrop, declarations)))
-          : rawSurface;
-      const wash = stateWash(pair.surface);
-      const surface = wash === null ? fill : compositeOver(resolveColour(wash, declarations), fill);
-      const ratio = contrastRatio(text, surface);
-      if (ratio < min) {
-        const suffix = backdrops.length > 1 ? ` over ${backdrop}` : '';
-        failures.push(
-          `${theme}/${scheme} ${pair.text} on ${pair.surface}${suffix}: ${formatRatio(ratio)} (min ${min})`,
-        );
-      }
+    const ratio = contrastRatio(text, surface);
+    if (ratio < min) {
+      failures.push(`${theme}/${scheme} ${label}: ${formatRatio(ratio)} (min ${min})`);
     }
   }
 

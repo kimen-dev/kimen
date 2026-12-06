@@ -130,9 +130,9 @@ content and label lines of this two-line choice.
 </ki-button>
 ```
 
-## Links and submit buttons that must work without JavaScript
+## Links that must work without JavaScript
 
-Load the button stylesheet with the button tokens in the page CSS. If you
+Load the anchor stylesheet with the button tokens in the page CSS. If you
 already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
 
 ```css
@@ -143,21 +143,14 @@ already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
 
 ```html
 <a href="/start" data-ki-button="primary" data-ki-size="lg">Get started</a>
-
-<form action="/preferences" method="post">
-  <label>Display name <input name="displayName" required></label>
-  <button type="submit" data-ki-button="primary">Save preferences</button>
-</form>
 ```
 
-The anchor follows its `href` on click or Enter. A native button keeps its
-HTML behavior for `type="submit"`, `type="reset"`, or `type="button"`.
-Use the native `disabled` attribute for an unavailable action. An empty or
-unrecognized `data-ki-button` value uses the secondary palette. Size defaults
-to `md` and tone to `neutral`. Both elements follow regional density and the
-reader's reduced-motion preference. When adding an inline SVG or `ki-icon`
-child, wrap the label in a `span` to match the button's icon spacing. Use
-`ki-button` for loading and toggle actions.
+The anchor follows its `href` on click or Enter. An empty or unrecognized
+`data-ki-button` value uses the secondary palette. Size defaults to `md`
+and tone to `neutral`. The anchor follows regional density and the reader's
+reduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap
+the label in a `span` to match the button's icon spacing. For disabled,
+loading, or toggle actions, use `ki-button`.
 
 ## Token stylesheets
 
@@ -301,19 +294,19 @@ None.
 | ghost | — | selected | `--ki-button-ghost-selected-fg` | `var(--ki-text-primary-on-primary)` | Foreground of the selected ghost button toggle. |
 | ghost | danger | rest | `--ki-button-ghost-danger-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for ghost danger rest background. |
 | ghost | danger | rest | `--ki-button-ghost-danger-rest-border` | `var(--ki-outline-none)` | color used by the button component for ghost danger rest border. |
-| ghost | danger | rest | `--ki-button-ghost-danger-rest-fg` | `var(--ki-text-danger-high-em)` | color used by the button component for ghost danger rest foreground. |
+| ghost | danger | rest | `--ki-button-ghost-danger-rest-fg` | onmars `light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))`, material3 `var(--ki-text-danger-high-em)` | color used by the button component for ghost danger rest foreground. |
 | ghost | danger | active | `--ki-button-ghost-danger-active-bg` | `var(--ki-surface-danger-low-em)` | Fill of a pressed ghost danger button. |
 | ghost | danger | active | `--ki-button-ghost-danger-active-border` | `var(--ki-outline-none)` | Edge of a pressed ghost danger button. |
 | ghost | danger | active | `--ki-button-ghost-danger-active-fg` | `var(--ki-text-danger-high-em)` | Ink of a pressed ghost danger button. |
 | ghost | danger | disabled | `--ki-button-ghost-danger-disabled-bg` | `var(--ki-transparent-inverse)` | Fill of a disabled ghost danger button. |
 | ghost | danger | disabled | `--ki-button-ghost-danger-disabled-border` | `var(--ki-outline-none)` | Edge of a disabled ghost danger button. |
 | ghost | danger | disabled | `--ki-button-ghost-danger-disabled-fg` | `var(--ki-text-muted)` | Ink of a disabled ghost danger button. |
-| ghost | danger | hover | `--ki-button-ghost-danger-hover-bg` | `var(--ki-surface-danger-base-em-alpha)` | color used by the button component for ghost danger hover background. |
+| ghost | danger | hover | `--ki-button-ghost-danger-hover-bg` | onmars `light-dark(var(--ki-surface-danger-base-em-alpha),var(--ki-color-danger-500-alpha-1))`, material3 `var(--ki-surface-danger-base-em-alpha)` | color used by the button component for ghost danger hover background. |
 | ghost | danger | hover | `--ki-button-ghost-danger-hover-border` | `var(--ki-outline-none)` | color used by the button component for ghost danger hover border. |
-| ghost | danger | hover | `--ki-button-ghost-danger-hover-fg` | `var(--ki-text-danger-high-em)` | color used by the button component for ghost danger hover foreground. |
+| ghost | danger | hover | `--ki-button-ghost-danger-hover-fg` | onmars `light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))`, material3 `var(--ki-text-danger-high-em)` | color used by the button component for ghost danger hover foreground. |
 | ghost | neutral | rest | `--ki-button-ghost-neutral-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for ghost neutral rest background. |
 | ghost | neutral | rest | `--ki-button-ghost-neutral-rest-border` | `var(--ki-outline-none)` | color used by the button component for ghost neutral rest border. |
-| ghost | neutral | rest | `--ki-button-ghost-neutral-rest-fg` | `var(--ki-text-primary-high-em)` | color used by the button component for ghost neutral rest foreground. |
+| ghost | neutral | rest | `--ki-button-ghost-neutral-rest-fg` | onmars `light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))`, material3 `var(--ki-text-primary-high-em)` | color used by the button component for ghost neutral rest foreground. |
 | ghost | neutral | active | `--ki-button-ghost-neutral-active-bg` | `var(--ki-surface-primary-low-em)` | Fill of a pressed ghost neutral button. |
 | ghost | neutral | active | `--ki-button-ghost-neutral-active-border` | `var(--ki-outline-none)` | Edge of a pressed ghost neutral button. |
 | ghost | neutral | active | `--ki-button-ghost-neutral-active-fg` | `var(--ki-text-primary-high-em)` | Ink of a pressed ghost neutral button. |
@@ -322,7 +315,7 @@ None.
 | ghost | neutral | disabled | `--ki-button-ghost-neutral-disabled-fg` | `var(--ki-text-muted)` | color used by the button component for ghost neutral disabled foreground. |
 | ghost | neutral | hover | `--ki-button-ghost-neutral-hover-bg` | `var(--ki-surface-primary-base-em-alpha)` | color used by the button component for ghost neutral hover background. |
 | ghost | neutral | hover | `--ki-button-ghost-neutral-hover-border` | `var(--ki-outline-none)` | color used by the button component for ghost neutral hover border. |
-| ghost | neutral | hover | `--ki-button-ghost-neutral-hover-fg` | `var(--ki-text-primary-high-em)` | color used by the button component for ghost neutral hover foreground. |
+| ghost | neutral | hover | `--ki-button-ghost-neutral-hover-fg` | onmars `var(--ki-text-primary-on-primary-light)`, material3 `var(--ki-text-primary-high-em)` | color used by the button component for ghost neutral hover foreground. |
 | ghost | success | rest | `--ki-button-ghost-success-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for ghost success rest background. |
 | ghost | success | rest | `--ki-button-ghost-success-rest-border` | `var(--ki-outline-none)` | color used by the button component for ghost success rest border. |
 | ghost | success | rest | `--ki-button-ghost-success-rest-fg` | `var(--ki-text-success-high-em)` | color used by the button component for ghost success rest foreground. |
@@ -334,9 +327,9 @@ None.
 | ghost | success | disabled | `--ki-button-ghost-success-disabled-fg` | `var(--ki-text-muted)` | Ink of a disabled ghost success button. |
 | ghost | success | hover | `--ki-button-ghost-success-hover-bg` | `var(--ki-surface-success-base-em-alpha)` | color used by the button component for ghost success hover background. |
 | ghost | success | hover | `--ki-button-ghost-success-hover-border` | `var(--ki-outline-none)` | color used by the button component for ghost success hover border. |
-| ghost | success | hover | `--ki-button-ghost-success-hover-fg` | `var(--ki-text-success-high-em)` | color used by the button component for ghost success hover foreground. |
+| ghost | success | hover | `--ki-button-ghost-success-hover-fg` | onmars `light-dark(var(--ki-color-success-800),var(--ki-text-success-high-em))`, material3 `var(--ki-text-success-high-em)` | color used by the button component for ghost success hover foreground. |
 | outline | — | rest | `--ki-button-outline-rest-bg` | `var(--ki-surface-transparent)` | Background of the outline variant at rest. |
-| outline | — | rest | `--ki-button-outline-rest-border` | `var(--ki-outline-control)` | Visible outline of the outline variant at rest. |
+| outline | — | rest | `--ki-button-outline-rest-border` | onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-outline-control)` | Visible outline of the outline variant at rest. |
 | outline | — | rest | `--ki-button-outline-rest-fg` | `var(--ki-text-high-em)` | Foreground of the outline variant at rest. |
 | outline | — | hover | `--ki-button-outline-hover-bg` | onmars `var(--ki-surface-s1)`, material3 `var(--ki-surface-s2)` | Background of the hovered outline variant. |
 | outline | — | hover | `--ki-button-outline-hover-border` | `var(--ki-outline-control-hover)` | Border of the hovered outline variant. |
@@ -397,19 +390,19 @@ None.
 | quaternary | — | selected | `--ki-button-quaternary-selected-fg` | `var(--ki-text-primary-on-primary)` | Foreground of the selected quaternary button toggle. |
 | quaternary | danger | rest | `--ki-button-quaternary-danger-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for quaternary danger rest background. |
 | quaternary | danger | rest | `--ki-button-quaternary-danger-rest-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-danger-med-em)` | Border color of the quaternary danger button at rest. Transparent by default. |
-| quaternary | danger | rest | `--ki-button-quaternary-danger-rest-fg` | `var(--ki-text-danger-high-em)` | color used by the button component for quaternary danger rest foreground. |
+| quaternary | danger | rest | `--ki-button-quaternary-danger-rest-fg` | onmars `light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))`, material3 `var(--ki-text-danger-high-em)` | color used by the button component for quaternary danger rest foreground. |
 | quaternary | danger | active | `--ki-button-quaternary-danger-active-bg` | `var(--ki-surface-danger-low-em)` | Fill of a pressed quaternary danger button. |
 | quaternary | danger | active | `--ki-button-quaternary-danger-active-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-danger-high-em)` | Edge of a pressed quaternary danger button. |
 | quaternary | danger | active | `--ki-button-quaternary-danger-active-fg` | `var(--ki-text-danger-high-em)` | Ink of a pressed quaternary danger button. |
 | quaternary | danger | disabled | `--ki-button-quaternary-danger-disabled-bg` | `var(--ki-transparent-inverse)` | Fill of a disabled quaternary danger button. |
 | quaternary | danger | disabled | `--ki-button-quaternary-danger-disabled-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-low-em)` | Edge of a disabled quaternary danger button. |
 | quaternary | danger | disabled | `--ki-button-quaternary-danger-disabled-fg` | `var(--ki-button-quaternary-neutral-disabled-fg)` | Ink of a disabled quaternary danger button. |
-| quaternary | danger | hover | `--ki-button-quaternary-danger-hover-bg` | `var(--ki-surface-danger-base-em-alpha)` | color used by the button component for quaternary danger hover background. |
+| quaternary | danger | hover | `--ki-button-quaternary-danger-hover-bg` | onmars `light-dark(var(--ki-surface-danger-base-em-alpha),var(--ki-color-danger-500-alpha-1))`, material3 `var(--ki-surface-danger-base-em-alpha)` | color used by the button component for quaternary danger hover background. |
 | quaternary | danger | hover | `--ki-button-quaternary-danger-hover-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-danger-high-em)` | Border color of the quaternary danger button on hover. Transparent by default. |
-| quaternary | danger | hover | `--ki-button-quaternary-danger-hover-fg` | `var(--ki-text-danger-high-em)` | color used by the button component for quaternary danger hover foreground. |
+| quaternary | danger | hover | `--ki-button-quaternary-danger-hover-fg` | onmars `light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))`, material3 `var(--ki-text-danger-high-em)` | color used by the button component for quaternary danger hover foreground. |
 | quaternary | neutral | rest | `--ki-button-quaternary-neutral-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for quaternary neutral rest background. |
 | quaternary | neutral | rest | `--ki-button-quaternary-neutral-rest-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-primary-med-em)` | Border color of the quaternary neutral button at rest. Transparent by default. |
-| quaternary | neutral | rest | `--ki-button-quaternary-neutral-rest-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)` | Neutral quaternary button text color at rest. |
+| quaternary | neutral | rest | `--ki-button-quaternary-neutral-rest-fg` | onmars `light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))`, material3 `var(--ki-text-primary-high-em)` | Neutral quaternary button text color at rest. |
 | quaternary | neutral | active | `--ki-button-quaternary-neutral-active-bg` | onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)` | Fill of a pressed quaternary neutral button. |
 | quaternary | neutral | active | `--ki-button-quaternary-neutral-active-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-primary-high-em)` | Edge of a pressed quaternary neutral button. |
 | quaternary | neutral | active | `--ki-button-quaternary-neutral-active-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)` | Ink of a pressed quaternary neutral button. |
@@ -418,7 +411,7 @@ None.
 | quaternary | neutral | disabled | `--ki-button-quaternary-neutral-disabled-fg` | onmars `var(--ki-text-base-em)`, material3 `var(--ki-text-muted)` | Disabled text color of the neutral quaternary button. The color alone signals the disabled state. |
 | quaternary | neutral | hover | `--ki-button-quaternary-neutral-hover-bg` | onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)` | Neutral quaternary hover overlay. It paints over the transparent resting surface. |
 | quaternary | neutral | hover | `--ki-button-quaternary-neutral-hover-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-primary-high-em)` | Border color of the quaternary neutral button on hover. Transparent by default. |
-| quaternary | neutral | hover | `--ki-button-quaternary-neutral-hover-fg` | onmars `var(--ki-text-supporting)`, material3 `var(--ki-text-primary-high-em)` | Neutral quaternary button text color on hover. |
+| quaternary | neutral | hover | `--ki-button-quaternary-neutral-hover-fg` | onmars `light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))`, material3 `var(--ki-text-primary-high-em)` | Neutral quaternary button text color on hover. |
 | quaternary | success | rest | `--ki-button-quaternary-success-rest-bg` | `var(--ki-transparent-inverse)` | color used by the button component for quaternary success rest background. |
 | quaternary | success | rest | `--ki-button-quaternary-success-rest-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-success-med-em)` | Border color of the quaternary success button at rest. Transparent by default. |
 | quaternary | success | rest | `--ki-button-quaternary-success-rest-fg` | `var(--ki-text-success-high-em)` | color used by the button component for quaternary success rest foreground. |
@@ -430,7 +423,7 @@ None.
 | quaternary | success | disabled | `--ki-button-quaternary-success-disabled-fg` | `var(--ki-button-quaternary-neutral-disabled-fg)` | Ink of a disabled quaternary success button. |
 | quaternary | success | hover | `--ki-button-quaternary-success-hover-bg` | `var(--ki-surface-success-base-em-alpha)` | color used by the button component for quaternary success hover background. |
 | quaternary | success | hover | `--ki-button-quaternary-success-hover-border` | onmars `var(--ki-outline-none)`, material3 `var(--ki-outline-success-high-em)` | Border color of the quaternary success button on hover. Transparent by default. |
-| quaternary | success | hover | `--ki-button-quaternary-success-hover-fg` | `var(--ki-text-success-high-em)` | color used by the button component for quaternary success hover foreground. |
+| quaternary | success | hover | `--ki-button-quaternary-success-hover-fg` | onmars `light-dark(var(--ki-color-success-800),var(--ki-text-success-high-em))`, material3 `var(--ki-text-success-high-em)` | color used by the button component for quaternary success hover foreground. |
 | secondary | — | rest | `--ki-button-secondary-rest-border-bottom` | onmars `var(--ki-outline-secondary-button-bottom)`, material3 `var(--ki-outline-none)` | Bottom border color of secondary buttons. |
 | secondary | — | rest | `--ki-button-secondary-rest-shadow` | `var(--ki-effect-component-secondary-default-shadow)` | Resting shadow for secondary buttons. |
 | secondary | — | active | `--ki-button-secondary-active-overlay` | onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-state-layer-pressed)` | Pressed overlay on secondary buttons. Onmars uses a stronger darkening wash than hover in light mode (5% versus 3%). |

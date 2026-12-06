@@ -126,7 +126,7 @@ describe('Kimen MCP server: the catalog (038 S1-S4)', () => {
     const text = textOf(result);
     expect(text.startsWith(block.ok ? block.artifact : '')).toBe(true);
     expect(text).toMatch(
-      /`--ki-button-outline-rest-border`[^\n]*Default: `var\(--ki-outline-control\)`/u,
+      /`--ki-button-outline-rest-border`[^\n]*Default: onmars `var\(--ki-outline-control-hover\)`, material3 `var\(--ki-outline-control\)`/u,
     );
     expect(text).toContain('https://kimen.dev/llms/ki-button.md');
   });

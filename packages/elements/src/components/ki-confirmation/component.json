@@ -7,6 +7,9 @@
   },
   "catalog": true,
   "sizeBudget": {
+    "tokenTagSheet": {
+      "brotli": 87
+    },
     "mcpApps": {
       "raw": 12507,
       "gzip": 2726,

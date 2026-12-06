@@ -776,16 +776,55 @@ for (const [ink, expected] of [
   });
 }
 
-test('the pressed text sweep includes the wash painted above the active fill', () => {
+for (const state of ['hover', 'active']) {
+  test(`the ${state} text sweep includes the wash painted above the fill`, () => {
+    const failures = evaluateCss(
+      'onmars',
+      `${built('tokens.css')}\n:root { --ki-button-primary-${state}-overlay: rgba(255, 255, 255, 0.95); }`,
+    );
+    assert.ok(
+      failures.some((failure) =>
+        failure.startsWith(
+          `onmars/light --ki-button-primary-neutral-${state}-fg on --ki-button-primary-neutral-${state}-bg:`,
+        ),
+      ),
+    );
+  });
+}
+
+test('a composited ghost hover can pass on the page and fail on raised surfaces', () => {
   const failures = evaluateCss(
     'onmars',
-    `${built('tokens.css')}\n:root { --ki-button-primary-active-overlay: rgba(255, 255, 255, 0.95); }`,
+    `${built('tokens.css')}\n:root {
+      --ki-button-ghost-neutral-hover-bg: rgba(188, 76, 38, 0.12);
+      --ki-button-ghost-neutral-hover-fg: #ad411c;
+    }`,
+  );
+  const pair = '--ki-button-ghost-neutral-hover-fg on --ki-button-ghost-neutral-hover-bg';
+  for (const context of ['onmars', 'onmars+contrast-more']) {
+    assert.deepEqual(
+      failures
+        .filter((failure) => failure.startsWith(`${context}/light ${pair}`))
+        .map((failure) => failure.split(' over ')[1]?.split(':')[0]),
+      ['--ki-surface-s2', '--ki-surface-s3', '--ki-surface-s4'],
+    );
+  }
+});
+
+test('the button focus ring and outline border are checked against s4', () => {
+  const failures = evaluateCss(
+    'onmars',
+    `${built('tokens.css')}\n:root {
+      --ki-button-focus-ring-color: var(--ki-surface-s4);
+      --ki-button-outline-rest-border: var(--ki-surface-s4);
+    }`,
   );
   assert.ok(
-    failures.some((failure) =>
-      failure.startsWith(
-        'onmars/light --ki-button-primary-neutral-active-fg on --ki-button-primary-neutral-active-bg:',
-      ),
+    failures.includes('onmars/light --ki-button-focus-ring-color over --ki-surface-s4: 1 (min 3)'),
+  );
+  assert.ok(
+    failures.includes(
+      'onmars/light --ki-button-outline-rest-border on --ki-button-outline-rest-bg over --ki-surface-s4: 1 (min 3)',
     ),
   );
 });

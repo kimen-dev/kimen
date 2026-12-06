@@ -11,7 +11,15 @@ import '../icons/arrow-right.js';
 import { expectAccessible, parkPointer } from './axe';
 import { buttonSizes, buttonVariants } from './visual/fixtures';
 import { mediaPreferencePollOptions } from './media-preference';
-import { boundaryRatio, contrast, over, pageSurface, parseColor, textRatio } from './modes';
+import {
+  boundaryRatio,
+  contrast,
+  contrast as contrastRatio,
+  over,
+  pageSurface,
+  parseColor,
+  textRatio,
+} from './modes';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -547,6 +555,46 @@ it.each(contexts)(
           expect(control.matches(':active')).toBe(true);
           expect(pressed).toEqual(paint(control));
         });
+      }
+    } finally {
+      await browserCommands.emulateReducedMotion(null);
+    }
+  },
+);
+
+it
+  .skipIf(!matchMedia('(hover: hover)').matches)
+  .each(contexts.filter(({ theme }) => theme === 'onmars'))(
+  'S5 S6 keeps quiet action labels readable on s4 in $scheme / $contrast',
+  async ({ theme, scheme, contrast }) => {
+    const container = region(theme, scheme, contrast);
+    container.style.backgroundColor = 'var(--ki-surface-s4)';
+    try {
+      await reduceMotion(container);
+      const backdrop = parseColor(getComputedStyle(container).backgroundColor);
+      expect(backdrop.a).toBe(1);
+      for (const [variant, tone] of [
+        ['ghost', 'neutral'],
+        ['ghost', 'success'],
+        ['ghost', 'danger'],
+        ['quaternary', 'success'],
+        ['quaternary', 'danger'],
+      ] as const) {
+        const { native, control } = await mount(container, variant, 'md', tone);
+        for (const action of [native, control]) {
+          await userEvent.hover(action);
+          expect(action.matches(':hover')).toBe(true);
+          const style = getComputedStyle(action);
+          const layer = parseColor(style.backgroundColor);
+          expect(layer.a).toBeGreaterThan(0);
+          expect(layer.a).toBeLessThan(1);
+          const surface = over(layer, backdrop);
+          const ratio = contrastRatio(over(parseColor(style.color), surface), surface);
+          expect(
+            ratio,
+            `${action === native ? 'anchor' : 'ki-button'} ${variant}/${tone}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       }
     } finally {
       await browserCommands.emulateReducedMotion(null);

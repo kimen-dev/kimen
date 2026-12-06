@@ -31,6 +31,9 @@
     "members": ["ki-tour", "ki-tour-step"]
   },
   "sizeBudget": {
+    "tokenTagSheet": {
+      "brotli": 80
+    },
     "mcpApps": {
       "raw": 12543,
       "gzip": 2714,
