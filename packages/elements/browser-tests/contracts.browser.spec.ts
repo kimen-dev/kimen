@@ -16,7 +16,7 @@ import axe from 'axe-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, server } from 'vitest/browser';
 
-import { applicationPages } from '../src/components/ki-app-shell/gallery';
+import { applicationPages } from '../src/components/ki-app-shell/examples';
 import { componentTags, defineAllComponents } from './all-components';
 import { expectAccessible, parkPointer, userAgentControls } from './axe';
 import {
