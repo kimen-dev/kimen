@@ -412,6 +412,10 @@ export class KiDialog {
     this.invoker = invoker;
     this.closeReason = reason;
     this.reflectOpen();
+    this.handleOpenChange();
+  }
+
+  protected handleOpenChange(): void {
     this.scheduleReconciliation();
   }
 

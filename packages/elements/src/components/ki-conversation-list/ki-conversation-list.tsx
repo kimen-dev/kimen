@@ -219,7 +219,6 @@ export class KiConversationList {
   };
 
   private readonly restoreDeleteFocus = (event: CustomEvent): void => {
-    if (event.target !== event.currentTarget) return;
     event.stopPropagation();
     const closing = this.closingDelete;
     this.closingDelete = undefined;
