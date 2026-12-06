@@ -1,0 +1,296 @@
+// @spec:315-consumer-native-theme
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { copyFile, mkdir, realpath, symlink, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { gzipSync } from 'node:zlib';
+
+import { parseColor } from '../../packages/tokens/theme-checker/contrast-colors.mjs';
+import { checkConsumerStylesheet } from '../../packages/tokens/theme-checker/consumer-stylesheet.mjs';
+import { buildPackedThemeExample, snippet } from './fixtures/consumer-theme.mjs';
+
+const run = promisify(execFile);
+const native = new URL('../../packages/react-native/', import.meta.url);
+const nativeRequire = createRequire(new URL('package.json', native));
+const { build } = nativeRequire('esbuild');
+const cloneCompiled = (value) => JSON.parse(JSON.stringify(value));
+
+async function installPackedNative(cwd, archive) {
+  const installation = join(cwd, 'node_modules/@kimen/react-native');
+  await mkdir(installation);
+  await run('tar', ['-xzf', archive, '--strip-components', '1', '-C', installation]);
+  for (const name of [
+    'react',
+    'react-native',
+    'react-native-svg',
+    '@babel/runtime',
+    '@jest/globals',
+    '@react-native/babel-preset',
+    '@react-native/jest-preset',
+    '@testing-library/react-native',
+    '@types/react',
+    'test-renderer',
+  ]) {
+    const target = await realpath(fileURLToPath(new URL(`node_modules/${name}`, native)));
+    const link = join(cwd, 'node_modules', name);
+    await mkdir(dirname(link), { recursive: true });
+    await symlink(target, link, 'dir');
+  }
+}
+
+async function nativeConsumer(t) {
+  const fixture = await buildPackedThemeExample(t);
+  const { cwd, cli, config, pack, markdown } = fixture;
+  await installPackedNative(cwd, await pack('react-native'));
+  config.output = JSON.parse(snippet(markdown, 'json', 'Native output'));
+  await writeFile(join(cwd, 'kimen-theme.json'), JSON.stringify(config));
+  await cli('build-theme', 'kimen-theme.json');
+  await writeFile(join(cwd, 'App.tsx'), snippet(markdown, 'tsx', 'App.tsx'));
+  await writeFile(join(cwd, 'build.mjs'), snippet(markdown, 'js', 'Inspect native profiles'));
+  await writeFile(
+    join(cwd, 'factory.mjs'),
+    "export { createNativeTheme, nativeThemeModules } from '@kimen/react-native/theme';\n",
+  );
+  const importFromApp = (file) => import(pathToFileURL(join(cwd, file)).href);
+  const api = await importFromApp('factory.mjs');
+  const projected = await importFromApp('build.mjs');
+  const emitted = await importFromApp('dist/native/theme.mjs');
+  return { ...fixture, importFromApp, api, projected, emitted };
+}
+
+test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme', async (t) => {
+  const { cwd, compiled, css, api, projected, emitted, importFromApp } = await nativeConsumer(t);
+  await t.test('S2: native outputs agree with the CSS across all eighteen profiles', async () => {
+    const emittedGroups = new Map(
+      await Promise.all(
+        projected.groups.map(async ({ component }) => [
+          component,
+          (await importFromApp(`dist/native/${component}.mjs`)).tokens,
+        ]),
+      ),
+    );
+    const keys = (value) => Object.keys(value).sort();
+    const defaults = projected.theme();
+    let seen = 0;
+    const problems = checkConsumerStylesheet(css, 'theme.css', (profile, values) => {
+      seen += 1;
+      const [scheme, density, mode] = profile.split('/');
+      const options = {
+        scheme,
+        density,
+        reducedTransparency: mode === 'reduced-transparency',
+        increasedContrast: mode === 'contrast-more',
+      };
+      const theme = projected.theme(options);
+      assert.deepEqual(emitted.theme(options), theme);
+      assert.deepEqual(keys(theme.tokens), keys(defaults.tokens));
+      assert.deepEqual(keys(theme.typography), keys(defaults.typography));
+      for (const role of Object.values(theme.typography)) {
+        assert.ok(role.fontFamily.length > 0);
+        for (const value of [role.fontSize, role.fontWeight, role.lineHeight]) {
+          assert.ok(Number.isFinite(value) && value > 0);
+        }
+      }
+      assert.equal(theme.typography['body-1'].fontFamily, 'Georgia');
+      assert.equal(theme.reducedTransparency, mode !== 'default');
+      for (const key of ['ki-text-high-em', 'ki-text-supporting', 'ki-surface-primary-tint']) {
+        assert.deepEqual(
+          parseColor(theme.tokens[key]),
+          parseColor(values.get(`--${key}`)),
+          profile,
+        );
+      }
+      assert.equal(
+        theme.tokens['ki-density-space-scale'],
+        Number(values.get('--ki-density-space-scale')),
+      );
+      for (const group of projected.groups) {
+        const tokens = group.select(options);
+        assert.equal(theme.theme, group.theme);
+        assert.deepEqual(keys(tokens), keys(group.select({})));
+        assert.deepEqual(tokens, emittedGroups.get(group.component).select(options), profile);
+      }
+      const button = emittedGroups.get('ki-button').select(options);
+      assert.equal(
+        button['ki-button-md-height'],
+        16 * Number.parseFloat(values.get('--ki-button-md-height')),
+      );
+      const card = emittedGroups.get('ki-card').select(options);
+      assert.deepEqual(
+        parseColor(card['ki-card-bg']),
+        parseColor(values.get('--ki-card-bg')),
+        profile,
+      );
+    });
+    assert.deepEqual(problems, []);
+    assert.equal(seen, 18);
+  });
+
+  await t.test('S2: a resolved DTCG color object projects to the same sRGB color as CSS', () => {
+    const input = cloneCompiled(compiled);
+    input.profiles['light/default/default']['ki-card-bg'] = {
+      type: 'color',
+      value: { colorSpace: 'srgb', components: [1, 0.99, 0.99] },
+    };
+    const { groups } = api.createNativeTheme(input);
+    assert.equal(
+      groups.find(({ component }) => component === 'ki-card').select({})['ki-card-bg'],
+      '#fffcfc',
+    );
+  });
+
+  await t.test('S3: an unknown version, absent profile or missing token is rejected', () => {
+    const create = api.createNativeTheme;
+    assert.throws(() => create({ ...compiled, version: 2 }), /unsupported.*version.*1/iu);
+    const broken = cloneCompiled(compiled);
+    const id = 'dark/touch/contrast-more';
+    Reflect.deleteProperty(broken.profiles[id], 'ki-typography-family-body');
+    assert.throws(() => create(broken), /dark\/touch\/contrast-more.*ki-typography-family-body/u);
+    broken.profiles[id] = {
+      ...compiled.profiles[id],
+      'ki-button-md-height': { type: 'dimension' },
+    };
+    assert.throws(() => create(broken), /dark\/touch\/contrast-more.*ki-button-md-height/isu);
+    Reflect.deleteProperty(broken.profiles, id);
+    assert.throws(() => create(broken), /missing profile dark\/touch\/contrast-more/u);
+  });
+
+  await t.test(
+    'S3: the packed declarations distinguish built-in and consumer identities',
+    async () => {
+      await writeFile(
+        join(cwd, 'identity.mts'),
+        `
+import type { CompiledConsumerTheme } from '@kimen/tokens/build-theme';
+import { createNativeTheme } from '@kimen/react-native/theme';
+import type { NativeConsumerThemeId, NativeThemeName } from '@kimen/react-native/theme';
+declare const compiled: CompiledConsumerTheme;
+const projected = createNativeTheme(compiled);
+const external: NativeConsumerThemeId = projected.theme().theme;
+const builtIn: NativeThemeName = 'onmars';
+// @ts-expect-error Consumer identities are excluded from the built-in name type.
+const invalid: NativeThemeName = external;
+void [builtIn, invalid];
+`,
+      );
+      const tsc = fileURLToPath(new URL('../../node_modules/typescript/bin/tsc', import.meta.url));
+      const common = ['--noEmit', '--strict', '--skipLibCheck', '--target', 'es2022'];
+      await run(process.execPath, [tsc, ...common, '--module', 'NodeNext', 'identity.mts'], {
+        cwd,
+      });
+      await run(
+        process.execPath,
+        [
+          tsc,
+          ...common,
+          '--module',
+          'esnext',
+          '--moduleResolution',
+          'bundler',
+          '--customConditions',
+          'react-native',
+          '--jsx',
+          'react-jsx',
+          'App.tsx',
+        ],
+        { cwd },
+      );
+    },
+  );
+
+  await t.test('S5: an app bundle includes just the three imported groups', async () => {
+    const settings = {
+      absWorkingDir: cwd,
+      bundle: true,
+      write: false,
+      minify: true,
+      metafile: true,
+      platform: 'neutral',
+      conditions: ['react-native'],
+      external: ['react', 'react-native', 'react-native-svg'],
+    };
+    const { metafile } = await build({ ...settings, entryPoints: ['App.tsx'] });
+    assert.deepEqual(
+      Object.keys(metafile.inputs)
+        .filter((file) => file.startsWith('dist/native/'))
+        .sort(),
+      ['ki-button.mjs', 'ki-card.mjs', 'ki-spinner.mjs', 'runtime.mjs', 'theme.mjs'].map(
+        (file) => `dist/native/${file}`,
+      ),
+    );
+    assert.ok(Object.keys(metafile.inputs).some((file) => file.endsWith('/dist/theme.js')));
+    assert.ok(
+      Object.keys(metafile.inputs).every(
+        (file) => !file.includes('/dist/theme/') && !file.includes('/native-theme-builder'),
+      ),
+    );
+    for (const file of ['theme.mjs', 'ki-button.mjs', 'ki-card.mjs', 'ki-spinner.mjs']) {
+      const { outputFiles } = await build({ ...settings, entryPoints: [`dist/native/${file}`] });
+      const bytes = gzipSync(outputFiles[0].contents, { level: 9 }).length;
+      assert.ok(bytes < 10_000, `${file} occupies ${bytes} B gzip`);
+      t.diagnostic(`${file}: ${bytes} B bundled-zlib gzip`);
+    }
+  });
+
+  await t.test(
+    'S1 S4: Jest renders the packed Button and Card and isolates theme groups',
+    async () => {
+      const different = cloneCompiled(compiled);
+      for (const profile of Object.values(different.profiles)) {
+        profile['ki-card-bg'] = { type: 'color', value: '#eaf2fe' };
+      }
+      const files = api.nativeThemeModules(different);
+      const directory = join(cwd, 'dist/different');
+      await mkdir(directory);
+      for (const file of ['ki-card.mjs', 'runtime.mjs']) {
+        await writeFile(join(directory, file), files.get(file));
+      }
+      await copyFile(
+        new URL('./fixtures/consumer-native-theme/paint.test.tsx.fixture', import.meta.url),
+        join(cwd, 'paint.test.tsx'),
+      );
+      const presetRequire = createRequire(nativeRequire.resolve('@react-native/jest-preset'));
+      await symlink(
+        dirname(presetRequire.resolve('babel-jest/package.json')),
+        join(cwd, 'node_modules/babel-jest'),
+        'dir',
+      );
+      await writeFile(
+        join(cwd, 'babel.config.cjs'),
+        "module.exports = { presets: [require.resolve('@react-native/babel-preset')] };\n",
+      );
+      await writeFile(
+        join(cwd, 'jest-resolver.cjs'),
+        `const resolve = require(require('@react-native/jest-preset').resolver);
+module.exports = (request, options) => resolve(request,
+  request.startsWith('@kimen/react-native/')
+    ? { ...options, conditions: [...options.conditions, 'import'] }
+    : options);
+`,
+      );
+      const config = {
+        preset: '@react-native/jest-preset',
+        resolver: '<rootDir>/jest-resolver.cjs',
+        rootDir: cwd,
+        testMatch: ['<rootDir>/paint.test.tsx'],
+        transform: { '^.+\\.(js|mjs|ts|tsx)$': 'babel-jest' },
+        transformIgnorePatterns: [
+          'node_modules/\\.pnpm/(?!(?:react-native(?:[-+@])|@react-native\\+|@testing-library\\+react-native@|test-renderer@))',
+          'node_modules/(?!\\.pnpm/|(?:jest-)?react-native|@react-native|@testing-library/react-native|test-renderer|@kimen/react-native)',
+        ],
+      };
+      const configPath = join(cwd, 'jest.config.json');
+      await writeFile(configPath, JSON.stringify(config));
+      const { stderr } = await run(
+        process.execPath,
+        [nativeRequire.resolve('jest/bin/jest'), '--config', configPath, '--runInBand'],
+        { cwd },
+      );
+      assert.match(stderr, /4 passed, 4 total/u);
+    },
+  );
+});

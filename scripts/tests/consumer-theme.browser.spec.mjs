@@ -48,6 +48,7 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
       <p class="ink">Field notes</p>
       <p class="supporting">Draft</p>
       <div class="tint">Summary</div>
+      <article class="card">Your latest draft</article>
       <div data-ki-theme="field-notes">
         <ki-button id="compact" type="button">Save field notes</ki-button>
         <div data-ki-density="default">
@@ -65,6 +66,7 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
     .ink { color: var(--ki-text-high-em); }
     .supporting { color: var(--ki-text-supporting); }
     .tint { background-color: var(--ki-surface-primary-tint); }
+    .card { background-color: var(--ki-card-bg); }
     .mark { display: block; inline-size: 1rem; block-size: 1rem; background: var(--ki-outline-control); }
   `,
   });
@@ -98,6 +100,9 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
             tint: style('.tint').backgroundColor,
             buttonInk: renderedButton.color,
             buttonFill: renderedButton.backgroundColor,
+            buttonFont: renderedButton.fontFamily,
+            buttonHeight: renderedButton.getPropertyValue('--ki-button-md-height').trim(),
+            cardFill: style('.card').backgroundColor,
             compact: Number(style('#compact').getPropertyValue('--ki-density-space-scale')),
             standard: Number(style('#standard').getPropertyValue('--ki-density-space-scale')),
           };
@@ -115,6 +120,14 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
       assert.ok(contrastRatio(parseColor(result.ink), background) >= 4.5, context);
       assert.ok(contrastRatio(parseColor(result.buttonInk), fill) >= 4.5, context);
       assert.ok(contrastRatio(parseColor(result.mark), background) >= 3, context);
+      // The same app-owned paint and typography are asserted in the packed native fixture.
+      assert.match(result.buttonFont, /^Georgia(?:,|$)/u, context);
+      assert.equal(result.buttonHeight, '3rem', context);
+      assert.deepEqual(
+        parseColor(result.cardFill),
+        parseColor(scheme === 'light' ? '#fbfdfc' : '#22221f'),
+        context,
+      );
       assert.equal(result.compact, 0.8, context);
       assert.equal(result.standard, 1, context);
       if (scheme === 'light' && mode === 'contrast-more') {

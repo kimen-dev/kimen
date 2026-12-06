@@ -1,6 +1,6 @@
 // @spec:313-consumer-theme-build
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -31,6 +31,18 @@ test('S1 S4: the published guide builds and checks a theme using the packed CLI'
       error.stdout,
       /light\/default --ki-text-high-em on --ki-surface-s0: 1 \(min 4\.5\)/u,
     );
+    return true;
+  });
+});
+
+test('S1: build-theme accepts an optional native output directory', async (t) => {
+  const { cwd, cli } = await buildPackedThemeExample(t);
+  const configPath = join(cwd, 'kimen-theme.json');
+  const config = JSON.parse(await readFile(configPath, 'utf8'));
+  config.output.native = 'dist/native';
+  await writeFile(configPath, JSON.stringify(config));
+  await assert.rejects(cli('build-theme', 'kimen-theme.json'), (error) => {
+    assert.match(error.stderr + error.stdout, /install @kimen\/react-native/i);
     return true;
   });
 });

@@ -1,5 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import StyleDictionary from 'style-dictionary';
 import { tokenize, TokenType as T } from '@csstools/css-tokenizer';
@@ -72,7 +74,9 @@ function configPaths(config, directory) {
   fields(config.contrast, SCHEMES, 'contrast');
   fields(config.reducedTransparency, SCHEMES, 'reducedTransparency');
   fields(config.density, densities, 'density');
-  fields(config.output, ['css', 'compiled'], 'output');
+  const output = record(config.output, 'output');
+  const native = Object.hasOwn(output, 'native');
+  fields(output, native ? ['css', 'compiled', 'native'] : ['css', 'compiled'], 'output');
   const files = (list, label) => {
     if (!Array.isArray(list)) throw new Error(`${label} must be an array of DTCG JSON paths`);
     return list.map((file) => pathFrom(file, directory, label));
@@ -90,7 +94,8 @@ function configPaths(config, directory) {
       densities.map((level) => [level, files(config.density[level], `density.${level}`)]),
     ),
     css: pathFrom(config.output.css, directory, 'output.css'),
-    compiled: pathFrom(config.output.compiled, directory, 'output.compiled'),
+    compiled: pathFrom(output.compiled, directory, 'output.compiled'),
+    native: native ? pathFrom(output.native, directory, 'output.native') : undefined,
   };
 }
 
@@ -319,6 +324,24 @@ function comparableCss(value) {
     .join('');
 }
 
+async function nativeThemeFiles(compiled, directory, configPath) {
+  let modulePath;
+  try {
+    modulePath = createRequire(configPath).resolve('@kimen/react-native/theme');
+  } catch (error) {
+    throw new Error('Install @kimen/react-native in the app to build output.native.', {
+      cause: error,
+    });
+  }
+  const { nativeThemeModules } = await import(pathToFileURL(modulePath).href);
+  if (typeof nativeThemeModules !== 'function')
+    throw new Error('Install a version of @kimen/react-native with consumer theme support.');
+  return [...nativeThemeModules(compiled)].map(([file, contents]) => [
+    resolve(directory, file),
+    contents,
+  ]);
+}
+
 /** Build application DTCG files into a validated stylesheet and platform-neutral token data. */
 export async function buildTheme(configFile) {
   const configPath = resolve(configFile);
@@ -443,9 +466,29 @@ export async function buildTheme(configFile) {
   }
 
   const compiled = { version: 1, name: config.name, profiles };
-  await mkdir(dirname(paths.css), { recursive: true });
-  await mkdir(dirname(paths.compiled), { recursive: true });
-  await writeFile(paths.css, css);
-  await writeFile(paths.compiled, `${JSON.stringify(compiled)}\n`);
+  const outputs = [
+    [paths.css, css],
+    [paths.compiled, `${JSON.stringify(compiled)}\n`],
+  ];
+  if (paths.native) outputs.push(...(await nativeThemeFiles(compiled, paths.native, configPath)));
+  const outputPaths = outputs.map(([file]) => file);
+  const files = new Set([...sources, ...outputPaths]);
+  const conflicts = (file) => {
+    for (let parent = dirname(file); dirname(parent) !== parent; parent = dirname(parent)) {
+      if (files.has(parent)) return true;
+    }
+    return false;
+  };
+  if (
+    new Set(outputPaths).size !== outputPaths.length ||
+    outputPaths.some((file) => sources.includes(file)) ||
+    [...files].some(conflicts)
+  ) {
+    throw new Error('Theme outputs must be distinct from each other and from the input files');
+  }
+  for (const [file, contents] of outputs) {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, contents);
+  }
   return compiled;
 }

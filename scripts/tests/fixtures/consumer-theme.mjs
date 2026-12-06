@@ -12,7 +12,7 @@ const run = promisify(execFile);
 const root = new URL('../../../', import.meta.url);
 const guide = new URL('site/docs/src/content/docs/guides/your-theme.mdx', root);
 
-function snippet(source, language, title) {
+export function snippet(source, language, title) {
   const block = source.split(`\n\`\`\`${language} title="${title}"\n`)[1]?.split('\n```')[0];
   assert.ok(block, `Missing executable example ${title}`);
   return block;
@@ -25,7 +25,7 @@ export async function buildPackedThemeExample(t, { elements = false, manager = '
   await mkdir(cwd);
   const tarballs = new Map();
   const packages = elements ? ['tokens', 'elements'] : ['tokens'];
-  for (const name of packages) {
+  const pack = async (name) => {
     const directory = fileURLToPath(new URL(`packages/${name}`, root));
     const { stdout } = await run(
       'npm',
@@ -41,8 +41,9 @@ export async function buildPackedThemeExample(t, { elements = false, manager = '
       { cwd, env: { ...process.env, npm_config_cache: join(temporary, 'npm') } },
     );
     const [{ filename }] = JSON.parse(stdout);
-    tarballs.set(`@kimen/${name}`, join(temporary, filename));
-  }
+    return join(temporary, filename);
+  };
+  for (const name of packages) tarballs.set(`@kimen/${name}`, await pack(name));
   await installLockedConsumer({ root: cwd, tarballs, managers: [manager] });
   for (const [name, file] of tarballs) {
     const installed = await realpath(join(cwd, 'node_modules', name));
@@ -87,5 +88,5 @@ export async function buildPackedThemeExample(t, { elements = false, manager = '
   for (const args of commands) await cli(...args);
   const css = await readFile(join(cwd, config.output.css), 'utf8');
   const compiled = JSON.parse(await readFile(join(cwd, config.output.compiled), 'utf8'));
-  return { cwd, cli, css, compiled };
+  return { cwd, cli, css, compiled, pack, markdown, config };
 }

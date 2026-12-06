@@ -1,6 +1,6 @@
 ---
 title: Your theme with Kimen
-description: Build an app-owned web theme with Kimen's public CSS tokens and verify it in your own suite.
+description: Build an app-owned theme for web and React Native from the same DTCG tokens.
 ---
 
 Keep your theme stylesheet and fonts in your app’s repository. You can give
@@ -191,6 +191,17 @@ Kimen's onmars defaults for the tokens it leaves alone.
   "ki": {
     "text": {
       "high-em": { "$type": "color", "$value": "{app.ink}" }
+    },
+    "typography": {
+      "family": {
+        "body": { "$type": "fontFamily", "$value": ["Georgia", "serif"] }
+      }
+    },
+    "button": {
+      "md": { "height": { "$type": "dimension", "$value": "3rem" } }
+    },
+    "card": {
+      "bg": { "$type": "color", "$value": "#fbfdfc" }
     }
   }
 }
@@ -200,6 +211,11 @@ Kimen's onmars defaults for the tokens it leaves alone.
 {
   "app": {
     "ink": { "$type": "color", "$value": "#f1fff8" }
+  },
+  "ki": {
+    "card": {
+      "bg": { "$type": "color", "$value": "#22221f" }
+    }
   }
 }
 ```
@@ -311,6 +327,60 @@ Node-based build tooling can import `buildTheme` from
 `@kimen/tokens/build-theme`. It accepts a config path, writes the same
 two files and returns the `CompiledConsumerTheme` object.
 
-## Coming soon: native themes
+## Use the same theme in React Native
 
-This guide’s theme stylesheet applies to web components.
+Install `@kimen/react-native` alongside `@kimen/tokens` in the app. Add
+`native` to the config's `output` object and run the same `build-theme`
+command before the app bundles.
+
+```json title="Native output"
+{
+  "css": "dist/theme.css",
+  "compiled": "dist/theme.json",
+  "native": "dist/native"
+}
+```
+
+The build projects all eighteen profiles into native units, colors and
+typography. It writes one semantic selector and one module per component
+group. Import your selector and the groups your views use. Button also needs
+the Spinner group for its loading state.
+
+```tsx title="App.tsx"
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiCard } from '@kimen/react-native/ki-card';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { theme } from './dist/native/theme.mjs';
+import { tokens as button } from './dist/native/ki-button.mjs';
+import { tokens as card } from './dist/native/ki-card.mjs';
+import { tokens as spinner } from './dist/native/ki-spinner.mjs';
+
+export function App() {
+  return (
+    <KimenThemeProvider theme={theme} groups={[button, card, spinner]}>
+      <KiCard header="Field notes">Your latest draft</KiCard>
+      <KiButton>Save field notes</KiButton>
+    </KimenThemeProvider>
+  );
+}
+```
+
+The provider follows the system scheme and accessibility preferences. Pass
+`scheme` or `density` to override those settings in a region. A nested
+provider using the same theme can inherit its groups. When switching themes,
+supply groups generated from the theme selected in that region. Register the
+fonts your app uses with React Native or Expo so their family names resolve
+on the device.
+
+Custom Node build tooling can use the Node export of
+`@kimen/react-native/theme` directly. The factory returns the same
+`theme` and `groups` accepted by the provider. It checks the input version
+and profiles before resolving any styles.
+
+```js title="Inspect native profiles"
+import { readFile } from 'node:fs/promises';
+import { createNativeTheme } from '@kimen/react-native/theme';
+
+const compiled = JSON.parse(await readFile(new URL('./dist/theme.json', import.meta.url), 'utf8'));
+export const { theme, groups } = createNativeTheme(compiled);
+```
