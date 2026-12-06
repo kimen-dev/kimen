@@ -7,11 +7,49 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.10.0] - 2026-12-06
+
+### Added
+
+- tool-call toggle event and passive rows, host clipboard writer for code-block (web and native) ([#770](https://github.com/kimen-dev/kimen/pull/770))
+- controlled mode and ki-activate for rating, checkbox and toggle; button disclosure ARIA ([#777](https://github.com/kimen-dev/kimen/pull/777))
+- **elements:** opt-in registration of selected tags with their rendering dependencies (spec 304) ([#747](https://github.com/kimen-dev/kimen/pull/747))
+- **emitter:** catalog options for MCP hosts — restricted prompts, compact schema, closed tree (spec 301) ([#751](https://github.com/kimen-dev/kimen/pull/751))
+- **native:** React Native form fields — checkbox, radio, switch, input, textarea, number input ([#740](https://github.com/kimen-dev/kimen/pull/740))
+- **native:** React Native display primitives — avatar, badge, counter, divider, indicator, skeleton, status, feature icon, link ([#741](https://github.com/kimen-dev/kimen/pull/741))
+- **native:** React Native overlay primitives — dialog, alert, drawer, popover, tooltip, toast, toaster ([#743](https://github.com/kimen-dev/kimen/pull/743))
+- **native:** React Native navigation primitives — tabs, accordion, details, breadcrumb, steps, toolbar, button group, page header ([#742](https://github.com/kimen-dev/kimen/pull/742))
+- **native:** React Native AI views — code block, copy button, context meter, plan, reasoning, sources, suggestions, tool call, checkpoint ([#746](https://github.com/kimen-dev/kimen/pull/746))
+- **native:** React Native form composites — chips, segments, rating, slider, select, combobox, search, filter bar, form ([#749](https://github.com/kimen-dev/kimen/pull/749))
+- **native:** React Native display composites — card, description list, empty state, image, list, note, QR, stat ([#750](https://github.com/kimen-dev/kimen/pull/750))
+- **native:** React Native data and time leaves — format date/number, relative time, meter, sparkline, timeline, pagination, calendar ([#752](https://github.com/kimen-dev/kimen/pull/752))
+- **native:** React Native date and time composites — date picker, time input, time-slot picker ([#757](https://github.com/kimen-dev/kimen/pull/757))
+- **native:** React Native navigation composites — breadcrumb, mobile nav, carousel, tree ([#759](https://github.com/kimen-dev/kimen/pull/759))
+- **native:** React Native overlay composites — menu, confirmation, FAB, FAB menu, notifications, show-more ([#760](https://github.com/kimen-dev/kimen/pull/760))
+- **native:** React Native data composites — chart and table ([#763](https://github.com/kimen-dev/kimen/pull/763))
+- **native:** React Native conversation composites — conversation, conversation list, message, prompt input ([#765](https://github.com/kimen-dev/kimen/pull/765))
+- **native:** React Native navigation workflows — toolbar, wizard, wizard step, user menu ([#766](https://github.com/kimen-dev/kimen/pull/766))
+- **native:** React Native AI composites — AI label, citation, file card, Markdown, transcript ([#767](https://github.com/kimen-dev/kimen/pull/767))
+- **native:** GenUI renderer with per-surface component registries (spec 294) ([#774](https://github.com/kimen-dev/kimen/pull/774))
+- **react-native:** native foundation and four pilots (spec 277) ([#734](https://github.com/kimen-dev/kimen/pull/734))
+- **tokens:** add the orbit theme (spec 278) ([#739](https://github.com/kimen-dev/kimen/pull/739))
 
 ### Fixed
 
 - **animation:** `list_scenes` reports the canonical families `things-and-quantities` and `ideas-and-language`. The previous filter values `things` and `ideas` remain accepted as deprecated aliases, respectively.
+- contrast gate precision, form event docs and non-empty tag sheets ([#744](https://github.com/kimen-dev/kimen/pull/744))
+- 0.9.0 review — menu label, data-table names, landmarks and entry focus (F1) ([#738](https://github.com/kimen-dev/kimen/pull/738))
+- 0.9.0 review F2 — browser gate for usage-guide examples, tours that start open, example fixes ([#754](https://github.com/kimen-dev/kimen/pull/754))
+- 0.9.0 review F3 — calendar names, palette keycaps, board singulars, diff gutters, JSON copy glyph, test timing, diagram halo ([#762](https://github.com/kimen-dev/kimen/pull/762))
+- **animation:** 0.9.0 review corrections (families, fit estimates, poster, call-stack heading) ([#735](https://github.com/kimen-dev/kimen/pull/735))
+- **ci:** give each ESLint process an 8 GB heap ([#748](https://github.com/kimen-dev/kimen/pull/748))
+- **deps:** update dependency @nx/devkit to v24.0.7 ([#733](https://github.com/kimen-dev/kimen/pull/733))
+- **deps:** update dependency @anthropic-ai/claude-code to v2.1.332 ([#726](https://github.com/kimen-dev/kimen/pull/726))
+- **deps:** update dependency @astrojs/starlight to v0.43.2 ([#758](https://github.com/kimen-dev/kimen/pull/758))
+- **deps:** update dependency @nx/devkit to v24.1.0 ([#764](https://github.com/kimen-dev/kimen/pull/764))
+- **elements:** Enter activates the owned default submit, Select ARIA before change, Dialog footer focus ([#768](https://github.com/kimen-dev/kimen/pull/768))
+- **native:** Forms B follow-ups — current form controller, preserved validation, shared decimal codec ([#753](https://github.com/kimen-dev/kimen/pull/753))
+- **native:** Display B follow-ups — list row names, trailing controls, icon marker ([#755](https://github.com/kimen-dev/kimen/pull/755))
 
 ## [0.9.0] - 2026-12-02
 
