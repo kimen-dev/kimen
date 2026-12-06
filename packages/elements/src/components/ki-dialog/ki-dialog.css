@@ -380,10 +380,9 @@ button:focus-visible {
 
 /* The native controls stay in their own focus scope. Mounted edge stops let
    the browser finish navigating that scope before the dialog wraps focus. */
-[data-media-wrap] {
+[data-ki-edge] {
   position: absolute;
   inline-size: var(--ki-spacing-action-hairline);
   block-size: var(--ki-spacing-action-hairline);
-  overflow: hidden;
   clip-path: inset(50%);
 }

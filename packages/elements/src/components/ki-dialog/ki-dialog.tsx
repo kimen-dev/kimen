@@ -703,7 +703,7 @@ export class KiDialog {
       // The browser retargets every private media control to the player. Keep
       // its default navigation and catch only the step out of the media scope.
       const boundary = dialog.querySelector<HTMLElement>(
-        `[data-media-wrap="${backward ? 'start' : 'end'}"]`,
+        `[data-ki-edge="${backward ? 'start' : 'end'}"]`,
       );
       if (!boundary || boundary.tabIndex >= 0) return;
       boundary.tabIndex = backward ? 1 : 0;
@@ -724,7 +724,7 @@ export class KiDialog {
     if (backward && opposite.tabIndex === 0 && isNativePlayer(opposite)) {
       // Start the native reverse traversal after the player. A direct focus()
       // enters at the first internal control.
-      dialog.querySelector<HTMLElement>('[data-media-wrap="end"]')?.focus();
+      dialog.querySelector<HTMLElement>('[data-ki-edge="end"]')?.focus();
       return;
     }
     event.preventDefault();
@@ -733,12 +733,12 @@ export class KiDialog {
 
   private readonly handleMediaWrap = (event: FocusEvent): void => {
     const boundary = event.currentTarget as HTMLElement;
-    if (boundary.tabIndex < 0 && boundary.dataset.mediaWrap === 'end') return;
+    if (boundary.tabIndex < 0 && boundary.dataset.kiEdge === 'end') return;
     boundary.tabIndex = -1;
     const dialog = this.dialog;
     if (!dialog?.open) return;
     const opposite = resolveFocusableTargets(dialog).at(
-      boundary.dataset.mediaWrap === 'start' ? -1 : 0,
+      boundary.dataset.kiEdge === 'start' ? -1 : 0,
     );
     (opposite ?? dialog).focus();
   };
@@ -1039,6 +1039,14 @@ export class KiDialog {
       );
     }
 
+    const mediaBoundary = (edge: 'start' | 'end') =>
+      h('span', {
+        key: edge,
+        'data-ki-edge': edge,
+        tabindex: -1,
+        onFocus: this.handleMediaWrap,
+      });
+
     return (
       // Native modal <dialog> receives pointer/click events retargeted from
       // ::backdrop; keyboard behavior is the platform close request.
@@ -1055,7 +1063,7 @@ export class KiDialog {
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
       >
-        <span data-media-wrap="start" tabindex="-1" onFocus={this.handleMediaWrap} />
+        {mediaBoundary('start')}
         {fullscreen ? (
           <div part="header" key="fullscreen-header">
             <button
@@ -1086,7 +1094,7 @@ export class KiDialog {
           <slot name="footer" onSlotchange={this.handleFooterSlotChange} />
           {!fullscreen && confirmActions}
         </div>
-        <span data-media-wrap="end" tabindex="-1" onFocus={this.handleMediaWrap} />
+        {mediaBoundary('end')}
       </dialog>
     );
   }
