@@ -1,5 +1,4 @@
-import { exampleTextRuns, requiredTextContrast } from './contracts';
-import { contrast } from './modes';
+import { contrast, exampleTextRuns, parseColor, requiredTextContrast } from './contracts';
 
 import type { CapturePaint, PaintClip } from './doc-example-command';
 
@@ -30,6 +29,7 @@ function svgReference(
   label: SVGTextElement,
   matrix: DOMMatrix,
   visible: SVGTextContentElement,
+  ink: string,
 ): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, 'svg');
   svg.setAttribute('width', String(window.innerWidth));
@@ -43,7 +43,7 @@ function svgReference(
     copy.removeAttribute('id');
     const style = getComputedStyle(run);
     for (const name of typography) copy.style.setProperty(name, style.getPropertyValue(name));
-    copy.style.setProperty('fill', 'black', 'important');
+    copy.style.setProperty('fill', ink, 'important');
     copy.style.setProperty('fill-opacity', run === visible ? '1' : '0', 'important');
     copy.style.setProperty('stroke', 'none', 'important');
   }
@@ -56,7 +56,7 @@ function svgReference(
   return svg;
 }
 
-function htmlReference(label: HTMLElement): HTMLElement {
+function htmlReference(label: HTMLElement, ink: string): HTMLElement {
   const clone = document.createElement(label.localName);
   const style = getComputedStyle(label);
   for (const name of Array.from(style)) clone.style.setProperty(name, style.getPropertyValue(name));
@@ -71,12 +71,12 @@ function htmlReference(label: HTMLElement): HTMLElement {
     boxSizing: 'border-box',
     margin: '0',
     transform: 'none',
-    background: 'white',
-    color: 'black',
+    background: 'none',
+    color: ink,
     outline: 'none',
     boxShadow: 'none',
     textShadow: 'none',
-    webkitTextFillColor: 'black',
+    webkitTextFillColor: ink,
     opacity: '1',
   });
   for (const node of label.childNodes) {
@@ -139,12 +139,17 @@ async function suppressInk(label: SVGTextElement | HTMLElement, capture: () => P
   }
 }
 
-async function referenceMask(reference: Element, capture: () => Promise<ImageData>) {
+async function referenceMask(
+  reference: Element,
+  ground: number,
+  capture: () => Promise<ImageData>,
+) {
   const layer = document.createElement('div');
   layer.popover = 'manual';
   layer.setAttribute('aria-hidden', 'true');
   layer.style.cssText =
-    'all:initial;position:fixed;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;background:white;pointer-events:none;overflow:hidden';
+    'all:initial;position:fixed;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;pointer-events:none;overflow:hidden';
+  layer.style.backgroundColor = ground ? 'white' : 'black';
   layer.append(reference);
   document.body.append(layer);
   try {
@@ -155,7 +160,14 @@ async function referenceMask(reference: Element, capture: () => Promise<ImageDat
   }
 }
 
-function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, required: number) {
+function matchesInk(
+  painted: ImageData,
+  background: ImageData,
+  mask: ImageData,
+  required: number,
+  referenceGround: number,
+  referenceInk: number,
+) {
   const { width, height, data } = mask;
   if ([painted, background].some((image) => image.width !== width || image.height !== height))
     return false;
@@ -182,19 +194,24 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
       ground,
     );
   };
-  let core = 0;
+  const ground = referenceGround * 3;
+  const coverageAt = (index: number) => {
+    const stencil = read(mask, index);
+    return (stencil.r + stencil.g + stencil.b - ground) / (referenceInk - ground);
+  };
+  let peak = 0;
+  for (let index = 0; index < data.length; index += 4) {
+    peak = Math.max(peak, coverageAt(index));
+  }
+  if (peak === 0) return false;
+  // Small glyphs may have no fully covered pixel on this engine's rasterizer.
+  // Test the core of the rendered glyphs relative to their measured coverage.
+  const coreThreshold = peak * (207 / 255);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const index = 4 * (y * width + x);
-      if (
-        (data[index] ?? 255) > 48 ||
-        (data[index + 1] ?? 255) > 48 ||
-        (data[index + 2] ?? 255) > 48
-      )
-        continue;
-      const stencil = read(mask, index);
-      const coverage = 1 - (stencil.r + stencil.g + stencil.b) / 765;
-      core += 1;
+      const coverage = coverageAt(index);
+      if (coverage < coreThreshold) continue;
       // Allow one CSS pixel for antialiasing and fractional alignment of the
       // reference. Every interior glyph region still needs visible ink.
       let visible = false;
@@ -207,7 +224,7 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
       if (!visible) return false;
     }
   }
-  return core > 0;
+  return true;
 }
 
 /** A paint-only witness for an otherwise undecidable label overlap. */
@@ -225,17 +242,9 @@ export async function verifiesPaintedLabel(
     range.selectNodeContents(text[0]);
   }
   const getBounds = () => (svg ? label.getBoundingClientRect() : range.getBoundingClientRect());
-  const bounds = getBounds();
-  // Axe inspects the full gallery, including scrollable labels well outside the
-  // test frame. Capture them where an actual user can scroll to read them.
-  if (
-    bounds.left < 0 ||
-    bounds.top < 0 ||
-    bounds.right > innerWidth ||
-    bounds.bottom > innerHeight
-  ) {
-    label.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  }
+  // Axe may report a label inside the frame but clipped by the diagram's own
+  // scrollport. Bring it into view before measuring the actual painted ink.
+  label.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   // Blink returns an SVGMatrix with affine components and no DOMMatrix methods.
   const screenMatrix = svg ? label.getScreenCTM() : null;
   const matrix = screenMatrix && DOMMatrix.fromMatrix(screenMatrix);
@@ -252,16 +261,24 @@ export async function verifiesPaintedLabel(
     const background = await suppressInk(label, captureClip);
     for (const run of runs) {
       const transform = run instanceof SVGTextContentElement ? run.getScreenCTM() : null;
+      const style = getComputedStyle(run);
       const required = requiredTextContrast(
-        getComputedStyle(run),
+        style,
         transform ? Math.hypot(transform.c, transform.d) : 1,
       );
+      // Font antialiasing can depend on the foreground color. Use that ink
+      // for the isolated mask so coverage agrees with the real rasterization.
+      const { r, g, b, a } = parseColor(svg ? style.fill : style.color);
+      if (a === 0) return false;
+      const ink = `rgb(${[r, g, b].join(' ')})`;
+      const referenceInk = r + g + b;
+      const ground = referenceInk < 382.5 ? 255 : 0;
       const reference =
         svg && matrix && run instanceof SVGTextContentElement
-          ? svgReference(label, matrix, run)
-          : htmlReference(label as HTMLElement);
-      const mask = await referenceMask(reference, captureClip);
-      if (!matchesInk(painted, background, mask, required)) return false;
+          ? svgReference(label, matrix, run, ink)
+          : htmlReference(label as HTMLElement, ink);
+      const mask = await referenceMask(reference, ground, captureClip);
+      if (!matchesInk(painted, background, mask, required, ground, referenceInk)) return false;
     }
     return true;
   } catch {

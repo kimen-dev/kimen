@@ -47,7 +47,7 @@ export function flatParent(node: Element): Element | null {
   return root instanceof ShadowRoot ? root.host : null;
 }
 
-function parseColor(value: string): Rgba {
+export function parseColor(value: string): Rgba {
   // A colour computed from color-mix() or relative colour syntax — such as a
   // translucent ramp variant (spec 001 S15) — serializes as color(srgb …),
   // with channels from 0 to 1.
@@ -86,7 +86,7 @@ function luminance({ r, g, b }: Rgba): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-function contrast(a: Rgba, b: Rgba): number {
+export function contrast(a: Rgba, b: Rgba): number {
   const lighter = Math.max(luminance(a), luminance(b));
   const darker = Math.min(luminance(a), luminance(b));
   return (lighter + 0.05) / (darker + 0.05);
