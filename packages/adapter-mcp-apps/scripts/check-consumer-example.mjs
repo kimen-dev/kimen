@@ -17,8 +17,8 @@ async function unpack(cwd, tarballs, consumer, name, env) {
     isWorkspacePackage ? 'pnpm' : 'npm',
     isWorkspacePackage
       ? ['pack', '--json', '--pack-destination', tarballs]
-      : ['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', tarballs],
-    { cwd, env },
+      : ['pack', cwd, '--offline', '--ignore-scripts', '--json', '--pack-destination', tarballs],
+    { cwd: isWorkspacePackage ? cwd : consumer, env },
   );
   const report = JSON.parse(stdout);
   const { filename } = isWorkspacePackage ? report : report[0];
