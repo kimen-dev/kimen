@@ -9,6 +9,13 @@ CLI, VS Code, Cursor) is in <https://kimen.dev/docs/guides/connect-agents/>.
 If its tools are not in your tool list, the server is not connected: say so
 and point the person to that guide instead of guessing component names.
 
+A project can run `createKimenServer({ catalog, surface })` with its own
+catalog. Choose tags from this connection's listing, which may contain a
+project prefix or a native subset. Check the tools list for `kimen_render_spec`
+before offering an interactive View. Use the consumer guide to configure the
+server, bind its offline artifact or publish the catalog as Markdown.
+[Your components with Kimen](https://kimen.dev/docs/guides/your-components/#connect-agents-to-your-catalog)
+
 ## The workflow
 
 For a page pattern, start with `kimen_list_blocks`. Call
@@ -21,7 +28,7 @@ For individual components, use this sequence.
    `div`, `img`) are listed too and are often the right choice for text and
    layout, and so are the read-only table elements (`table`, `caption`,
    `thead`, `tbody`, `tr`, `th`, `td`) for records that share fields.
-2. `kimen_describe_component` `{ "tag": "ki-…" }` for each component you
+2. `kimen_describe_component` `{ "tag": "<listed tag>" }` for each component you
    will use, before writing its node. The answer is long: use the props,
    slots and events, and skip the design-token and part sections, which a
    spec cannot use.

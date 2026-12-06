@@ -12,7 +12,7 @@ const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const root = new URL('../../../', import.meta.url);
 const guide = new URL('site/docs/src/content/docs/guides/your-components.mdx', root);
 
-async function unpackWorkspacePackage(name, tarballs, consumer) {
+export async function unpackWorkspacePackage(name, tarballs, consumer) {
   const cwd = fileURLToPath(new URL(`packages/${name}`, root));
   const { stdout } = await run('pnpm', ['pack', '--json', '--pack-destination', tarballs], { cwd });
   const { filename } = JSON.parse(stdout);
@@ -41,7 +41,7 @@ async function writeGuideFiles(consumer) {
 }
 
 /** Build the guide as an isolated app whose Kimen imports resolve only to tarball contents. */
-export async function buildPackedConsumerExample() {
+export async function buildPackedConsumerExample(verify) {
   const temporary = await mkdtemp(join(tmpdir(), 'kimen-mcp-apps-consumer-'));
   try {
     const tarballs = join(temporary, 'tarballs');
@@ -73,11 +73,11 @@ export async function buildPackedConsumerExample() {
       surface.resource.text.includes('--ki-skeleton-bg:'),
       'Expected bundled waiting-state tokens',
     );
-    assert.deepEqual(Object.keys(surface.catalog.components), ['example-status']);
+    assert.deepEqual(Object.keys(surface.catalog.components), ['example-status', 'ki-badge']);
     assert.ok(offer.ok);
     assert.deepEqual(orderResult(spec).structuredContent.kimenSurface.spec, spec);
     assert.throws(
-      () => orderResult({ version: 1, root: { component: 'ki-badge' } }),
+      () => orderResult({ version: 1, root: { component: 'ki-button' } }),
       /unknown-component/u,
     );
     assert.throws(
@@ -92,7 +92,7 @@ export async function buildPackedConsumerExample() {
       /url-origin/u,
     );
     assert.equal(surface.toolMeta.ui.resourceUri, surface.resource.uri);
-    return surface.resource.text;
+    return verify ? await verify({ consumer, tarballs }) : surface.resource.text;
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }

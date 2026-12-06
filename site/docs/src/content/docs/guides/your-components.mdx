@@ -383,17 +383,18 @@ surface uses so the app bundle includes just those implementations.
 
 Build the View in your project and deploy its generated HTML with your MCP
 server. This example registers an order status badge, bundles its styles and
-uses a standalone catalog. Install `@kimen/adapter-mcp-apps`, `@kimen/catalog`,
+offers it alongside one Kimen component. Install `@kimen/adapter-mcp-apps`, `@kimen/catalog`,
 `@kimen/elements`, `@kimen/emitter`, `@kimen/tokens` and the build tool `esbuild`.
 
 Register the consumer element in `view.js` before starting the View. The
 adapter reads the catalog, selected glyphs and policy from the document and
 checks that the definitions and glyphs are available before handshaking.
 Register `ki-skeleton` and include its token sheet for the waiting state.
-The placeholder is View-owned. The catalog offers only `example-status`.
+The placeholder is View-owned. The catalog offers `example-status` and `ki-badge`.
 
 ```js title="view.js"
 import { startKimenSurface } from '@kimen/adapter-mcp-apps/view';
+import { defineCustomElement as defineBadge } from '@kimen/elements/ki-badge';
 import { defineCustomElement as defineSkeleton } from '@kimen/elements/ki-skeleton';
 
 class ExampleStatus extends HTMLElement {
@@ -411,6 +412,7 @@ class ExampleStatus extends HTMLElement {
 }
 
 customElements.define('example-status', ExampleStatus);
+defineBadge();
 defineSkeleton();
 startKimenSurface();
 ```
@@ -418,6 +420,7 @@ startKimenSurface();
 ```css title="view.css"
 @import '@kimen/tokens/css/core';
 @import '@kimen/tokens/css/ki-skeleton';
+@import '@kimen/tokens/css/ki-badge';
 
 example-status {
   display: block;
@@ -436,7 +439,7 @@ stay fixed. Keep JavaScript, CSS, fonts and other assets self-contained.
 ```js title="build.mjs"
 import { writeFile } from 'node:fs/promises';
 import { createKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
-import { createCatalog } from '@kimen/catalog';
+import { catalogData, createCatalog, restrictCatalog } from '@kimen/catalog';
 import { build } from 'esbuild';
 
 const tag = 'example-status';
@@ -444,6 +447,9 @@ const description = 'An order status badge.';
 const whenToUse = 'Show the status for one order.';
 const whenNotToUse = 'Keep essential instructions visible.';
 
+const base = restrictCatalog(catalogData, {
+  'ki-badge': catalogData.components['ki-badge'],
+});
 const registered = createCatalog({
   components: {
     [tag]: {
@@ -464,7 +470,7 @@ const registered = createCatalog({
       ],
     },
   },
-});
+}, { extend: base });
 if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
 
 const [script, style] = await Promise.all(
@@ -532,3 +538,46 @@ revision can recover using the complete spec.
 
 Use [MCP Apps](/docs/guides/mcp-apps/) for registration and tool result
 examples.
+
+## Connect agents to your catalog
+
+Install `@kimen/mcp-server` alongside the packages above. The exported
+`createKimenServer` accepts the catalog your host actually renders. On a web
+host, register the offered elements in your own View and pass the same catalog
+to the guarded renderer. With `createKimenServer({ catalog })`, agents can list
+and describe components, read the schema and guide, and validate specs.
+
+For an interactive MCP Apps server, supply the artifact you built above.
+Pass that exact artifact to the factory so it can verify the document and its
+catalog before advertising `kimen_render_spec`. The tool points at the
+versioned View. Server verdicts retain the standard URL restrictions, action
+checks and budgets. Use `formatCatalogMarkdown` to publish a catalog reference
+from `@kimen/emitter` in your own repository.
+
+```js title="agents.mjs"
+import { readFile } from 'node:fs/promises';
+import { defineKimenSurface } from '@kimen/adapter-mcp-apps';
+import { readKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
+import { formatCatalogMarkdown } from '@kimen/emitter';
+import { createKimenServer } from '@kimen/mcp-server';
+
+const html = await readFile(new URL('./order-status.html', import.meta.url), 'utf8');
+const artifact = readKimenSurfaceArtifact(html);
+const { catalog } = defineKimenSurface({ artifact });
+
+export const createAgentServer = (interactive = false) =>
+  createKimenServer({ catalog, ...(interactive ? { surface: artifact } : {}) });
+export const catalogMarkdown = formatCatalogMarkdown(catalog);
+```
+
+Attach a fresh instance to each connection through your MCP SDK transport.
+For stdio, install `@modelcontextprotocol/server` and use
+`serveStdio(() => createAgentServer(true))` from its `/stdio` entry.
+
+For native, `createNativeGenUiOffer(options, loadedThemeGroups)` from
+`@kimen/react-native/genui-offer` takes the registered catalog and registry
+from the native example, plus the names of the groups the provider loads.
+Pass `offer.options` to `KiGenUiView` and use `offer.catalog` for Markdown or
+JSON Schema. For a discovery server use `createKimenServer({ catalog:
+offer.catalog, surface: offer })`. Use the same theme groups and icon imports
+in the native View so its validation and advertised vocabulary agree.
