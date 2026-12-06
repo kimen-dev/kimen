@@ -1,9 +1,10 @@
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import {
   nativeRoot,
   sharedAliases,
@@ -162,6 +163,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (name !== 'types') await rm(join(dist, name), { recursive: true, force: true });
   }
   const result = await bundleNativePackage();
+  // Compact data entries and large emitted modules in place. Small runtime
+  // modules keep the original source markers used by the bundle diagnostics.
+  for (const [file, { bytes }] of Object.entries(result.metafile.outputs)) {
+    if (bytes < 8192 && !/^dist\/(?:theme|icons)\//u.test(toPosixPath(file))) continue;
+    const path = join(nativeRoot, file);
+    const { code } = await transform(await readFile(path, 'utf8'), {
+      target: 'es2022',
+      minifyWhitespace: true,
+    });
+    await writeFile(path, code);
+  }
   // Follow the core entry's emitted chunks. A registry or view import here would
   // make every app pay for components it hasn't offered.
   const pending = ['dist/genui.js'];
@@ -183,5 +195,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       ...output.imports.filter(({ external }) => !external).map(({ path }) => toPosixPath(path)),
     );
   }
+  // Use Style Dictionary's pinned color transform without including its build
+  // engine, filesystem backends or CLI in the optional Node entry.
+  const tokensRequire = createRequire(join(workspace, 'packages/tokens/package.json'));
+  const styleDictionary = dirname(tokensRequire.resolve('style-dictionary'));
+  await build({
+    absWorkingDir: nativeRoot,
+    alias: {
+      '#kimen-build/style-dictionary-color': join(
+        styleDictionary,
+        'common/transform-utils/colors.js',
+      ),
+    },
+    entryPoints: {
+      'native-theme-builder': 'scripts/tokens/consumer-theme.mjs',
+      'native-theme-runtime': 'src/theme-data.ts',
+    },
+    outdir: dist,
+    outExtension: { '.js': '.mjs' },
+    bundle: true,
+    minify: true,
+    format: 'esm',
+    platform: 'node',
+    target: 'node22',
+  });
+  await copyFile(
+    join(nativeRoot, 'scripts/tokens/consumer-theme.d.mts'),
+    join(dist, 'native-theme-builder.d.mts'),
+  );
   await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
 }

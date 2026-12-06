@@ -34,7 +34,8 @@
     "packages/react-native": {
       "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.{ts,tsx}", "*.config.cjs"],
       "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"],
-      "ignoreDependencies": ["@babel/runtime"]
+      "ignoreDependencies": ["@babel/runtime"],
+      "ignoreUnresolved": ["#kimen-build/style-dictionary-color"]
     },
     "packages/adapter-mcp-apps": {
       "entry": ["browser-tests/*.global-setup.mjs", "*.config.{ts,mjs}"],

@@ -11,8 +11,11 @@ import {
   withDensity,
 } from '../../../tokens/style-dictionary.config.mjs';
 import { componentSourceOf } from '../../../tokens/scripts/component-sheets.mjs';
+import { consumerThemeData } from '../../../tokens/theme-checker/consumer-data.mjs';
+import { resolveNativeComposition } from './native-values.mjs';
 import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
-import { isQuaternaryHoverToken, resolveNativeComposition } from './native-values.mjs';
+import { isQuaternaryHoverToken } from './project-native-profile.mjs';
+import { profileKeyHash, splitThemeData } from './profile-data.mjs';
 import { toPosixPath } from './paths.mjs';
 import { nativeThemeExports } from './theme-entries.mjs';
 
@@ -22,9 +25,9 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const navigationTokens = fileURLToPath(new URL('tokens/native/navigation.tokens.json', tokensRoot));
 const output = new URL('../../src/generated/tokens/', import.meta.url);
 const dictionary = (config) => readNativeThemeDictionary(config, [navigationTokens]);
-
 const densities = ['default', ...DENSITIES];
 const modes = ['default', ...MODES.map(({ name }) => name)];
+
 const displayImages = new Set([
   'ki-details-bg-image',
   'ki-feature-icon-bg-image',
@@ -90,41 +93,6 @@ function keyTypes(variants, section, isOptional = () => false) {
       return `  readonly ${JSON.stringify(name)}${isOptional(name) ? '?' : ''}: ${types.join(' | ')};`;
     })
     .join('\n');
-}
-
-function overrides(base, target) {
-  return Object.fromEntries(
-    Object.entries(target).filter(
-      ([name, value]) => JSON.stringify(value) !== JSON.stringify(base[name]),
-    ),
-  );
-}
-
-const delta = (base, target) => [
-  overrides(base.tokens, target.tokens),
-  overrides(base.typography, target.typography),
-];
-
-function densityModeDeltas(variants, scheme) {
-  const base = variants[`${scheme}/default/default`];
-  const differences = {};
-  for (const density of densities) {
-    for (const mode of modes) {
-      const current = variants[`${scheme}/${density}/${mode}`];
-      const overlay = (current) => delta(base, current);
-      const [densityTokens, densityType] = overlay(variants[`${scheme}/${density}/default`]);
-      const [modeTokens, modeType] = overlay(variants[`${scheme}/default/${mode}`]);
-      const layered = {
-        tokens: { ...base.tokens, ...densityTokens, ...modeTokens },
-        typography: { ...base.typography, ...densityType, ...modeType },
-      };
-      const entry =
-        density === 'default' || mode === 'default' ? overlay(current) : delta(layered, current);
-      if (entry.some((section) => Object.keys(section).length))
-        differences[`${scheme}/${density}/${mode}`] = entry;
-    }
-  }
-  return differences;
 }
 
 const manifest = JSON.parse(
@@ -210,6 +178,9 @@ for (const profile of all) {
 const declarations = `export type NativeThemeName = ${Object.keys(themeRegistry)
   .map((theme) => JSON.stringify(theme))
   .join(' | ')};
+/** Content-specific identity of an application-owned theme. */
+export type NativeConsumerThemeId = \`consumer:\${string}:\${string}\`;
+export type NativeThemeIdentity = NativeThemeName | NativeConsumerThemeId;
 export type NativeScheme = "light" | "dark";
 export type NativeComponentTag = ${components.map((tag) => JSON.stringify(tag)).join(' | ')};
 export type NativeDensity = ${densities.map((density) => JSON.stringify(density)).join(' | ')};
@@ -264,8 +235,8 @@ export interface NativeThemeOptions {
   readonly boldText?: boolean;
   readonly fontScale?: number;
 }
-export interface NativeTheme {
-  readonly theme: NativeThemeName;
+export interface NativeTheme<Identity extends NativeThemeIdentity = NativeThemeName> {
+  readonly theme: Identity;
   readonly scheme: NativeScheme;
   readonly density: NativeDensity;
   readonly increasedContrast: boolean;
@@ -276,9 +247,10 @@ export interface NativeTheme {
   readonly tokens: NativeSemanticTokens;
   readonly typography: NativeTypography;
 }
-export type NativeThemeSource = (options?: NativeThemeOptions) => NativeTheme;
-export interface NativeTokenGroup {
-  readonly theme: NativeThemeName;
+export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> =
+  (options?: NativeThemeOptions) => NativeTheme<Identity>;
+export interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {
+  readonly theme: Identity;
   readonly component: NativeComponentTag;
   readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;
 }
@@ -298,27 +270,43 @@ await writeFile(
   generated +
     `export const contrastEndpoints = /* @__PURE__ */ Object.freeze(${record(contrastEndpoints)} as const);\n`,
 );
+const projectedOwners = Object.fromEntries([...owners].filter(([name]) => !unsupported.has(name)));
+// The package build follows the tokens build, which supplies the version 1 public key set.
+if (process.argv.includes('--consumer-schema')) {
+  const nativeOnly = Object.fromEntries(
+    shared
+      .filter(({ filePath }) => filePath === navigationTokens)
+      .map(({ name, $type, $value }) => [name, { type: $type, value: $value }]),
+  );
+  await writeFile(
+    new URL('../../src/generated/consumer-theme-schema.json', import.meta.url),
+    `${JSON.stringify(
+      {
+        referenceTheme: Object.keys(datasets)[0],
+        components,
+        profileIds: Object.keys(Object.values(datasets)[0]),
+        nativeOnly,
+        textareaAppearance: Object.fromEntries(textareaAppearance),
+        nullable: Object.keys(projectedOwners).filter((name) =>
+          all.some(({ tokens }) => tokens[name] === null),
+        ),
+        publicTokenHash: profileKeyHash(
+          consumerThemeData().publicPaths.map((path) => path.replaceAll('.', '-')),
+        ),
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
 for (const [theme, variants] of Object.entries(datasets)) {
   await mkdir(new URL(`${theme}/`, output), { recursive: true });
-  for (const owner of ['semantic', ...components]) {
+  for (const [owner, group] of splitThemeData(variants, projectedOwners, [
+    'semantic',
+    ...components,
+  ])) {
     const semantic = owner === 'semantic';
-    const filtered = Object.fromEntries(
-      Object.entries(variants).map(([id, value]) => [
-        id,
-        {
-          tokens: Object.fromEntries(
-            Object.entries(value.tokens).filter(([name]) => owners.get(name) === owner),
-          ),
-          typography: semantic ? value.typography : {},
-        },
-      ]),
-    );
-    const base = filtered['light/default/default'];
-    const overlays = {
-      ...densityModeDeltas(filtered, 'light'),
-      ...densityModeDeltas(filtered, 'dark'),
-    };
-    const data = `const data = { base: [${record(base.tokens)}, ${JSON.stringify(base.typography)}], dark: ${JSON.stringify(delta(base, filtered['dark/default/default']))}, profiles: ${record(overlays)} } as const;\n`;
+    const data = `const data = { base: [${record(group.base[0])}, ${JSON.stringify(group.base[1])}], dark: ${JSON.stringify(group.dark)}, profiles: ${record(group.profiles)} } as const;\n`;
     if (semantic) {
       await write(
         `${theme}.ts`,

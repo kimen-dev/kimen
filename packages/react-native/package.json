@@ -520,6 +520,14 @@
       "import": "./dist/ki-wizard-step.js"
     },
     "./theme": {
+      "react-native": {
+        "types": "./dist/types/react-native/src/theme.d.ts",
+        "default": "./dist/theme.js"
+      },
+      "node": {
+        "types": "./dist/native-theme-builder.d.mts",
+        "default": "./dist/native-theme-builder.mjs"
+      },
       "types": "./dist/types/react-native/src/theme.d.ts",
       "import": "./dist/theme.js"
     },
@@ -1517,7 +1525,7 @@
     "./dist/chunks/*.js"
   ],
   "scripts": {
-    "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
+    "build": "node scripts/tokens/generate-theme.mjs --consumer-schema && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
     "test": "vitest run scripts && node scripts/check-differential-parity.mjs && node scripts/check-foundation.mjs traceability",
     "test-native": "bash tests/test-note-layout.sh",

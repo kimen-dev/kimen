@@ -13,6 +13,7 @@ import type {
   NativeComponentTag,
   NativeDensity,
   NativeScheme,
+  NativeThemeIdentity,
   NativeThemeSource,
   NativeTokenGroup,
   NativeTokens,
@@ -27,11 +28,11 @@ export type { KimenTheme, NativeSafeAreaInsets } from './theme-context.js';
 
 export interface KimenThemeProviderProps {
   /** Selector from the app's chosen native token entry. */
-  readonly theme: NativeThemeSource;
+  readonly theme: NativeThemeSource<NativeThemeIdentity>;
   readonly scheme?: NativeScheme;
   readonly density?: NativeDensity;
   readonly tokens?: Partial<NativeTokens>;
-  readonly groups?: readonly NativeTokenGroup[];
+  readonly groups?: readonly NativeTokenGroup<NativeThemeIdentity>[];
   readonly onNavigate?: (href: string) => void;
   /** Full-window safe-area insets in dp. Pass all four edges, using logical inline edges. */
   readonly safeAreaInsets?: NativeSafeAreaInsets;
@@ -160,7 +161,7 @@ export function KimenThemeProvider({
       boldText: parent?.boldText ?? boldText,
       fontScale,
     });
-    const selectedGroups = new Map<NativeComponentTag, NativeTokenGroup>(
+    const selectedGroups = new Map<NativeComponentTag, NativeTokenGroup<NativeThemeIdentity>>(
       parent?.theme === resolved.theme ? context?.groups : undefined,
     );
     for (const group of groups ?? []) {

@@ -221,6 +221,15 @@ const moduleDefinitions = ({ pkg, components = null }) => {
         declaration: typesExportTarget(entry, `${pkg.name} export ${subpath}`),
       },
     ]);
+    if (entry?.types && entry.node?.types) {
+      entries.push([
+        `${subpath} (node)`,
+        {
+          target: runtimeExportTarget(entry.node, `${pkg.name} export ${subpath}.node`),
+          declaration: typesExportTarget(entry.node, `${pkg.name} export ${subpath}.node`),
+        },
+      ]);
+    }
   }
   if (components !== null) entries.push(...components.entries());
   return sortedObject(entries, `${pkg.name} module`);

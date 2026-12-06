@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import type {
   NativeComponentTag,
+  NativeThemeIdentity,
   NativeThemeName,
   NativeThemeSource,
   NativeTokenGroup,
@@ -16,15 +17,18 @@ export const themeSelector = (name: NativeThemeName): NativeThemeSource =>
   jest.requireActual<{ selectNativeTheme: NativeThemeSource }>(`@kimen/react-native/theme/${name}`)
     .selectNativeTheme;
 
-export const themeGroups = (
-  name: NativeThemeName,
+export function themeGroups(
+  identity: NativeThemeIdentity,
   ...tags: NativeComponentTag[]
-): NativeTokenGroup[] =>
-  tags.map(
+): NativeTokenGroup[] {
+  const name = nativeThemeNames.find((builtIn) => builtIn === identity);
+  if (!name) return [];
+  return tags.map(
     (tag) =>
       jest.requireActual<{ tokens: NativeTokenGroup }>(`@kimen/react-native/theme/${name}/${tag}`)
         .tokens,
   );
+}
 
 export const themeProfiles = nativeThemeNames.flatMap((name) =>
   (['light', 'dark'] as const).flatMap((scheme) =>
