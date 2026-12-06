@@ -33,7 +33,7 @@ async function project(t, tokens = {}, overrides = {}) {
     run,
     write,
     build: () => run('build-theme', 'kimen-theme.json'),
-    read: (file) => readFile(join(cwd, file), 'utf8'),
+    read: (file, encoding = 'utf8') => readFile(join(cwd, file), encoding),
     css: join(cwd, config.output.css),
   };
 }
@@ -86,6 +86,10 @@ test('S1: resolves application aliases, both schemes, preferences and density in
 });
 
 test('S2: reports unresolved values, private references and invalid config versions', async (t) => {
+  const fixture = await project(t);
+  passed(fixture.build());
+  const css = await fixture.read('out/theme.css', null);
+  const compiled = await fixture.read('out/theme.json', null);
   for (const [invalid, diagnostic] of [
     ['{app.missing}', /app\.missing/u],
     ['{ki.foundation.onmars-v2.bg}', /private.*ki\.foundation\.onmars-v2\.bg/u],
@@ -93,12 +97,13 @@ test('S2: reports unresolved values, private references and invalid config versi
     ['var(--app-ink, #123456)', /unresolved.*--app-ink/u],
     ['{ki.text.high-em}', /cycle|circular/u],
   ]) {
-    const fixture = await project(t, { ki: { text: { 'high-em': value(invalid) } } });
+    await fixture.write('common.tokens.json', { ki: { text: { 'high-em': value(invalid) } } });
     failed(fixture.build(), diagnostic);
-    await assert.rejects(fixture.read('out/theme.css'), { code: 'ENOENT' });
+    assert.deepEqual(await fixture.read('out/theme.css', null), css);
+    assert.deepEqual(await fixture.read('out/theme.json', null), compiled);
   }
-  const fixture = await project(t, {}, { version: 2 });
-  failed(fixture.build(), /version/u);
+  const unsupported = await project(t, {}, { version: 2 });
+  failed(unsupported.build(), /version/u);
 });
 
 test('S3 S4: verifies complete stylesheets and reports separate text and non-text thresholds', async (t) => {
