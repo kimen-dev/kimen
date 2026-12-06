@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -73,7 +74,7 @@ export async function buildPackedConsumerExample() {
     await unpack(zod, tarballs, consumer, 'zod', env);
     // Only the build tool is supplied by the harness. The fixture bundles the
     // Kimen packages and zod from its own node_modules.
-    const esbuild = dirname(dirname(fileURLToPath(import.meta.resolve('esbuild'))));
+    const esbuild = dirname(createRequire(import.meta.url).resolve('esbuild/package.json'));
     await symlink(esbuild, join(consumer, 'node_modules/esbuild'), 'dir');
 
     await run(process.execPath, ['build.mjs'], { cwd: consumer, env });
