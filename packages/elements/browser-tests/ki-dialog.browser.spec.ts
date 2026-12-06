@@ -1840,7 +1840,7 @@ describe('ki-dialog in a real browser', () => {
       action.focus();
       await tabTo(player, backward);
       await traverseMediaControls(player, backward);
-      expect(activeElementDeep()).toBe(action);
+      await expect.poll(() => activeElementDeep()).toBe(action);
     },
   );
 
