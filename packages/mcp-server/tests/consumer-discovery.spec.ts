@@ -19,6 +19,14 @@ const created = createCatalog(
         props: {
           destination: { description: 'Delivery information.', format: 'url', type: 'string' },
         },
+        propGuidance: [
+          {
+            field: 'whenToUse',
+            text: 'Show the status for one delivery.',
+            props: [],
+            closedSafe: true,
+          },
+        ],
         slots: { '': 'Status text.' },
         tag,
         whenNotToUse: 'Keep essential instructions visible.',
@@ -153,6 +161,31 @@ it('S4: rejects URLs, undeclared actions and large inputs before returning a Vie
     }
   });
 });
+
+it.each([{}, { surface: artifact }])(
+  'S4: omits denied URL props from schema, guide and description',
+  async (surface) => {
+    await usingServer({ catalog, ...surface }, async (client) => {
+      const input = spec(tag);
+      expect(await readText(client, 'kimen://schema/ui-spec')).not.toContain('"destination"');
+      expect(await readText(client, 'kimen://guide/ui-spec')).not.toContain('`destination`');
+      const description = await client.callTool({
+        name: 'kimen_describe_component',
+        arguments: { tag },
+      });
+      expect(data(description)?.['props']).not.toHaveProperty('destination');
+      expect(data(await validate(client, input))?.['ok']).toBe(true);
+      expect(
+        data(
+          await validate(client, {
+            ...input,
+            root: { ...input.root, props: { destination: 'https://docs.example' } },
+          }),
+        )?.['ok'],
+      ).toBe(false);
+    });
+  },
+);
 
 it('S6: a native offer supplies its own verdict and has no MCP Apps render tool', async () => {
   const surface = {

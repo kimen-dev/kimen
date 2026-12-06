@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { defineKimenSurface, type KimenSurfaceArtifact } from '@kimen/adapter-mcp-apps';
 import {
   type Catalog,
+  type CatalogPropConstraint,
   catalogData,
   NATIVE_PRIMITIVE_TAGS,
   restrictCatalog,
@@ -44,24 +45,22 @@ export function discoveryOffer(options: KimenServerOptions | undefined): Discove
     throw new TypeError('The discovery catalog differs from the surface catalog');
   }
   const closedTree = native !== undefined || apps?.policy?.closedTree === true;
-  const icons = apps?.icons ?? native?.icons;
+  const icons = apps?.icons;
   const available = Object.entries(catalog.components).flatMap(([tag, entry]) => {
     if (closedTree && NATIVE_PRIMITIVE_TAGS.includes(tag)) return [];
-    // Use the catalog's own scheme check so older URL props without an explicit
-    // format also count. No string URL can pass the server's empty allowlist.
-    if (
-      Object.entries(entry.props).some(
-        ([name, prop]) =>
-          prop.required &&
-          prop.type === 'string' &&
-          validateCatalogProp(tag, name, 'urn:kimen', prop)?.code === 'url-scheme',
-      )
-    )
-      return [];
-    if (icons?.length !== 0) return [[tag, entry] as const];
-    if (tag === 'ki-icon' || entry.props['icon-name']?.required) return [];
-    const props = { ...entry.props };
-    delete props['icon-name'];
+    if (icons?.length === 0 && tag === 'ki-icon') return [];
+    const props: Record<string, CatalogPropConstraint> = {};
+    for (const [name, prop] of Object.entries(entry.props)) {
+      // Probe the same scheme rule for current and legacy URL constraints.
+      if (
+        (icons?.length === 0 && name === 'icon-name') ||
+        validateCatalogProp(tag, name, 'urn:kimen', prop)?.code === 'url-scheme'
+      ) {
+        if (prop.required) return [];
+      } else {
+        props[name] = prop;
+      }
+    }
     return [[tag, { ...entry, props }] as const];
   });
   const effective = restrictCatalog(catalog, Object.fromEntries(available));
