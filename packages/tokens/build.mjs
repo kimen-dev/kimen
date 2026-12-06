@@ -297,8 +297,9 @@ for (const [tag, sources] of sourcesByTag) {
     );
   }
   for (const name of names) splitNames.add(name);
+  // Keep one declaration per line while dropping repeated indentation from tag sheets.
   const content =
-    css ||
+    css.replaceAll(/^ +(?=--ki-)/gmu, '') ||
     `/* ${tag} has no component tokens. Load the core and its owning component's sheet. */\n`;
   await writeFile(new URL(`${tag}.css`, dist), content);
 }

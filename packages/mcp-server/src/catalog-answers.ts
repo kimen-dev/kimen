@@ -94,7 +94,13 @@ export function describeComponent(tag: string): ComponentDescription | undefined
       if (token === undefined) {
         throw new Error(`kimen-mcp: ${tag} has no token at index ${String(index)}`);
       }
-      return token;
+      const [name, description, base, material3Default] = token;
+      return {
+        name,
+        description,
+        default: base,
+        ...(material3Default === undefined ? {} : { material3Default }),
+      };
     }),
     whenNotToUse: entry.whenNotToUse,
     whenToUse: entry.whenToUse,

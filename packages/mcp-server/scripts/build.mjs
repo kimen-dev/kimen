@@ -84,7 +84,12 @@ async function manifestModuleSource() {
         const existing = tokenIndices.get(token.name);
         if (existing !== undefined) return existing;
         const index = tokenHooks.length;
-        tokenHooks.push(token);
+        const { name, description, default: base, material3Default } = token;
+        tokenHooks.push(
+          material3Default === undefined
+            ? [name, description, base]
+            : [name, description, base, material3Default],
+        );
         tokenIndices.set(token.name, index);
         return index;
       });
@@ -120,7 +125,8 @@ async function manifestModuleSource() {
     '',
     `export const SERVER_VERSION = ${JSON.stringify(version)};`,
     '',
-    `export const TOKEN_HOOKS: readonly TokenHook[] = ${JSON.stringify(tokenHooks, null, 2)};`,
+    'type TokenRow = readonly [name: string, description: string, defaultValue: string, material3Default?: string];',
+    `export const TOKEN_HOOKS: readonly TokenRow[] = ${JSON.stringify(tokenHooks, null, 2)};`,
     '',
     `export const COMPONENT_THEMING: Readonly<Record<string, ComponentTheming>> = ${JSON.stringify(sorted, null, 2)};`,
     '',
