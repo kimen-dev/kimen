@@ -99,6 +99,8 @@ const consumerBrowserInputs = new Set([
   'scripts/release/packed-consumer.mjs',
   'scripts/tests/consumer-contract.browser.spec.mjs',
   'scripts/tests/consumer-contract.test.mjs',
+  'scripts/tests/consumer-theme.browser.spec.mjs',
+  'scripts/tests/fixtures/consumer-theme.mjs',
   'scripts/tests/fixtures/consumer-contract.mjs',
 ]);
 const nativeInputs = [
