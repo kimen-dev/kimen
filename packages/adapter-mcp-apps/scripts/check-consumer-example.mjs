@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -12,18 +12,11 @@ const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const root = new URL('../../../', import.meta.url);
 const guide = new URL('site/docs/src/content/docs/guides/your-components.mdx', root);
 
-async function unpack(cwd, tarballs, consumer, name, env) {
-  const isWorkspacePackage = name.startsWith('@kimen/');
-  const { stdout } = await run(
-    isWorkspacePackage ? 'pnpm' : 'npm',
-    isWorkspacePackage
-      ? ['pack', '--json', '--pack-destination', tarballs]
-      : ['pack', cwd, '--offline', '--ignore-scripts', '--json', '--pack-destination', tarballs],
-    { cwd: isWorkspacePackage ? cwd : consumer, env },
-  );
-  const report = JSON.parse(stdout);
-  const { filename } = isWorkspacePackage ? report : report[0];
-  const target = join(consumer, 'node_modules', name);
+async function unpackWorkspacePackage(name, tarballs, consumer) {
+  const cwd = fileURLToPath(new URL(`packages/${name}`, root));
+  const { stdout } = await run('pnpm', ['pack', '--json', '--pack-destination', tarballs], { cwd });
+  const { filename } = JSON.parse(stdout);
+  const target = join(consumer, 'node_modules/@kimen', name);
   await mkdir(target, { recursive: true });
   await run('tar', ['-xf', resolve(tarballs, filename), '-C', target, '--strip-components=1']);
 }
@@ -53,31 +46,22 @@ export async function buildPackedConsumerExample() {
   try {
     const tarballs = join(temporary, 'tarballs');
     const consumer = join(temporary, 'consumer');
-    const env = {
-      ...process.env,
-      npm_config_cache: join(temporary, 'npm-cache'),
-      npm_config_userconfig: join(temporary, 'npmrc'),
-    };
-    await Promise.all([mkdir(tarballs), mkdir(consumer), writeFile(env.npm_config_userconfig, '')]);
+    await Promise.all([mkdir(tarballs), mkdir(consumer)]);
     await writeGuideFiles(consumer);
 
     for (const name of ['adapter-mcp-apps', 'catalog', 'elements', 'emitter', 'tokens']) {
-      await unpack(
-        fileURLToPath(new URL(`packages/${name}`, root)),
-        tarballs,
-        consumer,
-        `@kimen/${name}`,
-        env,
-      );
+      await unpackWorkspacePackage(name, tarballs, consumer);
     }
+    // The frozen install already extracted Zod's registry tarball. Copy its
+    // files into the consumer instead of asking npm to repack its own output.
     const zod = await realpath(join(packageRoot, 'node_modules/zod'));
-    await unpack(zod, tarballs, consumer, 'zod', env);
+    await cp(zod, join(consumer, 'node_modules/zod'), { recursive: true, dereference: true });
     // Only the build tool is supplied by the harness. The fixture bundles the
     // Kimen packages and zod from its own node_modules.
     const esbuild = dirname(createRequire(import.meta.url).resolve('esbuild/package.json'));
     await symlink(esbuild, join(consumer, 'node_modules/esbuild'), 'dir');
 
-    await run(process.execPath, ['build.mjs'], { cwd: consumer, env });
+    await run(process.execPath, ['build.mjs'], { cwd: consumer });
     const { surface, offer, orderResult } = await import(
       pathToFileURL(join(consumer, 'server.mjs')).href
     );
