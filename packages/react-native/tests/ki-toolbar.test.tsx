@@ -214,6 +214,29 @@ it('S14 uses the generated edge under increased contrast', async () => {
   expect(styles(surface()).borderColor).not.toBe(original);
 });
 
+it('S4 exposes Android overflow disclosure before opening and after dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(
+    <KiToolbar label="Formatting">
+      <KiButton>Bold</KiButton>
+      <KiButton>Italics</KiButton>
+      <KiButton>Insert link</KiButton>
+    </KiToolbar>,
+  );
+  await toolbarWidths(118, [44, 44, 44]);
+  const trigger = screen.getByRole('button', { name: 'More actions' });
+  const expand = { name: 'kimen-expand', label: 'Expand More actions' };
+  const collapse = { name: 'kimen-collapse', label: 'Collapse More actions' };
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+  await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: expand.name } });
+  expect(screen.getByRole('menuitem', { name: 'Italics' })).toBeOnTheScreen();
+  expect(trigger.props.accessibilityActions).toEqual([collapse]);
+  await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: collapse.name } });
+  expect(screen.queryByRole('menuitem', { name: 'Italics' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'More actions' })).toBe(trigger);
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+});
+
 it('retains the original toggle and callback when moving an action out of the menu', async () => {
   const onClick = jest.fn();
   await renderOverlay(

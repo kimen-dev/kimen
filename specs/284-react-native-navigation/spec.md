@@ -45,6 +45,8 @@ Feature: Native navigation and structure primitives
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-stack
 
 | Web S-ID | Applicability | Native evidence or reason |
@@ -89,14 +91,16 @@ Feature: Native navigation and structure primitives
 | S1 | Applies | Spacing and the explicit size apply to pilot buttons. |
 | S2 | Adapted | Inherit the first variant and size. Join the painted edges with square inner corners and retain individual touch targets and rounded outer corners. |
 | S3 | Applies | Spacing and the explicit size apply to pilot buttons. |
-| S4 | Adapted | The joined anchor opens the native menu without activating Save. React Native exposes the anchor’s expanded state and TalkBack Expand and Collapse actions on Android. The open panel exposes its menu role. The web trigger announces an explicit menu popup through `aria-haspopup="menu"`. |
+| S4 | Adapted | The joined anchor opens the native menu without activating Save. On iOS the anchor exposes its expanded state. Android offers a labeled TalkBack action for opening or closing the menu that clears when the anchor is unavailable. The open panel exposes its menu role. The web trigger announces an explicit menu popup through `aria-haspopup="menu"`. |
 | S5 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S6 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S7 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S8 | Adapted | Enabled actions stay individually operable in reading order in both modes. Tab, D-pad and Full Keyboard Access own traversal. |
 | S9 | Adapted | Name the group or toolbar on a separate screen-reader element. Android omits its unsupported group role. Children keep their own focus stops. |
-| S10 | Applies | Focusing the toggle shows its tooltip while preserving its accessible name and checked state. |
+| S10 | Adapted | Android focus shows the tooltip and preserves the toggle’s accessible name and checked state. On iOS, use a touch hold. iPhone Fabric emits View focus events only when its internal `enableImperativeFocus` flag is enabled. |
 | S11 | Adapted | Use native frame and separator tokens; authored children keep their own semantics. |
+
+[React Native’s iPhone Fabric focus events](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903) · [Default flag value](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
 
 ### ki-details
 
@@ -113,10 +117,10 @@ Feature: Native navigation and structure primitives
 | S8 | Adapted | The platform activates and traverses enabled summary buttons. |
 | S9 | Adapted | A rich summary stays visible and supplies the button name. The decorative chevron is hidden from assistive technology. |
 | S10 | Not applicable | Script-free HTML and browser find-in-page are browser facilities. |
-| S11 | Adapted | Native surface and active ink replace CSS backdrop and hover effects. |
+| S11 | Adapted | The surface supports a native linear gradient and the summary uses its themed hover colors when the host enables pointer delivery. Core View filters operate on the view and its descendants. They cannot filter content behind the surface. |
 | S12 | Adapted | The chevron is at inline end through native direction. |
 | S13 | Adapted | Disclosure updates are immediate, including under reduced motion. |
-| S14 | Not applicable | The platform owns hardware focus and does not expose CSS forced colors. |
+| S14 | Applies | Increased contrast keeps the disclosure boundary and keyboard focus indicator visible. |
 | S15 | Adapted | The summary is at least 44 dp tall. |
 | S17 | Adapted | Two native activations return to the initial disclosure state. |
 | S18 | Not applicable | The accordion composition owns these scenarios. |
@@ -160,13 +164,13 @@ Feature: Native navigation and structure primitives
 | S12 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S18 | Applies | Selection, disabled handling, fallback and callbacks carry over. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
-| S13 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S4 | Adapted | Android maps horizontal focus to the enabled destination. Activation selects the tab and changes the panel. |
+| S13 | Adapted | Android horizontal focus wraps around the strip and skips disabled tabs. Activation selects. |
 | S5 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
 | S14 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
-| S6 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S6 | Adapted | Android forward focus from the selected tab targets a paired passive panel. Other transitions follow platform traversal, and activation alone selects. |
 | S15 | Not applicable | Panel semantics and focus are covered at the panel entry. |
-| S16 | Adapted | Platform traversal visits enabled tabs in reading order; activation alone selects. |
+| S16 | Adapted | Android horizontal focus mirrors the reading direction. Activation selects. |
 | S7 | Adapted | The native tab list and tabs expose a name, role and selected state. |
 | S8 | Not applicable | Panel semantics and focus are covered at the panel entry. |
 | S9 | Adapted | The native token provider selects brand and scheme. |
@@ -185,13 +189,13 @@ Feature: Native navigation and structure primitives
 | S12 | Not applicable | These are tab list, pairing and panel contracts. |
 | S18 | Not applicable | These are tab list, pairing and panel contracts. |
 | S20 | Not applicable | JSX uses booleans and has no HTML attributes. |
-| S4 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
-| S13 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S4 | Adapted | Android maps horizontal focus to the enabled destination. Activation selects the tab and changes the panel. |
+| S13 | Adapted | Android horizontal focus wraps around the strip and skips disabled tabs. Activation selects. |
 | S5 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S14 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
 | S6 | Not applicable | These are tab list, pairing and panel contracts. |
 | S15 | Not applicable | These are panel contracts. |
-| S16 | Adapted | Disabled tabs cannot activate. Platform traversal and activation replace automatic arrow-key selection. |
+| S16 | Adapted | Android horizontal focus mirrors the reading direction. Activation selects. |
 | S7 | Adapted | Each native tab exposes its name and selected state. |
 | S8 | Not applicable | These are panel contracts. |
 | S9 | Not applicable | These are tab list, pairing and panel contracts. |
@@ -215,10 +219,10 @@ Feature: Native navigation and structure primitives
 | S5 | Not applicable | These are tab list and tab contracts. |
 | S14 | Not applicable | These are tab list and tab contracts. |
 | S6 | Not applicable | These are tab list and tab contracts. |
-| S15 | Adapted | The platform owns input focus. A separate panel label is a heading on iOS and a passive named element on Android. Verify with VoiceOver and TalkBack that the cue is announced and the panel controls remain independently reachable. |
+| S15 | Adapted | Android uses nextFocusForward from the selected tab to its named passive panel target. iOS presents the name as a VoiceOver heading. Its explicit focusable flag only applies to tvOS, and a passive heading lacks an interactive trait. Panels with controls retain separate traversal. [Android forward focus](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewManager.kt#L234) [iOS focusable flag](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L545) [iOS focus eligibility](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1435) |
 | S16 | Not applicable | These are tab list and tab contracts. |
 | S7 | Not applicable | These are tab list and tab contracts. |
-| S8 | Adapted | The selected panel has a heading on iOS and a passive named cue on Android. Verify on each platform that the cue names the selected tab, changes with selection and leaves the panel controls independently reachable. |
+| S8 | Applies | The active panel exposes its tab name and leaves its interactive descendants reachable. |
 | S9 | Not applicable | These are tab list and tab contracts. |
 | S10 | Not applicable | These are tab list and tab contracts. |
 | S11 | Not applicable | These are tab list and tab contracts. |
@@ -233,7 +237,7 @@ Feature: Native navigation and structure primitives
 | S2 | Adapted | Platform traversal reaches enabled tabs in order. Activation alone selects. |
 | S3 | Applies | Icon arrangement, accessible label and label requirement carry over. |
 | S4 | Adapted | Icon tabs still require visible content. Plain text names the tab and panel, or an authored accessibilityLabel names both when a component renders the visible label. |
-| S5 | Not applicable | CSS forced colors are browser-specific. |
+| S5 | Applies | Both native variants retain a distinct selection marker and label ink in increased contrast. |
 | S6 | Adapted | Token-backed primary indicator spans content; secondary spans the target. |
 | S7 | Adapted | Native direction mirrors the inline icon placement. |
 
@@ -262,7 +266,7 @@ Feature: Native navigation and structure primitives
 | S7 | Adapted | Native component tokens set the marker fill. |
 | S8 | Adapted | Native horizontal direction follows reading order. |
 | S9 | Not applicable | These are step link contracts covered at the step entry. |
-| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S10 | Applies | Increased contrast preserves the status glyphs and separate current and upcoming marker outlines. |
 | S11 | Adapted | Progress updates are immediate, including under reduced motion. |
 | S12 | Applies | Ordered progress, narrow disclosure, position updates and localisation carry over. |
 | S13 | Not applicable | These are step link contracts covered at the step entry. |
@@ -284,7 +288,7 @@ Feature: Native navigation and structure primitives
 | S7 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S8 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S9 | Adapted | Only a completed step with href creates a native link with a 44 dp minimum target. |
-| S10 | Not applicable | CSS forced colors are browser-specific. |
+| S10 | Applies | The step paints the corresponding status glyph or outline with the increased-contrast palette. |
 | S11 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S12 | Not applicable | These are responsive layout and progress contracts at the stepper entry. |
 | S13 | Adapted | An authored native link owns navigation and stays a single platform focus stop. |

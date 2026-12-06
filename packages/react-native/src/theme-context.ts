@@ -19,11 +19,19 @@ export interface NativeSafeAreaInsets {
   readonly end: number;
 }
 
+export interface DisclosureLabels {
+  readonly expand: string;
+  readonly collapse: string;
+  readonly expanded: string;
+  readonly collapsed: string;
+}
+
 interface Context {
   readonly value: KimenTheme;
   readonly scope: object;
   readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly safeAreaInsets?: NativeSafeAreaInsets | undefined;
+  readonly disclosureLabels: DisclosureLabels;
   readonly route?: ((href: string) => void) | undefined;
 }
 

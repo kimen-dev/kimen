@@ -16,6 +16,7 @@ export type KiCounterEvents = NonNullable<unknown>;
 
 export const KiCounter: StencilReactComponent<KiCounterElement, KiCounterEvents, Components.KiCounter> = /*@__PURE__*/ createComponent<KiCounterElement, KiCounterEvents, Components.KiCounter>({
     tagName: 'ki-counter',
+    propResetData: "{\"defaults\":{\"dot\":false,\"max\":99,\"tone\":\"danger\"},\"attributes\":{}}",
     elementClass: KiCounterElement,
     events: {} as KiCounterEvents,
     defineCustomElement: defineKiCounter,

@@ -6,6 +6,8 @@ import type { Route } from 'playwright';
 import type { ExampleLocation } from '../browser-tests/axe-known-findings.ts';
 import type { ExampleAudit, ExpectedExampleGlyph } from '../browser-tests/doc-example-command.d.ts';
 import { exampleContainer } from '../browser-tests/doc-example-markup.ts';
+import type { PaintClip } from '../browser-tests/doc-example-command.d.ts';
+import { capturePaint } from './paint-browser-command.ts';
 
 // Vite serves Animation builds outside the Elements root through its filesystem mount.
 const animationRuntime = new URL('../../animation/dist/components/', import.meta.url).pathname;
@@ -131,6 +133,9 @@ export const auditDocExample = defineBrowserCommand(
     });
     try {
       await example.clock.install();
+      await example.exposeFunction('kimenCaptureLabelPaint', (clip: PaintClip, scale?: number) =>
+        capturePaint(example, clip, scale),
+      );
       // Pass the authored source as data for the second, inert markup parse.
       await example.addInitScript(
         (input) => {

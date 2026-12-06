@@ -16,7 +16,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback, useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiTranscriptProps } from './generated/ki-transcript.js';
 import type { KiTranscriptProps } from './generated/ki-transcript.js';
-import { KiCopyButton } from './ki-copy-button.js';
+import { NamedCopyButton } from './copy-control.js';
 import { KiInput } from './ki-input.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -129,7 +129,7 @@ export function KiTranscript(props: KiTranscriptProps) {
           {resolved.heading}
         </Text>
         {resolved.writeClipboard && copy ? (
-          <KiCopyButton
+          <NamedCopyButton
             size="sm"
             label={resolved.copyLabel}
             copyErrorLabel={resolved.copyErrorLabel}

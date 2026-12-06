@@ -1,6 +1,7 @@
-import { use, useState } from 'react';
+import { use, useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { resolveKiTabProps } from './generated/ki-tab.js';
@@ -21,6 +22,14 @@ export function KiTab(props: KiTabProps): ReactElement | null {
   const [focused, setFocused] = useState(false);
   const name = tabName(resolved);
   const label = presentation?.label ?? name.label;
+  const recordTarget = presentation?.recordTarget;
+  const targetKey = presentation?.targetKey;
+  const bindTarget = useCallback(
+    (target: OverlayFocusTarget | null) => {
+      if (targetKey !== undefined) recordTarget?.(targetKey, target);
+    },
+    [recordTarget, targetKey],
+  );
   if (name.unlabeledIcon) return null;
   const active = presentation?.selected ?? selected;
   const available = presentation?.focusable ?? !disabled;
@@ -54,6 +63,8 @@ export function KiTab(props: KiTabProps): ReactElement | null {
 
   return (
     <Pressable
+      ref={recordTarget && Platform.OS === 'android' ? bindTarget : undefined}
+      {...presentation?.navigation}
       accessibilityRole="tab"
       accessibilityLabel={label ? label : undefined}
       accessibilityState={{ disabled: !available, selected: active }}

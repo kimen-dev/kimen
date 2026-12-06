@@ -34,17 +34,17 @@ it.each([{ src }, { src, segments: 'invalid' }, {}])(
     expect(surface.childElementCount).toBe(0);
     expect(defineKimenSurface().validate(transcript({ src, segments })).ok).toBe(true);
     expect(bridge.receive(toolResult(transcript({ src, segments }))).ok).toBe(true);
-    expect(surface.querySelector('ki-transcript')?.getAttribute('segments')).toBe(segments);
+    const displayed = surface.querySelector('ki-transcript');
+    expect(displayed?.getAttribute('segments')).toBe(segments);
 
     // An update is independently validated against the new live tree.
     const update = toolResult(transcript({ segments }), undefined, {
       baseRevision: 1,
       batch: { ops: [{ op: 'set', id: 'captions', props: { segments: 'invalid' } }] },
     });
-    expect(bridge.receive(update).ok).toBe(true);
-    expect(refusals).toContainEqual(
-      expect.objectContaining({ reason: 'update-not-applied', value: 'missing-required-prop' }),
-    );
-    expect(surface.querySelector('ki-transcript')?.getAttribute('segments')).toBe(segments);
+    expect(bridge.receive(update).ok).toBe(false);
+    expect(refusals.at(-1)?.reason).toBe('missing-required-prop');
+    expect(surface.querySelector('ki-transcript')).toBe(displayed);
+    expect(displayed?.getAttribute('segments')).toBe(segments);
   },
 );

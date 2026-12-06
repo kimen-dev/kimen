@@ -3,9 +3,7 @@ import { Build } from '@stencil/core';
 /** Whether this component is running in Stencil's server renderer. */
 export const isServer = !Build.isBrowser;
 
-/** Read inherited markup direction before layout is available. */
+/** Resolve direction when handling keyboard input in the browser. */
 export function isRtl(host: HTMLElement): boolean {
-  return isServer
-    ? host.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl'
-    : getComputedStyle(host).direction === 'rtl';
+  return getComputedStyle(host).direction === 'rtl';
 }

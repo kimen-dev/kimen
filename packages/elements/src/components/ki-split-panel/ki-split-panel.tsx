@@ -2,6 +2,7 @@ import '../../../icons/ellipsis.js';
 
 import { Component, Element, Event, Prop, h, type EventEmitter } from '@stencil/core';
 
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -239,7 +240,7 @@ export class KiSplitPanel {
     const current = this.visiblePosition;
     switch (event.key) {
       case 'Enter':
-        if (event.repeat) return;
+        if (consumeRepeatedEnter(event)) return;
         this.collapsed = !this.collapsed;
         this.endCollapsed = false;
         break;

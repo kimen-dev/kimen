@@ -1,4 +1,6 @@
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { anchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import {
   endKeyboardPress,
@@ -92,7 +94,8 @@ export class KiFabMenuItem {
   };
 
   private readonly onLinkKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== ' ' || event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || consumeRepeatedEnter(event)) return;
+    if (event.key !== ' ') return;
     event.preventDefault();
     if (!event.repeat && event.currentTarget instanceof HTMLAnchorElement) {
       event.currentTarget.click();

@@ -12,9 +12,12 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+
 import '../../../icons/x.js';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
+import { submitImplicitly } from '../../utils/implicit-submit';
 import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
 
 import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
@@ -200,6 +203,12 @@ export class KiCombobox {
 
   private get selected(): string[] {
     return Array.isArray(this.value) ? this.value : normalizedValues(this.value, this.multiple);
+  }
+
+  private get committedText(): string {
+    if (this.multiple) return '';
+    const [value] = this.selected;
+    return value === undefined ? '' : this.labelFor(value);
   }
 
   private get choices(): Choice[] {
@@ -412,6 +421,55 @@ export class KiCombobox {
     this.openChoices();
   }
 
+  private resolveQuery(): void {
+    if (this.query === undefined) return;
+    const text = this.query.trim().toLowerCase();
+    const choices = text ? this.choices.filter(({ disabled }) => !disabled) : [];
+    const option =
+      choices.find(({ id, label }) => id !== 'custom' && label.toLowerCase() === text) ??
+      (this.filter === 'none'
+        ? choices.find(({ value }) => value.toLowerCase() === text)
+        : undefined) ??
+      choices.find(({ id }) => id === 'custom');
+    const selected = this.selected;
+    this.dismiss();
+
+    if (option && !selected.includes(option.value)) {
+      this.commit(chooseComboboxValue(selected, option.value, this.multiple));
+    }
+  }
+
+  private onEnter(event: KeyboardEvent): void {
+    if (consumeRepeatedEnter(event)) return;
+    if (this.loading && this.query !== undefined) {
+      event.preventDefault();
+      return;
+    }
+    const active = this.open && this.choices.find((choice) => choice.id === this.activeId);
+    if (active) {
+      event.preventDefault();
+      this.choose(active);
+      return;
+    }
+
+    const form = this.internals.form;
+    if (
+      form &&
+      (!this.open || this.query !== undefined) &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
+      this.resolveQuery();
+      // Submission handlers may inspect the editor before the next render.
+      if (this.input) this.input.value = this.committedText;
+      submitImplicitly(form, event);
+    } else if (this.open) {
+      event.preventDefault();
+    }
+  }
+
   private onKeyDown(event: KeyboardEvent): void {
     if (this.unavailable || event.defaultPrevented || event.isComposing) return;
     if (event.key === 'Tab') {
@@ -440,10 +498,8 @@ export class KiCombobox {
         this.commit([]);
         this.query = undefined;
       }
-    } else if (event.key === 'Enter' && this.open) {
-      event.preventDefault();
-      const active = this.choices.find((choice) => choice.id === this.activeId);
-      if (active) this.choose(active);
+    } else if (event.key === 'Enter') {
+      this.onEnter(event);
     } else if (event.key === 'Backspace' && this.multiple && !this.input?.value) {
       const selected = this.selected;
       if (selected.length) {
@@ -517,10 +573,7 @@ export class KiCombobox {
 
   render() {
     const selected = this.selected;
-    const selectedValue = selected[0];
-    const display =
-      this.query ??
-      (this.multiple || selectedValue === undefined ? '' : this.labelFor(selectedValue));
+    const display = this.query ?? this.committedText;
     const choices = this.open ? this.choices : [];
     const active = choices.find((choice) => choice.id === this.activeId && !choice.disabled);
     const error = Build.isBrowser

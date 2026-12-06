@@ -19,6 +19,7 @@ export type KiChartEvents = {
 
 export const KiChart: StencilReactComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'> = /*@__PURE__*/ createComponent<KiChartElement, KiChartEvents, Components.KiChart, 'type' | 'heading' | 'description'>({
     tagName: 'ki-chart',
+    propResetData: "{\"defaults\":{\"chartRoleLabel\":\"chart\",\"conversionLabel\":\"Continue\",\"countLabel\":\"Count\",\"denseLabel\":\"This chart has too many cells to plot. Open View data to read the values.\",\"dropOffLabel\":\"Drop-off\",\"emptyLabel\":\"No data to display\",\"headingLevel\":3,\"hideDataLabel\":\"Hide data\",\"keyboardLabel\":\"Use the arrow keys to inspect values. Press Enter to select a value.\",\"legendLabel\":\"Legend\",\"missingValueLabel\":\"—\",\"noDataLabel\":\"No data\",\"orientation\":\"vertical\",\"otherLabel\":\"Other\",\"rangeLabel\":\"Range\",\"referenceLabel\":\"Reference value\",\"shareLabel\":\"Share\",\"sourceLabel\":\"Source\",\"stacked\":false,\"targetLabel\":\"Target\",\"totalLabel\":\"Total\",\"valueLabel\":\"Value\",\"viewDataLabel\":\"View data\"},\"attributes\":{\"allowedUrlOrigins\":null,\"axes\":null,\"color\":null,\"data\":null,\"domain\":null,\"hrefField\":null,\"label\":null,\"line\":null,\"links\":null,\"markers\":null,\"nodes\":null,\"resolveSource\":null,\"size\":null,\"statuses\":null,\"summary\":null,\"x\":null,\"y\":null}}",
     elementClass: KiChartElement,
     events: {
       onKiSelect: 'ki-select'

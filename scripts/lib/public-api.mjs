@@ -246,6 +246,14 @@ function validateStylesheets(packageName, packageSurface) {
           `${packageName}.stylesheets.${subpath} is a style contract and must publish no token contexts`,
         );
       }
+      if (
+        stylesheet.nativeButton !== undefined &&
+        (stylesheet.anchorButton !== true || stylesheet.nativeButton !== true)
+      ) {
+        throw new TypeError(
+          `${packageName}.stylesheets.${subpath}.nativeButton must be true on an anchor button stylesheet`,
+        );
+      }
       // The first anchor button snapshot had only the stylesheet marker.
       if (stylesheet.nativeControls === true || stylesheet.attributeValues !== undefined) {
         const path = `${packageName}.stylesheets.${subpath}.attributeValues`;
@@ -778,6 +786,10 @@ function compareOptInStylesheets(before, after, path, packageName, addChange) {
       return;
     }
   }
+  if (before.nativeButton !== after.nativeButton) {
+    if (after.nativeButton) addChange('minor', [...path, 'nativeButton'], 'added', packageName);
+    else addChange('major', [...path, 'nativeButton'], 'removed', packageName);
+  }
   const beforeValues = before.attributeValues ?? {};
   const afterValues = after.attributeValues ?? {};
   for (const name of new Set([...Object.keys(beforeValues), ...Object.keys(afterValues)])) {
@@ -802,7 +814,7 @@ function compareOptInStylesheets(before, after, path, packageName, addChange) {
   changedUnknownKeys(
     before,
     after,
-    new Set(['target', 'anchorButton', 'nativeControls', 'attributeValues']),
+    new Set(['target', 'anchorButton', 'nativeControls', 'nativeButton', 'attributeValues']),
     path,
     addChange,
     packageName,

@@ -1,17 +1,29 @@
 // @native:ki-input
 // @spec:003-ki-input
 
+import { KiButton } from '@kimen/react-native/ki-button';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
+import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Platform, Text } from 'react-native';
 
 import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-input';
-import { fields, renderFields } from './fields-support.js';
-import { first, hosts, state, styles } from './support.js';
+import {
+  expectMaterialFieldGeometry,
+  expectOnmarsFieldGeometry,
+  fields,
+  fieldSizes,
+  renderFields,
+} from './fields-support.js';
+import { first, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const editor = () => screen.getByLabelText('Email');
 
@@ -62,9 +74,10 @@ it('S3 S4 S7 S11 S22 S24 guards disabled and read-only input', async () => {
     fields(<KiInput label="Email" value="saved" readonly onInput={input} />, [tokens]),
   );
   expect(state(editor()).disabled).toBe(false);
-  expect(editor()).toHaveProp('editable', false);
-  expect(editor()).toHaveProp('value', 'saved');
-  await fireEvent.changeText(editor(), 'override');
+  expect(editor()).toHaveProp('focusable', true);
+  const readonlyInput = screen.getByDisplayValue('saved');
+  expect(readonlyInput).toHaveProp('editable', false);
+  await fireEvent.changeText(readonlyInput, 'override');
   expect(input).not.toHaveBeenCalled();
   await view.rerender(fields(<KiInput label="Email" value="saved" />, [tokens]));
   await fireEvent(editor(), 'focus');
@@ -99,7 +112,7 @@ it('S5 S6 S10 S23 S25 S33 S34 exposes type, label and autofill independently', a
   expect(editor()).toHaveProp('secureTextEntry', false);
 });
 
-it('S16 S17 S18 S29 S30 S31 S32 applies appearance, error and layout tokens', async () => {
+it('S16 S17 S18 S29 S32 applies appearance, error and layout tokens', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const control = (
     <KiInput
@@ -169,3 +182,215 @@ it('S10 announces the localized required instruction and the AI affix independen
   expect(screen.getByLabelText('Destino (obligatorio)')).toBeOnTheScreen();
   expect(screen.getByLabelText('Sugerido por IA')).toHaveProp('accessible', true);
 });
+
+it.each(fieldSizes)(
+  'S30 preserves onmars %s corners and bottom edge while showing focus',
+  (size, radius) =>
+    expectOnmarsFieldGeometry(
+      (appearance) => <KiInput label="Geometry" size={size} appearance={appearance} />,
+      [tokens],
+      radius,
+    ),
+);
+
+it.each(fieldSizes.map(([size]) => size))(
+  'S31 keeps Material 3 %s geometry and thickens the filled focus indicator',
+  (size) =>
+    expectMaterialFieldGeometry(
+      (appearance) => <KiInput label="Geometry" size={size} appearance={appearance} />,
+      [materialTokens],
+      'ki-input',
+    ),
+);
+
+it.each(['', 'saved'])(
+  'S22 paints an Android read-only field on focus and clears it on blur (%j)',
+  async (value) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const input = jest.fn();
+    await renderFields(<KiInput label="Email" value={value} readonly onInput={input} />, [tokens]);
+    const hasRing = () => hosts('View').some((node) => Number(styles(node).outlineWidth) > 0);
+    expect(hasRing()).toBe(false);
+    await fireEvent(editor(), 'focus');
+    expect(hasRing()).toBe(true);
+    await fireEvent.changeText(editor(), 'edited');
+    expect(input).not.toHaveBeenCalled();
+    await fireEvent(editor(), 'blur');
+    expect(hasRing()).toBe(false);
+  },
+);
+
+it('S8 S12 S13 S14 S21 S26 S27 S28 validates the editor action and submits readonly text', async () => {
+  const email = { name: 'email', defaultValue: '' };
+  const readonly = { name: 'reference' };
+  const empty = { name: 'empty' };
+  const form = await renderAuthoredForm(
+    <>
+      <KiInput {...email} label="Email" type="email" required errorText="Enter a valid email" />
+      <KiInput {...readonly} label="Reference" readonly value="A7" />
+      <KiInput {...empty} label="Empty reference" required readonly />
+    </>,
+    [tokens],
+  );
+  const editor = () => screen.getByLabelText('Email (required)');
+  expect(screen.queryByText('Enter a valid email')).toBeNull();
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Email: Enter a valid email' })).toBeTruthy();
+  await fireEvent.changeText(editor(), 'wrong');
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).not.toHaveBeenCalled();
+  await fireEvent.changeText(editor(), 'person@example.test');
+  await fireEvent(editor(), 'submitEditing');
+  expect(form.submitted).toHaveBeenCalledWith({
+    values: { email: 'person@example.test', reference: 'A7', empty: '' },
+  });
+  await form.reset();
+  expect(editor().props.value).toBe('');
+  expect(screen.queryByText('Enter a valid email')).toBeNull();
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiInput {...{ name: 'choice' }} label="Choice" value="north" required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it.each([false, true])(
+  'S8 respects the first explicit submit action when disabled is %s',
+  async (disabled) => {
+    const firstAction = jest.fn();
+    const secondAction = jest.fn();
+    const form = await renderAuthoredForm(
+      <KiInput label="Field" name="answer" defaultValue="North" />,
+      [tokens, buttonTokens, spinnerTokens],
+      <>
+        <KiButton
+          type="submit"
+          disabled={disabled}
+          onClick={firstAction}
+          name="route"
+          value="first"
+        >
+          First
+        </KiButton>
+        <KiButton type="submit" onClick={secondAction}>
+          Second
+        </KiButton>
+      </>,
+    );
+    await fireEvent(screen.getByLabelText('Field'), 'submitEditing');
+    expect(firstAction).toHaveBeenCalledTimes(disabled ? 0 : 1);
+    expect(secondAction).not.toHaveBeenCalled();
+    expect(form.submitted.mock.calls).toEqual(
+      disabled ? [] : [[{ values: { answer: 'North', route: 'first' } }]],
+    );
+  },
+);
+
+it('S12 submits the text that remains visible before the host echoes it', async () => {
+  const form = await renderAuthoredForm(
+    <KiInput name="email" label="Email" required value="" onInput={jest.fn()} />,
+    [tokens],
+  );
+  await fireEvent.changeText(screen.getByLabelText('Email (required)'), 'pending');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { email: 'pending' } });
+  expect(await form.entries()).toEqual([['email', 'pending']]);
+});
+
+it.each([false, true])(
+  'S8 S12 submits the controlled draft on Enter before the host echoes it (authored action: %s)',
+  async (authoredAction) => {
+    const change = jest.fn();
+    const form = await renderAuthoredForm(
+      <KiInput name="route" label="Route" value="North" onChange={change} />,
+      [tokens, buttonTokens, spinnerTokens],
+      authoredAction ? (
+        <KiButton name="action" value="save" type="submit">
+          Save
+        </KiButton>
+      ) : undefined,
+    );
+    const input = screen.getByLabelText('Route');
+    await fireEvent.changeText(input, 'South');
+    expect(input).toHaveProp('value', 'South');
+    await fireEvent(input, 'submitEditing', { nativeEvent: { text: 'South' } });
+    expect(form.submitted.mock.calls).toEqual([
+      [{ values: authoredAction ? { route: 'South', action: 'save' } : { route: 'South' } }],
+    ]);
+    await fireEvent(input, 'blur');
+    expect(change.mock.calls).toEqual([[{ value: 'South' }]]);
+    expect(input).toHaveProp('value', 'North');
+  },
+);
+
+it('S28 validates absolute URLs with React Native’s URL installed', async () => {
+  const rn = jest.requireActual<{ URL: typeof URL }>('react-native/Libraries/Blob/URL');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'URL');
+  Object.defineProperty(globalThis, 'URL', { configurable: true, value: rn.URL, writable: true });
+  try {
+    const form = await renderAuthoredForm(
+      <KiInput name="site" label="Site" type="url" errorText="Enter an absolute URL" />,
+      [tokens],
+    );
+    const input = screen.getByLabelText('Site');
+    for (const invalid of ['example.test/path', 'https://example.test:99999']) {
+      await fireEvent.changeText(input, invalid);
+      await form.submit();
+      expect(form.submitted).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Site: Enter an absolute URL' })).toBeTruthy();
+    }
+    for (const valid of ['https://example.test/path', 'mailto:team@example.test']) {
+      await fireEvent.changeText(input, valid);
+      await form.submit();
+      expect(form.submitted).toHaveBeenLastCalledWith({ values: { site: valid } });
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'URL', original);
+  }
+});
+
+it.each([false, true])(
+  'S8 respects reordered keyed submit actions, first disabled is %s',
+  async (disabled) => {
+    const submit = jest.fn();
+    const draft = jest.fn();
+    const publish = jest.fn();
+    const groups = [tokens, formTokens, buttonTokens, spinnerTokens];
+    const actions = [
+      <KiButton key="draft" type="submit" name="action" value="draft" onClick={draft}>
+        Save draft
+      </KiButton>,
+      <KiButton
+        key="publish"
+        type="submit"
+        name="action"
+        value="publish"
+        onClick={publish}
+        disabled={disabled}
+      >
+        Publish
+      </KiButton>,
+    ];
+    const form = (moved: boolean) => (
+      <KiForm onKiSubmit={submit} actions={moved ? [...actions].reverse() : actions}>
+        <KiInput name="title" label="Title" value="Article" />
+      </KiForm>
+    );
+    const view = await renderThemed(form(false), { groups });
+    await view.rerender(themed(form(true), { groups }));
+    await fireEvent(screen.getByLabelText('Title'), 'submitEditing');
+    expect(draft).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledTimes(disabled ? 0 : 1);
+    expect(submit.mock.calls).toEqual(
+      disabled ? [] : [[{ values: { title: 'Article', action: 'publish' } }]],
+    );
+  },
+);

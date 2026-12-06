@@ -58,8 +58,11 @@ function loadSsrAssets(workspace: string) {
     for (const sheet of fixture.sheets) {
       const file = `${sheet}.css`;
       const url = `/__kimen_ssr__/tokens/${file}`;
-      if (!assets.has(url))
-        assets.set(url, { body: readFileSync(join(tokenCss, file), 'utf8'), mime: 'text/css' });
+      if (!assets.has(url)) {
+        const directory =
+          sheet === 'anchor-button' ? join(workspace, 'packages/tokens/css') : tokenCss;
+        assets.set(url, { body: readFileSync(join(directory, file), 'utf8'), mime: 'text/css' });
+      }
     }
   }
 
@@ -190,6 +193,116 @@ async function withSsrFixture<T>(
     },
   );
 }
+
+export const ssrEarlyNativeControls = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'early-native-controls', async ({ fixture, errors, release }) => {
+    const checkbox = fixture.locator('ki-checkbox input');
+    const toggle = fixture.locator('ki-switch input');
+    const input = fixture.locator('ki-input input');
+    const radio = fixture.locator('ki-radio[value="eu"] input');
+    const select = fixture.locator('ki-select select');
+    await checkbox.check();
+    await toggle.uncheck();
+    await input.fill('Early edit');
+    await input.evaluate((field: HTMLInputElement) => field.setSelectionRange(1, 5));
+    await radio.check();
+    await select.selectOption('two');
+    await checkbox.focus();
+    const fields = [checkbox, toggle, input, radio, select];
+    const original = await Promise.all(fields.map((field) => field.elementHandle()));
+    const form = fixture.locator('#native-edits');
+    const values = () => form.evaluate((node: HTMLFormElement) => Array.from(new FormData(node)));
+    const before = await values();
+    release();
+    await waitForUpgrade(fixture, [
+      'ki-checkbox',
+      'ki-switch',
+      'ki-input',
+      'ki-radio-group',
+      'ki-select',
+    ]);
+    await fixture.locator('ki-select [part="trigger"]').waitFor({ state: 'visible' });
+    await fixture.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    const same = await Promise.all(
+      fields.map((field, index) =>
+        field.evaluate((node, previous) => node === previous, original[index]),
+      ),
+    );
+    const focused = await checkbox.evaluate((node) => node.matches(':focus'));
+    const selection = await input.evaluate((node: HTMLInputElement) => [
+      node.selectionStart,
+      node.selectionEnd,
+    ]);
+    const checked = await Promise.all([
+      checkbox.isChecked(),
+      toggle.isChecked(),
+      radio.isChecked(),
+    ]);
+    const after = await values();
+    await form.evaluate((node: HTMLFormElement) => node.reset());
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector<HTMLFormElement>('#native-edits');
+      return form && new FormData(form).get('choice') === 'one';
+    });
+    return { before, after, reset: await values(), same, focused, selection, checked, errors };
+  }),
+);
+
+export const ssrRatingUpgrade = defineBrowserCommand(async ({ page }, name: string) =>
+  withSsrFixture(page, 'delayed', name, async ({ fixture, errors, release }) => {
+    const form = fixture.locator('form');
+    const picked = fixture.getByRole('radio', { name: '3 stars', exact: true });
+    const original = await picked.elementHandle();
+    await picked.check();
+    release();
+    await waitForUpgrade(fixture, ['ki-rating']);
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector('form');
+      return form && new FormData(form).has('score');
+    });
+    const same = await picked.evaluate((radio, previous) => radio === previous, original);
+    const checked = await picked.isChecked();
+    const submitted = await form.evaluate((node: HTMLFormElement) =>
+      new FormData(node).get('score'),
+    );
+    await form.evaluate((node: HTMLFormElement) => node.reset());
+    await fixture.waitForFunction(() => {
+      const form = document.querySelector('form');
+      const restored = form?.querySelector('ki-rating')?.shadowRoot?.querySelector('input:checked');
+      return (
+        form && restored?.getAttribute('value') === '2' && new FormData(form).get('score') === '2'
+      );
+    });
+    const reset = await form.evaluate((node: HTMLFormElement) => new FormData(node).get('score'));
+    return { same, checked, submitted, reset, errors };
+  }),
+);
+
+export const ssrAlertDismiss = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'alert-dismiss', async ({ fixture, errors, release }) => {
+    const dismiss = fixture.locator('ki-alert [part="dismiss"]');
+    await dismiss.waitFor({ state: 'attached' });
+    await fixture.locator('#before').focus();
+    await fixture.keyboard.press('Tab');
+    const skipped = await fixture
+      .locator('#after')
+      .evaluate((link) => link === document.activeElement);
+    const original = await dismiss.elementHandle();
+    release();
+    await waitForUpgrade(fixture, ['ki-alert']);
+    await fixture.locator('#before').focus();
+    await fixture.keyboard.press('Tab');
+    const focused = await dismiss.evaluate(
+      (button, previous) => button === previous && button.matches(':focus'),
+      original,
+    );
+    await fixture.keyboard.press('Enter');
+    await dismiss.waitFor({ state: 'detached' });
+    return { skipped, focused, errors };
+  }),
+);
 
 export const ssrBadgePilot = defineBrowserCommand(async ({ page }, mode: SsrMode) =>
   withSsrFixture(page, mode, 'badge', async ({ fixture, url, errors, release }) => {
@@ -323,6 +436,23 @@ export const ssrForm = defineBrowserCommand(
     }),
 );
 
+export const ssrNativeSubmit = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'disabled', 'form-submit', async ({ fixture, errors }) => {
+    const sentinel = await fixture.locator('#script-sentinel').textContent();
+    await fixture.getByRole('textbox', { name: 'Topic' }).fill('Early edit');
+    await fixture.getByRole('checkbox', { name: 'Updates' }).check();
+    const button = fixture.getByRole('button', { name: 'Save preferences' });
+    const rounded = await button.evaluate(
+      (element) => Number.parseFloat(getComputedStyle(element).borderStartStartRadius) > 0,
+    );
+    await Promise.all([
+      fixture.waitForURL((next) => next.searchParams.has('topic')),
+      button.click(),
+    ]);
+    return { sentinel, rounded, values: [...new URL(fixture.url()).searchParams], errors };
+  }),
+);
+
 export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) =>
   withSsrFixture(page, mode, 'booleans', async ({ fixture, errors }) => {
     if (mode === 'normal') await waitForUpgrade(fixture, ['ki-input', 'ki-toast']);
@@ -356,6 +486,7 @@ export const ssrBooleans = defineBrowserCommand(async ({ page }, mode: SsrMode) 
 export const ssrCssExperiment = defineBrowserCommand(
   async ({ page }, fixtureName: 'inline' | 'linked', mode: 'disabled' | 'normal') =>
     withSsrFixture(page, mode, fixtureName, async ({ fixture, errors }) => {
+      const link = fixture.locator('ki-button').first().getByRole('link');
       if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
       const read = async () => {
         await fixture.waitForFunction(() =>
@@ -369,17 +500,16 @@ export const ssrCssExperiment = defineBrowserCommand(
             );
           }),
         );
-        return fixture.evaluate(() => {
-          const root = document.querySelector('ki-button')?.shadowRoot;
-          const button = root?.querySelector('button');
-          const style = button && getComputedStyle(button);
+        return link.evaluate((node) => {
+          const root = node.getRootNode() as ShadowRoot;
+          const style = getComputedStyle(node);
           const navigation = performance.getEntriesByType(
             'navigation',
           )[0] as PerformanceNavigationTiming;
           return {
-            appearance: style ? [style.backgroundColor, style.color, style.blockSize] : null,
-            inlineStyles: root?.querySelectorAll('style').length ?? 0,
-            links: root?.querySelectorAll('link[rel="stylesheet"]').length ?? 0,
+            appearance: [style.backgroundColor, style.color, style.blockSize],
+            inlineStyles: root.querySelectorAll('style').length,
+            links: root.querySelectorAll('link[rel="stylesheet"]').length,
             parserMs: navigation.domInteractive - navigation.responseEnd,
             shadowRequests: performance
               .getEntriesByType('resource')
@@ -392,6 +522,10 @@ export const ssrCssExperiment = defineBrowserCommand(
       await fixture.reload();
       if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
       const warm = await read();
+      if (mode === 'disabled') {
+        await link.click();
+        await fixture.waitForURL(/#details$/u);
+      }
       return { cold, warm, errors };
     }),
 );
@@ -455,7 +589,13 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
           variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
         }
       }
-      const invalidSelectRing = await ring('#country [part="trigger"]');
+      const selectRing = async (id: string) => {
+        const native = fixture.locator(`#${id} .native-fallback`);
+        if (await native.isVisible())
+          return native.evaluate((node) => getComputedStyle(node).boxShadow);
+        return ring(`#${id} [part="trigger"]`);
+      };
+      const invalidSelectRing = await selectRing('country');
       return {
         corrections,
         variantPaint,
@@ -467,8 +607,7 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          invalidSelectRing !== 'none' &&
-          invalidSelectRing !== (await ring('#valid-country [part="trigger"]')),
+          invalidSelectRing !== 'none' && invalidSelectRing !== (await selectRing('valid-country')),
         groupPaint: await fixture
           .locator('#regions')
           .getByRole('group', { name: 'Regions', exact: true })
@@ -574,6 +713,28 @@ export const ssrVisibleInitialStates = defineBrowserCommand(
       for (const selector of hidden) await fixture.locator(selector).waitFor({ state: 'hidden' });
       return errors;
     }),
+);
+
+export const ssrCalendarWeek = defineBrowserCommand(async ({ page }) =>
+  withSsrFixture(page, 'delayed', 'calendar-week', async ({ fixture, errors, release }) => {
+    const grid = fixture.locator('ki-calendar').getByRole('grid');
+    const firstDay = grid.getByRole('gridcell').first();
+    const releaseAction = firstDay.getByRole('button', { name: /Release/u });
+    const readWeek = async () => ({
+      heading: await grid.getByRole('columnheader').first().getAttribute('aria-label'),
+      date: await firstDay.getAttribute('data-date'),
+      releaseInFirstCell: await releaseAction.isVisible(),
+      nextReleaseVisible: await grid.getByRole('button', { name: /Next release/u }).isVisible(),
+    });
+    const before = await readWeek();
+    release();
+    await waitForUpgrade(fixture, ['ki-calendar']);
+    await fixture
+      .locator('ki-calendar[data-visible-range="2026-11-15/2026-11-22"]')
+      .waitFor({ state: 'attached' });
+    await releaseAction.waitFor({ state: 'visible' });
+    return { before, after: await readWeek(), errors };
+  }),
 );
 
 export const ssrDateInvokers = defineBrowserCommand(async ({ page }, name: string) =>

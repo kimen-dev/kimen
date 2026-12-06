@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, expect, it } from 'vitest';
 
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Test the shipped Elements entry in a host.
+import '../../elements/icons/minus.js';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Test the shipped Elements entry in a host.
 import { defineWithDependencies } from '../../elements/loader/with-dependencies.js';
 import { catalogData, preflightUiSpec, renderUiSpec, selectSpecIcons } from '../src/index.js';
 
@@ -62,16 +64,15 @@ it('S3: the documented glyph selection excludes glyphs supplied by registration'
   const icon = (name: string) =>
     preflightUiSpec({ version: 1, root: { component: 'ki-icon', props: { name } } }, { catalog });
 
-  expect(icon('plus').ok).toBe(false);
-  await defineWithDependencies(['ki-number-input']);
-  expect(icon('plus').ok).toBe(true);
+  await defineWithDependencies(['ki-filter-bar']);
+  expect(icon('search').ok).toBe(true);
 
   expect(selection).toEqual(['minus']);
   selectSpecIcons(selection);
 
-  expect(icon('plus')).toMatchObject({
+  expect(icon('search')).toMatchObject({
     ok: false,
-    diagnostics: [{ rule: 'unavailable-icon', path: 'root.props.name', value: 'plus' }],
+    diagnostics: [{ rule: 'unavailable-icon', path: 'root.props.name', value: 'search' }],
   });
   expect(icon('minus').ok).toBe(true);
   expect(documentedIconSelection('../../elements/llms/register-a-catalog-subset.md')).toEqual(

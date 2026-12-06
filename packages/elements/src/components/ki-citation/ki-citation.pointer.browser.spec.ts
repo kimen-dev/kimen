@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:110-ki-sources
 import { expect, it, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -11,7 +12,7 @@ const browser = commands as unknown as {
 
 it('S14 activates on a coarse pointer without a hover preview and sizes list controls for touch', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

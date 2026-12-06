@@ -7,10 +7,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { gunzipSync } from 'node:zlib';
 
 import { packageContentRules } from '../lib/package-contents.mjs';
-import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
 const run = promisify(execFile);
 const packageDirectory = fileURLToPath(new URL('../../packages/mcp-server/', import.meta.url));
@@ -28,7 +26,7 @@ test('S7 installs the locally packed MCP server and completes its stdio handshak
   });
   const [{ filename, files, unpackedSize }] = JSON.parse(stdout);
   const tarball = await readFile(join(staging, filename));
-  const size = packedTarballSize(gunzipSync(tarball));
+  const size = tarball.length;
   const { assets, budget } = packageContentRules['@kimen/mcp-server'];
   assert.ok(size <= budget.packed, `Packed MCP tarball: ${size} B > ${budget.packed} B`);
   assert.ok(

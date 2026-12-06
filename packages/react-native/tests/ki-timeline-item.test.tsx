@@ -125,25 +125,27 @@ it('S13 paints the unadorned marker for each remaining status tone', async () =>
   }
 });
 
-it('S3 shows the absolute time for a recent event on Hermes', async () => {
+function absoluteTimelineTime(datetime: string): string {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(datetime),
+  );
+}
+
+it('S3 shows the absolute date when the platform relative formatter is missing', async () => {
   jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
   const descriptor = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
   Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
   try {
     const datetime = '2026-11-19T12:00:00Z';
-    const absolute = new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(datetime));
     await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
-    expect(screen.getByText(absolute)).toBeOnTheScreen();
+    expect(screen.getByText(absoluteTimelineTime(datetime))).toBeOnTheScreen();
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'RelativeTimeFormat', descriptor);
   }
 });
 
 it.each(['construction', 'formatting'])(
-  'S3 falls back to the absolute timestamp when relative %s rejects',
+  'S3 falls back to the absolute date when relative %s rejects',
   async (failure) => {
     jest.useFakeTimers({ now: new Date('2026-11-19T12:05:00Z') });
     const reject = () => {
@@ -155,12 +157,8 @@ it.each(['construction', 'formatting'])(
       return Object.assign(new RelativeFormatter(locale, options), { format: reject });
     });
     const datetime = '2026-11-19T12:00:00Z';
-    const absolute = new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(datetime));
     await renderData(<KiTimelineItem datetime={datetime}>Recent event</KiTimelineItem>, [timeline]);
-    expect(screen.getByText(absolute)).toBeOnTheScreen();
+    expect(screen.getByText(absoluteTimelineTime(datetime))).toBeOnTheScreen();
   },
 );
 
@@ -175,7 +173,7 @@ it('S3 keeps the event readable when the absolute timestamp also rejects', async
     if (options?.dateStyle === 'medium') reject();
     return new DateFormatter(locale, options);
   });
-  await renderData(<KiTimelineItem datetime="2026-11-19T12:00:00Z">Recent event</KiTimelineItem>, [
+  await renderData(<KiTimelineItem datetime="2026-11-17T12:00:00Z">Recent event</KiTimelineItem>, [
     timeline,
   ]);
   expect(screen.getAllByText(/./u)).toEqual([screen.getByText('Recent event')]);
@@ -194,4 +192,23 @@ it('S4 S5 S10 treats a collection of empty marker and details children as absent
   );
   expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
   expect(hosts('RNSVGSvgView')).toHaveLength(1);
+});
+
+it('S14 two activations of the disclosure close the details and leave the label nonselectable', async () => {
+  await renderData(
+    <KiTimelineItem details="Deploy finished" detailsLabel="Deployment details">
+      Deployment
+    </KiTimelineItem>,
+    [timeline],
+    { theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }) },
+  );
+  const details = () => screen.getByRole('button', { name: 'Deployment details' });
+  const label = () => screen.getByText('Deployment details');
+  expect(state(details()).expanded).toBe(false);
+  await fireEvent.press(label());
+  expect(screen.getByText('Deploy finished')).toBeOnTheScreen();
+  await fireEvent.press(label());
+  expect(screen.queryByText('Deploy finished')).toBeNull();
+  expect(state(details()).expanded).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
 });

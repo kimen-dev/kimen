@@ -16,6 +16,7 @@ export type KiTimelineItemEvents = NonNullable<unknown>;
 
 export const KiTimelineItem: StencilReactComponent<KiTimelineItemElement, KiTimelineItemEvents, Components.KiTimelineItem> = /*@__PURE__*/ createComponent<KiTimelineItemElement, KiTimelineItemEvents, Components.KiTimelineItem>({
     tagName: 'ki-timeline-item',
+    propResetData: "{\"defaults\":{\"detailsLabel\":\"Details\",\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiTimelineItemElement,
     events: {} as KiTimelineItemEvents,
     defineCustomElement: defineKiTimelineItem,

@@ -33,13 +33,19 @@ Feature: Native navigation composites
     Given the native Files tree has a closed selectable src branch
     When the reader invokes its expand accessibility action
     Then its children become available and selection stays unchanged
+
+  # S5
+  Scenario: Copy a tree item label independently of activation
+    Given a native tree item with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without selecting the item
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S2, S3, S4 | Native safe areas, motion preferences and accessibility actions supplement the web contracts. |
+| Core behavior | S2, S3, S4, S5 | Native safe areas, motion preferences and accessibility actions supplement the web contracts. |
 | Keyboard path | S1 | The device owns hardware traversal. The modal follows the platform dismissal adaptation. |
 | Assistive-tech outcome | S1, S3, S4 | Screen-reader focus, rotation and row actions are native outcomes. |
 | Form participation | | These composites do not contribute form values. |
@@ -71,7 +77,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S9 | Adapted | Each press target is at least 44 dp. |
 | S10 | Adapted | Increased contrast uses native tokens. The modal appears without animation. |
 | S11 | Adapted | A native row exposes one destination via href and the provider router. |
-| S12 | Adapted | Individual links follow platform traversal. Modal entry moves screen-reader focus. |
+| S12 | Adapted | Modal entry requests screen-reader focus on the first enabled overflow destination. Stock React Native owns keyboard focus for generic controls. |
 | S13 | Adapted | An authored name remains available. The final row is announced as current text. |
 | S14 | Adapted | Native routes use one link treatment. |
 
@@ -131,7 +137,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S11 | Adapted | Theme heights are minimums so scaled labels can grow. |
 | S12 | Adapted | One tab dispatches its authored destination to the host. |
 | S13 | Adapted | Each tab has one platform focus stop. |
-| S14 | Adapted | The tab exposes its name and selected state. |
+| S14 | Adapted | The tab exposes its name and selected state. React Native names a custom caption from its exposed text. Supply accessibilityLabel to override the name or to name a custom component without spoken text. The localized destination name covers an omitted caption. |
 | S15 | Adapted | Native destinations share one token-backed style. |
 
 ### ki-carousel
@@ -229,8 +235,8 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S17 | Adapted | Increased contrast uses native focus and selection tokens. |
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
-| S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
-| S21 | Not applicable | Browser drag-selection is a desktop interaction. |
+| S20 | Applies | Activating the branch label twice returns the branch to closed without selecting the label. |
+| S21 | Applies | A tree item can expose a separate Copy action without changing tree selection or disclosure. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |
 | S24 | Adapted | The row supplies one native destination target. |
@@ -262,8 +268,8 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S17 | Adapted | Increased contrast uses native focus and selection tokens. |
 | S18 | Applies | Disclosure updates immediately with reduced motion. |
 | S19 | Adapted | Each interactive row is at least 44 dp high. |
-| S20 | Not applicable | Browser double-click text selection is a desktop interaction. |
-| S21 | Not applicable | Browser drag-selection is a desktop interaction. |
+| S20 | Applies | Activating the branch label twice returns it to closed and keeps the label nonselectable. |
+| S21 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S22 | Adapted | The native row gap applies only between visible rows. |
 | S23 | Adapted | The native check mark uses the shared checkbox label spacing. |
 | S24 | Adapted | The row supplies one native destination target. |

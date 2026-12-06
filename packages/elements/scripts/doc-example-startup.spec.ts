@@ -10,13 +10,21 @@ const animationRuntime = '/@fs/kimen/packages/animation/dist/components/';
 function install() {
   vi.useFakeTimers();
   const fired = vi.fn<(kind: string) => void>();
+  const intervalDelay = vi.fn<(delay: number) => void>();
   const context = createContext({ Event, EventTarget, URL, location: url, performance, fired });
+  const handler = (callback: string | ((...args: unknown[]) => void)) =>
+    typeof callback === 'string' ? () => runInContext(callback, context) as unknown : callback;
   const window = {
     top: context,
-    setTimeout: (callback: () => void, delay: number): number =>
-      Number(setTimeout(callback, delay)),
-    setInterval: (callback: () => void, delay: number): number =>
-      Number(setInterval(callback, delay)),
+    setTimeout: (
+      callback: string | ((...args: unknown[]) => void),
+      delay: number,
+      ...args: unknown[]
+    ): number => Number(setTimeout(handler(callback), delay, ...args)),
+    setInterval: (callback: string | (() => void), delay: number): number => {
+      intervalDelay(delay);
+      return Number(setInterval(handler(callback), delay));
+    },
     clearTimeout,
     clearInterval,
     requestAnimationFrame: (callback: () => void): number => Number(setTimeout(callback, 16)),
@@ -40,12 +48,85 @@ function install() {
   if (!kimenDocExampleStartup) throw new Error('Missing timer instrumentation');
   return {
     fired,
+    intervalDelay,
     run: (source: string, filename = url.href) => runInContext(source, context, { filename }),
     finish: kimenDocExampleStartup.finish,
   };
 }
 
 afterEach(() => vi.useRealTimers());
+
+it.each(['0', '', '-1', 'Infinity', 'NaN', 'Number.EPSILON'])(
+  'S4: advances the clock between interval ticks with delay %j',
+  (delay) => {
+    const startup = install();
+    startup.run(`setInterval(() => {}, ${delay})`);
+    expect(startup.intervalDelay.mock.calls[0]?.[0]).toBe(1);
+  },
+);
+
+it('S4: keeps a positive interval ahead of a later timeout', async () => {
+  const startup = install();
+  startup.run(`
+    const interval = setInterval(() => {
+      clearInterval(interval);
+      fired('interval');
+    }, 1);
+    setTimeout(() => fired('timeout'), 3);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(30);
+  expect(startup.fired.mock.calls).toEqual([['interval'], ['timeout']]);
+  expect(await result).toEqual([]);
+});
+
+it('S4: invokes strict timer callbacks on the window and collects every thrown error', async () => {
+  const startup = install();
+  startup.run(`
+    setTimeout(function (value) {
+      'use strict';
+      fired(this === window ? value : 'wrong receiver');
+    }, 10, 'window receiver');
+    let tick = 0;
+    const interval = setInterval(() => {
+      if (++tick === 2) clearInterval(interval);
+      throw new Error('interval failed');
+    }, 20);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(60);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('window receiver');
+  expect(await result).toEqual([
+    'Page error: interval failed',
+    'Page error: interval failed (occurrence 2)',
+  ]);
+});
+
+it('S4: invokes a timer callback with its own apply property', async () => {
+  const startup = install();
+  startup.run(`
+    function callback() { fired('callback ran'); }
+    callback.apply = undefined;
+    setTimeout(callback, 10);
+  `);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(30);
+  expect(startup.fired).toHaveBeenCalledExactlyOnceWith('callback ran');
+  expect(await result).toEqual([]);
+});
+
+it.each([
+  `requestAnimationFrame(() => { throw new Error('first'); });
+   requestAnimationFrame(() => { throw new Error('second'); });`,
+  `setTimeout("throw new Error('first');", 5);
+   const timer = setInterval("clearInterval(timer); throw new Error('second');", 10);`,
+])('S4: collects each startup fault from frames and string timers', async (script) => {
+  const startup = install();
+  startup.run(script);
+  const result = startup.finish(Promise.resolve());
+  await vi.advanceTimersByTimeAsync(60);
+  expect(await result).toEqual(['Page error: first', 'Page error: second']);
+});
 
 it('S4: drains example timers and ignores component-origin timers', async () => {
   const startup = install();
@@ -150,9 +231,8 @@ it('S4: keeps startup open for work scheduled by a component timer listener', as
   await vi.advanceTimersByTimeAsync(1049);
   expect(startup.fired).toHaveBeenCalledExactlyOnceWith('tour ended');
   expect(completed).not.toHaveBeenCalled();
-  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('tour listener failed');
-  await vi.advanceTimersByTimeAsync(20);
-  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  await vi.advanceTimersByTimeAsync(21);
+  expect(completed).toHaveBeenCalledExactlyOnceWith(['Page error: tour listener failed']);
   await result;
 });
 
@@ -169,9 +249,8 @@ it('S4: observes a later tick and bounds an interval that keeps repeating', asyn
   const result = startup.finish(Promise.resolve()).then(completed);
   await vi.advanceTimersByTimeAsync(1999);
   expect(completed).not.toHaveBeenCalled();
-  await expect(vi.advanceTimersByTimeAsync(1)).rejects.toThrow('second tick failed');
-  await vi.advanceTimersByTimeAsync(3000);
+  await vi.advanceTimersByTimeAsync(3001);
   expect(startup.fired).toHaveBeenCalledTimes(5);
-  expect(completed).toHaveBeenCalledExactlyOnceWith([]);
+  expect(completed).toHaveBeenCalledExactlyOnceWith(['Page error: second tick failed']);
   await result;
 });

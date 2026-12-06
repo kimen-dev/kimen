@@ -1,44 +1,8 @@
 /**
- * The surface-side bridge (spec 030): the boundary where untrusted MCP Apps
- * protocol traffic meets the guarded renderer. It owns no render path of its
- * own: a full spec is judged by the guarded renderer (`preflightUiSpec`) and
- * painted by a new live surface (`createLiveSurface`, spec 035), and an update
- * is one live batch, which the live surface validates at the same boundary
- * (spec 157).
- *
- * It is the View half of the MCP Apps 2026-01-26 lifecycle
- * (`specification/2026-01-26/apps.mdx`, "Lifecycle", :1272-1383):
- *
- *   idle ──start()──▶ initializing ──host result, supported version──▶ ready
- *                         │                                              │
- *                         └─ error / unsupported version ─▶ refused      └─ ui/resource-teardown ─▶ closed
- *
- * - `start()` sends the `ui/initialize` request (apps.mdx:510-512) — the only
- *   message the surface emits before the host answers.
- * - The host's `McpUiInitializeResult` (apps.mdx:531-620) carries the
- *   negotiated `protocolVersion`; an undeclared one is refused (S8) and the
- *   surface never sends `ui/notifications/initialized`, so a conforming host
- *   never sends it anything else (apps.mdx:485).
- * - Once ready, `ui/notifications/tool-result` (apps.mdx:1145-1155) renders
- *   the `CallToolResult.structuredContent.kimenSurface.spec` through the
- *   guarded renderer; everything before `ready` is ignored and reported.
- *   When the payload also carries an `update` computed on the current page
- *   revision, the live surface applies it instead, so what the person is
- *   typing, the focus and the scroll survive; in every other case the full
- *   spec paints (spec 157).
- * - A declared action leaves as a standard `tools/call` (apps.mdx:493-495,
- *   1336-1338, 1490) to the adapter's fixed app-only action tool, naming the
- *   page revision and, when it has one, the bound node's id (spec 157).
- *   Undeclared actions never leave (S6).
- * - The host's `theme` (apps.mdx:544-545) — in the handshake result or a later
- *   `ui/notifications/host-context-changed` — is handed to the document as its
- *   color scheme (S19); any value the protocol does not define is ignored (S20).
- * - Spec 040: when the server's answer to a declared action's `tools/call`
- *   asks for it (`structuredContent.kimenAction = { action, relay: true }`,
- *   the exact action sent) and the host advertised text messages, the action
- *   is relayed to the model as one `ui/message` (apps.mdx:998-1035) whose text
- *   the adapter builds from the dispatched action and data alone (relay.ts).
- *   At most one relay per acknowledgment, never retried, never after teardown.
+ * The View-side MCP Apps bridge. It negotiates the lifecycle (spec 030)
+ * and gives specs and atomic update batches to the guarded live renderer
+ * (specs 035, 157 and 312). Declared actions use tools/call. Acknowledged
+ * relay requests can send one ui/message while the View is ready (spec 040).
  */
 import type {
   ActionData,
@@ -48,9 +12,11 @@ import type {
   RenderBudgets,
   RenderDiagnostic,
 } from '@kimen/catalog';
+import { snapshotSurfaceCatalog } from './consumer-policy.js';
 import {
   createLiveSurface,
   DEFAULT_RENDER_BUDGETS,
+  preflightLiveBatch,
   prepareUiSpec,
   type UiSpec,
 } from '@kimen/catalog';
@@ -158,6 +124,12 @@ export interface SurfaceBridge {
 }
 
 export interface SurfaceBridgeOptions {
+  /** The surface's catalog. Defaults to Kimen's built-in catalog. */
+  readonly catalog?: PreflightOptions['catalog'];
+  /** Accept only catalog custom elements and slot text. */
+  readonly closedTree?: PreflightOptions['closedTree'];
+  /** Restrict URL properties and Markdown destinations to these exact origins. */
+  readonly allowedUrlOrigins?: PreflightOptions['allowedUrlOrigins'];
   /** Local integration lookup for named page-pattern datasets. */
   readonly resolveSource?: PreflightOptions['resolveSource'];
   readonly surface: Element;
@@ -221,8 +193,15 @@ function sameActions(left: ReadonlySet<string>, right: ReadonlySet<string>): boo
  * is not `{ baseRevision, batch }` with a non-negative integer revision. The
  * batch stays untrusted: only the live surface judges it.
  */
-function readUpdate(update: unknown): { baseRevision: number; batch: unknown } | undefined {
-  if (!isRecord(update) || !('batch' in update)) {
+function readUpdate(
+  update: unknown,
+  strict: boolean,
+): { baseRevision: number; batch: unknown } | undefined {
+  if (
+    !isRecord(update) ||
+    !Object.hasOwn(update, 'batch') ||
+    (strict && (!Object.hasOwn(update, 'baseRevision') || Object.keys(update).length !== 2))
+  ) {
     return undefined;
   }
   const baseRevision = update['baseRevision'];
@@ -266,22 +245,52 @@ export function negotiateProtocolVersion(
   };
 }
 
+type SurfacePolicy = Pick<PreflightOptions, 'allowedUrlOrigins' | 'catalog' | 'closedTree'>;
+
 export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridge {
+  const { allowedUrlOrigins, catalog, closedTree } = options;
+  if (allowedUrlOrigins === undefined && catalog === undefined && closedTree === undefined) {
+    return createStockSurfaceBridge(options);
+  }
+  return connectSurface(options, {
+    ...(catalog === undefined ? {} : { catalog: snapshotSurfaceCatalog(catalog) }),
+    ...(closedTree === undefined ? {} : { closedTree }),
+    ...(allowedUrlOrigins === undefined
+      ? {}
+      : {
+          allowedUrlOrigins: Array.isArray(allowedUrlOrigins)
+            ? Array.from<string>(allowedUrlOrigins)
+            : [],
+        }),
+  });
+}
+
+// The generated documents have their catalog built in. Keep consumer
+// catalog registration and checks out of those bundles.
+export function createStockSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridge {
+  return connectSurface(options);
+}
+
+function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): SurfaceBridge {
   const supported = options.supportedVersions ?? MCP_APPS_PROTOCOL_VERSIONS;
   const appInfo = options.appInfo ?? KIMEN_APP_INFO;
-  const budgets = options.budgets !== undefined ? { budgets: options.budgets } : {};
-  // The catalog-schema-version gate is preflight's alone: it runs on every
-  // result before anything paints or applies, with the spec's own declaration
-  // first and this option as the fallback, exactly as the guarded renderer.
-  const preflightOptions: PreflightOptions = {
+  const budgets = options.budgets === undefined ? {} : { budgets: { ...options.budgets } };
+  const renderOptions: PreflightOptions = {
+    ...policy,
     resolveSource: options.resolveSource,
     inlineTranscriptsOnly: true,
     ...budgets,
-    ...(options.catalogSchemaVersion !== undefined
-      ? { catalogSchemaVersion: options.catalogSchemaVersion }
-      : {}),
   };
-  const specBytes = options.budgets?.maxBytes ?? DEFAULT_RENDER_BUDGETS.maxBytes;
+  // Only preflight sees the fallback version. Once it accepts the spec's own
+  // version, live receives the validated nodes without a version declaration.
+  const preflightOptions: PreflightOptions = {
+    ...renderOptions,
+    ...(options.catalogSchemaVersion === undefined
+      ? {}
+      : { catalogSchemaVersion: options.catalogSchemaVersion }),
+  };
+  const specBytes = budgets.budgets?.maxBytes ?? DEFAULT_RENDER_BUDGETS.maxBytes;
+  const batchBudgets = { maxBytes: specBytes + INSERT_ENVELOPE_BYTES };
 
   let state: SurfaceState = 'idle';
   let hostContext: Readonly<Record<string, unknown>> = {};
@@ -462,7 +471,7 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     const shown: PageRevisions = { left: new Map(), live: 0 };
     const next = createLiveSurface({
       actions: [...actions],
-      batchBudgets: { maxBytes: specBytes + INSERT_ENVELOPE_BYTES },
+      batchBudgets,
       onAction: actionsOf(shown),
       // The first action the action-rate budget holds (spec 162), reported
       // like every other refusal of this surface.
@@ -470,10 +479,8 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
         report({ detail: diagnostic.message, reason: diagnostic.rule, value: diagnostic.value });
       },
       surface: mount,
-      inlineTranscriptsOnly: true,
       mountParent: options.surface,
-      resolveSource: options.resolveSource,
-      ...budgets,
+      ...renderOptions,
     });
     const root = spec.root;
     const painted = next.apply({ ops: [{ node: root, op: 'insert' }] });
@@ -501,15 +508,23 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
    * Applies a result's update (spec 157 FR-003 step 2). Returns why it was not
    * applied, or undefined once the live surface committed it.
    */
-  const applyUpdate = (raw: unknown, actions: ReadonlySet<string>): BridgeRefusal | undefined => {
-    const update = readUpdate(raw);
+  const applyUpdate = (
+    raw: unknown,
+    actions: ReadonlySet<string>,
+  ): BridgeRefusal | ReceiveResult | undefined => {
+    const strict = policy !== undefined;
+    const update = readUpdate(raw, strict);
     if (update === undefined) {
-      return notApplied(
-        'malformed-update',
-        'it is not { baseRevision, batch } with a non-negative integer revision',
-      );
+      const detail = 'expected { baseRevision, batch } with a non-negative integer revision';
+      return strict
+        ? refuse({ detail, reason: 'malformed-update' })
+        : notApplied('malformed-update', detail);
     }
     if (live === undefined || update.baseRevision !== revision) {
+      if (strict) {
+        const shape = preflightLiveBatch(update.batch, batchBudgets);
+        if (!shape.ok) return refuseAll(shape.diagnostics);
+      }
       return notApplied(
         'stale-revision',
         `it was computed on revision ${String(update.baseRevision)}; the page is at revision ${String(revision)}`,
@@ -518,14 +533,18 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
     if (!sameActions(actions, declaredActions)) {
       // The live surface's actions are fixed at its creation: only a full
       // paint can make the allowlist the actions this result declares.
-      return notApplied(
-        'declared-actions',
-        'the full spec declares other actions than the surface was painted with',
-      );
+      const detail = 'the full spec declares other actions than the surface was painted with';
+      return strict
+        ? refuse({ detail, reason: 'declared-actions' })
+        : notApplied('declared-actions', detail);
     }
     const applied = live.apply(update.batch);
     const [first] = applied.diagnostics;
     if (!applied.ok) {
+      // Refusing a property edit must preserve the user's local input.
+      if (strict || applied.diagnostics.some(({ path }) => path.includes('.props.'))) {
+        return refuseAll(applied.diagnostics);
+      }
       return notApplied(
         first?.rule ?? 'rejected-batch',
         first === undefined
@@ -547,8 +566,8 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
    * `structuredContent.kimenSurface` ("structured data optimized for UI
    * rendering", apps.mdx:1474); `content` text is never rendered. The full
    * spec is judged first, so an invalid one refuses the whole result and
-   * nothing changes; then its update applies when it can, and otherwise the
-   * full spec paints.
+   * nothing changes. The update can commit, request a full paint, or refuse
+   * a batch rejected by the current View's guard.
    */
   const renderToolResult = (result: Record<string, unknown>, required: boolean): ReceiveResult => {
     const structured = result['structuredContent'];
@@ -567,11 +586,15 @@ export function createSurfaceBridge(options: SurfaceBridgeOptions): SurfaceBridg
       return refuseAll(verdict.diagnostics);
     }
     const actions = new Set(verdict.spec.actions ?? []);
-    if (payload['update'] !== undefined) {
+    if (
+      payload['update'] !== undefined ||
+      (policy !== undefined && Object.hasOwn(payload, 'update'))
+    ) {
       const withheld = applyUpdate(payload['update'], actions);
       if (withheld === undefined) {
         return ACCEPTED;
       }
+      if ('handled' in withheld) return withheld;
       report(withheld);
     }
     return paint(verdict.spec, actions);

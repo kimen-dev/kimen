@@ -1,6 +1,6 @@
-import { use, useState } from 'react';
+import { use, useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
@@ -8,6 +8,7 @@ import { RadioOption } from './radio-option.js';
 import { FieldChoice } from './field-choice.js';
 import { resolveKiRadioProps } from './generated/ki-radio.js';
 import type { KiRadioProps } from './generated/ki-radio.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiRadioProps } from './generated/ki-radio.js';
@@ -19,13 +20,25 @@ export function KiRadio(props: KiRadioProps): ReactElement {
   const { tokens, boldText, reducedMotion } = useComponentTheme('ki-radio');
   const checked = group?.checked ?? selected;
   const disabled = options.disabled || Boolean(group?.disabled);
+  const recordTarget = group?.recordTarget;
+  const targetKey = group?.targetKey;
+  const android = Platform.OS === 'android';
+  const bindTarget = useCallback(
+    (target: OverlayFocusTarget | null) => {
+      if (targetKey !== undefined) recordTarget?.(targetKey, target);
+    },
+    [recordTarget, targetKey],
+  );
 
   return (
     <FieldChoice
+      copyAction={options.copyAction}
       role="radio"
       label={options.accessibilityLabel}
       checked={checked}
       disabled={disabled}
+      controlRef={android && recordTarget ? bindTarget : undefined}
+      navigation={group?.navigation}
       minTarget={tokens['ki-radio-min-target']}
       gap={tokens['ki-radio-gap']}
       labelStyle={{

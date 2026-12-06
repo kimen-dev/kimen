@@ -11,6 +11,10 @@ const data = { base: [{
   "ki-suggestion-card-description-fg": "#5e5953",
   "ki-suggestion-card-fg": "#181613",
   "ki-suggestion-card-gap": 2,
+  "ki-suggestion-card-hover-bg": "#f9f7f4",
+  "ki-suggestion-card-hover-description-bg": "#f9f7f4",
+  "ki-suggestion-card-hover-description-fg": "#5e5953",
+  "ki-suggestion-card-hover-fg": "#181613",
   "ki-suggestion-card-inset": 12,
   "ki-suggestion-card-pressed-bg": "#f3f0eb",
   "ki-suggestion-card-pressed-description-bg": "#f3f0eb",
@@ -25,6 +29,9 @@ const data = { base: [{
   "ki-suggestion-font-family": "Instrument Sans",
   "ki-suggestion-font-size": 13,
   "ki-suggestion-height": 32,
+  "ki-suggestion-hover-bg": "#f3f0eb",
+  "ki-suggestion-hover-fg": "#181613",
+  "ki-suggestion-hover-overlay": "#00000008",
   "ki-suggestion-inset": 12,
   "ki-suggestion-line-height": 24,
   "ki-suggestion-pressed-bg": "#ebe7e1",
@@ -35,10 +42,10 @@ const data = { base: [{
   "ki-suggestions-card-width": 240,
   "ki-suggestions-font-family": "Instrument Sans",
   "ki-suggestions-gap": 8,
-}, {}], dark: [{"ki-suggestion-bg":"#282623","ki-suggestion-border":"rgba(255, 250, 240, 0.14)","ki-suggestion-card-bg":"#1b1916","ki-suggestion-card-border":"rgba(255, 250, 240, 0.10)","ki-suggestion-card-description-bg":"#1b1916","ki-suggestion-card-description-fg":"#bfbcb6","ki-suggestion-card-fg":"#edebe7","ki-suggestion-card-pressed-bg":"#282623","ki-suggestion-card-pressed-description-bg":"#282623","ki-suggestion-card-pressed-description-fg":"#bfbcb6","ki-suggestion-card-pressed-fg":"#edebe7","ki-suggestion-fg":"#edebe7","ki-suggestion-pressed-bg":"#312f2b","ki-suggestion-pressed-fg":"#edebe7"},{}], profiles: {
+}, {}], dark: [{"ki-suggestion-bg":"#282623","ki-suggestion-border":"rgba(255, 250, 240, 0.14)","ki-suggestion-card-bg":"#1b1916","ki-suggestion-card-border":"rgba(255, 250, 240, 0.10)","ki-suggestion-card-description-bg":"#1b1916","ki-suggestion-card-description-fg":"#bfbcb6","ki-suggestion-card-fg":"#edebe7","ki-suggestion-card-hover-bg":"#22201d","ki-suggestion-card-hover-description-bg":"#22201d","ki-suggestion-card-hover-description-fg":"#bfbcb6","ki-suggestion-card-hover-fg":"#edebe7","ki-suggestion-card-pressed-bg":"#282623","ki-suggestion-card-pressed-description-bg":"#282623","ki-suggestion-card-pressed-description-fg":"#bfbcb6","ki-suggestion-card-pressed-fg":"#edebe7","ki-suggestion-fg":"#edebe7","ki-suggestion-hover-bg":"#312f2b","ki-suggestion-hover-fg":"#edebe7","ki-suggestion-hover-overlay":"#ffffff08","ki-suggestion-pressed-bg":"#312f2b","ki-suggestion-pressed-fg":"#edebe7"},{}], profiles: {
   "light/default/reduced-transparency": [{"ki-suggestion-bg":"#f3f0eb"},{}],
-  "light/default/contrast-more": [{"ki-suggestion-bg":"#f3f0eb","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
+  "light/default/contrast-more": [{"ki-suggestion-bg":"#f3f0eb","ki-suggestion-border":"#000000a3","ki-suggestion-card-border":"#000000a3","ki-suggestion-card-description-fg":"#000000b8","ki-suggestion-card-hover-description-fg":"#000000b8","ki-suggestion-card-pressed-description-fg":"#000000b8"},{}],
   "dark/default/reduced-transparency": [{"ki-suggestion-bg":"#312f2b"},{}],
-  "dark/default/contrast-more": [{"ki-suggestion-bg":"#312f2b","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
+  "dark/default/contrast-more": [{"ki-suggestion-bg":"#312f2b","ki-suggestion-border":"#ffffffa3","ki-suggestion-card-border":"#ffffffa3","ki-suggestion-card-description-fg":"#ffffffb8","ki-suggestion-card-hover-description-fg":"#ffffffb8","ki-suggestion-card-pressed-description-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-suggestions", data);

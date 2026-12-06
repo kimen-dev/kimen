@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:070-ki-link
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -30,13 +31,11 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S9 keeps standalone links underlined and follows the selected density on coarse pointers', async ({
-  skip,
-}) => {
+it('S9 keeps standalone links underlined and follows the selected density on coarse pointers', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
-    skip('Browser cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   expect(matchMedia('(hover: none)').matches).toBe(true);

@@ -32,22 +32,21 @@ function register(realm: FixtureWindow, source: string): Promise<void> {
 }
 
 const steppers = [
-  { label: 'Increase Seats', name: 'plus', paths: ['M5 12h14', 'M12 5v14'] },
-  { label: 'Decrease Seats', name: 'minus', paths: ['M5 12h14'] },
+  { label: 'Increase Seats', paths: ['M5 12h14', 'M12 5v14'] },
+  { label: 'Decrease Seats', paths: ['M5 12h14'] },
 ];
 
 function readGlyph(realm: Window, input: HTMLElement, label: string) {
   const button = input.shadowRoot?.querySelector(`button[aria-label="${label}"]`);
-  const icon = button?.querySelector('ki-icon');
-  const svg = icon?.shadowRoot?.querySelector('svg');
-  if (!icon || !svg?.querySelector('path')) return undefined;
+  const svg = button?.querySelector('svg');
+  if (!svg?.querySelector('path')) return undefined;
 
   const { width, height } = svg.getBoundingClientRect();
   const paths = Array.from(svg.querySelectorAll('path'), (path) => {
     const { stroke, strokeWidth, strokeOpacity, visibility } = realm.getComputedStyle(path);
     return { geometry: path.getAttribute('d'), stroke, strokeWidth, strokeOpacity, visibility };
   });
-  return { name: icon.name, width, height, paths };
+  return { ariaHidden: svg.getAttribute('aria-hidden'), width, height, paths };
 }
 
 it.each(Object.entries(registrations))(
@@ -71,12 +70,12 @@ it.each(Object.entries(registrations))(
       realm.document.body.append(input);
 
       const splitGlyphs = [];
-      for (const { label, name, paths } of steppers) {
+      for (const { label, paths } of steppers) {
         const glyph = () => readGlyph(realm, input, label);
         await expect.poll(glyph).toBeDefined();
         const paint = glyph();
         assert.isDefined(paint, label);
-        expect(paint.name, label).toBe(name);
+        expect(paint.ariaHidden, label).toBe('true');
         expect(paint.width, label).toBeGreaterThan(0);
         expect(paint.height, label).toBeGreaterThan(0);
         expect(

@@ -164,8 +164,10 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
     });
     const image = first(hosts('Image'));
     expect(image).toHaveProp('source', { uri });
+    expect(hosts('RNSVGSvgView')).toHaveLength(0);
     await fireEvent(image, 'error');
     expect(hosts('Image')).toHaveLength(0);
+    expect(hosts('RNSVGSvgView')).toHaveLength(1);
     await view.rerender(
       themed(
         <KiFileCard
@@ -177,7 +179,15 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
       ),
     );
     expect(hosts('Image')).toHaveLength(0);
+    expect(hosts('RNSVGSvgView')).toHaveLength(1);
     expect(read).toHaveBeenCalledTimes(2);
+    read.mockImplementationOnce(() => {
+      throw new Error('Blob read failed');
+    });
+    await view.rerender(themed(<KiFileCard {...file} thumbnailBlob={firstBlob} />, options));
+    expect(read).toHaveBeenLastCalledWith(firstBlob);
+    expect(hosts('Image')).toHaveLength(0);
+    expect(hosts('RNSVGSvgView')).toHaveLength(1);
     await view.rerender(themed(<KiFileCard {...file} thumbnail="blob:local" />, options));
     expect(hosts('Image')).toHaveLength(0);
   } finally {

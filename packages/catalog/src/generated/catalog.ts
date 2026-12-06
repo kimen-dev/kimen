@@ -3380,7 +3380,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-dialog": {
       readonly description: "A modal dialog for an interrupting decision or a focused task.";
       readonly events: {
-        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.";
+        readonly "ki-close": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.";
         readonly "ki-confirm": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.";
       };
       readonly props: {
@@ -3398,6 +3398,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.";
         };
+        readonly description: {
+          readonly type: "string";
+          readonly description: "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.";
+        };
         readonly fullscreen: {
           readonly type: "enum";
           readonly values: readonly ["always", "compact", "never"];
@@ -3411,7 +3415,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly open: {
           readonly type: "boolean";
-          readonly description: "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.";
+          readonly description: "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nAn accepted dismissal clears it before the exit settles.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.";
           readonly default: false;
         };
       };
@@ -6904,7 +6908,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "apply a chart range, view mode, or another immediate setting.";
     };
     readonly "ki-select": {
-      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.";
+      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.";
       readonly events: {
         readonly change: "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent.";
       };
@@ -6957,7 +6961,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly value: {
           readonly type: "string";
-          readonly description: "Live projection of the selected option value, or `\"\"` when unselected.\nAssigning it selects the first matching option silently; the attribute is\nthe reset/default declaration and is not updated by user commits.";
+          readonly description: "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value.";
           readonly default: "";
         };
       };
@@ -7834,7 +7838,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly selected: {
           readonly type: "boolean";
-          readonly description: "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.";
+          readonly description: "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.";
           readonly default: false;
         };
         readonly value: {
@@ -8170,7 +8174,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "error-text": {
           readonly type: "string";
-          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`. Say how to\nfix the answer. Without it the browser's own message shows, in the\nbrowser's language. An error set with `custom-error` or\n`setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
+          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
         };
         readonly "help-text": {
           readonly type: "string";
@@ -8204,7 +8208,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly minlength: {
           readonly type: "number";
-          readonly description: "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.";
+          readonly description: "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.";
           readonly minimum: 0;
           readonly maximum: 2147483647;
         };
@@ -8516,7 +8520,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly queued: {
           readonly type: "boolean";
-          readonly description: "Output-only state written by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.";
+          readonly description: "State written only by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.";
           readonly default: false;
         };
         readonly tone: {

@@ -1,0 +1,1805 @@
+{
+  "revision": "bb19d8ae9bb7356778efb8a2728aa8429df1a849",
+  "differences": [
+    {
+      "example": "Card generated link name from inline spans",
+      "field": "accessibleName",
+      "before": "Release notes",
+      "after": "Releasenotes",
+      "scenario": "009/S1",
+      "reason": "Native inline spans preserve the authored join inside one paragraph."
+    },
+    {
+      "example": "Combobox a11y hidden",
+      "field": "accessibleName",
+      "before": "Acme",
+      "after": "Company 1",
+      "scenario": "095/S8",
+      "reason": "Name the option from its field and position while keeping the hidden caption out of speech."
+    },
+    {
+      "example": "Combobox a11y hidden",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Company 1"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "095/S8",
+      "reason": "Name the option from its field and position while keeping the hidden caption out of speech."
+    },
+    {
+      "example": "Combobox adjacent spans",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the selected option name through native accessibility value as well as displaying it in the editor."
+    },
+    {
+      "example": "Combobox blank option with omitted value",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "095/S2",
+      "reason": "The picker keeps the authored empty-valued choice selected after activation."
+    },
+    {
+      "example": "Combobox conditional empty",
+      "field": "displayedClosed",
+      "before": {
+        "input": "acme",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "acme",
+        "caption": [],
+        "spokenValue": "acme"
+      },
+      "scenario": "095/S8",
+      "reason": "Use the option value as the caption and spoken fallback when the slot is empty."
+    },
+    {
+      "example": "Combobox controlled clear and empty choice restoration",
+      "field": "displayedClosed",
+      "before": ["Acme", "No company", "No company"],
+      "after": ["Acme", "", "No company"],
+      "scenario": "281/S9",
+      "reason": "Clear the scalar empty string and restore the empty-valued choice through the explicit array."
+    },
+    {
+      "example": "Combobox controlled empty choice after a delayed echo",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "281/S10",
+      "reason": "The host echo keeps the empty-valued choice selected when the picker reopens after saving."
+    },
+    {
+      "example": "Combobox controlled empty choice echo and clear",
+      "field": "displayedClosed",
+      "before": {
+        "echoed": "No company",
+        "cleared": "No company"
+      },
+      "after": {
+        "echoed": "No company",
+        "cleared": ""
+      },
+      "scenario": "281/S9",
+      "reason": "A controlled empty array clears the field even when an empty-valued option exists."
+    },
+    {
+      "example": "Combobox controlled empty choice echo and clear",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "281/S10",
+      "reason": "The host echo retains the selected state of the empty-valued choice when the picker reopens."
+    },
+    {
+      "example": "Combobox custom caption",
+      "field": "accessibleName",
+      "before": "acme",
+      "after": "Acme headquarters",
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox custom caption",
+      "field": "displayedClosed",
+      "before": {
+        "input": "acme",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme headquarters"
+      },
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox custom caption",
+      "field": "displayedOpen",
+      "before": ["acme"],
+      "after": ["Acme Corporation"],
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox custom caption",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "acme"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme headquarters"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox custom caption with authored text",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme Corporation",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme Corporation",
+        "caption": [],
+        "spokenValue": "Acme Corporation"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the same authored caption as the spoken field value."
+    },
+    {
+      "example": "Combobox description-only option with omitted value",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "095/S2",
+      "reason": "The picker keeps the authored empty-valued choice selected after activation."
+    },
+    {
+      "example": "Combobox empty choice acknowledged during an options refresh",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "281/S10",
+      "reason": "After an empty echo during refresh, reopen with the returned row selected."
+    },
+    {
+      "example": "Combobox explicit empty",
+      "field": "displayedClosed",
+      "before": {
+        "input": "No company",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "No company",
+        "caption": [],
+        "spokenValue": "No company"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the selected option name through native accessibility value as well as displaying it in the editor."
+    },
+    {
+      "example": "Combobox hidden suffix",
+      "field": "accessibleName",
+      "before": "Acme (ID)",
+      "after": "Acme",
+      "scenario": "095/S8",
+      "reason": "Leave the hidden suffix out of displayed and spoken captions while preserving the original value."
+    },
+    {
+      "example": "Combobox hidden suffix",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme (ID)",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme"
+      },
+      "scenario": "095/S8",
+      "reason": "Leave the hidden suffix out of displayed and spoken captions while preserving the original value."
+    },
+    {
+      "example": "Combobox hidden suffix",
+      "field": "displayedOpen",
+      "before": ["Acme (ID)"],
+      "after": ["Acme"],
+      "scenario": "095/S8",
+      "reason": "Leave the hidden suffix out of displayed and spoken captions while preserving the original value."
+    },
+    {
+      "example": "Combobox hidden suffix",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme (ID)"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "095/S8",
+      "reason": "Leave the hidden suffix out of displayed and spoken captions while preserving the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "accessibleName",
+      "before": null,
+      "after": "Acme headquarters",
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "displayedClosed",
+      "before": {
+        "input": "",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme Europe",
+        "caption": [],
+        "spokenValue": "Acme headquarters"
+      },
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "displayedOpen",
+      "before": null,
+      "after": ["Acme EU"],
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "press",
+      "before": 0,
+      "after": 1,
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "text",
+          "name": "No results"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme headquarters"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "searchText",
+      "before": {
+        "query": "Europe",
+        "found": false
+      },
+      "after": {
+        "query": "Europe",
+        "found": true
+      },
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label and authored caption",
+      "field": "submittedValue",
+      "before": [],
+      "after": [
+        [
+          {
+            "value": "acme"
+          }
+        ]
+      ],
+      "scenario": "281/S7",
+      "reason": "Keep the authored row, match on the collapsed label, speak the supplied accessible label and submit the original value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "accessibleName",
+      "before": null,
+      "after": "Acme headquarters",
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "displayedClosed",
+      "before": {
+        "input": "",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme headquarters"
+      },
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "displayedOpen",
+      "before": null,
+      "after": ["Acme"],
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "press",
+      "before": 0,
+      "after": 1,
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "text",
+          "name": "No results"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme headquarters"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "searchText",
+      "before": {
+        "query": "Acme",
+        "found": false
+      },
+      "after": {
+        "query": "Acme",
+        "found": true
+      },
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox label-only",
+      "field": "submittedValue",
+      "before": [],
+      "after": [
+        [
+          {
+            "value": "Acme"
+          }
+        ]
+      ],
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Combobox passive wrapper",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the selected option name through native accessibility value as well as displaying it in the editor."
+    },
+    {
+      "example": "Combobox plain",
+      "field": "displayedClosed",
+      "before": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": null
+      },
+      "after": {
+        "input": "Acme",
+        "caption": [],
+        "spokenValue": "Acme"
+      },
+      "scenario": "095/S8",
+      "reason": "Expose the selected option name through native accessibility value as well as displaying it in the editor."
+    },
+    {
+      "example": "Conversation and Message reusable iterable",
+      "field": "press",
+      "before": ["Assistant replied"],
+      "after": ["Assistant said. Build ready"],
+      "scenario": "115/S10",
+      "reason": "Announce the completed source once using authored text, the matching Markdown mode or the localized notice."
+    },
+    {
+      "example": "CopyButton explicit name",
+      "field": "accessibleName",
+      "before": "Caption",
+      "after": "Spoken name",
+      "scenario": "086/S13",
+      "reason": "Use the supplied accessible name or plain inline caption and keep the exact copy source."
+    },
+    {
+      "example": "CopyButton opaque empty",
+      "field": "accessibleName",
+      "before": "",
+      "after": "Copy",
+      "scenario": "086/S13",
+      "reason": "Use the localized Copy name when the caption supplies no accessible text."
+    },
+    {
+      "example": "FAB menu item label and value",
+      "field": "accessibleName",
+      "before": "New issue (ID)",
+      "after": "New issue",
+      "scenario": "128/S11",
+      "reason": "Keep hidden caption text out of the name of the menu action."
+    },
+    {
+      "example": "FAB visible caption and press",
+      "field": "accessibleName",
+      "before": "Com pose",
+      "after": "Compose",
+      "scenario": "104/S9",
+      "reason": "Join adjacent inline text spans for the accessible action name."
+    },
+    {
+      "example": "ListItem View caption and trailing responders on android",
+      "field": "press",
+      "before": [
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "after": [
+        {
+          "navigate": [["/north"]],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "scenario": "279/S12",
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
+    },
+    {
+      "example": "ListItem View caption and trailing responders on android",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "after": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "scenario": "279/S14",
+      "reason": "Group the row caption in one link and preserve the independent trailing action."
+    },
+    {
+      "example": "ListItem View caption and trailing responders on ios",
+      "field": "press",
+      "before": [
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "after": [
+        {
+          "navigate": [["/north"]],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "scenario": "279/S12",
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
+    },
+    {
+      "example": "ListItem View caption and trailing responders on ios",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "after": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "scenario": "279/S14",
+      "reason": "Group the row caption in one link and preserve the independent trailing action."
+    },
+    {
+      "example": "ListItem hidden-suffix value",
+      "field": "press",
+      "before": false,
+      "after": true,
+      "scenario": "107/S8",
+      "reason": "Restore the legacy primary caption value, including any hidden suffix, independently of its spoken name."
+    },
+    {
+      "example": "ListItem hidden-suffix value",
+      "field": "submittedValue",
+      "before": [
+        [
+          {
+            "value": "North"
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "value": "North (ID)"
+          }
+        ]
+      ],
+      "scenario": "107/S8",
+      "reason": "Restore the legacy primary caption value, including any hidden suffix, independently of its spoken name."
+    },
+    {
+      "example": "ListItem link host survives a badge and an independent trailing action",
+      "field": "readingTargets",
+      "before": {
+        "stableWithBadge": false,
+        "stableWithAction": false,
+        "stableAfterRemoval": false,
+        "stableWithWrapper": [true, true, true]
+      },
+      "after": {
+        "stableWithBadge": true,
+        "stableWithAction": true,
+        "stableAfterRemoval": true,
+        "stableWithWrapper": [true, true, true]
+      },
+      "scenario": "279/S16",
+      "reason": "Adding or removing slot content preserves the existing native link host."
+    },
+    {
+      "example": "ListItem name with hidden sibling",
+      "field": "accessibleName",
+      "before": ["Remove Preview", "Preview"],
+      "after": ["Remove", "Preview"],
+      "scenario": "279/S10",
+      "reason": "Use the sole visible action caption without including the nested Preview name."
+    },
+    {
+      "example": "ListItem name with plain spans",
+      "field": "accessibleName",
+      "before": ["Re move Preview", "Preview"],
+      "after": ["Remove", "Preview"],
+      "scenario": "279/S10",
+      "reason": "Use the sole visible action caption without including the nested Preview name."
+    },
+    {
+      "example": "ListItem plain caption and trailing responders on android",
+      "field": "press",
+      "before": [
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "after": [
+        {
+          "navigate": [["/north"]],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "scenario": "279/S12",
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
+    },
+    {
+      "example": "ListItem plain caption and trailing responders on android",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "after": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "scenario": "279/S14",
+      "reason": "Group the row caption in one link and preserve the independent trailing action."
+    },
+    {
+      "example": "ListItem plain caption and trailing responders on ios",
+      "field": "press",
+      "before": [
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "after": [
+        {
+          "navigate": [["/north"]],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 1,
+          "disabled": 0
+        },
+        {
+          "navigate": [],
+          "remove": 0,
+          "disabled": 0
+        }
+      ],
+      "scenario": "279/S12",
+      "reason": "A body tap opens the row. The trailing badge and disabled actions consume the touch, and the enabled action activates independently."
+    },
+    {
+      "example": "ListItem plain caption and trailing responders on ios",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "after": [
+        {
+          "role": "link",
+          "name": "North"
+        },
+        {
+          "role": "text",
+          "name": "New"
+        },
+        {
+          "role": "button",
+          "name": "Remove"
+        },
+        {
+          "role": "none",
+          "name": "Disabled Remove"
+        }
+      ],
+      "scenario": "279/S14",
+      "reason": "Group the row caption in one link and preserve the independent trailing action."
+    },
+    {
+      "example": "Menu item caption and value",
+      "field": "accessibleName",
+      "before": "Open file (ID)",
+      "after": "Open file",
+      "scenario": "081/S7",
+      "reason": "Expose the visible item caption as the action name while preserving the submitted value."
+    },
+    {
+      "example": "Select a11y hidden",
+      "field": "accessibleName",
+      "before": "Acme",
+      "after": "Company 1",
+      "scenario": "005/S8",
+      "reason": "Name the option from its field and position while keeping the hidden caption out of speech."
+    },
+    {
+      "example": "Select a11y hidden",
+      "field": "displayedClosed",
+      "before": {
+        "input": null,
+        "caption": ["Acme"],
+        "spokenValue": "Acme"
+      },
+      "after": {
+        "input": null,
+        "caption": ["Acme"],
+        "spokenValue": null
+      },
+      "scenario": "005/S8",
+      "reason": "Preserve the visible label without exposing hidden text as the spoken value."
+    },
+    {
+      "example": "Select a11y hidden",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "none",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Acme"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "after": [
+        {
+          "role": "combobox",
+          "name": "Company"
+        },
+        {
+          "role": "none",
+          "name": "Company"
+        },
+        {
+          "role": "option",
+          "name": "Company 1"
+        },
+        {
+          "role": "button",
+          "name": "Close"
+        }
+      ],
+      "scenario": "005/S8",
+      "reason": "Name the option from its field and position while keeping the hidden caption out of speech."
+    },
+    {
+      "example": "Select custom caption with authored text",
+      "field": "displayedClosed",
+      "before": {
+        "input": null,
+        "caption": ["Acme Corporation"],
+        "spokenValue": null
+      },
+      "after": {
+        "input": null,
+        "caption": ["Acme Corporation"],
+        "spokenValue": "Acme Corporation"
+      },
+      "scenario": "005/S8",
+      "reason": "Expose the authored selected caption as the spoken value without replacing its visible content."
+    },
+    {
+      "example": "Select custom caption with authored text",
+      "field": "searchText",
+      "before": {
+        "query": "Acme",
+        "accepted": ""
+      },
+      "after": {
+        "query": "Acme",
+        "accepted": "Acme"
+      },
+      "scenario": "005/S27",
+      "reason": "Typeahead uses visible authored caption text through wrapper elements."
+    },
+    {
+      "example": "Select hidden suffix",
+      "field": "submittedValue",
+      "before": [
+        [
+          {
+            "value": "Acme"
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "value": "Acme (ID)"
+          }
+        ]
+      ],
+      "scenario": "005/S11",
+      "reason": "Preserve the legacy authored option value independently of display and accessible naming."
+    },
+    {
+      "example": "Select label-only",
+      "field": "submittedValue",
+      "before": [
+        [
+          {
+            "value": ""
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "value": "Acme"
+          }
+        ]
+      ],
+      "scenario": "281/S7",
+      "reason": "An authored label provides a usable fallback for the row, the collapsed field, matching and an omitted value."
+    },
+    {
+      "example": "Select passive wrapper",
+      "field": "displayedClosed",
+      "before": {
+        "input": null,
+        "caption": ["Acme"],
+        "spokenValue": null
+      },
+      "after": {
+        "input": null,
+        "caption": ["Acme"],
+        "spokenValue": "Acme"
+      },
+      "scenario": "005/S8",
+      "reason": "Expose the authored selected caption as the spoken value without replacing its visible content."
+    },
+    {
+      "example": "Select passive wrapper",
+      "field": "searchText",
+      "before": {
+        "query": "Acme",
+        "accepted": ""
+      },
+      "after": {
+        "query": "Acme",
+        "accepted": "Acme"
+      },
+      "scenario": "005/S27",
+      "reason": "Typeahead uses visible authored caption text through wrapper elements."
+    },
+    {
+      "example": "Conversation and Message literal Markdown punctuation",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Show **exactly** as typed"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Show **exactly** as typed"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message literal Markdown punctuation",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Show **exactly** as typed"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Show **exactly** as typed"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message reusable iterable",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Build",
+        "ready"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Build", "ready"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message reusable iterable",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Build"
+        },
+        {
+          "role": "text",
+          "name": "ready"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Build"
+        },
+        {
+          "role": "text",
+          "name": "ready"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message opaque hidden content",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Acme Corporation"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Acme Corporation"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message opaque hidden content",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message explicit announcement",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Acme Corporation"
+      ],
+      "after": [
+        "Show **literal** punctuation",
+        "Event **literal** punctuation",
+        "Acme Corporation"
+      ],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message explicit announcement",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Acme Corporation"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Acme Corporation"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message independent streaming Markdown",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Name | State"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Name | State"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message independent streaming Markdown",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Name | State"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "text",
+          "name": "Name | State"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation and Message localized Markdown task states",
+      "field": "displayedClosed",
+      "before": [
+        "You said",
+        "Show **literal** punctuation",
+        "System event",
+        "Event **literal** punctuation",
+        "Assistant said",
+        "Ship",
+        "Review"
+      ],
+      "after": ["Show **literal** punctuation", "Event **literal** punctuation", "Ship", "Review"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation and Message localized Markdown task states",
+      "field": "readingTargets",
+      "before": [
+        {
+          "role": "header",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "checkbox",
+          "name": "Ship"
+        },
+        {
+          "role": "text",
+          "name": "Ship"
+        },
+        {
+          "role": "checkbox",
+          "name": "Review"
+        },
+        {
+          "role": "text",
+          "name": "Review"
+        }
+      ],
+      "after": [
+        {
+          "role": "text",
+          "name": "Transcript"
+        },
+        {
+          "role": "heading",
+          "name": "You said"
+        },
+        {
+          "role": "text",
+          "name": "Show **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "System event"
+        },
+        {
+          "role": "text",
+          "name": "Event **literal** punctuation"
+        },
+        {
+          "role": "heading",
+          "name": "Assistant said"
+        },
+        {
+          "role": "checkbox",
+          "name": "Ship"
+        },
+        {
+          "role": "text",
+          "name": "Ship"
+        },
+        {
+          "role": "checkbox",
+          "name": "Review"
+        },
+        {
+          "role": "text",
+          "name": "Review"
+        }
+      ],
+      "scenario": "115/S9",
+      "reason": "The iOS transcript name is an accessible text marker adjacent to the ungrouped log."
+    },
+    {
+      "example": "Conversation completion while composed Suspense falls back",
+      "field": "displayedClosed",
+      "before": ["Assistant said", "Build ready"],
+      "after": ["Build ready"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Conversation completion while composed Suspense falls back",
+      "field": "displayedOpen",
+      "before": ["Assistant said", "Loading draft"],
+      "after": ["Loading draft"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "GenUI literal Message and explicit Markdown origin policy",
+      "field": "displayedClosed",
+      "before": ["Assistant said", "[Guide](https://docs.example.test/guide)"],
+      "after": ["[Guide](https://docs.example.test/guide)"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "GenUI literal Message and explicit Markdown origin policy",
+      "field": "displayedOpen",
+      "before": ["Assistant said", "Guide", " Outside"],
+      "after": ["Guide", " Outside"],
+      "scenario": "115/S9",
+      "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    }
+  ]
+}

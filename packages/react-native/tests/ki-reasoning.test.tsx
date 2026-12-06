@@ -1,10 +1,12 @@
 // @native:ki-reasoning
 // @spec:118-ki-reasoning
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, useState } from 'react';
 import { Dimensions, I18nManager, Pressable, Text } from 'react-native';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { first, announce, hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiReasoning } from '@kimen/react-native/ki-reasoning';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -179,4 +181,19 @@ it('S8 S9 S10 S11 S12 carries theme, RTL, reduced motion and font scaling', asyn
   expect(screen.getByText('Thinking…').props.allowFontScaling).not.toBe(false);
   expect(screen.getByText('Thinking…').props.numberOfLines).toBeUndefined();
   expect(hosts('View').some((node) => styles(node).borderStartColor === '#222222')).toBe(true);
+});
+
+it('S10 keeps the open reasoning summary and rule visible in increased contrast', async () => {
+  await renderThemed(<KiReasoning open>Steps</KiReasoning>, { ...options, theme: increasedTheme });
+  const summary = screen.getByRole('button', { name: 'Thinking…' });
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const rule = first(hosts('View').filter((node) => styles(node).borderStartWidth !== undefined));
+  expect(
+    formContrast(
+      String(styles(screen.getByText('Thinking…')).color),
+      String(styles(summary).backgroundColor),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(formContrast(String(styles(rule).borderStartColor), page, page)).toBeGreaterThanOrEqual(3);
 });

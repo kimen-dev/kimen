@@ -15,17 +15,19 @@ const animation = fileURLToPath(new URL('packages/animation', workspace));
 // 72,608 B, 72,160 B, and 59,144 B gzip.
 // With spec 294 merged, the Catalog-bundled entries measure 72,763 B,
 // 72,305 B, and 59,152 B. The external entries keep their existing limits.
+// The merged Dialog catalog measures 72,824 B, 72,360 B, and 59,208 B bundled.
+// The integrated Catalog validation and host guidance are included in these caps.
 const entries = [
-  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [72_884, 9_670] },
+  { entry: '.', file: 'index', baseline: [72_014, 9_225], limits: [73_660, 9_718] },
   {
     entry: './prompt',
     file: 'prop-aware-prompt',
-    limits: [72_421, 8_713],
+    limits: [73_016, 8_751],
   },
   {
     entry: './compact',
     file: 'compact',
-    limits: [59_268, 5_743],
+    limits: [60_454, 5_776],
   },
 ];
 const checkReserve = process.argv.includes('--check-reserve');

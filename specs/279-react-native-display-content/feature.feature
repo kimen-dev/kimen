@@ -56,7 +56,7 @@ Feature: Native display composites
     Then one accessible summary includes "down 3 ms" and the comparison period
 
   # S10
-  Scenario: A trailing button takes its name from its own visible text
+  Scenario: A trailing button takes its name from its own plain caption
     Given a Remove button at the end of the North row contains a separate Preview control
     And another trailing action is hidden
     When assistive technology reads the trailing button
@@ -67,3 +67,38 @@ Feature: Native display composites
     Given a linked list row with a visible trailing Remove action hidden from assistive technology
     When the reader taps Remove
     Then Remove activates once and the row destination stays closed
+
+  # S12
+  Scenario: Linked rows route taps according to the touched region
+    Given a linked row with a passive badge and enabled, disabled and composed disabled trailing actions
+    When the reader taps one of those regions or the row body
+    Then tapping the row body opens its destination
+    And tapping the trailing region never opens the destination
+    And only an enabled trailing action activates when tapped
+
+  # S13
+  Scenario: A wrapped trailing caption uses its supplied action name
+    Given a trailing button with a wrapped caption and a label of "Remove region"
+    When assistive technology reaches the button
+    Then it is named "Remove region"
+
+  # S14
+  Scenario: A linked caption belongs to one accessibility element
+    Given a linked North row with a caption in a passive native view and a separate Remove action
+    When assistive technology traverses the row
+    Then North is exposed once as a link and Remove is a separate action
+    And secondary text beside an independent action is read only in its own position
+
+  # S15
+  Scenario: Disabling a linked-row action preserves its caption state
+    Given a trailing Draft action with an edited caption
+    When the app disables and re-enables the action
+    Then the edited caption remains throughout
+    And tapping the disabled action neither activates it nor opens the row
+
+  # S16
+  Scenario: A linked row keeps its focus target while its caption or accessories change
+    Given a focused North link in a list row
+    When the app changes the caption wrapper or adds or removes a leading, trailing or secondary action
+    Then focus stays on the same North link
+    And the edited primary caption and the independent actions remain available

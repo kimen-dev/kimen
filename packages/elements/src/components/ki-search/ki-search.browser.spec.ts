@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:099-ki-search
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,12 +9,6 @@ import { reactGuideExample } from '../../../browser-tests/doc-react-guide';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineAllComponents } from 'virtual:kimen-component-registrations';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
-
-interface SearchElement extends HTMLElement {
-  open: boolean;
-  value: string;
-  loading: boolean;
-}
 
 const browser = commands as unknown as {
   installClock: () => Promise<void>;
@@ -56,8 +50,8 @@ async function mount(
   attributes = 'mode="docked"',
   content = suggestions,
   container: HTMLElement | ShadowRoot = fixture,
-): Promise<SearchElement> {
-  const search = document.createElement('ki-search') as SearchElement;
+): Promise<HTMLKiSearchElement> {
+  const search = document.createElement('ki-search');
   search.setAttribute('label', 'Search Kimen');
   // The fixtures below use static markup so attribute and child wiring pass
   // through the same entry point as author-written HTML.
@@ -89,7 +83,7 @@ function record(host: HTMLElement, name: string) {
   return listener;
 }
 
-function expectShadowFocus(search: SearchElement, control: ReturnType<typeof combobox>) {
+function expectShadowFocus(search: HTMLKiSearchElement, control: ReturnType<typeof combobox>) {
   return expect
     .poll(() => {
       const target = control.query();
@@ -98,7 +92,7 @@ function expectShadowFocus(search: SearchElement, control: ReturnType<typeof com
     .toBe(true);
 }
 
-function query(search: SearchElement, bar: 'bar' | 'dialog-bar' = 'bar'): HTMLInputElement {
+function query(search: HTMLKiSearchElement, bar: 'bar' | 'dialog-bar' = 'bar'): HTMLInputElement {
   const input = part(search, bar).querySelector('input');
   if (!input) throw new Error('Search input is missing');
   return input;
@@ -217,6 +211,34 @@ it('S8 submits the typed query with Enter when no suggestion is active', async (
   expect(listener).toHaveBeenCalledTimes(1);
   expect(listener.mock.calls[0]?.[0]).toEqual({ value: 'overlay' });
 });
+
+it.each(['typed Enter', 'suggestion Enter', 'suggestion click'] as const)(
+  'S7 S8 S34 %s runs one query without submitting its form',
+  async (activation) => {
+    const form = document.createElement('form');
+    fixture.append(form);
+    const search = await mount('mode="docked" name="q" value="Calendar"', suggestions, form);
+    const query = record(search, 'ki-search');
+    const submit = vi.fn((event: SubmitEvent) => {
+      event.preventDefault();
+    });
+    form.addEventListener('submit', submit);
+    await searchbox().click();
+    if (activation === 'suggestion click') {
+      await page.getByRole('option', { name: /^Dialog/u }).click();
+    } else {
+      await userEvent.keyboard(
+        activation === 'suggestion Enter' ? '{ArrowDown}{Enter}' : '{Enter}',
+      );
+    }
+    const value = activation === 'typed Enter' ? 'Calendar' : 'ki-dialog';
+    expect(query).toHaveBeenCalledExactlyOnceWith({ value });
+    expect(submit).not.toHaveBeenCalled();
+    form.requestSubmit();
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(new FormData(form).get('q')).toBe(value);
+  },
+);
 
 it('S9 clears before closing on Escape', async () => {
   const search = await mount('mode="fullscreen" value="dialog"');
@@ -374,24 +396,22 @@ it('S18 puts the modal Back button at inline start in RTL', async () => {
   );
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S19 shows a visible keyboard outline in forced colors', async (context) => {
-    const active = await browser.emulateForcedColors('active');
-    if (!active && !matchMedia('(forced-colors: active)').matches) {
-      context.skip('Forced-colors emulation is unavailable in this engine');
-    }
-    try {
-      const search = await mount();
-      await userEvent.tab();
-      await expectShadowFocus(search, combobox());
-      const style = getComputedStyle(part(search, 'bar'));
-      expect(style.outlineStyle).toBe('solid');
-      expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-    } finally {
-      await browser.emulateForcedColors(null);
-    }
-  });
-}
+it('S19 shows a visible keyboard outline in forced colors', async (context) => {
+  const active = await browser.emulateForcedColors('active');
+  if (!active && !matchMedia('(forced-colors: active)').matches) {
+    markBrowserNotApplicable(context, 'forced-colors-query');
+  }
+  try {
+    const search = await mount();
+    await userEvent.tab();
+    await expectShadowFocus(search, combobox());
+    const style = getComputedStyle(part(search, 'bar'));
+    expect(style.outlineStyle).toBe('solid');
+    expect(parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+  } finally {
+    await browser.emulateForcedColors(null);
+  }
+});
 
 it('S20 shows the open view without motion when reduced motion is requested', async () => {
   await browser.emulateReducedMotion('reduce');

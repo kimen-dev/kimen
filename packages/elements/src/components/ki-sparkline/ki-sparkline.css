@@ -24,6 +24,11 @@ svg {
   inline-size: 100%;
 }
 
+:host(:dir(rtl)) svg {
+  scale: -1 1;
+  transform-origin: center;
+}
+
 circle,
 .area {
   fill: var(--_ink);

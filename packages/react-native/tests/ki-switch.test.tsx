@@ -1,10 +1,13 @@
 // @native:ki-switch
 // @spec:008-ki-switch
+// @spec:280-react-native-forms
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform, Pressable } from 'react-native';
 
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -15,7 +18,7 @@ import { first, hosts, paint, state, styles } from './support.js';
 
 const control = () => screen.getByRole('switch', { name: 'Email notifications' });
 
-it('S1 S2 S6 S7 S8 S17 activates on its label and accessibility path', async () => {
+it('[008 S1] [008 S2] [008 S6] [008 S7] [008 S8] [008 S17] activates on its label and accessibility path', async () => {
   const change = jest.fn();
   function Settings() {
     const [checked, setChecked] = useState(false);
@@ -40,7 +43,7 @@ it('S1 S2 S6 S7 S8 S17 activates on its label and accessibility path', async () 
   expect(change.mock.calls).toEqual([[{ checked: true }], [{ checked: false }]]);
 });
 
-it('S3 S5 S9 S20 disables activation and focus without removing the name', async () => {
+it('[008 S3] [008 S5] [008 S9] [008 S20] disables activation and focus without removing the name', async () => {
   const change = jest.fn();
   const view = await renderFields(
     <KiSwitch disabled onChange={change}>
@@ -58,7 +61,7 @@ it('S3 S5 S9 S20 disables activation and focus without removing the name', async
   expect(hosts('View').some((node) => Number(styles(node).outlineWidth) > 0)).toBe(true);
 });
 
-it('S14 S15 S16 S19 S23 S24 S26 S30 applies scheme, theme and glyph overrides to the thumb', async () => {
+it('[008 S14] [008 S15] [008 S16] [008 S19] [008 S23] [008 S24] [008 S26] [008 S30] applies scheme, theme and glyph overrides to the thumb', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const example = (
     <KiSwitch checked size="xl">
@@ -91,7 +94,7 @@ it('S14 S15 S16 S19 S23 S24 S26 S30 applies scheme, theme and glyph overrides to
   expect(styles(screen.getByText('Email notifications')).fontSize).toBeGreaterThan(0);
 });
 
-it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty visual label', async () => {
+it('[008 S28] [008 S29] [008 S33] [008 S34] [008 S35] keeps the trailing value separate and hides an empty visual label', async () => {
   const view = await renderFields(
     <KiSwitch end="On" customError="Connection failed" helpText="Settings help">
       Email notifications
@@ -105,4 +108,163 @@ it('S28 S29 S33 S34 S35 keeps the trailing value separate and hides an empty vis
   expect(control()).toBeOnTheScreen();
   expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
   expect(screen.queryByText('Email notifications')).toBeNull();
+});
+
+it('[008 S1] emits input once before change on each guarded activation', async () => {
+  const order: string[] = [];
+  const input = jest.fn(() => {
+    order.push('input');
+  });
+  const change = jest.fn(() => {
+    order.push('change');
+  });
+  const callbacks = { onInput: input, onChange: change };
+  await renderFields(
+    <>
+      <KiSwitch {...callbacks} checked={false}>
+        Alerts
+      </KiSwitch>
+      <KiSwitch {...callbacks} disabled>
+        Disabled alerts
+      </KiSwitch>
+    </>,
+    [tokens],
+  );
+  const field = screen.getByRole('switch', { name: 'Alerts' });
+  await fireEvent.press(field);
+  await fireEvent(field, 'accessibilityTap');
+  await fireEvent.press(screen.getByRole('switch', { name: 'Disabled alerts' }));
+  expect(input.mock.calls).toEqual([[{ checked: true }], [{ checked: true }]]);
+  expect(change.mock.calls).toEqual(input.mock.calls);
+
+  expect(order).toEqual(['input', 'change', 'input', 'change']);
+});
+
+it('[008 S10] [008 S11] [008 S12] [008 S18] [008 S21] submits enabled switch values and restores both defaults', async () => {
+  const alerts = { name: 'alerts', defaultChecked: true, value: 'yes' };
+  const weekly = { name: 'weekly' };
+  const form = await renderAuthoredForm(
+    <>
+      <KiSwitch {...alerts}>Alerts</KiSwitch>
+      <KiSwitch {...weekly}>Weekly</KiSwitch>
+    </>,
+    [tokens],
+  );
+  expect(await form.entries()).toEqual([['alerts', 'yes']]);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Alerts' }));
+  await fireEvent.press(screen.getByRole('switch', { name: 'Weekly' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenLastCalledWith({ values: { weekly: 'on' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([['alerts', 'yes']]);
+});
+
+it('[008 S13] inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiSwitch {...{ name: 'choice' }} checked>
+        Choice
+      </KiSwitch>
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('switch', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('[008 S5] [008 S32] [280 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiSwitch
+      onChange={select}
+      copyAction={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Copy Primary"
+          onPress={() => copy('Primary')}
+        />
+      }
+    >
+      Primary
+    </KiSwitch>,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('switch', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
+});
+
+it.each([false, true])(
+  '[008 S26] maps the authored thumb shadow to Android 24 elevation when checked=%s',
+  async (checked) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
+    await renderFields(<KiSwitch checked={checked}>Email notifications</KiSwitch>, [tokens], {
+      tokens: {
+        'ki-switch-thumb-shadow': [
+          {
+            offsetX: 2,
+            offsetY: 3,
+            blurRadius: 6,
+            spreadDistance: 0,
+            color: '#000000',
+            inset: false,
+          },
+        ],
+      },
+    });
+    const thumb = first(hosts('View').filter((node) => styles(node).elevation === 6));
+    expect(styles(thumb).boxShadow).toBeUndefined();
+  },
+);
+
+it('[008 S4] an untyped truthy checked value has boolean accessibility state and remains operable', async () => {
+  const change = jest.fn();
+  const checked = 'maybe' as unknown as boolean;
+  await renderFields(
+    <KiSwitch checked={checked} onChange={change}>
+      Email notifications
+    </KiSwitch>,
+    [tokens],
+  );
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(screen.getByText('Email notifications'));
+  expect(change.mock.calls).toEqual([[{ checked: false }]]);
+});
+
+it('[008 S31] two visible-label activations return the switch to off and keep its label nonselectable', async () => {
+  function Preferences() {
+    const [checked, setChecked] = useState(false);
+    return (
+      <KiSwitch
+        checked={checked}
+        onChange={(value) => {
+          setChecked(value.checked);
+        }}
+      >
+        Email notifications
+      </KiSwitch>
+    );
+  }
+
+  await renderFields(<Preferences />, [tokens]);
+  const label = () => screen.getByText('Email notifications');
+  await fireEvent.press(label());
+  expect(state(control()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(control()).checked).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
+});
+
+it('[008 S14] omits a glyph whose resolved ink is fully transparent', async () => {
+  await renderFields(<KiSwitch>Notifications</KiSwitch>, [tokens], {
+    tokens: { 'ki-switch-glyph-unchecked': 'rgba(0, 0, 0, 0)' },
+  });
+  expect(screen.getByRole('switch', { name: 'Notifications' })).toBeVisible();
+  expect(hosts('RNSVGPath')).toHaveLength(0);
 });

@@ -16,6 +16,8 @@ export type KiMenuItemEvents = NonNullable<unknown>;
 
 export const KiMenuItem: StencilReactComponent<KiMenuItemElement, KiMenuItemEvents, Components.KiMenuItem> = /*@__PURE__*/ createComponent<KiMenuItemElement, KiMenuItemEvents, Components.KiMenuItem>({
     tagName: 'ki-menu-item',
+    mutableProps: ["checked"],
+    propResetData: "{\"defaults\":{\"disabled\":false,\"shortcut\":\"\",\"tone\":\"neutral\",\"type\":\"item\",\"value\":\"\"},\"attributes\":{}}",
     elementClass: KiMenuItemElement,
     events: {} as KiMenuItemEvents,
     defineCustomElement: defineKiMenuItem,

@@ -3,6 +3,7 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-toast-bg": "#f3edf7",
+  "ki-toast-bg-image": null,
   "ki-toast-border": "#ffffff00",
   "ki-toast-border-width": 1,
   "ki-toast-danger-icon": "#8c1d18",
@@ -21,6 +22,7 @@ const data = { base: [{
   "ki-toast-warning-icon": "#945b05",
   "ki-toast-width": 360,
 }, {}], dark: [{"ki-toast-bg":"#211f26","ki-toast-border":"#00000000","ki-toast-danger-icon":"#f2b8b5","ki-toast-dismiss-fg":"#eaddff","ki-toast-fg":"#e6e0e9","ki-toast-info-icon":"#71d5f4","ki-toast-message-fg":"#cac4d0","ki-toast-neutral-icon":"#e6e0e9","ki-toast-success-icon":"#9cda9b","ki-toast-warning-icon":"#fbcb84"},{}], profiles: {
-
+  "light/default/contrast-more": [{"ki-toast-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-toast-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-toast", data);

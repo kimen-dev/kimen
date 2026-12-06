@@ -61,6 +61,8 @@ Feature: Native conversation and composition
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-conversation
 
 [Web contract](../115-ki-conversation/feature.feature)
@@ -74,8 +76,8 @@ Feature: Native conversation and composition
 | S5 | Applies | Scrolled-back readers keep their offset and can jump to the end. |
 | S6 | Applies | Turning following off preserves the offset and removes the jump control. |
 | S7 | Applies | Returning to the end resumes following. |
-| S8 | Adapted | Platform activation jumps and restores screen-reader focus to the transcript name. Hardware restoration belongs to the platform. |
-| S9 | Adapted | A separate accessible heading immediately before the native list carries the transcript name. The list preserves individual access to the messages and their controls. The composer is a sibling. |
+| S8 | Adapted | When the jump reaches the latest reply, request screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
+| S9 | Adapted | The named transcript scrollport carries the log role and contains independently traversable messages. Native accessibility does not expose the web log and article roles. On iOS a separate text entry preserves the name outside the ungrouped scrollport. Completed updates are announced politely, and the composer is a sibling. |
 | S10 | Adapted | The transcript announces the declared reply source when completion is committed, including for offscreen replies. The host can supply the complete announcement or localize the generic reply notice. |
 | S11 | Not applicable | The message owns bubble tokens. |
 | S12 | Not applicable | The message owns logical avatar and bubble placement. |
@@ -84,7 +86,7 @@ Feature: Native conversation and composition
 | S15 | Adapted | The native jump action itself is at least 44 dp on each axis. |
 | S16 | Applies | The down-arrow action overlays the bottom of the full-height list. |
 | S17 | Adapted | Native scrolling animates until arrival without transferring hardware focus. |
-| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript name. |
+| S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
 | S20 | Not applicable | Message content is composed by the host. |
 
@@ -121,7 +123,7 @@ Feature: Native conversation and composition
 | S8 | Not applicable | The transcript owns the jump action and its focus. |
 | S9 | Adapted | Each message exposes a passive author name and separates body and controls for traversal. |
 | S10 | Adapted | The caret disappears when streaming completes. The transcript announces declared text or direct Markdown source and keeps the current focus. Supply an announcement for custom content. Direct Markdown tasks use their localized state labels. |
-| S11 | Adapted | Native theme overrides paint the bubble. Browser backdrop filters are unavailable. |
+| S11 | Applies | The user bubble paints its raised fill and linear gradient from the conversation tokens. |
 | S12 | Applies | The layout follows the logical reading direction. |
 | S13 | Adapted | The caret is static in native. |
 | S14 | Adapted | Increased contrast preserves the bubble edge and caret. |
@@ -139,7 +141,7 @@ Feature: Native conversation and composition
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Applies | The latest assistant reply shows its toolbar even when followed by a user message. |
-| S2 | Adapted | Earlier toolbars open from a named disclosure on touch and through assistive technology. |
+| S2 | Adapted | With native pointer delivery enabled, hovering an earlier reply reveals its authored toolbar. A named disclosure also supports touch and assistive technology. The named disclosure reveals the toolbar on touch and through assistive technology on a stock host. |
 | S3 | Applies | Regenerate requests a reply once. |
 | S4 | Applies | Branch activation requests an index and waits for the host to display it. |
 | S5 | Applies | The outer branch controls expose disabled state and suppress requests. |
@@ -158,7 +160,7 @@ Feature: Native conversation and composition
 | --- | --- | --- |
 | S1 | Adapted | Send reports the original text, host file metadata and mention tokens, clears the uncontrolled draft and returns focus to the native editor. |
 | S2 | Adapted | Native content-size events grow the editor to the configured height limit. |
-| S3 | Adapted | The host supplies picker results; the composer validates the descriptor. Browser file drop and clipboard transfer require host support. |
+| S3 | Applies | Host picker, drop and paste descriptors pass through the same composer validation and appear in one attachment list. |
 | S4 | Adapted | Each rejected descriptor produces the matching type, count or size message beside the draft. |
 | S5 | Applies | Stop reports the request and preserves the draft. |
 | S6 | Adapted | Submitted state prevents both the editor action and Send from sending again. |
@@ -170,7 +172,7 @@ Feature: Native conversation and composition
 | S12 | Adapted | The field, attachments, remove and stop controls have names. Writing appears as status and is announced politely. |
 | S13 | Adapted | KiForm receives the plain text draft under its declared name. |
 | S14 | Adapted | KiForm resets uncontrolled text and clears pending attachments. A controlled value stays host-owned. |
-| S15 | Adapted | The disabled prop disables editing and sending and excludes the field from KiForm. Native has no HTML fieldset. |
+| S15 | Applies | Disabling its KiFormFieldset prevents editing and sending and excludes the draft from submission. |
 | S16 | Adapted | The generated surface token paints the composer. |
 | S17 | Applies | Attach and send align to logical start and end. |
 | S18 | Adapted | The native attachment and send actions meet the touch-target token. |
@@ -185,5 +187,5 @@ Feature: Native conversation and composition
 | S27 | Adapted | The platform traverses suggestions and inserts the activated option. |
 | S28 | Adapted | An edit that removes part of a mention removes the entire token. |
 | S29 | Applies | Sending reports the text and structured mention identity. |
-| S30 | Adapted | A named close action or platform accessibility escape dismisses results and preserves the draft. |
+| S30 | Applies | Android Back, VoiceOver escape and the named close action dismiss results, preserve the draft and return editor focus. |
 | S31 | Adapted | KiForm submits plain text for the mention draft. |

@@ -157,6 +157,7 @@ Feature: Read and select chart values
     Given two models with five complete scores in a declared axis order
     When the reader moves to the next axis with the keyboard
     Then the chart follows the declared order and announces both models’ scores
+    And the axis labels stay readable over the plot marks
 
   # S27
   Scenario: Traverse Sankey nodes and flows
@@ -169,6 +170,7 @@ Feature: Read and select chart values
     Given requests branching into two outcomes
     When the reader opens View data
     Then a named table lists both flows and their values
+    And the node labels stay readable over the flows
 
   # S29
   Scenario: Refuse incompatible advanced chart options

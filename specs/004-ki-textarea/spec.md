@@ -169,12 +169,16 @@ observe default rendering.
   gate): mutating the declared `value` attribute after a user edit ALSO
   replaces the displayed text, silently — the attribute and the property
   converge in the same reactive channel; reset restores the attribute's
-  current value.
+  current value. A text composition that was active at reset cannot replace
+  the restored value when it finishes.
 - Enter inside the textarea never submits the enclosing form — the exact
   opposite of the single-line input convention; both components document this
   in the catalog.
 - Pasted text containing line breaks is preserved through the value and into
-  the submitted data.
+  the submitted data with LF line endings. On the web,
+  `maxlength-mode="hard"` forwards the native `maxlength` to the inner
+  textarea. The browser handles editing, composition, and undo. The field
+  mirrors trusted native input events and validates script-assigned drafts.
 - Readonly vs disabled: a readonly textarea stays focusable, selectable and
   submits its value; a disabled one is skipped by focus and excluded from the
   submitted data.

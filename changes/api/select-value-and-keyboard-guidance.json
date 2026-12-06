@@ -1,0 +1,26 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-select/attributes/value/description": {
+      "after": "c90b838700e373af07970477a1c343b493b7e063e10870e7d952430778471ad4",
+      "before": "e538266c0453e516a2211acc3e4c63c7dd6db18232e016370c9aefd961214551"
+    },
+    "/packages/@kimen~1elements/components/ki-select/description": {
+      "after": "c0de92bf9e3a0ef433bceb4513bd4b2aca53a905aaa553897e964b420ad4654e",
+      "before": "6346accc00d23d02cada85d94e92c16429162a2b1a6d1c2ec9843c54874192dd"
+    },
+    "/packages/@kimen~1elements/components/ki-select/properties/value/description": {
+      "after": "c90b838700e373af07970477a1c343b493b7e063e10870e7d952430778471ad4",
+      "before": "e538266c0453e516a2211acc3e4c63c7dd6db18232e016370c9aefd961214551"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Describe equal Select value writes and closed-state typeahead.",
+  "release": "patch",
+  "schemaVersion": 3
+}

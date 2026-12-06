@@ -19,6 +19,8 @@ export type KiListEvents = {
 
 export const KiList: StencilReactComponent<KiListElement, KiListEvents, Components.KiList> = /*@__PURE__*/ createComponent<KiListElement, KiListEvents, Components.KiList>({
     tagName: 'ki-list',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"required\":false,\"selection\":\"none\"},\"attributes\":{}}",
     elementClass: KiListElement,
     events: {
       onKiChange: 'ki-change'

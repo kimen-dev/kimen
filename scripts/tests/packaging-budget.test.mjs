@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import {
-  NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE,
   createSizeLimitConfig,
   renderCompositeEntry,
   runSizeLimit,
@@ -18,7 +17,7 @@ import { runtimeExportName } from '../../packages/elements/scripts/write-loader.
 import { LOADER_APPLICATION, workspaceBundlers } from '../consumer-loader-bundles.mjs';
 import { checkPackaging, createAttwPlan } from '../gates/check-packaging.mjs';
 import { deriveBundleSizeBudgets } from '../lib/bundle-size-budget.mjs';
-import { packageContentRules } from '../lib/package-contents.mjs';
+import { packageContentBudget, packageContentRules } from '../lib/package-contents.mjs';
 import { releasePackages } from '../release/release-plan.mjs';
 import { builtPackageOutputs } from '../release/stage-package.mjs';
 
@@ -62,6 +61,14 @@ test('the release guide points to the source-map rules and explains the explaine
   const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
   assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
   assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+});
+
+test('the changelog attributes capability binding to Linux release CI', async () => {
+  const note = await readFile(join(workspaceRoot, 'changes/release-tarball-validation.md'), 'utf8');
+  const binding = note.split('\n').filter((line) => /bind.*capability evidence/u.test(line));
+  assert.equal(binding.length, 1);
+  assert.match(binding[0], /Linux release CI/u);
+  assert.match(note, /local audit diagnostic/u);
 });
 
 test('packaging reports both publint failures and still checks Angular types', async () => {
@@ -444,6 +451,23 @@ test('each release package has positive tarball and unpacked size budgets', () =
   }
 });
 
+test('the published Stencil 4.45.6 output fits the unpacked caps with release metadata headroom', () => {
+  const measured = [
+    ['@kimen/elements', 13_056_335],
+    ['@kimen/animation', 4_211_873],
+    ['@kimen/adapter-mcp-apps', 2_907_646],
+  ];
+  const overBudget = measured.filter(
+    ([name, bytes]) => packageContentBudget(name).unpacked < bytes + 64,
+  );
+  assert.deepEqual(overBudget, []);
+});
+
+test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata headroom', () => {
+  const measured = 702_121;
+  assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
+});
+
 test('the legacy Elements loader application has zero bundle size growth', async () => {
   const elementsRoot = join(workspaceRoot, 'packages/elements');
   const [template, barrel, shims] = await Promise.all([
@@ -468,7 +492,9 @@ test('the legacy Elements loader application has zero bundle size growth', async
     splitting: true,
     format: 'esm',
     platform: 'browser',
-    minify: true,
+    // Keep symbol names stable when comparing the two equivalent loader entries.
+    minifySyntax: true,
+    minifyWhitespace: true,
     target: 'es2022',
     write: false,
     outdir: 'dist',
@@ -502,7 +528,10 @@ test('the legacy Elements loader application has zero bundle size growth', async
       },
     ],
   });
-  assert.deepEqual(await measure(await esbuild.build(options)), await measure(reference));
+  const measured = measure(await esbuild.build(options));
+  for (const [metric, limit] of Object.entries(measure(reference))) {
+    assert.ok(measured[metric] <= limit, `${metric} grew from ${limit} B to ${measured[metric]} B`);
+  }
 });
 
 test('size budgets derive defaults and one entry per declared composite group', () => {
@@ -600,29 +629,21 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
   );
 });
 
-test('number-input Brotli limits retain the audited formatter baseline and shared submit allowance', () => {
+test('Number Input Brotli caps reject the audited regression with the SSR runtime allowance', () => {
   const [marginal, standalone] = createSizeLimitConfig({
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  const marginalBase =
-    Number.parseInt(marginal.limit, 10) - NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal;
-  const standaloneBase =
-    Number.parseInt(standalone.limit, 10) -
-    SSR_CLIENT_BROTLI_ALLOWANCE -
-    NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase;
-  assert.equal(marginalBase, 5_825);
-  assert.ok(marginalBase < 5_835);
-  assert.equal(standaloneBase, 12_182);
-  assert.ok(standaloneBase < 12_192);
+  assert.equal(marginal.limit, '5825 B');
+  assert.equal(standalone.limit, `${12_182 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_376, 34_711],
-    'ki-date-picker': [14_319, 20_848 + SSR_CLIENT_BROTLI_ALLOWANCE],
-    'ki-form': [43_953, 53_187],
-    'ki-wizard': [44_633, 53_926],
+    'ki-calendar': [25_473, 30_985],
+    'ki-date-picker': [10_646, 17_131 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-form': [45_041, 54_289],
+    'ki-wizard': [45_744, 55_065],
   };
   const groups = [{ id: 'ki-calendar', members: ['ki-calendar', 'ki-calendar-event'] }];
   const tags = [...Object.keys(measurements), 'ki-calendar-event'];
@@ -657,17 +678,31 @@ test('calendar and form consumer caps reserve 64 bytes above their reviewed Brot
   }
 });
 
-test('Calendar production bundles are measured against their approved Brotli caps', async (t) => {
-  const results = await runSizeLimit({ workspaceRoot, onlyTag: 'ki-calendar', reportSizes: true });
-  assert.equal(results.length, 2);
-  for (const { name, size, sizeLimit } of results) {
-    assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
-    assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
-    const headroom = sizeLimit - size;
-    t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
-    assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
-  }
-});
+const approvedStartupCaps = new Map([
+  ['ki-form', [45_105, 54_353]],
+  ['ki-wizard', [45_808, 55_129]],
+]);
+
+for (const tag of ['ki-calendar', 'ki-date-picker', ...approvedStartupCaps.keys()]) {
+  test(`${tag} production bundles fit their approved Brotli caps`, async (t) => {
+    const results = await runSizeLimit({ workspaceRoot, onlyTag: tag, reportSizes: true });
+    assert.equal(results.length, 2);
+    const approved = approvedStartupCaps.get(tag);
+    if (approved) {
+      assert.deepEqual(
+        results.map(({ sizeLimit }) => sizeLimit),
+        approved,
+      );
+    }
+    for (const { name, size, sizeLimit } of results) {
+      assert.ok(Number.isSafeInteger(size) && size > 0, `${name} must return measured bytes`);
+      assert.ok(Number.isSafeInteger(sizeLimit), `${name} must have an approved cap`);
+      const headroom = sizeLimit - size;
+      t.diagnostic(`${name}: ${size} / ${sizeLimit} B Brotli (${headroom} B headroom)`);
+      assert.ok(headroom >= 0, `${name} exceeds its cap by ${-headroom} B`);
+    }
+  });
+}
 
 test('each exported token and opt-in styling sheet has one size budget', async () => {
   const tokens = new URL('../../packages/tokens/', import.meta.url);
@@ -752,15 +787,30 @@ test('@spec:309-web-ssr-progressive-enhancement S15: Elements size checks built 
     await readFile(join(workspaceRoot, 'packages/elements/package.json')),
   );
   const size = elements.scripts.size;
-  assert.match(size, /node --test scripts\/ssr-built\.test\.mjs/u);
-  assert.match(size, /ssr-process\.test\.mjs/u);
-  assert.match(size, /ssr-route-budget\.test\.mjs/u);
-  assert.match(size, /ssr-equivalence\.test\.mjs/u);
-  assert.match(size, /ssr-managed-slots\.test\.mjs/u);
+  const runs = size.split(' && ').filter((command) => command.startsWith('node --test '));
+  assert.equal(runs.length, 2);
+  for (const command of runs) {
+    assert.match(
+      command,
+      /--test-reporter=\.\.\/\.\.\/scripts\/lib\/required-node-browser-tests\.mjs/u,
+    );
+  }
+  for (const file of [
+    'ssr-built',
+    'ssr-process',
+    'ssr-route-budget',
+    'ssr-equivalence',
+    'ssr-managed-slots',
+    'ssr-direction',
+    'ssr-slot-styles',
+    'ssr-action-focus',
+  ]) {
+    assert.ok(runs[0].includes(`scripts/${file}.test.mjs`), file);
+  }
   assert.match(size, /node scripts\/ssr-size\.mjs/u);
   assert.match(
-    size,
-    /node --test --test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
+    runs[1],
+    /--test-name-pattern 'existing release build\|paired client enforcement' scripts\/ssr-probe\.test\.mjs/u,
   );
   assert.doesNotMatch(size, /(?:ssr-\*|ssr-probe\.mjs|ssr-packed)/u);
 });

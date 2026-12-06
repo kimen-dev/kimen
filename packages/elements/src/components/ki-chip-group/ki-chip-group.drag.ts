@@ -1,4 +1,9 @@
-type ChipBounds = Pick<DOMRectReadOnly, 'left' | 'right' | 'top' | 'bottom'>;
+interface ChipBounds {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
 
 interface DropPosition {
   index: number;

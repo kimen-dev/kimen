@@ -321,6 +321,7 @@ describe('packed consumer mutation boundary', () => {
       },
       requireRegularFile: async (path, label) => calls.push(`regular:${label}:${path}`),
       mkdir: async (path) => calls.push(`mkdir:${path}`),
+      inFreshConsumer: async (_base, run) => run('/outside/loader-consumer'),
       readFile: async (path) => {
         calls.push(`read:${path}`);
         return llms;
@@ -329,11 +330,11 @@ describe('packed consumer mutation boundary', () => {
         calls.push('archive');
         return llms;
       },
-      installTarballs: async (_options, example) => {
+      installTarballs: async (inputs, example) => {
         calls.push(`install:${example.command}`);
         return {
-          consumerDirectory: '/outside/consumer',
-          manager: 'pnpm',
+          consumerDirectory: inputs['consumer-dir'],
+          manager: example.command.split(' ')[0],
         };
       },
       loadInstalledPackage: async (_consumerDirectory, name) => {
@@ -374,10 +375,10 @@ describe('packed consumer mutation boundary', () => {
 
     expect(calls).toEqual([
       'engine',
+      'mkdir:/outside',
       'regular:elements tarball:/candidate/elements.tgz',
       'regular:tokens tarball:/candidate/tokens.tgz',
       'regular:llms.txt:/candidate/llms.txt',
-      'mkdir:/outside',
       'read:/candidate/llms.txt',
       'archive',
       'install:pnpm add @kimen/elements @kimen/tokens',
@@ -388,7 +389,10 @@ describe('packed consumer mutation boundary', () => {
       'exports:2',
       'compile:2',
       'browser:webkit:2',
-      'loader-bundles:/outside/consumer',
+      'regular:elements tarball:/candidate/elements.tgz',
+      'install:npm install @kimen/elements',
+      'package:@kimen/elements',
+      'loader-bundles:/outside/loader-consumer',
       'loader:webkit:esbuild',
       'write:/outside/report.json',
     ]);
@@ -396,6 +400,11 @@ describe('packed consumer mutation boundary', () => {
       schemaVersion: 1,
       browser: { engine: 'webkit', executedSnippetCount: 2, themeResolved: true },
       loader: [{ bundler: 'esbuild', engine: 'webkit', shadowButtonRendered: true }],
+      loaderInstallation: {
+        command: 'npm install @kimen/elements',
+        manager: 'npm',
+        status: 'passed',
+      },
       packages: [
         { name: '@kimen/elements', source: 'tarball', workspaceLinked: false },
         { name: '@kimen/tokens', source: 'tarball', workspaceLinked: false },
@@ -412,6 +421,7 @@ describe('packed consumer mutation boundary', () => {
     expect(consumerContractModule.executeConsumerContract).toBeTypeOf('function');
     let installed = false;
     const options = {
+      check: 'quickstart',
       'elements-tarball': '/candidate/elements.tgz',
       'tokens-tarball': '/candidate/tokens.tgz',
       llms: '/candidate/llms.txt',
@@ -973,6 +983,7 @@ describe('packed consumer mutation boundary', () => {
       'report',
       'tokens-tarball',
     ]);
+    expect(parseArguments([...argv, '--check', 'loader']).check).toBe('loader');
     expect(() => parseArguments(argv.slice(0, -2))).toThrow(/invalid arguments/iu);
     expect(() => parseArguments([...argv, '--report', 'again'])).toThrow(/invalid arguments/iu);
     expect(() => parseArguments(['--unknown', 'x'])).toThrow(/invalid arguments/iu);
@@ -986,6 +997,7 @@ describe('packed consumer mutation boundary', () => {
       'audit',
       'bundleLoaderApplications',
       'compileSnippets',
+      'inFreshConsumer',
       'installTarballs',
       'loadInstalledPackage',
       'mkdir',

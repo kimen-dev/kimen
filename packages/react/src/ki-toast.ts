@@ -19,6 +19,8 @@ export type KiToastEvents = {
 
 export const KiToast: StencilReactComponent<KiToastElement, KiToastEvents, Components.KiToast> = /*@__PURE__*/ createComponent<KiToastElement, KiToastEvents, Components.KiToast>({
     tagName: 'ki-toast',
+    mutableProps: ["dismissed"],
+    propResetData: "{\"defaults\":{\"dismissLabel\":\"Dismiss\",\"dismissible\":true,\"queued\":false,\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiToastElement,
     events: {
       onKiDismiss: 'ki-dismiss'

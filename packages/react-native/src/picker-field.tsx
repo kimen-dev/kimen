@@ -69,6 +69,7 @@ export function PickerField({
       <Text
         accessible={false}
         importantForAccessibility="no"
+        accessibilityState={disabled ? { disabled } : undefined}
         style={{
           ...typography['body-1'],
           color: tokens[`ki-input-${state}-label-fg`],

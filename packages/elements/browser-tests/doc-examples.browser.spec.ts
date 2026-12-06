@@ -163,6 +163,40 @@ it('S4: reports the listener error when an unavailable tour ends during startup'
   expectSingleTimerError(issues, 'tour end listener failed');
 });
 
+it.each(['0', '', 'Infinity', 'Number.EPSILON'])(
+  'S4: a recurring interval with delay %j lets a later timeout run',
+  async (delay) => {
+    expect(
+      await commands.auditDocExample(`
+    <button id="action" type="button"></button>
+    <script>
+      setInterval(() => {}, ${delay});
+      setTimeout(() => { document.querySelector('#action').textContent = 'Save'; }, 100);
+    </script>
+  `),
+    ).toEqual([]);
+  },
+  20_000,
+);
+
+it('S4: keeps a positive interval ahead of a later timeout', async () => {
+  expect(
+    await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      let first;
+      const interval = setInterval(() => {
+        first = 'interval';
+        clearInterval(interval);
+      }, 1);
+      setTimeout(() => {
+        if (first !== 'interval') throw new Error('positive timer delays were reordered');
+      }, 3);
+    </script>
+  `),
+  ).toEqual([]);
+});
+
 it('S4: reports an error on the second tick of a repeating interval', async () => {
   const issues = await commands.auditDocExample(`
     <p>Example content</p>
@@ -174,6 +208,46 @@ it('S4: reports an error on the second tick of a repeating interval', async () =
     </script>
   `);
   expectSingleTimerError(issues, 'second interval tick failed');
+});
+
+it('S4: preserves the receiver and reports two errors from one repeating interval', async () => {
+  const issues = await commands.auditDocExample(`
+    <p>Example content</p>
+    <script>
+      setTimeout(function (expected) {
+        'use strict';
+        if (this !== expected) throw new Error('wrong timer receiver');
+      }, 50, window);
+      let ticks = 0;
+      const interval = setInterval(() => {
+        if (++ticks === 2) clearInterval(interval);
+        throw new Error('repeating error');
+      }, 100);
+    </script>
+  `);
+  expect(issues).toEqual([
+    'Page error: repeating error',
+    'Page error: repeating error (occurrence 2)',
+  ]);
+});
+
+it.each([
+  [
+    'frames',
+    `requestAnimationFrame(() => { throw new Error('first'); });
+   requestAnimationFrame(() => { throw new Error('second'); });`,
+  ],
+  [
+    'string timers',
+    `setTimeout("throw new Error('first');", 5);
+   const timer = setInterval("clearInterval(timer); throw new Error('second');", 10);`,
+  ],
+])('S4: reports both startup errors from %s', async (_path, script) => {
+  const issues = await commands.auditDocExample(`<p>Example content</p><script>${script}</script>`);
+  expect(issues.filter((issue) => issue.startsWith('Page error:'))).toEqual([
+    'Page error: first',
+    'Page error: second',
+  ]);
 });
 
 it('S4: reports the delay of startup work pending at the five-second cap', async () => {

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:079-card-variants
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -6,6 +7,7 @@ import { commands, page, server, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineCard } from '../dist/components/ki-card.js';
 import { expectAccessible, parkPointer } from './axe';
+import { expectFocused } from './release-focus';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -153,12 +155,12 @@ it('S4 tabs once to the title and each inner control, with a whole-card focus ri
   expect(getComputedStyle(surface(card)).outlineStyle).toBe('solid');
   expect(parseFloat(getComputedStyle(surface(card)).outlineWidth)).toBeGreaterThan(0);
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Bookmark' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Bookmark' }));
   expect(getComputedStyle(surface(card)).outlineStyle).toBe('none');
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   await userEvent.tab({ shift: true });
-  await expect.element(page.getByRole('button', { name: 'Bookmark' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Bookmark' }));
   await tabToTitle(card, 'link', true);
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => location.hash).toBe('#incident-42');
@@ -247,14 +249,14 @@ it.each([
   await compare('outlined', 'outlined-bg', 'elevation-none');
 });
 
-it('S9 retains the border and full-card keyboard outline in forced colours', async ({ skip }) => {
+it('S9 retains the border and full-card keyboard outline in forced colours', async (context) => {
   await browserCommands.emulateForcedColors('active');
   try {
     if (
       !matchMedia('(forced-colors: active)').matches &&
       !navigator.userAgent.includes('Chrome/')
     ) {
-      skip('This engine does not emulate forced colours');
+      markBrowserNotApplicable(context, 'forced-colors-query');
     }
     expect(matchMedia('(forced-colors: active)').matches).toBe(true);
     const card = await mount(link, { before: beforeButton, after: afterButton });
@@ -320,7 +322,7 @@ it('S14 leaves a titleless action card out of the tab order', async () => {
   });
   focusBefore();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
 });
 
 it('S15 emits once per surface click and updates an edited heading', async () => {

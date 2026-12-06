@@ -5,10 +5,11 @@ import type { KiTableColumn, KiTableProps, KiTableRow } from '@kimen/react-nativ
 import { tokens as table } from '@kimen/react-native/theme/onmars/ki-table';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { I18nManager, Platform } from 'react-native';
+import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { first, hosts, state, styles } from './support.js';
 import { dataView, renderData } from './data-support.js';
+import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 const columns: KiTableColumn[] = [
   { label: 'Name', rowHeader: true, sortKey: 'name', sortDirection: 'ascending' },
@@ -202,4 +203,117 @@ it('S7 removes the native pin when stickyHeader changes on the mounted table', a
   expect(pinned()).toEqual([0]);
   await view.rerender(dataView(services({ stickyHeader: false }), [table]));
   expect(pinned() ?? []).toEqual([]);
+});
+
+it('S12 names each value with column and row context and leaves cell controls operable', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const open = jest.fn();
+  await renderData(
+    <KiTable>
+      <KiTableContent
+        caption="Services"
+        columns={[...columns, { label: 'Actions' }]}
+        rows={[
+          {
+            ...billing,
+            cells: [
+              ...billing.cells,
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Inspect"
+                onPress={open}
+                key="inspect"
+              />,
+            ],
+          },
+        ]}
+      />
+    </KiTable>,
+    [table],
+  );
+  expect(screen.getByLabelText('Billing API, Requests, 12')).toBeOnTheScreen();
+  expect(screen.getByRole('heading', { name: 'Billing API' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Inspect' }));
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
+it('S12 supplies context for text beside a control in the same authored cell', async () => {
+  const inspect = jest.fn();
+  await renderData(
+    <KiTable>
+      <KiTableContent
+        columns={[{ label: 'Service', rowHeader: true }, { label: 'Status' }]}
+        rows={[
+          {
+            cells: [
+              'Billing API',
+              <View key="details">
+                <Text>Degraded</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Inspect"
+                  onPress={inspect}
+                />
+              </View>,
+            ],
+          },
+        ]}
+      />
+    </KiTable>,
+    [table],
+  );
+  expect(screen.getByLabelText('Billing API, Status, Degraded')).toBeOnTheScreen();
+  const control = screen.getByRole('button', { name: 'Inspect' });
+  expect(control).toBeEnabled();
+  await fireEvent.press(control);
+  expect(inspect).toHaveBeenCalledTimes(1);
+});
+
+it('S15 layers the frame and sticky header gradients over their independent fills', async () => {
+  await renderData(services({ stickyHeader: true }), [table], {
+    tokens: {
+      'ki-table-bg': '#223344',
+      'ki-table-bg-image': gradient,
+      'ki-table-header-bg': '#334455',
+      'ki-table-header-bg-image': gradient,
+    },
+  });
+  expect(screen.getByLabelText('Services')).toHaveStyle({
+    backgroundColor: '#223344',
+    experimental_backgroundImage: backgroundImage,
+  });
+  const header = first(hosts('View').filter((node) => styles(node).backgroundColor === '#334455'));
+  expect(header).toHaveStyle({ experimental_backgroundImage: backgroundImage });
+});
+
+it('S15 exposes the frame gradient through ordinary body rows and keeps the selected fill', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const selectedFill = '#553366';
+  await renderData(
+    services({ selectable: true, stickyHeader: true }, [billing, { ...search, selected: true }]),
+    [table],
+    {
+      tokens: {
+        'ki-table-bg': '#223344',
+        'ki-table-bg-image': gradient,
+        'ki-table-row-selected-bg': selectedFill,
+      },
+    },
+  );
+
+  const frame = screen.getByLabelText('Services');
+  expect(frame).toHaveStyle({ experimental_backgroundImage: backgroundImage });
+  function fillsBetweenCellAndFrame(name: string) {
+    const fills = [];
+    let layer = screen.getByRole('rowheader', { name }).parent;
+    while (layer && layer !== frame) {
+      const { backgroundColor } = styles(layer);
+      if (backgroundColor !== undefined) fills.push(backgroundColor);
+      layer = layer.parent;
+    }
+    expect(layer).toBe(frame);
+    return fills;
+  }
+  expect(fillsBetweenCellAndFrame('Billing API')).toEqual([]);
+  expect(fillsBetweenCellAndFrame('Search index')).toEqual([selectedFill]);
 });

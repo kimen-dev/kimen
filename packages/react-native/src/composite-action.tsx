@@ -2,15 +2,22 @@ import { use, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
+import type { DirectionalFocus } from './directional-focus.js';
 
-import { overlayActivation } from './overlay-activation.js';
+import type { NativeBoxShadow } from './generated/theme-types.js';
 import { OverlayClosing } from './overlay-closing.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useThemeContext } from './theme-context.js';
 
 interface CompositePaint {
   fill: string;
   ink: string;
+  hoverFill?: string;
+  hoverOverlay?: string | null;
+  shadow?: readonly NativeBoxShadow[];
+  hoverShadow?: readonly NativeBoxShadow[];
+  pressedScale?: number;
   pressedFill?: string;
   pressedOverlay?: string | null;
 }
@@ -32,6 +39,7 @@ interface CompositeActionProps
   screenReaderHidden?: boolean;
   onActivate: () => void;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
+  navigation?: DirectionalFocus | undefined;
   paint: CompositePaint;
   radius?: number;
   style?: ViewStyle;
@@ -40,8 +48,8 @@ interface CompositeActionProps
 
 /**
  * A native action surface with a two-ink focus ring and a token-backed pointer press indicator.
- * RN 0.88 sends hardware Space and Enter through Pressability's non-pointer click path.
- * This path activates directly. The focus ring and action result provide the visible feedback.
+ * Pressability's non-pointer click activates directly. The focus ring and action result
+ * provide feedback when the host supplies activation without a press lifecycle.
  */
 export function CompositeAction({
   label,
@@ -49,6 +57,7 @@ export function CompositeAction({
   screenReaderHidden = false,
   onActivate,
   controlRef,
+  navigation,
   paint,
   radius,
   style,
@@ -64,27 +73,32 @@ export function CompositeAction({
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
+  const { hovered, pointer } = usePointerHover();
+  const hover = hovered && !disabled;
   const closing = use(OverlayClosing);
-  const activation = overlayActivation({ disabled, onAccessibilityTap: () => undefined }, () => {
-    if (!closing?.current) onActivate();
-  });
+  function activate(event?: { defaultPrevented?: boolean | undefined }) {
+    if (!disabled && !closing?.current && !event?.defaultPrevented) onActivate();
+  }
   const zero = tokens['ki-layout-spacing-zero'];
   const corner = radius ?? tokens['ki-control-radius-item'];
   const ringWidth = tokens['ki-focus-ring-width'];
-  const pressInset = 2 * ringWidth;
-  const darkInk = tokens['ki-surface-black'];
-  const lightInk = tokens['ki-surface-white'];
+  const focusVisible = focused && !disabled;
   const overlayStyle = {
     position: 'absolute' as const,
-    top: zero,
-    bottom: zero,
-    start: zero,
-    end: zero,
+    inset: zero,
     borderRadius: corner,
   };
+  const innerStroke = (inset: number, borderWidth: number, borderColor: string) => ({
+    ...overlayStyle,
+    inset,
+    borderRadius: Math.max(zero, corner - inset),
+    borderWidth,
+    borderColor,
+  });
   return (
     <Pressable
       ref={controlRef}
+      {...navigation}
       nativeID={nativeID}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}
       focusable={!disabled}
@@ -101,7 +115,9 @@ export function CompositeAction({
           if (!disabled && !closing?.current) onAccessibilityAction(event);
         })
       }
-      {...activation}
+      onPress={activate}
+      onAccessibilityTap={activate}
+      {...(paint.hoverFill === undefined ? undefined : pointer)}
       onFocus={(event) => {
         if (closing?.current) return;
         setFocused(true);
@@ -112,74 +128,78 @@ export function CompositeAction({
         setFocused(false);
         onBlur?.(event);
       }}
-      style={({ pressed }) => ({
-        direction,
-        flexDirection: 'row',
-        gap: tokens['ki-control-icon-gap'],
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: tokens['ki-layout-spacing-md'],
-        paddingVertical: tokens['ki-layout-spacing-xs'],
-        ...style,
-        minHeight:
-          style?.height ??
-          Math.max(tokens['ki-layout-touch-target'], Number(style?.minHeight ?? zero)),
-        minWidth:
-          style?.width ??
-          Math.max(tokens['ki-layout-touch-target'], Number(style?.minWidth ?? zero)),
-        borderRadius: corner,
-        backgroundColor: pressed ? (paint.pressedFill ?? paint.fill) : paint.fill,
-      })}
+      style={({ pressed }) => {
+        const shadow = (hover && !pressed ? paint.hoverShadow : undefined) ?? paint.shadow;
+        const surfaceShadow =
+          shadow === undefined
+            ? undefined
+            : Platform.OS === 'android' && Platform.Version < 28
+              ? { elevation: Math.max(zero, ...shadow.map(({ offsetY }) => offsetY)) }
+              : { boxShadow: [...shadow] };
+        return {
+          direction,
+          flexDirection: 'row',
+          gap: tokens['ki-control-icon-gap'],
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: tokens['ki-layout-spacing-md'],
+          paddingVertical: tokens['ki-layout-spacing-xs'],
+          ...style,
+          minHeight:
+            style?.height ??
+            Math.max(tokens['ki-layout-touch-target'], Number(style?.minHeight ?? zero)),
+          minWidth:
+            style?.width ??
+            Math.max(tokens['ki-layout-touch-target'], Number(style?.minWidth ?? zero)),
+          borderRadius: corner,
+          backgroundColor: pressed
+            ? (paint.pressedFill ?? paint.fill)
+            : hover
+              ? (paint.hoverFill ?? paint.fill)
+              : paint.fill,
+          ...surfaceShadow,
+          transform:
+            pressed && paint.pressedScale !== undefined
+              ? [{ scale: paint.pressedScale }]
+              : style?.transform,
+        };
+      }}
     >
       {({ pressed }) => (
         <>
+          {pressed && paint.pressedOverlay !== null && (
+            <View
+              pointerEvents="none"
+              style={{
+                ...overlayStyle,
+                backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
+              }}
+            />
+          )}
+          {hover && !pressed && paint.hoverOverlay && (
+            <View
+              pointerEvents="none"
+              style={{ ...overlayStyle, backgroundColor: paint.hoverOverlay }}
+            />
+          )}
           {pressed && (
-            <>
-              {paint.pressedOverlay !== null && (
-                <View
-                  pointerEvents="none"
-                  style={{
-                    ...overlayStyle,
-                    backgroundColor: paint.pressedOverlay ?? tokens['ki-state-layer-pressed'],
-                  }}
-                />
-              )}
-              <View
-                pointerEvents="none"
-                style={{
-                  ...overlayStyle,
-                  top: pressInset,
-                  bottom: pressInset,
-                  start: pressInset,
-                  end: pressInset,
-                  borderRadius: Math.max(zero, corner - pressInset),
-                  borderWidth: tokens['ki-control-border-width'],
-                  borderColor: paint.ink,
-                }}
-              />
-            </>
+            <View
+              pointerEvents="none"
+              style={innerStroke(2 * ringWidth, tokens['ki-control-border-width'], paint.ink)}
+            />
           )}
           {children(paint.ink)}
-          {focused && !disabled && (
-            <>
-              <View
-                pointerEvents="none"
-                style={{ ...overlayStyle, borderWidth: ringWidth, borderColor: darkInk }}
-              />
-              <View
-                pointerEvents="none"
-                style={{
-                  ...overlayStyle,
-                  top: ringWidth,
-                  bottom: ringWidth,
-                  start: ringWidth,
-                  end: ringWidth,
-                  borderRadius: Math.max(zero, corner - ringWidth),
-                  borderWidth: ringWidth,
-                  borderColor: lightInk,
-                }}
-              />
-            </>
+          {focusVisible && (
+            <View
+              pointerEvents="none"
+              style={innerStroke(zero, ringWidth, tokens['ki-surface-black'])}
+            />
+          )}
+          {focusVisible && (
+            <View
+              pointerEvents="none"
+              style={innerStroke(ringWidth, ringWidth, tokens['ki-surface-white'])}
+            />
           )}
         </>
       )}

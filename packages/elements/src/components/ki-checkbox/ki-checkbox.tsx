@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { earlyCheckedEdit } from '../../utils/early-checked-edit';
 import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { preventMultiClickSelection } from '../../utils/prevent-multi-click-selection';
 import { checkboxGroupFor, checkboxGroupOptions } from '../../utils/checkbox-group-context';
@@ -211,6 +212,7 @@ export class KiCheckbox {
 
   private input: HTMLInputElement | undefined;
   private resetBaseline = false;
+  private earlyDefaultChecked: boolean | undefined;
   private releaseHostClick: (() => void) | undefined;
 
   /** Whether the default slot holds label content (S27). */
@@ -304,6 +306,16 @@ export class KiCheckbox {
     if (this.input) this.syncGroupState();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const input = this.host.shadowRoot?.querySelector('input');
+    const edit = earlyCheckedEdit(input, this.checked);
+    if (edit === undefined) return;
+    this.earlyDefaultChecked = this.resetBaseline = this.checked;
+    this.customErrorWithdrawn = true;
+    this.checked = edit;
+  }
+
   componentDidLoad(): void {
     checkboxGroupOptions.set(this.host, this.syncGroupState);
     this.syncGroupState();
@@ -373,7 +385,8 @@ export class KiCheckbox {
   }
 
   formAssociatedCallback(): void {
-    this.resetBaseline = this.checked;
+    this.resetBaseline = this.earlyDefaultChecked ?? this.checked;
+    this.earlyDefaultChecked = undefined;
     this.syncFormValue();
     this.syncValidity();
   }

@@ -57,7 +57,7 @@ export interface KiMobileNavItemProps {
   /**
    * Localized accessible name for an unlabeled tab. Use {destination} to include its route.
    *
-   * Provides an accessible name when the tab has neither an explicit name nor exposed children.
+   * Names a tab without an authored caption. Give a custom caption without spoken text an accessibilityLabel.
    *
    * @defaultValue "Destination {destination}"
    */

@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
@@ -12,6 +12,7 @@ import {
   sharedSchemaEntry,
   workspace,
 } from './shared-logic.mjs';
+import { toPosixPath } from './tokens/paths.mjs';
 
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
 const dist = join(nativeRoot, 'dist');
@@ -47,6 +48,7 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
 }
 // Append optional data after the existing entries to preserve their chunk layout.
 entries['locale-subdivisions'] = join(nativeRoot, 'src/locale-subdivisions.ts');
+const idnaSource = join(workspace, 'packages/elements/src/components/ki-sources/idna.ts');
 const buildOptions = {
   absWorkingDir: nativeRoot,
   entryPoints: entries,
@@ -91,7 +93,7 @@ const buildOptions = {
         builder.onLoad({ filter: /./, namespace: 'file' }, ({ path }) => {
           const source = realpathSync(path);
           if (
-            source.startsWith(nativeSource + '/') ||
+            source.startsWith(nativeSource + sep) ||
             portableSources.has(source) ||
             glyphSources.has(source) ||
             isSharedSchemaSource(source)
@@ -106,13 +108,51 @@ const buildOptions = {
   alias: sharedAliases,
 };
 
-export function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
-  return build({
-    ...buildOptions,
-    outdir,
-    metafile: true,
-    plugins: [...plugins, ...buildOptions.plugins],
-  });
+export async function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
+  const loaderImport = './idna-loader.cjs';
+  const loader = resolve(outdir, 'chunks', loaderImport);
+  const idna = join(outdir, 'chunks/idna.js');
+  const deferredIdna = {
+    name: 'deferred-native-idna',
+    setup(builder) {
+      builder.onResolve({ filter: /\/idna\.js$/ }, ({ importer }) =>
+        importer === sharedAliases['#kimen-shared/sources-hostname']
+          ? { path: loaderImport, external: true }
+          : undefined,
+      );
+    },
+  };
+  await mkdir(join(outdir, 'chunks'), { recursive: true });
+  const [result] = await Promise.all([
+    build({
+      ...buildOptions,
+      outdir,
+      plugins: [...plugins, deferredIdna, ...buildOptions.plugins],
+    }),
+    // Metro must see a literal require inside the callable CommonJS bridge.
+    writeFile(
+      loader,
+      "exports.domainToAscii = (domain) => require('./idna.js').domainToAscii(domain);\n",
+    ),
+    build({
+      ...buildOptions,
+      entryPoints: [idnaSource],
+      outfile: idna,
+      splitting: false,
+      minify: true,
+    }),
+  ]);
+  // The host parser is shared by multiple entries and lives in chunks/.
+  // Check that every emitted reference can resolve after the package is moved.
+  for (const [file, { imports }] of Object.entries(result.metafile.outputs)) {
+    if (
+      imports.some(({ path }) => path === loaderImport) &&
+      resolve(nativeRoot, dirname(file), loaderImport) !== loader
+    ) {
+      throw new Error(`The native IDNA loader is unreachable from ${file}`);
+    }
+  }
+  return result;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -126,17 +166,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // make every app pay for components it hasn't offered.
   const pending = ['dist/genui.js'];
   const visited = new Set();
+  const outputs = new Map(
+    Object.entries(result.metafile.outputs).map(([path, output]) => [toPosixPath(path), output]),
+  );
   while (pending.length > 0) {
     const path = pending.pop();
     if (visited.has(path)) continue;
     visited.add(path);
-    const output = result.metafile.outputs[path];
+    const output = outputs.get(path);
     if (!output) throw new Error(`Unresolved GenUI core chunk ${path}`);
     const view = Object.keys(output.inputs).find((input) =>
-      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(input),
+      /^src\/ki-[a-z0-9-]+\.tsx$/u.test(toPosixPath(input)),
     );
     if (view) throw new Error(`GenUI core bundles native view ${view}`);
-    pending.push(...output.imports.filter(({ external }) => !external).map(({ path }) => path));
+    pending.push(
+      ...output.imports.filter(({ external }) => !external).map(({ path }) => toPosixPath(path)),
+    );
   }
   await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
 }

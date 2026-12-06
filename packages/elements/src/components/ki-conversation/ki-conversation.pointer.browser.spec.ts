@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:115-ki-conversation
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -33,7 +34,7 @@ it('S15 gives the jump control a touch-sized hit target', async (test) => {
   try {
     await browserCommands.emulateReducedMotion('reduce');
     if (!(await browserCommands.emulateHoverCapability('none'))) {
-      test.skip('this engine cannot emulate a coarse pointer');
+      markBrowserNotApplicable(test, 'chromium-cdp-axis');
     }
     await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
     fixture.innerHTML = `

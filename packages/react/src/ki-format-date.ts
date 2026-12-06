@@ -16,6 +16,7 @@ export type KiFormatDateEvents = NonNullable<unknown>;
 
 export const KiFormatDate: StencilReactComponent<KiFormatDateElement, KiFormatDateEvents, Components.KiFormatDate> = /*@__PURE__*/ createComponent<KiFormatDateElement, KiFormatDateEvents, Components.KiFormatDate>({
     tagName: 'ki-format-date',
+    propResetData: "{\"defaults\":{},\"attributes\":{\"locale\":\"lang\"}}",
     elementClass: KiFormatDateElement,
     events: {} as KiFormatDateEvents,
     defineCustomElement: defineKiFormatDate,

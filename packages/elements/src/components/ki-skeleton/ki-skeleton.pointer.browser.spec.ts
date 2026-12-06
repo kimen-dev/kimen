@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:084-ki-skeleton
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, expect, it } from 'vitest';
@@ -51,7 +52,7 @@ it('S11 preserves explicit geometry in automatic coarse-pointer density', async 
 
     const emulated = await browserCommands.emulateHoverCapability('none');
     if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-      test.skip('Primary pointer emulation requires Chromium CDP');
+      markBrowserNotApplicable(test, 'chromium-cdp-axis');
       return;
     }
     expect(emulated).toBe(true);

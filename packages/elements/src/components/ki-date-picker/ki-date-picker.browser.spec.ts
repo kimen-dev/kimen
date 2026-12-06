@@ -1,5 +1,5 @@
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:124-ki-date-picker
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -57,6 +57,9 @@ function mount(attributes = savedDate, label = 'Departure') {
   const picker = fixture.querySelector<HTMLElement & { value: string }>('ki-date-picker');
   const form = fixture.querySelector('form');
   if (!picker || !form) throw new Error('Missing date picker form');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+  });
   const events: unknown[] = [];
   picker.addEventListener('ki-change', (event) =>
     events.push((event as CustomEvent<unknown>).detail),
@@ -121,11 +124,16 @@ it('S4 discards a draft when the user cancels', async () => {
 });
 
 it('S5 commits a localized typed date', async () => {
-  const { picker, events } = mount('');
+  const { picker, form, events } = mount('');
+  const submitted: FormDataEntryValue[] = [];
+  form.addEventListener('submit', () => {
+    submitted.push(...new FormData(form).getAll('departure'));
+  });
   await field().fill('20/11/2026');
   await userEvent.keyboard('{Enter}');
   expect(picker.value).toBe('2026-11-20');
   expect(events).toEqual([{ value: '2026-11-20' }]);
+  expect(submitted).toEqual(['2026-11-20']);
 });
 
 it.each([
@@ -227,8 +235,7 @@ it('S11 uses full weekday names in the requested weekday order', async () => {
 it('S12 contributes a single named ISO range to submitted form data', async () => {
   const { form } = mount('mode="range" value="2026-11-12/2026-11-16"', 'Stay');
   const submissions: FormData[] = [];
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', () => {
     submissions.push(new FormData(form));
   });
   await page.getByRole('button', { name: 'Book' }).click();
@@ -248,9 +255,14 @@ it('S13 blocks a submission with impossible input and exposes its error', async 
 
 it('S14 resets the live value to its authored default', async () => {
   const { picker, form } = mount();
+  const submissions: FormData[] = [];
+  form.addEventListener('submit', () => {
+    submissions.push(new FormData(form));
+  });
   await field().fill('20/11/2026');
   await userEvent.keyboard('{Enter}');
   expect(picker.value).toBe('2026-11-20');
+  expect(submissions.map((data) => data.getAll('departure'))).toEqual([['2026-11-20']]);
   form.reset();
   await expect.poll(() => picker.value).toBe('2026-11-12');
   await expect.element(field()).toHaveValue('12/11/2026');
@@ -337,34 +349,30 @@ it('S16 moves left visually in an RTL grid', async () => {
   await expectFocused('13 November 2026');
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S17 preserves a visible today outline in forced colors', async (context) => {
-    try {
-      if ((await browser.emulateForcedColors('active')) === false) {
-        context.skip('This engine cannot emulate forced colors');
-      }
-      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-      const { picker } = mount('');
-      await openCalendar();
-      const todayIndicator = () => picker.shadowRoot?.querySelector('[aria-current="date"]');
-      await expect.poll(() => Boolean(todayIndicator())).toBe(true);
-      const today = todayIndicator();
-      if (!today) throw new Error('Missing today indicator');
-      const witness = document.createElement('div');
-      witness.style.color = 'CanvasText';
-      fixture.append(witness);
-      const border = getComputedStyle(today);
-      expect(border.borderBlockStartStyle).toBe('solid');
-      expect(parseFloat(border.borderBlockStartWidth)).toBeGreaterThan(0);
-      expect(border.borderBlockStartColor).toBe(getComputedStyle(witness).color);
-      const ordinary = picker.shadowRoot?.querySelector('[part="day"]:not([aria-current])');
-      if (!ordinary) throw new Error('Missing comparison day');
-      expect(parseFloat(getComputedStyle(ordinary).borderBlockStartWidth)).toBe(0);
-    } finally {
-      await browser.emulateForcedColors(null);
-    }
-  });
-}
+it('S17 preserves a visible today outline in forced colors', async (context) => {
+  try {
+    await browser.emulateForcedColors('active');
+    await requireForcedColorsQuery(context);
+    const { picker } = mount('');
+    await openCalendar();
+    const todayIndicator = () => picker.shadowRoot?.querySelector('[aria-current="date"]');
+    await expect.poll(() => Boolean(todayIndicator())).toBe(true);
+    const today = todayIndicator();
+    if (!today) throw new Error('Missing today indicator');
+    const witness = document.createElement('div');
+    witness.style.color = 'CanvasText';
+    fixture.append(witness);
+    const border = getComputedStyle(today);
+    expect(border.borderBlockStartStyle).toBe('solid');
+    expect(parseFloat(border.borderBlockStartWidth)).toBeGreaterThan(0);
+    expect(border.borderBlockStartColor).toBe(getComputedStyle(witness).color);
+    const ordinary = picker.shadowRoot?.querySelector('[part="day"]:not([aria-current])');
+    if (!ordinary) throw new Error('Missing comparison day');
+    expect(parseFloat(getComputedStyle(ordinary).borderBlockStartWidth)).toBe(0);
+  } finally {
+    await browser.emulateForcedColors(null);
+  }
+});
 
 it('S18 opens and focuses without animation under reduced motion', async () => {
   try {
@@ -514,35 +522,29 @@ it('S26 allows a date picker to override the disabled arrow color', async () => 
   }
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S27 uses GrayText on both disabled month arrows in forced colors', async (context) => {
-    try {
-      await browser.emulateReducedMotion('reduce');
-      if ((await browser.emulateForcedColors('active')) === false) {
-        context.skip('This engine cannot emulate forced colors');
-      }
-      mount(monthBounds);
-      const witness = document.createElement('span');
-      witness.style.cssText = 'forced-color-adjust:none;color:GrayText';
-      fixture.append(witness);
-      await openCalendar();
-      for (const arrow of monthArrows()) {
-        expect(getComputedStyle(arrow.element()).color).toBe(getComputedStyle(witness).color);
-      }
-    } finally {
-      await browser.emulateForcedColors(null);
-      await browser.emulateReducedMotion(null);
+it('S27 uses GrayText on both disabled month arrows in forced colors', async (context) => {
+  try {
+    await browser.emulateReducedMotion('reduce');
+    await browser.emulateForcedColors('active');
+    await requireForcedColorsQuery(context);
+    mount(monthBounds);
+    const witness = document.createElement('span');
+    witness.style.cssText = 'forced-color-adjust:none;color:GrayText';
+    fixture.append(witness);
+    await openCalendar();
+    for (const arrow of monthArrows()) {
+      expect(getComputedStyle(arrow.element()).color).toBe(getComputedStyle(witness).color);
     }
-  });
-}
+  } finally {
+    await browser.emulateForcedColors(null);
+    await browser.emulateReducedMotion(null);
+  }
+});
 
 it('dismisses when the user clicks outside', async () => {
-  const { form } = mount();
+  mount();
   await openCalendar();
   const book = page.getByRole('button', { name: 'Book' });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-  });
   await book.click();
   await expectClosed();
 });

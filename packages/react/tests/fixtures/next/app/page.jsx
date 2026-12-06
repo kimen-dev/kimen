@@ -1,7 +1,15 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { KiAlert, KiCitation, KiInput, KiMenu, KiPopover, KiSources } from '@kimen/react/next';
+import {
+  KiAlert,
+  KiCalendar,
+  KiCitation,
+  KiInput,
+  KiMenu,
+  KiPopover,
+  KiSources,
+} from '@kimen/react/next';
 
 import { GlobalAttributes } from './global-attributes';
 import { Interaction } from './interaction';
@@ -46,6 +54,18 @@ export default async function Page() {
         <a slot="actions" href="#details" style={style}>
           Read details
         </a>
+      </KiAlert>
+      <section dir="rtl">
+        <KiCalendar id="rtl-calendar" date="2026-12-05" />
+      </section>
+      <KiAlert hidden id="slot-url-check">
+        <a id="safe-slot-url" href="/details">
+          Details
+        </a>
+        <a id="blocked-slot-url" href={' \tJaVa\nscript:void 0'}>
+          Unavailable
+        </a>
+        <iframe id="blocked-slot-frame" title="Preview" src="data:text/html,Preview" />
       </KiAlert>
       <Interaction />
       <GlobalAttributes revised={(await cookies()).has('updated-attributes')} />

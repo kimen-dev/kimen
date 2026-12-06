@@ -13,7 +13,7 @@ import {
 } from '@stencil/core';
 import { isWithinOverlay, overlayParent, overlayTrigger } from '../../utils/overlay-dismissal';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
-import { getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
+import { consumeRepeatedEnter, getVerticalKeyboardIntent } from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -304,6 +304,7 @@ export class KiCommandPalette {
         this.active = next;
       }
     } else if (event.key === 'Enter') {
+      if (consumeRepeatedEnter(event)) return;
       const entry = entries[this.active];
       if (!entry) return;
       event.preventDefault();

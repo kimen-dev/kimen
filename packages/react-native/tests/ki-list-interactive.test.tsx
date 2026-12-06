@@ -1,9 +1,20 @@
 // @spec:107-interactive-list
 // @native:ki-list
 // @native:ki-list-item
+import { execFileSync } from 'node:child_process';
+import type { ReactElement } from 'react';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { I18nManager, Image, Platform, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Image,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 
 import '@kimen/react-native/icons/x';
 import { KiBadge } from '@kimen/react-native/ki-badge';
@@ -26,6 +37,38 @@ import { renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, itemTokens, link] };
 const option = (name: string) => screen.getByLabelText(name);
+
+it('S2 S6 S8 restores and submits the primary value of a secondary-only row', async () => {
+  const onKiChange = jest.fn();
+  const list = (value: string | null) => (
+    <KiList selection="single" value={value} onKiChange={onKiChange}>
+      <KiListItem secondary="North" />
+    </KiList>
+  );
+  const view = await renderThemed(list(''), theme);
+  expect(state(option('North')).checked).toBe(true);
+  await view.rerender(themed(list(null), theme));
+  expect(state(option('North')).checked).toBe(false);
+  await fireEvent.press(option('North'));
+  expect(onKiChange.mock.calls).toEqual([[{ value: '' }]]);
+});
+
+it('S2 S6 names a selectable row from authored caption text instead of its identifier', async () => {
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem value="north-001">
+        <Caption>North</Caption>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'North' }));
+  expect(change.mock.calls).toEqual([[{ value: 'north-001' }]]);
+});
 
 it('S2 S4 S5 S8 changes selection after activation and keeps disabled rows out of hardware focus', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
@@ -129,6 +172,50 @@ it('S6 S8 reads nested layout text and skips independently named, semantic and i
   expect(change.mock.calls).toEqual([[{ value: ['North'] }]]);
 });
 
+it.each([
+  { name: 'North', value: 'North (ID)', explicit: undefined },
+  { name: 'North', value: '', explicit: '' },
+])(
+  'S2 S6 S8 restores and emits value "$value" while speaking "$name"',
+  async ({ name, value, explicit }) => {
+    const change = jest.fn();
+    const caption = (
+      <Text>
+        North<Text aria-hidden>{' (ID)'}</Text>
+      </Text>
+    );
+    const list = (saved: string | null) => (
+      <KiList selection="single" value={saved} onKiChange={change}>
+        <KiListItem {...(explicit === undefined ? {} : { value: explicit })}>{caption}</KiListItem>
+      </KiList>
+    );
+    const view = await renderThemed(list(value), theme);
+    expect(state(screen.getByRole('radio', { name })).checked).toBe(true);
+    await view.rerender(themed(list(null), theme));
+    await fireEvent.press(screen.getByRole('radio', { name }));
+    expect(change.mock.calls).toEqual([[{ value }]]);
+  },
+);
+
+it('S6 S8 keeps the legacy block separator inside an inline row caption', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiList selection="single" onKiChange={change}>
+      <KiListItem>
+        <Text>
+          <View>
+            <Text>North</Text>
+            <Text>Pacific</Text>
+          </View>
+        </Text>
+      </KiListItem>
+    </KiList>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'NorthPacific' }));
+  expect(change.mock.calls).toEqual([[{ value: 'North Pacific' }]]);
+});
+
 it('S2 S8 keeps an explicit value while naming the radio from nested layout text', async () => {
   const change = jest.fn();
   await renderThemed(
@@ -209,6 +296,72 @@ it('S13 S14 S16 S17 S18 paints selected and focused rows and provides spacing an
   expect(styles(screen.getByLabelText('Regions')).gap).toBeGreaterThan(0);
   await fireEvent(option('North'), 'focus');
   expect(state(option('North')).checked).toBe(true);
+});
+
+it('S17 gives the dense accessible link a touch floor beside a trailing action', async () => {
+  const navigate = jest.fn();
+  const remove = jest.fn();
+  await renderThemed(
+    <View testID="dense-link-fixture">
+      <KiList>
+        <KiListItem
+          size="sm"
+          href="/north"
+          end={
+            <Pressable role="button" onPress={remove}>
+              <Text>Remove</Text>
+            </Pressable>
+          }
+        >
+          North
+        </KiListItem>
+      </KiList>
+    </View>,
+    { ...theme, onNavigate: navigate },
+  );
+  const target = screen.getByRole('link', { name: 'North' });
+  expect(styles(target)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  const action = screen.getByRole('button', { name: 'Remove' });
+  const probe = process.env.KIMEN_NOTE_YOGA;
+  if (probe) {
+    const root = screen.getByTestId('dense-link-fixture');
+    type Host = typeof target;
+    const hosts = new Set([root]);
+    for (const leaf of [target, action, screen.getByText('North'), screen.getByText('Remove')]) {
+      for (let host: Host | null = leaf; host && host !== root; host = host.parent) hosts.add(host);
+    }
+    const rows: string[] = [];
+    let targetIndex = -1;
+    function add(host: Host, parent: number) {
+      const index = rows.length;
+      if (host === target) targetIndex = index;
+      const fields = Object.entries(styles(host)).flatMap(([key, value]) =>
+        typeof value === 'string' || typeof value === 'number'
+          ? [key, JSON.stringify(String(value))]
+          : [],
+      );
+      rows.push([parent, 'view', fields.length / 2, ...fields].join(' '));
+      for (const child of host.children) {
+        if (typeof child !== 'string' && hosts.has(child)) add(child, index);
+      }
+    }
+    add(root, -1);
+    const geometry = execFileSync(probe, ['240', '640'], {
+      encoding: 'utf8',
+      input: rows.join('\n'),
+    })
+      .trim()
+      .split('\n');
+    const [left = NaN, top = NaN, right = NaN, bottom = NaN] =
+      geometry[targetIndex]?.split(' ').map(Number) ?? [];
+    expect(right - left).toBeGreaterThanOrEqual(44);
+    expect(bottom - top).toBeGreaterThanOrEqual(44);
+  }
+  await userEvent.setup().press(action);
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  await fireEvent(target, 'accessibilityTap');
+  expect(navigate.mock.calls).toEqual([['/north']]);
 });
 
 it('S9 preserves a trailing button name from semantic Text', async () => {
@@ -682,6 +835,20 @@ it.each([
   expect(screen.getByRole('button', { name }).props.accessibilityLabel).toBe(fallback);
 });
 
+it.each([
+  { shape: 'array', collect: (action: ReactElement) => [action] },
+  { shape: 'fragment', collect: (action: ReactElement) => <>{action}</> },
+  { shape: 'iterable', collect: (action: ReactElement) => new Set([<>{action}</>]) },
+])('S9 names and activates an icon-only action from a trailing $shape', async ({ collect }) => {
+  const remove = jest.fn();
+  await renderThemed(
+    <KiListItem end={collect(<Pressable role="button" onPress={remove} />)}>North</KiListItem>,
+    theme,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'North' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+});
+
 it('S9 names and activates a trailing button whose labelled KiIcon has no registered glyph', async () => {
   const remove = jest.fn();
   await renderThemed(
@@ -701,3 +868,96 @@ it('S9 names and activates a trailing button whose labelled KiIcon has no regist
   await fireEvent.press(screen.getByRole('button', { name: 'North' }));
   expect(remove).toHaveBeenCalledTimes(1);
 });
+
+it('S10 S11 S12 submits selected list values in reading order and restores initial selection', async () => {
+  const named = { name: 'route', required: true };
+  const form = await renderAuthoredForm(
+    <KiList {...named} label="Route" selection="multiple">
+      <KiListItem value="north" selected>
+        North
+      </KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(option('South'));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { route: ['north', 'south'] } });
+  await fireEvent.press(option('North'));
+  await fireEvent.press(option('South'));
+  form.submitted.mockClear();
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  await form.reset();
+  expect(await form.entries()).toEqual([['route', 'north']]);
+});
+
+it('S10 S11 submits the displayed list choice after an activation with no host echo', async () => {
+  const form = await renderAuthoredForm(
+    <KiList name="route" label="Route" value="north" selection="single" required>
+      <KiListItem value="north">North</KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(screen.getByRole('radio', { name: 'South' }));
+  expect(state(screen.getByRole('radio', { name: 'South' })).checked).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { route: 'south' } });
+});
+
+it('S12 restores the host selection on reset after a local edit', async () => {
+  const change = jest.fn();
+  const form = await renderAuthoredForm(
+    <KiList name="route" label="Route" value="north" selection="single" onKiChange={change}>
+      <KiListItem value="north">North</KiListItem>
+      <KiListItem value="south">South</KiListItem>
+    </KiList>,
+    theme.groups,
+  );
+  await fireEvent.press(option('South'));
+  expect(state(option('South')).checked).toBe(true);
+  await form.reset();
+  expect(state(option('North')).checked).toBe(true);
+  expect(state(option('South')).checked).toBe(false);
+  expect(change.mock.calls).toEqual([[{ value: 'south' }]]);
+  await form.submit();
+  expect(form.submitted.mock.calls).toEqual([[{ values: { route: 'north' } }]]);
+});
+
+it.each([false, true])(
+  'S11 focuses the first enabled option for a required list (from summary: %s)',
+  async (summary) => {
+    const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
+    const tags = new Map([
+      ['Route', 201],
+      ['Closed', 202],
+      ['North', 203],
+      ['South', 204],
+    ]);
+    jest
+      .spyOn(native, 'findNodeHandle', 'get')
+      .mockReturnValue(({ props }: { props: { accessibilityLabel?: string } }) =>
+        tags.get(props.accessibilityLabel ?? ''),
+      );
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
+      .mockImplementation(() => undefined);
+    const form = await renderAuthoredForm(
+      <KiList name="route" label="Route" selection="single" required>
+        <KiListItem disabled>Closed</KiListItem>
+        <KiListItem>North</KiListItem>
+        <KiListItem>South</KiListItem>
+      </KiList>,
+      theme.groups,
+    );
+    await form.submit();
+    expect(form.submitted).not.toHaveBeenCalled();
+    if (summary) {
+      focus.mockClear();
+      await fireEvent.press(screen.getByRole('button', { name: /^Route:/u }));
+    }
+    expect(focus.mock.calls).toEqual([[203]]);
+    expect(state(option('North')).checked).toBe(false);
+  },
+);

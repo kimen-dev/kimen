@@ -17,3 +17,17 @@ export function resolvedShadowToken(element: HTMLElement, token: `--ki-${string}
     probe.remove();
   }
 }
+
+/** Resolve a palette token outside the component at the requested scheme. */
+export function resolvedColorToken(token: `--ki-${string}`, scheme: 'light' | 'dark'): string {
+  const probe = document.createElement('span');
+  probe.style.colorScheme = scheme;
+  probe.style.backgroundColor = `var(${token})`;
+  probe.hidden = true;
+  document.body.append(probe);
+  try {
+    return getComputedStyle(probe).backgroundColor;
+  } finally {
+    probe.remove();
+  }
+}

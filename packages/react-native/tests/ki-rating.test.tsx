@@ -1,12 +1,15 @@
 // @native:ki-rating
 // @spec:120-ki-rating
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
 import { KiRating } from '@kimen/react-native/ki-rating';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-rating';
-import { hosts, paint, renderThemed, styles, themed } from './support.js';
+import { hosts, paint, renderThemed, styles, themed, state } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 it('S4 S5 S6 S9 S16 announces one adjustable score and performs bounded steps', async () => {
@@ -198,4 +201,51 @@ it.each([
   expect(rating.props.accessibilityValue).toMatchObject({ now: value });
   expect(activate).not.toHaveBeenCalled();
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S10 S11 S12 requires a rating, submits the chosen score and resets to no rating', async () => {
+  const form = await renderAuthoredForm(<KiRating name="quality" label="Quality" required />, [
+    tokens,
+  ]);
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  await fireEvent(screen.getByRole('adjustable', { name: /Quality/u }), 'accessibilityAction', {
+    nativeEvent: { actionName: 'increment' },
+  });
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { quality: 1 } });
+  await form.reset();
+  expect(await form.entries()).toEqual([]);
+});
+
+it('S13 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiRating name="choice" label="Choice" value={3} required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('adjustable', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S15 preserves three filled stars and two visible outlined stars in increased contrast', async () => {
+  await renderThemed(<KiRating label="Quality" value={3} max={5} />, {
+    groups: themeGroups('onmars', 'ki-rating'),
+    theme: increasedTheme,
+  });
+  const marks = hosts('RNSVGGroup');
+  const palette = themeGroups('onmars', 'ki-rating')[0]?.select({ increasedContrast: true });
+  const off = palette?.['ki-rating-off-fg'];
+  const on = palette?.['ki-rating-on-fg'];
+  expect(marks).toHaveLength(5);
+  expect(marks.map(({ props }) => paint(props.fill))).toEqual([
+    paint(on),
+    paint(on),
+    paint(on),
+    paint('transparent'),
+    paint('transparent'),
+  ]);
+  expect(marks.slice(3).map(({ props }) => paint(props.stroke))).toEqual([paint(off), paint(off)]);
 });

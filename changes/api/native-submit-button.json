@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/tokens": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1anchor-button/nativeButton": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Spec 172 adds the opt-in HTML button to the existing anchor-button stylesheet for native submit, reset and ordinary actions, including the disabled palette.",
+  "release": "minor",
+  "schemaVersion": 3
+}

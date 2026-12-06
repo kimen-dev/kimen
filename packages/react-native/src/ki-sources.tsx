@@ -70,9 +70,12 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
           borderColor: tokens['ki-sources-summary-border'],
           borderWidth: tokens['ki-sources-summary-border-width'],
           borderRadius: tokens['ki-sources-summary-radius'],
-          backgroundColor: tokens['ki-sources-summary-bg'],
         }}
-        paint={(pressed) => ({
+        hoverOverlay={tokens['ki-sources-summary-hover-overlay']}
+        paint={(pressed, hovered) => ({
+          backgroundColor:
+            (hovered ? tokens['ki-sources-summary-hover-bg'] : null) ??
+            tokens['ki-sources-summary-bg'],
           transform: pressed && !reducedMotion && scale !== null ? [{ scale }] : undefined,
         })}
       >

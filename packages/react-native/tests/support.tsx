@@ -9,6 +9,9 @@ import type { KimenThemeProviderProps } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { themeGroups } from './theme-support.js';
 
+export const reducedMotionTheme: typeof selectNativeTheme = (settings) =>
+  selectNativeTheme({ ...settings, reducedMotion: true });
+
 export function themed(view: ReactElement, options: Partial<KimenThemeProviderProps> = {}) {
   const { theme = selectNativeTheme, groups, ...props } = options;
   return (
@@ -72,6 +75,23 @@ export function paint(brush: unknown) {
     : typeof brush === 'string'
       ? processColor(brush)
       : brush;
+}
+
+export function svgStrokeColor(node: ReturnType<typeof hosts>[number]): string {
+  let opacity = Number(node.props.strokeOpacity ?? 1);
+  for (let layer: typeof node | null = node; layer; layer = layer.parent) {
+    opacity *= Number(layer.props.opacity ?? styles(layer).opacity ?? 1);
+  }
+  return svgColor(node.props.stroke, opacity);
+}
+
+export function svgColor(brush: unknown, opacity = 1): string {
+  const color = paint(brush);
+  if (typeof color !== 'number') throw new Error('Expected native paint');
+  const rgb = (color & 0xffffff).toString(16).padStart(6, '0');
+  return `#${rgb}${Math.round((color >>> 24) * opacity)
+    .toString(16)
+    .padStart(2, '0')}`;
 }
 
 export function first<T>(items: readonly T[]): T {

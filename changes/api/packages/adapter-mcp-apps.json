@@ -97,13 +97,25 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenSurface {\n    readonly resource: KimenSurfaceResource;\n    readonly toolMeta: {\n        readonly ui: {\n            readonly resourceUri: string;\n        };\n    };\n    readonly actionTool: KimenActionTool;\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly validate: (spec: unknown) => RenderResult;\n}"
+          "signature": "interface KimenSurface {\n    readonly resource: KimenSurfaceResource;\n    readonly toolMeta: {\n        readonly ui: {\n            readonly resourceUri: string;\n        };\n    };\n    readonly actionTool: KimenActionTool;\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly policy?: KimenSurfacePolicy;\n    readonly validate: (spec: unknown) => RenderResult;\n}"
+        },
+        "KimenSurfaceArtifact": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KimenSurfaceArtifact {\n    readonly [artifactBrand]: true;\n    readonly document: string;\n    readonly version: string;\n}"
         },
         "KimenSurfaceOptions": {
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenSurfaceOptions {\n    readonly name?: string;\n    readonly profile?: SurfaceProfile;\n}"
+          "signature": "interface KimenSurfaceOptions {\n    readonly name?: string;\n    readonly artifact?: KimenSurfaceArtifact;\n    readonly profile?: SurfaceProfile;\n}"
+        },
+        "KimenSurfacePolicy": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KimenSurfacePolicy {\n    readonly closedTree: boolean;\n    readonly allowedUrlOrigins?: readonly string[];\n}"
         },
         "KimenSurfaceResource": {
           "kinds": [
@@ -253,7 +265,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface SurfaceBridgeOptions {\n    readonly resolveSource?: PreflightOptions['resolveSource'];\n    readonly surface: Element;\n    readonly send: (message: SurfaceOutboundMessage) => void;\n    readonly onRefusal?: (refusal: BridgeRefusal) => void;\n    readonly onColorScheme?: (scheme: SurfaceColorScheme) => void;\n    readonly supportedVersions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly appInfo?: Implementation;\n}"
+          "signature": "interface SurfaceBridgeOptions {\n    readonly catalog?: PreflightOptions['catalog'];\n    readonly closedTree?: PreflightOptions['closedTree'];\n    readonly allowedUrlOrigins?: PreflightOptions['allowedUrlOrigins'];\n    readonly resolveSource?: PreflightOptions['resolveSource'];\n    readonly surface: Element;\n    readonly send: (message: SurfaceOutboundMessage) => void;\n    readonly onRefusal?: (refusal: BridgeRefusal) => void;\n    readonly onColorScheme?: (scheme: SurfaceColorScheme) => void;\n    readonly supportedVersions?: readonly string[];\n    readonly budgets?: Partial<RenderBudgets>;\n    readonly catalogSchemaVersion?: string;\n    readonly appInfo?: Implementation;\n}"
         },
         "SurfaceColorScheme": {
           "kinds": [
@@ -407,6 +419,48 @@
         }
       },
       "target": "./dist/generated/surface-profile-form.js"
+    },
+    "./surface-artifact": {
+      "declaration": "./dist/surface-artifact.d.ts",
+      "symbols": {
+        "KimenSurfaceArtifact": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KimenSurfaceArtifact {\n    readonly [artifactBrand]: true;\n    readonly document: string;\n    readonly version: string;\n}"
+        },
+        "KimenSurfaceArtifactOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KimenSurfaceArtifactOptions {\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly closedTree?: boolean;\n    readonly allowedUrlOrigins?: readonly string[];\n    readonly script: string;\n    readonly style: string;\n}"
+        },
+        "createKimenSurfaceArtifact": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function createKimenSurfaceArtifact(options: KimenSurfaceArtifactOptions): KimenSurfaceArtifact;"
+        },
+        "readKimenSurfaceArtifact": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function readKimenSurfaceArtifact(document: string): KimenSurfaceArtifact;"
+        }
+      },
+      "target": "./dist/surface-artifact.js"
+    },
+    "./view": {
+      "declaration": "./dist/view.d.ts",
+      "symbols": {
+        "startKimenSurface": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function startKimenSurface(): void;"
+        }
+      },
+      "target": "./dist/view.js"
     }
   },
   "package": "@kimen/adapter-mcp-apps"

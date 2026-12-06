@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:077-ki-checkbox-group
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -5,7 +6,7 @@ import { afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { releaseFocus } from '../../../browser-tests/release-focus';
+import { expectFocused, releaseFocus } from '../../../browser-tests/release-focus';
 import { defineCustomElement as defineGroup } from '../../../dist/components/ki-checkbox-group.js';
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 
@@ -141,7 +142,7 @@ it('S2 tabs through enabled checkboxes in order and preserves selection', async 
   await expect.element(option('Europe')).toBeChecked();
   await expect.element(option('Americas')).not.toBeChecked();
   await userEvent.tab();
-  await expect.element(after()).toHaveFocus();
+  await expectFocused(after());
 });
 
 it('S3 Space toggles the focused checkbox alone', async () => {
@@ -236,7 +237,7 @@ it('S7 displays range overflow only after leaving the whole group', async () => 
 
   await userEvent.tab();
 
-  await expect.element(after()).toHaveFocus();
+  await expectFocused(after());
   expect(group.validity.rangeOverflow).toBe(true);
   await expect.element(groupRole()).toHaveAccessibleDescription('Choose at most one region.');
 });
@@ -274,7 +275,7 @@ it.each([false, true])(
 
     await userEvent.tab();
 
-    await expect.element(after()).toHaveFocus();
+    await expectFocused(after());
     expect(group.value).toEqual(['eu']);
     expect([...new FormData(form)]).toEqual([]);
   },
@@ -371,7 +372,7 @@ it('S5 a checkbox moved out of a disabled group regains standalone form behavior
   await expect.poll(() => group.value).toEqual([]);
 });
 
-it('S4 keeps its label, options and error visible under a forced palette', async ({ skip }) => {
+it('S4 keeps its label, options and error visible under a forced palette', async (context) => {
   const witness = document.createElement('span');
   witness.style.backgroundColor = 'rgb(1, 2, 3)';
   document.body.append(witness);
@@ -383,7 +384,7 @@ it('S4 keeps its label, options and error visible under a forced palette', async
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paints).toBe(true);
     } else if (!paints()) {
-      skip('This engine does not repaint author colors with a forced palette.');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const { form, group } = await mount({

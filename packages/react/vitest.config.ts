@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Serve the built Elements fixture to browser tests.
+import { loaderBrowserPlugin } from '../elements/scripts/loader-browser-plugin.mjs';
+
 const cacheRoot = process.env['KIMEN_WORKTREE_CACHE_ROOT'] ?? process.env['KIMEN_CACHE_ROOT'];
 const peerPath = process.env['KIMEN_REACT_TEST_PEER_ROOT'];
 const peerRoot = peerPath ? realpathSync(peerPath) : undefined;
@@ -25,6 +28,8 @@ const peerImports = [
   ['react/jsx-dev-runtime', /^react\/jsx-dev-runtime$/u],
   ['react-dom', /^react-dom$/u],
   ['react-dom/client', /^react-dom\/client$/u],
+  // Node's resolver selects server.node for the bare server subpath.
+  ['react-dom/server.browser', /^react-dom\/server$/u],
 ] as const;
 const peerViteConfig =
   peer && peerRoot
@@ -58,11 +63,18 @@ export default defineConfig({
   ...peerViteConfig,
   define,
   optimizeDeps: {
-    include: ['@stencil/core/internal/client', 'react', 'react-dom', 'react-dom/client'],
+    include: [
+      '@stencil/core/internal/client',
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-dom/server',
+    ],
   },
   test: {
     projects: [
       {
+        plugins: [loaderBrowserPlugin()],
         ...(cacheDir ? { cacheDir } : {}),
         ...peerViteConfig,
         define,
@@ -78,6 +90,11 @@ export default defineConfig({
             ),
             screenshotFailures: false,
             commands: {
+              emulateReducedMotion: defineBrowserCommand(
+                async ({ page }, value: 'reduce' | null) => {
+                  await page.emulateMedia({ reducedMotion: value ?? 'no-preference' });
+                },
+              ),
               renderHydrationFixture: defineBrowserCommand(() => {
                 const output = execFileSync(process.execPath, [hydrationFixture], {
                   encoding: 'utf8',

@@ -18,7 +18,7 @@ export interface KiIconButtonProps {
    */
   disabled?: boolean;
   /**
-   * App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.
+   * App-owned disclosure state for an action that opens a menu or panel. iOS exposes an expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.
    */
   expanded?: boolean | undefined;
   /**
@@ -98,6 +98,12 @@ export interface KiIconButtonProps {
    * The selected prop remains the boolean selection state.
    */
   selectedSlot?: ReactNode;
+  /**
+   * Native form action. Omit for an ordinary button.
+   *
+   * Native form actions are opt-in for icon buttons.
+   */
+  type?: "button" | "submit" | "reset";
   /**
    * Called once when the app or assistive technology activates the control.
    *

@@ -105,6 +105,7 @@ export function paintChartSvg(
         }),
     ...(label
       ? {
+          testID: 'ki-chart-label-ink',
           // Text uses physical dp. Cancel the viewport scale for this node
           // after expressing its origin and font size in the same units.
           ...(fontScale === 1
@@ -172,6 +173,27 @@ export function paintChartSvg(
   const children = child.children.map((node, index) =>
     paintChartSvg(node, paint, index, dim || has('dim'), ink),
   );
+  if (label && has('chart-halo')) {
+    // Paint the stroke behind the foreground, as on the web SVG.
+    const surface = tokens['ki-chart-bg'];
+    const halo = {
+      ...props,
+      key: 'halo',
+      testID: 'ki-chart-label-halo',
+      fill: surface,
+      stroke: surface,
+      strokeWidth: weight,
+      strokeLinejoin: 'round',
+      pointerEvents: 'none',
+    };
+    delete halo.onPress;
+    return (
+      <G key={props.key}>
+        {createElement(Geometry, halo, children)}
+        {createElement(Geometry, { ...props, key: 'ink' }, children)}
+      </G>
+    );
+  }
   if (guide) {
     // At least one opaque band contrasts with every possible composited fill.
     return (

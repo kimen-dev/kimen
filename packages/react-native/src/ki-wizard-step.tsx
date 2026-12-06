@@ -86,7 +86,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
         accessibilityRole="header"
         accessibilityLabel={label}
         accessible={!android}
-        focusable={false}
+        focusable={shown}
         screenReaderFocusable
         importantForAccessibility="yes"
       >
@@ -108,9 +108,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
           owner
             ? {
                 target: form,
-                submit: () => {
-                  owner.submit(identity);
-                },
+                submit: () => owner.submit(identity),
               }
             : null
         }

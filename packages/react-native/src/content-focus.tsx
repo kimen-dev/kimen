@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useNativeFocus } from './native-focus.js';
 import { useThemeContext } from './theme-context.js';
 
 function outline(radius: number, inset: number, width: number, ink: string): ViewStyle {
@@ -29,25 +29,28 @@ function OutlineLayer({ style }: { readonly style: ViewStyle }): ReactElement {
   );
 }
 
-/**
- * Android View focus events drive custom paint. React Native keeps View focus
- * dispatch behind enableImperativeFocus on iOS, where Full Keyboard Access
- * provides the visible indicator.
- */
-export function useContentFocus() {
-  const [focused, setFocused] = useState(false);
-  const android = Platform.OS === 'android';
-  const focusEvents = android
+type FocusTokens = Pick<
+  ReturnType<typeof useThemeContext>['value']['tokens'],
+  'ki-focus-ring-color' | 'ki-focus-ring-width' | 'ki-focus-ring-offset'
+>;
+
+export function focusOutline(tokens: FocusTokens, focused: boolean): ViewStyle | undefined {
+  return focused
     ? {
-        onFocus: () => {
-          setFocused(true);
-        },
-        onBlur: () => {
-          setFocused(false);
-        },
+        outlineColor: tokens['ki-focus-ring-color'],
+        outlineWidth: tokens['ki-focus-ring-width'],
+        outlineOffset: tokens['ki-focus-ring-offset'],
       }
     : undefined;
-  return { focused: android && focused, focusEvents };
+}
+
+export function useFocusOutline() {
+  const { tokens } = useThemeContext().value;
+  const { focused, focusEvents: events } = useNativeFocus();
+  return {
+    events,
+    outline: focusOutline(tokens, focused),
+  };
 }
 
 /** Focus paint for a content action, including Android versions without outset shadows. */

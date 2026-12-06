@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Reveal supplementary information beside a trigger on hardware focus or long press.
+ * Reveal supplementary information beside a trigger on a touch hold or on Android hardware focus.
  *
  * When to use: Use a Pressable, KiButton, or KiIconButton as children for a plain hint. Use for to display a heading and rich children.
  *
@@ -43,11 +43,20 @@ export interface KiTooltipProps {
    * `for` and `heading` are provided. Rich tooltips accept text only.
    */
   children?: ReactNode;
+  /**
+   * Accessible name of the native close action.
+   *
+   * Names the accessibility action used to dismiss an open hint.
+   *
+   * @defaultValue "Close"
+   */
+  closeLabel?: string;
 }
 
 const KiTooltipDefaults = {
   label: "",
   placement: "top",
+  closeLabel: "Close",
 } as const satisfies Partial<KiTooltipProps>;
 
 export function resolveKiTooltipProps(props: KiTooltipProps): KiTooltipProps & Required<Pick<KiTooltipProps, keyof typeof KiTooltipDefaults>> {
@@ -55,5 +64,6 @@ export function resolveKiTooltipProps(props: KiTooltipProps): KiTooltipProps & R
     ...props,
     label: props.label === undefined ? KiTooltipDefaults.label : props.label,
     placement: props.placement === undefined ? KiTooltipDefaults.placement : props.placement,
+    closeLabel: props.closeLabel === undefined ? KiTooltipDefaults.closeLabel : props.closeLabel,
   };
 }

@@ -47,7 +47,7 @@ export function flatParent(node: Element): Element | null {
   return root instanceof ShadowRoot ? root.host : null;
 }
 
-function parseColor(value: string): Rgba {
+export function parseColor(value: string): Rgba {
   // A colour computed from color-mix() or relative colour syntax — such as a
   // translucent ramp variant (spec 001 S15) — serializes as color(srgb …),
   // with channels from 0 to 1.
@@ -86,7 +86,7 @@ function luminance({ r, g, b }: Rgba): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-function contrast(a: Rgba, b: Rgba): number {
+export function contrast(a: Rgba, b: Rgba): number {
   const lighter = Math.max(luminance(a), luminance(b));
   const darker = Math.min(luminance(a), luminance(b));
   return (lighter + 0.05) / (darker + 0.05);
@@ -431,6 +431,16 @@ export function isSceneSvgText(element: Element): boolean {
   if (!(element instanceof SVGTextContentElement) || !element.closest('svg[part="stage"]'))
     return false;
   return isSceneShadow(element.getRootNode());
+}
+
+/** SVG labels owned by components with a contrast audit. */
+export function isKimenSvgText(element: SVGTextContentElement): boolean {
+  const root = element.getRootNode();
+  if (!(root instanceof ShadowRoot)) return false;
+  if (root.host.localName === 'ki-diagram') return element.closest('svg[part="diagram"]') !== null;
+  if (root.host.localName === 'ki-chart')
+    return element.closest('[part="plot"] svg[aria-hidden="true"]') !== null;
+  return isSceneSvgText(element);
 }
 
 function isSceneShadow(root: Node): root is ShadowRoot {
@@ -778,7 +788,7 @@ interface SvgTextRun {
   directText?: Text;
 }
 
-function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
+export function exampleTextRuns(element: SVGTextContentElement): SvgTextRun[] | undefined {
   const visible = isPainted(element);
   if (!element.children.length) return visible && element.textContent.trim() ? [{ element }] : [];
 

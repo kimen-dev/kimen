@@ -151,7 +151,7 @@ test('S16: a segmented control exposes the authored selection in the initial res
     buttons.map((button) => button.getAttribute('aria-checked')),
     ['false', 'true'],
   );
-  assert.ok(buttons.every((button) => !button.hasAttribute('disabled')));
+  assert.ok(buttons.every((button) => button.hasAttribute('disabled')));
 });
 
 test('S14: an authored writing suggestion renders beside its textarea without a browser registry', async () => {

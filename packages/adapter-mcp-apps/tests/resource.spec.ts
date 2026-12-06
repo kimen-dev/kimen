@@ -107,6 +107,16 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(resource.text.length).toBeGreaterThan(10_000);
   });
 
+  it('S2 keeps the shared offline policy immutable across resources', () => {
+    const { csp } = createKimenSurfaceResource()._meta.ui;
+    expect(Reflect.set(csp.connectDomains, '0', 'https://outside.example')).toBe(false);
+    expect(Reflect.set(csp.resourceDomains, '0', 'https://outside.example')).toBe(false);
+    expect(createKimenSurfaceResource()._meta.ui.csp).toEqual({
+      connectDomains: [],
+      resourceDomains: [],
+    });
+  });
+
   it('keeps Animation tokens and scenes outside the base host', () => {
     const { text } = createKimenSurfaceResource();
     expect(text.includes('--ki-scene-')).toBe(false);
@@ -153,6 +163,9 @@ describe('surfaces are predeclared, self-contained and auditable', () => {
     expect(SURFACE_DOCUMENT).not.toMatch(/<script[^>]+\bsrc\b/);
     expect(SURFACE_DOCUMENT).not.toContain('<link');
     expect(SURFACE_DOCUMENT).not.toMatch(/@import/);
+    // The inline document needs one copy of the exact subdivision table.
+    expect(SURFACE_DOCUMENT.match(/frgua/gu)).toHaveLength(1);
+    expect(SURFACE_DOCUMENT.includes('ki-date-picker.subdivisions.json')).toBe(false);
     // No external network ORIGIN (scheme + real host) anywhere in the document.
     // A `scheme://host.tld` is a fetchable origin; bundled URL-parser input
     // templates inside the minified validator (e.g. `http://[<ip>]`) name no

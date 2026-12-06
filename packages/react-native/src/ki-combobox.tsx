@@ -1,21 +1,26 @@
 import { normalizedValues, sameSelection } from '#kimen-shared/ki-combobox-options';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import { chooseComboboxValue, comboboxChoices } from '#kimen-shared/ki-combobox-selection';
-import { optionValue } from '#kimen-shared/ki-select-selection';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
-import type { ComponentRef, ReactElement, ReactNode } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { isValidElement, lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentRef, ReactElement } from 'react';
+import { Text, TextInput, View } from 'react-native';
 
+import { authoredChildren } from './authored-children.js';
+import { resolveAuthoredValue } from './authored-value.js';
 import { useAnnouncement } from './activity.js';
-import { ChoiceRow } from './choice-row.js';
+import { ChipControl } from './chip-control.js';
+import type { ComboChoice } from './combobox-picker.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { resolveKiChipProps } from './generated/ki-chip.js';
 import { resolveKiComboboxProps } from './generated/ki-combobox.js';
 import type { KiComboboxProps } from './generated/ki-combobox.js';
 import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
-import { KiChip } from './ki-chip.js';
+import { isPlainCaption } from './inline-label.js';
 import { KiOption } from './ki-option.js';
+import { optionContent } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
-import { PickerModal } from './picker-modal.js';
+import { useOverlayEscape } from './overlay-escape.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
@@ -23,51 +28,72 @@ import { plainSlotText } from './overlay-text.js';
 export type { KiComboboxProps } from './generated/ki-combobox.js';
 
 type Selection = string | string[];
-interface ComboChoice {
-  id: string;
-  label: string;
-  value: string;
-  disabled?: boolean;
-  description?: string | undefined;
-  leading?: ReactNode;
-  match?: readonly [number, number];
+const ComboboxPicker = lazy(async () => ({
+  default: (await import('./combobox-picker.js')).ComboboxPicker,
+}));
+
+interface ChoiceLabel {
+  display: string;
+  name: string | undefined;
 }
 
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-combobox');
-  const [picked, setPicked] = useState<Selection>(options.value);
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef<Selection>(options.defaultValue ?? '');
+  const [picked, setPicked] = useState<Selection | undefined>(
+    options.provided.value ? options.value : initial.current,
+  );
+  const [emptyChoiceFrom, setEmptyChoiceFrom] = useState<string | null>();
   const [query, setQuery] = useState<string>();
   const [open, setOpen] = useState(false);
+  const [pickerReady, setPickerReady] = useState(false);
   const [focused, setFocused] = useState(false);
-  const selected = normalizedValues(
-    options.provided.value ? options.value : picked,
-    options.multiple,
-  );
   const opener = useRef<ComponentRef<typeof TextInput>>(null);
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const pendingNotification = useRef<{ value: Selection }>(null);
-  const labels = useRef(new Map<string, string>());
+  const labels = useRef(new Map<string, ChoiceLabel>());
   const custom = useFieldError(options.customError);
   const unique = new Set<string>();
-  const roster = Children.toArray(options.children).flatMap((child): ComboChoice[] => {
+  const roster = authoredChildren(options.children).flatMap((child): ComboChoice[] => {
     if (!isValidElement<KiOptionProps>(child) || child.type !== KiOption) return [];
     const option = resolveKiOptionProps(child.props);
-    const label = plainSlotText(option.children).trim();
-    const value = optionValue(option.value, label);
+    const value = resolveAuthoredValue(option.value, plainSlotText(option.children), option.label);
     if (unique.has(value)) return [];
     unique.add(value);
+    const text = optionContent(option);
+    const fallback =
+      text.display || text.hideCaption || option.accessibilityLabel ? undefined : value;
+    const caption =
+      fallback ?? (isPlainCaption(text.children) ? plainSlotText(text.children) : undefined);
     return [
       {
-        id: value === 'custom' ? 'option:custom' : `option:${value}`,
+        id: `option:${value}`,
         value,
-        label: label || value,
+        label: text.display || value,
+        name: text.label ?? fallback,
+        hideCaption: text.hideCaption,
+        caption,
+        content: caption === undefined ? text.children : undefined,
         disabled: option.disabled,
         description: option.description,
         leading: option.start,
       },
     ];
   });
+  const controlled = options.provided.value;
+  const value = controlled ? options.value : picked;
+  const pickedEmpty = Array.isArray(picked) && picked[0] === '';
+  const arrayValue = Array.isArray(value);
+  const firstValue = arrayValue ? value[0] : value;
+  const selected =
+    firstValue === '' &&
+    !options.multiple &&
+    unique.has('') &&
+    (arrayValue || (controlled && (pickedEmpty || emptyChoiceFrom !== undefined)))
+      ? ['']
+      : normalizedValues(value, options.multiple);
   const choices: ComboChoice[] = comboboxChoices(
     roster,
     query ?? '',
@@ -76,32 +102,72 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.allowCustom ? options.addLabel : undefined,
     options.loading,
   );
-  const presented = open && !options.disabled;
+  const presented = open && !disabled;
   const presentation = usePickerPresentation(presented);
+  useOverlayEscape(presented && !pickerReady, dismiss);
   const count =
     choices.length === 1
       ? options.resultOneLabel
       : options.resultCountLabel.replaceAll('{count}', String(choices.length));
   const status = options.loading ? options.loadingLabel : count;
   useAnnouncement(presented ? status : undefined);
-  const error = options.disabled ? undefined : custom.error;
-  const labelFor = (value: string) =>
-    roster.find((item) => item.value === value)?.label ?? labels.current.get(value) ?? value;
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target: opener,
+    value: options.multiple ? selected : selected[0],
+    invalid:
+      custom.error ??
+      (options.required && selected.length === 0 ? (options.errorText ?? true) : false),
+    reset: () => {
+      dismiss();
+      setQuery(undefined);
+      pendingNotification.current = null;
+      custom.withdraw();
+      setEmptyChoiceFrom(undefined);
+      setPicked(options.provided.value ? undefined : initial.current);
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
+  function labelFor(value: string): ChoiceLabel {
+    const choice = roster.find((item) => item.value === value);
+    if (choice) return { display: choice.label, name: choice.name };
+    return labels.current.get(value) ?? { display: value, name: value };
+  }
+  const currentLabel = selected[0] === undefined ? undefined : labelFor(selected[0]);
+  const chips = options.multiple
+    ? selected.map((value) => {
+        const { display, name } = labelFor(value);
+        return { display, value, name: name ?? (display || value) };
+      })
+    : [];
 
   useLayoutEffect(() => {
-    if (options.disabled && open) {
+    if (disabled && open) {
       setOpen(false);
       setQuery(undefined);
       setFocused(false);
     }
-  }, [open, options.disabled]);
+  }, [open, disabled]);
 
   useLayoutEffect(() => {
     labels.current = new Map(selected.map((value) => [value, labelFor(value)]));
-    if (!pendingNotification.current) return;
+    if (
+      emptyChoiceFrom !== undefined &&
+      (!controlled || options.multiple || value === '' || emptyChoiceFrom !== (firstValue ?? null))
+    ) {
+      setEmptyChoiceFrom(undefined);
+      // A refresh can temporarily leave the acknowledged value out of the roster.
+      if (controlled && !options.multiple && value === '') setPicked(['']);
+    } else if (controlled && pickedEmpty && (value !== '' || options.multiple)) {
+      setPicked(undefined);
+    }
     const detail = pendingNotification.current;
-    pendingNotification.current = null;
-    options.onChange?.(detail);
+    if (detail) {
+      pendingNotification.current = null;
+      options.onChange?.(detail);
+    }
   });
 
   function dismiss() {
@@ -114,20 +180,24 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   function commit(values: string[]) {
     if (sameSelection(selected, values)) return;
     custom.withdraw();
+    field.clearError();
     const value = options.multiple ? values : (values[0] ?? '');
+    const emptyChoice = !options.multiple && values[0] === '';
     pendingNotification.current = { value };
-    setPicked(value);
+    // Keep an empty choice pending while the host still supplies the previous value.
+    setEmptyChoiceFrom(controlled && emptyChoice ? (firstValue ?? null) : undefined);
+    setPicked(!controlled && emptyChoice ? [''] : value);
   }
 
   function choose(choice: ComboChoice) {
-    if (!presentation.active() || options.disabled || options.loading || choice.disabled) return;
+    if (!presentation.active() || disabled || options.loading || choice.disabled) return;
     commit(chooseComboboxValue(selected, choice.value, options.multiple));
     if (options.multiple) setQuery(undefined);
     else dismiss();
   }
 
   function edit(value: string) {
-    if (options.disabled) return;
+    if (disabled) return;
     setOpen(true);
     setQuery(value);
     options.onKiInput?.({ value });
@@ -137,22 +207,35 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     return (
       <TextInput
         ref={modal ? editor : opener}
+        onLayout={modal ? undefined : field.onLayout}
         accessibilityRole="combobox"
         accessibilityLabel={options.label}
         accessibilityHint={fieldHint(error ?? options.helpText, modal ? status : undefined)}
         accessibilityState={{
-          disabled: options.disabled,
+          disabled: disabled,
           expanded: presented,
-          busy: options.loading,
+          busy: options.loading || (presented && !pickerReady),
         }}
-        editable={!options.disabled}
+        editable={!disabled}
         autoFocus={modal}
-        value={modal ? (query ?? '') : options.multiple ? '' : labelFor(selected[0] ?? '')}
+        accessibilityValue={
+          !modal && !options.multiple && currentLabel?.name
+            ? { text: currentLabel.name }
+            : undefined
+        }
+        value={
+          modal || (presented && !pickerReady && query !== undefined)
+            ? (query ?? '')
+            : options.multiple
+              ? ''
+              : (currentLabel?.display ?? '')
+        }
+        onAccessibilityEscape={!modal && presented && !pickerReady ? dismiss : undefined}
         placeholder={options.placeholder}
         onFocus={() => {
           if (modal && !presentation.active()) return;
           setFocused(true);
-          if (!options.disabled && !modal) setOpen(true);
+          if (!disabled && !modal) setOpen(true);
         }}
         onBlur={() => {
           if (modal && !presentation.active()) return;
@@ -161,6 +244,18 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         onChangeText={(text) => {
           if (!modal || presentation.active()) edit(text);
         }}
+        onKeyPress={({ nativeEvent: { key } }) => {
+          if (
+            key === 'Backspace' &&
+            options.multiple &&
+            !disabled &&
+            !query &&
+            selected.length > 0 &&
+            (modal ? presentation.active() : !presented)
+          ) {
+            commit(selected.slice(0, -1));
+          }
+        }}
         submitBehavior={modal ? 'submit' : undefined}
         style={{
           ...typography['body-1'],
@@ -168,6 +263,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             typography['body-1'].fontSize,
             tokens['ki-combobox-input-touch-font-size'],
           ),
+          minWidth: tokens['ki-control-size-touch'],
           minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-combobox-field-height']),
           borderColor: error
             ? tokens['ki-text-danger-high-em']
@@ -199,78 +295,55 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
         >
-          {selected.map((value) => (
-            <KiChip
-              key={value}
-              value={value}
-              type="input"
-              removable
-              disabled={options.disabled}
-              removeAriaLabel={options.removeLabel.replaceAll('{label}', labelFor(value))}
-              onKiRemove={() => {
-                if (!options.disabled) {
-                  commit(selected.filter((item) => item !== value));
-                  focusOverlayTarget(opener.current);
-                }
-                return false;
-              }}
-            >
-              {labelFor(value)}
-            </KiChip>
-          ))}
+          {chips.map(({ display, value, name }) => {
+            const collision = chips.some(
+              (peer) => peer.value !== value && (peer.value === name || peer.name === name),
+            );
+            return (
+              <ChipControl
+                key={value}
+                label={display.trim()}
+                options={resolveKiChipProps({
+                  value,
+                  type: 'input',
+                  removable: true,
+                  disabled: disabled,
+                  children: display,
+                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () =>
+                    collision ? value : name,
+                  ),
+                  onKiRemove: () => {
+                    if (!disabled) {
+                      commit(selected.filter((item) => item !== value));
+                      focusOverlayTarget(opener.current);
+                    }
+                    return false;
+                  },
+                })}
+              />
+            );
+          })}
         </View>
       )}
       {input(false)}
       <FieldMessage error={error} help={options.helpText} />
-      <PickerModal
-        open={presented}
-        label={options.label}
-        closeLabel={options.closeLabel}
-        opener={opener}
-        initialFocus={editor}
-        onClose={dismiss}
-        header={input(true)}
-        panelStyle={{
-          backgroundColor: tokens['ki-combobox-listbox-bg'],
-          borderColor: tokens['ki-combobox-listbox-border'],
-          borderWidth: tokens['ki-control-border-width'],
-          boxShadow:
-            Platform.OS === 'android' && Platform.Version < 28
-              ? undefined
-              : [...tokens['ki-combobox-listbox-shadow']],
-        }}
-        listStyle={{ maxHeight: tokens['ki-combobox-listbox-max-block-size'] }}
-      >
-        {choices.length === 0 && (
-          <Text style={{ ...typography['body-1'], color: tokens['ki-combobox-listbox-fg'] }}>
-            {options.loading ? options.loadingLabel : options.emptyLabel}
-          </Text>
-        )}
-        {choices.map((choice) => {
-          const [start, end] = choice.match ?? [0, 0];
-          return (
-            <ChoiceRow
-              key={choice.id}
-              label={choice.label}
-              description={choice.description}
-              leading={choice.leading}
-              selected={selected.includes(choice.value)}
-              surface={tokens['ki-combobox-listbox-bg']}
-              pressedFill={tokens['ki-combobox-option-active-bg']}
-              disabled={choice.disabled ?? false}
-              onActivate={() => {
-                choose(choice);
-              }}
-            >
-              {choice.label.slice(0, start)}
-              <Text style={{ color: tokens['ki-combobox-match-fg'] }}>
-                {choice.label.slice(start, end)}
-              </Text>
-              {choice.label.slice(end)}
-            </ChoiceRow>
-          );
-        })}
-      </PickerModal>
+      {(presented || pickerReady) && (
+        <Suspense fallback={null}>
+          <ComboboxPicker
+            open={presented}
+            options={options}
+            choices={choices}
+            selected={selected}
+            query={query ?? ''}
+            opener={opener}
+            editor={editor}
+            dismiss={dismiss}
+            choose={choose}
+            header={input(true)}
+            onMount={setPickerReady}
+          />
+        </Suspense>
+      )}
     </View>
   );
 }

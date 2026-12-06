@@ -16,6 +16,7 @@ export type KiConversationEvents = NonNullable<unknown>;
 
 export const KiConversation: StencilReactComponent<KiConversationElement, KiConversationEvents, Components.KiConversation> = /*@__PURE__*/ createComponent<KiConversationElement, KiConversationEvents, Components.KiConversation>({
     tagName: 'ki-conversation',
+    propResetData: "{\"defaults\":{\"jumpLabel\":\"Jump to latest\",\"label\":\"Conversation\",\"stickToBottom\":false},\"attributes\":{}}",
     elementClass: KiConversationElement,
     events: {} as KiConversationEvents,
     defineCustomElement: defineKiConversation,

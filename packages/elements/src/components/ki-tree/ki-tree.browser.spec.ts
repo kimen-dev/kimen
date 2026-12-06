@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:122-ki-tree
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ import {
 import { defineCustomElement as defineCheckbox } from '../../../dist/components/ki-checkbox.js';
 import { defineCustomElement as defineTreeItem } from '../../../dist/components/ki-tree-item.js';
 import { defineCustomElement as defineTree } from '../../../dist/components/ki-tree.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -326,7 +328,7 @@ it.each(['dialog', 'styles'])(
     await expectRowFocus(selected);
     await userEvent.tab();
 
-    await expect.element(after).toHaveFocus();
+    await expectFocused(after);
     const tabbableRows = [...tree.querySelectorAll('ki-tree-item')]
       .map((host) => host.shadowRoot?.querySelector('[part="row"][tabindex="0"]'))
       .filter((row) => row != null);
@@ -497,7 +499,7 @@ it('S16 follows surface and selected foreground overrides on painted rows', asyn
   expect(getComputedStyle(paintedPart('package', 'label')).color).toBe('rgb(20, 40, 60)');
 });
 
-it('S17 keeps selection and keyboard focus visible in forced colors', async ({ skip }) => {
+it('S17 keeps selection and keyboard focus visible in forced colors', async (context) => {
   mount();
   await focusItem('source');
   fixture.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -509,7 +511,7 @@ it('S17 keeps selection and keyboard focus visible in forced colors', async ({ s
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applies).toBe(true);
     } else if (!applies()) {
-      skip('This engine does not repaint author colors with a forced palette');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     await userEvent.keyboard('{ArrowDown}');
 

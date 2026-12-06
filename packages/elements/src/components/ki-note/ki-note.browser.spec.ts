@@ -1,9 +1,11 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:073-ki-note
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-note.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browser = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -132,7 +134,7 @@ it('S6: Tab skips the note and its decorative slot', async () => {
   );
   fixture.querySelector('button')?.focus();
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'Save' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Save' }));
 });
 
 it('S7: the note exposes ordinary text and its decorative glyph is hidden', async () => {
@@ -170,7 +172,7 @@ it('S9: the icon leads and aligns with the start of wrapped RTL text', async () 
   expect(glyph.bottom).toBeLessThan(text.bottom);
 });
 
-it('S10: forced colors keep a visible edge, text and icon', async ({ skip }) => {
+it('S10: forced colors keep a visible edge, text and icon', async (context) => {
   await browser.emulateForcedColors('active');
   try {
     fixture.style.backgroundColor = 'rgb(1, 2, 3)';
@@ -180,7 +182,7 @@ it('S10: forced colors keep a visible edge, text and icon', async ({ skip }) => 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(paletteApplies).toBe(true);
     } else if (!paletteApplies()) {
-      skip('This browser does not paint a forced palette under emulation');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
     await mount(`<ki-note tone="warning">${message}</ki-note>`);
     const surface = getComputedStyle(part('note'));

@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-tab/attributes/selected/description": {
+      "after": "8f25d5dc86b9f8f52a7c87990552ea3c4069ca3e7fbd918d88111c466143da61",
+      "before": "a3625ef6014ef37fa2fb905e4c6a298c47b956caabfe49cb5337990b4bb0e8f7"
+    },
+    "/packages/@kimen~1elements/components/ki-tab/properties/selected/description": {
+      "after": "8f25d5dc86b9f8f52a7c87990552ea3c4069ca3e7fbd918d88111c466143da61",
+      "before": "a3625ef6014ef37fa2fb905e4c6a298c47b956caabfe49cb5337990b4bb0e8f7"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/attributes/queued/description": {
+      "after": "b11064b9ac6d343c248690f13421f62d0036ee7bdec74baebafca03223725fe5",
+      "before": "dfbc499b4f1bf4b8b1d72078539efe77a693a0a28e6cb0c525f354d65d72bcfd"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/properties/queued/description": {
+      "after": "b11064b9ac6d343c248690f13421f62d0036ee7bdec74baebafca03223725fe5",
+      "before": "dfbc499b4f1bf4b8b1d72078539efe77a693a0a28e6cb0c525f354d65d72bcfd"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Clarify the component-owned tab and toast state descriptions.",
+  "release": "patch",
+  "schemaVersion": 3
+}

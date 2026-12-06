@@ -45,10 +45,25 @@ export const packageContentRules = Object.freeze({
     mapsEveryModule: false,
     unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
+    // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
+    // The subdivision retry module and its source map add 33,039 B unpacked.
+    // The full package measures 13,154,092 B unpacked. Allow 64 B above it.
+    // The fallback and form fixes unpack to 13,154,461 B. Allow 64 B above it.
+    // Calendar interaction retries and Combobox resolution unpack to 13,154,676 B. Allow 64 B above it.
+    // The shared Enter and Calendar press fixes measure 2,961,603 B packed
+    // and 13,165,037 B unpacked. Allow 64 B above each measurement.
+    // Both grids using the press guard measure 2,962,280 B packed and
+    // 13,167,278 B unpacked. Allow 64 B above each measurement.
     // Spec 309 adds the Node ESM renderer and paired client runtime.
     // The train measures 3,611,964 B packed and 15,130,775 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 3_612_220, unpacked: 15_131_799 }),
+    // The merged package measures 15,161,266 B unpacked. Leave 64 B above it.
+    // Sharing Calendar's week resolution with the server uses 15,161,624 B
+    // unpacked. Leave 64 B above the measurement.
+    // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
+    // Train 2 CI measures 3,646,785 B packed. The founder approved 8,215 B of headroom.
+    // The founder approved the 15,290,000 B unpacked cap on 2026-12-06.
+    budget: Object.freeze({ packed: 3_655_000, unpacked: 15_290_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -61,7 +76,7 @@ export const packageContentRules = Object.freeze({
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
     // The train measures with pinned gzip. Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 350_283, unpacked: 2_688_208 }),
+    budget: Object.freeze({ packed: 350_283, unpacked: 2_694_660 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,
@@ -120,14 +135,20 @@ export const packageContentRules = Object.freeze({
     // With the ToolCall and clipboard additions on top, the combined
     // tarball measures 1_370_453 B packed and 5_563_719 B
     // unpacked with bundled zlib. Keep 64 B above each measurement.
-    // With I8 merged, the combined tarball measures 1,372,022 B packed and
-    // 5,568,025 B unpacked. Keep 64 B above the measurements.
     // The web component fixes measure 1_372_360 B packed and 5_566_586 B
     // unpacked with bundled zlib. Each cap adds 64 B.
     // The compact CLDR validity data and rail styles bring the tarball to
     // 1_381_136 B packed and 5_581_583 B unpacked. Keep 64 B above each.
     // The form and week-data fixes bring it to 1_381_270 B packed and
     // 5_581_953 B unpacked with bundled zlib. Each cap adds 64 B.
+    // With I8 merged, the combined tarball measures 1,372,022 B packed and
+    // 5,568,025 B unpacked. Keep 64 B above the measurements.
+    // The merge adds both branches' budget deltas from their common base.
+    // The merged application measures 1_382_711 B packed and 5_587_065 B
+    // unpacked using bundled zlib. Each cap adds 64 B.
+    // The Enter and Calendar press fixes pack to 1,383,139 B with bundled
+    // zlib. Allow 64 B above that measurement.
+    // The shared grid press guard packs to 1,383,354 B. Allow 64 B above it.
     // The Select replay and clipping fixes bring the staged tarball to
     // 1,372,173 B packed with bundled zlib and 5,566,508 B unpacked.
     // Keep 64 B above each measurement.
@@ -140,7 +161,9 @@ export const packageContentRules = Object.freeze({
     // unpacked. Keep 64 B above each measurement.
     // The train measures 1,432,593 B packed and 5,614,876 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 1_432_849, unpacked: 5_615_900 }),
+    // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
+    // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
+    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,
@@ -205,16 +228,19 @@ export const packageContentRules = Object.freeze({
     // The 0.6.0 batch measures +665 B packed and +7,486 B unpacked.
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
-    budget: Object.freeze({ packed: 756_093, unpacked: 2_991_197 }),
+    // The spec 312 round 3 tarball unpacks to 3,059,813 B with bundled zlib.
+    budget: Object.freeze({ packed: 765_082, unpacked: 3_091_980 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
     unmappedModules: Object.freeze(['dist/components.js', 'dist/next.js']),
     unmappedGeneratedWrappers: /^dist\/ki-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/u,
     assets: Object.freeze([]),
-    // NJ1's separate client slot payload measures 66,755 B packed.
+    // The merged server slot URL policy brings the staged tarball to 68,571 B.
     // Reserve 64 B for compressed release metadata with the pinned compressor.
-    budget: Object.freeze({ packed: 66_819, unpacked: 495_840 }),
+    // The merged reset metadata and SSR client slots measure 81,516 B packed.
+    // Train 2 CI measures 84,175 B packed. The founder approved 525 B of headroom.
+    budget: Object.freeze({ packed: 84_700, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,

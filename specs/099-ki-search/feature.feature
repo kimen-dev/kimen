@@ -217,3 +217,16 @@ Feature: Search
     When the fullscreen view opens
     Then its back and clear actions have the large icon button’s size, corner and glyph size
     And each action offers a target of at least 44 by 44 pixels
+
+  # S34
+  Scenario Outline: Search activation in a form runs one query
+    Given a search field is the only field in a form
+    When the user <activation>
+    Then one query event reports the active query
+    And the form stays unsubmitted
+
+    Examples:
+      | activation                                |
+      | presses Enter with a typed query           |
+      | presses Enter on a highlighted suggestion |
+      | clicks a suggestion                       |

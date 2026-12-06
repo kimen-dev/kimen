@@ -1,13 +1,22 @@
 // @native:ki-button
 // @spec:002-ki-button
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
+import { tokens as actionButton } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as actionSpinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { AuthoredField, renderAuthoredForm, renderPassiveForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager, Linking, Platform } from 'react-native';
+import { Dimensions, I18nManager, Linking, Platform, Text } from 'react-native';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
+import type { NativeThemeOptions } from '@kimen/react-native/theme';
+import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
-import { renderThemed, styles, themed, svgHost, first, state } from './support.js';
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
+import { controlPaint, renderThemed, styles, themed, svgHost, first, state } from './support.js';
 
 const name = 'Save changes';
 const button = () => screen.getByRole('button', { name });
@@ -324,12 +333,93 @@ it.each(['transparent', '#62440000', 'rgba(0, 0, 0, 0)'])(
   },
 );
 
+it.each([
+  { offsetX: 4, offsetY: 0, blurRadius: 0, spreadDistance: 0, expected: 4 },
+  { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 5, expected: 5 },
+  { offsetX: -8, offsetY: 2, blurRadius: 3, spreadDistance: -2, expected: 8 },
+])(
+  'S36 derives elevation $expected from visible horizontal offset and spread',
+  async ({ expected, ...shape }) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
+    await renderThemed(<KiButton variant="primary">{name}</KiButton>, {
+      theme: material,
+      tokens: { 'ki-button-primary-rest-shadow': [{ ...shape, color: '#000000', inset: false }] },
+    });
+    expect(painted().elevation).toBe(expected);
+    expect(painted().boxShadow).toBeUndefined();
+  },
+);
+
 it('S36 keeps the Material 3 box shadow from Android API 28', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(Platform, 'Version', 'get').mockReturnValue(28);
   await renderThemed(<KiButton variant="primary">{name}</KiButton>, { theme: material });
   expect(painted().boxShadow).toEqual(expect.arrayContaining([expect.any(Object)]));
   expect(painted().elevation).toBeUndefined();
+});
+
+it.each(['android', 'ios'] as const)(
+  'S20 S22 keeps a destination-only link when expanded is supplied on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const route = jest.fn();
+    const click = jest.fn();
+    await renderThemed(
+      <KiButton href="/reports" expanded="false" onClick={click}>
+        Reports
+      </KiButton>,
+      {
+        onNavigate: route,
+      },
+    );
+    const link = screen.getByRole('link', { name: 'Reports' });
+    expect(state(link).expanded).toBeUndefined();
+    expect(link.props.accessibilityActions ?? []).toEqual([]);
+    await fireEvent(link, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+    expect(route).not.toHaveBeenCalled();
+    await fireEvent.press(link);
+    expect(route).toHaveBeenCalledTimes(1);
+    expect(route).toHaveBeenCalledWith('/reports');
+    expect(click).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('S19 S39 S40 proposes a controlled selection through either disclosure or press', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  const change = jest.fn();
+  const click = jest.fn();
+  const render = (loading = false) => (
+    <KiButton
+      toggle
+      controlled
+      expanded="false"
+      loading={loading}
+      onKiActivate={activate}
+      onKiChange={change}
+      onClick={click}
+    >
+      Filters
+    </KiButton>
+  );
+  const view = await renderThemed(render());
+  const control = () => screen.getByRole('togglebutton', { name: 'Filters' });
+  const expand = { nativeEvent: { actionName: 'kimen-expand' } };
+  await fireEvent(control(), 'accessibilityAction', expand);
+  await fireEvent.press(control());
+  expect(activate.mock.calls).toEqual([
+    [{ current: false, proposed: true }],
+    [{ current: false, proposed: true }],
+  ]);
+  expect(state(control()).checked).toBe(false);
+  expect(click).toHaveBeenCalledTimes(2);
+  expect(change).not.toHaveBeenCalled();
+
+  await view.rerender(themed(render(true)));
+  await fireEvent(control(), 'accessibilityAction', expand);
+  expect(activate).toHaveBeenCalledTimes(2);
+  expect(click).toHaveBeenCalledTimes(2);
 });
 
 it('S39 leaves a controlled toggle unselected until the host accepts a retry', async () => {
@@ -365,4 +455,182 @@ it('S39 leaves a controlled toggle unselected until the host accepts a retry', a
   ]);
   expect(change).not.toHaveBeenCalled();
   expect(click).toHaveBeenCalledTimes(2);
+});
+
+it('S40 retains disclosure actions and the native name of composed content', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const click = jest.fn();
+  function Filename() {
+    return <Text>budget.csv</Text>;
+  }
+  const render = (expanded: 'true' | 'false') => (
+    <KiButton expanded={expanded} onClick={click}>
+      Preview <Filename />
+    </KiButton>
+  );
+  const view = await renderThemed(render('false'));
+  const anchor = screen.getByRole('button', { name: 'Preview budget.csv' });
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-expand', label: 'Expand' }]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(click).toHaveBeenCalledTimes(1);
+
+  await view.rerender(
+    themed(render('true'), { disclosureLabels: { expand: 'Abrir', collapse: 'Cerrar' } }),
+  );
+  expect(screen.getByRole('button', { name: 'Preview budget.csv' })).toBe(anchor);
+  expect(anchor.props.accessibilityActions).toEqual([{ name: 'kimen-collapse', label: 'Cerrar' }]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-collapse' } });
+  expect(click).toHaveBeenCalledTimes(2);
+
+  await view.rerender(themed(<KiButton expanded="false">Details</KiButton>));
+  expect(screen.getByRole('button', { name: 'Details' }).props.accessibilityActions).toHaveLength(
+    1,
+  );
+});
+
+it('keeps the rest paint on hover with a token group published before hover tokens', async () => {
+  enablePressabilityPointerHover();
+  const legacyButton = {
+    ...buttonTokens,
+    select(options: NativeThemeOptions) {
+      const result = { ...buttonTokens.select(options) };
+      for (const key of Object.keys(result)) {
+        if (key.includes('-hover-')) Reflect.deleteProperty(result, key);
+      }
+      return result;
+    },
+  };
+  await renderThemed(<KiButton variant="quaternary">{name}</KiButton>, {
+    groups: [legacyButton, spinnerTokens],
+  });
+  const control = button();
+  const restingPaint = controlPaint(control);
+  await dispatchPointer(control, 'pointerEnter', 'mouse');
+  expect(controlPaint(control)).toEqual(restingPaint);
+});
+
+it('recomputes quaternary hover paint on the same host after variant changes', async () => {
+  enablePressabilityPointerHover();
+  const render = (variant: 'primary' | 'quaternary') => (
+    <KiButton variant={variant}>{name}</KiButton>
+  );
+  const view = await renderThemed(render('quaternary'));
+  const anchor = button();
+  const rest = painted().backgroundColor;
+  await dispatchPointer(anchor, 'pointerEnter', 'mouse');
+  const hover = painted().backgroundColor;
+  expect(hover).not.toBe(rest);
+
+  await view.rerender(themed(render('primary')));
+  await dispatchPointer(anchor, 'pointerLeave', 'mouse');
+  await view.rerender(themed(render('quaternary')));
+  expect(button()).toBe(anchor);
+  expect(painted().backgroundColor).toBe(rest);
+
+  await view.rerender(themed(render('primary')));
+  await dispatchPointer(anchor, 'pointerEnter', 'pen');
+  await view.rerender(themed(render('quaternary')));
+  expect(button()).toBe(anchor);
+  expect(painted().backgroundColor).toBe(hover);
+});
+
+it('S7 submits the named button value through KiForm', async () => {
+  const form = await renderAuthoredForm(
+    <KiButton type="submit" name="intent" value="send">
+      Send
+    </KiButton>,
+    [actionButton, actionSpinner],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  expect(form.submitted).toHaveBeenCalledWith({ values: { intent: 'send' } });
+});
+
+it('S12 resets an edited field through an authored reset button', async () => {
+  const form = await renderAuthoredForm(
+    <>
+      <KiInput name="note" defaultValue="Initial" label="Note" />
+      <KiButton type="reset">Restore</KiButton>
+    </>,
+    [actionButton, actionSpinner, inputTokens],
+  );
+  await fireEvent.changeText(screen.getByLabelText('Note'), 'Edited');
+  await fireEvent.press(screen.getByRole('button', { name: 'Restore' }));
+  expect(await form.entries()).toEqual([['note', 'Initial']]);
+  expect(form.submitted).not.toHaveBeenCalled();
+});
+
+it('S27 S28 S29 S30 S32 paints enabled hover, leaves selection fixed, and honors outline and toggle tokens', async () => {
+  const sample = (
+    variant: 'outline' | 'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost',
+    toggle = false,
+    selected = false,
+  ) => (
+    <KiButton variant={variant} toggle={toggle} selected={selected}>
+      {name}
+    </KiButton>
+  );
+  const settings = {
+    tokens: {
+      'ki-button-outline-hover-bg': '#223344',
+      'ki-button-outline-hover-fg': '#334455',
+      'ki-button-outline-hover-border': '#445566',
+      'ki-button-toggle-unselected-hover-overlay': '#556677',
+    },
+  };
+  const view = await renderThemed(sample('outline'), settings);
+  const rest = painted();
+  await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'touch' } });
+  expect(painted()).toEqual(rest);
+  await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(painted()).toMatchObject({ backgroundColor: '#223344', borderColor: '#445566' });
+  expect(styles(screen.getByText(name)).color).toBe('#334455');
+  await fireEvent(button(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(painted()).toEqual(rest);
+  for (const variant of [
+    'primary',
+    'secondary',
+    'tertiary',
+    'quaternary',
+    'ghost',
+    'outline',
+  ] as const) {
+    await view.rerender(themed(sample(variant, true), settings));
+    const control = screen.getByRole('togglebutton');
+    await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+    expect(
+      control.queryAll(
+        (child) =>
+          styles(child).backgroundColor === (variant === 'outline' ? '#223344' : '#556677'),
+      ).length,
+    ).toBeGreaterThan(0);
+    await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+    await view.rerender(themed(sample(variant, true, true), settings));
+    const selectedPaint = painted('togglebutton');
+    await fireEvent(control, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+    expect(painted('togglebutton')).toEqual(selectedPaint);
+    expect(control.queryAll((child) => styles(child).backgroundColor === '#556677')).toHaveLength(
+      0,
+    );
+    await fireEvent(control, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  }
+});
+
+it('S8 S24 runs a regular action and a destination link without submitting their form', async () => {
+  const action = jest.fn();
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined).mockClear();
+  const { form, onKiSubmit } = await renderPassiveForm(
+    <>
+      <AuthoredField name="invite" value="draft" />
+      <KiButton onClick={action}>Preview</KiButton>
+      <KiButton href="https://example.com/start">Get started</KiButton>
+    </>,
+    'ki-button',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Preview' }));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('link', { name: 'Get started' }));
+  expect(open.mock.calls).toEqual([['https://example.com/start']]);
+  expect(onKiSubmit).not.toHaveBeenCalled();
+  expect(await form.getFormData()).toEqual([['invite', 'draft']]);
 });

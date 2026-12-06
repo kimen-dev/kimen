@@ -5,12 +5,15 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 [ "$#" -le 1 ] || {
-  echo 'gates-core: usage: gates-core.sh [specs/NNN-feature]' >&2
+  echo 'gates-core: usage: gates-core.sh [--built | specs/NNN-feature]' >&2
   exit 1
 }
-ONLY="${1:-}"
+ONLY=""
 FEATURE_ARG=()
-[ -n "$ONLY" ] && FEATURE_ARG+=("$ONLY")
+if [ "${1:-}" != --built ]; then
+  ONLY="${1:-}"
+  [ -n "$ONLY" ] && FEATURE_ARG+=("$ONLY")
+fi
 
 # Scope. Unset, the gate is complete: that is local readiness and release. CI
 # opts a change into the affected scope (scripts/gates/select-affected.mjs):
@@ -121,7 +124,12 @@ if [ -z "$ONLY" ]; then
   run_core_gate constitution bash scripts/gates/constitution-check.sh
 fi
 run_core_gate spec-contracts bash scripts/gates/check-spec-contracts.sh "${FEATURE_ARG[@]}"
-KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
+if [ -z "$ONLY" ]; then
+  # The native workspace test verifies its own freshly executed Jest evidence.
+  KIMEN_DEFER_NATIVE_TRACEABILITY=1 run_core_gate traceability bash scripts/gates/check-traceability.sh
+else
+  run_core_gate traceability bash scripts/gates/check-traceability.sh "${FEATURE_ARG[@]}"
+fi
 
 if [ -n "$ONLY" ]; then
   echo "CORE CONTRACT GATES GREEN"
@@ -160,7 +168,12 @@ run_core_gate format pnpm run format:check
 # contract sync both consume fresh dist output on a clean checkout. It stays
 # whole in the affected scope too: generated sync, typecheck and the infra
 # tests read every package's build output (scripts/tests/gate-build-order).
-run_core_gate build pnpm exec nx run-many -t build
+if [ "${1:-}" = --built ]; then
+  # The workflow schedules this mode only on a successful build outcome.
+  record_core_evidence build green
+else
+  run_core_gate build pnpm exec nx run-many -t build
+fi
 run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
 run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
 run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
@@ -173,9 +186,10 @@ if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-
   run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
   run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
   run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
-  run_core_gate native-traceability node packages/react-native/scripts/check-foundation.mjs traceability
 fi
-run_core_gate packaging pnpm run packaging
+if [ "${1:-}" != --built ]; then
+  run_core_gate packaging pnpm run packaging
+fi
 (
   kimen_use_worktree_nx_graph
   if [ "$SCOPE" = full ]; then

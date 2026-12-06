@@ -1,0 +1,1312 @@
+[
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Use the chip caption for its separate removal action even when the submitted value is empty.",
+    "scenario": "075/S8",
+    "examples": ["Matrix Chip/custom/empty/start/input", "Matrix Chip/string/empty/add-start/input"]
+  },
+  {
+    "after": ["Remove Acme"],
+    "before": ["Remove"],
+    "field": "accessibleName",
+    "reason": "Use the chip caption for its separate removal action even when the submitted value is empty.",
+    "scenario": "075/S8",
+    "examples": [
+      "Matrix Chip/custom/empty/start/input",
+      "Matrix Chip/hidden/empty/remove-start/input",
+      "Matrix Chip/string/empty/add-start/input"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "company-001",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Name the assist button from its authored caption instead of its internal value.",
+    "scenario": "075/S9",
+    "examples": [
+      "Matrix Chip/custom/present/add-start/assist",
+      "Matrix Chip/custom/present/remove-start/assist",
+      "Matrix Chip/nested/present/remove-start/assist",
+      "Matrix Chip/string/present/remove-start/assist",
+      "Matrix Chip/text/present/remove-start/assist"
+    ]
+  },
+  {
+    "after": ["Acme"],
+    "before": ["company-001"],
+    "field": "accessibleName",
+    "reason": "Name the assist button from its authored caption instead of its internal value.",
+    "scenario": "075/S9",
+    "examples": [
+      "Matrix Chip/custom/present/add-start/assist",
+      "Matrix Chip/custom/present/remove-start/assist",
+      "Matrix Chip/nested/present/remove-start/assist",
+      "Matrix Chip/string/present/remove-start/assist",
+      "Matrix Chip/text/present/remove-start/assist"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Remove",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Use the chip caption for its separate removal action even when the submitted value is empty.",
+    "scenario": "075/S8",
+    "examples": ["Matrix Chip/hidden/empty/remove-start/input"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "togglebutton"
+      }
+    ],
+    "before": [
+      {
+        "name": "company-001",
+        "role": "togglebutton"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Name the filter toggle from the caption while preserving its selection and value.",
+    "scenario": "075/S8",
+    "examples": ["Matrix Chip/nested/present/add-start/filter"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme in Europe",
+        "role": "button"
+      },
+      {
+        "name": "Globex",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme in Asia",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      },
+      {
+        "name": "Globex",
+        "role": "text"
+      },
+      {
+        "name": "Remove Globex",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/different/spoken"]
+  },
+  {
+    "after": ["Remove Acme in Europe", "Remove Acme in Asia"],
+    "before": ["Remove Acme", "Remove Globex"],
+    "field": "accessibleName",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/different/spoken"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove acme-001",
+        "role": "button"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove acme-002",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/same/hidden"]
+  },
+  {
+    "after": ["Remove acme-001", "Remove acme-002"],
+    "before": ["Remove Acme", "Remove Acme"],
+    "field": "accessibleName",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/same/hidden"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme in Europe",
+        "role": "button"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme in Asia",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Remove Acme",
+        "role": "button"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/same/spoken"]
+  },
+  {
+    "after": ["Remove Acme in Europe", "Remove Acme in Asia"],
+    "before": ["Remove Acme", "Remove Acme"],
+    "field": "accessibleName",
+    "reason": "Respect an explicit spoken label and use unique values to distinguish colliding removal names.",
+    "scenario": "095/S9",
+    "examples": ["Matrix Combobox removal names/same/spoken"]
+  },
+  {
+    "after": {
+      "caption": [],
+      "input": "Acme",
+      "spokenValue": "Acme headquarters"
+    },
+    "before": {
+      "caption": [],
+      "input": "Acme",
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/custom/absent/start",
+      "Matrix Combobox spoken caption/custom/empty/none",
+      "Matrix Combobox spoken caption/custom/present/none"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Acme headquarters",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Acme",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/custom/absent/start",
+      "Matrix Combobox spoken caption/custom/empty/none",
+      "Matrix Combobox spoken caption/custom/present/none"
+    ]
+  },
+  {
+    "after": "Acme headquarters",
+    "before": "Acme",
+    "field": "accessibleName",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/custom/absent/start",
+      "Matrix Combobox spoken caption/custom/empty/none",
+      "Matrix Combobox spoken caption/custom/present/none"
+    ]
+  },
+  {
+    "after": {
+      "caption": [],
+      "input": "",
+      "spokenValue": "Acme headquarters"
+    },
+    "before": {
+      "caption": [],
+      "input": "",
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/opaque/absent/none",
+      "Matrix Combobox spoken caption/opaque/empty/start"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Acme headquarters",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/opaque/absent/none",
+      "Matrix Combobox spoken caption/opaque/empty/start"
+    ]
+  },
+  {
+    "after": ["Acme Corporation"],
+    "before": [],
+    "field": "displayedOpen",
+    "reason": "Keep the authored option caption visible when its separate accessibility label is supplied.",
+    "scenario": "095/S2",
+    "examples": ["Matrix Combobox spoken caption/opaque/absent/none"]
+  },
+  {
+    "after": "Acme headquarters",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox spoken caption/opaque/absent/none",
+      "Matrix Combobox spoken caption/opaque/empty/start"
+    ]
+  },
+  {
+    "after": ["Badge", "Acme Corporation"],
+    "before": ["Badge"],
+    "field": "displayedOpen",
+    "reason": "Keep the authored option caption visible when its separate accessibility label is supplied.",
+    "scenario": "095/S2",
+    "examples": ["Matrix Combobox spoken caption/opaque/empty/start"]
+  },
+  {
+    "after": {
+      "caption": [],
+      "input": "company-001",
+      "spokenValue": "Acme headquarters"
+    },
+    "before": {
+      "caption": [],
+      "input": "company-001",
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": ["Matrix Combobox spoken caption/opaque/present/start"]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Acme headquarters",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "company-001",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": ["Matrix Combobox spoken caption/opaque/present/start"]
+  },
+  {
+    "after": ["Badge", "Acme Corporation"],
+    "before": ["Badge", "company-001"],
+    "field": "displayedOpen",
+    "reason": "Keep the authored option caption visible when its separate accessibility label is supplied.",
+    "scenario": "095/S2",
+    "examples": ["Matrix Combobox spoken caption/opaque/present/start"]
+  },
+  {
+    "after": "Acme headquarters",
+    "before": "company-001",
+    "field": "accessibleName",
+    "reason": "Use the explicit option accessibility label for speech while preserving its visible caption and value.",
+    "scenario": "095/S8",
+    "examples": ["Matrix Combobox spoken caption/opaque/present/start"]
+  },
+  {
+    "after": {
+      "caption": [],
+      "input": "Acme",
+      "spokenValue": "Acme"
+    },
+    "before": {
+      "caption": [],
+      "input": "Acme",
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Expose the selected authored caption or its declared value as the current spoken value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox/custom/absent/none/single",
+      "Matrix Combobox/custom/empty/start/single",
+      "Matrix Combobox/custom/present/add-start/single",
+      "Matrix Combobox/nested/absent/add-start/single",
+      "Matrix Combobox/nested/present/remove-start/single",
+      "Matrix Combobox/nested/present/start/single",
+      "Matrix Combobox/string/empty/remove-start/single",
+      "Matrix Combobox/string/present/add-start/single",
+      "Matrix Combobox/string/present/none/single",
+      "Matrix Combobox/text/absent/remove-start/single",
+      "Matrix Combobox/text/empty/none/single",
+      "Matrix Combobox/text/present/start/single"
+    ]
+  },
+  {
+    "after": {
+      "after": "1",
+      "edited": "1",
+      "sameTarget": true
+    },
+    "before": {
+      "after": null,
+      "edited": null,
+      "sameTarget": true
+    },
+    "field": "statePreservation",
+    "reason": "Keep the authored option mounted while a leading slot changes. Main renders its caption as plain text.",
+    "scenario": "095/S1",
+    "examples": [
+      "Matrix Combobox/custom/present/add-start/single",
+      "Matrix Combobox/custom/present/remove-start/multiple",
+      "Matrix Combobox/hidden/empty/add-start/single",
+      "Matrix Combobox/hidden/present/remove-start/single",
+      "Matrix Combobox/nested/absent/add-start/single",
+      "Matrix Combobox/nested/present/remove-start/single",
+      "Matrix Combobox/string/empty/remove-start/single",
+      "Matrix Combobox/string/present/add-start/single",
+      "Matrix Combobox/text/absent/remove-start/single",
+      "Matrix Combobox/text/present/add-start/multiple"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company 1",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Acme",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox/hidden/absent/start/single",
+      "Matrix Combobox/hidden/empty/add-start/single",
+      "Matrix Combobox/hidden/present/none/multiple",
+      "Matrix Combobox/hidden/present/remove-start/single"
+    ]
+  },
+  {
+    "after": "Company 1",
+    "before": "Acme",
+    "field": "accessibleName",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox/hidden/absent/start/single",
+      "Matrix Combobox/hidden/empty/add-start/single",
+      "Matrix Combobox/hidden/present/none/multiple",
+      "Matrix Combobox/hidden/present/remove-start/single"
+    ]
+  },
+  {
+    "after": {
+      "caption": [],
+      "input": "company-001",
+      "spokenValue": "company-001"
+    },
+    "before": {
+      "caption": [],
+      "input": "company-001",
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Expose the selected authored caption or its declared value as the current spoken value.",
+    "scenario": "095/S8",
+    "examples": [
+      "Matrix Combobox/null/present/remove-start/single",
+      "Matrix Combobox/null/present/start/single"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Copy",
+        "role": "button"
+      }
+    ],
+    "before": [],
+    "field": "readingTargets",
+    "reason": "Use the localized Copy name when the caption supplies no accessible text.",
+    "scenario": "086/S13",
+    "examples": [
+      "Matrix CopyButton/hidden/absent",
+      "Matrix CopyButton/hidden/empty",
+      "Matrix CopyButton/hidden/present",
+      "Matrix CopyButton/null/absent",
+      "Matrix CopyButton/null/empty",
+      "Matrix CopyButton/null/present"
+    ]
+  },
+  {
+    "after": "Copy",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Use the localized Copy name when the caption supplies no accessible text.",
+    "scenario": "086/S13",
+    "examples": [
+      "Matrix CopyButton/hidden/absent",
+      "Matrix CopyButton/hidden/empty",
+      "Matrix CopyButton/hidden/present",
+      "Matrix CopyButton/null/absent",
+      "Matrix CopyButton/null/empty",
+      "Matrix CopyButton/null/present"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "District",
+        "role": "link"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": [
+      "Matrix ListItem secondary action/custom/absent/add-secondary-action/linked/none",
+      "Matrix ListItem secondary action/string/present/add-secondary-action/linked/none"
+    ]
+  },
+  {
+    "after": "Acme",
+    "before": "District",
+    "field": "accessibleName",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": [
+      "Matrix ListItem secondary action/custom/absent/add-secondary-action/linked/none",
+      "Matrix ListItem secondary action/custom/absent/secondary-action/linked/none",
+      "Matrix ListItem secondary action/string/present/add-secondary-action/linked/none"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "District",
+        "role": "link"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem secondary action/custom/absent/secondary-action/linked/none"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": [
+      "Matrix ListItem secondary action/custom/present/remove-secondary-action/linked/none",
+      "Matrix ListItem secondary action/string/absent/remove-secondary-action/linked/none"
+    ]
+  },
+  {
+    "after": "Acme",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": [
+      "Matrix ListItem secondary action/custom/present/remove-secondary-action/linked/none",
+      "Matrix ListItem secondary action/string/absent/remove-secondary-action/linked/none"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "District",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem secondary action/string/present/secondary-action/linked/none"]
+  },
+  {
+    "after": null,
+    "before": "District",
+    "field": "secondaryHint",
+    "reason": "Keep the caption grouped with the stable link and expose independently placed secondary text only once.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem secondary action/string/present/secondary-action/linked/none"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "checkbox"
+      }
+    ],
+    "before": [],
+    "field": "readingTargets",
+    "reason": "Name the selection from its authored caption and omit captions hidden from assistive technology.",
+    "scenario": "107/S8",
+    "examples": [
+      "Matrix ListItem/custom/empty/remove-trailing/linked/multiple",
+      "Matrix ListItem/nested/empty/remove-secondary/unlinked/multiple",
+      "Matrix ListItem/string/absent/remove-start/unlinked/multiple",
+      "Matrix ListItem/string/empty/add-trailing/unlinked/multiple",
+      "Matrix ListItem/text/present/add-start/linked/multiple"
+    ]
+  },
+  {
+    "after": "Acme",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Name the selection from its authored caption and omit captions hidden from assistive technology.",
+    "scenario": "107/S8",
+    "examples": [
+      "Matrix ListItem/custom/empty/remove-trailing/linked/multiple",
+      "Matrix ListItem/custom/present/trailing/linked/single",
+      "Matrix ListItem/nested/empty/remove-secondary/unlinked/multiple",
+      "Matrix ListItem/nested/present/add-trailing/unlinked/single",
+      "Matrix ListItem/nested/present/remove-trailing/unlinked/single",
+      "Matrix ListItem/string/absent/remove-start/unlinked/multiple",
+      "Matrix ListItem/string/empty/add-start/unlinked/single",
+      "Matrix ListItem/string/empty/add-trailing/unlinked/multiple",
+      "Matrix ListItem/text/absent/remove-secondary/linked/single",
+      "Matrix ListItem/text/empty/remove-start/unlinked/single",
+      "Matrix ListItem/text/present/add-start/linked/multiple"
+    ]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "radio"
+      }
+    ],
+    "before": [],
+    "field": "readingTargets",
+    "reason": "Name the selection from its authored caption and omit captions hidden from assistive technology.",
+    "scenario": "107/S8",
+    "examples": [
+      "Matrix ListItem/custom/present/trailing/linked/single",
+      "Matrix ListItem/nested/present/add-trailing/unlinked/single",
+      "Matrix ListItem/nested/present/remove-trailing/unlinked/single",
+      "Matrix ListItem/string/empty/add-start/unlinked/single",
+      "Matrix ListItem/text/absent/remove-secondary/linked/single",
+      "Matrix ListItem/text/empty/remove-start/unlinked/single"
+    ]
+  },
+  {
+    "after": [
+      [
+        {
+          "value": "Acme"
+        }
+      ]
+    ],
+    "before": [
+      [
+        {
+          "value": ""
+        }
+      ]
+    ],
+    "field": "submittedValue",
+    "reason": "Restore the legacy primary caption value, including any hidden suffix, independently of its spoken name.",
+    "scenario": "107/S8",
+    "examples": ["Matrix ListItem/hidden/absent/secondary/unlinked/single"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Detail",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Group the caption in its named link and expose sibling actions separately.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem/nested/empty/secondary/linked/none"]
+  },
+  {
+    "after": [
+      {
+        "name": "Acme",
+        "role": "link"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Acme",
+        "role": "text"
+      },
+      {
+        "name": "Accessory",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Group the caption in its named link and expose sibling actions separately.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem/text/absent/add-trailing/linked/none"]
+  },
+  {
+    "after": "Acme",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Group the caption in its named link and expose sibling actions separately.",
+    "scenario": "279/S14",
+    "examples": ["Matrix ListItem/text/absent/add-trailing/linked/none"]
+  },
+  {
+    "after": {
+      "accepted": true,
+      "found": true,
+      "query": "Ac"
+    },
+    "before": {
+      "accepted": false,
+      "found": true,
+      "query": "Ac"
+    },
+    "field": "searchText",
+    "reason": "Typeahead uses visible authored caption text through wrapper elements.",
+    "scenario": "005/S27",
+    "examples": [
+      "Matrix Select spoken caption/custom/absent/start",
+      "Matrix Select spoken caption/custom/empty/none",
+      "Matrix Select spoken caption/custom/present/none",
+      "Matrix Select/custom/absent/add-start",
+      "Matrix Select/custom/empty/start",
+      "Matrix Select/custom/present/none",
+      "Matrix Select/custom/present/remove-start",
+      "Matrix Select/hidden/empty/add-start",
+      "Matrix Select/hidden/present/remove-start",
+      "Matrix Select/nested/absent/remove-start",
+      "Matrix Select/nested/present/add-start",
+      "Matrix Select/string/empty/add-start",
+      "Matrix Select/string/present/remove-start",
+      "Matrix Select/text/empty/remove-start",
+      "Matrix Select/text/present/add-start"
+    ]
+  },
+  {
+    "after": [
+      [
+        {
+          "value": "Acme"
+        }
+      ]
+    ],
+    "before": [
+      [
+        {
+          "value": ""
+        }
+      ]
+    ],
+    "field": "submittedValue",
+    "reason": "Preserve the legacy authored option value independently of display and accessible naming.",
+    "scenario": "005/S11",
+    "examples": [
+      "Matrix Select spoken caption/custom/absent/start",
+      "Matrix Select/custom/absent/add-start",
+      "Matrix Select/nested/absent/remove-start"
+    ]
+  },
+  {
+    "after": {
+      "caption": ["Acme"],
+      "input": null,
+      "spokenValue": "Acme"
+    },
+    "before": {
+      "caption": ["Acme"],
+      "input": null,
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Expose the authored selected caption as the spoken value without replacing its visible content.",
+    "scenario": "005/S8",
+    "examples": [
+      "Matrix Select/custom/absent/add-start",
+      "Matrix Select/custom/empty/start",
+      "Matrix Select/custom/present/none",
+      "Matrix Select/custom/present/remove-start",
+      "Matrix Select/nested/absent/remove-start",
+      "Matrix Select/nested/present/add-start",
+      "Matrix Select/string/empty/add-start",
+      "Matrix Select/string/present/remove-start",
+      "Matrix Select/text/empty/remove-start",
+      "Matrix Select/text/present/add-start"
+    ]
+  },
+  {
+    "after": {
+      "caption": ["Acme"],
+      "input": null,
+      "spokenValue": null
+    },
+    "before": {
+      "caption": ["Acme"],
+      "input": null,
+      "spokenValue": "Acme"
+    },
+    "field": "displayedClosed",
+    "reason": "Respect explicit speech suppression in the option and collapsed value while keeping the caption visible.",
+    "scenario": "005/S12",
+    "examples": ["Matrix Select/hidden/absent/start", "Matrix Select/hidden/present/none"]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "Company 1",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "Acme",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/hidden/absent/start", "Matrix Select/hidden/present/none"]
+  },
+  {
+    "after": "Company 1",
+    "before": "Acme",
+    "field": "accessibleName",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/hidden/absent/start", "Matrix Select/hidden/present/none"]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "Company 1",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "005/S8",
+    "examples": [
+      "Matrix Select/hidden/empty/add-start",
+      "Matrix Select/hidden/present/remove-start"
+    ]
+  },
+  {
+    "after": "Company 1",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Name the option from its field and position while keeping the hidden caption out of speech.",
+    "scenario": "005/S8",
+    "examples": [
+      "Matrix Select/hidden/empty/add-start",
+      "Matrix Select/hidden/present/remove-start"
+    ]
+  },
+  {
+    "after": {
+      "accepted": true,
+      "found": true,
+      "query": "company"
+    },
+    "before": {
+      "accepted": false,
+      "found": true,
+      "query": "company"
+    },
+    "field": "searchText",
+    "reason": "Show, name and match the supplied value when native layout reports no caption text.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/null/present/none", "Matrix Select/null/present/remove-start"]
+  },
+  {
+    "after": {
+      "caption": ["company-001"],
+      "input": null,
+      "spokenValue": "company-001"
+    },
+    "before": {
+      "caption": [],
+      "input": null,
+      "spokenValue": null
+    },
+    "field": "displayedClosed",
+    "reason": "Show, name and match the supplied value when native layout reports no caption text.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/null/present/none", "Matrix Select/null/present/remove-start"]
+  },
+  {
+    "after": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "company-001",
+        "role": "option"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "before": [
+      {
+        "name": "Company",
+        "role": "combobox"
+      },
+      {
+        "name": "Company",
+        "role": "none"
+      },
+      {
+        "name": "Close",
+        "role": "button"
+      }
+    ],
+    "field": "readingTargets",
+    "reason": "Show, name and match the supplied value when native layout reports no caption text.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/null/present/none", "Matrix Select/null/present/remove-start"]
+  },
+  {
+    "after": ["company-001"],
+    "before": [],
+    "field": "displayedOpen",
+    "reason": "Show, name and match the supplied value when native layout reports no caption text.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/null/present/none", "Matrix Select/null/present/remove-start"]
+  },
+  {
+    "after": "company-001",
+    "before": "",
+    "field": "accessibleName",
+    "reason": "Show, name and match the supplied value when native layout reports no caption text.",
+    "scenario": "005/S8",
+    "examples": ["Matrix Select/null/present/none", "Matrix Select/null/present/remove-start"]
+  }
+]

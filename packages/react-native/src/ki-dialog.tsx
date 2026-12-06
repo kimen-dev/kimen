@@ -1,19 +1,24 @@
 import { COMPACT_VIEWPORT, usesFullscreen } from '#kimen-shared/ki-dialog-fullscreen';
-import { useState } from 'react';
-import { Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Animated, Text, View, useWindowDimensions } from 'react-native';
+import type { ViewProps } from 'react-native';
 
+import { DialogHeading } from './dialog-heading.js';
+import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
-import { useOverlayDismissal } from './overlay-dismissal.js';
-import { OverlayModal } from './overlay-modal.js';
+import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
+import { fullUsableExtent } from './overlay-insets.js';
+import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
   KiDialogCloseDetail,
   KiDialogCloseReason,
+  KiDialogOpenDetail,
   KiDialogProps,
 } from './generated/ki-dialog.js';
 
@@ -21,185 +26,328 @@ export type {
 const compactWidth = Number(/^\(width < ([0-9.]+)px\)$/u.exec(COMPACT_VIEWPORT)?.[1]);
 
 export function KiDialog(props: KiDialogProps) {
+  const resolved = resolveKiDialogProps(props);
+  return <DialogPresentation {...resolved} />;
+}
+
+function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
+  const requested = props.open;
+  const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
+  const { width, fontScale } = useWindowDimensions();
+  const [dismissed, setDismissed] = useState<(() => void) | undefined>();
+  const lastOpeningId = useRef(0);
+  const announcing = useRef(false);
+  const pendingConfirm = useRef(false);
+  const pendingClose = useRef<KiDialogCloseReason>(undefined);
+  const [settling, setSettling] = useState(false);
+  const { close, open, attempt, restoration, isCurrent, shown, settled } =
+    useOverlayDismissal<KiDialogCloseReason>(
+      requested,
+      (reason, fromProp, closingAttempt) => {
+        const openingId = closingAttempt.openingId;
+        if (
+          openingId !== undefined &&
+          full &&
+          !fromProp &&
+          (reason === 'escape' || reason === 'method') &&
+          onKiRequestClose?.({ reason, openingId }) === false
+        )
+          return false;
+        closing.current = true;
+        setDismissed(() => () => {
+          if (closingAttempt.openingId !== undefined)
+            onKiClose?.({ reason, openingId: closingAttempt.openingId });
+        });
+      },
+      'method',
+      props.restoreFocus,
+    );
   const {
     children,
-    closeLabel,
+    closeLabel: closeLabelProp,
     closeOnBackdrop,
-    confirmLabel,
+    confirmLabel: confirmLabelProp,
+    description: descriptionProp,
     footer,
     fullscreen,
     heading,
     initialFocus,
     onKiClose,
+    onKiOpen,
     onKiRequestClose,
     openerRef,
     onKiConfirm,
-    open: requested,
-    restoreFocus,
-  } = resolveKiDialogProps(props);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
-  const { width } = useWindowDimensions();
+  } = usePresentedProps(props, open && requested);
+  const closeLabel = closeLabelProp.trim() || resolveKiDialogProps({ heading }).closeLabel;
+  const confirmLabel = confirmLabelProp?.trim();
+  const trimmedDescription = descriptionProp?.trim();
+  const description = trimmedDescription === '' ? undefined : trimmedDescription;
   const full = usesFullscreen(fullscreen, width < compactWidth);
-  const [reason, setReason] = useState<KiDialogCloseReason | null>(null);
-  const { close, open } = useOverlayDismissal<KiDialogCloseReason>(
-    requested,
-    (reason, fromProp) => {
-      if (
-        full &&
-        !fromProp &&
-        (reason === 'escape' || reason === 'method') &&
-        onKiRequestClose?.({ reason }) === false
-      )
-        return false;
-      closing.current = true;
-      setReason(reason);
-    },
-    'method',
-  );
-  const closing = useOverlayClosing(open);
-  const { present, opacity } = useOverlayMotion(
+  const closing = useOverlayClosing(open && attempt.openingId !== undefined);
+  useLayoutEffect(() => {
+    if (!settling) return;
+    announcing.current = false;
+    const reason = pendingClose.current;
+    pendingClose.current = undefined;
+    if (reason && requested) close(reason);
+    if (pendingConfirm.current && requested && isCurrent()) onKiConfirm?.();
+    pendingConfirm.current = false;
+    setSettling(false);
+  }, [requested, settling, close, isCurrent, onKiConfirm]);
+
+  const announce = () => {
+    const openingId = ++lastOpeningId.current;
+    attempt.openingId = openingId;
+    if (isCurrent()) closing.current = false;
+
+    announcing.current = Boolean(onKiOpen);
+    try {
+      onKiOpen?.({ openingId });
+    } finally {
+      shown();
+      if (onKiOpen) setSettling(true);
+    }
+  };
+  const closeOpening = (reason: KiDialogCloseReason) => {
+    if (!isCurrent() || attempt.openingId === undefined) return;
+    if (announcing.current) pendingClose.current ??= reason;
+    else close(reason);
+  };
+  const {
+    opacity: progress,
+    present,
+    exitOpacity,
+  } = useOverlayMotion(
     open,
     reducedMotion,
     tokens['ki-dialog-motion-duration'],
     tokens['ki-dialog-motion-easing'],
+    true,
   );
   const ink = tokens[full ? 'ki-dialog-fullscreen-fg' : 'ki-dialog-fg'];
+  const backgroundColor = tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'];
   const border = tokens['ki-dialog-border'];
-  const padding = full ? tokens['ki-layout-spacing-zero'] : tokens['ki-dialog-padding'];
+  const zero = tokens['ki-layout-spacing-zero'];
+  const padding = full ? zero : tokens['ki-dialog-padding'];
+  const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [tokens['ki-motion-distance-md'], zero],
+  });
+
+  const headerPadding = tokens['ki-dialog-heading-padding-inline'];
+  const headerGap = tokens['ki-dialog-gap'];
+  const stackActions = full && (width < tokens['ki-dialog-max-width'] || fontScale >= 2);
+  const maxActionWidth = full
+    ? Math.max(
+        tokens['ki-layout-touch-target'],
+        stackActions ? width - 2 * headerPadding : (width - 2 * (headerPadding + headerGap)) / 3,
+      )
+    : undefined;
+
+  // The slot reserves space in the current layout. The single native action
+  // stays in a panel-level layer so changing layouts preserves focus.
+  const touchTarget = tokens['ki-layout-touch-target'];
+  const [confirmSize, setConfirmSize] = useState({ width: touchTarget, height: touchTarget });
+  const [confirmTop, setConfirmTop] = useState(tokens['ki-dialog-heading-padding-block-start']);
+  const footerInset = tokens['ki-dialog-footer-padding-inline'];
+  const confirmSpace = confirmLabel && (
+    <View
+      testID="kimen-dialog-confirm-space"
+      onLayout={
+        full
+          ? (event) => {
+              setConfirmTop(event.nativeEvent.layout.y);
+            }
+          : undefined
+      }
+      style={confirmSize}
+    />
+  );
+
+  const closeAction = (
+    <OverlayAction
+      key="close"
+      label={closeLabel}
+      color={ink}
+      maxWidth={maxActionWidth}
+      onPress={() => {
+        closeOpening('method');
+      }}
+    />
+  );
+  const confirmLayer = confirmLabel
+    ? (scrollingHeader: Animated.Value | undefined) => (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            top: zero,
+            bottom: zero,
+            start: zero,
+            end: zero,
+            overflow: 'hidden',
+          }}
+        >
+          <Animated.View
+            onLayout={({
+              nativeEvent: {
+                layout: { width, height },
+              },
+            }) => {
+              setConfirmSize((size) =>
+                size.width === width && size.height === height ? size : { width, height },
+              );
+            }}
+            style={{
+              position: 'absolute',
+              end: full ? headerPadding : footerInset,
+              top: full ? confirmTop : undefined,
+              bottom: full ? undefined : tokens['ki-dialog-footer-padding-block-end'],
+              transform: scrollingHeader
+                ? [{ translateY: Animated.multiply(scrollingHeader, -1) }]
+                : undefined,
+            }}
+          >
+            <OverlayAction
+              label={confirmLabel}
+              color={ink}
+              maxWidth={
+                maxActionWidth ??
+                Math.max(
+                  touchTarget,
+                  Math.min(tokens['ki-dialog-max-width'], width - 2 * padding) - 2 * footerInset,
+                )
+              }
+              onPress={() => {
+                if (!isCurrent() || attempt.openingId === undefined) return;
+                if (announcing.current) pendingConfirm.current = true;
+                else onKiConfirm?.();
+              }}
+            />
+          </Animated.View>
+        </View>
+      )
+    : undefined;
+  const footerRow = (footer != null || (!full && confirmLabel)) && (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        justifyContent: 'flex-end',
+        gap: tokens['ki-dialog-gap'],
+        borderTopColor: tokens['ki-dialog-divider-color'],
+        borderTopWidth: tokens['ki-dialog-divider-width'],
+        paddingHorizontal: footerInset,
+        paddingTop: tokens['ki-dialog-footer-padding-block-start'],
+        paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
+      }}
+    >
+      {footer}
+      {!full && confirmSpace}
+    </View>
+  );
 
   return (
-    <OverlayModal
+    <KeyedOverlayModal
       present={present}
+      presentationId={attempt.id}
+      onShow={announce}
       interactive={open}
-      focusReady={open}
+      focusReady={open && requested}
       label={heading}
       onEscape={() => {
-        close('escape');
+        closeOpening('escape');
       }}
       onScrim={
         closeOnBackdrop
           ? () => {
-              close('backdrop');
+              closeOpening('backdrop');
             }
           : undefined
       }
       openerRef={openerRef}
-      onDismissed={() => {
-        if (reason !== null) onKiClose?.({ reason });
-      }}
+      onDismissed={dismissed}
+      onSettled={settled}
       initialFocus={initialFocus}
-      restoreFocus={restoreFocus}
+      restoration={restoration}
     >
-      {(entry, panel) => (
-        <OverlayClosing.Provider value={closing}>
+      {(entry, panel) => {
+        const header = (onLayout: ViewProps['onLayout']) => (
           <View
-            pointerEvents="box-none"
-            style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+            onLayout={onLayout}
+            style={{
+              flexDirection: stackActions ? 'column' : 'row',
+              alignItems: stackActions ? 'stretch' : 'center',
+              gap: headerGap,
+              paddingHorizontal: headerPadding,
+              paddingTop: tokens['ki-dialog-heading-padding-block-start'],
+              paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
+            }}
           >
-            <Animated.View
-              ref={panel}
-              collapsable={false}
-              role="dialog"
-              accessibilityLabel={heading}
-              style={{
-                opacity,
-                direction,
-                flex: full ? 1 : undefined,
-                flexShrink: 1,
-                alignSelf: full ? 'stretch' : undefined,
-                width: full
-                  ? undefined
-                  : Math.min(tokens['ki-dialog-max-width'], width - 2 * padding),
-                backgroundColor: tokens[full ? 'ki-dialog-fullscreen-bg' : 'ki-dialog-bg'],
-                borderRadius: full ? undefined : tokens['ki-dialog-radius'],
-                borderColor: border?.color,
-                borderWidth: border?.width,
-                boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: tokens['ki-dialog-gap'],
-                  paddingHorizontal: tokens['ki-dialog-heading-padding-inline'],
-                  paddingTop: tokens['ki-dialog-heading-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
-                }}
-              >
-                <View
-                  ref={entry}
-                  accessible={Platform.OS !== 'android'}
-                  focusable={false}
-                  importantForAccessibility="yes"
-                  accessibilityRole="header"
-                  accessibilityLabel={heading}
-                  style={{ flex: 1 }}
-                >
-                  <Text
-                    style={{
-                      color: ink,
-                      fontFamily: tokens['ki-dialog-heading-font-family'],
-                      fontSize: tokens['ki-dialog-heading-font-size'],
-                      fontWeight: tokens['ki-dialog-heading-font-weight'],
-                      lineHeight: tokens['ki-dialog-heading-line-height'],
-                      letterSpacing: tokens['ki-dialog-heading-letter-spacing'],
-                    }}
-                  >
-                    {heading}
-                  </Text>
-                </View>
-                <OverlayAction
-                  label={closeLabel}
-                  color={ink}
-                  onPress={() => {
-                    close('method');
-                  }}
-                />
-              </View>
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                style={{ flexGrow: full ? 1 : 0, flexShrink: 1 }}
-                contentContainerStyle={{
-                  paddingHorizontal: tokens['ki-dialog-body-padding-inline'],
-                  paddingTop: tokens['ki-dialog-body-padding-block-start'],
-                  paddingBottom: tokens['ki-dialog-body-padding-block-end'],
-                }}
-              >
-                <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                  {children}
-                </OverlayContent>
-              </ScrollView>
-              {(footer != null || confirmLabel) && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    justifyContent: 'flex-end',
-                    gap: tokens['ki-dialog-gap'],
-                    borderTopColor: tokens['ki-dialog-divider-color'],
-                    borderTopWidth: tokens['ki-dialog-divider-width'],
-                    paddingHorizontal: tokens['ki-dialog-footer-padding-inline'],
-                    paddingTop: tokens['ki-dialog-footer-padding-block-start'],
-                    paddingBottom: tokens['ki-dialog-footer-padding-block-end'],
-                  }}
-                >
-                  {footer}
-                  {confirmLabel && (
-                    <OverlayAction
-                      label={confirmLabel}
-                      color={ink}
-                      onPress={() => {
-                        if (!closing.current) onKiConfirm?.();
-                      }}
-                    />
-                  )}
-                </View>
-              )}
-            </Animated.View>
+            {full && closeAction}
+            <DialogHeading
+              entry={entry}
+              heading={heading}
+              description={description}
+              color={ink}
+              grow={!stackActions}
+            />
+            {full ? confirmSpace : closeAction}
           </View>
-        </OverlayClosing.Provider>
-      )}
-    </OverlayModal>
+        );
+        return (
+          <OverlayClosing.Provider value={closing}>
+            <View
+              pointerEvents="box-none"
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+            >
+              <Animated.View
+                ref={panel}
+                collapsable={false}
+                role="dialog"
+                accessibilityLabel={heading}
+                accessibilityHint={description}
+                style={{
+                  opacity: exitOpacity,
+                  transform: reducedMotion ? undefined : [{ translateY }],
+                  direction,
+                  flex: full ? 1 : undefined,
+                  flexShrink: 1,
+                  alignSelf: full ? 'stretch' : undefined,
+                  width: full ? undefined : fullUsableExtent,
+                  maxWidth: full ? undefined : tokens['ki-dialog-max-width'],
+                  backgroundColor,
+                  borderRadius: full ? undefined : tokens['ki-dialog-radius'],
+                  borderColor: border?.color,
+                  borderWidth: border?.width,
+                  boxShadow: full ? undefined : [...tokens['ki-dialog-shadow']],
+                }}
+              >
+                <DialogScrollBody
+                  fullscreen={full}
+                  backgroundColor={backgroundColor}
+                  header={header}
+                  afterScroll={(offset) => (
+                    <>
+                      {footerRow}
+                      {confirmLayer?.(offset)}
+                    </>
+                  )}
+                >
+                  {description && (
+                    <Text style={{ ...bodyText, marginBottom: tokens['ki-dialog-gap'] }}>
+                      {description}
+                    </Text>
+                  )}
+                  <OverlayContent style={bodyText}>{children}</OverlayContent>
+                </DialogScrollBody>
+              </Animated.View>
+            </View>
+          </OverlayClosing.Provider>
+        );
+      }}
+    </KeyedOverlayModal>
   );
 }

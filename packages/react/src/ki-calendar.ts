@@ -20,6 +20,8 @@ export type KiCalendarEvents = {
 
 export const KiCalendar: StencilReactComponent<KiCalendarElement, KiCalendarEvents, Components.KiCalendar> = /*@__PURE__*/ createComponent<KiCalendarElement, KiCalendarEvents, Components.KiCalendar>({
     tagName: 'ki-calendar',
+    mutableProps: ["date","view"],
+    propResetData: "{\"defaults\":{\"allDayLabel\":\"All day\",\"continuesLabel\":\"Continues\",\"continuesUntilLabel\":\"Continues until {time}\",\"dayLabel\":\"Day\",\"monthLabel\":\"Month\",\"moreLabel\":\"+{count} more\",\"nextLabel\":\"Next period\",\"previousLabel\":\"Previous period\",\"todayLabel\":\"Today\",\"viewLabel\":\"View\",\"weekLabel\":\"Week\"},\"attributes\":{\"events\":null}}",
     elementClass: KiCalendarElement,
     events: {
       onKiEventActivate: 'ki-event-activate',

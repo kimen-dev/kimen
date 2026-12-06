@@ -1,3 +1,4 @@
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:130-ki-markdown
 import tokensCss from '@kimen/tokens/css?raw';
 import pageCss from '@kimen/tokens/css/base?raw';
@@ -310,37 +311,39 @@ it('S9 paints inline code with the consumer-assigned fill', async () => {
   expect(getComputedStyle(code).backgroundColor).toBe('rgb(216, 235, 244)');
 });
 
-it('S10 keeps visible keyboard focus and updates without animation in system accessibility modes', async () => {
-  const start = keyboardStart();
-  const { host, text } = mount('[Details](#details)', true);
-  try {
-    await browser.emulateForcedColors('active');
-    await browser.emulateReducedMotion('reduce');
-    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    if (server.browser !== 'webkit') {
-      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+it.for(['default colors', 'forced colors'])(
+  'S10 keeps visible keyboard focus and updates without animation in %s',
+  async (colors, context) => {
+    const start = keyboardStart();
+    const { host, text } = mount('[Details](#details)', true);
+    try {
+      await browser.emulateReducedMotion('reduce');
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+      if (colors === 'forced colors') {
+        await browser.emulateForcedColors('active');
+        await requireForcedColorsQuery(context);
+      }
+      await expect.element(page.getByRole('link', { name: 'Details' })).toBeVisible();
+      const link = required(host.shadowRoot?.querySelector('ki-link'), 'Link');
+      const anchor = required(link.shadowRoot?.querySelector('a'), 'native link');
+      const content = required(host.shadowRoot?.querySelector('[part~="content"]'), 'content part');
+      makeTabbableInMacWebKit(anchor);
+      start.focus();
+      await userEvent.tab();
+      expectVisibleFocus(anchor);
+      expect(getComputedStyle(anchor).textDecorationLine).toBe('underline');
+
+      text.appendData('\n\nMore details.');
+      await expect.element(page.getByText('More details.', { exact: true })).toBeVisible();
+      expect(link.shadowRoot?.activeElement).toBe(anchor);
+      expect(content.getAnimations({ subtree: true })).toEqual([]);
+      expect(anchor.getAnimations()).toEqual([]);
+    } finally {
+      await browser.emulateForcedColors(null);
+      await browser.emulateReducedMotion(null);
     }
-
-    await expect.element(page.getByRole('link', { name: 'Details' })).toBeVisible();
-    const link = required(host.shadowRoot?.querySelector('ki-link'), 'Link');
-    const anchor = required(link.shadowRoot?.querySelector('a'), 'native link');
-    const content = required(host.shadowRoot?.querySelector('[part~="content"]'), 'content part');
-    makeTabbableInMacWebKit(anchor);
-    start.focus();
-    await userEvent.tab();
-    expectVisibleFocus(anchor);
-    expect(getComputedStyle(anchor).textDecorationLine).toBe('underline');
-
-    text.appendData('\n\nMore details.');
-    await expect.element(page.getByText('More details.', { exact: true })).toBeVisible();
-    expect(link.shadowRoot?.activeElement).toBe(anchor);
-    expect(content.getAnimations({ subtree: true })).toEqual([]);
-    expect(anchor.getAnimations()).toEqual([]);
-  } finally {
-    await browser.emulateForcedColors(null);
-    await browser.emulateReducedMotion(null);
-  }
-});
+  },
+);
 
 it('S11 puts the quote border and indent on the right in RTL', async () => {
   fixture.dir = 'rtl';
@@ -490,7 +493,7 @@ it('S14 paints each task box like a Kimen Checkbox at rest in the same state', a
   }
 });
 
-it('S14 paints task boxes from the forced palette without the rest gradient', async () => {
+it('S14 paints task boxes from the forced palette without the rest gradient', async (context) => {
   try {
     await browser.emulateForcedColors('active');
     await browser.emulateReducedMotion('reduce');
@@ -498,8 +501,7 @@ it('S14 paints task boxes from the forced palette without the rest gradient', as
     await expect
       .element(page.getByRole('checkbox', { name: 'Explain each error', checked: false }))
       .toBeDisabled();
-    if (server.browser === 'webkit') return;
-    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    await requireForcedColorsQuery(context);
     const pending = required(
       host.shadowRoot?.querySelector<HTMLInputElement>('input:not(:checked)'),
       'pending task',

@@ -57,16 +57,47 @@ Feature: Native form composites expose mobile actions
     Given a removable chip with custom visual content and a supplied spoken name
     When assistive technology reads the removal action
     Then the action name includes the supplied spoken name
+
+  # S9
+  Scenario Outline: A controlled combobox distinguishes clearing from restoring an empty-valued choice
+    Given the native combobox has "Acme" selected and "No company" has an empty value
+    When the app writes <value>
+    Then the field <result> without a selection event
+
+    Examples:
+      | value                        | result                 |
+      | an empty string              | clears its text        |
+      | an array with an empty entry | displays "No company"  |
+      | an empty array               | clears its text        |
+
+  # S10
+  Scenario: A controlled combobox keeps an empty-valued choice when the app echoes it
+    Given a native combobox with a choice named "No company" whose value is empty
+    When the user chooses "No company" and the app later echoes the submitted value
+    Then the field displays "No company"
+    And the choice is marked selected when the picker reopens, even if its options were reloaded
+
+  # S11
+  Scenario: A disabled native fieldset takes precedence over a nested fieldset
+    Given a disabled native fieldset contains an enabled fieldset with a named editor
+    When the outer fieldset becomes enabled
+    Then the editor becomes available and contributes its preserved value
+
+  # S12
+  Scenario: Move a chip without holding a drag
+    Given a person picked up the Owner chip with its grip
+    When the person taps the Priority grip
+    Then Owner precedes Priority and the group reports the move once
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S7 | Native reorder, adjustment, dismissal, and selection. |
+| Core behavior | S1, S3, S4, S5, S7, S9, S10, S12 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
-| Form participation | S6 | Portable file descriptors survive collection and submission. |
+| Form participation | S6, S11 | Portable entries survive collection and disabled groups preserve their fields. |
 | Theming | | Existing web theme scenarios apply through the generated native theme. |
 
 ## Derived from
@@ -76,6 +107,8 @@ Feature: Native form composites expose mobile actions
 [290-component-landmarks](../290-component-landmarks/feature.feature) covers the form heading and host landmarks.
 
 ## Native applicability
+
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
 
 ### ki-chip
 
@@ -110,22 +143,22 @@ Feature: Native form composites expose mobile actions
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S2 | Adapted | After removal, screen-reader focus advances to the next eligible chip action. |
+| S2 | Adapted | The next available remove action receives screen-reader focus. Stock React Native does not move hardware focus to a generic view imperatively. |
 | S3 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S4 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S5 | Adapted | After removing the final chip, screen-reader focus returns to the host field ref. |
+| S5 | Adapted | Removing the final chip returns screen-reader focus to the linked target. A linked TextInput also receives an input focus request. |
 | S6 | Adapted | Move-earlier and move-later accessibility actions reorder in reading order. |
-| S7 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S7 | Applies | Dragging the native grip moves the chip into reading order. |
 | S8 | Adapted | A stationary group label identifies the collection and leaves each action reachable. |
 | S9 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S10 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S11 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S12 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
+| S12 | Applies | Tapping one grip picks up its chip, and tapping another places it. |
 | S13 | Not applicable | The companion `ki-chip` covers this scenario. |
-| S14 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S15 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S16 | Not applicable | Native reordering uses accessibility actions. HTML drag, insert markers and pick-and-place are browser-specific. |
-| S17 | Adapted | A named reorder control exposes the available native accessibility actions. |
+| S14 | Applies | Dropping in a measured gap inserts the chip between its neighbors. |
+| S15 | Applies | Dropping in the trailing space appends the chip. |
+| S16 | Applies | A token-backed insertion marker follows the drag and clears on release. |
+| S17 | Applies | A named grip exposes pick-and-place and move-earlier or move-later accessibility actions. |
 | S18 | Not applicable | The companion `ki-chip` covers this scenario. |
 | S19 | Not applicable | The companion `ki-chip` covers this scenario. |
 
@@ -166,7 +199,7 @@ Feature: Native form composites expose mobile actions
 | S5 | Not applicable | The companion `ki-segment` covers this scenario. |
 | S6 | Applies | A segmented selection is independent of form submission. |
 | S7 | Adapted | The native theme styles selection. |
-| S8 | Adapted | Increased contrast adapts browser forced colours. |
+| S8 | Applies | Increased contrast keeps the selected boundary discernible against the track and selected fill, and unselected segments omit that edge. |
 | S9 | Adapted | Selection changes without animation. |
 | S10 | Adapted | Platform traversal follows authored order and preserves selection until activation. |
 | S11 | Not applicable | The companion `ki-segment` covers this scenario. |
@@ -192,12 +225,12 @@ Feature: Native form composites expose mobile actions
 | S7 | Adapted | Hit positions follow logical direction and accessibility steps retain numeric order. |
 | S8 | Applies | A read-only score exposes one image. |
 | S9 | Adapted | The adjustable element exposes its name, bounds and score. |
-| S10 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S11 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S12 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
-| S13 | Not applicable | HTML form association is outside the native control. The host owns the committed value. |
+| S10 | Applies | A named rating contributes its selected numeric score. |
+| S11 | Applies | A required rating with no choice blocks submission. |
+| S12 | Applies | Reset restores the uncontrolled starting rating. |
+| S13 | Applies | A disabled KiFormFieldset makes the rating unavailable and excludes its entry. |
 | S14 | Adapted | The generated theme supplies fill and stroke. |
-| S15 | Adapted | Increased contrast and distinct shapes adapt forced colours. |
+| S15 | Applies | Filled and outlined stars stay distinguishable in increased contrast. |
 | S16 | Adapted | Adjustment is immediate with no animation. |
 | S17 | Adapted | A glyph press surface measures at least 44 dp. |
 | S18 | Applies | An unavailable glyph falls back and has a development diagnostic. |
@@ -222,14 +255,14 @@ Feature: Native form composites expose mobile actions
 | S2 | Applies | The range endpoints cannot cross. |
 | S3 | Adapted | Native increment and decrement actions replace the web key handler. |
 | S4 | Adapted | Each thumb has a separate name and formatted value. Android reports fractional values in integer step units. |
-| S5 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
-| S6 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S5 | Applies | A named slider contributes a number for one thumb and a comma-separated pair for a range. |
+| S6 | Applies | Reset restores the uncontrolled starting selection. |
 | S7 | Adapted | A token-backed boundary distinguishes the unfilled track from adjoining surfaces when needed. |
 | S8 | Adapted | An RTL centered track fills toward the logical minimum. |
 | S9 | Applies | An upward drag increases a vertical value. |
 | S10 | Adapted | Each actual thumb responder is at least 44 dp. |
 | S11 | Not applicable | The native A2UI renderer belongs to a later lot. |
-| S12 | Not applicable | HTML form association, reset and fieldsets belong to the browser. The app owns the committed value. |
+| S12 | Applies | A disabled KiFormFieldset makes the slider unavailable and excludes its entry. |
 | S13 | Not applicable | React boolean props replace markup attribute coercion. |
 | S14 | Adapted | The generated native theme styles each grip independently of the track. |
 | S15 | Adapted | The theme supplies disabled thumb paint. |
@@ -251,24 +284,24 @@ Feature: Native form composites expose mobile actions
 | S28 | Not applicable | React boolean props replace markup attribute coercion. |
 | S6 | Adapted | The platform focuses the trigger and native theme supplies a visible focus ring. |
 | S7 | Adapted | Activating the trigger opens a native modal and focuses the current enabled option. |
-| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Supply a label for collapsed text and typeahead or an accessibility label for speech. Plain inline text supplies a default, and an empty option falls back to its value. |
+| S8 | Adapted | Native activation commits the focusable row and dismisses. Custom option content stays visible. Authored caption text supplies the default for collapsed text, typeahead and speech, including when a component receives that text as children. A label overrides the visible text and matching, and an accessibility label overrides speech. An option with no authored content uses the label or value. If an opaque caption lays out no text, the visible row and collapsed value use the supplied value. Typeahead uses that fallback when no authored text or label is available. A caption hidden from assistive technology stays visible. Its option can be activated by its field label and position, and the collapsed accessibility value omits the hidden caption. The submitted value uses authored text or the label when value is omitted. An option without either keeps the legacy empty submitted value, including blank and description-only rows. |
 | S9 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action discard the draft. |
 | S10 | Not applicable | Platform focus traversal replaces the web Home and End key handlers. |
 | S21 | Not applicable | Native Tab traverses the presented modal. The close action dismisses it. |
 | S22 | Adapted | Unavailable options leave hardware focus traversal. |
 | S23 | Adapted | With no selection, initial accessibility focus goes to the first enabled option. |
-| S27 | Adapted | A native text editor uses the shared prefix match to locate options. |
+| S27 | Adapted | A native text editor uses the shared prefix match to locate options by label or authored caption, including captions passed to a component. |
 | S11 | Applies | The native trigger exposes its name, role and current value. |
 | S12 | Adapted | A named native list exposes individually named option rows and their selected state. |
-| S13 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S14 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S15 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S16 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
-| S24 | Not applicable | HTML form association, native browser validity, reset and fieldsets are outside this primitive. |
+| S13 | Applies | The selected value submits under the field name. |
+| S14 | Applies | A required empty select blocks submission. |
+| S15 | Applies | Reset restores the uncontrolled starting selection. |
+| S16 | Applies | A disabled KiFormFieldset makes the select inert and excludes its entry. |
+| S24 | Applies | A select with no committed selection contributes no entry. |
 | S17 | Adapted | The generated native theme supplies all styling. |
 | S18 | Adapted | The host selects a dark theme profile. |
 | S19 | Adapted | The native direction follows the platform. |
-| S29 | Adapted | Native press uses themed interactive paint, and a separate state indicator identifies the active row. |
+| S29 | Adapted | With native pointer delivery enabled, the trigger uses the themed hover background. The default host retains its focus and press paint. |
 | S30 | Adapted | The modal list uses the select surface token. |
 | S31 | Adapted | A native token controls trigger minimum width. |
 | S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
@@ -321,25 +354,28 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Text input filters matching options. |
-| S2 | Applies | Choosing a row commits its value and projects the label. |
+| S1 | Applies | Text input filters on the displayed option text, including authored text passed to a caption component, or the explicit KiOption label. Results retain the authored caption and highlight matching runs in plain text. |
+| S2 | Applies | Choosing a row commits its value and projects the display label. An omitted value follows the existing authored-text concatenation, with the explicit KiOption label and then an empty string as fallbacks. An independent empty string clears the field. An empty string echoed by the host keeps the chosen row, including when the host still supplies the previous value while saving. An empty array clears the field, and an array containing an empty string restores the empty-valued choice. |
 | S3 | Applies | An enabled custom choice becomes a removable tag. |
 | S4 | Applies | Loading replaces the suggestions. |
 | S5 | Adapted | Each available option receives native traversal and native activation commits it. |
 | S6 | Adapted | Android Back and Escape, iOS accessibility escape, and the explicit close action dismiss suggestions. |
-| S7 | Adapted | A separate text-labeled remove control replaces the browser Backspace handler. |
-| S8 | Adapted | The field exposes its name, current text and announced result count. |
-| S9 | Applies | Each selected value has a separately named remove action. |
-| S10 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
-| S11 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
-| S12 | Not applicable | Browser form-control submission, required validity and reset are host responsibilities on native. |
+| S7 | Applies | Backspace removes the last choice from an empty query without closing or moving focus from the editor. |
+| S8 | Adapted | The field exposes its name, current text and announced result count. Options share the Select name precedence. An explicit KiOption accessibilityLabel names the result while preserving its authored visible content. A result without a declared caption uses its value as a visible and spoken fallback. Explicitly hidden captions stay out of the option name. Such results use the field label and position so the action remains named. |
+| S9 | Applies | Each selected value has a separately named remove action sourced from its spoken label, visible caption or value. |
+| S10 | Applies | Committed selections submit as repeated entries under the control name. |
+| S11 | Applies | A required combobox needs a committed selection before submission. |
+| S12 | Applies | Reset restores the uncontrolled starting selection and discards the query. |
 | S13 | Adapted | The generated theme supplies field and row tokens. |
-| S14 | Adapted | Native contrast preference adapts forced colours. |
+| S14 | Applies | The focused native choice shows the increased-contrast outline. |
 | S15 | Adapted | Pending text is static under reduced motion. |
 | S16 | Adapted | Field and option rows use the platform direction. |
 | S17 | Adapted | The actual remove target and options are at least 44 dp. |
 | S18 | Not applicable | Native A2UI rendering belongs to a later lot. |
 | S19 | Not applicable | React boolean props replace markup attribute coercion. |
+| S20 | Not applicable | The scenario resolves the editor for implicit HTML form submission. Native forms are owned by the host. |
+| S21 | Not applicable | This scenario requires Enter during pending HTML form submission. |
+| S22 | Not applicable | This scenario covers browser keydown repetition across suggestion selection and HTML form submission. |
 
 ### ki-search
 
@@ -355,17 +391,17 @@ Feature: Native form composites expose mobile actions
 | S6 | Adapted | Platform traversal moves through individual suggestion rows without editing the query. |
 | S7 | Adapted | Native activation of a focused row runs its query. |
 | S8 | Applies | Submitting the editor runs its current query. |
-| S9 | Adapted | The first platform escape clears a nonempty query. |
-| S10 | Adapted | Accessibility escape from an empty view dismisses and restores screen-reader focus. |
+| S9 | Applies | Android Back and VoiceOver escape clear a nonempty query while keeping the search view open. |
+| S10 | Applies | A second Back or VoiceOver escape from an empty view closes it and restores editor focus. |
 | S11 | Adapted | Search accepts recent removal from the active batch, returns screen-reader focus to its field and reports the action after commit to the host callback captured at acceptance. |
 | S12 | Adapted | The native search box and region carry the authored name. |
 | S13 | Adapted | The native input describes and announces suggestion counts. |
 | S14 | Adapted | A native Back action dismisses the modal and returns screen-reader focus. Android Back and Escape and iOS accessibility escape reach the native dismissal path. |
-| S15 | Not applicable | Browser form association is replaced by host-owned values. |
-| S16 | Not applicable | Browser reset is replaced by host-owned values. |
+| S15 | Applies | The named search submits the current query. |
+| S16 | Applies | Reset restores the uncontrolled initial query. |
 | S17 | Adapted | The generated native theme supplies bar and surface styling. |
 | S18 | Adapted | Native logical row layout follows platform direction. |
-| S19 | Adapted | Native increased contrast supplies focus treatment. |
+| S19 | Applies | Focusing the search field shows the increased-contrast outline around the bar. |
 | S20 | Adapted | Opening is immediate with reduced motion. |
 | S21 | Not applicable | The companion `ki-search-suggestion` covers this scenario. |
 | S22 | Not applicable | React boolean props replace markup attribute coercion. |
@@ -374,12 +410,13 @@ Feature: Native form composites expose mobile actions
 | S25 | Adapted | A native input and its actions have touch targets. |
 | S26 | Adapted | The native bar uses token-backed focus paint. |
 | S27 | Adapted | Clear and Back actions use native control corner tokens. |
-| S28 | Not applicable | A hover-only treatment does not apply to native touch. |
+| S28 | Adapted | With native pointer delivery enabled, the search bar and medium input use matching onmars pointer hover fill and border. The default host uses its resting and focus paint. |
 | S29 | Adapted | The focused native bar uses the focus surface token. |
 | S30 | Adapted | Search applies its generated text size, line height and weight. |
 | S31 | Adapted | Search adjusts from native density tokens. |
 | S32 | Adapted | Docked rows are individual touch-sized native option rows. |
 | S33 | Adapted | The fullscreen field and actions use their native target sizes. |
+| S34 | Not applicable | Native Search dispatches the query to its host. The scenario requires an HTML form. |
 
 ### ki-search-suggestion
 
@@ -397,7 +434,7 @@ Feature: Native form composites expose mobile actions
 | S8 | Not applicable | The companion `ki-search` covers this scenario. |
 | S9 | Not applicable | The companion `ki-search` covers this scenario. |
 | S10 | Not applicable | The companion `ki-search` covers this scenario. |
-| S11 | Adapted | A separate remove control replaces the browser keyboard gesture. |
+| S11 | Adapted | A separate remove control replaces the browser keyboard gesture and uses the suggestion’s authored caption, including text passed to a caption component. A spoken label takes precedence and an item with a hidden caption uses its visible title or value for removal. Selection and removal retain the submitted value. |
 | S12 | Not applicable | The companion `ki-search` covers this scenario. |
 | S13 | Not applicable | The companion `ki-search` covers this scenario. |
 | S14 | Not applicable | The companion `ki-search` covers this scenario. |
@@ -420,6 +457,7 @@ Feature: Native form composites expose mobile actions
 | S31 | Not applicable | The companion `ki-search` covers this scenario. |
 | S32 | Not applicable | The companion `ki-search` covers this scenario. |
 | S33 | Not applicable | The companion `ki-search` covers this scenario. |
+| S34 | Not applicable | A native suggestion dispatches its query through the owning search field. The scenario requires an HTML form. |
 
 ### ki-filter-bar
 
@@ -430,7 +468,7 @@ Feature: Native form composites expose mobile actions
 | S1 | Adapted | A native picker edit reports all filters. Android Back and Escape, iOS accessibility escape, and the close action dismiss the picker. |
 | S2 | Adapted | Platform traversal and activation edit the time range. |
 | S3 | Adapted | The native accessibility API announces results. |
-| S4 | Adapted | Screen-reader focus returns to the search field so a user can immediately refine the remaining filters. |
+| S4 | Adapted | The next chip receives screen-reader focus. When the last chip leaves, the native search editor receives input and screen-reader focus. |
 | S5 | Applies | Clear resets search, time range and applied menus. |
 | S6 | Adapted | The generated native theme supplies the panel surface. |
 | S7 | Adapted | The native layout wraps the controls and scrolls the applied choices. |
@@ -445,9 +483,9 @@ Feature: Native form composites expose mobile actions
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Native reads cached positions from top to bottom and logical start to end. A field or container layout schedules a refresh. The first operation after a move without a layout event may use the previous order and schedule a refresh, even several frames later. Reads use the updated order once the native measurements arrive. Registration order breaks ties and supplies the initial order. The controller preserves portable file descriptors and repeated names. |
+| S1 | Applies | Native preserves repeated values and portable files. The field grid follows authored order across rows and within each row. In free-form layouts, native measures committed fields on each read and submission, ordering them from top to bottom and logical start to end. |
 | S2 | Adapted | Native keyboard field submission and button activation call the controller. |
-| S3 | Adapted | The form announces errors in measured visual order and moves screen-reader focus to the first invalid field in that order. The web uses DOM order. |
+| S3 | Applies | The form announces errors in the same order used for submission and focuses the first invalid field. |
 | S4 | Adapted | Reset invokes each authored field reset callback and restores schema defaults. |
 | S5 | Adapted | The generated native form theme supplies the grid gap. |
 | S6 | Adapted | A schema produces the same typed response with mounted or suspended editors. The model validates closed choices and formats before submission. Date fields use ISO date text. |

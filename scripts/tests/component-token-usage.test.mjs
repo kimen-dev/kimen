@@ -50,9 +50,11 @@ test('S3 a component renders the tags it names in JSX, h() and createElement()',
       'ki-alpha',
       "render() { return [<ki-icon name='x' />, h('ki-counter', {}), document.createElement('ki-spinner')]; }",
     ),
+    'ki-alpha/examples.ts': 'export const demo = `<ki-demo></ki-demo>`;',
     'ki-icon/ki-icon.tsx': tsx('ki-icon', ''),
     'ki-counter/ki-counter.tsx': tsx('ki-counter', ''),
     'ki-spinner/ki-spinner.tsx': tsx('ki-spinner', ''),
+    'ki-demo/ki-demo.tsx': tsx('ki-demo', ''),
   });
   try {
     const usage = await readComponentTokenUsage({ componentsRoot: root });

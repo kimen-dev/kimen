@@ -1,12 +1,22 @@
-import { use, useEffect, useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { composeRefs } from './compose-refs.js';
+import { use, useMemo, useEffect, useState } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref, RefObject } from 'react';
 import { Platform, Pressable, View, processColor } from 'react-native';
-import type { AccessibilityRole, AccessibilityState, ViewStyle } from 'react-native';
+import type {
+  AccessibilityRole,
+  AccessibilityState,
+  NativeSyntheticEvent,
+  ViewStyle,
+} from 'react-native';
+import { useNativeFocus } from './native-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 
+import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 type Variant = NonNullable<KiButtonProps['variant']>;
@@ -62,8 +72,11 @@ interface ControlProps {
   readonly tone: Tone;
   readonly size: Size;
   readonly role: AccessibilityRole;
+  readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
   readonly hint?: string | undefined;
   readonly label?: string | undefined;
+  readonly disclosure?: DisclosureHandlers | undefined;
+  readonly controlRef?: Ref<OverlayFocusTarget> | undefined;
   readonly state?: AccessibilityState;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -86,8 +99,11 @@ export function Control({
   tone,
   size,
   role,
+  target,
   hint,
   label,
+  disclosure,
+  controlRef,
   state,
   disabled,
   loading,
@@ -102,34 +118,41 @@ export function Control({
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [keyPressed, setKeyPressed] = useState(false);
+  const { focused, focusEvents } = useNativeFocus();
+  const { hovered, pointer } = usePointerHover();
   const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
-  const interacting = pressed && !blocked;
+  const interacting = (pressed || keyPressed) && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
-  const paint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const showHover = hovered && !blocked && !interacting && !selected;
+  const paint = disabled ? 'disabled' : active ? 'active' : showHover ? 'hover' : 'rest';
+  const fallbackPaint = disabled ? 'disabled' : active ? 'active' : 'rest';
+  const basePalette = `${palette}-${fallbackPaint}` as const;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
+  const outlinePaint = showHover ? (`${prefix}-outline-hover` as const) : 'ki-button-outline-rest';
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
+  const groupedPaint = group?.paint?.(role, state, disabled);
   const colorPair =
-    group?.paint?.(role, state, disabled) ??
+    groupedPaint ??
     (selectedPaint
       ? (`${prefix}-${selectedVariant}-selected` as const)
       : outlineRest
-        ? 'ki-button-outline-rest'
+        ? outlinePaint
         : (`${palette}-${paint}` as const));
-  let ink = tokens[`${colorPair}-fg`];
-  let backgroundColor = tokens[`${colorPair}-bg`];
+  let ink = tokens[`${colorPair}-fg`] ?? tokens[`${basePalette}-fg`];
+  const backgroundColor = tokens[`${colorPair}-bg`] ?? tokens[`${basePalette}-bg`];
   let outlineColor = tokens['ki-button-focus-ring-color'];
   let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
-      : tokens['ki-button-outline-rest-border']
-    : tokens[`${palette}-${paint}-border`];
+      : tokens[`${outlinePaint}-border`]
+    : (tokens[`${palette}-${paint}-border`] ?? tokens[`${basePalette}-border`]);
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -151,14 +174,28 @@ export function Control({
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
-  const overlay = !active
+  const hoverOverlay = outlineRest
     ? undefined
+    : toggle
+      ? tokens[`${prefix}-toggle-unselected-hover-overlay`]
+      : variant === 'primary' ||
+          ((variant === 'secondary' || variant === 'tertiary') && tone === 'neutral')
+        ? tokens[`ki-button-${variant}-hover-overlay`]
+        : undefined;
+  const overlay = !active
+    ? showHover
+      ? hoverOverlay
+      : undefined
     : variant === 'primary'
       ? tokens['ki-button-primary-active-overlay']
       : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
         ? tokens['ki-button-secondary-active-overlay']
         : undefined;
-  const shadow = variant === 'outline' ? undefined : tokens[`ki-button-${variant}-${paint}-shadow`];
+  const shadow =
+    variant === 'outline'
+      ? undefined
+      : (tokens[`ki-button-${variant}-${paint}-shadow`] ??
+        tokens[`ki-button-${variant}-${fallbackPaint}-shadow`]);
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
@@ -168,16 +205,28 @@ export function Control({
         if (typeof color !== 'number' || color >>> 24 === 0) return depth;
         return Math.max(
           depth ?? tokens['ki-layout-spacing-zero'],
+          Math.abs(layer.offsetX),
           Math.abs(layer.offsetY),
           layer.blurRadius,
+          layer.spreadDistance,
         );
       }, undefined)
     : undefined;
-  if (group?.paintColors) {
-    [ink, backgroundColor, borderColor, outlineColor] = group.paintColors(
+  let pressCue: ReactElement | undefined;
+  let backing: string | undefined;
+  if (group?.resolveInk) {
+    const restingFill =
+      active && !selectedPaint && groupedPaint === undefined
+        ? tokens[`${palette}-rest-bg`]
+        : backgroundColor;
+    const insetShadow =
+      (Platform.OS !== 'android' || Platform.Version >= 29) &&
+      shadow?.some((layer) => layer.inset) === true;
+    [ink, borderColor, outlineColor, pressCue, backing] = group.resolveInk(
       [ink, backgroundColor, borderColor, outlineColor],
-      !!selectedPaint,
       overlay,
+      interacting ? [restingFill, radius] : undefined,
+      insetShadow,
     );
   }
 
@@ -185,14 +234,49 @@ export function Control({
     if (!blocked) onActivate();
   }
 
+  // Android owns the native click on key release. Key events add feedback only.
+  function updateKey(
+    { nativeEvent: { key } }: NativeSyntheticEvent<{ key: string }>,
+    down: boolean,
+  ) {
+    if (key === 'Enter' || key === ' ') setKeyPressed(down && !blocked);
+  }
+
+  const bindTarget = useMemo(() => composeRefs(target, controlRef), [controlRef, target]);
+
+  const body = (
+    <>
+      {pressCue}
+      <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
+            flexDirection: 'row',
+            paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
+            paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
+            gap: tokens[`ki-button-${size}-gap`],
+            opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+          }}
+        >
+          {children(ink, backing ?? backgroundColor)}
+        </View>
+      </GlyphPresentationContext.Provider>
+    </>
+  );
+
   const control = (
     <Pressable
+      ref={bindTarget}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
       // iOS sets an accessibility trait. On Android, disabling the view clears focus.
       accessibilityState={{
         ...state,
+        expanded: state?.expanded,
+        selected: state?.selected,
         disabled: Platform.OS === 'ios' ? blocked : !!disabled,
         busy: pending,
       }}
@@ -200,13 +284,22 @@ export function Control({
       onAccessibilityTap={activate}
       // Keep Pressability's responder so blocked touches stay inside this control.
       focusable={!disabled}
+      {...disclosure}
       {...group?.host}
-      onFocus={() => {
-        setFocused(true);
-      }}
+      {...pointer}
+      {...focusEvents}
       onBlur={() => {
-        setFocused(false);
+        focusEvents.onBlur();
+        setKeyPressed(false);
       }}
+      {...(Platform.OS === 'android' && {
+        onKeyDown: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, true);
+        },
+        onKeyUp: (event: NativeSyntheticEvent<{ key: string }>) => {
+          updateKey(event, false);
+        },
+      })}
       onPress={blocked ? undefined : activate}
       onPressIn={() => {
         setPressed(!blocked);
@@ -233,7 +326,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: legacyShadow ? undefined : shadow,
+          boxShadow: legacyShadow || backing !== undefined ? undefined : shadow,
           elevation,
           ...(focused && !disabled
             ? {
@@ -254,7 +347,7 @@ export function Control({
               : undefined,
         }}
       >
-        {overlay && (
+        {(overlay !== undefined || backing !== undefined) && (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -265,28 +358,27 @@ export function Control({
               bottom: tokens['ki-layout-spacing-zero'],
               start: tokens['ki-layout-spacing-zero'],
               end: tokens['ki-layout-spacing-zero'],
-              backgroundColor: overlay,
+              backgroundColor: backing === undefined ? overlay : undefined,
+              boxShadow: backing === undefined ? undefined : shadow,
               borderRadius: radius,
               ...group?.corners,
             }}
           />
         )}
-        <GlyphPresentationContext.Provider value={{ size: iconSize, color: ink }}>
+        {backing === undefined ? (
+          body
+        ) : (
           <View
             style={{
-              alignItems: 'center',
-              justifyContent: iconOnly ? 'center' : alignment(tokens['ki-button-justify-content']),
-              flexDirection: 'row',
-              paddingStart: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingEnd: iconOnly ? undefined : tokens[`ki-button-${size}-padding-inline`],
-              paddingVertical: iconOnly ? undefined : tokens['ki-button-padding-block'],
-              gap: tokens[`ki-button-${size}-gap`],
-              opacity: pending ? tokens['ki-layout-spacing-zero'] : undefined,
+              flexGrow: 1,
+              justifyContent: 'center',
+              borderRadius: radius,
+              backgroundColor: backing,
             }}
           >
-            {children(ink, backgroundColor)}
+            {body}
           </View>
-        </GlyphPresentationContext.Provider>
+        )}
         {pending && (
           <View
             pointerEvents="none"

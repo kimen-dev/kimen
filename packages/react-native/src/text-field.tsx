@@ -4,13 +4,16 @@ import {
   fieldTextLength,
   normalizeLengthLimit,
 } from '#kimen-shared/field-count';
-import { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { useInsertionEffect, useRef, useState } from 'react';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
-import type { TextInputProps, TextStyle } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
+import type { AccessibilityProps, TextInputProps, TextStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { FieldAffix, fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js';
+import { useAuthoredField, useFormDisabled } from './form-controller.js';
+import { usePointerHover } from './pointer-hover.js';
 import { textFieldAppearance } from './text-field-appearance.js';
 import type { FieldSize, FieldTag } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
@@ -61,6 +64,10 @@ function autocomplete(value: string | undefined): Autocomplete | undefined {
 
 interface TextFieldProps {
   readonly tag: FieldTag;
+  readonly acceptsKind?: ((value: string) => boolean) | undefined;
+  readonly name?: string | undefined;
+  readonly defaultValue?: string;
+
   readonly label: string;
   readonly labelHidden?: boolean;
   readonly labelHint?: string | undefined;
@@ -77,12 +84,14 @@ interface TextFieldProps {
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
-  readonly limitEdit?: ((draft: string, input: string) => string) | undefined;
-  readonly rememberSelection?:
-    | ((text: string, range: { start: number; end: number }) => void)
-    | undefined;
+  readonly softMaxlength?: boolean;
+  readonly normalizeEdit?: (input: string) => string;
   readonly minlength?: number | undefined;
   readonly maxlengthErrorText?: string | undefined;
+  readonly validationMessages?: {
+    readonly required: string;
+    readonly tooShort: (minimum: number) => string;
+  };
   readonly showCount: boolean;
   readonly rows?: number;
   readonly autocomplete?: string | undefined;
@@ -96,17 +105,94 @@ interface TextFieldProps {
   readonly action?: ReactNode;
 }
 
+interface ReadOnlyAndroidTextProps {
+  accessibility: Pick<
+    AccessibilityProps,
+    'accessibilityHint' | 'accessibilityLabel' | 'accessibilityState'
+  >;
+  value: string;
+  selectable: boolean;
+  multiline: boolean;
+  style: TextStyle;
+  placeholder?: string | undefined;
+  placeholderColor: string;
+  focusEvents: { onFocus: () => void; onBlur: () => void };
+}
+
+function ReadOnlyAndroidText({
+  accessibility,
+  value,
+  selectable,
+  multiline,
+  style,
+  placeholder,
+  placeholderColor,
+  focusEvents,
+}: ReadOnlyAndroidTextProps): ReactElement {
+  const accessibilityValue = value ? { text: value } : undefined;
+  const text = (
+    <Text
+      {...(selectable && {
+        ...accessibility,
+        accessible: true,
+        accessibilityRole: 'text' as const,
+        accessibilityValue,
+      })}
+      selectable={selectable}
+      numberOfLines={multiline ? undefined : 1}
+      style={value ? style : [style, { color: placeholderColor }]}
+    >
+      {value || placeholder}
+    </Text>
+  );
+  // Android Text emits native focus through its View manager. Listen at the
+  // wrapper so the selectable text stays the only hardware focus target.
+  if (selectable) {
+    return (
+      <View {...focusEvents} accessible={false} focusable={false} style={{ flex: 1 }}>
+        {text}
+      </View>
+    );
+  }
+  const enabled = !accessibility.accessibilityState?.disabled;
+  return (
+    <View
+      {...accessibility}
+      {...focusEvents}
+      accessible={enabled}
+      focusable={enabled}
+      screenReaderFocusable={!enabled}
+      importantForAccessibility="yes"
+      accessibilityRole="text"
+      accessibilityValue={accessibilityValue}
+      style={{ flex: 1 }}
+    >
+      {text}
+    </View>
+  );
+}
+
 export function TextField(options: TextFieldProps): ReactElement {
-  const { tag, value, disabled } = options;
+  const { tag, value } = options;
+  const disabled = useFormDisabled(options.disabled);
+  const initial = useRef(options.defaultValue ?? value);
+  const target = useRef<ComponentRef<typeof TextInput>>(null);
+  const layoutTarget = useRef<ComponentRef<typeof View>>(null);
   const theme = useComponentTheme(tag);
   const { tokens, direction, boldText } = theme;
   const controlled = options.valueProvided ? value : undefined;
   const [previous, setPrevious] = useState(controlled);
-  const [local, setLocal] = useState(value);
+  const [local, setLocal] = useState(initial.current);
   const [editSession, setEditSession] = useState<{ start: string; text: string }>();
-  const [focused, setFocused] = useState(false);
+  const committedEdit = useRef<{
+    session: NonNullable<typeof editSession>;
+    submitting: boolean;
+  }>(undefined);
+  const { focused, focusEvents } = useNativeFocus(!disabled);
   const androidReadonly = Platform.OS === 'android' && options.readonly;
+  const iosReadonly = Platform.OS === 'ios' && options.readonly && tag === 'ki-input';
   const [touched, setTouched] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const [announcement, setAnnouncement] = useState<string>();
   const custom = useFieldError(options.customError);
   if (previous !== controlled) {
@@ -116,26 +202,58 @@ export function TextField(options: TextFieldProps): ReactElement {
     // or an unrelated host write replaces the draft without committing it.
     if (previous === undefined || controlled !== editSession?.text) setEditSession(undefined);
   }
-  if (androidReadonly && focused) setFocused(false);
   const settled = controlled ?? local;
   const draft = editSession?.text ?? settled;
   useAnnouncement(announcement);
   const editable = !disabled && !options.readonly;
+  useInsertionEffect(() => {
+    committedEdit.current =
+      editable && editSession ? { session: editSession, submitting: false } : undefined;
+    return () => {
+      committedEdit.current = undefined;
+    };
+  }, [editable, editSession]);
   const multiline = options.rows !== undefined;
   const max = normalizeLengthLimit(options.maxlength);
   const length = fieldTextLength(draft);
+  // An over-limit textarea stays intact while the platform permits corrections.
+  const nativeMax = tag === 'ki-textarea' && max !== undefined ? Math.max(max, length) : max;
   const min = normalizeLengthLimit(options.minlength);
-  const over = max !== undefined && length > max;
-  const missing = options.required && length === 0;
-  const short = min !== undefined && length > 0 && length < min;
-  const validation = editable
-    ? over
-      ? (fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText))
-      : touched && (missing || short)
-        ? options.errorText
-        : undefined
-    : undefined;
-  const error = disabled ? undefined : (custom.error ?? validation?.trim());
+  const tooLong = (text: string) => max !== undefined && fieldTextLength(text) > max;
+  function constraint(text: string): string | boolean {
+    if (tooLong(text))
+      return fieldHint(options.errorText) ?? fieldHint(options.maxlengthErrorText) ?? true;
+    const textLength = fieldTextLength(text);
+    if (textLength === 0)
+      return (
+        options.required && (options.errorText ?? options.validationMessages?.required ?? true)
+      );
+    if (min !== undefined && textLength < min)
+      return options.errorText ?? options.validationMessages?.tooShort(min) ?? true;
+    return options.acceptsKind?.(text) === false && (options.errorText ?? true);
+  }
+  const over = tooLong(draft);
+  const draftConstraint = (over || touched) && constraint(draft);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.label,
+    disabled,
+    target,
+    layoutTarget,
+    value: draft,
+    invalid: editable ? (custom.error ?? constraint(draft)) : false,
+    reset: () => {
+      committedEdit.current = undefined;
+      if (controlled === undefined) setLocal(initial.current);
+      setEditSession(undefined);
+      setTouched(false);
+      setAnnouncement(undefined);
+      custom.withdraw();
+    },
+  });
+  const validation =
+    editable && typeof draftConstraint === 'string' ? draftConstraint.trim() : undefined;
+  const error = disabled ? undefined : (custom.error ?? field.error ?? validation);
   const state = disabled
     ? 'disabled'
     : error
@@ -159,6 +277,7 @@ export function TextField(options: TextFieldProps): ReactElement {
     ? minControl
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
+  const showHover = tag === 'ki-input' && state === 'rest' && hovered;
   const count = options.showCount && max !== undefined ? countText(length, max) : undefined;
 
   const accessibility = {
@@ -179,7 +298,7 @@ export function TextField(options: TextFieldProps): ReactElement {
         ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
         : tokens[`${metric}-font-size`],
     lineHeight,
-    color: paint.ink,
+    color: showHover ? tokens['ki-input-hover-fg'] : paint.ink,
     minHeight:
       options.rows === undefined
         ? minHeight
@@ -198,9 +317,11 @@ export function TextField(options: TextFieldProps): ReactElement {
     androidReadonly && options.secureTextEntry ? '•'.repeat(draft.length) : draft;
 
   function edit(input: string): void {
-    const next = options.limitEdit?.(draft, input) ?? input;
-    if (!editable || next === draft) return;
+    if (!editable) return;
+    const next = options.normalizeEdit?.(input) ?? input;
+    if (next === draft) return;
     custom.withdraw();
+    field.clearError();
     setEditSession({ start: editSession?.start ?? settled, text: next });
     if (options.showCount) {
       const update = fieldCountAnnouncement(length, fieldTextLength(next), max);
@@ -209,23 +330,77 @@ export function TextField(options: TextFieldProps): ReactElement {
     options.onInput?.({ value: next });
   }
 
-  function commit(): void {
-    setFocused(false);
+  function commit(blur = true): void {
+    if (blur) focusEvents.onBlur();
     if (!editable) return;
     setTouched(true);
-    if (!editSession) return;
+    const edit = committedEdit.current;
+    if (!edit || edit.submitting) return;
+    const { start, text } = edit.session;
+    committedEdit.current = undefined;
     setEditSession(undefined);
-    if (controlled === undefined) setLocal(draft);
-    if (draft !== editSession.start) options.onChange?.({ value: draft });
+    if (controlled === undefined) setLocal(text);
+    if (text !== start) options.onChange?.({ value: text });
   }
 
+  async function submitEditing(): Promise<void> {
+    const edit = committedEdit.current;
+    if (edit?.submitting) return;
+    if (edit) edit.submitting = true;
+    try {
+      await field.submitOnEditing?.();
+    } finally {
+      if (edit === committedEdit.current) {
+        if (edit) edit.submitting = false;
+        commit(false);
+      }
+    }
+  }
+
+  const editor = !androidReadonly && (
+    <TextInput
+      ref={target}
+      {...(iosReadonly ? { accessible: false } : accessibility)}
+      accessibilityRole={options.search ? 'search' : undefined}
+      autoComplete={autocomplete(options.autocomplete)}
+      editable={editable}
+      focusable={!disabled && !iosReadonly}
+      keyboardType={options.keyboardType}
+      secureTextEntry={options.secureTextEntry}
+      placeholder={options.placeholder}
+      placeholderTextColor={showHover ? tokens['ki-input-hover-placeholder-fg'] : paint.placeholder}
+      maxLength={options.softMaxlength ? undefined : nativeMax}
+      multiline={multiline}
+      submitBehavior={multiline ? 'newline' : field.submitOnEditing ? 'submit' : 'blurAndSubmit'}
+      onChangeText={edit}
+      onFocus={focusEvents.onFocus}
+      onBlur={() => {
+        commit();
+      }}
+      onSubmitEditing={
+        !multiline && editable && field.submitOnEditing
+          ? () => {
+              void submitEditing();
+            }
+          : undefined
+      }
+      value={draft}
+      style={editorStyle}
+    />
+  );
+
   return (
-    <View style={{ direction, gap: tokens[`${tag}-label-gap`] }}>
+    <View
+      ref={layoutTarget}
+      onLayout={field.onLayout}
+      style={{ direction, gap: tokens[`${tag}-label-gap`] }}
+    >
       {!options.labelHidden && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens[`${tag}-label-hint-gap`] }}
         >
           <Text
+            accessibilityState={disabled ? { disabled } : undefined}
             style={{
               ...theme.typography['body-1'],
               fontSize: tokens[`${metric}-label-font-size`],
@@ -233,7 +408,9 @@ export function TextField(options: TextFieldProps): ReactElement {
               fontWeight: boldText
                 ? tokens['ki-typography-weight-body-bold']
                 : tokens[`${tag}-label-font-weight`],
-              color: tokens[`${tag}-${state}-label-fg`],
+              color: showHover
+                ? tokens['ki-input-hover-label-fg']
+                : tokens[`${tag}-${state}-label-fg`],
               flexShrink: 1,
             }}
           >
@@ -249,6 +426,7 @@ export function TextField(options: TextFieldProps): ReactElement {
         </View>
       )}
       <View
+        {...(tag === 'ki-input' ? pointer : undefined)}
         style={{
           direction,
           flexDirection: 'row',
@@ -256,52 +434,44 @@ export function TextField(options: TextFieldProps): ReactElement {
           gap: tag === 'ki-input' ? tokens['ki-input-gap'] : undefined,
           minHeight,
           ...paint.shell,
+          ...(showHover && {
+            backgroundColor: tokens['ki-input-hover-bg'],
+            borderColor: tokens['ki-input-hover-border'],
+          }),
         }}
       >
         <FieldAffix>{options.start}</FieldAffix>
         {androidReadonly ? (
-          // A changed accessibility disabled state can enable Android's editor
-          // when Fabric has no changed editable prop to send.
-          <Text
+          <ReadOnlyAndroidText
+            accessibility={accessibility}
+            value={readOnlyValue}
+            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
+            multiline={multiline}
+            style={editorStyle}
+            placeholder={options.placeholder}
+            placeholderColor={paint.placeholder}
+            focusEvents={focusEvents}
+          />
+        ) : iosReadonly ? (
+          // A noneditable UITextField is disabled by React Native. A native
+          // View offers a reading and system-focus target for its value.
+          <View
             {...accessibility}
+            {...focusEvents}
             accessible
             accessibilityRole="text"
-            accessibilityValue={readOnlyValue ? { text: readOnlyValue } : undefined}
-            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
-            numberOfLines={multiline ? undefined : 1}
-            style={readOnlyValue ? editorStyle : [editorStyle, { color: paint.placeholder }]}
-          >
-            {readOnlyValue || options.placeholder}
-          </Text>
-        ) : (
-          <TextInput
-            {...accessibility}
-            accessibilityRole={options.search ? 'search' : undefined}
-            autoComplete={autocomplete(options.autocomplete)}
-            editable={editable}
-            focusable={!disabled}
-            keyboardType={options.keyboardType}
-            secureTextEntry={options.secureTextEntry}
-            placeholder={options.placeholder}
-            placeholderTextColor={paint.placeholder}
-            // The textarea fits edits after newline normalization in onChangeText.
-            maxLength={tag === 'ki-textarea' ? undefined : max}
-            multiline={multiline}
-            submitBehavior={multiline ? 'newline' : 'blurAndSubmit'}
-            onChangeText={edit}
-            onSelectionChange={
-              options.rememberSelection &&
-              (({ nativeEvent }) => {
-                options.rememberSelection?.(draft, nativeEvent.selection);
-              })
+            accessibilityValue={
+              draft
+                ? { text: options.secureTextEntry ? '•'.repeat(draft.length) : draft }
+                : undefined
             }
-            onFocus={() => {
-              setFocused(true);
-            }}
-            onBlur={commit}
-            value={draft}
-            style={editorStyle}
-          />
+            focusable={!disabled}
+            style={{ flex: 1 }}
+          >
+            {editor}
+          </View>
+        ) : (
+          editor
         )}
         <FieldAffix>{options.end}</FieldAffix>
         <FieldAffix>{options.action}</FieldAffix>

@@ -3,6 +3,8 @@ import ts from 'typescript';
 const suites = new Set(['describe', 'xdescribe', 'fdescribe']);
 const cases = new Set(['test', 'it', 'xtest', 'xit', 'fit']);
 const modifiers = new Set(['only', 'skip', 'todo', 'each', 'concurrent', 'failing']);
+const excludedRegistrars = new Set(['xdescribe', 'xtest', 'xit', 'fdescribe', 'fit']);
+const excludedModes = new Set(['only', 'skip', 'todo', 'failing']);
 const realms = new Set(['global', 'globalThis']);
 const jestLoaders = new Set(['requireActual', 'requireMock']);
 const jestModule = '@jest/globals';
@@ -16,7 +18,7 @@ function isReference(node) {
   return ts.isShorthandPropertyAssignment(parent) || ts.isInExpressionContext(node);
 }
 
-export function inspectJestRegistrations(text, fileName) {
+export function checkDirectJestRegistration(text, fileName) {
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
   const options = { noLib: true, noResolve: true, types: [] };
   const host = ts.createCompilerHost(options);
@@ -24,7 +26,6 @@ export function inspectJestRegistrations(text, fileName) {
   const checker = ts.createProgram([fileName], options, host).getTypeChecker();
   const imported = new Set();
   const jestUtilities = new Set();
-  const calls = [];
 
   function fail(node, message) {
     const { line, character } = source.getLineAndCharacterOfPosition(node.getStart(source));
@@ -106,14 +107,10 @@ export function inspectJestRegistrations(text, fileName) {
     );
   }
 
-  function conditional(node) {
-    let optional = false;
+  function checkRegistrationContext(node) {
     for (let parent = node.parent; !ts.isSourceFile(parent); parent = parent.parent) {
       if (ts.isBlock(parent) || ts.isExpressionStatement(parent)) continue;
-      if (ts.isIfStatement(parent) && yogaCondition(parent.expression)) {
-        optional = true;
-        continue;
-      }
+      if (ts.isIfStatement(parent) && yogaCondition(parent.expression)) continue;
       const enclosing = isInline(parent) && invocation(parent.parent);
       if (enclosing && suites.has(enclosing.name) && parent.parent.arguments[1] === parent) {
         parent = parent.parent;
@@ -124,7 +121,6 @@ export function inspectJestRegistrations(text, fileName) {
         'Register Jest cases at file scope or inside an inline suite callback. Registration cannot run conditionally.',
       );
     }
-    return optional;
   }
 
   function checkGlobal(node) {
@@ -230,6 +226,14 @@ export function inspectJestRegistrations(text, fileName) {
             'Call Jest registration APIs directly. Aliases and computed members are forbidden.',
           );
         if (
+          excludedRegistrars.has(call.name) ||
+          call.members.some((name) => excludedModes.has(name))
+        )
+          fail(
+            node,
+            'Native Jest evidence requires ordinary test registrations. Focused, skipped, pending and expected-failure modes are forbidden.',
+          );
+        if (
           call.members.includes('each') &&
           !(
             ts.isExpressionStatement(use.parent) ||
@@ -252,13 +256,12 @@ export function inspectJestRegistrations(text, fileName) {
           ))
       )
         fail(node, 'Use a synchronous inline Jest suite callback.');
-      calls.push({ ...call, node, optional: conditional(node) });
+      checkRegistrationContext(node);
     }
     ts.forEachChild(node, visit);
   }
 
   visit(source);
-  return { source, calls };
 }
 
 export const directRegistrationRule = {
@@ -271,7 +274,7 @@ export const directRegistrationRule = {
     return {
       Program(node) {
         try {
-          inspectJestRegistrations(context.sourceCode.text, context.filename);
+          checkDirectJestRegistration(context.sourceCode.text, context.filename);
         } catch (error) {
           if (!error.location) throw error;
           context.report({

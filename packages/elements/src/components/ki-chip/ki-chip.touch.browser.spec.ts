@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -27,11 +28,9 @@ afterAll(() => {
   styles.remove();
 });
 
-it('keeps default density on coarse pointers and uses touch density when requested', async ({
-  skip,
-}) => {
+it('keeps default density on coarse pointers and uses touch density when requested', async (context) => {
   if (!(await media.emulateHoverCapability('none'))) {
-    skip();
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
     return;
   }
   try {

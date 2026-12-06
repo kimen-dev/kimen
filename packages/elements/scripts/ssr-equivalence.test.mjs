@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { createFragment } from '@stencil/core/mock-doc';
 import { renderToString } from '../dist/hydrate/index.mjs';
 import { flattenedTree, treeDifference } from './ssr-composed-tree.mjs';
-import { nativeFormValidity } from './ssr-form-validity.mjs';
+import { nativeFormValidity, receivingFormValidity } from './ssr-form-validity.mjs';
 
 async function render(markup, serializeShadowRoot) {
   const { html } = await renderToString(markup, { fullDocument: false, serializeShadowRoot });
@@ -36,6 +36,37 @@ test('S2: generated scoped editors do not add invalidity to an authored form', a
     assert.equal(form.controls.length, 1);
     const draft = window.document.querySelector('input[form=""]');
     assert.equal(draft.validity.valueMissing, true);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
+test('S2: native form snapshots retain fieldset context and optional checked values', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window();
+  try {
+    const markup = `<form id="settings" data-ssr-source="form">
+      <input type="checkbox" name="remember" checked>
+    </form>
+    <fieldset disabled><input name="address" form="settings" required></fieldset>`;
+    const { document } = window;
+    const [original] = nativeFormValidity(document, markup);
+    assert.equal(
+      document.querySelector('input[name="address"]').parentElement.localName,
+      'fieldset',
+    );
+    assert.equal(original.valid, true);
+    assert.deepEqual(original.entries, [['remember', 'on']]);
+    const [enabled] = nativeFormValidity(
+      document,
+      markup.replace(/fieldset disabled/u, 'fieldset'),
+    );
+    assert.equal(enabled.valid, false);
+    const [unchecked] = nativeFormValidity(document, markup.replace(/ checked/u, ''));
+    assert.deepEqual(unchecked.entries, []);
+    assert.deepEqual(unchecked.controls, original.controls);
   } finally {
     await window.happyDOM.close();
   }
@@ -125,6 +156,28 @@ test('S2: the scoped colour picker styles its generated value after ID rewriting
     const value = window.document.getElementById(valueId);
     assert.ok(value);
     assert.equal(window.getComputedStyle(value).flexGrow, '1');
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
+test('S2: a standalone scoped fragment cannot add fields to its receiving form', async () => {
+  const { Window } = await import(
+    createRequire(import.meta.resolve('vitest')).resolve('happy-dom')
+  );
+  const window = new Window({ settings: { disableCSSFileLoading: true } });
+  try {
+    const source =
+      '<ki-input label="Draft" name="draft" required></ki-input>' +
+      '<ki-switch name="notify" checked>Notify</ki-switch>';
+    const expected = receivingFormValidity(window.document, '');
+    for (const mode of ['declarative-shadow-dom', 'scoped']) {
+      const { html } = await renderToString(source, {
+        fullDocument: false,
+        serializeShadowRoot: mode,
+      });
+      assert.deepEqual(receivingFormValidity(window.document, html), expected, mode);
+    }
   } finally {
     await window.happyDOM.close();
   }

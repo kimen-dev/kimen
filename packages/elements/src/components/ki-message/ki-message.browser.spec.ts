@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:115-ki-conversation
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -7,6 +7,7 @@ import { parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -95,7 +96,7 @@ it('S2 renders custom avatar, rich content and interactive actions in reading or
     (event.currentTarget as HTMLButtonElement).dataset.clicked = 'true';
   });
   await userEvent.tab();
-  await expect.element(copy).toHaveFocus();
+  await expectFocused(copy);
   await userEvent.keyboard('{Enter}');
   await click.toBe('true');
 
@@ -125,7 +126,7 @@ it('S10 holds streamed updates atomically and clears busy when the reply complet
 
   await expect.element(reply).not.toHaveAttribute('aria-busy', 'true');
   await expect.element(page.getByText('Here are the docs.')).toBeVisible();
-  await expect.element(composer).toHaveFocus();
+  await expectFocused(composer);
   expect(message?.shadowRoot?.querySelector('[part~="caret"]')).toBeNull();
 });
 
@@ -174,24 +175,22 @@ describe('system preferences', () => {
     expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S14 preserves an outline and the caret under forced colors', async (test) => {
-      await browserCommands.emulateForcedColors('active');
-      if (!matchMedia('(forced-colors: active)').matches) {
-        test.skip('this engine cannot activate forced colors');
-      }
-      await showTranscript();
-      fixture.querySelector('#reply')?.setAttribute('streaming', '');
+  it('S14 preserves an outline and the caret under forced colors', async (test) => {
+    await browserCommands.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
+    }
+    await showTranscript();
+    fixture.querySelector('#reply')?.setAttribute('streaming', '');
 
-      await expect
-        .poll(() => getComputedStyle(part('#question', 'message')).outlineStyle)
-        .toBe('solid');
-      await expect
-        .poll(() => fixture.querySelector('#reply')?.shadowRoot?.querySelector('[part~="caret"]'))
-        .toBeInstanceOf(HTMLElement);
-      const caret = part('#reply', 'caret');
-      expect(getComputedStyle(caret).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
-      expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
-    });
-  }
+    await expect
+      .poll(() => getComputedStyle(part('#question', 'message')).outlineStyle)
+      .toBe('solid');
+    await expect
+      .poll(() => fixture.querySelector('#reply')?.shadowRoot?.querySelector('[part~="caret"]'))
+      .toBeInstanceOf(HTMLElement);
+    const caret = part('#reply', 'caret');
+    expect(getComputedStyle(caret).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(caret.getBoundingClientRect().width).toBeGreaterThan(0);
+  });
 });

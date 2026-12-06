@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:114-ki-timeline
 import '../../../icons/circle-alert.js';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -122,11 +123,24 @@ it('S1 presents dated events newest first, preserving ties and placing undated e
 });
 
 it('S2 switches the reading and visual order and reacts to date edits', async () => {
-  const timeline = await mount(event('Deploy finished', deploy) + event('Review complete', review));
+  const timeline = await mount(
+    event('Deploy finished', deploy) +
+      `<ki-timeline-item datetime="${review}" details-label="Review log">
+        Review complete
+        <p slot="details">Review approved</p>
+      </ki-timeline-item>`,
+  );
   await expectOrder(timeline, ['Deploy finished', 'Review complete']);
+  const reviewRow = item(timeline, 'Review complete');
+  const disclosure = reviewRow.shadowRoot?.querySelector('details');
+  if (!disclosure) throw new Error('Expected the review disclosure');
+  disclosure.querySelector('summary')?.click();
+  await expect.poll(() => disclosure.open).toBe(true);
 
   timeline.setAttribute('order', 'oldest-first');
   await expectOrder(timeline, ['Review complete', 'Deploy finished']);
+  expect(item(timeline, 'Review complete')).toBe(reviewRow);
+  expect(disclosure.open).toBe(true);
 
   item(timeline, 'Deploy finished').setAttribute('datetime', '2020-11-18T12:00Z');
   await expectOrder(timeline, ['Deploy finished', 'Review complete']);
@@ -217,7 +231,14 @@ async function advanceClockAndRender(milliseconds: number): Promise<void> {
 }
 
 it('S7 announces only incoming events together in one polite update', async () => {
-  const timeline = await mount(event('Initial review', review));
+  const timeline = await mount(`<ki-timeline-item datetime="${review}" details-label="Review log">
+    Initial review
+    <p slot="details">Review approved</p>
+  </ki-timeline-item>`);
+  const disclosure = item(timeline, 'Initial review').shadowRoot?.querySelector('details');
+  if (!disclosure) throw new Error('Expected the review disclosure');
+  disclosure.querySelector('summary')?.click();
+  await expect.poll(() => disclosure.open).toBe(true);
   const live = part(timeline, 'announcements');
   const updates: string[] = [];
   const observer = new MutationObserver(() => updates.push(announcementText(live)));
@@ -246,6 +267,7 @@ it('S7 announces only incoming events together in one polite update', async () =
     expect(updates).toEqual([expect.stringContaining('First update')]);
     expect(updates[0]).toContain('Second update');
     expect(updates[0]).not.toContain('Initial review');
+    expect(disclosure.open).toBe(true);
   } finally {
     observer.disconnect();
     await browser.resumeClock();
@@ -266,7 +288,7 @@ it('S8 applies consumer colors to the marker, connecting rule, and time', async 
   );
 });
 
-it('S9 retains a visible marker outline and connector in forced colours', async ({ skip }) => {
+it('S9 retains a visible marker outline and connector in forced colours', async (context) => {
   const witness = document.createElement('span');
   witness.style.backgroundColor = 'rgb(1, 2, 3)';
   const timeline = await mount(event('Deploy finished', deploy) + event('Review complete', review));
@@ -280,7 +302,7 @@ it('S9 retains a visible marker outline and connector in forced colours', async 
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(applied).toBe(true);
     } else if (!applied()) {
-      skip('This engine does not repaint with the emulated forced palette.');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     const canvas = getComputedStyle(witness).backgroundColor;

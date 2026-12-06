@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -8,11 +8,13 @@ import type { KiFabProps } from './generated/ki-fab.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface FabControlProps {
   label: string;
+  caption?: string | undefined;
   iconName?: string | undefined;
   icon?: ReactNode;
   size: NonNullable<KiFabProps['size']>;
@@ -23,12 +25,14 @@ interface FabControlProps {
   expanded?: boolean;
   disabled?: boolean;
   outline?: string;
+  endInset?: number | undefined;
   paintOverride?: ComponentProps<typeof CompositeAction>['paint'] | undefined;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
 }
 
 export function FabControl({
   label,
+  caption,
   iconName,
   icon,
   size,
@@ -39,17 +43,20 @@ export function FabControl({
   expanded,
   disabled,
   outline,
+  endInset,
   paintOverride,
   controlRef,
 }: FabControlProps) {
-  const { tokens } = useComponentTheme('ki-fab');
+  const { tokens, reducedMotion } = useComponentTheme('ki-fab');
   const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
   const geometry = size === 'md' ? 'ki-fab' : (`ki-fab-${size}` as const);
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
   const face = Math.max(tokens[`${geometry}-size`], tokens['ki-fab-coarse-min-size']);
   const legacyAndroid = Platform.OS === 'android' && Platform.Version < 28;
+  const hideCaption = caption !== undefined && label === '';
   const style = {
     alignSelf: expanded ? 'flex-end' : 'flex-start',
+    marginEnd: endInset,
     minWidth: face,
     minHeight: face,
     paddingStart: extended
@@ -60,7 +67,6 @@ export function FabControl({
     gap: tokens['ki-fab-gap'],
     borderWidth: outline || legacyAndroid ? tokens['ki-control-border-width'] : undefined,
     borderColor: outline ?? (legacyAndroid ? tokens['ki-outline-control'] : undefined),
-    boxShadow: legacyAndroid ? undefined : [...tokens['ki-fab-shadow']],
   } satisfies ViewStyle;
 
   return (
@@ -73,14 +79,18 @@ export function FabControl({
       accessibilityRole={role ?? 'button'}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       radius={tokens[`${geometry}-radius`]}
-      paint={
-        paintOverride ?? {
-          fill: tokens[`${prefix}-bg`],
-          ink: tokens[`${prefix}-fg`],
-          pressedFill: tokens[`${prefix}-active-bg`],
-          pressedOverlay: tokens[`${prefix}-active-overlay`],
-        }
-      }
+      paint={{
+        fill: tokens[`${prefix}-bg`],
+        ink: tokens[`${prefix}-fg`],
+        hoverFill: tokens[`${prefix}-hover-bg`],
+        hoverOverlay: tokens[`${prefix}-hover-overlay`],
+        shadow: tokens['ki-fab-shadow'],
+        hoverShadow: tokens['ki-fab-hover-shadow'],
+        ...(reducedMotion ? {} : { pressedScale: tokens['ki-motion-scale-pressed'] }),
+        pressedFill: tokens[`${prefix}-active-bg`],
+        pressedOverlay: tokens[`${prefix}-active-overlay`],
+        ...paintOverride,
+      }}
       style={style}
     >
       {(ink) => (
@@ -102,7 +112,11 @@ export function FabControl({
             />
           ) : null}
           {extended && (
-            <View style={{ flexShrink: 1 }}>
+            <View
+              style={{ flexShrink: 1 }}
+              accessibilityElementsHidden={hideCaption}
+              importantForAccessibility={hideCaption ? 'no-hide-descendants' : undefined}
+            >
               <OverlayContent
                 style={{
                   color: ink,
@@ -112,7 +126,7 @@ export function FabControl({
                   lineHeight: tokens[`${type}-line-height`],
                 }}
               >
-                {label}
+                {caption ?? label}
               </OverlayContent>
             </View>
           )}
@@ -131,22 +145,34 @@ export function FabPosition({
   bottomInset?: number | undefined;
   children: ReactNode;
 }) {
+  return position === 'fixed' ? (
+    <FixedFabPosition bottomInset={bottomInset}>{children}</FixedFabPosition>
+  ) : (
+    children
+  );
+}
+
+function FixedFabPosition({
+  bottomInset,
+  children,
+}: {
+  bottomInset: number | undefined;
+  children: ReactNode;
+}) {
   const { direction, tokens } = useComponentTheme('ki-fab');
-  if (position !== 'fixed') return children;
+  const { insets } = useOverlayInsets();
   const offset = tokens['ki-fab-offset'];
-  const style = {
-    position: 'absolute' as const,
-    direction,
-    end: offset,
-    bottom: offset + (bottomInset ?? tokens['ki-layout-spacing-zero']),
-  };
   return (
     <OverlaySafeArea
+      insets={insets}
+      bottomInset={bottomInset}
       pointerEvents="box-none"
-      skipBottomInset={bottomInset !== undefined}
-      style={style}
+      style={StyleSheet.absoluteFill}
+      contentStyle={{ direction, justifyContent: 'flex-end', alignItems: 'flex-end' }}
     >
-      {children}
+      <View pointerEvents="box-none" style={{ marginEnd: offset, marginBottom: offset }}>
+        {children}
+      </View>
     </OverlaySafeArea>
   );
 }

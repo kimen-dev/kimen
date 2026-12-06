@@ -1,5 +1,6 @@
 import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { endKeyboardPress, KEYBOARD_PRESSED_ATTRIBUTE } from '../../utils/keyboard-press';
 import { headingSelector } from './heading-selector';
 
@@ -249,6 +250,7 @@ export class KiToc {
                   href={new URL(href, this.host.ownerDocument.URL).href}
                   aria-current={entry.id === this.current ? 'location' : undefined}
                   onKeyDown={(event) => {
+                    if (consumeRepeatedEnter(event)) return;
                     if (event.key === 'Enter' && event.currentTarget instanceof HTMLElement) {
                       event.currentTarget.setAttribute(KEYBOARD_PRESSED_ATTRIBUTE, '');
                     }

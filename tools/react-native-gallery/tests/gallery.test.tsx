@@ -1,0 +1,1406 @@
+// @spec:295-react-native-expo-gallery
+import { afterAll, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { requireNativeModule } from 'expo';
+import { useState } from 'react';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  I18nManager,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  processColor,
+} from 'react-native';
+import type * as ReactNative from 'react-native';
+import manifest from '../../../packages/react-native/native-components.json';
+import { mockScreenReaderTarget } from '../../../packages/react-native/tests/screen-reader-support';
+import { components, themes } from '../generated/registry';
+import { Example } from '../src/Example';
+import { ComponentPage, Gallery, pages } from '../src/Gallery';
+import { Presentation } from '../src/Presentation';
+import { copy } from '../src/copy';
+import type { Fixture, Page } from '../src/model';
+import { densities, fixtureNodes, initialAppearance, schemes } from '../src/model';
+import { inspectFixtureIdentity } from './fixture-identity';
+import { authoredSvgShapes, expectSvgOutput } from './fixture-outcome';
+import { inspectFixtureValue, readFields } from './fixture-value';
+import { layoutOverlay, measureOverlays } from './overlay-layout';
+import {
+  checked,
+  exposeContent,
+  focusTokenColors,
+  inspectAuthored,
+  inspectConversationActions,
+  inspectEdits,
+  inspectFocus,
+  inspectNamedGlyphs,
+  inspectRenderedTree,
+  inspectTouchTargets,
+  renderedText,
+} from './rendered-invariants';
+
+jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
+
+jest.mock('react-native', () => {
+  const native = jest.requireActual<typeof ReactNative>('react-native');
+  // The Jest renderer has no window insets. Keep the compatibility view as a host
+  // View in this environment while exercising Kimen's real overlay components.
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(native),
+      SafeAreaView: { value: native.View },
+    },
+  );
+});
+
+const includesTag = (node: Fixture, tag: string): boolean =>
+  typeof node !== 'string' &&
+  (node.tag === tag ||
+    [...node.children, ...Object.values(node.slots).flat()].some((child) =>
+      includesTag(child, tag),
+    ));
+
+it('S1 has a real example and a native view for every manifest entry', () => {
+  const inventory = Object.keys(manifest).sort();
+  expect(pages.map(({ tag }) => tag).sort()).toEqual(inventory);
+  expect(Object.keys(components).sort()).toEqual(inventory);
+  expect(themes.length).toBeGreaterThan(0);
+  for (const { tag, examples } of pages) {
+    expect(examples.length).toBeGreaterThan(0);
+    expect(examples.every((example) => includesTag(example, tag))).toBe(true);
+  }
+});
+
+function TestPage({ page }: { readonly page: Page }) {
+  const [active, setActive] = useState(0);
+  return <ComponentPage page={page} active={active} setActive={setActive} />;
+}
+
+const appearances = themes.flatMap((theme) => schemes.map((scheme) => ({ theme, scheme })));
+const combinations = pages.flatMap((page) =>
+  appearances.flatMap(({ theme, scheme }) =>
+    densities.map((density) => ({
+      tag: page.tag,
+      themeId: theme.id,
+      theme,
+      scheme,
+      density,
+      page,
+    })),
+  ),
+);
+
+afterAll(() => {
+  console.log(`Rendered fixture invariants ${JSON.stringify(checked)}`);
+});
+
+it.each(combinations)(
+  'S1 renders every $tag state with $themeId $scheme $density without diagnostics',
+  async ({ theme, scheme, density, page }) => {
+    // Android exposes hardware focus paint in the host tree. iOS Full
+    // Keyboard Access additionally paints indicators in the OS layer.
+    jest.replaceProperty(Platform, 'OS', 'android');
+    measureOverlays();
+    const options = { scheme, density };
+    const { tokens } = theme.select(options);
+    const focusColors = focusTokenColors([
+      tokens,
+      ...theme.groups.map((group) => group.select(options)),
+    ]);
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme, density }}>
+        <View style={{ width: 320 }}>
+          <TestPage page={page} />
+        </View>
+      </Presentation>,
+    );
+    expect(screen.getByRole('header', { name: page.tag })).toBeVisible();
+    const total = page.examples.length;
+    const violations: string[] = [];
+    for (const [state, fixture] of page.examples.entries()) {
+      const example = screen.getByTestId(`example:${page.tag}`);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(500);
+      });
+      checked.states += 1;
+      const stateViolations: string[] = [];
+      if (theme === themes[0] && scheme === 'light' && density === 'default')
+        inspectFixtureIdentity(example, fixture, stateViolations);
+      const text: string[] = [];
+      const fieldReadings: ReturnType<typeof readFields> = [];
+      const inspect = async () => {
+        text.push(renderedText(example));
+        fieldReadings.push(...readFields(example));
+        const controls = inspectRenderedTree(
+          example,
+          fixture,
+          tokens['ki-surface-base'],
+          stateViolations,
+        );
+        inspectTouchTargets(controls, stateViolations);
+        await inspectFocus(controls, focusColors, stateViolations, tokens['ki-surface-base']);
+      };
+      if (fixture.props['open'] === true) await layoutOverlay(example);
+      await inspect();
+      if (fixture.tag === 'ki-conversation-list' && fixture.props['itemsJson'])
+        await inspectConversationActions(example, inspect);
+      await exposeContent(example, inspect);
+      if (fixture.tag === 'ki-tooltip') {
+        for (const trigger of fixtureNodes(fixture)) {
+          if (trigger.tag !== 'trigger') continue;
+          const anchor = within(example).queryByRole('button', {
+            name: String(trigger.props['label']),
+          });
+          if (!anchor) continue;
+          await fireEvent(anchor, 'longPress', { nativeEvent: {}, defaultPrevented: false });
+          await layoutOverlay(example);
+          await inspect();
+        }
+      }
+      if (fixture.tag === 'ki-wizard') {
+        for (const label of [
+          String(fixture.props['backLabel'] ?? 'Back'),
+          String(fixture.props['nextLabel'] ?? 'Next'),
+        ]) {
+          for (const child of fixture.children) {
+            if (typeof child === 'string' || child.tag !== 'ki-wizard-step') continue;
+            const action = within(example).queryByRole('button', { name: label, disabled: false });
+            if (!action) break;
+            await fireEvent.press(action);
+            await layoutOverlay(example);
+            await inspect();
+          }
+        }
+      }
+      if (fixture.tag === 'ki-toaster') {
+        for (const child of fixture.children) {
+          if (typeof child === 'string' || child.tag !== 'ki-toast') continue;
+          const [dismiss] = within(example).queryAllByRole('button', { name: 'Dismiss' });
+          if (!dismiss) break;
+          await fireEvent.press(dismiss);
+          await layoutOverlay(example);
+          // Closing commits the queue change before the newly mounted toast can animate in.
+          await act(async () => {
+            await jest.advanceTimersByTimeAsync(500);
+          });
+          await inspect();
+        }
+      }
+      inspectNamedGlyphs(example, fixture, stateViolations);
+      checked.values += inspectFixtureValue(example, fixture, stateViolations, fieldReadings);
+      await inspectEdits(example, fixture, text, stateViolations);
+      inspectAuthored(fixture, text, stateViolations);
+      for (const violation of new Set(stateViolations)) {
+        violations.push(
+          `${page.tag} state ${state + 1} (${page.states[state]?.title}): ${violation}`,
+        );
+      }
+      if (fixture.tag === 'ki-spinner') {
+        expect(
+          within(example).getByRole('progressbar', { name: String(fixture.props['label']) }),
+        ).toBeVisible();
+        if (fixture.props['showLabel'] === true) {
+          expect(within(example).getByText(String(fixture.props['label']))).toBeVisible();
+        }
+      }
+      const shapes = authoredSvgShapes(fixture);
+      if (shapes.length > 0) {
+        expectSvgOutput(example, shapes);
+      }
+      if (total === 1) continue;
+      const last = state === total - 1;
+      expect(screen.getByText(copy.state(state, total))).toBeVisible();
+      const next = screen.getByRole('button', { name: copy.next, disabled: last });
+      if (!last) await fireEvent.press(next);
+    }
+    expect(violations).toEqual([]);
+  },
+  20_000,
+);
+
+it('S1 preserves code lines, highlights, indentation and literal markup', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-code-block');
+  expect(screen.getByText('const size = load(3);')).toBeVisible();
+  expect(screen.getByLabelText('TypeScript · main.ts').props['accessibilityHint']).toMatch(/: 3$/u);
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByLabelText('json · settings.json').props['accessibilityValue'].text).toContain(
+    '\n  "enabled": true\n',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText('This is literal <text>.')).toBeVisible();
+});
+
+it('S1 keeps the authored combobox selections interactive', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-combobox');
+  expect(screen.queryByText('bug')).toBeVisible();
+  expect(screen.queryByText('search')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Ana Ruiz');
+  await fireEvent.changeText(screen.getByRole('combobox'), 'Juan');
+  await fireEvent.press(screen.getByRole('option', { name: 'Juan Anton' }));
+  expect(screen.getByRole('combobox').props['value']).toBe('Juan Anton');
+});
+
+async function openComponent(tag: string) {
+  await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+  await fireEvent.press(screen.getByRole('button', { name: tag }));
+}
+
+async function openComposer(label: string) {
+  const tag = 'ki-prompt-input';
+  const page = pages.find((candidate) => candidate.tag === tag);
+  const index = page?.examples.findIndex((example) => example.props['label'] === label) ?? -1;
+  expect(index).toBeGreaterThanOrEqual(0);
+  await render(<Gallery />);
+  await openComponent(tag);
+  for (let state = 0; state < index; state += 1) {
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  }
+}
+
+it('S4 accepts the CSV and rejects the PNG in the attachment composer', async () => {
+  await openComposer('Draft with attachments');
+  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
+  expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Remove photo.png' })).toBeNull();
+  expect(screen.getByText('photo.png has an unsupported file type.')).toBeVisible();
+});
+
+it('S4 inserts and submits a structured file mention in the composer', async () => {
+  const label = 'Draft with a file mention';
+  await openComposer(label);
+  await fireEvent.changeText(screen.getByLabelText(label), 'Compare @r');
+  await fireEvent.press(screen.getByRole('option', { name: 'report.csv' }));
+  const text = 'Compare @report.csv';
+  expect(screen.getByLabelText(label)).toHaveDisplayValue(text);
+  await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  expect(
+    screen.getByText(
+      copy.submitted({
+        text,
+        files: [],
+        tokens: [{ id: 'report', kind: 'file', label: 'report.csv' }],
+      }),
+    ),
+  ).toBeVisible();
+});
+
+it('S4 stops the streaming composer and preserves the next draft', async () => {
+  const label = 'Next message';
+  await openComposer(label);
+  expect(screen.getByText('Writing…')).toBeVisible();
+  await fireEvent.changeText(screen.getByLabelText(label), 'Keep this draft');
+  await fireEvent.press(screen.getByRole('button', { name: 'Stop generating' }));
+  expect(screen.queryByText('Writing…')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Send', disabled: false })).toBeVisible();
+  expect(screen.getByLabelText(label)).toHaveDisplayValue('Keep this draft');
+});
+
+it('S4 moves selection in the floating RTL navigation', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await render(<Gallery />);
+  await openComponent('ki-mobile-nav');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'onmars' }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const home = () => screen.getByRole('tab', { name: 'Home' });
+  const search = () => screen.getByRole('tab', { name: 'Search' });
+  const decoration = (name: string) =>
+    StyleSheet.flatten(screen.getByText(name).props['style']).textDecorationLine;
+
+  expect(home().props['accessibilityState']).toMatchObject({ selected: true });
+  expect(search().props['accessibilityState']).toMatchObject({ selected: false });
+  expect(decoration('Home')).toBe('underline');
+  await fireEvent.press(search());
+  expect(screen.getByText(copy.openedRoute('#search'))).toBeVisible();
+  expect(home().props['accessibilityState']).toMatchObject({ selected: false });
+  expect(search().props['accessibilityState']).toMatchObject({ selected: true });
+  expect(decoration('Home')).toBeUndefined();
+  expect(decoration('Search')).toBe('underline');
+});
+
+it.each([
+  ['ki-dialog', 'Confirm changes'],
+  ['ki-drawer', 'Share incident'],
+])('S1 opens and closes %s using a touch target of at least 44 dp', async (tag, heading) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'compact' }));
+  const opener = () => screen.getByRole('button', { name: copy.open });
+  const style = StyleSheet.flatten(opener().props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent.press(opener());
+  expect(screen.getByText(heading)).toBeOnTheScreen();
+  await showNativeModal(tag);
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText(heading)).toBeNull();
+  expect(opener()).toBeVisible();
+});
+
+async function showNativeModal(tag: string) {
+  const [modal] = screen.getByTestId(`example:${tag}`).queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error(`Missing native Modal for ${tag}`);
+  await fireEvent(modal, 'show');
+}
+
+it('S2 searches the inventory and S1 opens an example page', async () => {
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'icon button');
+  expect(screen.queryByRole('button', { name: 'ki-checkbox' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-icon-button' }));
+  expect(screen.getByTestId('example:ki-icon-button')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+});
+
+it('S2 paints the gallery focus ring on the inventory search', async () => {
+  await render(<Gallery />);
+  const search = screen.getByLabelText(copy.search);
+  const outline = () => StyleSheet.flatten(search.props['style']).outlineWidth;
+  expect(outline()).toBeUndefined();
+  await fireEvent(search, 'focus');
+  expect(outline()).toBeGreaterThan(0);
+  await fireEvent(search, 'blur');
+  expect(outline()).toBeUndefined();
+});
+
+it('S3 updates the example when appearance controls change on its open page', async () => {
+  const dimensions = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...dimensions, fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+
+  const choose = async (name: string, previous: string) => {
+    await fireEvent.press(screen.getByRole('radio', { name, checked: false }));
+    const checked = screen.getByRole('radio', { name, checked: true });
+    const unchecked = screen.getByRole('radio', { name: previous, checked: false });
+    expect(within(checked).getByText(`◉ ${name}`)).toBeVisible();
+    expect(within(unchecked).getByText(`○ ${previous}`)).toBeVisible();
+  };
+  const toggle = async (name: string) => {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  };
+  const button = () => screen.getByRole('button', { name: 'secondary' });
+  const label = () => screen.getByText('secondary');
+  const paint = () => {
+    const [surface] = button().queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    if (!surface) throw new Error('Missing button surface');
+    return StyleSheet.flatten(surface.props['style']);
+  };
+  const light = paint().backgroundColor;
+  await choose('dark', 'light');
+  expect(paint().backgroundColor).not.toBe(light);
+
+  for (const { id } of themes) expect(screen.getByRole('radio', { name: id })).toBeOnTheScreen();
+  const currentTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: true }),
+  );
+  const nextTheme = themes.find(({ id }) =>
+    screen.queryByRole('radio', { name: id, checked: false }),
+  );
+  if (!currentTheme || !nextTheme) throw new Error('Expected another registered theme');
+  const dark = paint().backgroundColor;
+  await choose(nextTheme.id, currentTheme.id);
+  expect(paint().backgroundColor).not.toBe(dark);
+
+  const defaultHeight = paint().minHeight;
+  await choose('touch', 'default');
+  expect(paint().minHeight).toBeGreaterThan(defaultHeight);
+
+  const fontSize = StyleSheet.flatten(label().props['style']).fontSize;
+  await toggle(copy.largeText);
+  expect(StyleSheet.flatten(label().props['style']).fontSize).toBe(fontSize * 2);
+
+  const defaultContrast = paint().backgroundColor;
+  await toggle(copy.contrast);
+  expect(paint().backgroundColor).not.toBe(defaultContrast);
+
+  await fireEvent(button(), 'pressIn');
+  expect(paint().transform).toEqual([{ scale: expect.any(Number) }]);
+  await toggle(copy.motion);
+  expect(paint().transform).toBeUndefined();
+});
+
+it.each([
+  ['ios', false, 'm9 18 6-6-6-6'],
+  ['ios', true, 'm15 18-6-6 6-6'],
+  ['android', false, 'm9 18 6-6-6-6'],
+  ['android', true, 'm15 18-6-6 6-6'],
+] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl, glyph) => {
+  jest.replaceProperty(Platform, 'OS', platform);
+  jest.replaceProperty(I18nManager, 'isRTL', rtl);
+  await render(<Gallery />);
+  await fireEvent.changeText(screen.getByLabelText(copy.search), 'ki-breadcrumb');
+  await fireEvent.press(screen.getByRole('button', { name: 'ki-breadcrumb' }));
+  const example = screen.getByTestId('example:ki-breadcrumb');
+  expect(example.queryAll((node) => node.props['d'] === glyph).length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  expect(screen.getByText(copy.layoutDirection(rtl ? 'rtl' : 'ltr'))).toBeVisible();
+});
+
+it('S4 exposes the device checks and S5 keeps completion local to each component', async () => {
+  const openChecks = async (tag: string) => {
+    await fireEvent.changeText(screen.getByLabelText(copy.search), tag);
+    await fireEvent.press(screen.getByRole('button', { name: tag }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  };
+  const textCheck = { name: /^200% text/u };
+  const showIndex = () => fireEvent.press(screen.getByRole('button', { name: copy.index }));
+  await render(<Gallery />);
+  await openChecks('ki-button');
+  const compact = {
+    name: /^002-ki-button S38\. Set Compact density and system text size to 200%/u,
+  };
+  await fireEvent.press(screen.getByRole('checkbox', { ...compact, checked: false }));
+  expect(screen.getByRole('checkbox', { ...compact, checked: true })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: /^(VoiceOver|TalkBack)/u })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: /^Hardware keyboard/u })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { ...textCheck, checked: false }));
+  await showIndex();
+  await openChecks('ki-icon');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: false })).toBeOnTheScreen();
+  await showIndex();
+  await openChecks('ki-button');
+  expect(screen.getByRole('checkbox', { ...textCheck, checked: true })).toBeOnTheScreen();
+});
+
+it('S5 returns from the device checklist to the same example state', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.examples }));
+  expect(screen.getByText(/^State 2 of /u)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'secondary' })).toBeVisible();
+});
+
+it('S4 lists the drawer handle and scrim gesture outcomes', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  for (const name of [
+    '103-ki-drawer S5. Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder.',
+    '103-ki-drawer S6. Only a deliberate downward handle gesture requests dismissal. A scrim press uses its own responder.',
+    '103-ki-drawer S16. Start a press in the drawer and release it on the scrim. The drawer stays open.',
+  ]) {
+    await fireEvent.press(screen.getByRole('checkbox', { name, checked: false }));
+    expect(screen.getByRole('checkbox', { name, checked: true })).toBeVisible();
+  }
+});
+
+it.each([
+  ['ios', 'ki-button', 'primary'],
+  ['ios', 'ki-icon-button', 'Add'],
+  ['android', 'ki-button', 'primary'],
+  ['android', 'ki-icon-button', 'Add'],
+] as const)(
+  'S4 counts accepted %s %s activations and keeps busy focus for S7, S8 and S11',
+  async (platform, tag, name) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    await render(<Gallery />);
+    await openComponent(tag);
+    for (const id of ['S7', 'S8', 'S11']) {
+      await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+      await fireEvent.press(
+        screen.getByRole('button', { name: `046-button-loading ${id}. Open Loading` }),
+      );
+      const action = () => screen.getByRole('button', { name });
+      const focus = () =>
+        action().queryAll(
+          (host) => Number(StyleSheet.flatten(host.props['style'])?.outlineWidth) > 0,
+        );
+      const opener = action();
+      expect(screen.getByText('0 activations')).toBeVisible();
+      await fireEvent(opener, 'focus');
+      expect(focus()).toHaveLength(1);
+      await fireEvent.press(opener);
+      expect(action()).toBe(opener);
+      expect(action()).toHaveProp('focusable', true);
+      expect(focus()).toHaveLength(1);
+      expect(action().props['accessibilityState']).toMatchObject({
+        busy: true,
+        disabled: platform === 'ios',
+      });
+      await fireEvent(action(), 'click', {
+        nativeEvent: {},
+        currentTarget: opener,
+        target: opener,
+      });
+      await fireEvent(action(), 'accessibilityTap');
+      expect(screen.getByText('1 activation')).toBeVisible();
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop loading' }));
+      expect(action().props['accessibilityState']).toMatchObject({ busy: false, disabled: false });
+      await fireEvent.press(action());
+      expect(screen.getByText('2 activations')).toBeVisible();
+    }
+  },
+);
+
+it('S4 links routing checks to both local destinations', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button');
+  for (const href of ['/start', '#start']) {
+    await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+    await fireEvent.press(screen.getByRole('button', { name: `002-ki-button S22. Open ${href}` }));
+    await fireEvent.press(screen.getByRole('link', { name: href }));
+    expect(screen.getByText(`Opened ${href}`)).toBeVisible();
+  }
+});
+
+it('S1 lets a reviewer reveal an authored inactive wizard panel', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-wizard-step');
+  await advanceExamples(1);
+  expect(screen.queryByText('Check the workspace settings.')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show example content' }));
+  expect(screen.getByText('Check the workspace settings.')).toBeVisible();
+});
+
+it('S1 lets a reviewer inspect the choices in an authored disabled select', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-select');
+  await advanceExamples(3);
+  expect(screen.getByRole('combobox', { name: 'Disabled', disabled: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show example content' }));
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Disabled', disabled: false }));
+  await layoutOverlay(screen.getByTestId('example:ki-select'));
+  expect(screen.getByRole('option', { name: 'France' })).toBeVisible();
+});
+
+it.each([
+  ['ki-switch', 'switch', 'Notifications'],
+  ['ki-checkbox', 'checkbox', 'Unchecked'],
+] as const)('S1 toggles the standalone %s in both directions', async (tag, role, name) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await fireEvent.press(screen.getByRole(role, { name, checked: false }));
+  await fireEvent.press(screen.getByRole(role, { name, checked: true }));
+  expect(screen.getByRole(role, { name, checked: false })).toBeVisible();
+});
+
+it.each(appearances)(
+  'S1 keeps decorative button glyphs visible in $theme.id $scheme',
+  async ({ theme, scheme }) => {
+    const page = pages.find(({ tag }) => tag === 'ki-button');
+    const fixture = page?.examples.find(({ children }) => children.includes('Start and end'));
+    if (!fixture) throw new Error('Missing button slot fixture');
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <Example node={fixture} />
+      </Presentation>,
+    );
+    const button = screen.getByRole('button', { name: 'Start and end' });
+    const textInk = StyleSheet.flatten(screen.getByText('Start and end').props['style']).color;
+    const [surface] = button.queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    const fill = StyleSheet.flatten(surface?.props['style'])?.backgroundColor;
+    const glyphs = button.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+    expect(glyphs).toHaveLength(2);
+    for (const glyph of glyphs) {
+      expect(glyph.props['color']).toBe(textInk);
+      expect(contrast(glyph.props['color'], fill)).toBeGreaterThanOrEqual(3);
+    }
+  },
+);
+
+function luminance(color: ReactNative.ColorValue): number {
+  const packed = processColor(color);
+  if (typeof packed !== 'number' || packed >>> 24 !== 255)
+    throw new Error('Expected opaque button paint');
+  const linear = (shift: number) => {
+    const channel = ((packed >>> shift) & 255) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0);
+}
+
+function contrast(ink: ReactNative.ColorValue, fill: ReactNative.ColorValue): number {
+  const light = luminance(ink) + 0.05;
+  const dark = luminance(fill) + 0.05;
+  return Math.max(light, dark) / Math.min(light, dark);
+}
+
+it.each(appearances)(
+  'S1 keeps the Add glyph legible within its control in $theme.id $scheme',
+  async ({ theme, scheme }) => {
+    const page = pages.find(({ tag }) => tag === 'ki-icon-button');
+    if (!page) throw new Error('Missing icon button page');
+    await render(
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
+    const button = screen.getByRole('button', { name: 'Add' });
+    const [glyph] = button.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+    expect(glyph).toBeOnTheScreen();
+    const [surface] = button.queryAll(
+      (node) => typeof StyleSheet.flatten(node.props['style'])?.borderWidth === 'number',
+    );
+    const fill = StyleSheet.flatten(surface?.props['style'])?.backgroundColor;
+    expect(contrast(glyph?.props['color'], fill)).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it('S1 gives a projected tooltip anchor a full touch target and preserves its long press', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-tooltip');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const anchor = screen.getByRole('button', { name: 'Retention' });
+  const style = StyleSheet.flatten(anchor.props['style']);
+  expect(style?.minHeight).toBeGreaterThanOrEqual(44);
+  expect(style?.minWidth).toBeGreaterThanOrEqual(44);
+  await fireEvent(anchor, 'longPress', { defaultPrevented: false });
+  expect(screen.getByText('Grace period', { includeHiddenElements: true })).toBeOnTheScreen();
+  await fireEvent(anchor, 'pressOut');
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.queryByText('Grace period', { includeHiddenElements: true })).toBeNull();
+});
+
+it('S1 a projected popover anchor preserves its press action', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  await fireEvent.press(screen.getByRole('button', { name: 'Filters', expanded: false }));
+  expect(
+    screen.getByRole('button', { name: 'Filters', expanded: true, includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});
+
+it('S1 shows and clears token-backed focus on the projected Filters trigger', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  const filters = () => screen.getByRole('button', { name: 'Filters' });
+  const [theme] = themes;
+  if (!theme) throw new Error('Missing gallery theme');
+  const { tokens } = theme.select({ scheme: 'light' });
+  expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
+  await fireEvent(filters(), 'focus');
+  expect(filters()).toHaveStyle({
+    outlineWidth: tokens['ki-focus-ring-width'],
+    outlineOffset: tokens['ki-focus-ring-offset'],
+    outlineColor: tokens['ki-focus-ring-color'],
+  });
+  await fireEvent(filters(), 'blur');
+  expect(StyleSheet.flatten(filters().props['style']).outlineWidth).toBeUndefined();
+});
+
+it('S1 clears draft filters and commits the selection when Apply closes the popover', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  const filters = () =>
+    screen.getByRole('button', { name: 'Filters', includeHiddenElements: true });
+  const checkbox = (name: string, checked: boolean) =>
+    screen.getByRole('checkbox', { name, checked, includeHiddenElements: true });
+  await fireEvent.press(filters());
+  await layoutOverlay(screen.getByTestId('example:ki-popover'));
+  expect(checkbox('Open incidents', true)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear', includeHiddenElements: true }));
+  expect(checkbox('Open incidents', false)).toBeOnTheScreen();
+  await fireEvent.press(checkbox('Assigned to me', false));
+  await fireEvent.press(screen.getByRole('button', { name: 'Apply', includeHiddenElements: true }));
+  expect(filters().props['accessibilityState']).toMatchObject({ expanded: false });
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  await fireEvent.press(filters());
+  await layoutOverlay(screen.getByTestId('example:ki-popover'));
+  expect(checkbox('Open incidents', false)).toBeOnTheScreen();
+  expect(checkbox('Assigned to me', true)).toBeOnTheScreen();
+});
+
+it('S1 starts the authored Actions menu open and keeps radio selection on activation', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-menu');
+  const example = screen.getByTestId('example:ki-menu');
+  await layoutOverlay(example);
+  expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await layoutOverlay(example);
+  await advanceExamples(3);
+  await fireEvent.press(screen.getByRole('button', { name: 'Account for Ana García' }));
+  await layoutOverlay(example);
+  const comfortable = () => screen.getByRole('radio', { name: 'Comfortable' });
+  const compact = () => screen.getByRole('radio', { name: 'Compact' });
+  const reopen = async () => {
+    await layoutOverlay(example);
+    await fireEvent.press(screen.getByRole('button', { name: 'Account for Ana García' }));
+    await layoutOverlay(example);
+  };
+  expect(comfortable().props['accessibilityState'].checked).toBe(true);
+  await fireEvent.press(compact());
+  await reopen();
+  expect(compact().props['accessibilityState'].checked).toBe(true);
+  expect(comfortable().props['accessibilityState'].checked).toBe(false);
+  await fireEvent.press(comfortable());
+  await reopen();
+  expect(comfortable().props['accessibilityState'].checked).toBe(true);
+  expect(compact().props['accessibilityState'].checked).toBe(false);
+});
+
+it('S1 paints the Rename pencil using the authored SVG stroke', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-menu');
+  await layoutOverlay(screen.getByTestId('example:ki-menu'));
+  const rename = screen.getByRole('menuitem', { name: 'Rename', includeHiddenElements: true });
+  const [pencil] = rename.queryAll((node) => String(node.type).startsWith('RNSVGPath'));
+  expect(pencil).toBeOnTheScreen();
+  expect(pencil?.parent).toHaveProp('stroke', { type: 2 }); // currentColor brush
+  expect(Number(pencil?.parent?.props['strokeWidth'])).toBe(2);
+});
+
+it.each([
+  {
+    tag: 'ki-input',
+    state: 10,
+    hostType: 'RNSVGCircle',
+    geometry: { cx: '11', cy: '11', r: '7' },
+  },
+  {
+    tag: 'ki-chip',
+    state: 7,
+    hostType: 'RNSVGRect',
+    geometry: { x: '3', y: '5', width: '18', height: '16', rx: '2' },
+  },
+])('S1 preserves the authored $hostType in $tag', async ({ tag, state, hostType, geometry }) => {
+  await render(<Gallery />);
+  await openComponent(tag);
+  await advanceExamples(state);
+  const [shape] = screen
+    .getByTestId(`example:${tag}`)
+    .queryAll((node) => String(node.type).startsWith(hostType));
+  expect(shape).toBeOnTheScreen();
+  expect(shape?.props).toMatchObject(geometry);
+});
+
+it.each(['Cancel', 'Confirm'])(
+  'S1 closes the dialog through its authored %s action',
+  async (name) => {
+    await render(<Gallery />);
+    await openComponent('ki-dialog');
+    await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+    await showNativeModal('ki-dialog');
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await act(async () => {
+      await jest.runAllTimersAsync();
+    });
+    expect(screen.queryByText('Confirm changes')).toBeNull();
+    expect(screen.getByRole('button', { name: copy.open })).toBeVisible();
+  },
+);
+
+it.each(['ios', 'android'] as const)(
+  'S1 loads the Metro image in both fit modes on %s and refuses data',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    const uri = `http://192.0.2.1:8081/assets/assets/hills.png?platform=${platform}`;
+    jest
+      .spyOn(Image, 'resolveAssetSource')
+      .mockReturnValue({ uri, width: 480, height: 270, scale: 1 });
+    await render(<Gallery />);
+    await openComponent('ki-image');
+    for (const [caption, fit] of [
+      ['Square crop', 'cover'],
+      ['Whole image', 'contain'],
+    ] as const) {
+      expect(screen.getByText(caption)).toBeVisible();
+      const [image] = screen
+        .getByTestId('example:ki-image')
+        .queryAll((node) => node.props['resizeMode'] === fit);
+      if (!image) throw new Error(`The ${caption} fixture did not render its image`);
+      expect(image.props['source']).toEqual({ uri });
+      await fireEvent(image, 'load', { nativeEvent: { source: { width: 480, height: 270 } } });
+      expect(screen.getByLabelText('Low green hills under a pale sky')).toBeVisible();
+      await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+    }
+    expect(screen.getByText('Source refused')).toBeVisible();
+    expect(screen.getByLabelText('Image unavailable: Office floor plan')).toBeVisible();
+    expect(
+      screen.getByTestId('example:ki-image').queryAll((node) => node.props['source']),
+    ).toHaveLength(0);
+  },
+);
+
+it('S1 copies the exact authored text and announces success or the missing source', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const nativeWrite = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: nativeWrite });
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  await render(<Gallery />);
+  await openComponent('ki-copy-button');
+  const next = () => fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await next();
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy token' }));
+  expect(requireNativeModule).toHaveBeenCalledWith('ExpoClipboard');
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+  expect(nativeWrite).toHaveBeenCalledWith('token', {});
+  expect(announce).toHaveBeenLastCalledWith('Copied', { queue: true });
+
+  await next();
+  await next();
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
+  expect(nativeWrite).toHaveBeenCalledTimes(1);
+});
+
+it('S1 renders the linked titles from the authored sources list', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-sources');
+  expect(screen.getByRole('button', { name: '2 sources', expanded: true })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Findings' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Study design' })).toBeVisible();
+});
+
+it('S1 resolves citation buttons against the authored source roster', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-citation');
+  expect(screen.getByRole('button', { name: 'Source 1: Procedure' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Source 2: Sample' }));
+  expect(
+    screen.getByRole('link', { name: 'Sample', includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});
+
+it('S3 doubles the page header and description font sizes and line heights', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-page-header');
+  const metrics = () =>
+    [
+      screen.getByRole('header', { name: 'Deployments' }),
+      screen.getByText('Every release of Billing API.'),
+    ].map((text) => {
+      const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
+      return [fontSize, lineHeight];
+    });
+  const original = metrics();
+  expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+});
+
+it.each(themes)('S3 doubles the search field font size and line height in $id', async ({ id }) => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-search');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: id }));
+  const metrics = () => {
+    const field = screen.getByPlaceholderText('Search Kimen');
+    const { fontSize, lineHeight, minHeight } = StyleSheet.flatten(field.props['style']);
+    return { fontSize, lineHeight, minHeight };
+  };
+  const { fontSize, lineHeight, minHeight } = metrics();
+  expect(fontSize).toBeGreaterThan(0);
+  expect(lineHeight).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight: lineHeight * 2, minHeight });
+});
+
+it('S1 keeps edits in the composed dialog title after blur', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-dialog');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  const title = () => screen.getByLabelText('Title');
+  await fireEvent(title(), 'focus');
+  await fireEvent.changeText(title(), 'Revised title');
+  await fireEvent(title(), 'blur');
+  expect(title()).toHaveProp('value', 'Revised title');
+});
+
+it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-number-input');
+  await advanceExamples(6);
+  const field = () => screen.getByLabelText('Tickets');
+  expect(field()).toHaveDisplayValue('');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '12');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('12');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('');
+});
+
+it('S1 preserves the authored Discount percentage before and after editing', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-number-input');
+  await advanceExamples(2);
+  const field = () => screen.getByLabelText('Discount');
+  expect(field()).toHaveDisplayValue('12.5%');
+  await fireEvent(field(), 'focus');
+  await fireEvent.changeText(field(), '25');
+  await fireEvent(field(), 'blur');
+  expect(field()).toHaveDisplayValue('25%');
+});
+
+it.each(['2027-03-05T12:00:00Z', '2030-10-19T12:00:00Z'])(
+  'S1 keeps Recent relative time stable when launched on %s',
+  async (launch) => {
+    jest.setSystemTime(new Date(launch));
+    await render(<Gallery />);
+    await openComponent('ki-relative-time');
+    expect(screen.getByText('2 hours ago')).toBeVisible();
+  },
+);
+
+async function advanceExamples(count: number) {
+  for (let index = 0; index < count; index += 1)
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+}
+
+it('S1 preserves the named, icon-bearing Formatting controls and their authored states', async () => {
+  measureOverlays();
+  await render(<Gallery />);
+  await openComponent('ki-button-group');
+  await advanceExamples(3);
+  expect(screen.getByRole('toolbar', { name: 'Formatting' })).toBeOnTheScreen();
+  const bold = screen.getByRole('togglebutton', { name: 'Bold' });
+  const italic = screen.getByRole('togglebutton', { name: 'Italic' });
+  const underline = screen.getByRole('button', { name: 'Underline', disabled: true });
+  const list = screen.getByRole('button', { name: 'Bulleted list' });
+  expect(bold.props['accessibilityState']).toMatchObject({ checked: true });
+  expect(italic.props['accessibilityState']).toMatchObject({ checked: false });
+  expect(bold.props['accessibilityHint']).toBeUndefined();
+  for (const [button, shape] of [
+    [bold, { d: 'M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8' }],
+    [italic, { x1: '19', x2: '10' }],
+    [underline, { d: 'M6 4v6a6 6 0 0 0 12 0V4' }],
+    [list, { d: 'M8 5h13' }],
+  ] as const) {
+    expect(
+      button.queryAll((node) =>
+        Object.entries(shape).every(([key, value]) => String(node.props[key]) === value),
+      )[0],
+    ).toBeOnTheScreen();
+  }
+  await fireEvent(bold, 'focus');
+  const example = screen.getByTestId('example:ki-button-group');
+  await layoutOverlay(example);
+  expect(renderedText(example)).toContain('Bold');
+});
+
+it('S1 toggles the pressed states of the authored Formatting controls', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-button-group');
+  await advanceExamples(3);
+  const bold = () => screen.getByRole('togglebutton', { name: 'Bold' });
+  const italic = () => screen.getByRole('togglebutton', { name: 'Italic' });
+  expect(bold().props['accessibilityState']).toMatchObject({ checked: true });
+  expect(italic().props['accessibilityState']).toMatchObject({ checked: false });
+  await fireEvent.press(bold());
+  await fireEvent.press(italic());
+  expect(bold().props['accessibilityState']).toMatchObject({ checked: false });
+  expect(italic().props['accessibilityState']).toMatchObject({ checked: true });
+});
+
+it.each([
+  ['ki-details', 1, 'button', 'Workspace settings'],
+  ['ki-list', 4, 'switch', 'Email digest'],
+  ['ki-segment', 0, 'radio', 'Board'],
+] as const)(
+  'S1 names the projected %s control from its authored content',
+  async (tag, state, role, name) => {
+    await render(<Gallery />);
+    await openComponent(tag);
+    await advanceExamples(state);
+    expect(screen.getByRole(role, { name })).toBeVisible();
+  },
+);
+
+it('S1 follows a page request in the numbered pagination fixture', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 800 });
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  expect(screen.getByRole('button', { name: 'Page 5', selected: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next page' }));
+  expect(screen.getByRole('button', { name: 'Page 6', selected: true })).toBeVisible();
+});
+
+it('S1 advances the load-more count and disables it in the complete fixture', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  await advanceExamples(4);
+  expect(screen.getByText('Showing 20 of 240 results')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
+  expect(screen.getByText('Showing 40 of 240 results')).toBeVisible();
+  await advanceExamples(1);
+  expect(screen.getByRole('button', { name: 'Load more', disabled: true })).toBeVisible();
+});
+
+it('S1 follows authored pagination links within the gallery', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-pagination');
+  await advanceExamples(6);
+  expect(screen.getByRole('link', { name: 'Previous' })).toBeVisible();
+  expect(screen.getByRole('link', { name: '2', selected: true })).toBeVisible();
+  await fireEvent.press(screen.getByRole('link', { name: 'Next' }));
+  expect(screen.getByRole('link', { name: '3', selected: true })).toBeVisible();
+  expect(screen.getByRole('link', { name: '2', selected: false })).toBeVisible();
+});
+
+it('S1 animates the opaque drawer into position and removes it after closing', async () => {
+  // Frame timers may be virtual even when the host still supplies a real Date.
+  jest.useFakeTimers({ doNotFake: ['Date'] });
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await advanceExamples(2);
+  const drawer = () =>
+    screen.getByTestId('example:ki-drawer').queryAll((node) => node.props['role'] === 'dialog')[0];
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  const paint = () => StyleSheet.flatten(drawer()?.props['style']);
+  const entering = paint()?.transform;
+  expect(entering).toBeDefined();
+  expect(paint()?.opacity ?? 1).toBe(1);
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  expect(paint()?.opacity ?? 1).toBe(1);
+  expect(paint()?.transform).not.toEqual(entering);
+  expect(screen.getByText('Edit incident')).toBeVisible();
+  const [modal] = screen.getByTestId('example:ki-drawer').queryAll(({ type }) => type === 'Modal');
+  if (!modal) throw new Error('Missing native Drawer modal');
+  await fireEvent(modal, 'show');
+  await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(500);
+  });
+  expect(screen.queryByText('Edit incident', { includeHiddenElements: true })).toBeNull();
+});
+
+async function showDrawerWithReducedMotion() {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  const appearance = () => screen.getByRole('button', { name: copy.settings });
+  await fireEvent.press(appearance());
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.motion, checked: false }));
+  await fireEvent.press(appearance());
+}
+
+it.each(['Cancel', 'Save'])('S1 the drawer %s action closes the edit fixture', async (name) => {
+  await showDrawerWithReducedMotion();
+  await advanceExamples(2);
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  expect(screen.getByText('Edit incident')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name }));
+  expect(screen.queryByText('Edit incident')).toBeNull();
+});
+
+it('S4 exposes the initially open non-modal drawer and an unobstructed target at 320 dp', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), width: 320 });
+  await showDrawerWithReducedMotion();
+  await advanceExamples(1);
+  expect(screen.getByText('Non-modal drawer')).toBeVisible();
+  const pageAction = screen.getByRole('button', { name: 'Page action', selected: false });
+  expect(pageAction).toHaveProp('focusable', true);
+  const target = StyleSheet.flatten(pageAction.props['style']);
+  expect(target.minWidth).toBeGreaterThanOrEqual(44);
+  expect(target.minHeight).toBeGreaterThanOrEqual(44);
+  const [dialog] = screen
+    .getByTestId('example:ki-drawer')
+    .queryAll((node) => node.props['role'] === 'dialog');
+  const backdrop = dialog?.parent?.parent?.parent;
+  expect(backdrop).toHaveStyle({ position: 'absolute' });
+  const drawerArea = backdrop?.parent;
+  expect(drawerArea).not.toContainElement(pageAction);
+  expect(drawerArea).toHaveStyle({ position: 'relative', overflow: 'hidden' });
+  expect(drawerArea?.parent).toBe(pageAction.parent);
+  expect(pageAction.parent).toHaveStyle({ flexDirection: 'column' });
+  await fireEvent.press(pageAction);
+  expect(screen.getByRole('button', { name: 'Page action', selected: true })).toBeVisible();
+  expect(screen.getByText('Non-modal drawer')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: copy.checklist }));
+  expect(screen.getByRole('checkbox', { name: /^103-ki-drawer S19\./u })).toBeVisible();
+});
+
+it('S1 the drawer Email action presents a local demo result', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Email' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(screen.getByText('Email demo prepared for this incident.')).toBeVisible();
+  expect(screen.queryByText('Share incident')).toBeNull();
+});
+
+it('S1 the drawer Copy link action writes the demo destination', async () => {
+  const write = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: write });
+  await render(<Gallery />);
+  await openComponent('ki-drawer');
+  await fireEvent.press(screen.getByRole('button', { name: copy.open }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy link' }));
+  await act(async () => {
+    await jest.runAllTimersAsync();
+  });
+  expect(write).toHaveBeenCalledWith('https://example.com/incidents/demo', {});
+  expect(screen.getByText('Incident link copied.')).toBeVisible();
+});
+
+it('S3 previews textarea line height and row geometry at 200 percent once', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  await render(<Gallery />);
+  await openComponent('ki-textarea');
+  const metrics = () => StyleSheet.flatten(screen.getByLabelText('Notes').props['style']);
+  const before = metrics();
+  expect(before.minHeight).toBe(3 * before.lineHeight + 2 * before.paddingVertical);
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+  const scaled = metrics();
+  expect(scaled.lineHeight).toBe(2 * before.lineHeight);
+  expect(scaled.minHeight).toBe(3 * scaled.lineHeight + 2 * before.paddingVertical);
+});
+
+it.each([
+  ['ki-chip', 1],
+  ['ki-chip-group', 0],
+] as const)(
+  'S1 toggles the authored Design selection on %s in both directions',
+  async (tag, index) => {
+    await render(<Gallery />);
+    await openComponent(tag);
+    await advanceExamples(index);
+    const design = () => screen.getByRole('togglebutton', { name: 'Design' });
+    expect(design().props['accessibilityState']).toMatchObject({ checked: true });
+    await fireEvent.press(design());
+    expect(design().props['accessibilityState']).toMatchObject({ checked: false });
+    await fireEvent.press(design());
+    expect(design().props['accessibilityState']).toMatchObject({ checked: true });
+  },
+);
+
+it.each(['2027-03-05T12:00:00Z', '2030-10-19T12:00:00Z'])(
+  'S1 dates conversation history relative to launch on %s',
+  async (launch) => {
+    jest.setSystemTime(new Date(launch));
+    await render(<Gallery />);
+    await openComponent('ki-conversation-list');
+    for (const label of [
+      'Today',
+      'Yesterday',
+      'Chart review',
+      'Weekly report',
+      'Layout revisions',
+      'January 2025',
+      'Getting started',
+    ])
+      expect(screen.getByText(label)).toBeVisible();
+  },
+);
+
+it('S1 rejects a slider rendered at the wrong authored position', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-slider');
+  const fixture = page?.examples[0];
+  const theme = themes[0];
+  if (!fixture || !theme) throw new Error('Missing slider fixture or theme');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={{ ...fixture, props: { ...fixture.props, value: 0 } }} />
+    </Presentation>,
+  );
+  const violations: string[] = [];
+  inspectFixtureValue(screen.container, fixture, violations);
+  expect(violations).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining('Volume ki-slider accessible thumb value should be 60'),
+      expect.stringContaining('Volume ki-slider visible thumb should be at 60%'),
+      expect.stringContaining('Volume ki-slider visible fill should span 60%'),
+    ]),
+  );
+});
+
+it('S1 commits a slider adjustment and keeps both ends of a range independent', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-slider');
+  const adjust = async (label: string, actionName: string, next: number) => {
+    const thumb = screen.getByRole('adjustable', { name: label });
+    await fireEvent(thumb, 'accessibilityAction', { nativeEvent: { actionName } });
+    expect(thumb.props['accessibilityValue'].now).toBe(next);
+    expect(StyleSheet.flatten(thumb.props['style']).start).toBe(`${next}%`);
+  };
+  await adjust('Volume', 'increment', 61);
+  await advanceExamples(1);
+  await adjust('Price minimum', 'increment', 21);
+  await adjust('Price maximum', 'decrement', 79);
+  expect(
+    screen.getByRole('adjustable', { name: 'Price minimum' }).props['accessibilityValue'].now,
+  ).toBe(21);
+});
+
+it('S1 connects authored card footer actions and the Projects header destination', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-card');
+  for (const [advance, label] of [
+    [0, 'Download'],
+    [2, 'Close'],
+    [3, 'Bookmark'],
+  ] as const) {
+    await advanceExamples(advance);
+    await fireEvent.press(screen.getByRole('button', { name: label }));
+    expect(screen.getByText(`Activated ${label}`)).toBeVisible();
+  }
+  await advanceExamples(2);
+  await fireEvent.press(screen.getByRole('link', { name: 'Projects' }));
+  expect(screen.getByText('Opened /projects')).toBeVisible();
+});
+
+it('S1 rejects an undersized painted Contrast mode action and accepts usable hit slop', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-popover');
+  await advanceExamples(2);
+  const action = screen.getByRole('button', { name: 'Contrast mode' });
+  const actionStyle = action.props['style'];
+  const flatten = StyleSheet.flatten;
+  jest
+    .spyOn(StyleSheet, 'flatten')
+    .mockImplementation((style) =>
+      style === actionStyle ? { width: 24, height: 24 } : flatten(style),
+    );
+  const violations: string[] = [];
+  inspectTouchTargets([action], violations);
+  expect(violations).toEqual([
+    'target: Contrast mode resolves to 24 × 24 dp; expected at least 44 × 44 dp',
+  ]);
+
+  await render(
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Padded action"
+      hitSlop={10}
+      style={{ width: 24, height: 24 }}
+    />,
+  );
+  const paddedViolations: string[] = [];
+  inspectTouchTargets([screen.getByRole('button', { name: 'Padded action' })], paddedViolations);
+  expect(paddedViolations).toEqual([]);
+});
+
+it('S1 rejects a native editor that replaces an authored initial value with a different value', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-input');
+  const fixture = page?.examples.find(({ props }) => props['value'] === 'Ada Lovelace');
+  const theme = themes[0];
+  if (!fixture || !theme) throw new Error('Missing input fixture or theme');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={{ ...fixture, props: { ...fixture.props, value: 'Jane Doe' } }} />
+    </Presentation>,
+  );
+  const violations: string[] = [];
+  inspectFixtureValue(screen.container, fixture, violations);
+  expect(violations).toContain('value: Name ki-input native field value should be “Ada Lovelace”');
+});
+
+it('S1 keeps the authored details in their exclusive accordion', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-accordion');
+  const first = { name: 'Who can see my workspace?' };
+  const second = { name: 'Can I export my data?' };
+  expect(screen.getByRole('button', { ...first, expanded: true })).toBeVisible();
+  expect(screen.getByRole('button', { ...second, expanded: false })).toBeVisible();
+  expect(screen.getByText('Only people you invite.')).toBeVisible();
+  expect(screen.queryByText('Export your data as a CSV.')).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', second));
+  expect(screen.getByRole('button', { ...first, expanded: false })).toBeVisible();
+  expect(screen.getByRole('button', { ...second, expanded: true })).toBeVisible();
+  expect(screen.queryByText('Only people you invite.')).toBeNull();
+  expect(screen.getByText('Export your data as a CSV.')).toBeVisible();
+});
+
+it('S4 validates, focuses, submits and resets the authored shipping address', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-form');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const city = () => screen.getByLabelText('City Required');
+  const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+  const error = () => screen.getByRole('button', { name: 'City: Required' });
+  const { focus, nativeTag, restore } = mockScreenReaderTarget(
+    'City Required',
+    TextInput.prototype,
+  );
+
+  try {
+    await send();
+    expect(screen.getByText('Check the following fields')).toBeVisible();
+    expect(error()).toBeVisible();
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+    focus.mockClear();
+    await fireEvent.press(error());
+    expect(focus.mock.calls).toEqual([[nativeTag]]);
+
+    await fireEvent.changeText(city(), 'Madrid');
+    await send();
+    expect(screen.getByText('Submitted {"city":"Madrid"}')).toBeVisible();
+    expect(screen.queryByText('Check the following fields')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Reset' }));
+    expect(city()).toHaveDisplayValue('');
+    expect(screen.queryByText('Submitted {"city":"Madrid"}')).toBeNull();
+    await send();
+    expect(error()).toBeVisible();
+  } finally {
+    restore();
+  }
+});
+
+it.each([false, true])(
+  'S3 preserves the authored RTL path with an RTL launch of %s',
+  async (rtl) => {
+    jest.replaceProperty(I18nManager, 'isRTL', rtl);
+    await render(<Gallery />);
+    await openComponent('ki-breadcrumb');
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+    await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+
+    const example = screen.getByTestId('example:ki-breadcrumb');
+    const launch = screen.queryByText(
+      'Relaunch with KIMEN_GALLERY_DIRECTION=rtl to view this example as authored.',
+    );
+    expect(
+      example.queryAll(({ props }) => props['d'] === (rtl ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'))
+        .length,
+    ).toBeGreaterThan(0);
+    if (rtl) expect(launch).toBeNull();
+    else expect(launch).toBeVisible();
+  },
+);

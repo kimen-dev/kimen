@@ -46,13 +46,19 @@ Feature: Native overlay composites
     Given a floating action with a host-provided bottom inset
     When the application draws the floating action
     Then the action fits above the inset with a 56 dp touch target
+
+  # S7
+  Scenario: A pending native FAB menu opens when its actions load
+    Given the app asks to open the Create menu before its actions load
+    When two actions become available
+    Then the menu opens once and requests focus on its first action
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6 | |
+| Core behavior | S1, S5, S6, S7 | |
 | Keyboard path | S2 | Android owns modal dismissal. |
 | Assistive-tech outcome | S3 | |
 | Form participation | | The notification and disclosure views have no form participation. |
@@ -77,6 +83,8 @@ Article XII covers platform dismissal, traversal and native accessibility action
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-menu
 
 | Web S-ID | Native applicability | Outcome or reason |
@@ -86,20 +94,20 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S3 | Applies | A radio action replaces the group's selection. |
 | S4 | Applies | A pointer can dismiss the menu from outside. |
 | S5 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S6 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S6 | Applies | Android directional focus follows visible enabled actions and wraps at the edges. |
 | S7 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
-| S9 | Not applicable | An OS modal contains platform traversal until dismissed. |
+| S9 | Applies | A host portal keeps menu actions and surrounding app controls in the same native window. |
 | S10 | Adapted | The native filter can be edited directly and receives screen-reader focus on presentation. |
 | S11 | Applies | Filtering announces the number of matches. |
-| S12 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S12 | Applies | Android Down from the filter targets the first available match without committing an action. |
 | S13 | Adapted | The row exposes disabled state and cannot activate. Platform traversal decides whether to visit it. |
-| S14 | Adapted | The invoker exposes expanded state and the native surface exposes its menu role. |
+| S14 | Adapted | The invoker exposes iOS expanded state or a labeled Android disclosure action from the menu’s state. The menu runs the authored click callback and takes precedence over a canonical invoker’s destination and toggle state. The native surface exposes its menu role and uses the invoker’s resolved name when the menu has no label. This includes plain text in nested Views produced by a Pressable render function. Supply a menu or trigger label for opaque content. |
 | S15 | Applies | The menu surface follows the theme. |
 | S16 | Applies | The menu flips when the preferred side has no room. |
 | S17 | Applies | The menu aligns to the logical inline edge. |
 | S18 | Adapted | Native theme tokens style the corresponding surface and states. |
-| S19 | Adapted | Clear restores the actions and requests screen-reader focus on the filter. |
+| S19 | Applies | Clearing the filter restores the actions and requests actual editor focus. |
 | S20 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S21 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S22 | Not applicable | Covered by the native menu group. |
@@ -172,11 +180,11 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S5 | Applies | A resolved request shows its outcome, actor and time. |
 | S6 | Applies | A new request starts without conversation permission. |
 | S7 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S8 | Adapted | Outside touch and platform escape leave the modal pending. The named close action dismisses presentation without reporting a decision. |
+| S8 | Adapted | Outside touch and platform escape leave the modal pending. The named Close action dismisses the modal without reporting a decision. It stays pinned when the measured header fits within 40% of the viewport and scrolls with the preview when it needs more space. Close retains its view and focus across the change. |
 | S9 | Adapted | The native dialog has a name and a polite platform announcement. |
 | S10 | Adapted | Present the modal when input is needed; its entry receives native accessibility focus. |
 | S11 | Not applicable | The native modal interrupts editing when the host presents it. |
-| S12 | Not applicable | There is no browser form submission or association. |
+| S12 | Applies | Approval is reported separately from KiForm submission and contributes no form data. |
 | S13 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S14 | Applies | Right-to-left placement follows the reading direction. |
 | S15 | Adapted | Native increased contrast supplies boundaries and action paint. |
@@ -209,14 +217,14 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S13 | Applies | With reduced motion the change to icon-only is immediate. |
 | S14 | Applies | Compact density preserves a roomy touch target. |
 | S16 | Adapted | Native increased contrast styles boundaries and focus. |
-| S17 | Not applicable | Web pointer hover is outside the touch contract. |
+| S17 | Adapted | With native pointer delivery enabled, a hovering pointer shows the variant hover fill, layer and elevation. |
 | S18 | Adapted | Native pressed tokens supply the held state. |
 | S19 | Adapted | Each authored shape keeps the native minimum target. |
 | S20 | Applies | Material 3 preserves the default FAB geometry. |
-| S21 | Adapted | Native pressed paint follows theme tokens. |
-| S22 | Not applicable | Web pointer hover is outside the touch contract. |
+| S21 | Adapted | With native pointer delivery enabled, the variant uses its configured hover and pressed fills and layers. |
+| S22 | Adapted | With native pointer delivery enabled, the onmars primary and surface variants use the matching button hover fill and floating elevation. |
 | S23 | Adapted | Platform keyboard press supplies feedback where the OS dispatches the press. |
-| S24 | Not applicable | Web pointer hover is outside the touch contract. |
+| S24 | Adapted | With native pointer delivery enabled, the onmars secondary variant keeps its darker tint on hover and raises its elevation. |
 | S25 | Adapted | Destinations use href or a separately authored native link. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A native destination exposes link semantics. |
@@ -233,33 +241,33 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S4 | Applies | The stack shows at most six actions. |
 | S5 | Applies | With fewer than two actions, the named trigger stays visible, disabled and available to screen readers. Hardware traversal skips it, and the menu stays closed. |
 | S6 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
-| S7 | Adapted | Platform focus traverses the individually accessible actions in authored order. Activation selects. Hardware traversal is verified on device. |
+| S7 | Applies | Android directional focus follows visible actions and wraps without invoking them. |
 | S8 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S9 | Not applicable | An OS modal contains platform traversal until dismissed. |
 | S10 | Adapted | Native link actions use the host router or Linking. |
 | S11 | Adapted | The scroll surface has the menu role and name. On iOS a named VoiceOver element sits beside the individually traversable actions. |
 | S12 | Applies | The open trigger uses the primary color pair. |
-| S13 | Adapted | The menu is fixed at the bottom-end of the safe area. The decorative gap and bottom offset yield before the scrollport shrinks. The host inset and close target keep their size. Native placement does not anchor to an opener elsewhere on screen. |
+| S13 | Applies | The close control aligns with its measured opener and actions use the side with more room along the same logical edge. If neither side can fit an action, the stack uses the safe viewport. Layout and window changes remeasure the anchor. |
 | S14 | Adapted | The close control draws a themed resting outline against the modal backdrop. Actions draw a resting outline in increased contrast and on Android API 24–27. The two-stroke focus indicator follows the contrast preference. |
 | S15 | Applies | Reduced motion allows the stack to open immediately. |
 | S16 | Adapted | The close control keeps the native touch minimum as the action stack scrolls. |
 | S17 | Applies | Removing a boolean override restores its default on state. |
-| S18 | Adapted | A held touch shows the trigger variant’s active fill and layer. Web hover and scale are outside the native control states. |
-| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
+| S18 | Adapted | With native pointer delivery enabled, the trigger raises and shades on hover. Press paint scales when motion is allowed. |
+| S19 | Adapted | With native pointer delivery enabled, commands and links show their hover layer and elevation. Press paint scales when motion is allowed. |
 | S20 | Applies | Each theme uses its own menu geometry. |
-| S21 | Adapted | Closed secondary uses the menu trigger tokens. Closed primary and surface use their FAB variant tokens. All open triggers use primary. |
-| S22 | Adapted | Commands and links use the active fill and layer tokens for their own variant. |
+| S21 | Adapted | With native pointer delivery enabled, closed secondary uses menu trigger tokens. Closed primary and surface use their FAB variant tokens. The open trigger uses primary. |
+| S22 | Adapted | With native pointer delivery enabled, commands and links use the state fill and layer tokens for their own variants. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for its link role and destination. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | The native item exposes link semantics. |
 | S28 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S29 | Not applicable | There is no pre-registration HTML. |
-| S30 | Adapted | The native modal requests screen-reader focus on the close control once per logical opening, including reopening during exit. |
-| S31 | Adapted | Programmatic opening uses the same modal entry. The close control receives the screen-reader focus request and native traversal reaches the actions. |
-| S32 | Not applicable | Native React children mount with the action list. Opening requires at least two authored actions. |
-| S33 | Adapted | The open event reports the state change. The operating system's modal show event controls accessibility entry, and the platform owns hardware focus. |
+| S30 | Applies | An initially open menu in a host portal leaves the screen’s existing focus in place. |
+| S31 | Adapted | Opening a loaded menu requests screen-reader focus on its registered first action. Stock React Native owns keyboard focus for generic controls. |
+| S32 | Applies | An open request stays pending until the minimum action list mounts, then requests screen-reader focus on the first action when the surface is presented. |
+| S33 | Adapted | For a loaded opening, the screen-reader focus request precedes the open callback. The host can request focus on its own editor in that callback. |
 
 ### ki-fab-menu-item
 
@@ -283,12 +291,12 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S16 | Adapted | The action itself maintains the native touch minimum. |
 | S17 | Not applicable | The containing composite owns this behavior. |
 | S18 | Not applicable | The containing composite owns this behavior. |
-| S19 | Adapted | A held touch shows the active fill and layer for each command and link variant. Web hover and scale are outside the native control states. |
+| S19 | Adapted | With native pointer delivery enabled, the command or link shows the hover layer and elevation. Press paint scales when motion is allowed. |
 | S20 | Not applicable | The containing composite owns this behavior. |
 | S21 | Not applicable | The containing composite owns this behavior. |
-| S22 | Adapted | Native pressed paint follows the action variant. |
+| S22 | Adapted | With native pointer delivery enabled, the action uses its variant hover and pressed fill and layer. |
 | S23 | Applies | Onmars default actions use the neutral secondary button palette. |
-| S24 | Adapted | RN 0.88 hardware Space and Enter activate through the native non-pointer click without held paint. The focus ring and action result provide feedback. Device verification is pending. |
+| S24 | Adapted | Stock React Native exposes a non-pointer activation without a held press lifecycle. The focus ring and action result provide feedback. |
 | S25 | Adapted | Use href on a native item for link semantics. |
 | S26 | Adapted | Platform press and accessibility activation run the same guarded action. |
 | S27 | Adapted | A destination uses the native link role. |
@@ -329,9 +337,9 @@ Article XII covers platform dismissal, traversal and native accessibility action
 | S6 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S7 | Adapted | Android Back and Escape, iOS accessibility escape or the named close action dismiss. The overlay restores screen-reader focus to its mounted opener. |
 | S8 | Applies | An authored notification supplies its title. |
-| S9 | Adapted | Use a native invoker element for an external bell. The sheet stays open when that element changes. |
+| S9 | Adapted | Use a native invoker element for an external bell. Its resolved name supplies the disclosure action label, including text from a Pressable render function. The sheet stays open when the invoker changes. |
 | S10 | Adapted | A native modal contains platform traversal from its first presentation and requests screen-reader entry on the close action. |
-| S11 | Adapted | A programmatic opening exposes the named dialog and requests screen-reader entry on its close action. |
+| S11 | Adapted | When the modal is ready it requests screen-reader focus on its named entry once. Stock React Native owns keyboard focus for generic controls. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
 | S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter already received focus or activation in that opening. |
 

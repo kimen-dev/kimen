@@ -139,3 +139,39 @@ Feature: Searchable single and multiple choice
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S20
+  Scenario Outline: Enter resolves the query before implicit form submission
+    Given a form with a selected option and an uncommitted <query> in its combobox
+    When the user presses Enter without an active suggestion
+    Then the editor displays <display>
+    And the form submits <selection>
+
+    Examples:
+      | query                                         | display                      | selection                  |
+      | exact match for another option                | that option's label          | that option's value        |
+      | text from an editable custom field            | the trimmed custom text      | the custom value           |
+      | invalid text in a restricted field            | the selected option's label  | the selected value         |
+      | exact match for a new tag                     | an empty query and both tags | both tag values            |
+      | visible label with a conflicting option value | the visible option's label   | the visible option's value |
+      | exact option value in unfiltered results      | that option's label          | that option's value        |
+      | a value hidden by the local filter            | the selected option's label  | the selected value         |
+
+  # S21
+  Scenario Outline: An unresolved remote query keeps the current selection on Enter
+    Given a form with a selected option and a pending query with its suggestions <visibility>
+    When the user presses Enter
+    Then the editor keeps the typed query and the committed selection
+    And the form stays unsubmitted
+
+    Examples:
+      | visibility |
+      | open       |
+      | dismissed  |
+
+  # S22
+  Scenario: Holding Enter selects a suggestion once
+    Given a form with a highlighted Combobox suggestion
+    When the person holds Enter to choose the suggestion
+    Then the Combobox commits the highlighted option once
+    And the form waits for a new press before submitting

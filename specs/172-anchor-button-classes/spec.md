@@ -1,4 +1,4 @@
-# Native anchors with Kimen button styles
+# Native links and buttons with Kimen button styles
 
 **Branch** `feat/anchor-button-classes`
 
@@ -7,14 +7,16 @@
 A navigation call to action such as “Start with your agents” needs a usable
 destination and a button appearance as soon as the HTML and CSS are available.
 The landing page already uses native links to preserve navigation without
-JavaScript. This contract makes that pattern available to consumers.
+JavaScript. A form action needs a real submitter that the browser can
+activate as soon as the form is parsed.
 
 ## Public API
 
 Load `@kimen/tokens/css/anchor-button` alongside the button tokens. The same
 stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
 
-- Give an HTML anchor an `href` and set `data-ki-button` to `primary`,
+- Give an HTML anchor an `href` or use a native `button`. Set
+  `data-ki-button` to `primary`,
   `secondary`, `tertiary`, `quaternary`, `ghost` or `outline`. Prefer
   `primary`, `secondary`, `quaternary` and `ghost`. The tertiary appearance
   is retained for parity with existing button designs. An empty or
@@ -22,7 +24,7 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
 - Set `data-ki-size` to `xs`, `sm`, `md`, `lg` or `xl`. The default is `md`.
 - Set `data-ki-tone` to `neutral`, `success` or `danger`. Neutral is the default.
   Outline has one palette, as in `ki-button`.
-- Plain text supplies the link name. With leading or trailing icons, wrap the
+- Plain text supplies the control name. With leading or trailing icons, wrap the
   label in a span for the same spacing as the button's label slot. Direct
   inline SVG and `ki-icon` children use the chosen button size.
 - The anchor uses native link behavior, including navigation with Enter. Its
@@ -31,25 +33,34 @@ stylesheet is available at `@kimen/tokens/css/anchor-button.css`.
   motion, and forced colors use the system palette. The anchor uses size-token
   geometry, including compact and touch density and the extended pointer target,
   and the same hover, focus and press transitions as the button.
-- Disabled, loading and toggle belong to action controls. This stylesheet
-  styles navigation links.
+- Native buttons keep their HTML `submit`, `reset` or `button` behavior and
+  share the anchor's appearance and interaction feedback. A native submit
+  button inside a light-DOM form submits its named fields without scripts.
+  The native `disabled` state uses the Kimen unavailable palette and blocks
+  activation, including when a disabled fieldset owns the button.
+- Use `ki-button` for loading and toggle actions.
+
+## Derived from
+
+`ki-button` (spec 002) supplies the size, palette, typography and state tokens.
+The browser supplies form ownership, activation and the accessible button state.
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S4, S5, S9 | |
-| Keyboard path | S2, S5 | |
-| Assistive-tech outcome | S3 | |
-| Form participation | N/A | Native links navigate and never participate in form submission. |
-| Theming | S6, S7, S8 | |
+| Core behavior | S1, S4, S5, S9, S10, S12 | |
+| Keyboard path | S2, S5, S10 | |
+| Assistive-tech outcome | S3, S10, S12 | |
+| Form participation | S10, S11, S12 | |
+| Theming | S6, S7, S8, S13 | |
 
 ## Gherkin scenarios
 
 ```gherkin
-Feature: Native navigation with the Kimen button appearance
-  Navigation calls to action retain a destination and a button appearance
-  when the page cannot run JavaScript.
+Feature: Native links and actions with the Kimen button appearance
+  Links and form actions keep their browser behavior and their button
+  appearance when the page cannot run JavaScript.
 
   # S1
   Scenario: A call to action navigates without JavaScript
@@ -110,4 +121,31 @@ Feature: Native navigation with the Kimen button appearance
     Given a button-styled link with an empty or unrecognized variant
     When a reader views the link
     Then the link has the secondary button appearance
+
+  # S10
+  Scenario: A native button keeps its action and Kimen appearance
+    Given a styled native button labeled "Reset preferences" in a form with edited values
+    When the user activates the focused button with Space
+    Then the form returns to its initial values
+    And assistive technology exposes a button named "Reset preferences"
+
+  # S11
+  Scenario: Clicking a native submit button submits the edited values without scripts
+    Given a script-free form with topic "Early edit" and updates checked
+    When the user clicks the styled "Save preferences" button
+    Then the browser sends topic "Early edit" and updates "yes" to the form destination
+
+  # S12
+  Scenario: A disabled native button looks unavailable and cannot activate
+    Given a disabled native "Save preferences" button
+    When the user tries to activate the button
+    Then the button keeps the unavailable palette and the form stays open
+    And assistive technology exposes the button as disabled
+
+  # S13
+  Scenario: Native button paint matches Kimen in the reader's theme
+    Given a native button, link and Kimen button with the same hierarchy, intent, size and text
+    When the reader views or interacts with the controls in their theme
+    Then their available palettes, dimensions, corners and typography match
+    And focus, hover and press feedback respect the reader's appearance and motion preferences
 ```

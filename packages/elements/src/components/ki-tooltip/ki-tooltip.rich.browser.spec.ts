@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:132-rich-tooltip
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -7,6 +7,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as definePopover } from '../../../dist/components/ki-popover.js';
 import { defineCustomElement as defineTooltip } from '../../../dist/components/ki-tooltip.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -122,7 +123,7 @@ it('S2 presents direct body text and makes interactive children unavailable', as
   await expect.element(tip.getByText(body, { exact: true })).toBeVisible();
   await expect.element(page.getByRole('link', { name: 'Learn more' })).not.toBeInTheDocument();
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Next' }));
 });
 
 it('S5 opens on Tab and leaves focus on the trigger', async () => {
@@ -131,7 +132,7 @@ it('S5 opens on Tab and leaves focus on the trigger', async () => {
 
   await userEvent.tab();
 
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
   await expect.element(tip).toBeVisible();
 });
 
@@ -146,7 +147,7 @@ it('S5 shows a rich tooltip added after its trigger took focus', async () => {
   );
 
   await expect.element(page.getByRole('tooltip')).toBeVisible();
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
 });
 
 it('S6 Escape closes the focused tooltip and leaves the trigger focused', async () => {
@@ -158,7 +159,7 @@ it('S6 Escape closes the focused tooltip and leaves the trigger focused', async 
   await userEvent.keyboard('{Escape}');
 
   await expect.element(tip).not.toBeInTheDocument();
-  await expect.element(trigger).toHaveFocus();
+  await expectFocused(trigger);
 });
 
 it('S9 describes the trigger before and after focus, preserving existing descriptions', async () => {
@@ -261,25 +262,23 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   }
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S12 keeps a visible boundary in forced colours', async (test) => {
-    try {
-      if ((await media.emulateForcedColors('active')) === false) {
-        test.skip('This engine does not emulate forced colours');
-      }
-      const { trigger, tip } = mountTooltip();
-      await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
-      trigger.element().focus();
-
-      await expect.element(tip).toBeVisible();
-      const paint = getComputedStyle(tip.element());
-      expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
-      expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
-    } finally {
-      await media.emulateForcedColors(null);
+it('S12 keeps a visible boundary in forced colours', async (test) => {
+  try {
+    if ((await media.emulateForcedColors('active')) === false) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
-  });
-}
+    const { trigger, tip } = mountTooltip();
+    await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
+    trigger.element().focus();
+
+    await expect.element(tip).toBeVisible();
+    const paint = getComputedStyle(tip.element());
+    expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
+    expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
+});
 
 it('S12 opens without animation with reduced motion', async () => {
   await media.emulateReducedMotion('reduce');

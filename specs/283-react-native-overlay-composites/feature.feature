@@ -37,3 +37,9 @@ Feature: Native overlay composites
     Given a floating action with a host-provided bottom inset
     When the application draws the floating action
     Then the action fits above the inset with a 56 dp touch target
+
+  # S7
+  Scenario: A pending native FAB menu opens when its actions load
+    Given the app asks to open the Create menu before its actions load
+    When two actions become available
+    Then the menu opens once and requests focus on its first action

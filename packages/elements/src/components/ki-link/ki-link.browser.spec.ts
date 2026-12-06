@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:070-ki-link
 import tokensCss from '@kimen/tokens/css?raw';
 import pageCss from '@kimen/tokens/css/base?raw';
@@ -199,9 +200,8 @@ it('S6 underlines running text and inherits font size and weight while wrapping'
   expect(part.getClientRects().length).toBeGreaterThan(1);
 });
 
-it('S7 reveals a standalone underline on a hover-capable pointer', async ({ skip }) => {
-  if (!matchMedia('(hover: hover)').matches)
-    skip('Browser reports no hover-capable primary pointer');
+it('S7 reveals a standalone underline on a hover-capable pointer', async (context) => {
+  if (!matchMedia('(hover: hover)').matches) markBrowserNotApplicable(context, 'requires-hover');
   fixture.innerHTML =
     '<ki-link href="/changelog" underline="hover" variant="neutral">Changelog</ki-link>';
   const part = await anchor();
@@ -353,14 +353,15 @@ it('S15 gives the authored anchor one visible keyboard stop', async () => {
 
 it.for(['light', 'dark', 'more contrast'])(
   'S16 exposes one named native link and passes axe in %s',
-  async (mode, { skip }) => {
+  async (mode, context) => {
     const root = document.documentElement;
     const scheme = root.getAttribute('data-ki-color-scheme');
     await media.emulateReducedMotion('reduce');
     try {
       root.setAttribute('data-ki-color-scheme', mode === 'dark' ? 'dark' : 'light');
       if (mode === 'more contrast') {
-        if (!(await media.emulateContrast('more'))) skip('Browser cannot emulate prefers-contrast');
+        if (!(await media.emulateContrast('more')))
+          markBrowserNotApplicable(context, 'prefers-contrast');
         await expect.poll(() => matchMedia('(prefers-contrast: more)').matches).toBe(true);
       }
       fixture.innerHTML =
@@ -406,9 +407,8 @@ it.for([
   ['onmars', 'neutral'],
   ['material3', 'primary'],
   ['material3', 'neutral'],
-] as const)('S17 matches attribute link paint in %j', async ([theme, variant], { skip }) => {
-  if (!matchMedia('(hover: hover)').matches)
-    skip('Browser reports no hover-capable primary pointer');
+] as const)('S17 matches attribute link paint in %j', async ([theme, variant], context) => {
+  if (!matchMedia('(hover: hover)').matches) markBrowserNotApplicable(context, 'requires-hover');
   await media.emulateReducedMotion('reduce');
   try {
     fixture.innerHTML = `<div data-ki-theme="${theme}" style="--ki-link-hover-fg: rgb(24, 80, 112); --ki-link-neutral-hover-fg: rgb(24, 80, 112); --ki-link-font-weight: 650">

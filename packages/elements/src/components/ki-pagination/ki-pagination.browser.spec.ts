@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:100-ki-pagination
 import tokensCss from '@kimen/tokens/css?raw';
 import pageCss from '@kimen/tokens/css/base?raw';
@@ -270,10 +271,11 @@ it('S13 mirrors the direction icons in RTL without turning Previous into Next', 
   );
 });
 
-it('keeps the current page visually distinguishable under forced colors', async ({ skip }) => {
+it('keeps the current page visually distinguishable under forced colors', async (context) => {
   await media.emulateForcedColors('active');
   try {
-    if (!matchMedia('(forced-colors: active)').matches) skip('Forced-colors emulation unavailable');
+    if (!matchMedia('(forced-colors: active)').matches)
+      markBrowserNotApplicable(context, 'forced-colors-query');
     mount();
     await expect.element(numbered(5)).toBeVisible();
     const current = getComputedStyle(numbered(5).element());

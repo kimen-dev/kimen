@@ -16,6 +16,7 @@ export type KiMobileNavItemEvents = NonNullable<unknown>;
 
 export const KiMobileNavItem: StencilReactComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'iconName'> = /*@__PURE__*/ createComponent<KiMobileNavItemElement, KiMobileNavItemEvents, Components.KiMobileNavItem, 'iconName'>({
     tagName: 'ki-mobile-nav-item',
+    propResetData: "{\"defaults\":{\"countLabel\":\"{count} new\",\"current\":false},\"attributes\":{}}",
     elementClass: KiMobileNavItemElement,
     events: {} as KiMobileNavItemEvents,
     defineCustomElement: defineKiMobileNavItem,

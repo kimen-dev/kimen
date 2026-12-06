@@ -49,6 +49,7 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { defineAllComponents } from './all-components';
 import { parkPointer } from './axe';
+import { type BrowserAssertion, markBrowserNotApplicable } from './suite-applicability';
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (forcedColors: 'active' | 'none' | null) => Promise<void>;
@@ -63,10 +64,6 @@ const SETTLE_DEADLINE_MS = 2000;
 // match: headless Chromium reports `HeadlessChrome/`
 // (pointer-capability.browser.spec.ts found that out).
 const MUST_APPLY_PALETTE = navigator.userAgent.includes('Chrome/');
-
-interface SkippableTest {
-  skip: (note?: string) => void;
-}
 
 async function nextFrame(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -97,22 +94,24 @@ async function settleForcedColors(): Promise<boolean> {
   return applied();
 }
 
-/** `undefined` until the first test finds out. */
-let paletteApplies: boolean | undefined;
+/** Cache the failed capability after the first palette probe. */
+let paletteUnavailable: 'forced-palette' | 'forced-colors-query' | undefined;
 
 /** Put the page under the forced palette, or skip where the engine has none. */
-async function underForcedColors(test: SkippableTest): Promise<void> {
-  // An engine does not change its mind between tests: once it has shown that
-  // it does not apply the palette, the rest stop waiting out the deadline.
-  paletteApplies = paletteApplies !== false && (await settleForcedColors());
+async function underForcedColors(test: BrowserAssertion): Promise<void> {
+  if (paletteUnavailable !== undefined) markBrowserNotApplicable(test, paletteUnavailable);
+  const applied = await settleForcedColors();
   if (MUST_APPLY_PALETTE) {
     expect(
-      paletteApplies,
+      applied,
       'Chromium stopped applying the forced palette under emulation: nothing below is being measured',
     ).toBe(true);
   }
-  if (!paletteApplies) {
-    test.skip(`${navigator.userAgent} does not apply a forced palette under emulation`);
+  if (!applied) {
+    paletteUnavailable = matchMedia('(forced-colors: active)').matches
+      ? 'forced-palette'
+      : 'forced-colors-query';
+    markBrowserNotApplicable(test, paletteUnavailable);
   }
 }
 

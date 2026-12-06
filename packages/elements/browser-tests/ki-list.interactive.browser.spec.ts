@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:107-interactive-list
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -7,6 +8,7 @@ import { defineCustomElement as defineKiListItem } from '../dist/components/ki-l
 import { defineCustomElement as defineKiSwitch } from '../dist/components/ki-switch.js';
 import { expectAccessible, parkPointer } from './axe';
 import { mediaPreferencePollOptions } from './media-preference';
+import { expectFocused } from './release-focus';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -148,19 +150,19 @@ it('S5 roves through enabled options and leaves selection on Ana', async () => {
   );
   (page.getByRole('button', { name: 'Before' }).element() as HTMLElement).focus();
   await userEvent.tab();
-  await expect.element(page.getByRole('option', { name: 'Ana' })).toHaveFocus();
+  await expectFocused(page.getByRole('option', { name: 'Ana' }));
   await userEvent.keyboard('{ArrowDown}');
   const sara = page.getByRole('option', { name: 'Sara' });
-  await expect.element(sara).toHaveFocus();
+  await expectFocused(sara);
   await expect.element(sara).toHaveAttribute('tabindex', '0');
   await expect.element(sara).toHaveAttribute('aria-selected', 'false');
   await expect.element(page.getByRole('option', { name: 'Ana' })).toHaveAttribute('tabindex', '-1');
   await userEvent.keyboard('{End}');
-  await expect.element(page.getByRole('option', { name: 'Sol' })).toHaveFocus();
+  await expectFocused(page.getByRole('option', { name: 'Sol' }));
   await userEvent.keyboard('{Home}');
-  await expect.element(page.getByRole('option', { name: 'Ana' })).toHaveFocus();
+  await expectFocused(page.getByRole('option', { name: 'Ana' }));
   await userEvent.tab();
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
 });
 
 it('S6 Space toggles the focused option without clearing another choice', async () => {
@@ -182,7 +184,7 @@ it('S7 refined type-ahead focuses Sol without selecting it', async () => {
   const events = details(main);
   (await namedOption('Ana')).focus();
   await userEvent.keyboard('xso');
-  await expect.element(page.getByRole('option', { name: 'Sol' })).toHaveFocus();
+  await expectFocused(page.getByRole('option', { name: 'Sol' }));
   await expect
     .element(page.getByRole('option', { name: 'Sol' }))
     .toHaveAttribute('aria-selected', 'false');
@@ -348,7 +350,7 @@ it('S18 insets the selected row background and separates it from the next row', 
   }
 });
 
-it('S14 retains the selection mark and focus ring in forced colors', async ({ skip }) => {
+it('S14 retains the selection mark and focus ring in forced colors', async (context) => {
   const main = await mount(`<button tabindex="0">Before</button>${list('multiple')}`);
   const row = await namedOption('Ana');
   const indicator = part(row, 'indicator');
@@ -366,12 +368,12 @@ it('S14 retains the selection mark and focus ring in forced colors', async ({ sk
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(repaints).toBe(true);
     } else if (!repaints()) {
-      skip('This engine does not repaint author colors with a forced palette.');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     main.querySelector('button')?.focus();
     await userEvent.tab();
-    await expect.element(page.getByRole('option', { name: 'Ana' })).toHaveFocus();
+    await expectFocused(page.getByRole('option', { name: 'Ana' }));
     expect(getComputedStyle(part(row, 'item')).outlineStyle).toBe('solid');
     const paint = getComputedStyle(indicator);
     const canvas = getComputedStyle(witness).backgroundColor;

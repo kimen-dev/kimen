@@ -23,6 +23,8 @@ its row).
 | `label` | `string` | — | Rendered as the visible on-screen label AND the accessible name (S9). Mandatory for valid usage; a missing label is misuse and fails the a11y gate. |
 | `placeholder` | `string` | — | Hint shown only while the field is empty (S19); never the accessible name, never a label substitute. |
 | `value` | `string` | `''` | Property = live current text, line breaks included (S1, S2). Attribute = declared default only; never rewritten by typing; restored on form reset (S13). Programmatic assignment replaces the display and emits NO events. NOT reflected. Light-DOM text content is IGNORED — the initial text is declared through this attribute (agent note, spec Edge Cases). |
+| `maxlength` | Nonnegative integer | Unbounded | Upper bound measured in UTF-16 code units after LF normalization. Assigned drafts retain their full text. See spec [112](../../112-input-variants/spec.md). |
+| `maxlength-mode` | `soft`, `hard` | `soft` | Web hard mode sets `maxlength` on the inner textarea. The browser owns paste, composition, selection and undo. Soft mode reports an exceeded maximum through form validity. |
 | `name` | `string` | — | Form-data key for the submitted text (S12). Omitted → no entry. |
 | `rows` | `number` (positive integer) | `2` | Fixes the visible line count and therefore the field height (S3): no auto-grow, no user resize handle in v1 (founder-approved 2026-07-08). Non-numeric or invalid values fall back to the default (S6). |
 | `required` | `boolean` | `false` | Empty field blocks submission and reports a missing value (S14); exposed to AT (S10); readonly exempts (FR-006). |
@@ -103,6 +105,5 @@ Guarantees:
 First release of the element (pre-1.0 line); purely additive — no existing
 API changes. Removing or renaming anything above after first publish is
 MAJOR per Art. IX. Deferred additive candidates recorded by the spec:
-auto-grow, user resize handle, `maxlength` + character counter (deferred
-together, gate-1 question), helper/supporting text, on-screen validation
+auto-grow, user resize handle, helper/supporting text, on-screen validation
 messages, affix slots, size axis.

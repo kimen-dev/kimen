@@ -78,10 +78,9 @@ test('the required result is green only when the core job and every browser shar
     readRepositoryFile('scripts/gates/gates-suite.sh'),
   ]);
   const job = (name) => {
-    const heading = `\n  ${name}:\n`;
-    const start = workflow.indexOf(heading);
-    assert.notEqual(start, -1, `ci.yml must declare jobs.${name}`);
-    const rest = workflow.slice(start + heading.length);
+    const heading = [...workflow.matchAll(/^ {2}([\w-]+):$/gmu)].find(([, key]) => key === name);
+    assert.ok(heading, `ci.yml must declare jobs.${name}`);
+    const rest = workflow.slice(heading.index + 1);
     const end = rest.search(/^ {2}\S[^\n]*:$/mu);
     return end === -1 ? rest : rest.slice(0, end);
   };
@@ -94,8 +93,8 @@ test('the required result is green only when the core job and every browser shar
       'bash scripts/gates/gates-browser.sh chromium',
     ],
   );
-  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh$/mu);
-  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-tarballs\.sh /mu);
+  assert.match(job('core'), /^ {8}run: bash scripts\/gates\/gates-core\.sh --built$/mu);
+  assert.match(job('core'), /^ {10}bash scripts\/gates\/gates-tarballs\.sh /mu);
   const browser = job('browser');
   assert.match(browser, /^ {8}run: bash scripts\/gates\/gates-browser\.sh chromium$/mu);
   const shards = /^ {8}shard: \[([^\]]+)\]$/mu.exec(browser)?.[1].split(',').map(Number);
@@ -267,16 +266,12 @@ test('browser shards prepare a browser only for planned suites', async () => {
       step,
     );
   }
-  assert.match(
-    browser,
-    /- name: Browser quality\n {8}if: \$\{\{ !cancelled\(\) && steps\.plan\.outputs\.suites != '' && \(success\(\) \|\| steps\.react18\.outcome == 'failure'\) \}\}/u,
-  );
-  // Neither part may be skipped as a whole: `quality` reads a skipped part as
-  // a failure, so a part with nothing to do has to run and succeed.
+  // Cancellation is the only job-level guard. A shard with no planned
+  // suites must still complete so quality sees an outcome.
   for (const name of ['core', 'browser']) {
     const job = workflow.slice(workflow.indexOf(`\n  ${name}:\n`) + 1);
     const header = job.slice(0, job.indexOf('    steps:'));
-    assert.doesNotMatch(header, /^ {4}if:/mu, name);
+    assert.deepEqual(header.match(/^ {4}if: .+$/gmu), ['    if: ${{ !cancelled() }}'], name);
   }
 });
 

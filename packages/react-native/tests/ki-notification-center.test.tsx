@@ -2,7 +2,7 @@
 // @spec:198-ki-notification-center
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { KiNotification } from '@kimen/react-native/ki-notification';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
@@ -35,6 +35,9 @@ it.each([true, false])(
   'S10 S11 requests screen-reader entry to the native close action with initial open=%s',
   async (initiallyOpen) => {
     const { focus, nativeTag, restore } = mockScreenReaderTarget('Close feed');
+    const hardware = jest
+      .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+      .mockClear();
     const center = (open: boolean) => (
       <KiNotificationCenter open={open} closeLabel="Close feed" items={feed} />
     );
@@ -48,6 +51,7 @@ it.each([true, false])(
       expect(focus).not.toHaveBeenCalled();
       await fireEvent(modal(), 'show');
       expect(focus).toHaveBeenCalledWith(nativeTag);
+      expect(hardware).not.toHaveBeenCalled();
     } finally {
       restore();
     }
@@ -183,3 +187,39 @@ it('S6 S7 S8 S9 accepts native declarations and replaces an external invoker wit
   expect(screen.queryByTestId('kimen-composite-sheet')).toBeNull();
   expect(action('History')).toBeEnabled();
 });
+
+it.each(['text', 'nested', 'render prop'] as const)(
+  'S9 names an Android disclosure for a %s external bell',
+  async (kind) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const plate = (accessibilityLabel?: string) => (
+      <KiNotificationCenter
+        for={
+          <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+            {kind === 'text' ? (
+              <Text>Activity</Text>
+            ) : kind === 'nested' ? (
+              <View>
+                <Text>Activity</Text>
+              </View>
+            ) : (
+              () => (
+                <View>
+                  <Text>Activity</Text>
+                </View>
+              )
+            )}
+          </Pressable>
+        }
+      />
+    );
+    const view = await renderOverlay(plate());
+    expect(action('Activity').props.accessibilityActions).toEqual([
+      { name: 'kimen-expand', label: 'Expand Activity' },
+    ]);
+    await view.rerender(overlayTheme(plate('History')));
+    expect(action('History').props.accessibilityActions).toEqual([
+      { name: 'kimen-expand', label: 'Expand History' },
+    ]);
+  },
+);

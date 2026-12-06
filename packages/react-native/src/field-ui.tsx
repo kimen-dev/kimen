@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
 import { Platform, Text, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
@@ -31,8 +31,14 @@ export function fieldHint(...parts: (string | undefined)[]): string | undefined 
   );
 }
 
-export function fieldName(label: string, instruction: string | undefined): string {
-  return instruction ? `${label} ${instruction}` : label;
+export function fieldName(
+  label: string,
+  instruction: string | undefined,
+  question?: string,
+): string {
+  const prompt = question?.trim();
+  const name = prompt ? [prompt, label.trim()].filter(Boolean).join(' ') : label;
+  return instruction ? `${name} ${instruction}` : name;
 }
 
 export function FieldMessage({
@@ -62,6 +68,7 @@ export function FieldMessage({
 }
 
 export function FieldGroupLabel({
+  target,
   role,
   label,
   accessibilityLabel = label,
@@ -73,6 +80,7 @@ export function FieldGroupLabel({
   style,
 }: {
   readonly accessibilityLabel?: string;
+  readonly target?: RefObject<ComponentRef<typeof View> | null>;
   readonly role: 'group' | 'radiogroup';
   readonly label: string;
   readonly hidden: boolean;
@@ -84,6 +92,7 @@ export function FieldGroupLabel({
 }): ReactElement {
   return (
     <View
+      ref={target}
       {...fieldPassiveFocus(Platform.OS)}
       role={role}
       accessibilityState={{ disabled }}

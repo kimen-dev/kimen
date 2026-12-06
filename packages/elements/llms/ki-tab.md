@@ -66,7 +66,7 @@ inline with it.
 ## Attributes
 
 - `disabled` (boolean, default false): Prevents selection by every modality and exposes the unavailable state.
-- `selected` (boolean, default false): Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+- `selected` (boolean, default false): Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab-panel`. The first tab with a value owns it; later duplicates render but are not selectable.
 
 ## Slots

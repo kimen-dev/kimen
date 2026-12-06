@@ -16,6 +16,7 @@ export type KiSegmentEvents = NonNullable<unknown>;
 
 export const KiSegment: StencilReactComponent<KiSegmentElement, KiSegmentEvents, Components.KiSegment, 'value'> = /*@__PURE__*/ createComponent<KiSegmentElement, KiSegmentEvents, Components.KiSegment, 'value'>({
     tagName: 'ki-segment',
+    propResetData: "{\"defaults\":{\"disabled\":false},\"attributes\":{\"accessibleLabel\":\"aria-label\"}}",
     elementClass: KiSegmentElement,
     events: {} as KiSegmentEvents,
     defineCustomElement: defineKiSegment,

@@ -12,10 +12,11 @@
 // AND something else in this repository measures the same pixels.
 import axe from 'axe-core';
 import { expect } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 import { settleEntryMotion } from './axe-motion';
 import {
   hasEmptySceneTextClip,
+  isKimenSvgText,
   isSceneSvgText,
   measureKeycapContrast,
   sceneCaptionMeasurement,
@@ -24,6 +25,7 @@ import {
   verifiesHtmlTextContrast,
   verifiesNativeSwitchMark,
 } from './contracts';
+import { verifiesPaintedLabel } from './painted-label';
 import { verifiesWorkflowPaint } from './workflow-paint';
 
 export { settleEntryMotion } from './axe-motion';
@@ -46,6 +48,8 @@ interface IncompleteDetail {
   key: string;
   target: string;
   allowed: boolean;
+  trigger?: HTMLButtonElement;
+  label?: SVGTextElement | HTMLElement;
   overlap?: HTMLElement;
 }
 
@@ -74,14 +78,51 @@ async function hasVerifiedTooltipOverlap(trigger: HTMLButtonElement): Promise<bo
 
   // Remove only the tooltip's hidden box. The trigger must actually pass with
   // all other paint in place, including overlays that axe cannot name.
-  const display = bubble.style.getPropertyValue('display');
-  const priority = bubble.style.getPropertyPriority('display');
-  bubble.style.setProperty('display', 'none', 'important');
+  return recheckButtonContrast(trigger, bubble, 'display', 'none');
+}
+
+async function hasVerifiedShowMoreOverlap(trigger: HTMLButtonElement): Promise<boolean> {
+  const root = trigger.getRootNode();
+  const id = trigger.getAttribute('aria-controls');
+  if (
+    !(root instanceof ShadowRoot) ||
+    root.host.localName !== 'ki-show-more' ||
+    !trigger.matches('[part="toggle"][aria-expanded="false"]') ||
+    !id
+  )
+    return false;
+  const clip = root.getElementById(id);
+  if (
+    !clip?.matches('[part="content"].clamped.fade') ||
+    getComputedStyle(clip).overflowY !== 'hidden' ||
+    clip.getBoundingClientRect().bottom > trigger.getBoundingClientRect().top
+  )
+    return false;
+  // Axe sees the overflowing descendants' boxes. The clip ends above the
+  // toggle, so removing its paint cannot change the background of that label.
+  return recheckButtonContrast(trigger, clip, 'visibility', 'hidden', () =>
+    verifiesPaintedLabel(trigger, commands.captureLabelPaint),
+  );
+}
+
+async function recheckButtonContrast(
+  trigger: HTMLButtonElement,
+  occluder: HTMLElement,
+  property: 'display' | 'visibility',
+  value: string,
+  verifyPaint?: () => Promise<boolean>,
+): Promise<boolean> {
+  const original = occluder.style.getPropertyValue(property);
+  const priority = occluder.style.getPropertyPriority(property);
+  occluder.style.setProperty(property, value, 'important');
   try {
     const { passes } = await axe.run(trigger, { runOnly: ['color-contrast'], elementRef: true });
-    return passes.some((rule) => rule.nodes.some((node) => node.element === trigger));
+    return (
+      passes.some((rule) => rule.nodes.some((node) => node.element === trigger)) &&
+      (verifyPaint === undefined || (await verifyPaint()))
+    );
   } finally {
-    bubble.style.setProperty('display', display, priority);
+    occluder.style.setProperty(property, original, priority);
   }
 }
 
@@ -162,6 +203,30 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             ? String((check.data as { messageKey?: unknown }).messageKey)
             : 'unspecified';
         const key = `${finding.id}/${messageKey}`;
+        if (key === 'color-contrast/bgOverlap') {
+          const root = node.element?.getRootNode();
+          const showMore = root instanceof ShadowRoot && root.host.localName === 'ki-show-more';
+          const caption =
+            root instanceof ShadowRoot &&
+            (root.host.localName.startsWith('ki-scene-') ||
+              root.host.localName === 'ki-explainer') &&
+            node.element instanceof HTMLElement &&
+            node.element.matches('.scene-layers + [part="caption"][aria-live="polite"]')
+              ? node.element
+              : null;
+          const label =
+            node.element instanceof SVGTextContentElement && isKimenSvgText(node.element)
+              ? node.element.closest<SVGTextElement>('text')
+              : caption;
+          return {
+            key,
+            target: String(node.target),
+            allowed: false,
+            ...(label && { label }),
+            ...(node.element instanceof HTMLButtonElement && { trigger: node.element }),
+            ...(node.element instanceof HTMLElement && !showMore && { overlap: node.element }),
+          };
+        }
         // Axe asks for manual review whenever an invoker has both popup and
         // controls semantics, even when the reference is valid. Verify the
         // actual menu reference and expanded state on the reported control.
@@ -336,10 +401,14 @@ export async function expectAccessible(
   expect(results.violations).toEqual([]);
 
   const untriaged: Pick<IncompleteDetail, 'key' | 'target'>[] = [];
-  for (const { allowed, key, target, overlap } of detailsOf(results)) {
+  for (const { allowed, key, target, trigger, label, overlap } of detailsOf(results)) {
     if (
       !allowed &&
-      !(overlap instanceof HTMLButtonElement && (await hasVerifiedTooltipOverlap(overlap))) &&
+      !(label && (await verifiesPaintedLabel(label, commands.captureLabelPaint))) &&
+      !(
+        trigger &&
+        ((await hasVerifiedTooltipOverlap(trigger)) || (await hasVerifiedShowMoreOverlap(trigger)))
+      ) &&
       !verifiesHtmlTextContrast(overlap) &&
       !(key === 'color-contrast/bgOverlap' && overlap && (await verifiesWorkflowPaint(overlap)))
     ) {

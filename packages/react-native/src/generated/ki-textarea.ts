@@ -10,7 +10,7 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  *
  * When to use: Edit multiline text, optionally with a character count.
  *
- * When NOT to use: Use an application-owned form to collect and submit values.
+ * When NOT to use: Use KiForm to collect named native fields and validate them before submission.
  */
 export interface KiTextareaProps {
   /**
@@ -54,10 +54,12 @@ export interface KiTextareaProps {
   disabled?: boolean;
   /**
    * Message shown in place of the help text once the person's answer fails a
-   * constraint (`required` or a length limit), and the field's `validationMessage`. Say how to
-   * fix the answer. Without it the browser's own message shows, in the
-   * browser's language. An error set with `custom-error` or
-   * `setCustomValidity` outranks it.
+   * constraint (`required` or a length limit), and the field's `validationMessage`.
+   * Say how to fix the answer. Without it, Kimen selects a message for the
+   * field's HTML language when supported, falling back to the browser message
+   * for missing or short answers when available and to English otherwise.
+   * An error set with `custom-error`
+   * or `setCustomValidity` outranks it.
    * When NOT to use: do not use it for server-side or cross-field errors; set
    * `custom-error` or call `setCustomValidity` for those.
    */
@@ -86,7 +88,7 @@ export interface KiTextareaProps {
    */
   labelHint?: string | undefined;
   /**
-   * Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode caps user edits. Both modes keep host-supplied drafts and expose a length error when the draft exceeds the maximum. The application owns submission.
+   * Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode uses the platform limit, which can count CRLF before line endings are normalized. Both modes validate host-supplied drafts. The application owns submission.
    */
   maxlength?: number | undefined;
   /**
@@ -105,10 +107,17 @@ export interface KiTextareaProps {
    */
   maxlengthMode?: "hard" | "soft" | undefined;
   /**
-   * Native minimum length in UTF-16 code units for a nonempty user edit.
+   * Minimum length in UTF-16 code units for nonempty normalized text,
+   * including values assigned by the host.
    * When to use: require a minimum number of characters in an answer.
    */
   minlength?: number | undefined;
+  /**
+   * Form-data key used when the textarea submits with a form.
+   * When to use: provide for fields whose text must be included in FormData.
+   * When NOT to use: omit for display-only or client-only fields.
+   */
+  name?: string | undefined;
   /**
    * Hint shown while the textarea is empty.
    * When to use: add an example or short formatting hint. When NOT to use: do
@@ -174,6 +183,12 @@ export interface KiTextareaProps {
    * On each user edit.
    */
   onInput?: (detail: { value: string }) => void;
+  /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string;
 }
 
 const KiTextareaDefaults = {
@@ -189,10 +204,10 @@ const KiTextareaDefaults = {
   value: "",
 } as const satisfies Partial<KiTextareaProps>;
 
-export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean } } & { requiredInstruction: string | undefined } {
+export function resolveKiTextareaProps(props: KiTextareaProps): KiTextareaProps & Required<Pick<KiTextareaProps, keyof typeof KiTextareaDefaults>> & { provided: { value: boolean; maxlengthErrorText: boolean } } & { requiredInstruction: string | undefined } {
   return {
     ...resolvePropDefaults(props, KiTextareaDefaults),
-    provided: { value: props.value !== undefined },
+    provided: { value: props.value !== undefined, maxlengthErrorText: props.maxlengthErrorText !== undefined },
     requiredInstruction: props.required ? props.labelHint?.trim() || "(required)" : undefined,
   };
 }

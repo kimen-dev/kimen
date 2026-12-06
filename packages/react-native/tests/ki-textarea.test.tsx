@@ -1,16 +1,24 @@
 // @native:ki-textarea
 // @spec:004-ki-textarea
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { KiTextarea } from '@kimen/react-native/ki-textarea';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-textarea';
-import { fields, renderFields } from './fields-support.js';
+import {
+  expectMaterialFieldGeometry,
+  expectOnmarsFieldGeometry,
+  fields,
+  fieldSizes,
+  renderFields,
+} from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 const editor = () => screen.getByLabelText(/^Instructions(?: \(required\))?$/u);
@@ -79,7 +87,7 @@ it('S4 S5 S7 S10 S11 S21 S22 S25 exposes editable, focusable and autofill state'
   expect(input).not.toHaveBeenCalled();
 });
 
-it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling in RTL', async () => {
+it('S3 S6 S17 S18 S24 S28 applies sized rows, scheme and error styling in RTL', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const shell = () =>
     first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
@@ -113,4 +121,86 @@ it('S3 S6 S17 S18 S24 S26 S27 S28 applies sized rows, scheme and error styling i
   expect(styles(shell()).borderBottomWidth).toBeGreaterThan(
     Number(styles(shell()).borderStartWidth),
   );
+});
+
+it.each(fieldSizes)(
+  'S26 preserves onmars %s corners and bottom edge while showing focus',
+  (size, radius) =>
+    expectOnmarsFieldGeometry(
+      (appearance) => <KiTextarea label="Geometry" size={size} appearance={appearance} />,
+      [tokens],
+      radius,
+    ),
+);
+
+it.each(fieldSizes.map(([size]) => size))(
+  'S27 keeps Material 3 %s geometry and thickens the filled focus indicator',
+  (size) =>
+    expectMaterialFieldGeometry(
+      (appearance) => <KiTextarea label="Geometry" size={size} appearance={appearance} />,
+      [materialTokens],
+      'ki-textarea',
+    ),
+);
+
+it.each(['', 'saved\nnotes'])(
+  'S22 paints an Android read-only field on focus and clears it on blur (%j)',
+  async (value) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const input = jest.fn();
+    await renderFields(<KiTextarea label="Instructions" value={value} readonly onInput={input} />, [
+      tokens,
+    ]);
+    const hasRing = () => hosts('View').some((node) => Number(styles(node).outlineWidth) > 0);
+    expect(hasRing()).toBe(false);
+    await fireEvent(editor(), 'focus');
+    expect(hasRing()).toBe(true);
+    await fireEvent.changeText(editor(), 'edited');
+    expect(input).not.toHaveBeenCalled();
+    await fireEvent(editor(), 'blur');
+    expect(hasRing()).toBe(false);
+  },
+);
+
+it('S12 S13 S14 S16 S23 submits multiline and readonly text, validates and resets', async () => {
+  const form = await renderAuthoredForm(
+    <>
+      <KiTextarea
+        {...{ name: 'note', defaultValue: 'initial' }}
+        label="Note"
+        required
+        errorText="Write a note"
+      />
+      <KiTextarea {...{ name: 'readonly' }} label="Readonly" readonly value="kept" />
+      <KiTextarea {...{ name: 'disabled' }} label="Disabled" disabled value="ignored" />
+    </>,
+    [tokens],
+  );
+  const editor = screen.getByLabelText('Note', { exact: false });
+  await fireEvent.changeText(editor, '');
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Note: Write a note' })).toBeTruthy();
+  await fireEvent.changeText(editor, 'First\nSecond');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({
+    values: { note: 'First\nSecond', readonly: 'kept' },
+  });
+  await form.reset();
+  expect(await form.entries()).toEqual([
+    ['note', 'initial'],
+    ['readonly', 'kept'],
+  ]);
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiTextarea {...{ name: 'choice' }} label="Choice" value="north" required />
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByLabelText('Choice', { exact: false })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });

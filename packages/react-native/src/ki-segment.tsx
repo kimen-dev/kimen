@@ -7,6 +7,7 @@ import { formInk, formPressed } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSegmentProps } from './generated/ki-segment.js';
 import type { KiSegmentProps } from './generated/ki-segment.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { SegmentItemContext } from './segment-context.js';
 import { useComponentTheme } from './theme-context.js';
@@ -107,9 +108,22 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
           )}
           {options.start != null && (
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {overlayTextRuns(options.start).map((item, index) =>
-                typeof item === 'string' ? <Text key={index}>{item}</Text> : item.node,
-              )}
+              <GlyphPresentationContext.Provider
+                value={{
+                  color: pressed ? tokens['ki-text-high-em'] : ink,
+                  size: tokens['ki-segment-icon-size'],
+                }}
+              >
+                {overlayTextRuns(options.start).map((item, index) =>
+                  typeof item === 'string' ? (
+                    <Text key={index} style={{ color: ink }}>
+                      {item}
+                    </Text>
+                  ) : (
+                    item.node
+                  ),
+                )}
+              </GlyphPresentationContext.Provider>
             </View>
           )}
           <Text

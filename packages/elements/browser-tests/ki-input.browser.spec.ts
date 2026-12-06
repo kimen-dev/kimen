@@ -726,6 +726,88 @@ describe('ki-input in a real browser', () => {
     },
   );
 
+  it.each(['text', 'time'])(
+    'S8 Enter from the %s field commits the time without submitting a mixed buttonless form',
+    async (source) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = `
+        <ki-input label="Email" name="email"></ki-input>
+        <ki-time-input label="Start time" name="start" lang="en-GB"></ki-time-input>`;
+      document.body.append(form);
+      let submissions = 0;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions += 1;
+      });
+
+      await page.getByRole('combobox', { name: 'Start time' }).fill('9:17');
+      if (source === 'text') await page.getByRole('textbox', { name: 'Email' }).click();
+      await userEvent.keyboard('{Enter}');
+
+      await expect.poll(() => new FormData(form).get('start')).toBe('09:17');
+      expect(submissions).toBe(0);
+    },
+  );
+
+  it('S8 Enter in a mixed buttonless form commits the verification code without submitting', async () => {
+    cleanup();
+    const form = document.createElement('form');
+    form.innerHTML = `
+      <ki-input label="Email" name="email"></ki-input>
+      <ki-code-input label="Verification code" name="code"></ki-code-input>`;
+    document.body.append(form);
+    let submissions = 0;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions += 1;
+    });
+
+    await page.getByRole('textbox', { name: 'Verification code' }).fill('042911');
+    await userEvent.keyboard('{Enter}');
+
+    expect(new FormData(form).get('code')).toBe('042911');
+    expect(submissions).toBe(0);
+  });
+
+  it.each([
+    {
+      tag: 'ki-date-picker',
+      markup:
+        '<ki-date-picker label="Field" name="value" locale="en-GB" value="2026-11-12"></ki-date-picker>',
+      input: '18/11/2026',
+      value: '2026-11-18',
+    },
+    {
+      tag: 'ki-combobox',
+      markup:
+        '<ki-combobox label="Field" name="value" value="a"><ki-option value="a">Alpha</ki-option></ki-combobox>',
+      input: '',
+      value: 'a',
+    },
+  ])(
+    'S8 Enter submits when $tag is the only blocking field',
+    async ({ tag, markup, input, value }) => {
+      cleanup();
+      const form = document.createElement('form');
+      form.innerHTML = markup;
+      document.body.append(form);
+      const submissions: (FormDataEntryValue | null)[] = [];
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submissions.push(new FormData(form).get('value'));
+      });
+      const field = form.querySelector(tag);
+      await expect.poll(() => field?.shadowRoot?.querySelector('input')).toBeTruthy();
+      const editor = field?.shadowRoot?.querySelector('input');
+      editor?.focus();
+      if (input) editor?.select();
+      if (input) await userEvent.keyboard(input);
+      await userEvent.keyboard('{Enter}');
+      expect(submissions).toEqual([value]);
+    },
+  );
+
   it.each<{
     description: string;
     fields: [string, Record<string, string>][];
@@ -878,30 +960,49 @@ describe('ki-input in a real browser', () => {
     },
   );
 
-  it.each([true, false])(
-    'S8 Enter respects a sole Kimen submit action (disabled: %s)',
-    async (disabled) => {
+  it.each([
+    { disabled: true, source: 'text', shadow: '' },
+    { disabled: false, source: 'text', shadow: '' },
+    { disabled: true, source: 'number', shadow: '' },
+    { disabled: false, source: 'number', shadow: '' },
+    { disabled: false, source: 'number', shadow: 'append' },
+    { disabled: false, source: 'number', shadow: 'requestSubmit' },
+    { disabled: false, source: 'number', shadow: 'submit' },
+  ])(
+    'S8 Enter from $source respects a sole Kimen submit action (disabled: $disabled, shadow: $shadow)',
+    async ({ disabled, source, shadow }) => {
       cleanup();
       const form = document.createElement('form');
       form.innerHTML = `<ki-button type="submit" name="action" value="save" ${disabled ? 'disabled' : ''}>Save</ki-button>`;
       document.body.append(form);
-      const input = requireInput(await mount({ label: 'Email', name: 'email' }, form));
+      if (source === 'number') {
+        form.insertAdjacentHTML(
+          'beforeend',
+          '<ki-number-input name="amount" label="Amount" max="40"></ki-number-input>',
+        );
+        await page.getByRole('spinbutton', { name: 'Amount' }).fill('42');
+      } else {
+        requireInput(await mount({ label: 'Email', name: 'email' }, form)).focus();
+      }
+      if (shadow) {
+        form.insertAdjacentHTML('beforeend', `<input type="hidden" name="${shadow}">`);
+      }
       const button = form.querySelector('ki-button');
       if (!button) throw new Error('Missing Kimen submit action');
       await expect.poll(() => button.shadowRoot?.querySelector('button')?.disabled).toBe(disabled);
       const clicks: MouseEvent[] = [];
-      const submissions: (FormDataEntryValue | null)[] = [];
+      const submissions: (FormDataEntryValue | null)[][] = [];
       button.addEventListener('click', (event) => clicks.push(event));
       form.addEventListener('submit', (event) => {
         event.preventDefault();
-        submissions.push(new FormData(form, event.submitter).get('action'));
+        const values = new FormData(form, event.submitter);
+        submissions.push([values.get('action'), values.get('amount')]);
       });
 
-      input.focus();
       await userEvent.keyboard('{Enter}');
 
       expect(clicks).toHaveLength(disabled ? 0 : 1);
-      expect(submissions).toEqual(disabled ? [] : ['save']);
+      expect(submissions).toEqual(disabled ? [] : [['save', source === 'number' ? '40' : null]]);
     },
   );
 
@@ -1084,6 +1185,30 @@ describe('ki-input in a real browser', () => {
 
     expect(submissions).toBe(0);
     expect(el.matches(':invalid')).toBe(true);
+  });
+
+  it.each([
+    ['example.test/path', false],
+    ['https://example.test:99999', false],
+    ['https://example.test/path', true],
+    ['mailto:team@example.test', true],
+  ])('S28 submits a URL only when it is absolute and valid (%s)', async (value, valid) => {
+    cleanup();
+    const form = document.createElement('form');
+    form.append(submitButton());
+    document.body.append(form);
+    const field = await mount({ label: 'Site', name: 'site', type: 'url', value }, form);
+    const submissions: FormDataEntryValue[] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submissions.push(...new FormData(form).getAll('site'));
+    });
+
+    form.requestSubmit();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(field.matches(':invalid')).toBe(!valid);
+    expect(submissions).toEqual(valid ? [value] : []);
   });
 
   it('S16 material3 restyles the field through component tokens alone', async () => {

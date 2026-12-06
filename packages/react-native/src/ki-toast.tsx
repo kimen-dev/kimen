@@ -3,8 +3,9 @@ import '#kimen-glyph/x';
 import { isToastTone, TONE_GLYPHS } from '#kimen-shared/ki-toast-glyphs';
 import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timing';
 import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Animated, Text, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { Animated, Platform, Text, View } from 'react-native';
+import { useNativeFocus } from './native-focus.js';
 import Svg, { Path } from 'react-native-svg';
 
 import { canonicalGenUiViews } from './genui-registry.js';
@@ -12,11 +13,15 @@ import { Control } from './control.js';
 import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
+import { legacyElevation } from './legacy-elevation.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiToastProps } from './generated/ki-toast.js';
 import { KiButton } from './ki-button.js';
 import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayContent } from './overlay-content.js';
+import { useOverlayEscape } from './overlay-escape.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 import { useToastAccessibility } from './toast-accessibility.js';
@@ -39,11 +44,20 @@ function ToastAction({ action, dismiss }: { action: ReactNode; dismiss: () => vo
   return cloneElement(action, overlayActivation(action.props, dismiss));
 }
 
-function ToastDismiss({ label, dismiss }: { label: string; dismiss: () => void }) {
+function ToastDismiss({
+  label,
+  dismiss,
+  controlRef,
+}: {
+  label: string;
+  dismiss: () => void;
+  controlRef?: Ref<OverlayFocusTarget> | undefined;
+}) {
   const { tokens } = useComponentTheme('ki-icon-button');
   return (
     <Control
       label={label}
+      controlRef={controlRef}
       role="button"
       variant="quaternary"
       tone="neutral"
@@ -71,22 +85,25 @@ export function KiToast(props: KiToastProps) {
     dismissed: requested,
     duration,
     heading,
+    onDismissFocus,
     onKiDismiss,
     queued,
     tone: requestedTone,
   } = resolveKiToastProps(props);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-toast');
+  const { direction, increasedContrast, reducedMotion, reducedTransparency, tokens } =
+    useComponentTheme('ki-toast');
   const stack = use(ToastStack);
   const [dismissed, setDismissed] = useState(requested === true);
   const [previous, setPrevious] = useState(requested);
-  const [focused, setFocused] = useState(false);
   const [hovering, setHovering] = useState(false);
   if (previous !== requested) {
     setPrevious(requested);
     setDismissed(requested === true);
   }
   const active = !dismissed && !queued;
+  const { focused, focusEvents } = useNativeFocus(active, stack?.onFocus);
   const leaving = useRef<KiToastDismissDetail['reason'] | null>(null);
+  const restoreFocus = useRef(false);
   const role = liveRoleForTone(requestedTone);
   const foreground = useAppForeground();
   const hasAction = action != null;
@@ -104,20 +121,31 @@ export function KiToast(props: KiToastProps) {
     if ((present && !queued) || leaving.current === null) return;
     const reason = leaving.current;
     leaving.current = null;
+    if (restoreFocus.current) {
+      restoreFocus.current = false;
+      onDismissFocus?.();
+    }
     onKiDismiss?.({ reason });
-  }, [present, queued, onKiDismiss]);
+  }, [present, queued, onDismissFocus, onKiDismiss]);
 
   const { timeout, pending } = useToastAccessibility(active, message, role === 'alert', timing);
 
   function leave(reason: KiToastDismissDetail['reason']) {
     if (!active || leaving.current) return;
     leaving.current = reason;
+    if (focused || (Platform.OS === 'ios' && reason !== 'timeout')) {
+      if (stack) stack.onDismissFocused();
+      else restoreFocus.current = true;
+    }
     stack?.onEngage(false);
-    stack?.onFocus(false);
-    setFocused(false);
+    focusEvents.onBlur();
     setHovering(false);
     setDismissed(true);
   }
+
+  useOverlayEscape(active && focused, () => {
+    leave('escape');
+  });
 
   useToastCountdown(
     timeout,
@@ -131,6 +159,8 @@ export function KiToast(props: KiToastProps) {
   if (!present || queued) return null;
 
   const ink = tokens['ki-toast-fg'];
+  const shadow = tokens['ki-toast-shadow'];
+  const elevation = legacyElevation(shadow);
   const gap = tokens['ki-toast-gap'];
   const padding = tokens['ki-toast-padding'];
   const iconSize = tokens['ki-toast-icon-size'];
@@ -139,14 +169,8 @@ export function KiToast(props: KiToastProps) {
       pointerEvents={active ? 'auto' : 'none'}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
-      onFocusCapture={() => {
-        setFocused(true);
-        stack?.onFocus(true);
-      }}
-      onBlurCapture={() => {
-        setFocused(false);
-        stack?.onFocus(false);
-      }}
+      onFocusCapture={focusEvents.onFocus}
+      onBlurCapture={focusEvents.onBlur}
       onPointerEnter={({ nativeEvent }) => {
         if (nativeEvent.pointerType === 'touch') return;
         setHovering(true);
@@ -171,12 +195,21 @@ export function KiToast(props: KiToastProps) {
         borderColor: tokens['ki-toast-border'],
         borderWidth: tokens['ki-toast-border-width'],
         backgroundColor: tokens['ki-toast-bg'],
-        boxShadow: [...tokens['ki-toast-shadow']],
+        experimental_backgroundImage:
+          increasedContrast || reducedTransparency
+            ? undefined
+            : gradientPaint(tokens['ki-toast-bg-image'], ink),
+        elevation,
+        boxShadow: elevation === undefined ? [...shadow] : undefined,
       }}
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Svg width={iconSize} height={iconSize} viewBox="0 0 20 20" accessible={false}>
-          <Path d={TONE_GLYPHS[tone]} fill={tokens[`ki-toast-${tone}-icon`]} fillRule="evenodd" />
+          <Path
+            d={TONE_GLYPHS[tone]}
+            fill={increasedContrast ? ink : tokens[`ki-toast-${tone}-icon`]}
+            fillRule="evenodd"
+          />
         </Svg>
       </View>
       <View style={{ flex: 1, gap }}>
@@ -214,6 +247,7 @@ export function KiToast(props: KiToastProps) {
       {dismissible && (
         <ToastDismiss
           label={dismissLabel}
+          controlRef={active ? stack?.registerDismiss : undefined}
           dismiss={() => {
             leave('button');
           }}

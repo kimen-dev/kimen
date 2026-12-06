@@ -6,24 +6,19 @@ yoga=node_modules/react-native/ReactCommon/yoga
 compiler="${CXX:-c++}"
 
 without_yoga() {
-  local reason="$1"
-  shift
-  printf 'Skipping the 200%% note layout test because %s.\n' "$reason"
-  KIMEN_NOTE_YOGA='' KIMEN_NOTE_YOGA_UNAVAILABLE="$reason" pnpm exec jest --runInBand "$@"
+  printf 'Native Yoga layout probe is required but %s.\n' "$1" >&2
+  exit 1
 }
 
 if ! command -v "$compiler" >/dev/null ||
    ! printf '' | "$compiler" -std=c++20 -x c++ -fsyntax-only - >/dev/null 2>&1; then
-  without_yoga 'a C++20 compiler is unavailable' "$@"
-  exit
+  without_yoga 'a C++20 compiler is unavailable'
 fi
 if [ ! -f "$yoga/yoga/Yoga.h" ]; then
-  without_yoga 'the installed React Native does not include Yoga sources' "$@"
-  exit
+  without_yoga 'the installed React Native does not include Yoga sources'
 fi
 if ! output="$(mktemp -d "${TMPDIR:-/tmp}/kimen-note-yoga.XXXXXX" 2>/dev/null)"; then
-  without_yoga 'a writable temporary directory is unavailable' "$@"
-  exit
+  without_yoga 'a writable temporary directory is unavailable'
 fi
 trap 'rm -rf "$output"' EXIT
 sources=()
@@ -31,5 +26,6 @@ while IFS= read -r source; do
   sources+=("$source")
 done < <(find "$yoga/yoga" -type f -name '*.cpp')
 
-"$compiler" -std=c++20 -I "$yoga" tests/fixtures/note-layout.cpp "${sources[@]}" -o "$output/note-layout"
+"$compiler" -std=c++20 -I "$yoga" tests/fixtures/note-layout.cpp "${sources[@]}" -o "$output/note-layout" ||
+  without_yoga 'its C++ build failed'
 KIMEN_NOTE_YOGA="$output/note-layout" pnpm exec jest --runInBand "$@"

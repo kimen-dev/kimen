@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:080-ki-popover
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -8,6 +8,7 @@ import { defineCustomElement as defineButton } from '../../../dist/components/ki
 import { defineCustomElement as definePopover } from '../../../dist/components/ki-popover.js';
 
 import { defineCustomElement as defineOverlay0 } from '../../../dist/components/ki-notification-center.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const style = document.createElement('style');
 const fixture = document.createElement('main');
@@ -40,14 +41,14 @@ afterAll(() => {
   style.remove();
 });
 
-async function mount(content = 'Open incidents', attributes = '') {
+async function mount(content = 'Open incidents', attributes = '', triggerLabel = 'Filters') {
   fixture.innerHTML = `
-    <ki-button id="filters" type="button" variant="secondary">Filters</ki-button>
+    <ki-button id="filters" type="button" variant="secondary">${triggerLabel}</ki-button>
     <ki-popover data-testid="test-popover" for="filters" label="Incident filters" ${attributes}>${content}</ki-popover>
     <button type="button" tabindex="0">Next</button>
   `;
   const popover = required(fixture, 'ki-popover') as HTMLElement & { open: boolean };
-  const trigger = page.getByRole('button', { name: 'Filters' });
+  const trigger = page.getByRole('button', { name: triggerLabel });
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   return { popover, trigger };
 }
@@ -114,19 +115,42 @@ it('S2 dismisses on an outside click', async () => {
   expect(closed).toHaveBeenCalledTimes(1);
 });
 
-it('S3 focuses a wrapped control on keyboard opening', async () => {
+it('S3 Enter moves focus into the visible filters and typing reaches Search', async () => {
   const { trigger } = await mount(search);
-
+  const field = page.getByRole('textbox', { name: 'Search' });
+  await expect.element(surface()).not.toBeVisible();
   trigger.element().focus();
+
   await userEvent.keyboard('{Enter}');
 
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expect.element(dialog()).toBeVisible();
+  await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expectFocused(field);
+  await userEvent.keyboard('{End}x');
+  await expect.element(field).toHaveValue('status:openx');
+});
+
+it('S4 Escape closes keyboard-opened filters and returns focus to their trigger', async () => {
+  const { popover, trigger } = await mount(search);
+  const closed = vi.fn();
+  popover.addEventListener('ki-close', closed);
+  trigger.element().focus();
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
+
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(surface()).not.toBeVisible();
+  await expectTriggerFocused(trigger.element());
+  await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(popover.open).toBe(false);
+  expect(closed).toHaveBeenCalledTimes(1);
 });
 
 it('S4 Escape restores trigger focus even after application-driven opening', async () => {
   const { popover, trigger } = await mount(search);
   popover.open = true;
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
 
   await userEvent.keyboard('{Escape}');
 
@@ -138,11 +162,11 @@ it('S4 Escape restores trigger focus even after application-driven opening', asy
 it('S5 Tab reaches the next control on the page', async () => {
   const { trigger } = await mount(search);
   await trigger.click();
-  await expect.element(page.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  await expectFocused(page.getByRole('textbox', { name: 'Search' }));
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Next' }));
 });
 
 it('S6 exposes the named non-modal dialog and passes axe', async () => {
@@ -159,15 +183,19 @@ it('S6 exposes the named non-modal dialog and passes axe', async () => {
   await expectAccessible(fixture);
 });
 
-it('S7 updates a persistent status region and retains keyboard focus', async () => {
-  const { trigger } = await mount('Logs are kept for 30 days.', 'kind="toggletip"');
+it('S7 Space announces the toggletip in the existing status region and retains focus', async () => {
+  const text = 'Logs are kept for 30 days.';
+  const { trigger } = await mount(text, 'kind="toggletip"', 'About retention');
   const status = page.getByTestId('test-popover').getByRole('status');
-  await expect.element(status).toHaveTextContent('');
+  const liveRegion = status.element();
+  await expect.poll(() => status.element().textContent.trim()).toBe('');
   trigger.element().focus();
 
   await userEvent.keyboard(' ');
 
-  await expect.element(status).toHaveTextContent('Logs are kept for 30 days.');
+  await expect.element(surface()).toBeVisible();
+  await expect.element(status).toHaveTextContent(text);
+  expect(status.element()).toBe(liveRegion);
   await expectTriggerFocused(trigger.element());
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
 });
@@ -301,38 +329,36 @@ it('S9 follows an override of the semantic surface', async () => {
   expect(getComputedStyle(surface()).backgroundColor).toBe('rgb(240, 246, 252)');
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S10 aligns at RTL inline-start and keeps a visible border without motion', async (test) => {
-    fixture.dir = 'rtl';
-    await browserCommands.emulateReducedMotion('reduce');
-    await browserCommands.emulateForcedColors('active');
-    try {
-      if (
-        !matchMedia('(forced-colors: active)').matches &&
-        !navigator.userAgent.includes('Chrome/')
-      ) {
-        test.skip('This engine does not emulate forced colours');
-      }
-      expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-      expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-      const { trigger } = await mount();
-      await trigger.click();
-
-      await expect.element(dialog()).toBeVisible();
-      const anchor = required(fixture, '#filters');
-      await expect
-        .poll(() => surface().getBoundingClientRect().right - anchor.getBoundingClientRect().right)
-        .toBeCloseTo(0, 0);
-      const paint = getComputedStyle(surface());
-      expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
-      expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
-      expect(surface().getAnimations()).toHaveLength(0);
-    } finally {
-      await browserCommands.emulateForcedColors(null);
-      await browserCommands.emulateReducedMotion(null);
+it('S10 aligns at RTL inline-start and keeps a visible border without motion', async (test) => {
+  fixture.dir = 'rtl';
+  await browserCommands.emulateReducedMotion('reduce');
+  await browserCommands.emulateForcedColors('active');
+  try {
+    if (
+      !matchMedia('(forced-colors: active)').matches &&
+      !navigator.userAgent.includes('Chrome/')
+    ) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
-  });
-}
+    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    const { trigger } = await mount();
+    await trigger.click();
+
+    await expect.element(dialog()).toBeVisible();
+    const anchor = required(fixture, '#filters');
+    await expect
+      .poll(() => surface().getBoundingClientRect().right - anchor.getBoundingClientRect().right)
+      .toBeCloseTo(0, 0);
+    const paint = getComputedStyle(surface());
+    expect(Number.parseFloat(paint.borderInlineStartWidth)).toBeGreaterThan(0);
+    expect(paint.borderInlineStartColor).not.toBe(paint.backgroundColor);
+    expect(surface().getAnimations()).toHaveLength(0);
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+    await browserCommands.emulateReducedMotion(null);
+  }
+});
 
 it('S11 reflects application-driven open and close with one event per transition', async () => {
   const { popover, trigger } = await mount();
@@ -370,18 +396,27 @@ it('S12 lets the slotted form submit its own data', async () => {
   expect(submit).toHaveReturnedWith([['search', 'status:open']]);
 });
 
-it('S13 a second pointer activation closes the same popover', async () => {
+it('S13 reactivating the trigger closes the filters and notifies the page once', async () => {
   const { popover, trigger } = await mount(search);
   const closed = vi.fn();
-  popover.addEventListener('ki-close', closed);
-  await trigger.click();
-  await expect.element(dialog()).toBeVisible();
+  fixture.addEventListener('ki-close', closed);
+  try {
+    await trigger.click();
+    await expect.element(dialog()).toBeVisible();
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(closed).not.toHaveBeenCalled();
 
-  await trigger.click();
+    await trigger.click();
 
-  await expect.element(surface()).not.toBeVisible();
-  await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
-  expect(closed).toHaveBeenCalledTimes(1);
+    await expect.element(surface()).not.toBeVisible();
+    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(popover.open).toBe(false);
+    expect(closed).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ target: popover, bubbles: true }),
+    );
+  } finally {
+    fixture.removeEventListener('ki-close', closed);
+  }
 });
 
 it('lets the higher surface own dismissal and keeps the lower surface usable', async () => {

@@ -7,6 +7,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement } from '../dist/components/ki-dialog.js';
 import { expectAccessible, parkPointer, settleEntryMotion } from './axe';
+import { expectFocused } from './release-focus';
 
 const browserCommands = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
@@ -19,7 +20,11 @@ const confirm = () => page.getByRole('button', { name: 'Save' });
 const dismiss = () => page.getByRole('button', { name: 'Discard and close' });
 const trigger = () => page.getByRole('button', { name: 'Add event' });
 
-type TestDialog = HTMLElement & { open: boolean; show: () => Promise<void> };
+type TestDialog = HTMLElement & {
+  open: boolean;
+  show: () => Promise<void>;
+  close: () => Promise<void>;
+};
 
 beforeAll(() => {
   defineKiButton();
@@ -177,7 +182,7 @@ it('S5 names the native modal and puts initial focus on its first field', async 
   await openDialog();
 
   expect(modal().element().matches(':modal')).toBe(true);
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await expect.element(dismiss()).toBeVisible();
   await expectAccessible(dialog);
 });
@@ -216,6 +221,155 @@ it.each([
   },
 );
 
+it('S7 S25 restores desired visibility when a listener vetoes its own close request', async () => {
+  const dialog = mount('always');
+  await openDialog();
+  dialog.addEventListener(
+    'ki-close',
+    (event) => {
+      void dialog.close();
+      event.preventDefault();
+    },
+    { once: true },
+  );
+  part(dialog, 'dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+
+  expect(dialog.open).toBe(true);
+  await Promise.resolve();
+  expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+});
+
+it.each(['confirm', 'accept close', 'veto close'] as const)(
+  'S19 S25 delivers the entire opening announcement before %s',
+  async (operation) => {
+    const dialog = mount('always', 'Save');
+    const order: string[] = [];
+    dialog.addEventListener('ki-open', () => {
+      order.push('first opening listener');
+      const selector = operation === 'confirm' ? '[data-confirm]' : '[data-close]';
+      dialog.shadowRoot?.querySelector<HTMLElement>(selector)?.click();
+    });
+    dialog.addEventListener('ki-open', () => {
+      order.push('second opening listener');
+    });
+    dialog.addEventListener('ki-confirm', () => {
+      order.push('confirm');
+    });
+    dialog.addEventListener('ki-close', (event) => {
+      order.push('close');
+      if (operation === 'veto close') event.preventDefault();
+    });
+
+    await dialog.show();
+
+    expect(order).toEqual([
+      'first opening listener',
+      'second opening listener',
+      operation === 'confirm' ? 'confirm' : 'close',
+    ]);
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(operation !== 'accept close');
+  },
+);
+
+it('S19 S25 announces the opening before processing Confirm from autofocus', async () => {
+  const dialog = mount('always', 'Save');
+  const field = dialog.querySelector('input');
+  if (!field) throw new Error('Missing autofocus field');
+  field.autofocus = true;
+  const saveButton = () => dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]');
+  await expect.poll(saveButton).toBeTruthy();
+  field.addEventListener('focus', () => saveButton()?.click(), { once: true });
+
+  const events: string[] = [];
+  let openingId: number | undefined;
+  const save = vi.fn();
+  dialog.addEventListener('ki-open', (event) => {
+    openingId = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+    events.push('open');
+  });
+  dialog.addEventListener('ki-confirm', () => {
+    events.push('confirm');
+    if (openingId !== undefined) save(openingId);
+  });
+
+  await dialog.show();
+  expect(events).toEqual(['open', 'confirm']);
+  expect(save.mock.calls).toEqual([[openingId]]);
+});
+
+it.each([
+  ['confirm then close', false, ['open', 'close']],
+  ['close then confirm', false, ['open', 'close']],
+  ['confirm then close', true, []],
+  ['close then confirm', true, []],
+] as const)(
+  'S25 handles %s during opening beforetoggle (veto: %s)',
+  async (order, veto, expected) => {
+    const dialog = mount('always', 'Save');
+    await expect.poll(() => dialog.shadowRoot?.querySelector('[data-confirm]')).toBeTruthy();
+    const modal = part(dialog, 'dialog');
+    const events: string[] = [];
+    dialog.addEventListener('ki-open', () => events.push('open'));
+    dialog.addEventListener('ki-confirm', () => events.push('confirm'));
+    dialog.addEventListener('ki-close', () => events.push('close'));
+    modal.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (veto) event.preventDefault();
+        const confirm = () =>
+          dialog.shadowRoot?.querySelector<HTMLElement>('[data-confirm]')?.click();
+        if (order === 'close then confirm') {
+          void dialog.close();
+          confirm();
+        } else {
+          confirm();
+          void dialog.close();
+        }
+      },
+      { once: true },
+    );
+
+    await dialog.show();
+    expect(modal.matches(':modal')).toBe(false);
+    await expect.poll(() => events).toEqual(expected);
+  },
+);
+
+it.each([false, true])(
+  'S7 S19 announces the opening before the autofocus close request (veto: %s)',
+  async (veto) => {
+    const dialog = mount('always');
+    const field = dialog.querySelector('input');
+    if (!field) throw new Error('Missing autofocus field');
+    field.autofocus = true;
+    const closeButton = () => dialog.shadowRoot?.querySelector<HTMLButtonElement>('[data-close]');
+    await expect.poll(closeButton).toBeTruthy();
+    field.addEventListener('focus', () => closeButton()?.click(), { once: true });
+
+    let activeOpening: number | undefined;
+    const opened: number[] = [];
+    const requests: number[] = [];
+    dialog.addEventListener('ki-open', (event) => {
+      activeOpening = (event as CustomEvent<{ openingId: number }>).detail.openingId;
+      opened.push(activeOpening);
+    });
+    dialog.addEventListener('ki-close', (event) => {
+      const { openingId, phase } = (event as CustomEvent<{ openingId: number; phase?: string }>)
+        .detail;
+      if (openingId === activeOpening && phase === 'request' && event.cancelable) {
+        requests.push(openingId);
+        if (veto) event.preventDefault();
+      }
+    });
+
+    await dialog.show();
+    expect(opened).toHaveLength(1);
+    expect(requests).toEqual(opened);
+    expect(part(dialog, 'dialog').matches(':modal')).toBe(veto);
+    expect(dialog.open).toBe(veto);
+  },
+);
+
 it.each([
   ['Escape', async () => userEvent.keyboard('{Escape}')],
   [
@@ -235,7 +389,7 @@ it.each([
     await activate();
 
     await expect.element(modal()).not.toBeInTheDocument();
-    await expect.element(trigger()).toHaveFocus();
+    await expectFocused(trigger());
     await expect.poll(() => dialog.open).toBe(false);
     await settleEntryMotion();
     expect(listener).toHaveBeenCalledTimes(1);
@@ -245,7 +399,7 @@ it.each([
 it('S9 reaches the header and wraps Tab in both directions', async () => {
   mount('always', 'Save');
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await expect.element(confirm()).toBeVisible();
   const closeButton = dismiss().element() as HTMLElement;
   const confirmButton = confirm().element() as HTMLElement;
@@ -257,7 +411,7 @@ it('S9 reaches the header and wraps Tab in both directions', async () => {
   await userEvent.tab();
   await expect.poll(() => hasShadowFocus(closeButton)).toBe(true);
   await userEvent.tab({ shift: true });
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
   await userEvent.tab({ shift: true });
   await expect.poll(() => hasShadowFocus(confirmButton)).toBe(true);
 });
@@ -282,7 +436,7 @@ it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog ope
     dialog.append(record);
     dialog.open = true;
 
-    expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+    await expect.poll(() => part(dialog, 'dialog').matches(':modal')).toBe(true);
     expect.soft(footer.hidden).toBe(false);
     expect.soft(document.activeElement).toBe(record);
     const close = dismiss().element() as HTMLElement;
@@ -327,7 +481,7 @@ it('S7 S9 visits a focusable shadow host whose inner button is hidden', async ()
     '<span>Details</span><div hidden><button type="button">Unavailable</button></div>';
   dialog.append(host);
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   await userEvent.tab();
   expect(document.activeElement).toBe(host);
@@ -372,7 +526,7 @@ it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async
   host.attachShadow({ mode: 'open' }).append(button);
   dialog.append(host);
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   await userEvent.tab();
   expect(hasShadowFocus(button)).toBe(true);
@@ -382,7 +536,7 @@ it('S7 S9 reaches a visible shadow button inside a hidden focusable host', async
   expect(hasShadowFocus(button)).toBe(true);
 });
 
-it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
+it('S7 S9 S16 reaches an image-map link and wraps in both directions', async () => {
   const dialog = mount('always');
   const diagram = document.createElement('div');
   diagram.innerHTML = `
@@ -394,7 +548,7 @@ it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
   dialog.append(diagram);
   await diagram.querySelector('img')?.decode();
   await openDialog();
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 
   const hall = diagram.querySelector('area');
   await userEvent.tab();
@@ -403,6 +557,42 @@ it('S7 S9 reaches an image-map link and wraps in both directions', async () => {
   expect(hasShadowFocus(dismiss().element())).toBe(true);
   await userEvent.tab({ shift: true });
   expect(document.activeElement).toBe(hall);
+});
+
+it('S16 follows the final tabindex in a shadow scope when wrapping to and from the header', async () => {
+  const dialog = mount('always');
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  const firstInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 1,
+    textContent: 'First in scope',
+  });
+  const secondInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 2,
+    textContent: 'Second in scope',
+  });
+  const lastInScope = Object.assign(document.createElement('button'), {
+    tabIndex: 0,
+    textContent: 'Last in scope',
+  });
+  root.append(secondInScope, lastInScope, firstInScope);
+  dialog.append(host);
+  await openDialog();
+  const close = dismiss().element() as HTMLElement;
+  close.focus();
+
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(secondInScope)).toBe(true);
+  await userEvent.tab({ shift: true });
+  expect(hasShadowFocus(firstInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(secondInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(lastInScope)).toBe(true);
+  await userEvent.tab();
+  expect(hasShadowFocus(close)).toBe(true);
 });
 
 it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout', async () => {
@@ -427,7 +617,7 @@ it('S7 S9 Shift+Tab skips an action that loses its slot inside a footer layout',
   close.focus();
   expect(hasShadowFocus(close)).toBe(true);
   await userEvent.tab({ shift: true });
-  await expect.element(field()).toHaveFocus();
+  await expectFocused(field());
 });
 
 it.each(['hidden', 'inert'])(
@@ -480,7 +670,7 @@ it('S12 shows the named modal, header and close focus indicator in forced colors
     await openDialog();
     await expect.element(dismiss()).toBeVisible();
     await expect.element(confirm()).toBeVisible();
-    await expect.element(field()).toHaveFocus();
+    await expectFocused(field());
 
     const closeButton = dismiss().element() as HTMLElement;
     closeButton.tabIndex = 0;

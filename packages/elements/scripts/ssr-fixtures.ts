@@ -1,4 +1,4 @@
-import { BADGE_HTML, referenceRoute } from './ssr-markup.mjs';
+import { BADGE_HTML, referenceRoute, subdivisionWeek } from './ssr-markup.mjs';
 
 export { BADGE_HTML };
 
@@ -108,7 +108,9 @@ const fieldAppearances = ['ki-input', 'ki-textarea']
   )
   .join('');
 
-const twentyButtons = '<ki-button>Save</ki-button>'.repeat(20);
+const stylesheetControls =
+  '<ki-button href="#details">Read details</ki-button>'.repeat(20) +
+  '<h1 id="details">Details</h1>';
 const registerButtons = `import { defineCustomElement } from '@kimen/elements/ki-button';
 defineCustomElement();
 document.getElementById('script-sentinel').textContent = 'Enhanced';`;
@@ -124,7 +126,52 @@ const expandedTree = `<ki-tree label="Project files">
   </ki-tree-item>
 </ki-tree>`;
 
+const ratingForm = '<form><ki-rating name="score" label="Score" value="2"></ki-rating></form>';
+
 export const browserFixtures = {
+  'rating-dsd': {
+    document: fixtureDocument('rating-dsd', ratingForm),
+    registration: lazyRegistration,
+  },
+  'rating-scoped': {
+    document: fixtureDocument('rating-scoped', ratingForm),
+    registration: lazyRegistration,
+    shadow: 'scoped' as const,
+  },
+  'early-native-controls': {
+    document: fixtureDocument(
+      'early-native-controls',
+      `<form id="native-edits">
+        <ki-checkbox name="updates" value="yes">Updates</ki-checkbox>
+        <ki-switch name="notify" checked>Notify</ki-switch>
+        <ki-input name="topic" label="Topic" value="Original"></ki-input>
+        <ki-radio-group name="region" value="us" label="Region">
+          <ki-radio value="us">United States</ki-radio><ki-radio value="eu">Europe</ki-radio>
+        </ki-radio-group>
+        <ki-select name="choice" label="Choice" value="one">
+          <ki-option value="one">One</ki-option><ki-option value="two">Two</ki-option>
+        </ki-select>
+      </form>`,
+    ),
+    registration: lazyRegistration,
+  },
+  'alert-dismiss': {
+    document: fixtureDocument(
+      'alert-dismiss',
+      `<button id="before" tabindex="0">Previous control</button>
+       <ki-alert tone="danger" heading="Save failed" dismissible>Try again.</ki-alert>
+       <a id="after" href="#after">Read help</a>`,
+    ),
+    registration: lazyRegistration,
+  },
+  'calendar-week': {
+    document: fixtureDocument('calendar-week', subdivisionWeek),
+    registration: `const calendar = document.querySelector('ki-calendar');
+calendar.addEventListener('ki-range-change', ({ detail }) => {
+  calendar.dataset.visibleRange = detail.start + '/' + detail.end;
+});
+${lazyRegistration}`,
+  },
   'expanded-tree-dsd': {
     document: fixtureDocument('expanded-tree-dsd', expandedTree),
     registration: lazyRegistration,
@@ -299,6 +346,20 @@ export const browserFixtures = {
     document: fixtureDocument('form', nativeForm),
     registration: registerForm + markFormReady,
   },
+  'form-submit': {
+    document: fixtureDocument(
+      'form-submit',
+      `<form action="/__kimen_ssr__/form-submit" method="get">
+  <ki-form heading="Preferences">
+    <label>Topic <input name="topic" value="Original"></label>
+    <label><input type="checkbox" name="updates" value="yes"> Updates</label>
+    <button type="submit" slot="actions" data-ki-button="primary" name="intent" value="save">Save preferences</button>
+  </ki-form>
+</form>`,
+    ),
+    registration: lazyRegistration,
+    extraSheets: ['ki-button', 'anchor-button'],
+  },
   'form-late-overwrite': {
     document: fixtureDocument('form-late-overwrite', nativeForm),
     registration:
@@ -319,8 +380,14 @@ defineAlert();
 ${formReady}
 ${markFormReady}`,
   },
-  inline: { document: fixtureDocument('inline', twentyButtons), registration: registerButtons },
-  linked: { document: fixtureDocument('linked', twentyButtons), registration: registerButtons },
+  inline: {
+    document: fixtureDocument('inline', stylesheetControls),
+    registration: registerButtons,
+  },
+  linked: {
+    document: fixtureDocument('linked', stylesheetControls),
+    registration: registerButtons,
+  },
   booleans: {
     document: fixtureDocument(
       'booleans',

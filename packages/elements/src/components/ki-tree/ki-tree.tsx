@@ -1,6 +1,10 @@
 import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
 import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
-import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isNavigationIntent,
+} from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import {
@@ -383,6 +387,7 @@ export class KiTree {
       const to = rovingFocusIndex(visible, from, intent);
       if (to !== null) this.moveFocus(visible[to], true);
     } else if (intent === 'activate') {
+      if (consumeRepeatedEnter(event)) return;
       const link = itemLink(row.item);
       const disabled = itemFlag(row.item, 'disabled');
       if (!disabled && event.key === 'Enter' && link === event.target) return;

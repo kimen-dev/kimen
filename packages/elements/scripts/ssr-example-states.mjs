@@ -1,5 +1,9 @@
 import { createDocument, createFragment } from '@stencil/core/mock-doc';
 import { idReferences } from './ssr-id-references.mjs';
+import { needsEnhancement } from './ssr-native-actions.mjs';
+// The size test consumes the policy as a build input without a dependency on
+// the React package build, which itself depends on Elements.
+const slotUrlPolicy = new URL('../../react/src/slot-url-policy.ts', import.meta.url);
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
 const authoredReferences = [
@@ -153,7 +157,8 @@ export function firstPaintVisible(node) {
   return Boolean(node);
 }
 
-export function checkFirstPaint(root, authored) {
+export async function checkFirstPaint(root, authored) {
+  const { hasExecutableSlotUrl } = await import(slotUrlPolicy.href);
   const sources = new Map(
     (authored?.querySelectorAll('[data-ssr-source]') ?? []).map((node) => [
       node.getAttribute('data-ssr-source'),
@@ -195,6 +200,8 @@ export function checkFirstPaint(root, authored) {
       )
         failures.add(`${node.localName} invalid style="${style}"`);
       for (const { name, value } of node.attributes) {
+        if (hasExecutableSlotUrl(node.localName, name, value))
+          failures.add(`${node.localName} has an executable URL in ${name}`);
         if (invalidValue.test(value) && source?.getAttribute(name) !== value)
           failures.add(`${node.localName} invalid ${name}="${value}"`);
         if (idReferences.includes(name)) {
@@ -216,6 +223,21 @@ export function checkFirstPaint(root, authored) {
         !nativeDisabled
       ) {
         failures.add(`enabled ${node.localName} in disabled component`);
+      }
+      const generated = owner || /(?:^|\s)sc-ki-/u.test(node.getAttribute('class') ?? '');
+      if (
+        authored &&
+        generated &&
+        !node.hasAttribute('data-ssr-source') &&
+        displayed &&
+        !inert &&
+        !disabled &&
+        !nativeDisabled &&
+        needsEnhancement(node) &&
+        (node.localName === 'button' || node.hasAttribute('tabindex')) &&
+        Number(node.getAttribute('tabindex')) >= 0
+      ) {
+        failures.add(`unavailable ${node.localName} is a tab stop`);
       }
       if (node.localName === 'template' && node.hasAttribute('shadowrootmode')) {
         inspectScope(node.content, disabled, displayed, inert, source);

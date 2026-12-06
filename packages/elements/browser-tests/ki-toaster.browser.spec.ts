@@ -539,10 +539,13 @@ describe('ki-toaster focus keeps its toast', () => {
 
     const photo = await arrive(toaster, { message: 'Photo uploaded', duration: 0 });
 
-    expect(displayed(draft)).toBe(true);
+    await expect.element(draft).toBeVisible();
+    await expect.element(photo).not.toBeVisible();
+    expect(named(toaster, 'Photo uploaded')).toBe(photo);
     expect(part(draft, 'dismiss').shadowRoot?.activeElement).toBe(dismissButton(draft));
-    expect(displayed(photo)).toBe(false);
+    expect(draft.queued).toBe(false);
     expect(photo.queued).toBe(true);
+    expect(page.getByRole('button', { name: 'Dismiss' }).all()).toHaveLength(1);
   });
 
   it('S45 lets the newer toast take the place once focus leaves the toaster', async () => {
@@ -557,9 +560,14 @@ describe('ki-toaster focus keeps its toast', () => {
     save.focus();
     await settle();
 
-    expect(displayed(photo)).toBe(true);
-    expect(displayed(draft)).toBe(false);
-    expect(document.activeElement).toBe(save);
+    await expect.element(photo).toBeVisible();
+    await expect.element(draft).not.toBeVisible();
+    expect(named(toaster, 'Draft saved')).toBe(draft);
+    await expect.element(save).toHaveFocus();
+    expect(draft.queued).toBe(true);
+    expect(draft.dismissed).toBe(false);
+    expect(photo.queued).toBe(false);
+    expect(page.getByRole('button', { name: 'Dismiss' }).all()).toHaveLength(1);
   });
 
   it('S23 holds a toast that comes back from the queue while focus stays inside the toaster', async () => {

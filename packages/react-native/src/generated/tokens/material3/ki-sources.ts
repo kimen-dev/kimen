@@ -4,6 +4,8 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-citation-bg": "#f3edf7",
   "ki-citation-fg": "#1d1b20",
+  "ki-citation-hover-bg": "#ece6f0",
+  "ki-citation-hover-fg": "#1d1b20",
   "ki-citation-padding": 4,
   "ki-citation-preview-bg": "#fef7ff",
   "ki-citation-preview-border": "#e7e0ec",
@@ -36,11 +38,14 @@ const data = { base: [{
   "ki-sources-summary-font-weight": null,
   "ki-sources-summary-gap": 6,
   "ki-sources-summary-height": 0,
+  "ki-sources-summary-hover-bg": null,
+  "ki-sources-summary-hover-overlay": null,
   "ki-sources-summary-label-padding-inline": 0,
   "ki-sources-summary-padding-inline": 0,
   "ki-sources-summary-pressed-scale": null,
   "ki-sources-summary-radius": 0,
-}, {}], dark: [{"ki-citation-bg":"#211f26","ki-citation-fg":"#e6e0e9","ki-citation-preview-bg":"#141218","ki-citation-preview-border":"#36343b","ki-citation-preview-fg":"#e6e0e9","ki-source-card-bg":"#141218","ki-source-card-border":"#36343b","ki-source-card-fg":"#e6e0e9","ki-source-number-bg":"#211f26","ki-source-number-fg":"#e6e0e9","ki-sources-summary-bg":"#141218","ki-sources-summary-border":"#00000000","ki-sources-summary-fg":"#e6e0e9"},{}], profiles: {
-
+}, {}], dark: [{"ki-citation-bg":"#211f26","ki-citation-fg":"#e6e0e9","ki-citation-hover-bg":"#2b2930","ki-citation-hover-fg":"#e6e0e9","ki-citation-preview-bg":"#141218","ki-citation-preview-border":"#36343b","ki-citation-preview-fg":"#e6e0e9","ki-source-card-bg":"#141218","ki-source-card-border":"#36343b","ki-source-card-fg":"#e6e0e9","ki-source-number-bg":"#211f26","ki-source-number-fg":"#e6e0e9","ki-sources-summary-bg":"#141218","ki-sources-summary-border":"#00000000","ki-sources-summary-fg":"#e6e0e9"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-source-card-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-source-card-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-sources", data);

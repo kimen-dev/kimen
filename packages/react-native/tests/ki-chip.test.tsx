@@ -9,7 +9,7 @@ import { tokens } from '@kimen/react-native/theme/onmars/ki-chip';
 import { Text } from 'react-native';
 import { renderThemed, state, styles, svgHost, themed } from './support.js';
 
-it('S1 S4 S11 S18 toggles once through accessibility activation and paints the check', async () => {
+it('[075 S1] [075 S4] [075 S11] [075 S18] toggles once through accessibility activation and paints the check', async () => {
   const change = jest.fn();
   const view = await renderThemed(<KiChip onKiChange={change}>Urgent</KiChip>, {
     groups: [tokens],
@@ -36,7 +36,7 @@ it('S1 S4 S11 S18 toggles once through accessibility activation and paints the c
   expect(change).toHaveBeenCalledTimes(1);
 });
 
-it('S3 S9 S10 reports a single contextual action and blocks a disabled action', async () => {
+it('[075 S3] [075 S9] [075 S10] reports a single contextual action and blocks a disabled action', async () => {
   const action = jest.fn();
   await renderThemed(
     <>
@@ -55,7 +55,7 @@ it('S3 S9 S10 reports a single contextual action and blocks a disabled action', 
   expect(action).toHaveBeenCalledWith({ value: 'open' });
 });
 
-it('S13 S19 names a separate remove action and honours a synchronous veto', async () => {
+it('[075 S13] [075 S19] names a separate remove action and honours a synchronous veto', async () => {
   const remove = jest
     .fn<NonNullable<Parameters<typeof KiChip>[0]['onKiRemove']>>()
     .mockReturnValueOnce(false);
@@ -75,7 +75,7 @@ it('S13 S19 names a separate remove action and honours a synchronous veto', asyn
   expect(screen.queryByText('Europe')).toBeNull();
 });
 
-it('S13 S19 leaves hidden text out of the chip remove name', async () => {
+it('[075 S13] [075 S19] leaves hidden text out of the chip remove name', async () => {
   await renderThemed(
     <KiChip type="input" removable>
       <Text importantForAccessibility="no">
@@ -87,30 +87,45 @@ it('S13 S19 leaves hidden text out of the chip remove name', async () => {
   expect(screen.getByRole('button', { name: 'Remove Europe' })).toBeOnTheScreen();
 });
 
+it('[075 S13] [075 S19] uses a visible caption for removal when the spoken caption and value are empty', async () => {
+  const remove = jest.fn<NonNullable<Parameters<typeof KiChip>[0]['onKiRemove']>>();
+  await renderThemed(
+    <KiChip type="input" removable value="" onKiRemove={remove}>
+      <Text accessibilityElementsHidden>Europe</Text>
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove Europe' }));
+  expect(remove.mock.calls).toEqual([[{ value: '' }]]);
+});
+
 it.each([
   { first: 'AC', label: 'ACME' },
   { first: 'AC ', label: 'AC ME' },
-])('S8 S9 S13 preserves authored inline chip names $label', async ({ first, label }) => {
-  const spans = (
-    <>
-      <Text>{first}</Text>
-      <Text>ME</Text>
-    </>
-  );
-  await renderThemed(
-    <>
-      <KiChip type="assist">{spans}</KiChip>
-      <KiChip type="input" removable>
-        {spans}
-      </KiChip>
-    </>,
-    { groups: [tokens] },
-  );
-  expect(screen.getByRole('button', { name: label })).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: `Remove ${label}` })).toBeOnTheScreen();
-});
+])(
+  '[075 S8] [075 S9] [075 S13] preserves authored inline chip names $label',
+  async ({ first, label }) => {
+    const spans = (
+      <>
+        <Text>{first}</Text>
+        <Text>ME</Text>
+      </>
+    );
+    await renderThemed(
+      <>
+        <KiChip type="assist">{spans}</KiChip>
+        <KiChip type="input" removable>
+          {spans}
+        </KiChip>
+      </>,
+      { groups: [tokens] },
+    );
+    expect(screen.getByRole('button', { name: label })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: `Remove ${label}` })).toBeOnTheScreen();
+  },
+);
 
-it('S8 S13 uses an explicit name for removal and preserves custom content', async () => {
+it('[075 S8] [075 S13] [281 S8] uses an explicit name for removal and preserves custom content', async () => {
   function CompanyLabel() {
     return <Text>ACME</Text>;
   }
@@ -124,7 +139,7 @@ it('S8 S13 uses an explicit name for removal and preserves custom content', asyn
   expect(screen.getByRole('button', { name: 'Remove Acme headquarters' })).toBeOnTheScreen();
 });
 
-it('S1 lets a completion callback read the committed uncontrolled selection', async () => {
+it('[075 S1] lets a completion callback read the committed uncontrolled selection', async () => {
   const completion = jest.fn(
     () => state(screen.getByRole('togglebutton', { name: 'Urgent' })).checked,
   );

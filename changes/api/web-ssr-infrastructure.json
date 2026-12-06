@@ -4,20 +4,47 @@
     "@kimen/elements": "0.9.0"
   },
   "deltas": {
-    "/packages/@kimen~1elements/exports/.~1hydrate": "f45fe67e8925d17eb44b622c197ace5ce3d9ec1f8c3bc49a4ecb48fef1bc21fe",
-    "/packages/@kimen~1elements/modules/.~1hydrate": "f4fa58c1e91872fefae98be4b0d57320cb43adb878e4eb6e02074529d76455cf",
-    "/packages/@kimen~1elements/modules/.~1hydrate/declaration": "b3f681fd8f9943fb6f403ea4893ae839f758f52c7ceb8713da281a4459a548ba",
-    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/HydrateResults": "6a56d961d222e1e2d33ff07e7f48354ece0c228fa07e7ab1df3514f539cda017",
-    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/SerializeDocumentOptions": "8817c2fea3adced6591de28d46801e20c5e54cedd8e16062ef19c55401eb916c",
-    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/renderToString": "11e092889d9f47da597bb41bf1aa01c0d1f011362fcb9463bfebf0b82aa7ce93",
-    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/serializeProperty": "2cc282c38649af2a889c7029d723b87e2dea9a784398434fc0e8e5a5203ee677",
-    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/tokenStylesheets": "85de57ca81cb58e5184862be00852bb5cf3c46f6cfb2ea56c526b948429b03d8",
-    "/packages/@kimen~1elements/modules/.~1hydrate/target": "f0dc031d3aa88d579d48917f60acd02223e59d062467ec05a412c2808afda1de"
+    "/packages/@kimen~1elements/exports/.~1hydrate": {
+      "after": "434e2af913c923ddcc48d06272a23dd22af98edeca1951f221db95b4a3f64996",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/declaration": {
+      "after": "9366d4fea28ac1156347531df796146d7b75122ca64fd93a4e62d17cd0d5fd15",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/HydrateResults": {
+      "after": "ebf3366ae0fdd96a4bc13abfea3be06308177a1d2298d682ba24c9c85c6a78cf",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/SerializeDocumentOptions": {
+      "after": "4f023708c80bc04ff468ba3fd7ff0b68e18ab4626dff58152e24ffdbf1f55b87",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/renderToString": {
+      "after": "19c849c6a76392e6bbfbc846c8a1d2768cc0c8a2e7e10b31b8fd0271164834a7",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/serializeProperty": {
+      "after": "e64b21fbd2ec606f55801e75516154dcef916bcc09e6c7e7d67834a21206ec39",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/symbols/tokenStylesheets": {
+      "after": "350419c4a101da4133b3abdca18a568cd20e238863428fa19f83773dc7f8805d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1hydrate/target": {
+      "after": "219d6e71d49dfff7623eeccc7a7f53c9f944f425afc602bd00e47cf8ed9dec05",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
   },
   "packages": [
     "@kimen/elements"
   ],
   "reason": "Add the opt-in Node ESM hydrate renderer and first-response token stylesheet closure.",
   "release": "minor",
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

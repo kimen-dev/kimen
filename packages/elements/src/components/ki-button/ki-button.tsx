@@ -415,7 +415,7 @@ export class KiButton {
     }
 
     if (type === 'reset') {
-      form.reset();
+      HTMLFormElement.prototype.reset.call(form);
       return;
     }
 
@@ -430,9 +430,9 @@ export class KiButton {
       submitter.name = this.name;
       submitter.value = this.value ?? '';
     }
-    form.append(submitter);
+    Node.prototype.appendChild.call(form, submitter);
     try {
-      form.requestSubmit(submitter);
+      HTMLFormElement.prototype.requestSubmit.call(form, submitter);
     } finally {
       submitter.remove();
     }

@@ -1,4 +1,5 @@
 import { Component, Element, Event, Prop, Watch, h } from '@stencil/core';
+import { onControlRelease } from '../../utils/controlled-property-release';
 import { childDisabled, childValue } from '../../utils/child-props';
 import { getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
@@ -77,7 +78,16 @@ export class KiSegmentedControl {
   }
 
   componentWillLoad(): void {
-    if (this.pendingValue === '') this.pendingValue = this.value;
+    const released = onControlRelease(this.host, 'value', () => {
+      this.pendingValue = '';
+    });
+    if (released) {
+      this.synchronizing = true;
+      this.value = '';
+      this.synchronizing = false;
+    } else if (this.pendingValue === '') {
+      this.pendingValue = this.value;
+    }
     this.reconcile();
   }
 

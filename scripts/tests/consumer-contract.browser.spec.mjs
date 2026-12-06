@@ -270,6 +270,7 @@ for (const [imports, preloadButton] of [
   ['static', true],
   ['dynamic', 'dynamic'],
   ['deferred', 'deferred'],
+  ['interval', 'interval'],
 ]) {
   test(`S3: both packed loader bundles reject a button fetched by ${imports} startup imports`, async (t) => {
     const fixture = await createConsumerFixture(t, { preloadButton });

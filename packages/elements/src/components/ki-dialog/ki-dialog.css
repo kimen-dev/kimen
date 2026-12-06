@@ -54,7 +54,7 @@
   --_ki-dialog-heading-letter-spacing: var(--ki-dialog-heading-letter-spacing);
   --_ki-dialog-heading-line-height: var(--ki-dialog-heading-line-height);
   --_ki-dialog-motion-duration: var(--ki-dialog-motion-duration);
-  --_ki-dialog-motion-easing: var(--ki-dialog-motion-easing);
+  --_ki-dialog-motion-easing: var(--ki-dialog-motion-easing, var(--ki-motion-easing-out));
 
   /* Compose the resting shadow and the 3px focus glow in the same box-shadow value. */
   --_ki-dialog-focus-shadow: var(--_ki-dialog-shadow), var(--ki-focus-primary);
@@ -148,6 +148,10 @@
   font-weight: var(--ki-typography-weight-body-normal);
   line-height: var(--ki-typography-line-height-para);
   text-align: center;
+}
+
+[id="description"] {
+  margin-block: 0 var(--_ki-dialog-gap);
 }
 
 /* The body is a Tab stop only while its content overflows (WCAG 2.1.1). It
@@ -322,14 +326,11 @@ button:focus-visible {
     opacity: 0;
   }
 
-  /* Enter: fade + gentle rise + settle scale at the moderate step; the focus
-   * ring eases in on box-shadow instead of snapping. */
+  /* Enter: move the opaque surface while the backdrop fades in. */
   [part="dialog"][open] {
     transition:
-      opacity var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
       translate var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
-      scale var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing),
-      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+      scale var(--_ki-dialog-motion-duration) var(--_ki-dialog-motion-easing);
   }
 
   [part="dialog"][open]::backdrop {
@@ -338,7 +339,6 @@ button:focus-visible {
 
   @starting-style {
     [part="dialog"][open] {
-      opacity: 0;
       translate: 0 var(--ki-motion-distance-md);
       scale: 0.98;
     }
@@ -376,4 +376,13 @@ button:focus-visible {
   [part="dialog"] {
     --_ki-dialog-backdrop-filter: blur(var(--ki-dialog-backdrop-blur));
   }
+}
+
+/* The native controls stay in their own focus scope. Mounted edge stops let
+   the browser finish navigating that scope before the dialog wraps focus. */
+[data-ki-edge] {
+  position: absolute;
+  inline-size: var(--ki-spacing-action-hairline);
+  block-size: var(--ki-spacing-action-hairline);
+  clip-path: inset(50%);
 }

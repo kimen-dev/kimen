@@ -184,10 +184,7 @@ export const TEXT_MESSAGE_CAPABILITIES: Readonly<Record<string, unknown>> = {
  * `CallToolResult` for a `tools/call` the host proxied (apps.mdx:1337-1342,
  * 1400-1410), or the empty result of `ui/message` (apps.mdx:1014-1019).
  */
-export const resultResponse = (
-  id: number | string,
-  result: Readonly<Record<string, unknown>> = {},
-): Fixture => ({
+export const resultResponse = (id: number | string, result: object = {}): Fixture => ({
   id,
   jsonrpc: '2.0',
   result,
@@ -256,6 +253,36 @@ export const tasksSpec = (
 /** The live batch (spec 035) that appends one item to the list "tasks". */
 export const addItemBatch = (text: string, index: number): Fixture => ({
   ops: [{ node: taskItem(text, index), op: 'insert', parent: 'tasks' }],
+});
+
+export const comboLine = JSON.stringify({ field: 'runs', label: 'Daily runs' });
+
+/** A chart beside a draft field, with an independent action for reading the revision. */
+export const chartDraftSpec = (props: Readonly<Record<string, string>> = {}): Fixture => ({
+  actions: ['add'],
+  root: {
+    component: 'ki-stack',
+    id: 'page',
+    slots: {
+      '': [
+        { component: 'ki-input', id: 'title', props: { label: 'Title' } },
+        {
+          component: 'ki-chart',
+          id: 'runs',
+          props: {
+            type: 'bar',
+            heading: 'Daily runs',
+            description: 'Thursday led.',
+            data: { rows: [{ day: 'Thu', runs: 2104 }] },
+            x: { field: 'day', type: 'ordinal' },
+            y: { field: 'runs', type: 'quantitative' },
+            ...props,
+          },
+        },
+      ],
+    },
+  },
+  version: 1,
 });
 
 /** A small catalog spec with one declared action. */

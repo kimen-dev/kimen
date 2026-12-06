@@ -320,6 +320,11 @@ discover_marked_tests() {
   for root in "${TEST_ROOTS[@]}"; do
     [ -d "$root" ] || continue
     while IFS= read -r -d '' candidate; do
+      if [ -z "$TEST_ROOT_OVERRIDE" ]; then
+        # Jest proves native view behavior. Native build scripts still carry
+        # tool contract evidence, including dynamic theme generation.
+        case "$candidate" in packages/react-native/tests/*) continue ;; esac
+      fi
       case "$candidate" in
         *$'\t'* | *$'\n'*)
           echo "GATE traceability: FAIL — test path contains a tab or newline: $candidate"
@@ -348,6 +353,14 @@ discover_marked_tests() {
         \) -print0 \)
     )
   done
+}
+
+is_native_spec() {
+  case "$1" in
+    295-react-native-expo-gallery) return 1 ;;
+    [0-9][0-9][0-9]-react-native-*|[0-9][0-9][0-9]-native-genui-consumer-entries) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 FEATURES=()
@@ -391,6 +404,9 @@ FAIL=0
 CHECKED=0
 for FEATURE in "${FEATURES[@]}"; do
   FID=$(basename "$(dirname "$FEATURE")")
+  if [ -z "$TEST_ROOT_OVERRIDE" ] && is_native_spec "$FID"; then
+    continue
+  fi
   IDS=$(grep -oE '^[[:space:]]*# S[0-9]+' "$FEATURE" | grep -oE 'S[0-9]+' | sort -u)
   if [ -z "$IDS" ]; then
     echo "  FAIL [$FID]: no scenario IDs in $FEATURE"
@@ -440,11 +456,11 @@ for FEATURE in "${FEATURES[@]}"; do
 done
 
 # The ordinary pipeline runs this check as a separate path-scoped gate.
-# Direct repository and foundation-spec runs also verify the native matrices.
+# Direct repository and native-spec runs use executed Jest evidence.
 if [ "$FAIL" -eq 0 ] && [ -z "$TEST_ROOT_OVERRIDE" ] &&
   [ -f packages/react-native/scripts/check-foundation.mjs ] &&
-  { [ "${ONLY##*/}" = 277-react-native-foundation ] ||
-    { [ -z "$ONLY" ] && [ "${KIMEN_DEFER_NATIVE_TRACEABILITY:-0}" != 1 ]; }; }; then
+  [ "${KIMEN_DEFER_NATIVE_TRACEABILITY:-0}" != 1 ] &&
+  { [ -z "$ONLY" ] || is_native_spec "${ONLY##*/}"; }; then
   node packages/react-native/scripts/check-foundation.mjs traceability || FAIL=1
 fi
 

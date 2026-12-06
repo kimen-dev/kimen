@@ -54,7 +54,7 @@ export interface KiToastProps {
    */
   heading?: string | undefined;
   /**
-   * Output-only state written by an enclosing `ki-toaster`: true while the
+   * State written only by an enclosing `ki-toaster`: true while the
    * toast waits for a place. A queued toast renders nothing, is absent from
    * the accessibility tree and its time does not run. Authors do not set it;
    * the toaster overwrites it.
@@ -91,6 +91,12 @@ export interface KiToastProps {
    * the person cannot skip belongs in `ki-dialog`.
    */
   action?: ReactNode;
+  /**
+   * Request the screen-owned successor after dismissal removes the focused action.
+   *
+   * A standalone toast delegates its successor to the host screen.
+   */
+  onDismissFocus?: () => void;
 }
 
 const KiToastDefaults = {

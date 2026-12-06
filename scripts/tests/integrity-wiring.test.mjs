@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+
+import { classifyChangedFiles } from '../gates/classify-ci-scope.mjs';
+import { releasePackages } from '../release/release-plan.mjs';
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -31,22 +35,163 @@ test('consolidated suite adds Chromium exactly once', async () => {
   assert.doesNotMatch(suite, /mutation|containment|review-evidence|capabilities-current-run/iu);
 });
 
-test('every CI core scope validates the release tarballs after building publishable packages', async () => {
-  const workflow = await read('.github/workflows/ci.yml');
-  const core = workflow.split(/^ {2}browser:/mu)[0];
-  const steps = core.split(/^ {6}- /mu);
-  const validation = steps.find((step) => step.startsWith('name: Validate release tarballs\n'));
-  assert.ok(validation, 'the required core job must validate the release tarballs');
-  assert.doesNotMatch(validation, /^ {8}if:/mu);
-  assert.match(validation, /run: bash scripts\/gates\/gates-tarballs\.sh /u);
-  for (const name of [
-    'Core quality',
-    'Affected dependency quality',
-    'Build publishable packages',
+function workflowJob(source, id) {
+  const block = source.split(/^ {2}(?=[\w-]+:\n)/mu).find((part) => part.startsWith(`${id}:\n`));
+  assert.ok(block, `missing job ${id}`);
+  return block;
+}
+
+function workflowStep(job, id) {
+  const step = job.split(/^ {6}- /mu).find((part) => part.includes(`\n        id: ${id}\n`));
+  assert.ok(step, `missing step ${id}`);
+  return step;
+}
+
+for (const [file, scope] of [
+  ['.github/workflows/ci.yml', 'workflows'],
+  ['sandbox/package-lock.json', 'sandbox'],
+]) {
+  test(`S8 a PR changing only ${file} requests the Native build packaging needs on a clean checkout`, async () => {
+    const classified = classifyChangedFiles([file], { event: 'pull_request' });
+    assert.equal(classified, scope);
+    const core = workflowJob(await read('.github/workflows/ci.yml'), 'core');
+    const [, build] = workflowStep(core, 'build').split('\n        run: |\n');
+    assert.ok(build, 'CI build step must have a shell body');
+    // Capture the Nx targets from the real build step. Local dist files cannot
+    // satisfy the assertion because the clean runner must get them from Nx.
+    const result = spawnSync('bash', ['-ec', `pnpm() { printf '%s\\n' "$@"; }\n${build}`], {
+      cwd: new URL('../../', import.meta.url),
+      encoding: 'utf8',
+      env: { ...process.env, SCOPE: classified },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const args = result.stdout.trim().split('\n');
+    assert.deepEqual(args.slice(0, 5), ['exec', 'nx', 'run-many', '-t', 'build']);
+    const selected = args.find((argument) => argument.startsWith('--projects='));
+    assert.ok(selected);
+    const projects = selected.slice('--projects='.length).split(',');
+    for (const project of [...releasePackages.keys(), '@kimen/react-native']) {
+      assert.ok(projects.includes(project), `${scope} build omitted ${project}`);
+    }
+  });
+}
+
+test('S8 rerunning a core job after Node smoke fails can upload a new candidate', async () => {
+  for (const [file, coreId, uploadId] of [
+    ['ci', 'core', 'candidate-upload'],
+    ['release', 'validate-core', 'upload'],
   ]) {
-    const build = steps.find((step) => step.startsWith(`name: ${name}\n`));
-    assert.ok(build, `${name} supplies the built artifacts`);
-    assert.ok(steps.indexOf(build) < steps.indexOf(validation), name);
+    const core = workflowJob(await read(`.github/workflows/${file}.yml`), coreId);
+    const upload = workflowStep(core, uploadId);
+    const smoke = workflowStep(core, 'candidate-smoke');
+    assert.ok(core.indexOf(upload) < core.indexOf(smoke));
+    const artifactName = /^ {10}name: (.+)$/mu.exec(upload)?.[1];
+    assert.ok(artifactName);
+    const retained = new Map();
+    for (const [attempt, smokeResult] of [
+      [1, 'failure'],
+      [2, 'success'],
+    ]) {
+      const name = artifactName.replaceAll('${{ github.run_attempt }}', String(attempt));
+      assert.ok(!retained.has(name), `${file} candidate upload collided on attempt ${attempt}`);
+      retained.set(name, { attempt, smokeResult });
+    }
+    assert.deepEqual(
+      [...retained.values()],
+      [
+        { attempt: 1, smokeResult: 'failure' },
+        { attempt: 2, smokeResult: 'success' },
+      ],
+    );
+  }
+});
+
+test('S8 both workflows schedule each tarball step from its own input after unrelated failures', async () => {
+  for (const [file, coreId, uploadId, packedId, artifact] of [
+    ['ci', 'core', 'candidate-upload', 'packed-consumer', 'candidate-artifact-id'],
+    ['release', 'validate-core', 'upload', 'packed-browser', 'artifact-id'],
+  ]) {
+    const workflow = await read(`.github/workflows/${file}.yml`);
+    const core = workflowJob(workflow, coreId);
+    const build = workflowStep(core, 'build');
+    const packaging = workflowStep(core, 'packaging');
+    const candidate = workflowStep(core, 'candidate');
+    const smoke = workflowStep(core, 'candidate-smoke');
+    const upload = workflowStep(core, uploadId);
+    const packed = workflowJob(workflow, packedId);
+
+    assert.match(build, /pnpm exec nx run-many -t build/u);
+    assert.match(packaging, /pnpm run packaging/u);
+    assert.ok(core.indexOf(build) < core.indexOf(packaging));
+    assert.ok(core.indexOf(build) < core.indexOf(candidate));
+    assert.ok(core.indexOf(upload) < core.indexOf(smoke));
+
+    // The failed lint/publint case disables implicit success(). Require the
+    // status function and exactly one input dependency from YAML.
+    for (const [step, prerequisite] of [
+      [packaging, 'build'],
+      [candidate, 'build'],
+      [upload, 'candidate'],
+      [smoke, 'candidate'],
+    ]) {
+      const condition = /^ {8}if: (.+)$/mu.exec(step)?.[1];
+      assert.equal(
+        condition,
+        '${{ !cancelled() && steps.' + prerequisite + ".outcome == 'success' }}",
+      );
+      const input = /steps\.(\w+)\.outcome/u.exec(condition)?.[1];
+      const shouldRun = (outcomes, cancelled = false) =>
+        !cancelled && outcomes[input] === 'success';
+      assert.equal(
+        shouldRun({
+          [prerequisite]: 'success',
+          lint: 'failure',
+          semgrep: 'failure',
+          format: 'failure',
+        }),
+        true,
+      );
+      assert.equal(shouldRun({ [prerequisite]: 'failure' }), false);
+      assert.equal(shouldRun({ [prerequisite]: 'success' }, true), false);
+    }
+
+    assert.match(
+      core,
+      /candidate-sha256: \$\{\{ steps\.candidate\.outputs\.candidate-sha256 \}\}/u,
+    );
+    assert.ok(
+      packed.includes(
+        'if: ${{ !cancelled() && needs.' + coreId + '.outputs.' + artifact + " != '' }}",
+      ),
+    );
+    assert.match(workflow, /^ {4}needs: \[.*\b(?:packed-consumer|packed-browser)\b.*\]$/mu);
+  }
+});
+
+test('S8 the packed quickstart and loader run independently in PR and release CI', async () => {
+  for (const [file, jobId] of [
+    ['ci', 'packed-consumer'],
+    ['release', 'packed-browser'],
+  ]) {
+    const job = workflowJob(await read(`.github/workflows/${file}.yml`), jobId);
+    const install = workflowStep(job, 'browser-install');
+    const download = workflowStep(job, 'candidate-download');
+    assert.match(install, /playwright install --with-deps/u);
+    assert.match(download, /uses: actions\/download-artifact@/u);
+    for (const check of ['quickstart', 'loader']) {
+      const step = workflowStep(job, check);
+      assert.match(step, new RegExp(`--check ${check}(?:\\s|$)`, 'u'));
+      assert.equal(
+        /^ {8}if: (.+)$/mu.exec(step)?.[1],
+        "${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}",
+      );
+    }
+    if (file === 'release') {
+      assert.match(
+        workflowStep(job, 'consumer-evidence'),
+        /if: \$\{\{ steps\.quickstart\.outcome == 'success' && steps\.loader\.outcome == 'success' \}\}/u,
+      );
+    }
   }
 });
 
@@ -89,12 +234,12 @@ test('required CI smokes and publishes the core candidate for one packed Chromiu
   const packedJob = /^ {2}packed-consumer:\n([\s\S]+?)(?=^ {2}quality:)/mu.exec(workflow)?.[1];
   assert.ok(packedJob, 'a PR Chromium job must test the core tarballs');
   assert.match(packedJob, /^ {4}needs: core$/mu);
-  assert.doesNotMatch(packedJob, /^ {4}if:/mu);
+  assert.match(packedJob, /!cancelled\(\) && needs\.core\.outputs\.candidate-artifact-id/u);
   assert.match(packedJob, /artifact-ids: \$\{\{ needs\.core\.outputs\.candidate-artifact-id \}\}/u);
   assert.match(packedJob, /node scripts\/release\/packed-consumer\.mjs/u);
   assert.match(packedJob, /--sha256 "\$CANDIDATE_SHA256"/u);
   assert.doesNotMatch(packedJob, /nx run|npm pack|candidate-cli\.mjs build/u);
-  const core = workflow.split(/^ {2}browser:/mu)[0];
+  const core = workflowJob(workflow, 'core');
   assert.ok(core.indexOf('candidate-cli.mjs smoke') > core.indexOf('gates-tarballs.sh'));
   assert.match(core, /path: \$\{\{ runner\.temp \}\}\/release-candidate\/candidate\.tar/u);
   const upload = /\n {6}- name: Upload the checked tarballs\n([\s\S]+?)(?=\n {6}- |$)/u.exec(

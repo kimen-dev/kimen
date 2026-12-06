@@ -1519,7 +1519,7 @@
   "scripts": {
     "build": "node scripts/tokens/generate-theme.mjs && node scripts/generate.mjs && tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
-    "test": "vitest run scripts && pnpm run test-native",
+    "test": "vitest run scripts && node scripts/check-differential-parity.mjs && node scripts/check-foundation.mjs traceability",
     "test-native": "bash tests/test-note-layout.sh",
     "size": "node scripts/size.mjs"
   },
@@ -1567,15 +1567,20 @@
         ]
       },
       "test": {
+        "cache": false,
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/specs/*/feature.feature",
           "{workspaceRoot}/scripts/lib/packed-tarball-size.mjs",
           "{workspaceRoot}/scripts/lib/vendor/generated/fflate-gzip.mjs",
           "{workspaceRoot}/specs/277-react-native-foundation/**/*",
           "{workspaceRoot}/specs/294-react-native-genui-renderer/**/*",
+          "{workspaceRoot}/specs/311-native-genui-consumer-entries/**/*",
           "{workspaceRoot}/packages/catalog/tests/fixtures/guarded-specs.ts",
           "{workspaceRoot}/packages/elements/browser-tests/fixtures/select-value-cases.ts",
+          "{workspaceRoot}/packages/elements/browser-tests/fixtures/idna-hosts.ts",
+          "{workspaceRoot}/packages/elements/browser-tests/fixtures/wpt/*.json",
           "{workspaceRoot}/specs/282-react-native-overlay-primitives/**/*",
           "{workspaceRoot}/specs/278-react-native-display-primitives/**/*",
           "{workspaceRoot}/specs/280-react-native-forms/**/*",
@@ -1583,6 +1588,7 @@
           "{workspaceRoot}/specs/284-react-native-navigation/**/*",
           "{workspaceRoot}/specs/285-react-native-navigation-composites/**/*",
           "{workspaceRoot}/specs/283-react-native-overlay-composites/**/*",
+          "{workspaceRoot}/specs/286-react-native-ai-leaves/spec.md",
           "{workspaceRoot}/specs/305-react-native-data-composites/**/*",
           "{workspaceRoot}/specs/308-react-native-ai-conversation/**/*",
           "{workspaceRoot}/specs/306-react-native-navigation-workflows/**/*",

@@ -1,17 +1,311 @@
 // @spec:279-react-native-display-content
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { Fragment } from 'react';
-import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
+import { Fragment, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { KiList } from '@kimen/react-native/ki-list';
-import { KiListItem } from '@kimen/react-native/ki-list-item';
+import * as listItem from '@kimen/react-native/ki-list-item';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-list-item';
-import { renderThemed, state, themed } from './support.js';
+import { hosts, renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, item] };
+const { KiListItem, KiListItemAction } = listItem;
 const option = (name: string) => screen.getByLabelText(name);
+
+it('S14 S16 keeps the focused native link host when accessory slots and caption wrappers change', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const navigate = jest.fn();
+  const remove = jest.fn();
+  const ring = '#7458d4';
+  const settings = { ...theme, onNavigate: navigate, tokens: { 'ki-focus-ring-color': ring } };
+  function Badge() {
+    return <Text>New</Text>;
+  }
+  const row = (
+    badge: boolean,
+    trailing: boolean,
+    Caption: typeof Text | typeof View | typeof ScrollView = Text,
+  ) => (
+    <KiListItem
+      href="/north"
+      start={badge ? <Badge /> : undefined}
+      end={
+        trailing ? (
+          <Pressable role="button" onPress={remove}>
+            <Text>Remove</Text>
+          </Pressable>
+        ) : undefined
+      }
+    >
+      <Caption>
+        <Text>North</Text>
+      </Caption>
+    </KiListItem>
+  );
+  const mounted = await renderThemed(row(false, false), settings);
+  const link = () => screen.getByRole('link', { name: 'North' });
+  const target = link();
+  const hasFocusRing = () => hosts('View').some((host) => styles(host).borderColor === ring);
+  await fireEvent(target, 'focus');
+  expect(hasFocusRing()).toBe(true);
+  await mounted.rerender(themed(row(true, false), settings));
+  expect(link()).toBe(target);
+  expect(hasFocusRing()).toBe(true);
+  await mounted.rerender(themed(row(false, true), settings));
+  expect(link()).toBe(target);
+  expect(within(target).getByText('North')).toBeOnTheScreen();
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  for (const Caption of [View, ScrollView, Text]) {
+    await mounted.rerender(themed(row(false, true, Caption), settings));
+    expect(link()).toBe(target);
+    expect(within(target).getByText('North')).toBeOnTheScreen();
+    expect(hasFocusRing()).toBe(true);
+  }
+  await mounted.rerender(themed(row(false, false), settings));
+  expect(link()).toBe(target);
+  expect(hasFocusRing()).toBe(true);
+  await fireEvent(target, 'accessibilityTap');
+  expect(navigate.mock.calls).toEqual([['/north']]);
+});
+
+it('S16 keeps the edited primary caption and link focus when a secondary action appears', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const remove = jest.fn();
+  const preview = jest.fn();
+  const navigate = jest.fn();
+  const ring = '#7458d4';
+  const settings = { ...theme, onNavigate: navigate, tokens: { 'ki-focus-ring-color': ring } };
+  function Draft() {
+    const [revision, edit] = useState(0);
+    return (
+      <Text
+        onPress={() => {
+          edit(revision + 1);
+        }}
+      >
+        Draft {revision}
+      </Text>
+    );
+  }
+  const row = (secondary: boolean) => (
+    <KiListItem
+      href="/draft"
+      secondary={
+        secondary && (
+          <Pressable role="button" onPress={preview}>
+            <Text>Preview</Text>
+          </Pressable>
+        )
+      }
+      end={
+        <Pressable role="button" onPress={remove}>
+          <Text>Remove</Text>
+        </Pressable>
+      }
+    >
+      <Draft />
+    </KiListItem>
+  );
+  const view = await renderThemed(row(false), settings);
+  const target = screen.getByRole('link');
+  await fireEvent.press(screen.getByText('Draft 0'));
+  await fireEvent(target, 'focus');
+  await view.rerender(themed(row(true), settings));
+  expect(screen.getByRole('link')).toBe(target);
+  expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+  expect(hosts('View').some((host) => styles(host).borderColor === ring)).toBe(true);
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Preview' }));
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Remove' }));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+  await view.rerender(themed(row(false), settings));
+  expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+});
+
+it('S14 exposes secondary text once when it is beside an independent action', async () => {
+  const preview = jest.fn();
+  const navigate = jest.fn();
+  await renderThemed(
+    <KiListItem
+      href="/north"
+      secondary={
+        <>
+          <Text>North district</Text>
+          <Pressable role="button" onPress={preview}>
+            <Text>Preview</Text>
+          </Pressable>
+        </>
+      }
+    >
+      North
+    </KiListItem>,
+    { ...theme, onNavigate: navigate },
+  );
+  const link = screen.getByRole('link', { name: 'North' });
+  expect(link.props.accessibilityHint).toBeUndefined();
+  expect(screen.getByText('North district')).toBeOnTheScreen();
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Preview' }));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it('S14 names a generated link from its caption rather than its selection value', async () => {
+  function Caption({ children }: { children: string }) {
+    return <Text>{children}</Text>;
+  }
+  function OpaqueCaption() {
+    return <Text>South</Text>;
+  }
+  const navigate = jest.fn();
+  await renderThemed(
+    <KiList>
+      <KiListItem href="/north" value="north-001">
+        <Caption>North</Caption>
+      </KiListItem>
+      <KiListItem href="/south" value="south-001">
+        <OpaqueCaption />
+      </KiListItem>
+    </KiList>,
+    { ...theme, onNavigate: navigate },
+  );
+  await userEvent.setup().press(screen.getByRole('link', { name: 'North' }));
+  await userEvent.setup().press(screen.getByRole('link', { name: 'South' }));
+  expect(navigate.mock.calls).toEqual([['/north'], ['/south']]);
+});
+
+it.each(['button', 'link', 'switch', 'composed'] as const)(
+  'S12 isolates passive trailing touches and enabled and disabled %s actions',
+  async (kind) => {
+    const remove = jest.fn();
+    const disabledPress = jest.fn<() => void>();
+    const onNavigate = jest.fn();
+    function Badge() {
+      return (
+        <View testID="passive-badge">
+          <Text>New</Text>
+        </View>
+      );
+    }
+    function ComposedRemove() {
+      return (
+        <Pressable testID="blocked" disabled onPress={disabledPress} role="button">
+          <Text>Disabled Remove</Text>
+        </Pressable>
+      );
+    }
+    const direct =
+      kind === 'switch' ? (
+        <Switch testID="blocked" disabled onValueChange={disabledPress} />
+      ) : (
+        <Pressable
+          testID="blocked"
+          disabled={kind === 'button'}
+          aria-disabled
+          role={kind === 'composed' ? 'button' : kind}
+          onPress={disabledPress}
+        >
+          <Text>Disabled Remove</Text>
+        </Pressable>
+      );
+    await renderThemed(
+      <KiList>
+        <KiListItem
+          href="/north"
+          end={
+            <>
+              <Badge />
+              <Pressable role="button" onPress={remove}>
+                <Text>Remove</Text>
+              </Pressable>
+              <View>{kind === 'composed' ? <ComposedRemove /> : direct}</View>
+            </>
+          }
+        >
+          <Text testID="row-body">North</Text>
+        </KiListItem>
+      </KiList>,
+      { ...theme, onNavigate },
+    );
+    const user = userEvent.setup();
+    await user.press(screen.getByTestId('row-body'));
+    expect(onNavigate.mock.calls).toEqual([['/north']]);
+    await user.press(screen.getByText('Remove'));
+    expect(remove).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByTestId('blocked'));
+    expect(disabledPress).not.toHaveBeenCalled();
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByTestId('passive-badge'));
+    expect(onNavigate.mock.calls).toEqual([['/north']]);
+  },
+);
+
+it.each(['direct', 'composed'] as const)(
+  'S12 S15 retains the state of a %s action caption when disabling and re-enabling',
+  async (kind) => {
+    const activate = jest.fn();
+    const navigate = jest.fn();
+    function Caption() {
+      const [draft, setDraft] = useState(0);
+      return (
+        <Text
+          onPress={() => {
+            setDraft((current) => current + 1);
+          }}
+        >
+          Draft {draft}
+        </Text>
+      );
+    }
+    const row = (disabled: boolean) => {
+      const action = (
+        <Pressable role="button" disabled={disabled} onPress={activate} testID="draft-action">
+          <Caption />
+        </Pressable>
+      );
+      return (
+        <KiListItem
+          href="/north"
+          end={
+            kind === 'composed' ? (
+              <KiListItemAction disabled={disabled}>{action}</KiListItemAction>
+            ) : (
+              action
+            )
+          }
+        >
+          North
+        </KiListItem>
+      );
+    };
+    const settings = { ...theme, onNavigate: navigate };
+    const mounted = await renderThemed(row(false), settings);
+    await fireEvent.press(screen.getByText('Draft 0'));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await mounted.rerender(themed(row(true), settings));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    expect(activate).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    await mounted.rerender(themed(row(false), settings));
+    expect(screen.getByText('Draft 1')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByTestId('draft-action'));
+    expect(activate).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  },
+);
 
 it('S11 keeps an accessibility-hidden trailing action touchable beside a link', async () => {
   const remove = jest.fn();
@@ -37,6 +331,53 @@ it('S11 keeps an accessibility-hidden trailing action touchable beside a link', 
   await fireEvent.press(screen.getByRole('link', { name: 'North' }));
   expect(onNavigate.mock.calls).toEqual([['/north']]);
 });
+
+it.each([
+  ['ios', 'North'],
+  ['android', 'North'],
+  [
+    'ios',
+    <View>
+      <Text>North</Text>
+    </View>,
+  ],
+  [
+    'android',
+    <View>
+      <Text>North</Text>
+    </View>,
+  ],
+] as const)(
+  'S14 groups a linked caption into one accessibility element on %s (%#)',
+  async (os, caption) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    for (const withAction of [false, true]) {
+      const view = await renderThemed(
+        <KiListItem
+          href="/north"
+          end={
+            withAction ? (
+              <Pressable role="button" onPress={jest.fn()}>
+                <Text>Remove</Text>
+              </Pressable>
+            ) : undefined
+          }
+        >
+          {caption}
+        </KiListItem>,
+        theme,
+      );
+      const link = screen.getByRole('link', { name: 'North' });
+      expect(screen.getAllByRole('link')).toEqual([link]);
+      expect(within(link).getByText('North', { includeHiddenElements: true })).toBeOnTheScreen();
+      if (withAction) {
+        expect(screen.getByRole('button', { name: 'Remove' })).toBeOnTheScreen();
+        expect(within(link).queryByRole('button')).toBeNull();
+      }
+      await view.unmount();
+    }
+  },
+);
 
 it('S5 S6 projects host changes silently on the mounted list and never selects on focus', async () => {
   const onKiChange = jest.fn();

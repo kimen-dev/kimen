@@ -12,7 +12,7 @@
       "selected": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
+        "description": "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -397,7 +397,7 @@
       "selected": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
+        "description": "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
         "replacement": null,
         "required": false,
         "type": "boolean"

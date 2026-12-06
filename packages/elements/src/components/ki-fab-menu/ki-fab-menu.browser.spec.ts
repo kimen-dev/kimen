@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:128-ki-fab-menu
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import {
 } from '../../../browser-tests/fab-state';
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-fab-menu.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -261,7 +262,7 @@ it.each([
   await userEvent.keyboard(key);
 
   await expect.element(create).toBeVisible();
-  await expect.element(page.getByRole('button', { name })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name }));
 });
 
 it.each(['{Enter}', ' '])(
@@ -373,33 +374,31 @@ it('S13: fixed placement aligns the actions and trigger at the left in RTL', asy
   expect(part(host, 'trigger').getBoundingClientRect().left).toBeLessThan(56);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S14: forced colors preserve the control edges and keyboard focus', async (test) => {
-    try {
-      await browser.emulateForcedColors('active');
-      if (!matchMedia('(forced-colors: active)').matches) {
-        if (navigator.userAgent.includes('Chrome/'))
-          throw new Error('Chromium did not emulate forced colors');
-        test.skip('This browser cannot emulate forced colors');
-      }
-      const host = mount();
-      await expect.element(create).toBeVisible();
-      fixture.querySelector('button')?.focus();
-      await userEvent.keyboard('{Tab}');
-      const trigger = part(host, 'trigger');
-      await expect.poll(() => trigger.matches(':focus-visible')).toBe(true);
-      await userEvent.keyboard('{ArrowDown}');
-      await expect.element(message).toBeVisible();
-
-      expect(parseFloat(getComputedStyle(trigger).borderInlineStartWidth)).toBeGreaterThan(0);
-      expect(parseFloat(getComputedStyle(control(0)).borderInlineStartWidth)).toBeGreaterThan(0);
-      await expect.poll(() => control(0).matches(':focus-visible')).toBe(true);
-      expect(parseFloat(getComputedStyle(control(0)).outlineWidth)).toBeGreaterThan(0);
-    } finally {
-      await browser.emulateForcedColors(null);
+it('S14: forced colors preserve the control edges and keyboard focus', async (test) => {
+  try {
+    await browser.emulateForcedColors('active');
+    if (!matchMedia('(forced-colors: active)').matches) {
+      if (navigator.userAgent.includes('Chrome/'))
+        throw new Error('Chromium did not emulate forced colors');
+      markBrowserNotApplicable(test, 'forced-colors-query');
     }
-  });
-}
+    const host = mount();
+    await expect.element(create).toBeVisible();
+    fixture.querySelector('button')?.focus();
+    await userEvent.keyboard('{Tab}');
+    const trigger = part(host, 'trigger');
+    await expect.poll(() => trigger.matches(':focus-visible')).toBe(true);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(message).toBeVisible();
+
+    expect(parseFloat(getComputedStyle(trigger).borderInlineStartWidth)).toBeGreaterThan(0);
+    expect(parseFloat(getComputedStyle(control(0)).borderInlineStartWidth)).toBeGreaterThan(0);
+    await expect.poll(() => control(0).matches(':focus-visible')).toBe(true);
+    expect(parseFloat(getComputedStyle(control(0)).outlineWidth)).toBeGreaterThan(0);
+  } finally {
+    await browser.emulateForcedColors(null);
+  }
+});
 
 it('S15: reduced motion renders the open stack without animations', async () => {
   try {
@@ -547,3 +546,31 @@ it('S31: an application open delivers entry focus when the menu is revealed', as
   expect(visited).toHaveBeenCalledOnce();
   expect(opened).toHaveBeenCalledOnce();
 });
+
+it.each(['ltr', 'rtl'])(
+  'S13 keeps an inline stack against its opener as the layout moves in %s',
+  async (direction) => {
+    const host = mount();
+    host.setAttribute('position', 'static');
+    fixture.dir = direction;
+    host.style.marginBlockStart = '180px';
+    host.style.marginInlineStart = '200px';
+    await create.click();
+    await expect.element(close).toBeVisible();
+    const opener = close.element();
+    const item = control(0);
+    const logicalEnd = (rect: DOMRect) => (direction === 'rtl' ? rect.left : rect.right);
+    const aligned = () => {
+      const trigger = opener.getBoundingClientRect();
+      const stack = item.getBoundingClientRect();
+      return stack.bottom <= trigger.top && Math.abs(logicalEnd(stack) - logicalEnd(trigger)) < 1;
+    };
+
+    await expect.poll(aligned).toBe(true);
+    const oldTop = opener.getBoundingClientRect().top;
+    host.style.marginBlockStart = '250px';
+    host.style.marginInlineStart = '260px';
+    await expect.poll(() => opener.getBoundingClientRect().top).toBeGreaterThan(oldTop);
+    await expect.poll(aligned).toBe(true);
+  },
+);

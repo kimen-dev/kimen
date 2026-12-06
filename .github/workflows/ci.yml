@@ -42,13 +42,14 @@ concurrency:
 
 jobs:
   core:
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     permissions:
       contents: read
     outputs:
       candidate-artifact-id: ${{ steps.candidate-upload.outputs.artifact-id }}
-      candidate-sha256: ${{ steps.candidate-smoke.outputs.sha256 }}
+      candidate-sha256: ${{ steps.candidate.outputs.candidate-sha256 }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -88,23 +89,6 @@ jobs:
           grep -Eqx 'scope=(full|affected|dependencies|workflows|sandbox)' "$RUNNER_TEMP/scope.out"
           cat "$RUNNER_TEMP/scope.out" >>"$GITHUB_OUTPUT"
 
-      # The scan itself is a gate inside gates-core.sh, not a step here, so the
-      # command that defines local readiness runs exactly what this job does.
-      # Only the engine is installed here: on a runner it is not on PATH, and
-      # the gate would otherwise fetch it through uvx on every run.
-      #
-      # It scans the vendored ruleset (.semgrep/) rather than the registry, so
-      # the required check stays a pure function of the tree — `p/default`
-      # resolves server-side, and an upstream rule change could otherwise
-      # redden a pull request that changed nothing (Art. X). security.yml keeps
-      # the live registry on its schedule: the pinned set blocks, the live set
-      # explores.
-      - name: Install Semgrep (hash-locked)
-        if: >-
-          steps.scope.outputs.scope == 'full' ||
-          steps.scope.outputs.scope == 'affected'
-        run: bash scripts/gates/install-semgrep.sh "$RUNNER_TEMP/semgrep"
-
       # The cross-device regressions (cache-env-reentry, site-publication)
       # require the caller to designate TMPDIR on a filesystem other than the
       # checkout's; the hosted runner sets none, so the job mounts a private
@@ -134,6 +118,54 @@ jobs:
 
       - name: Install
         run: pnpm install --frozen-lockfile
+
+      - name: Build packages for validation
+        id: build
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: |
+          case "$SCOPE" in
+            workflows|sandbox)
+              # The packaging gate also checks the built Native theme exports.
+              projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys(), "@kimen/react-native"].join(","))')"
+              pnpm exec nx run-many -t build --projects="$projects"
+              ;;
+            *) pnpm exec nx run-many -t build ;;
+          esac
+
+      - name: Verify paired SSR client budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          KIMEN_BASE_SHA: ${{ steps.scope.outputs.base }}
+          KIMEN_HEAD_SHA: ${{ steps.scope.outputs.head }}
+        run: |
+          if [[ -n "$KIMEN_BASE_SHA" && -n "$KIMEN_HEAD_SHA" ]] &&
+             git diff --quiet --no-renames "$KIMEN_BASE_SHA" "$KIMEN_HEAD_SHA" -- \
+               packages/elements packages/tokens packages/mcp-server/.node-version \
+               scripts/lib specs/309-web-ssr-progressive-enhancement \
+               package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc tsconfig.base.json \
+               .github/workflows/ci.yml .github/workflows/release.yml; then
+            echo 'Paired SSR build inputs are unchanged.'
+            exit 0
+          fi
+          node --test --test-name-pattern 'paired release measurements' packages/elements/scripts/ssr-probe.test.mjs
+
+      # The scan itself is a gate inside gates-core.sh, not a step here, so the
+      # command that defines local readiness runs exactly what this job does.
+      # Only the engine is installed here: on a runner it is not on PATH, and
+      # the gate would otherwise fetch it through uvx on every run.
+      #
+      # It scans the vendored ruleset (.semgrep/) rather than the registry, so
+      # the required check stays a pure function of the tree — `p/default`
+      # resolves server-side, and an upstream rule change could otherwise
+      # redden a pull request that changed nothing (Art. X). security.yml keeps
+      # the live registry on its schedule: the pinned set blocks, the live set
+      # explores.
+      - name: Install Semgrep (hash-locked)
+        if: >-
+          steps.scope.outputs.scope == 'full' ||
+          steps.scope.outputs.scope == 'affected'
+        run: bash scripts/gates/install-semgrep.sh "$RUNNER_TEMP/semgrep"
 
       # Exports KIMEN_GATE_SCOPE and the affected lists to the steps below; it
       # widens to the complete suite itself if anything about the range is off.
@@ -172,14 +204,14 @@ jobs:
         if: >-
           steps.scope.outputs.scope == 'full' ||
           steps.scope.outputs.scope == 'affected'
-        run: bash scripts/gates/gates-core.sh
+        run: bash scripts/gates/gates-core.sh --built
 
       - name: Affected dependency quality
         if: steps.scope.outputs.scope == 'dependencies'
         run: >-
           bash scripts/gates/gates-dependencies.sh
           "${{ steps.scope.outputs.base }}"
-          "${{ steps.scope.outputs.head }}"
+          "${{ steps.scope.outputs.head }}" --built
 
       # The workflow policy and every infrastructure test that reads a
       # workflow: what a workflow-only change can break.
@@ -193,39 +225,43 @@ jobs:
         if: steps.scope.outputs.scope == 'sandbox'
         run: node --test scripts/tests/sandbox-static-contract.test.mjs
 
-      # The other scopes already built the whole workspace and ran packaging.
-      - name: Build publishable packages
-        if: >-
-          steps.scope.outputs.scope == 'workflows' ||
-          steps.scope.outputs.scope == 'sandbox'
-        run: |
-          projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys()].join(","))')"
-          pnpm exec nx run-many -t build --projects="$projects"
-          pnpm run packaging
+      - name: Check package contents and entry points
+        id: packaging
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run packaging
 
       - name: Validate release tarballs
-        run: bash scripts/gates/gates-tarballs.sh "$RUNNER_TEMP/release-candidate"
-
-      - name: Smoke the candidate in clean Node consumers
-        id: candidate-smoke
+        id: candidate
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/release-candidate/candidate.tar"
-          sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
-          node scripts/release/candidate-cli.mjs smoke --archive "$archive" --sha256 "$sha256"
-          printf 'sha256=%s\n' "$sha256" >>"$GITHUB_OUTPUT"
+          result="$RUNNER_TEMP/candidate-result.json"
+          bash scripts/gates/gates-tarballs.sh "$RUNNER_TEMP/release-candidate" >"$result"
+          sha256="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1])).candidateSha256' "$result")"
+          printf 'candidate-sha256=%s\n' "$sha256" >>"$GITHUB_OUTPUT"
 
       - name: Upload the checked tarballs
         id: candidate-upload
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-release-candidate
+          name: pr-release-candidate-${{ github.run_attempt }}
           path: ${{ runner.temp }}/release-candidate/candidate.tar
           if-no-files-found: error
           compression-level: 0
           # A failed-job rerun reuses this artifact for up to 30 days.
           retention-days: 30
+
+      - name: Smoke the candidate in clean Node consumers
+        id: candidate-smoke
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        env:
+          CANDIDATE_SHA256: ${{ steps.candidate.outputs.candidate-sha256 }}
+        run: >-
+          node scripts/release/candidate-cli.mjs smoke
+          --archive "$RUNNER_TEMP/release-candidate/candidate.tar"
+          --sha256 "$CANDIDATE_SHA256"
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
@@ -234,6 +270,7 @@ jobs:
   # finishes at once, green; the maintenance scopes skip it.
   browser:
     name: browser (chromium ${{ matrix.shard }}/4)
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The fourth shard also runs the compiled Next SSR sweep (22,896 renders);
     # it took about 31 minutes on a PR run and was cancelled at 35 in the merge
@@ -384,10 +421,14 @@ jobs:
   packed-consumer:
     name: browser (chromium packed consumer)
     needs: core
+    if: ${{ !cancelled() && needs.core.outputs.candidate-artifact-id != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
+      KIMEN_BROWSER_ENGINE: chromium
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -446,26 +487,35 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
 
       - name: Install Chromium
+        id: browser-install
         run: pnpm --filter @kimen/elements exec playwright install --with-deps chromium
 
       - name: Download the checked tarballs
+        id: candidate-download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.core.outputs.candidate-artifact-id }}
           path: ${{ runner.temp }}/downloaded-candidate
 
-      - name: Run the packed Chromium consumer contract
-        env:
-          CANDIDATE_SHA256: ${{ needs.core.outputs.candidate-sha256 }}
-          KIMEN_BROWSER_ENGINE: chromium
-        shell: bash
-        run: |
-          set -euo pipefail
-          cache="$RUNNER_TEMP/consumer-cache"
-          node scripts/release/packed-consumer.mjs \
-            --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar" \
-            --sha256 "$CANDIDATE_SHA256" \
-            --cache-dir "$cache"
+      - name: Run the packed quickstart
+        id: quickstart
+        if: ${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}
+        run: >-
+          node scripts/release/packed-consumer.mjs
+          --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar"
+          --sha256 "$CANDIDATE_SHA256"
+          --cache-dir "$RUNNER_TEMP/consumer-cache"
+          --check quickstart
+
+      - name: Run the packed loader
+        id: loader
+        if: ${{ !cancelled() && steps.browser-install.outcome == 'success' && steps.candidate-download.outcome == 'success' }}
+        run: >-
+          node scripts/release/packed-consumer.mjs
+          --archive "$RUNNER_TEMP/downloaded-candidate/candidate.tar"
+          --sha256 "$CANDIDATE_SHA256"
+          --cache-dir "$RUNNER_TEMP/consumer-cache"
+          --check loader
 
   # The one required result. It waits for every part and is green only when
   # each of them is; a part that was cancelled or skipped is not a pass. A

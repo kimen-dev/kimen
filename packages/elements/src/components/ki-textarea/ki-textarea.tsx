@@ -1,6 +1,7 @@
 import {
-  Build,
   AttachInternals,
+  AttrDeserialize,
+  Build,
   Component,
   Element,
   Listen,
@@ -19,16 +20,22 @@ import {
   fieldTextLength,
   normalizeLengthLimit,
 } from '../../utils/field-count';
-import { fieldInvalid, fieldText, fieldValidationMessage } from '../../utils/field-message';
+import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
 import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   defaultMaxlengthErrorText,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
+  textareaValidationLanguages,
+  textareaValidationMessages,
 } from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+function authoredValidationMessage(text?: string): string | undefined {
+  return fieldText(text) ? text : undefined;
+}
 
 /**
  * A token-styled multiline text field with native form semantics.
@@ -106,7 +113,8 @@ export class KiTextarea {
   @Prop({ reflect: true }) maxlengthMode?: 'soft' | 'hard' = 'soft';
 
   /**
-   * Native minimum length in UTF-16 code units for a nonempty user edit.
+   * Minimum length in UTF-16 code units for nonempty normalized text,
+   * including values assigned by the host.
    * When to use: require a minimum number of characters in an answer.
    *
    * @minimum 0
@@ -127,8 +135,37 @@ export class KiTextarea {
    * Localized message for an over-limit value. `error-text` and
    * `setCustomValidity()` take precedence.
    * When to use: translate the soft maximum message for the page language.
+   *
+   * @attributeReflects Supplied values
+   * @default 'Shorten the text to fit the character limit.'
    */
-  @Prop({ reflect: true }) maxlengthErrorText?: string = defaultMaxlengthErrorText;
+  @Prop() get maxlengthErrorText(): string | undefined {
+    // Stencil also replays accessors when connecting the host. A default
+    // returned before that replay would be stored as an authored message.
+    return (
+      this.authoredMaximumMessage ?? (this.languageObserver ? defaultMaxlengthErrorText : undefined)
+    );
+  }
+
+  set maxlengthErrorText(message: string | undefined) {
+    this.readMaximumMessage(message);
+    if (message == null) this.host.removeAttribute('maxlength-error-text');
+    else if (this.host.getAttribute('maxlength-error-text') !== message)
+      this.host.setAttribute('maxlength-error-text', message);
+  }
+
+  private authoredMaximumMessage: string | undefined;
+
+  // An authored attribute can match the public default exactly.
+  @AttrDeserialize('maxlengthErrorText')
+  private readMaximumMessage(message?: string | null): string | undefined {
+    const authored = message ?? undefined;
+    if (this.authoredMaximumMessage !== authored) {
+      this.authoredMaximumMessage = authored;
+      this.syncValidity();
+    }
+    return this.maxlengthErrorText;
+  }
 
   /**
    * Visible label rendered by the component and used as the accessible name.
@@ -164,7 +201,18 @@ export class KiTextarea {
    *
    * @default ''
    */
-  @Prop({ mutable: true }) value = '';
+  @Prop({ mutable: true }) get value(): string {
+    return this.text;
+  }
+
+  set value(value: string) {
+    const next = normalizeKiTextareaNewlines(value);
+    if (next === this.text) return;
+    if (!this.updatingFromInput) {
+      this.commitBaseline = next;
+    }
+    this.text = next;
+  }
 
   /**
    * Form-data key used when the textarea submits with a form.
@@ -243,10 +291,12 @@ export class KiTextarea {
 
   /**
    * Message shown in place of the help text once the person's answer fails a
-   * constraint (`required` or a length limit), and the field's `validationMessage`. Say how to
-   * fix the answer. Without it the browser's own message shows, in the
-   * browser's language. An error set with `custom-error` or
-   * `setCustomValidity` outranks it.
+   * constraint (`required` or a length limit), and the field's `validationMessage`.
+   * Say how to fix the answer. Without it, Kimen selects a message for the
+   * field's HTML language when supported, falling back to the browser message
+   * for missing or short answers when available and to English otherwise.
+   * An error set with `custom-error`
+   * or `setCustomValidity` outranks it.
    * When NOT to use: do not use it for server-side or cross-field errors; set
    * `custom-error` or call `setCustomValidity` for those.
    */
@@ -278,6 +328,12 @@ export class KiTextarea {
 
   private controlId = `ki-textarea-${Math.random().toString(36).slice(2)}`;
   private textarea: HTMLTextAreaElement | undefined;
+  private languageObserver?: MutationObserver;
+  private text = '';
+  private updatingFromInput = false;
+  private commitBaseline = '';
+  private composing = false;
+  private compositionReset = false;
 
   private get normalizedRows(): number {
     return normalizeKiTextareaRows(this.rows);
@@ -292,7 +348,7 @@ export class KiTextarea {
     if (this.announcementFor(previous, value) !== undefined) {
       this.countAnnouncement = '';
     }
-    this.syncTextareaValue();
+    if (!this.updatingFromInput) this.syncTextareaValue();
     this.syncFormValue();
     this.syncValidity();
   }
@@ -304,7 +360,6 @@ export class KiTextarea {
   }
 
   @Watch('errorText')
-  @Watch('maxlengthErrorText')
   @Watch('maxlength')
   @Watch('maxlengthMode')
   @Watch('minlength')
@@ -349,6 +404,7 @@ export class KiTextarea {
    * application code.
    */
   get validationMessage(): string {
+    this.syncValidity();
     return this.internals.validationMessage;
   }
 
@@ -378,6 +434,8 @@ export class KiTextarea {
    * When NOT to use: do not call it on every keystroke; it interrupts the user.
    */
   reportValidity(): boolean {
+    // An inherited language change may still be queued for the observer.
+    this.syncValidity();
     return this.internals.reportValidity();
   }
 
@@ -394,12 +452,40 @@ export class KiTextarea {
     this.syncValidity();
   }
 
+  private connectedCallback(): void {
+    if (!Build.isBrowser || typeof MutationObserver === 'undefined') return;
+    const refresh = (): void => {
+      observer.disconnect();
+      // Observe the inheritance chain up to the nearest explicit language.
+      // An intermediate element can start supplying its own language later.
+      for (let element: Element | null = this.host; element; ) {
+        observer.observe(element, { attributes: true, attributeFilter: ['lang'] });
+        if (element.hasAttribute('lang')) break;
+        const parent: ParentNode | null = element.parentNode;
+        element = element.parentElement ?? (parent instanceof ShadowRoot ? parent.host : null);
+      }
+      this.syncValidity();
+    };
+    const observer = new MutationObserver(refresh);
+    this.languageObserver = observer;
+    refresh();
+  }
+
+  private disconnectedCallback(): void {
+    this.languageObserver?.disconnect();
+  }
+
   private componentWillLoad(): void {
     if (!Build.isBrowser) return;
     const edit = pendingTextareaEdit(this.host.shadowRoot?.querySelector('textarea'), this.value);
     if (edit !== undefined) {
       this.customErrorWithdrawn = true;
-      this.value = edit;
+      this.updatingFromInput = true;
+      try {
+        this.value = edit;
+      } finally {
+        this.updatingFromInput = false;
+      }
     }
   }
 
@@ -420,8 +506,11 @@ export class KiTextarea {
   }
 
   formResetCallback(): void {
+    if (this.composing) this.compositionReset = true;
     this.customErrorWithdrawn = true;
     this.value = this.host.getAttribute('value') ?? '';
+    this.commitBaseline = this.value;
+    this.countAnnouncement = '';
     this.deleteUserInvalidState();
     this.syncTextareaValue();
     this.syncFormValue();
@@ -438,18 +527,58 @@ export class KiTextarea {
 
   @Listen('invalid')
   protected handleInvalid(): void {
+    this.syncValidity();
     this.updateUserInvalidState();
   }
 
-  private readonly handleInput = (): void => {
-    if (!this.textarea?.validity) {
+  private readonly handleCompositionStart = (event: CompositionEvent): void => {
+    if (!event.isTrusted) return;
+    this.composing = true;
+    this.compositionReset = false;
+  };
+
+  private readonly handleCompositionEnd = (event: CompositionEvent): void => {
+    if (event.isTrusted) this.composing = false;
+  };
+
+  private readonly handleInput = (event: InputEvent): void => {
+    const control = this.textarea;
+    if (!control) return;
+    if (event.isTrusted && this.compositionReset) {
+      // Some engines report the final edit after compositionend. Keep the
+      // reset authoritative until an independent edit or a new session.
+      if (
+        event.isComposing ||
+        event.inputType === 'insertCompositionText' ||
+        event.inputType === 'insertFromComposition'
+      ) {
+        this.syncTextareaValue();
+        this.syncValidity();
+        return;
+      }
+      this.compositionReset = false;
+    }
+    const value = normalizeKiTextareaNewlines(control.value);
+    const previous = this.value;
+    if (value === previous) {
+      this.syncValidity();
       return;
     }
-
-    const value = this.textarea.value;
-    const announcement = this.announcementFor(this.value, value);
+    if (!event.isTrusted) {
+      // Adopt the script's value as a host write, with no user-edit effects.
+      this.value = value;
+      this.syncFormValue();
+      this.syncValidity();
+      return;
+    }
+    const announcement = this.announcementFor(previous, value);
     this.customErrorWithdrawn = true;
-    this.value = value;
+    this.updatingFromInput = true;
+    try {
+      this.value = value;
+    } finally {
+      this.updatingFromInput = false;
+    }
     if (announcement !== undefined) {
       this.countAnnouncement = announcement;
     }
@@ -457,20 +586,17 @@ export class KiTextarea {
     this.syncValidity();
   };
 
-  private readonly handleChange = (): void => {
-    if (!this.textarea?.validity) {
-      return;
-    }
-
-    this.value = this.textarea.value;
-    this.syncFormValue();
-    this.syncValidity();
+  private readonly handleBlur = (event: FocusEvent): void => {
+    if (!event.isTrusted) return;
+    const value = this.value;
+    if (value === this.commitBaseline) return;
+    this.commitBaseline = value;
     this.updateUserInvalidState();
     this.host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   };
 
   private syncTextareaValue(): void {
-    const value = normalizeKiTextareaNewlines(this.value);
+    const value = this.value;
     if (this.textarea && this.textarea.value !== value) {
       this.textarea.value = value;
     }
@@ -493,34 +619,67 @@ export class KiTextarea {
     this.internals.setFormValue(this.effectiveDisabled ? null : this.value);
   }
 
+  @Watch('lang')
   private syncValidity(): void {
     if (!Build.isBrowser) return;
     if (!this.textarea?.validity) {
       return;
     }
 
-    const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
-    const applicationError = customError || this.customValidity;
+    const customError = this.customErrorWithdrawn
+      ? undefined
+      : authoredValidationMessage(this.customError);
+    const applicationError = customError ?? this.customValidity;
     this.textarea.setCustomValidity(applicationError);
-    const validity = this.textarea.validity;
-    const tooLong = this.isOverLimit(fieldTextLength(this.textarea.value));
-    const flags = tooLong
-      ? { tooLong, tooShort: validity.tooShort, customError: validity.customError }
-      : validity;
-    const message = tooLong
-      ? fieldText(this.maxlengthErrorText) || defaultMaxlengthErrorText
-      : this.textarea.validationMessage;
+    const nativeValidity = this.textarea.validity;
+    const value = this.value;
+    const length = fieldTextLength(value);
+    // A provisional editor value can precede its input event. Only merge
+    // native flags when they describe the same text we submit.
+    const nativeValueMatches = this.textarea.value === value;
+    const validate = !this.effectiveDisabled && !this.readonly;
+    const valueMissing = validate && this.required && length === 0;
+    const minimum = normalizeLengthLimit(this.minlength);
+    const tooLong =
+      this.isOverLimit(length) ||
+      (validate &&
+        nativeValueMatches &&
+        this.nativeMaximum !== undefined &&
+        nativeValidity.tooLong);
+    const tooShort =
+      minimum !== undefined &&
+      validate &&
+      length > 0 &&
+      (length < minimum || (nativeValueMatches && nativeValidity.tooShort));
+    const nativeMessage = this.textarea.validationMessage;
+    let message = nativeMessage;
+    if (tooLong || tooShort || valueMissing) {
+      const language = textareaValidationLanguages.find((lang) =>
+        this.host.matches(`:lang(${lang})`),
+      );
+      const strings = textareaValidationMessages(language);
+      if (tooLong) {
+        message = authoredValidationMessage(this.authoredMaximumMessage) ?? strings.tooLong;
+      } else if (
+        language ||
+        !nativeMessage ||
+        !nativeValueMatches ||
+        !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing)
+      ) {
+        message = tooShort ? strings.tooShort(minimum) : strings.required;
+      }
+    }
 
     this.internals.setValidity(
-      flags,
-      fieldValidationMessage(applicationError, this.errorText, message),
+      { valueMissing, customError: nativeValidity.customError, tooShort, tooLong },
+      applicationError || (authoredValidationMessage(this.errorText) ?? message),
       this.textarea,
     );
     this.message = this.internals.validationMessage;
 
     if (this.internals.validity.valid) {
       this.deleteUserInvalidState();
-    } else if (customError !== '' && !this.effectiveDisabled) {
+    } else if (customError !== undefined && !this.effectiveDisabled) {
       // A custom error shows at once, without a commit or a submission (D2).
       this.addUserInvalidState();
     }
@@ -574,7 +733,7 @@ export class KiTextarea {
   render() {
     const minimum = normalizeLengthLimit(this.minlength);
     const maximum = this.nativeMaximum;
-    const length = fieldTextLength(normalizeKiTextareaNewlines(this.value));
+    const length = fieldTextLength(this.value);
     const messages = {
       help: fieldText(this.helpText),
       error: Build.isBrowser
@@ -613,7 +772,9 @@ export class KiTextarea {
             aria-describedby={countedFieldDescription(messages, this.countLimit)}
             aria-invalid={this.isOverLimit(length) ? 'true' : fieldInvalid(messages)}
             onInput={this.handleInput}
-            onChange={this.handleChange}
+            onCompositionstart={this.handleCompositionStart}
+            onCompositionend={this.handleCompositionEnd}
+            onBlur={this.handleBlur}
             {...optionalTextareaAttributes}
           />
         </div>

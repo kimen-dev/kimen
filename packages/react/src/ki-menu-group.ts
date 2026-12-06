@@ -16,6 +16,7 @@ export type KiMenuGroupEvents = NonNullable<unknown>;
 
 export const KiMenuGroup: StencilReactComponent<KiMenuGroupElement, KiMenuGroupEvents, Components.KiMenuGroup> = /*@__PURE__*/ createComponent<KiMenuGroupElement, KiMenuGroupEvents, Components.KiMenuGroup>({
     tagName: 'ki-menu-group',
+    propResetData: "{\"defaults\":{\"label\":\"\"},\"attributes\":{}}",
     elementClass: KiMenuGroupElement,
     events: {} as KiMenuGroupEvents,
     defineCustomElement: defineKiMenuGroup,

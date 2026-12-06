@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:111-ki-toolbar
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -364,6 +365,28 @@ it('S11: exposes the name and preserves the toggle’s pressed state and Space a
   await expectAccessible(fixture);
 });
 
+it('S11: a composed toggle stays named and operable after the toolbar wraps', async () => {
+  fixture.style.inlineSize = '132px';
+  await mount(
+    '',
+    '<button type="button" style="min-inline-size: 80px">Bold</button>' +
+      '<button type="button" aria-pressed="false" style="min-inline-size: 80px">' +
+      '<span>Italicize</span></button>',
+  );
+  const italicize = rendered('Italicize');
+  italicize.addEventListener('click', () => {
+    italicize.setAttribute('aria-pressed', 'true');
+  });
+  expect(italicize.getBoundingClientRect().top).toBeGreaterThan(
+    rendered('Bold').getBoundingClientRect().top,
+  );
+  italicize.focus();
+  await userEvent.keyboard(' ');
+  await expect
+    .element(page.getByRole('button', { name: 'Italicize', pressed: true }))
+    .toBeVisible();
+});
+
 it('S12: uses an overridable vibrant color pair, background image and backdrop filter', async () => {
   const { toolbar, surface } = await mount('tone="vibrant"');
   toolbar.style.setProperty('--ki-toolbar-vibrant-bg', 'rgb(20, 30, 40)');
@@ -390,10 +413,10 @@ it('S13: follows visual horizontal order in RTL', async () => {
   expect(document.activeElement).toBe(link);
 });
 
-it('S14: keeps a system-colored edge in forced colors', async ({ skip }) => {
+it('S14: keeps a system-colored edge in forced colors', async (context) => {
   await browser.emulateForcedColors('active');
   if (!navigator.userAgent.includes('Chrome/') && !matchMedia('(forced-colors: active)').matches) {
-    skip('This browser cannot emulate forced colors');
+    markBrowserNotApplicable(context, 'forced-colors-query');
   }
   expect(matchMedia('(forced-colors: active)').matches).toBe(true);
   const { surface } = await mount('tone="vibrant"');

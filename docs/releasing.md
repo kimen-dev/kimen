@@ -150,11 +150,17 @@ element is mounted. Requests must stay within the bundle
 GitHub Actions. Its Linux jobs build and validate one candidate, run the
 Node and browser consumers from that archive, run the browser suites in
 Chromium, Firefox and WebKit, and verify capability evidence. A successful
-run is the release readiness result for that candidate.
+run is the release readiness result for that candidate. Browser evidence
+includes the number of executed tests and the JSON assertion reports. A test
+that needs a platform capability identifies its assertion, scenario, engine
+and reason when it reports `not-applicable`. For example, forced-colours CSS
+assertions use the media query. Tests of automatic palette repainting also
+require evidence that an author background actually changed.
 
 **Local audit.** Use the workspace's pnpm and Playwright installation.
 Use output and consumer cache directories outside the checkout or in
-Git-ignored locations.
+Git-ignored locations. Each audit keeps its tarballs and logs in a fresh
+subdirectory of the output directory so you can reuse the same command.
 
 ```sh
 bash scripts/gates/gates-tarballs.sh --audit "$output" "$cache"
@@ -165,7 +171,9 @@ as not run. Each failed probe blocks only that engine's suites and consumers.
 Packing and the Node consumers use the workspace output independently. Visual
 comparisons use the Linux baselines. Its summary is **local audit — not release evidence**. On Linux,
 the release workflow prepares a per-executable AppArmor profile for sandboxed
-Chromium. If the local probe reports a namespace restriction, set
+Chromium for MCP export. The local MCP probe checks that capability separately.
+Ordinary Chromium suites and packed consumers still run when sandboxed MCP
+export is unavailable. If that probe reports a namespace restriction, set
 `PLAYWRIGHT_BROWSERS_PATH` to the installed cache and run the workflow's
 `bash scripts/gates/allow-chromium-userns.sh` preparation on the intended host.
 
@@ -228,7 +236,8 @@ night blocks no pull request and no merge group.
 - When a run fails, GitHub notifies the user who last changed its `cron` line,
   according to that user's Actions notification settings.
 - The failing job names the failing part. `browser (webkit 3/4)` is the third
-  WebKit shard of the browser gate or its consumer check. `validate-core`
+  WebKit shard of the browser gate. `packed consumer (webkit)` covers the
+  packed quickstart and loader in WebKit. `validate-core`
   covers the core gates, packaging, the candidate build and its
   clean-consumer smoke. A failed browser
   shard skips `capability-claims`, because it needs every shard.
@@ -343,32 +352,91 @@ GitHub Actions uses OIDC for npm. Keep `NPM_TOKEN` and `NODE_AUTH_TOKEN` out
 of Actions. For the external steps, see the
 [official npm trusted publishing documentation](https://docs.npmjs.com/trusted-publishers/).
 
+## Founder’s device checklist
+
+Before approving the release, record the browser version, device and outcome
+for Lightbox 235 S4 on each supported touch platform.
+
+Use Storybook’s [Open Gallery](https://kimen.dev/storybook/iframe.html?id=elements-ki-lightbox--open-gallery)
+story. For a local Storybook server, open
+`/iframe.html?id=elements-ki-lightbox--open-gallery` on its origin.
+
+- [ ] Firefox on Android. Start at “Low green hills.” Swipe left across
+  the unzoomed image with one finger. The viewer shows “Wide coastal view”
+  and reports `2 of 3`. One swipe should leave that middle image selected.
+- [ ] Safari on iOS. Start at “Low green hills.” Repeat the one-finger swipe
+  and confirm “Wide coastal view” is shown at `2 of 3`. The third image is “Process diagram.”
+
+The pinned Playwright `Touchscreen` can tap with `hasTouch`. Page-dispatched
+touch events are untrusted. The automated trusted touch movement uses Chromium
+CDP. Safari on iOS also supports touch actions through iOS WebDriver. [Playwright Touchscreen](https://playwright.dev/docs/api/class-touchscreen), [Playwright touch events](https://playwright.dev/docs/touch-events), [WebKit iOS WebDriver](https://webkit.org/blog/9395/webdriver-is-coming-to-safari-in-ios-13/).
+
+For Details 085 S10, verify native Find in Chromium, Firefox and Safari.
+After building Elements, start `pnpm --filter @kimen/elements exec vite --host 127.0.0.1`
+and open `/browser-tests/fixtures/details-text-search.html` on the printed
+local origin in each browser. Use the browser’s Find command to search for
+`Guests inherit workspace permissions` in the ordinary collapsed answer.
+Reload the fixture with `?answer=marked` and search again for the marked
+answer. Record the browser version and the matched text for each run. Both
+runs should show `open` and `reflected` as true and `toggles` as `[true]`.
+Only the marked answer should record a trusted `beforematch` event.
+[HTML Find-in-page processing](https://html.spec.whatwg.org/multipage/interaction.html#interaction-with-details-and-hidden=until-found).
+
 ## Immutable handoff and authority boundaries
 
-`validate-core` has `contents: read`, runs the frozen deterministic core gates
-(`scripts/gates/gates-core.sh`) and the packaging contract, packs the release
-packages, smokes them in clean consumers and uploads one
-non-overwriting artifact. It exports the GitHub
-artifact ID/digest plus an independently computed SHA-256 of `candidate.tar`,
-and keeps its current-run gate evidence as a separate artifact.
+Each browser shard uploads the tests Vitest registered in its configured
+engine and projects, alongside its execution report. Release compares the
+combined files and projects with the
+[versioned browser inventory](../scripts/gates/release-browser-inventory.json).
+The inventory is produced separately with `vitest list --filesOnly`.
+Release also compares full assertion names with the collection and requires
+the named Details search and double-click cases and AI Label hover case.
 
-The browser matrix is engine × shard: Chromium, Firefox and WebKit, each in
-four shards. A shard checks out the validation harness at the candidate SHA
-and runs `scripts/gates/gates-browser.sh <engine>` with
-`KIMEN_BROWSER_SHARD=<index>/4`: a quarter of the elements files and, in the
-last Chromium shard, the Chromium-only suites. The four shards of an engine
-together run its complete browser gate, each file once. Each shard keeps its
-gate evidence, then downloads by that artifact ID, recomputes the candidate
-SHA, verifies its manifest and checksums, installs the elements and tokens
-tarballs in a clean browser consumer and checks them in its engine. With
-fail-fast off, the matrix records an outcome for every engine and shard.
+After intentionally adding or moving a browser spec or project, build the
+workspace with its pinned dependencies. Then run
+`node scripts/gates/generate-browser-inventory.mjs --write` from the workspace
+root. Review and commit the inventory diff.
+Use `--check` to verify the configured discovery against the recorded list.
 
-`capability-claims` runs after `validate-core` and every browser shard, at the
-candidate SHA. `scripts/release/compose-gate-evidence.mjs` joins their
-current-run evidence into one record, in which the browser gate
-(`test-browser`) is green only when every engine reported every shard green.
-`scripts/gates/check-capabilities.mjs` then binds each available capability
-claim to that record (018-project-integrity-hardening S13).
+Tests record platform exclusions by key from the
+[browser exclusion registry](../packages/elements/browser-tests/browser-exclusions.json).
+Each key names its engines, approved full suite paths, reason and proof.
+The reported project must also match the file’s versioned inventory entry.
+
+`validate-core` has `contents: read`. The workspace build supplies the
+deterministic core, package entry-point checks and tarball validation.
+After a successful build, publint and ATTW run even when Semgrep or format
+fails. Tarball validation also runs independently of those results. The
+validated archive is uploaded before the clean Node consumers run, so a
+Node consumer failure leaves the packed browser jobs able to use it.
+The job exports the artifact ID and digest and the SHA-256 of
+`candidate.tar`. Passing core evidence goes into a separate artifact.
+
+The `browser` matrix checks out the same workflow revision and runs
+`scripts/gates/gates-browser.sh <engine>` for Chromium, Firefox and WebKit.
+Each engine has four shards. The last shard runs Animation and the last
+Chromium shard also runs the Chromium-only suites. Each shard records its
+own evidence. The matrix continues after a shard failure.
+
+The `packed-browser` jobs use the artifact ID to download and verify
+the candidate. Each installs from that archive and runs the packed
+consumer contract in its engine. The browser setup and archive download
+feed two steps, one for the quickstart and one for the loader. Each reports
+its own result. The packed jobs continue when ordinary browser suites fail.
+The candidate and gate evidence are retained for 30 days so failed jobs
+can reuse them when retried. Each candidate upload has an attempt-specific
+name. A successful evidence rerun replaces its own receipt. Capability
+binding checks that each packed browser receipt names the candidate SHA-256.
+
+`capability-claims` runs after core, all functional and packed browser
+jobs, and independent verification. It checks each engine’s combined reports
+against the expected functional files and scenario IDs generated from the
+browser suites. An exclusion must identify the test that reported it. A
+missing file or scenario fails the gate before capability binding begins.
+`scripts/release/compose-gate-evidence.mjs`
+joins the current-run evidence. It records `test-browser` as green when
+every functional shard and packed consumer passes. The capability gate
+binds each available claim to that record (018 S13).
 
 `verify-candidate` independently downloads and verifies the same artifact with
 no OIDC authority. The candidate builder and verifiers install the packed MCP
@@ -379,8 +447,8 @@ the npm code recorded in both the server bundle and its embedded browser
 surface. The release builder omits the development dependencies of the MCP package
 and of every staged package from the packed manifest.
 
-`publish` needs `validate-core`, every browser shard, `verify-candidate` and
-`capability-claims`; it runs only on a tag ref, for release manifests. The
+`publish` needs `validate-core`, `browser`, `packed-browser`, `verify-candidate`
+and `capability-claims`. It runs on tag pushes with release manifests. The
 publisher has no checkout and performs no dependency install, build,
 versioning or repository script execution. Before each publication it checks
 the packed manifest's name, version, `private: false` and repository, and

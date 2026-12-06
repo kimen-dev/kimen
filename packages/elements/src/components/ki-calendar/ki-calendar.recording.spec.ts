@@ -6,6 +6,7 @@ vi.mock('@stencil/core', () => ({
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Event: () => vi.fn(),
+  Listen: () => vi.fn(),
   Prop: () => vi.fn(),
   State: () => vi.fn(),
 }));

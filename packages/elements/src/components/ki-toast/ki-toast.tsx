@@ -150,7 +150,7 @@ export class KiToast {
   @Prop({ mutable: true, reflect: true }) dismissed = false;
 
   /**
-   * Output-only state written by an enclosing `ki-toaster`: true while the
+   * State written only by an enclosing `ki-toaster`: true while the
    * toast waits for a place. A queued toast renders nothing, is absent from
    * the accessibility tree and its time does not run. Authors do not set it;
    * the toaster overwrites it.
@@ -450,7 +450,6 @@ export class KiToast {
         {this.dismissible ? (
           <ki-icon-button
             part="dismiss"
-            {...(!Build.isBrowser && { inert: true })}
             size="xs"
             variant="quaternary"
             label={this.dismissLabel}

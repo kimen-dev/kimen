@@ -1,6 +1,5 @@
 // @native:ki-select
 // @spec:005-ki-select
-// @spec:281-react-native-form-composites
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';

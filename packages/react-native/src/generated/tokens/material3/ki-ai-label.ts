@@ -8,6 +8,7 @@ const data = { base: [{
   "ki-ai-label-border-width": 1,
   "ki-ai-label-fg": "#4f378b",
   "ki-ai-label-gap": 4,
+  "ki-ai-label-hover-overlay": "#00000000",
   "ki-ai-label-md-height": 24,
   "ki-ai-label-md-icon-size": 16,
   "ki-ai-label-md-padding-inline": 8,

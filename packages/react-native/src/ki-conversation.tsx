@@ -7,25 +7,15 @@ import {
 } from '#kimen-shared/ki-conversation-scroll';
 import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
-import {
-  Children,
-  cloneElement,
-  Fragment,
-  isValidElement,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import type { ReactNode } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Platform, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { passiveAccessibility } from './passive-focus.js';
+import { authoredChildren } from './authored-children.js';
 import { CompositeAction } from './composite-action.js';
+import { useFocusOutline } from './content-focus.js';
 import { ConversationTranscript } from './conversation-context.js';
-import { conversationMessage, hasConversationMarker } from './conversation-markers.js';
+import { conversationMarker, conversationMessage } from './conversation-markers.js';
 import { messageSourceText } from './conversation-content.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
@@ -39,20 +29,11 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
 
-type TranscriptItem = ReturnType<typeof Children.toArray>[number];
-function transcriptItems(children: ReactNode, scope = ''): TranscriptItem[] {
-  return Children.toArray(children).flatMap((node) => {
-    if (!isValidElement<{ children?: ReactNode }>(node)) return [node];
-    if (node.type === Fragment) {
-      return transcriptItems(node.props.children, scope + JSON.stringify(node.key));
-    }
-    return [scope ? cloneElement(node, { key: scope + JSON.stringify(node.key) }) : node];
-  });
-}
+type TranscriptItem = ReturnType<typeof authoredChildren>[number];
 
 function transcriptMessage(item: TranscriptItem) {
   if (!isValidElement<KiMessageProps>(item)) return undefined;
-  return hasConversationMarker(item.type, conversationMessage) ? item.props : undefined;
+  return conversationMarker(item.type, conversationMessage) ? item.props : undefined;
 }
 
 function itemKey(item: TranscriptItem, index: number): string {
@@ -95,9 +76,11 @@ export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom } =
     resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
+  const { events: viewportFocus, outline } = useFocusOutline();
   const list = useRef<FlatList<TranscriptItem>>(null);
-  const heading = useRef<OverlayFocusTarget>(null);
-  const nameSize = tokens['ki-layout-spacing-xs'];
+  const entry = useRef<OverlayFocusTarget>(null);
+  const ios = Platform.OS === 'ios';
+  const entrySize = tokens['ki-layout-spacing-xs'];
   const zero = tokens['ki-layout-spacing-zero'];
   const position = useRef({
     offset: zero,
@@ -109,7 +92,7 @@ export function KiConversation(props: KiConversationProps) {
     dragging: false,
   });
   const [away, setAway] = useState(false);
-  const items = useMemo(() => transcriptItems(children), [children]);
+  const items = useMemo(() => authoredChildren(children), [children]);
   useTranscriptAnnouncements(items, replyAnnouncementLabel);
   let latest = -1;
   items.forEach((item, index) => {
@@ -129,7 +112,7 @@ export function KiConversation(props: KiConversationProps) {
     current.followed = Math.max(zero, current.content - current.viewport);
     list.current?.scrollToEnd({ animated: false });
     updateAway(false);
-    if (restore) focusOverlayTarget(heading.current);
+    if (restore) focusOverlayTarget(ios ? entry.current : list.current?.getNativeScrollRef());
   }
 
   function followGrowth() {
@@ -189,20 +172,34 @@ export function KiConversation(props: KiConversationProps) {
     <View
       style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
     >
-      <View
-        ref={heading}
-        {...passiveAccessibility()}
-        accessibilityRole="header"
-        accessibilityLabel={label}
-        pointerEvents="none"
-        style={{ position: 'absolute', top: zero, start: zero, width: nameSize, height: nameSize }}
-      />
+      {ios && (
+        // A separate entry keeps the scrollport's messages reachable by VoiceOver.
+        <View
+          ref={entry}
+          accessible
+          focusable={false}
+          accessibilityRole="text"
+          accessibilityLabel={label}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: zero,
+            start: zero,
+            width: entrySize,
+            height: entrySize,
+          }}
+        />
+      )}
       <FlatList
         ref={list}
         accessible={false}
-        focusable={false}
-        role="list"
+        focusable={stickToBottom}
+        role="log"
+        accessibilityLabel={ios ? undefined : label}
+        importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}
         testID="kimen-conversation-viewport"
+        {...(stickToBottom && viewportFocus)}
+        style={stickToBottom ? outline : undefined}
         data={items}
         keyExtractor={itemKey}
         renderItem={({ item, index }) => (

@@ -44,13 +44,19 @@ Feature: Native display primitives
     When the app places the link inline in a paragraph
     Then the text span is the touch target
     And the standalone presentation has a target of at least 44 by 44 dp
+
+  # S6
+  Scenario: The viewport clips an independently anchored counter
+    Given a native counter follows a trigger in a scrolling viewport
+    When the trigger scrolls until it touches the viewport edge
+    Then the counter is hidden
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S5 | |
+| Core behavior | S1, S5, S6 | |
 | Keyboard path | | Link focus and activation reuse web S3 through the matrix. |
 | Assistive-tech outcome | S2, S3 | |
 | Form participation | | Display primitives have no form participation. |
@@ -134,15 +140,15 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S1 | Applies | The shared formatter shows counts including the inclusive cap. |
 | S2 | Applies | Zero removes the count. |
 | S3 | Adapted | The native avatar places the counter dot at its presence edge. |
-| S4 | Not applicable | Browser IDs and scrollport tracking have no native equivalent. Compose the counter through the host's slot. |
+| S4 | Applies | An external native counter follows its measured trigger in the viewport overlay and hides at zero intersection. |
 | S5 | Adapted | The native counter adds no hardware focus stop. |
 | S6 | Adapted | The icon button and avatar own the names and hide the counter. |
 | S7 | Adapted | A host may announce the count; the native counter exposes no announcement. |
 | S8 | Applies | Native theme overrides repaint the fill and digits. |
 | S9 | Adapted | The icon button uses its existing logical overlay slot. |
 | S10 | Adapted | The native avatar places counts at block-start and inline-end. |
-| S11 | Adapted | The theme supplies the native separator shadow and host overrides. |
-| S12 | Adapted | The native shadow surrounds the dot without shrinking it or shifting the host inset. |
+| S11 | Applies | The separator uses its surface token, including host overrides, with an outer border on Android API 24–27. |
+| S12 | Applies | The outer separator leaves the dot diameter and host inset intact on Android API 24–27. |
 
 ### ki-divider
 
@@ -164,7 +170,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S2 | Adapted | The row updates its native accessible position and current dot. |
 | S3 | Applies | The shared normalization clamps to the last position. |
 | S4 | Applies | Non-finite current values resolve to the first position. |
-| S5 | Not applicable | The web's unknown HTML attribute has no corresponding native prop. |
+| S5 | Applies | An unsupported appearance prop leaves the default dots unchanged. |
 | S6 | Adapted | Native reduced motion skips indicator transitions. |
 | S7 | Adapted | The graphic and dots do not enter hardware focus traversal. |
 | S8 | Adapted | One native image exposes the label and position; dots are decorative. |
@@ -194,7 +200,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | --- | --- | --- |
 | S1 | Applies | Tone selects the dot paint. |
 | S3 | Applies | An unknown tone uses neutral paint. |
-| S4 | Adapted | A native shadow paints the separating ring outside the dot. |
+| S4 | Applies | The ring surrounds the dot. On Android API 24–27 an absolute border follows the ring-width and ring-color tokens. |
 | S5 | Adapted | The dot declares no keyboard stop. |
 | S6 | Adapted | A single image exposes the status label. |
 | S7 | Adapted | The unnamed dot is hidden from assistive technology. |
@@ -237,8 +243,8 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S11 | Adapted | The native glyph slot follows the text before the external marker. |
 | S12 | Adapted | The standalone hover state uses themed ink and weight. |
 | S13 | Not applicable | Running without JavaScript is an HTML anchor capability. |
-| S14 | Not applicable | A direct HTML anchor cannot own a native link's navigation props. |
-| S15 | Not applicable | The native accessibility and keyboard stop is covered by S3 and S4; the HTML-child mode is browser-only. |
-| S16 | Not applicable | The HTML-child mode is browser-only. |
-| S17 | Not applicable | The HTML-child mode is browser-only. |
-| S18 | Not applicable | The HTML-child mode is browser-only. |
+| S14 | Applies | A single authored Native KiLink supplies its route and the complete link content. |
+| S15 | Applies | The authored link supplies the only focus stop and its themed focus ring. |
+| S16 | Applies | Only the authored link contributes a link role and accessible name. |
+| S17 | Applies | The authored link uses the normal KiLink theme, with the settings on that link. |
+| S18 | Applies | Adding or removing the authored link switches between its destination and the outer fallback. |

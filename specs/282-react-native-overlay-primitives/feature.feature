@@ -55,12 +55,36 @@ Feature: Native overlay primitives
 
   # S9
   Scenario: An iOS overlay respects the safe area after rotation
-    Given an iOS overlay using either system or application insets
-    When the screen rotates
+    Given an iOS modal using either system or application insets
+    When the screen rotates to an orientation the application supports
     Then the measured panel fits inside the updated usable screen area
 
   # S10
-  Scenario: An Android drawer stays above the navigation bar
+  Scenario: An Android drawer respects the available system-bar bounds
     Given a fitted or edge-to-edge Android window
     When a bottom drawer opens
-    Then the drawer fits within the usable screen area
+    Then it fits within the fitted window or the host's complete inset snapshot
+    And without a snapshot in edge-to-edge mode it reserves the measured status-bar
+      height with a 24 dp minimum and 48 dp at the bottom, plus 48 dp
+      on each inline edge for landscape windows
+    And exact display cutout bounds require the host's complete inset snapshot
+
+  # S11
+  Scenario: An open iOS drawer keeps its draft when the inset source changes
+    Given a focused edited input in an open drawer with system or application insets
+    When the application changes to the other inset source
+    Then the input keeps its draft and focus
+    And the drawer respects the insets from the selected source
+
+  # S12
+  Scenario: An iOS drawer opens inside the native safe area
+    Given an iOS window without application insets
+    When a bottom drawer opens
+    Then its first layout uses the system safe-area container
+
+  # S13
+  Scenario: An open Android modal keeps its window when host insets change
+    Given a focused edited input in an open Android drawer
+    When the application changes its inset snapshot
+    Then the modal keeps its initial window mode and the input keeps its draft and focus
+    And only an edge-to-edge window applies the host snapshot

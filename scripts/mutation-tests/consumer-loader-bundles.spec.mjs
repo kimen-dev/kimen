@@ -255,9 +255,12 @@ function fakePlaywright({
   waitError = false,
   startupCount = 2,
   deferredImport = false,
+  intervalImport = false,
+  brokenContexts = [],
 }) {
   const state = {
     closedBrowser: false,
+    launches: 0,
     closedContexts: 0,
     contexts: [],
     fulfilled: [],
@@ -267,6 +270,7 @@ function fakePlaywright({
     newContext: async (options) => {
       const context = { options, routes: [], sockets: [] };
       const script = scripts[state.contexts.length] ?? [];
+      const failure = brokenContexts[state.contexts.length];
       state.contexts.push(context);
       const listeners = new Map();
       return {
@@ -275,15 +279,18 @@ function fakePlaywright({
         route: async (pattern, handler) => context.routes.push({ pattern, handler }),
         close: async () => {
           state.closedContexts += 1;
+          if (failure?.close) throw new Error(failure.close);
         },
         newPage: async () => ({
           clock: {
             install: async () => {
               context.clockInstalled = true;
             },
-            fastForward: async (time) => {
-              if (deferredImport && time >= 9_000 && !context.advanced) {
-                context.advanced = true;
+            runFor: async (time) => {
+              context.startupElapsed = time;
+              const importsAtStartup =
+                (intervalImport && time >= 750) || (deferredImport && time >= 9_000);
+              if (importsAtStartup && !context.mounted) {
                 await routeSteps(script.slice(startupCount, startupCount + 1));
               }
             },
@@ -291,6 +298,7 @@ function fakePlaywright({
           on: (name, listener) => listeners.set(name, listener),
           goto: async (url, options) => {
             context.goto = { url, options };
+            if (failure?.goto) throw new Error(failure.goto);
             context.clockInstalledAtNavigation = context.clockInstalled;
             await routeSteps(script.slice(0, startupCount));
           },
@@ -299,8 +307,7 @@ function fakePlaywright({
             if (waitError && context.mounted) throw new Error('timed out');
           },
           evaluate: async (_fn, phase) => {
-            if (phase === 'startup')
-              return { empty: true, delay: deferredImport && !context.advanced ? 9_000 : 0 };
+            if (phase === 'startup') return true;
             if (context.mounted) return observation;
             context.mounted = true;
             await routeSteps(script.slice(startupCount));
@@ -341,6 +348,7 @@ function fakePlaywright({
   const engine = {
     launch: async (options) => {
       state.launch = options;
+      state.launches += 1;
       if (launchError) throw new Error(launchError);
       return browser;
     },
@@ -392,6 +400,40 @@ describe('the loader bundle browser check', () => {
       ),
     ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
     expect(fake.state.contexts.every((context) => !context.mounted)).toBe(true);
+  });
+
+  it('S3: rejects an implementation imported by a startup interval in both bundles', async () => {
+    const fake = fakePlaywright({ observation: hydrated, scripts: working, intervalImport: true });
+    await expect(
+      runLoaderBundleSmoke(
+        { bundles: await bundles(), engine: 'chromium' },
+        { playwright: fake.playwright },
+      ),
+    ).rejects.toThrow(/esbuild.*startupImplementation[\s\S]*vite.*startupImplementation/u);
+    expect(
+      fake.state.contexts.map(({ startupElapsed, mounted }) => [startupElapsed, mounted]),
+    ).toEqual([
+      [30_000, undefined],
+      [30_000, undefined],
+    ]);
+  });
+
+  it('S3: keeps teardown and page errors and relaunches for the other bundle', async () => {
+    const fake = fakePlaywright({
+      observation: hydrated,
+      scripts: working,
+      brokenContexts: [
+        { goto: 'esbuild page crashed', close: 'context close crashed' },
+        { goto: 'Vite page also crashed' },
+      ],
+    });
+    await expect(
+      runLoaderBundleSmoke({ bundles: await bundles(), engine: 'chromium' }, fake),
+    ).rejects.toThrow(
+      /esbuild page crashed[\s\S]*context close crashed[\s\S]*Vite page also crashed/u,
+    );
+    expect(fake.state.launches).toBe(2);
+    expect(fake.state.closedContexts).toBe(2);
   });
 
   it('reports an undisplayed component requested by both application bundles', async () => {

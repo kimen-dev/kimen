@@ -1,0 +1,933 @@
+{
+  "./genui/all": {
+    "main": 200379,
+    "train": {
+      "mergedCap": 235345,
+      "bundled": 227478,
+      "pinned": 235990
+    }
+  },
+  "genui:ten-tag-app": {
+    "main": 119152,
+    "train": {
+      "mergedCap": 121244,
+      "bundled": 124594,
+      "pinned": 128436
+    }
+  },
+  "./ki-badge": {
+    "main": 875
+  },
+  "./ki-code-block": {
+    "main": 6287,
+    "train": {
+      "mergedCap": 6798,
+      "bundled": 7352,
+      "pinned": 7512
+    }
+  },
+  "./ki-copy-button": {
+    "main": 4907,
+    "train": {
+      "mergedCap": 4907,
+      "bundled": 5317,
+      "pinned": 5422
+    }
+  },
+  "./ki-fab": {
+    "main": 3731,
+    "measured": 3983,
+    "cause": "Names the FAB from accessible authored text while keeping the legacy painted caption.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 4398,
+      "bundled": 4384,
+      "pinned": 4485
+    }
+  },
+  "./ki-fab-menu": {
+    "main": 6909,
+    "measured": 7007,
+    "cause": "Includes spoken-label filtering for the FAB and menu actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 7699,
+      "bundled": 9180,
+      "pinned": 9509
+    }
+  },
+  "./ki-fab-menu-item": {
+    "main": 2983,
+    "measured": 3145,
+    "cause": "Filters hidden text from the spoken menu label and preserves its authored submitted value.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 3324,
+      "bundled": 3493,
+      "pinned": 3560
+    }
+  },
+  "./ki-menu": {
+    "main": 9999,
+    "measured": 10109,
+    "cause": "Names authored menu rows without their hidden caption text.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 11110,
+      "bundled": 11461,
+      "pinned": 11917
+    }
+  },
+  "./ki-menu-item": {
+    "main": 3056,
+    "measured": 3147,
+    "cause": "Filters hidden authored caption text from the menu action name.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 3391,
+      "bundled": 3450,
+      "pinned": 3497
+    }
+  },
+  "./ki-chip": {
+    "main": 3132
+  },
+  "./ki-chip-group": {
+    "main": 4756,
+    "train": {
+      "mergedCap": 6158,
+      "bundled": 6092,
+      "pinned": 6233
+    }
+  },
+  "./ki-select": {
+    "main": 7498,
+    "measured": 7899,
+    "cause": "Preserves a custom caption while measuring empty text and keeps selection values and typeahead independent.",
+    "functions": [
+      {
+        "name": "OptionCaption",
+        "minifiedBytes": 307
+      },
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "composeRefs",
+        "minifiedBytes": 241
+      }
+    ],
+    "train": {
+      "mergedCap": 8282,
+      "bundled": 9326,
+      "pinned": 9679
+    }
+  },
+  "./ki-combobox": {
+    "main": 8846,
+    "measured": 9521,
+    "cause": "Keeps custom options visible, restores controlled empty choices through reloads and distinguishes removal actions.",
+    "functions": [
+      {
+        "name": "optionContent",
+        "minifiedBytes": 426
+      },
+      {
+        "name": "KiCombobox",
+        "minifiedBytes": 5571
+      }
+    ],
+    "train": {
+      "mergedCap": 10847,
+      "bundled": 10985,
+      "pinned": 11402
+    }
+  },
+  "./ki-search": {
+    "main": 7563,
+    "measured": 7701,
+    "cause": "Includes the suggestion caption reader and supplied-value fallback for search and removal actions.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 8315,
+      "bundled": 8895,
+      "pinned": 9174
+    }
+  },
+  "./ki-search-suggestion": {
+    "main": 3225,
+    "measured": 3464,
+    "cause": "Resolves authored suggestion labels and remains actionable when a caption is hidden.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ]
+  },
+  "./ki-card": {
+    "main": 4501,
+    "train": {
+      "mergedCap": 4602,
+      "bundled": 3416,
+      "pinned": 3473
+    }
+  },
+  "./ki-list": {
+    "main": 7882,
+    "train": {
+      "mergedCap": 8439,
+      "bundled": 7962,
+      "pinned": 8174
+    }
+  },
+  "./ki-list-item": {
+    "main": 6178,
+    "train": {
+      "mergedCap": 6283,
+      "bundled": 5305,
+      "pinned": 5429
+    }
+  },
+  "./ki-pagination": {
+    "main": 6586,
+    "train": {
+      "mergedCap": 7652,
+      "bundled": 8106,
+      "pinned": 8340
+    }
+  },
+  "./ki-timeline-item": {
+    "main": 5691,
+    "train": {
+      "mergedCap": 6001,
+      "bundled": 6196,
+      "pinned": 6348
+    }
+  },
+  "./ki-mobile-nav-item": {
+    "main": 2912
+  },
+  "./ki-message": {
+    "main": 5843
+  },
+  "./ki-prompt-input": {
+    "main": 7937,
+    "train": {
+      "mergedCap": 8197,
+      "bundled": 8126,
+      "pinned": 8374
+    }
+  },
+  "./ki-filter-bar": {
+    "main": 10307,
+    "train": {
+      "mergedCap": 11124,
+      "bundled": 10890,
+      "pinned": 11252
+    }
+  },
+  "./ki-toolbar": {
+    "main": 13095,
+    "measured": 13189,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 13973,
+      "bundled": 13396,
+      "pinned": 14006
+    }
+  },
+  "./ki-user-menu": {
+    "main": 12271,
+    "measured": 12374,
+    "cause": "Includes authored menu rows with visibility-aware spoken names.",
+    "functions": [
+      {
+        "name": "inlineLabel",
+        "minifiedBytes": 258
+      }
+    ],
+    "train": {
+      "mergedCap": 13245,
+      "bundled": 12925,
+      "pinned": 13437
+    }
+  },
+  "./genui": {
+    "main": 73471,
+    "train": {
+      "mergedCap": 74715,
+      "bundled": 72041,
+      "pinned": 74515
+    }
+  },
+  "./ki-button": {
+    "main": 3851,
+    "train": {
+      "mergedCap": 4942,
+      "bundled": 5514,
+      "pinned": 5642
+    }
+  },
+  "./ki-counter": {
+    "main": 1150,
+    "train": {
+      "mergedCap": 1713,
+      "bundled": 1646,
+      "pinned": 1658
+    }
+  },
+  "./ki-icon-button": {
+    "main": 3306,
+    "train": {
+      "mergedCap": 3955,
+      "bundled": 4554,
+      "pinned": 4640
+    }
+  },
+  "./ki-link": {
+    "main": 2447,
+    "train": {
+      "mergedCap": 2447,
+      "bundled": 2510,
+      "pinned": 2528
+    }
+  },
+  "./theme": {
+    "main": 1200,
+    "train": {
+      "mergedCap": 1524,
+      "bundled": 1433,
+      "pinned": 1460
+    }
+  },
+  "./theme/onmars/ki-button": {
+    "main": 2805,
+    "train": {
+      "mergedCap": 3310,
+      "bundled": 3170,
+      "pinned": 3246
+    }
+  },
+  "./theme/onmars/ki-icon-button": {
+    "main": 800,
+    "train": {
+      "mergedCap": 928,
+      "bundled": 856,
+      "pinned": 864
+    }
+  },
+  "./theme/material3/ki-button": {
+    "main": 2800,
+    "train": {
+      "mergedCap": 3399,
+      "bundled": 3273,
+      "pinned": 3335
+    }
+  },
+  "./theme/material3/ki-icon-button": {
+    "main": 800,
+    "train": {
+      "mergedCap": 947,
+      "bundled": 874,
+      "pinned": 883
+    }
+  },
+  "./ki-checkbox": {
+    "main": 2582,
+    "train": {
+      "mergedCap": 3247,
+      "bundled": 3382,
+      "pinned": 3438
+    }
+  },
+  "./ki-checkbox-group": {
+    "main": 3345,
+    "train": {
+      "mergedCap": 4113,
+      "bundled": 4267,
+      "pinned": 4342
+    }
+  },
+  "./ki-input": {
+    "main": 3944,
+    "train": {
+      "mergedCap": 6876,
+      "bundled": 6620,
+      "pinned": 6774
+    }
+  },
+  "./ki-number-input": {
+    "main": 4407,
+    "train": {
+      "mergedCap": 4889,
+      "bundled": 4830,
+      "pinned": 4925
+    }
+  },
+  "./ki-radio": {
+    "main": 1475,
+    "train": {
+      "mergedCap": 1631,
+      "bundled": 1799,
+      "pinned": 1818
+    }
+  },
+  "./ki-radio-group": {
+    "main": 2818,
+    "train": {
+      "mergedCap": 3440,
+      "bundled": 3955,
+      "pinned": 4052
+    }
+  },
+  "./ki-switch": {
+    "main": 2425,
+    "train": {
+      "mergedCap": 3120,
+      "bundled": 3447,
+      "pinned": 3509
+    }
+  },
+  "./ki-textarea": {
+    "main": 4531,
+    "train": {
+      "mergedCap": 5202,
+      "bundled": 5317,
+      "pinned": 5462
+    }
+  },
+  "./theme/onmars/ki-input": {
+    "main": 1650,
+    "train": {
+      "mergedCap": 1779,
+      "bundled": 1683,
+      "pinned": 1715
+    }
+  },
+  "./theme/material3/ki-input": {
+    "main": 1600,
+    "train": {
+      "mergedCap": 1712,
+      "bundled": 1617,
+      "pinned": 1648
+    }
+  },
+  "./ki-checkpoint": {
+    "main": 5131,
+    "train": {
+      "mergedCap": 6227,
+      "bundled": 6738,
+      "pinned": 6919
+    }
+  },
+  "./ki-context-meter": {
+    "main": 5657,
+    "train": {
+      "mergedCap": 6696,
+      "bundled": 7283,
+      "pinned": 7496
+    }
+  },
+  "./ki-plan": {
+    "main": 6711,
+    "train": {
+      "mergedCap": 7708,
+      "bundled": 8247,
+      "pinned": 8538
+    }
+  },
+  "./ki-plan-step": {
+    "main": 2325,
+    "train": {
+      "mergedCap": 2592,
+      "bundled": 2487,
+      "pinned": 2531
+    }
+  },
+  "./ki-reasoning": {
+    "main": 2775,
+    "train": {
+      "mergedCap": 3029,
+      "bundled": 2889,
+      "pinned": 2945
+    }
+  },
+  "./ki-source": {
+    "main": 4094,
+    "train": {
+      "mergedCap": 4355,
+      "bundled": 3636,
+      "pinned": 3687
+    }
+  },
+  "./ki-sources": {
+    "main": 5638,
+    "train": {
+      "mergedCap": 5924,
+      "bundled": 5125,
+      "pinned": 5241
+    }
+  },
+  "./ki-suggestion": {
+    "main": 1625,
+    "train": {
+      "mergedCap": 1897,
+      "bundled": 1825,
+      "pinned": 1844
+    }
+  },
+  "./ki-tool-call": {
+    "main": 6744,
+    "train": {
+      "mergedCap": 7778,
+      "bundled": 8304,
+      "pinned": 8563
+    }
+  },
+  "./theme/onmars/ki-sources": {
+    "main": 1025,
+    "train": {
+      "mergedCap": 1097,
+      "bundled": 1035,
+      "pinned": 1047
+    }
+  },
+  "./theme/onmars/ki-suggestions": {
+    "main": 900,
+    "train": {
+      "mergedCap": 1009,
+      "bundled": 952,
+      "pinned": 963
+    }
+  },
+  "./theme/material3/ki-sources": {
+    "main": 900,
+    "train": {
+      "mergedCap": 965,
+      "bundled": 925,
+      "pinned": 931
+    }
+  },
+  "./theme/material3/ki-suggestions": {
+    "main": 875,
+    "train": {
+      "mergedCap": 967,
+      "bundled": 899,
+      "pinned": 912
+    }
+  },
+  "./ki-accordion": {
+    "main": 3300,
+    "train": {
+      "mergedCap": 3658,
+      "bundled": 3518,
+      "pinned": 3594
+    }
+  },
+  "./ki-details": {
+    "main": 2925,
+    "train": {
+      "mergedCap": 3279,
+      "bundled": 3149,
+      "pinned": 3215
+    }
+  },
+  "./ki-step": {
+    "main": 3325,
+    "train": {
+      "mergedCap": 3340,
+      "bundled": 3406,
+      "pinned": 3474
+    }
+  },
+  "./ki-stepper": {
+    "main": 4300,
+    "train": {
+      "mergedCap": 4340,
+      "bundled": 4381,
+      "pinned": 4492
+    }
+  },
+  "./ki-tab": {
+    "main": 2100,
+    "train": {
+      "mergedCap": 2187,
+      "bundled": 2083,
+      "pinned": 2123
+    }
+  },
+  "./ki-tab-panel": {
+    "main": 1250,
+    "train": {
+      "mergedCap": 1798,
+      "bundled": 2105,
+      "pinned": 2132
+    }
+  },
+  "./ki-tabs": {
+    "main": 3850,
+    "train": {
+      "mergedCap": 4958,
+      "bundled": 5049,
+      "pinned": 5192
+    }
+  },
+  "./ki-alert": {
+    "main": 3150,
+    "train": {
+      "mergedCap": 3150,
+      "bundled": 3146,
+      "pinned": 3195
+    }
+  },
+  "./ki-dialog": {
+    "main": 5626,
+    "train": {
+      "mergedCap": 5969,
+      "bundled": 6664,
+      "pinned": 6830
+    }
+  },
+  "./ki-drawer": {
+    "main": 4953,
+    "train": {
+      "mergedCap": 5044,
+      "bundled": 6467,
+      "pinned": 6613
+    }
+  },
+  "./ki-popover": {
+    "main": 6326,
+    "train": {
+      "mergedCap": 8430,
+      "bundled": 8581,
+      "pinned": 8901
+    }
+  },
+  "./ki-toast": {
+    "main": 7556,
+    "train": {
+      "mergedCap": 8490,
+      "bundled": 9441,
+      "pinned": 9775
+    }
+  },
+  "./ki-toaster": {
+    "main": 8539,
+    "train": {
+      "mergedCap": 10240,
+      "bundled": 10880,
+      "pinned": 11275
+    }
+  },
+  "./ki-tooltip": {
+    "main": 4322,
+    "train": {
+      "mergedCap": 6215,
+      "bundled": 6005,
+      "pinned": 6133
+    }
+  },
+  "./ki-confirmation": {
+    "main": 10756,
+    "train": {
+      "mergedCap": 12199,
+      "bundled": 12222,
+      "pinned": 12726
+    }
+  },
+  "./ki-notification": {
+    "main": 3492,
+    "train": {
+      "mergedCap": 3588,
+      "bundled": 2042,
+      "pinned": 2078
+    }
+  },
+  "./ki-notification-center": {
+    "main": 9234,
+    "train": {
+      "mergedCap": 10873,
+      "bundled": 11288,
+      "pinned": 11704
+    }
+  },
+  "./ki-show-more": {
+    "main": 3022,
+    "train": {
+      "mergedCap": 3358,
+      "bundled": 3095,
+      "pinned": 3145
+    }
+  },
+  "./theme/onmars/ki-fab": {
+    "main": 1050,
+    "train": {
+      "mergedCap": 1172,
+      "bundled": 1102,
+      "pinned": 1108
+    }
+  },
+  "./theme/onmars/ki-fab-menu-item": {
+    "main": 1000,
+    "train": {
+      "mergedCap": 1089,
+      "bundled": 1015,
+      "pinned": 1025
+    }
+  },
+  "./ki-segment": {
+    "main": 2325,
+    "train": {
+      "mergedCap": 2412,
+      "bundled": 2357,
+      "pinned": 2381
+    }
+  },
+  "./ki-segmented-control": {
+    "main": 3289,
+    "train": {
+      "mergedCap": 3289,
+      "bundled": 3219,
+      "pinned": 3296
+    }
+  },
+  "./ki-rating": {
+    "main": 3121,
+    "train": {
+      "mergedCap": 3505,
+      "bundled": 3391,
+      "pinned": 3441
+    }
+  },
+  "./ki-slider": {
+    "main": 4600,
+    "train": {
+      "mergedCap": 5006,
+      "bundled": 4823,
+      "pinned": 4942
+    }
+  },
+  "./ki-form": {
+    "main": 12723,
+    "train": {
+      "mergedCap": 13472,
+      "bundled": 14296,
+      "pinned": 14875
+    }
+  },
+  "./theme/onmars/ki-select": {
+    "main": 1350,
+    "train": {
+      "mergedCap": 1426,
+      "bundled": 1334,
+      "pinned": 1362
+    }
+  },
+  "./theme/onmars/ki-search": {
+    "main": 1225,
+    "train": {
+      "mergedCap": 1294,
+      "bundled": 1207,
+      "pinned": 1230
+    }
+  },
+  "./theme/material3/ki-select": {
+    "main": 1250,
+    "train": {
+      "mergedCap": 1338,
+      "bundled": 1245,
+      "pinned": 1274
+    }
+  },
+  "./ki-description": {
+    "main": 1925,
+    "train": {
+      "mergedCap": 2021,
+      "bundled": 1927,
+      "pinned": 1940
+    }
+  },
+  "./ki-description-list": {
+    "main": 2368,
+    "train": {
+      "mergedCap": 2462,
+      "bundled": 2350,
+      "pinned": 2389
+    }
+  },
+  "./ki-calendar": {
+    "main": 11493,
+    "train": {
+      "mergedCap": 12014,
+      "bundled": 12413,
+      "pinned": 12593
+    }
+  },
+  "./ki-format-number": {
+    "main": 500,
+    "train": {
+      "mergedCap": 9080,
+      "bundled": 8736,
+      "pinned": 9038
+    }
+  },
+  "./ki-timeline": {
+    "main": 1187,
+    "train": {
+      "mergedCap": 2320,
+      "bundled": 2222,
+      "pinned": 2238
+    }
+  },
+  "./ki-breadcrumb": {
+    "main": 3783,
+    "train": {
+      "mergedCap": 4481,
+      "bundled": 4312,
+      "pinned": 4413
+    }
+  },
+  "./ki-breadcrumb-item": {
+    "main": 1757,
+    "train": {
+      "mergedCap": 1827,
+      "bundled": 1733,
+      "pinned": 1742
+    }
+  },
+  "./ki-date-picker": {
+    "main": 13996,
+    "train": {
+      "mergedCap": 14816,
+      "bundled": 14510,
+      "pinned": 14899
+    }
+  },
+  "./ki-time-input": {
+    "main": 7993,
+    "train": {
+      "mergedCap": 8836,
+      "bundled": 8619,
+      "pinned": 8919
+    }
+  },
+  "./ki-table": {
+    "main": 4027,
+    "train": {
+      "mergedCap": 4846,
+      "bundled": 4931,
+      "pinned": 5040
+    }
+  },
+  "./ki-conversation": {
+    "main": 8235,
+    "train": {
+      "mergedCap": 8531,
+      "bundled": 4222,
+      "pinned": 4305
+    }
+  },
+  "./ki-conversation-list": {
+    "main": 12482,
+    "train": {
+      "mergedCap": 16049,
+      "bundled": 15678,
+      "pinned": 16283
+    }
+  },
+  "./ki-wizard": {
+    "main": 16138,
+    "train": {
+      "mergedCap": 16932,
+      "bundled": 17887,
+      "pinned": 18590
+    }
+  },
+  "./ki-wizard-step": {
+    "main": 13314,
+    "train": {
+      "mergedCap": 14030,
+      "bundled": 14823,
+      "pinned": 15412
+    }
+  },
+  "./ki-ai-label": {
+    "main": 7612,
+    "train": {
+      "mergedCap": 9752,
+      "bundled": 10009,
+      "pinned": 10372
+    }
+  },
+  "./ki-citation": {
+    "main": 10465,
+    "train": {
+      "mergedCap": 11085,
+      "bundled": 9802,
+      "pinned": 10159
+    }
+  },
+  "./ki-file-card": {
+    "main": 4056,
+    "train": {
+      "mergedCap": 4285,
+      "bundled": 4154,
+      "pinned": 4232
+    }
+  },
+  "./ki-markdown": {
+    "main": 12650,
+    "train": {
+      "mergedCap": 13742,
+      "bundled": 12982,
+      "pinned": 13409
+    }
+  },
+  "./ki-transcript": {
+    "main": 10553,
+    "train": {
+      "mergedCap": 13410,
+      "bundled": 13348,
+      "pinned": 13811
+    }
+  }
+}

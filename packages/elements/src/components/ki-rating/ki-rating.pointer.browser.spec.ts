@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:120-ki-rating
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -35,7 +36,7 @@ it('S17 gives each radio a 44 CSS pixel target in touch density with a coarse po
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse primary pointer');
     }
-    test.skip('This engine cannot emulate a coarse primary pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
     return;
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
+      "#kimen-shared/absolute-url": [
+        "../../../elements/src/utils/absolute-url.ts"
+      ],
       "#kimen-shared/anchored-overlay-position": [
         "../../../elements/src/utils/anchored-overlay-position.ts"
       ],
@@ -70,6 +73,9 @@
       "#kimen-shared/ki-chip-activation": [
         "../../../elements/src/components/ki-chip/ki-chip.activation.ts"
       ],
+      "#kimen-shared/ki-chip-group-drag": [
+        "../../../elements/src/components/ki-chip-group/ki-chip-group.drag.ts"
+      ],
       "#kimen-shared/ki-chip-group-keyboard": [
         "../../../elements/src/components/ki-chip-group/ki-chip-group.keyboard.ts"
       ],
@@ -93,6 +99,9 @@
       ],
       "#kimen-shared/ki-conversation-list-data": [
         "../../../elements/src/components/ki-conversation-list/ki-conversation-list.data.ts"
+      ],
+      "#kimen-shared/ki-conversation-list-href": [
+        "../../../elements/src/components/ki-conversation-list/ki-conversation-list.href.ts"
       ],
       "#kimen-shared/ki-conversation-scroll": [
         "../../../elements/src/components/ki-conversation/ki-conversation.scroll.ts"
@@ -121,6 +130,9 @@
       "#kimen-shared/ki-dialog-fullscreen": [
         "../../../elements/src/components/ki-dialog/ki-dialog.fullscreen.ts"
       ],
+      "#kimen-shared/ki-dialog-presentation": [
+        "../../../elements/src/components/ki-dialog/ki-dialog.presentation.ts"
+      ],
       "#kimen-shared/ki-drawer-gesture": [
         "../../../elements/src/components/ki-drawer/ki-drawer.gesture.ts"
       ],
@@ -144,6 +156,9 @@
       ],
       "#kimen-shared/ki-form-validity": [
         "../../../elements/src/components/ki-form/ki-form.validity.ts"
+      ],
+      "#kimen-shared/ki-format-number-fallback": [
+        "../../../elements/src/components/ki-format-number/ki-format-number.fallback.ts"
       ],
       "#kimen-shared/ki-format-number-options": [
         "../../../elements/src/components/ki-format-number/ki-format-number.options.ts"

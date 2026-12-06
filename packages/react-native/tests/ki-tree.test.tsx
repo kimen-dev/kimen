@@ -1,6 +1,7 @@
 // @native:ki-tree
 // @native:ki-tree-item
 // @spec:122-ki-tree
+// @spec:285-react-native-navigation-composites
 import { KiTree } from '@kimen/react-native/ki-tree';
 import { KiTreeItem } from '@kimen/react-native/ki-tree-item';
 import type { KiTreeItemProps } from '@kimen/react-native/ki-tree-item';
@@ -9,7 +10,7 @@ import { tokens as materialTree } from '@kimen/react-native/theme/material3/ki-t
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Platform } from 'react-native';
+import { I18nManager, Platform, Pressable } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { state, styles } from './support.js';
 
@@ -19,7 +20,7 @@ const actOn = async (label: string, actionName: string) => {
   });
 };
 
-it('S1 S2 S4 S8 S9 S10 S12 S13 keeps equal sibling React keys distinct for tree-wide selection, expansion and loading', async () => {
+it('[122 S1] [122 S2] [122 S4] [122 S8] [122 S9] [122 S10] [122 S12] [122 S13] keeps equal sibling React keys distinct for tree-wide selection, expansion and loading', async () => {
   const select = jest.fn();
   const expand = jest.fn();
   const collapse = jest.fn();
@@ -102,7 +103,7 @@ it('S1 S2 S4 S8 S9 S10 S12 S13 keeps equal sibling React keys distinct for tree-
   });
 });
 
-it('S3 S14 S15 S23 cascades enabled checks and leaves sibling branches independently mixed', async () => {
+it('[122 S3] [122 S14] [122 S15] [122 S23] [285 S4] cascades enabled checks and leaves sibling branches independently mixed', async () => {
   const change = jest.fn();
   await renderNavigation(
     <KiTree selection="multiple" onKiSelectionChange={change}>
@@ -142,7 +143,7 @@ it('S3 S14 S15 S23 cascades enabled checks and leaves sibling branches independe
   expect(styles(screen.getByRole('checkbox', { name: 'App' })).gap).toBeDefined();
 });
 
-it('S5 S18 S22 reveals loaded children and clears completed empty lazy branches', async () => {
+it('[122 S5] [122 S18] [122 S22] reveals loaded children and clears completed empty lazy branches', async () => {
   const load = jest.fn();
   const expand = jest.fn();
   const content = (lazy: boolean, child: boolean) => (
@@ -171,7 +172,7 @@ it('S5 S18 S22 reveals loaded children and clears completed empty lazy branches'
   expect(expand).toHaveBeenCalledTimes(1);
 });
 
-it('S6 S7 S24 S25 S26 S27 S28 keeps one routable row and blocks disabled routes on Android', async () => {
+it('[122 S6] [122 S7] [122 S24] [122 S25] [122 S26] [122 S27] [122 S28] keeps one routable row and blocks disabled routes on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const route = jest.fn();
   const change = jest.fn();
@@ -200,7 +201,7 @@ it('S6 S7 S24 S25 S26 S27 S28 keeps one routable row and blocks disabled routes 
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S16 S17 S19 restyles a selected RTL row and silently applies authored changes in place', async () => {
+it('[122 S16] [122 S17] [122 S19] restyles a selected RTL row and silently applies authored changes in place', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const change = jest.fn();
   const expanded = jest.fn();
@@ -238,4 +239,53 @@ it('S16 S17 S19 restyles a selected RTL row and silently applies authored change
   );
   expect(state(source)).toMatchObject({ selected: false, expanded: false });
   expect(screen.queryByText('a.ts')).toBeNull();
+});
+
+it('[122 S5] [122 S21] [285 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderNavigation(
+    <KiTree selection="single" onKiSelectionChange={select}>
+      <KiTreeItem
+        itemKey="primary"
+        copyAction={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Copy Primary"
+            onPress={() => copy('Primary')}
+          />
+        }
+      >
+        Primary
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
+});
+
+it('[122 S20] two activations of the branch label close it and leave its label nonselectable', async () => {
+  await renderNavigation(
+    <KiTree label="Folders" selection="none">
+      <KiTreeItem itemKey="docs">
+        Docs
+        <KiTreeItem itemKey="readme">README</KiTreeItem>
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  const branch = () => screen.getByRole('button', { name: 'Docs' });
+  const label = () => screen.getByText('Docs');
+  expect(state(branch()).expanded).toBe(false);
+  await fireEvent.press(label());
+  expect(screen.getByText('README')).toBeOnTheScreen();
+  await fireEvent.press(label());
+  expect(screen.queryByText('README')).toBeNull();
+  expect(state(branch()).expanded).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
 });

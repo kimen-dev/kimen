@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:131-message-actions
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
@@ -7,6 +8,7 @@ import { parkPointer } from '../../../browser-tests/axe';
 import { actionsOpacity, showTranscript } from '../../../browser-tests/ki-message-actions.fixture';
 import { defineCustomElement as defineConversation } from '../../../dist/components/ki-conversation.js';
 import { defineCustomElement as defineMessage } from '../../../dist/components/ki-message.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const browserCommands = commands as unknown as {
   emulateHoverCapability: (capability: 'hover' | 'none' | null) => Promise<boolean>;
@@ -98,7 +100,7 @@ it('S7 reveals the earlier toolbar while keyboard focus stays in it', async () =
 
   await userEvent.tab();
 
-  await expect.element(page.getByRole('button', { name: 'Copy earlier' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Copy earlier' }));
   await expect.poll(() => actionsOpacity(fixture, '#earlier')).toBe('1');
   await userEvent.tab();
   await expect.poll(() => actionsOpacity(fixture, '#earlier') === resting).toBe(true);
@@ -107,7 +109,7 @@ it('S7 reveals the earlier toolbar while keyboard focus stays in it', async () =
 it('keeps both toolbars visible with an emulated touch pointer', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
     expect(navigator.userAgent.includes('Chrome/')).toBe(false);
-    test.skip('This engine cannot emulate a touch pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(hover: none)').matches).toBe(true);
   await showTranscript(fixture);

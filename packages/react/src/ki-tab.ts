@@ -16,6 +16,7 @@ export type KiTabEvents = NonNullable<unknown>;
 
 export const KiTab: StencilReactComponent<KiTabElement, KiTabEvents, Components.KiTab> = /*@__PURE__*/ createComponent<KiTabElement, KiTabEvents, Components.KiTab>({
     tagName: 'ki-tab',
+    propResetData: "{\"defaults\":{\"disabled\":false,\"selected\":false,\"value\":\"\"},\"attributes\":{}}",
     elementClass: KiTabElement,
     events: {} as KiTabEvents,
     defineCustomElement: defineKiTab,

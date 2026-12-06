@@ -1,17 +1,23 @@
 // @native:ki-fab-menu
 // @spec:128-ki-fab-menu
 import { execFileSync } from 'node:child_process';
-import { expect, it } from '@jest/globals';
+import { afterEach, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { tokens as fabMenuBase } from '@kimen/react-native/theme/onmars/ki-fab-menu';
 import { compositeTests } from './composite-support.js';
-import { action, first, hosts, styles } from './overlay-support.js';
-import { yogaNode } from './yoga-bounds.js';
+import { action, first, hosts, layout, measureFrames, modal, styles } from './overlay-support.js';
+import { measureYoga, yogaNode } from './yoga-bounds.js';
 
 const { renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
+
+afterEach(() => {
+  measureFrames().mockReset();
+});
 
 const probe = process.env.KIMEN_NOTE_YOGA;
 const sizes = (['ltr', 'rtl'] as const).flatMap((direction) =>
@@ -74,8 +80,62 @@ if (probe) {
       );
     },
   );
-} else {
-  it.skip('measures layout with the native Yoga probe', () => undefined);
+  it.each(
+    (['ltr', 'rtl'] as const).flatMap((direction) =>
+      [
+        { openerTop: 0, placement: 'below', height: 460 },
+        { openerTop: 110, placement: 'below', height: 460 },
+        { openerTop: 350, placement: 'above', height: 460 },
+        { openerTop: 0, placement: 'fallback', height: 100 },
+      ].map((scenario) => ({ direction, ...scenario })),
+    ),
+  )(
+    'S1 S13 keeps actions reachable at the $placement placement for a $direction opener at $openerTop dp',
+    async ({ direction, openerTop, placement, height }) => {
+      const width = 320;
+      const openerHeight = 56;
+      const contentHeight = 96;
+      const inset = 24;
+      const measure = measureFrames();
+      measure.mockImplementation(function (
+        this: { props: { accessibilityLabel?: string } },
+        callback,
+      ) {
+        if (this.props.accessibilityLabel === 'Actions') {
+          callback(132, 20 + openerTop, 56, openerHeight);
+        } else {
+          callback(10, 20, width, height);
+        }
+      });
+      await renderOverlay(
+        <KiFabMenu open label="Actions" bottomInset={inset}>
+          <KiFabMenuItem>New report</KiFabMenuItem>
+          <KiFabMenuItem>New folder</KiFabMenuItem>
+        </KiFabMenu>,
+        { direction },
+      );
+      const close = action('Close menu');
+      const scrollport = first(hosts('RCTScrollView'));
+      const stack = close.parent ?? close;
+      await fireEvent(stack, 'layout', layout(width, height));
+      const children = stack.children.filter((child) => typeof child !== 'string');
+      const scroll = children.indexOf(scrollport) + 1;
+      const frames = measureYoga(probe, width, height, [
+        yogaNode(-1, styles(stack)),
+        ...children.map((child) => yogaNode(0, styles(child))),
+        yogaNode(scroll, { width: 120, height: contentHeight }),
+      ]);
+      const panel = frames[scroll];
+      const trigger = frames[children.indexOf(close) + 1];
+      if (!panel || !trigger) throw new Error('Missing FAB layout frames');
+      expect(panel.height).toBe(Math.min(contentHeight, height - inset - openerHeight));
+      expect(panel.y).toBeGreaterThanOrEqual(0);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(height - inset);
+      if (placement !== 'fallback') expect(trigger.y).toBe(openerTop);
+      if (placement === 'below') expect(panel.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+      else expect(panel.y + panel.height).toBeLessThanOrEqual(trigger.y);
+    },
+  );
 }
 
 it.each(['ltr', 'rtl'] as const)(
@@ -86,7 +146,11 @@ it.each(['ltr', 'rtl'] as const)(
         <KiFabMenuItem>New report</KiFabMenuItem>
         <KiFabMenuItem>New folder</KiFabMenuItem>
       </KiFabMenu>,
-      { direction, tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 } },
+      {
+        direction,
+        safeAreaInsets: { top: 10, bottom: 20, start: 5, end: 9 },
+        tokens: { 'ki-fab-menu-trigger-gap': 24, 'ki-fab-menu-gap': 6 },
+      },
     );
 
     const close = action('Close menu');
@@ -95,7 +159,13 @@ it.each(['ltr', 'rtl'] as const)(
     expect(scrollport.parent === container).toBe(true);
     expect(container.children[0]).toBe(scrollport);
     expect(container.children[2]).toBe(close);
-    expect(container.parent?.type).toBe('SafeAreaView');
+    const area = first([container.parent].filter((node) => node !== null));
+    expect(styles(area)).toMatchObject({
+      paddingTop: 10,
+      paddingBottom: 20,
+      paddingStart: 5,
+      paddingEnd: 9,
+    });
     expect(styles(container)).toMatchObject({
       flexDirection: 'column',
       justifyContent: 'flex-end',
@@ -110,5 +180,67 @@ it.each(['ltr', 'rtl'] as const)(
     expect(styles(close).flexShrink ?? 0).toBe(0);
     expect(Number(styles(close).minWidth)).toBeGreaterThanOrEqual(56);
     expect(Number(styles(close).minHeight)).toBeGreaterThanOrEqual(56);
+  },
+);
+
+it.each(['ltr', 'rtl'] as const)(
+  'S13 tracks an inline opener after the modal lays out again in %s',
+  async (direction) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const measure = measureFrames();
+    let opener = [120, 245, 56, 56];
+    let viewport = [10, 20, 320, 460];
+    measure.mockImplementation(function (
+      this: { props: { accessibilityLabel?: string } },
+      callback,
+    ) {
+      callback(...(this.props.accessibilityLabel === 'Actions' ? opener : viewport));
+    });
+    await renderOverlay(
+      <KiFabMenu label="Actions">
+        <KiFabMenuItem>New report</KiFabMenuItem>
+        <KiFabMenuItem>New folder</KiFabMenuItem>
+      </KiFabMenu>,
+      { direction },
+    );
+    await fireEvent.press(action('Actions'));
+    expect(modal().props.supportedOrientations).toContain('landscape');
+    const stack = action('Close menu').parent;
+    if (!stack) throw new Error('Missing FAB stack');
+    await fireEvent(stack, 'layout', layout(320, 460));
+    const scrollport = first(hosts('RCTScrollView'));
+    await fireEvent(scrollport, 'layout', layout(140, 70));
+    const entry = first(
+      screen.container.queryAll(
+        (node) => node.props.role === 'menu' && node.props.accessible === true,
+      ),
+    );
+    // Native onLayout is direct. A layout on the name entry cannot measure the scrollport.
+    const entryLayout = entry.props.onLayout as
+      | ((event: ReturnType<typeof layout>) => void)
+      | undefined;
+    await act(() => entryLayout?.(layout(320, 16)));
+    expect(stack).toHaveStyle({ paddingBottom: 179 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: direction === 'ltr' ? 154 : 110 });
+    expect(scrollport).toHaveStyle({
+      transform: [{ translateX: direction === 'ltr' ? -154 : 110 }],
+    });
+
+    // The safe area can relayout before measureInWindow reports new frames.
+    const readFrame = measure.getMockImplementation();
+    measure.mockImplementation(() => undefined);
+    await fireEvent(stack, 'layout', layout(100, 100));
+    expect(stack).toHaveStyle({ paddingBottom: 0 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: direction === 'ltr' ? 0 : 44 });
+    if (readFrame) measure.mockImplementation(readFrame);
+
+    opener = direction === 'ltr' ? [21, 115, 56, 56] : [423, 115, 56, 56];
+    viewport = [20, 10, 460, 240];
+    await fireEvent(stack, 'layout', layout(460, 240));
+    expect(stack).toHaveStyle({ paddingBottom: 79 });
+    expect(action('Close menu')).toHaveStyle({ marginEnd: 403 });
+    expect(scrollport).toHaveStyle({
+      transform: [{ translateX: direction === 'ltr' ? -320 : 320 }],
+    });
   },
 );

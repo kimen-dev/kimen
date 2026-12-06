@@ -1,7 +1,7 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:129-ki-tool-call
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
@@ -9,6 +9,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineCodeBlock } from '../../../dist/components/ki-code-block.js';
 import { defineCustomElement } from '../../../dist/components/ki-tool-call.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
 const styles = document.createElement('style');
@@ -241,67 +242,85 @@ it('S8 repaints the disclosure and its CodeBlock from token overrides', async ()
   expect(getComputedStyle(part(block, 'figure')).backgroundColor).toBe('rgb(230, 240, 250)');
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S9 keeps the status and keyboard focus visible in forced colors', async (context) => {
-    const host = await mount('name="run_tests" status="running"');
-    await browser.emulateForcedColors('active');
-    const canvas = document.createElement('span');
-    const witnessColor = 'rgb(1, 2, 3)';
-    canvas.style.backgroundColor = witnessColor;
-    fixture.append(canvas);
-    await settleFrames(2);
-    const paletteApplied = () =>
-      matchMedia('(forced-colors: active)').matches &&
-      getComputedStyle(canvas).backgroundColor !== witnessColor;
-    if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
-      context.skip('The browser cannot apply a forced palette under emulation');
-    }
-    await expect.poll(paletteApplied).toBe(true);
-
-    const control = part(host, 'summary');
-    const before = document.createElement('button');
-    before.textContent = 'Previous';
-    before.tabIndex = 0;
-    fixture.prepend(before);
-    before.focus();
-    await userEvent.tab();
-    await expect.poll(() => host.shadowRoot?.activeElement).toBe(control);
-    const focus = getComputedStyle(control);
-    expect(focus.outlineStyle).toBe('solid');
-    expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThan(0);
-    expect(focus.outlineColor).not.toBe(getComputedStyle(canvas).backgroundColor);
-    await expect.poll(statusHasVisibleBox).toBe(true);
-    await expect.element(badge()).toHaveTextContent('Running');
-  });
-}
-
-it('S10 stops the decorative activity indicator under reduced motion', async () => {
+it('S9 keeps the status and keyboard focus visible in forced colors', async (context) => {
   const host = await mount('name="run_tests" status="running"');
-  await browser.emulateReducedMotion('no-preference');
-  const spinner = host.shadowRoot?.querySelector('ki-spinner');
-  if (!spinner) throw new Error('Missing decorative spinner');
-  const animation = () =>
-    spinner.shadowRoot?.querySelector('[part="ring"]')?.getAnimations().length;
-  await expect.poll(animation).toBe(1);
+  await browser.emulateForcedColors('active');
+  const canvas = document.createElement('span');
+  const witnessColor = 'rgb(1, 2, 3)';
+  canvas.style.backgroundColor = witnessColor;
+  fixture.append(canvas);
+  await settleFrames(2);
+  const paletteApplied = () =>
+    matchMedia('(forced-colors: active)').matches &&
+    getComputedStyle(canvas).backgroundColor !== witnessColor;
+  if (!paletteApplied() && !navigator.userAgent.includes('Chrome/')) {
+    markBrowserNotApplicable(context, 'forced-palette');
+  }
+  await expect.poll(paletteApplied).toBe(true);
 
-  await browser.emulateReducedMotion('reduce');
-
-  await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-  await expect.poll(animation).toBe(0);
+  const control = part(host, 'summary');
+  const before = document.createElement('button');
+  before.textContent = 'Previous';
+  before.tabIndex = 0;
+  fixture.prepend(before);
+  before.focus();
+  await userEvent.tab();
+  await expect.poll(() => host.shadowRoot?.activeElement).toBe(control);
+  const focus = getComputedStyle(control);
+  expect(focus.outlineStyle).toBe('solid');
+  expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThan(0);
+  expect(focus.outlineColor).not.toBe(getComputedStyle(canvas).backgroundColor);
   await expect.poll(statusHasVisibleBox).toBe(true);
   await expect.element(badge()).toHaveTextContent('Running');
 });
 
-it('S11 lays out summary content in right-to-left reading order', async () => {
-  fixture.dir = 'rtl';
-  const host = await mount('name="search_docs" status="done"');
-  const identity = part(host, 'name');
-  const status = part(host, 'status');
-  expect(getComputedStyle(part(host, 'summary')).direction).toBe('rtl');
-  expect(identity.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-    status.getBoundingClientRect().right - 0.5,
-  );
-});
+it.each(['disclosure', 'passive'])(
+  'S10 keeps Running visible and stops the activity animation in the %s row',
+  async (mode) => {
+    fixture.innerHTML = `<ki-tool-call name="run_tests" status="running" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Running');
+    expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
+    await browser.emulateReducedMotion('no-preference');
+    const spinner = host.shadowRoot?.querySelector('ki-spinner');
+    if (!spinner) throw new Error('Missing decorative spinner');
+    const ring = () => spinner.shadowRoot?.querySelector('[part="ring"]');
+    await expect.poll(() => ring()?.getAnimations().length).toBe(1);
+
+    await browser.emulateReducedMotion('reduce');
+
+    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    await expect.poll(() => ring()?.getAnimations().length).toBe(0);
+    await expect.poll(() => hasVisibleBox(ring())).toBe(true);
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Running');
+  },
+);
+
+it.each(['disclosure', 'passive'])(
+  'S11 mirrors the identity and status in the %s row',
+  async (mode) => {
+    fixture.innerHTML = `<ki-tool-call name="search_docs" status="done" ${mode === 'passive' ? 'passive' : ''}></ki-tool-call>`;
+    const host = tool();
+    await expect.poll(statusHasVisibleBox).toBe(true);
+    await expect.element(badge()).toHaveTextContent('Done');
+    expect(host.shadowRoot?.querySelector('details') !== null).toBe(mode === 'disclosure');
+    const identity = part(host, 'name');
+    const status = part(host, 'status');
+    expect(identity.getBoundingClientRect().right).toBeLessThanOrEqual(
+      status.getBoundingClientRect().left + 0.5,
+    );
+
+    fixture.dir = 'rtl';
+
+    expect(getComputedStyle(summary()).direction).toBe('rtl');
+    expect(identity.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      status.getBoundingClientRect().right - 0.5,
+    );
+    await expect.poll(statusHasVisibleBox).toBe(true);
+  },
+);
 
 it('S13 displays the approval badge without a duration', async () => {
   const host = await mount('name="publish_preview" status="approval" duration="3000"');
@@ -519,7 +538,7 @@ it('S18 skips the passive row in tab order and keeps focus as the disclosure com
   expect(host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   page.getByRole('button', { name: 'Previous' }).element().focus();
   await userEvent.tab();
-  await expect.element(next).toHaveFocus();
+  await expectFocused(next);
   await expectAccessible(fixture);
 
   const output = document.createElement('p');
@@ -546,7 +565,7 @@ it('S18 skips the passive row in tab order and keeps focus as the disclosure com
   output.remove();
   await expect.poll(() => host.shadowRoot?.querySelector('details, summary, .chevron')).toBeNull();
   await userEvent.tab();
-  await expect.element(next).toHaveFocus();
+  await expectFocused(next);
 });
 
 it.each([true, false])(
@@ -584,8 +603,58 @@ it('S19 discloses a slotted error only when a passive call fails', async () => {
   await expect.element(page.getByText('Unavailable')).toBeVisible();
 });
 
-it('S20 discloses Retry when it is the only content of a failed passive call', async () => {
-  await mount('name="search_docs" status="failed" passive retryable');
-  await expect.poll(() => disclosure().open).toBe(true);
+it('S20 mounts an already failed passive call with Retry as its only action', async () => {
+  const host = await mount('name="search_docs" status="failed" passive retryable');
   await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  expect(disclosure().open).toBe(true);
+  await expect.element(part(host, 'input')).not.toBeVisible();
+  await expect.element(part(host, 'output')).not.toBeVisible();
+  await expect.element(part(host, 'error')).not.toBeVisible();
+});
+
+it('S20 opens a static row when failure makes Retry its only action', async () => {
+  fixture.innerHTML =
+    '<ki-tool-call name="search_docs" status="running" passive retryable></ki-tool-call>';
+  const host = tool();
+  const retried = vi.fn();
+  const toggled = vi.fn();
+  host.addEventListener('ki-tool-retry', retried);
+  host.addEventListener('ki-tool-toggle', toggled);
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect.element(page.getByText('Running', { exact: true })).toBeVisible();
+  expect(host.shadowRoot?.querySelector('details')).toBeNull();
+  await expect.element(retry).not.toBeInTheDocument();
+
+  host.status = 'failed';
+
+  await expect.element(retry).toBeVisible();
+  expect(disclosure().open).toBe(true);
+  await expect.element(part(host, 'input')).not.toBeVisible();
+  await expect.element(part(host, 'output')).not.toBeVisible();
+  await expect.element(part(host, 'error')).not.toBeVisible();
+  expect(toggled).not.toHaveBeenCalled();
+
+  await retry.click();
+
+  expect(retried).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ detail: { name: 'search_docs' } }),
+  );
+  expect(toggled).not.toHaveBeenCalled();
+});
+
+it('S3 S4 removes the authored body action from keyboard traversal on collapse', async () => {
+  const host = await mount(
+    'name="deploy_preview" status="failed" open',
+    '<button slot="error" type="button">Inspect error</button>',
+  );
+  const errorAction = page.getByRole('button', { name: 'Inspect error' });
+  await expect.element(errorAction).toBeVisible();
+  const authoredAction = errorAction.element();
+
+  part(host, 'summary').focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => disclosure().open).toBe(false);
+  await expect.element(authoredAction).not.toBeVisible();
+  await userEvent.tab();
+  expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
 });

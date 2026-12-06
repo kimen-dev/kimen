@@ -13,7 +13,7 @@ The calendar frame derives from `ki-card` and the selected cell uses the selecti
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3 | S1 uses relative formatting where available. On Hermes the absolute date is visible throughout and needs no foreground refresh. |
+| Core behavior | S1, S3 | Relative wording switches to the absolute date on foreground refresh where the platform supports it. Hermes displays a stable absolute date. |
 | Keyboard path | S3 | Platform traversal is verified on device. |
 | Assistive-tech outcome | S2 | |
 | Form participation | | Data displays and navigation actions have no submitted values. |
@@ -48,11 +48,18 @@ Feature: Native data and time views
 
 ## Hermes formatting limits
 
-React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The native number view keeps the OS-formatted value when the option is ignored and renders empty when the formatter rejects an option. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
+React Native 0.88.1 pins Hermes `260318099.0.5`. On iOS, the number formatter accepts compact notation but displays the full grouped value, for example `59,320` in English (US). Both platform backends reject minimum or maximum fraction digits above 20. Android API 24–27 can ignore precision options in compact mode. Android API 24–28 can reject the percent measurement unit in unit style. The DOM-free number formatter detects ignored compact notation and fills the reported precision and percent-unit gaps with locale-aware output. [Apple number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2477-L2539) · [Android number implementation](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/Platform/Intl/java/com/facebook/hermes/intl/NumberFormat.java#L316-L335) · [SDK limitations](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md)
 
-Hermes has no `Intl.RelativeTimeFormat`. Both numeric modes display and speak the formatted absolute date. There is no relative threshold transition and sync does not start a timer in this fallback. Timeline timestamps also display the absolute date when the relative formatter is unavailable. [Registered Hermes Intl constructors](https://github.com/meta/hermes/blob/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+For unit formatting, iOS Hermes delegates to Foundation without exposing its `providedUnit` option. Foundation can convert the quantity and unit before Kimen can compose the compact reading. When composition fails, the view keeps the original platform measurement. [Hermes Apple formatter](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm#L2516-L2539) · [Foundation measurement unit options](https://developer.apple.com/documentation/foundation/measurementformatter/unitoptions-swift.property)
+
+Stock Hermes has no `Intl.RelativeTimeFormat`. RelativeTime displays the localized absolute date from first render in either numeric mode, including with sync enabled. Recent Timeline timestamps also display the localized absolute date. When the constructor is missing, neither view subscribes to a relative refresh clock. RelativeTime exposes the absolute date as its accessible name. A formatter that rejects the call also triggers the absolute-date fallback. [Registered Hermes Intl constructors](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
 
 The pinned Hermes release documents `Intl.getCanonicalLocales` for iOS and Android and uses platform-specific locale handling. The native calendar uses canonical tags when available and handles the reported deprecated alpha regions when canonicalization preserves or rejects them. [Hermes Intl support](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/doc/IntlAPIs.md) · [Apple canonicalization path](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/Platform/Intl/PlatformIntlApple.mm)
+
+## Device checklist
+
+- On stock iOS Hermes with US measurement settings, display `59320` meters with compact notation and zero maximum fraction digits. Verify that the platform reading, such as `37 mi`, stays visible when Foundation converts the unit.
+- On stock iOS and Android Hermes, verify that a day-old RelativeTime displays the same localized absolute date in `numeric="auto"` and `numeric="always"`. Start a synchronized timestamp at 59 seconds with a 60-second threshold and verify it stays absolute as the threshold passes. Check a static timestamp after a minute and a five-minute-old Timeline row. Both display the localized absolute date.
 
 ## Weekday lookup and web parity
 
@@ -86,7 +93,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | The device locale formats the number. Hermes iOS can show a full grouped value for compact notation. Android API 24–27 can ignore compact precision. Fraction digits above 20 render empty when rejected, as does a percent unit rejected on Android API 24–28. See Hermes formatting limits. |
+| S3 | Adapted | Compact notation, wide fraction precision and the percent unit have locale-aware fallbacks. If iOS Hermes converts a measurement and compact composition fails, the original platform reading stays visible. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Not applicable | This scenario covers another view in the web feature. |
@@ -105,9 +112,9 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
 | S3 | Not applicable | This scenario covers another view in the web feature. |
-| S4 | Adapted | Engines with relative formatting supply the requested wording. Hermes shows the absolute date for both numeric modes. |
-| S5 | Adapted | Foreground sync switches at the threshold when relative formatting is available. The Hermes fallback remains absolute. |
-| S6 | Adapted | With sync off, the displayed wording stays fixed. On Hermes this wording is the absolute date. |
+| S4 | Adapted | The platform supplies automatic and numeric wording when supported. Hermes displays the absolute date in both modes. |
+| S5 | Adapted | Foreground sync crosses the threshold when relative formatting is supported. Hermes displays the absolute date throughout. |
+| S6 | Adapted | With sync off, the displayed wording stays fixed. Stock Hermes keeps the initial absolute date. |
 | S7 | Applies | An impossible timestamp renders no text. |
 | S8 | Adapted | Native text stays out of hardware traversal. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
@@ -147,13 +154,13 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | The native list displays rows in the host’s order. The host sorts its data to show the newest dated entries first with stable ties and undated entries last. This keeps React responsible for the original children, including asynchronous rows. |
-| S2 | Adapted | The generated `order` prop remains accepted. The host supplies the reordered rows to change displayed chronology. |
+| S1 | Applies | Declared rows use the shared default chronology across arrays and transparent fragments. Ties are stable and undated rows follow. |
+| S2 | Applies | `order` switches the displayed chronology while the same row retains its disclosure. |
 | S3 | Not applicable | The event row owns timestamp presentation. |
 | S4 | Not applicable | This scenario covers another view in the web feature. |
 | S5 | Not applicable | This scenario covers another view in the web feature. |
 | S6 | Adapted | The named list keeps row text independently readable in native screen-reader order. |
-| S7 | Adapted | Rows registered before the first timeline commit stay silent, including pending summaries and subsequent rerenders. New instances enter the shared 200 ms web window. The batch reads each surviving row's visible committed text, collapses whitespace and discards empty summaries. Native checks descendants of displayed boxless views and skips hidden Activity content and authored views and paragraphs fully clipped at their pre-transform layout size. Rich summaries render native blocks. Place Suspense around a paragraph so Fabric can distinguish the branches. Direct thenables, thenables in arrays and fragments, and nested boundaries contribute the fallback when it is visible at flush or the resolved summary if it arrived within the window. Put Suspense around the row to announce the resolved content when it mounts. The batch marks delivered instances once. Later edits and reveals stay silent. React owns disclosure and slot state. Give each row and its enclosing groups stable keys. |
+| S7 | Applies | Rows registered before the first timeline commit stay silent, including pending summaries and subsequent rerenders. New instances enter the shared 200 ms web window. The batch reads each surviving row's visible committed text, collapses whitespace and discards empty summaries. Native checks descendants of displayed boxless views and skips hidden Activity content and authored views and paragraphs fully clipped at their pre-transform layout size. Rich summaries render native blocks. Place Suspense around a paragraph so Fabric can distinguish the branches. Direct thenables, thenables in arrays and fragments, and nested boundaries contribute the fallback when it is visible at flush or the resolved summary if it arrived within the window. Put Suspense around the row to announce the resolved content when it mounts. The batch marks delivered instances once. Later edits and reveals stay silent. React owns disclosure and slot state. Declared rows with no explicit key use their timestamp, summary and disclosure label as identity. Explicit React keys distinguish otherwise identical rows and preserve identity when their identifying content changes. |
 | S8 | Not applicable | This scenario covers another view in the web feature. |
 | S9 | Not applicable | This scenario covers another view in the web feature. |
 | S10 | Not applicable | This scenario covers another view in the web feature. |
@@ -171,7 +178,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | --- | --- | --- |
 | S1 | Not applicable | This scenario covers another view in the web feature. |
 | S2 | Not applicable | This scenario covers another view in the web feature. |
-| S3 | Adapted | The device formats timestamps through Intl. Missing or rejected relative formatting uses an absolute timestamp. If absolute formatting also rejects, the row shows no timestamp. Native text has no machine-readable time element. |
+| S3 | Adapted | Recent timestamps use the platform relative formatter when available. Older timestamps and the Hermes fallback are absolute, and invalid dates have no label. React Native Text has no machine-readable time element. |
 | S4 | Applies | A populated start slot replaces the decorative icon. Native wraps text fragments in Text. |
 | S5 | Adapted | The platform activates the focused details action. Android also registers explicit Expand and Collapse actions. Hardware traversal is verified on device. An empty conditional details array has no action. |
 | S6 | Applies | The failure stays readable and the marker is decorative. |
@@ -182,7 +189,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S11 | Applies | Markers are at logical start. |
 | S12 | Applies | The details action itself meets the 44 dp target. |
 | S13 | Applies | Toned events use a visible token-backed dot. |
-| S14 | Not applicable | Native disclosure has no browser mouse double-click or selection behavior. |
+| S14 | Applies | Activating the details label twice closes the details and leaves the label nonselectable. |
 | S15 | Not applicable | The timeline owns batch announcements. |
 
 ### ki-pagination
@@ -228,7 +235,11 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |
 | S8 | Applies | Continuations include their timing and calendar name. |
 | S9 | Adapted | Event actions and inline overflow are traversed in reading order. An explicit disclosure action closes the overflow. |
-| S10 | Not applicable | This scenario specifies the web month cell’s compact layout and the matching order of its accessible name. Native event actions keep their platform presentation and localized timing under S3 and S8. |
+| S10 | Applies | A month cell uses one ellipsized time-and-title line. Its action names the full title, calendar and localized date. |
+| S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
+| S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 
 ### ki-calendar-event
 
@@ -245,7 +256,11 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S7 | Applies | Declared events use the shared exclusive-end calculation. |
 | S8 | Applies | Declared events expose local continuation timing and calendar names. |
 | S9 | Adapted | Declared events follow platform traversal in the calendar's inline overflow. |
-| S10 | Not applicable | This scenario specifies the web month cell’s compact layout and the matching order of its accessible name. Native event actions keep their platform presentation and localized timing under S3 and S8. |
+| S10 | Applies | The calendar renders authored events as compact month labels with the full localized spoken name. |
+| S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
+| S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 
 ### ki-pagination landmarks
 

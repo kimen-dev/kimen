@@ -1,15 +1,18 @@
 // @native:ki-alert
 // @spec:011-ki-alert
+import { brushColor, increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager, Pressable } from 'react-native';
+import { useState } from 'react';
+import { I18nManager, Platform, Pressable } from 'react-native';
 
 import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/circle';
 import { action, first, hosts, material, paint, overlayTests, styles } from './overlay-support.js';
 
-const { overlayTheme, renderOverlay } = overlayTests('ki-alert');
+const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-alert');
 
 const message = 'Storage is almost full.';
 const card = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
@@ -119,18 +122,110 @@ it('S21 S22 S36 S37 S38 S39 omits empty icon space and replaces the tone glyph w
 
 it('S13 S14 S15 S31 S32 S34 follows the current theme and direction and keeps its token shadow', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
-  const view = await renderOverlay(<KiAlert tone="warning">{message}</KiAlert>);
-  const color = styles(card()).backgroundColor;
+  const alert = <KiAlert tone="warning">{message}</KiAlert>;
+  const view = await renderOverlay(alert, { scheme: 'light' });
   expect(hosts('View').some((node) => styles(node).direction === 'rtl')).toBe(true);
+  await expectProfilePaint(
+    view,
+    alert,
+    'ki-alert-warning-bg',
+    () => styles(card()).backgroundColor,
+  );
+  expect(styles(card()).boxShadow).toBeDefined();
+  expect(paint(styles(card()).backgroundColor)).toBeDefined();
+
   await view.rerender(
-    overlayTheme(<KiAlert tone="warning">{message}</KiAlert>, {
+    overlayTheme(alert, {
       theme: material,
       scheme: 'dark',
       tokens: { 'ki-alert-shell-padding': 0 },
     }),
   );
-  expect(styles(card()).backgroundColor).not.toBe(color);
-  expect(styles(card()).boxShadow).toBeDefined();
-  expect(paint(styles(card()).backgroundColor)).toBeDefined();
   expect(hosts('View').some((node) => styles(node).padding === 0)).toBe(true);
+});
+
+it('S16 S28 hands focus to the screen after either focused action disappears', async () => {
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn(() => {
+    expect(screen.queryByText(message)).toBeNull();
+  });
+  function Alert({ undo }: { undo: boolean }) {
+    const [dismissed, setDismissed] = useState(false);
+    return (
+      <KiAlert
+        dismissed={dismissed}
+        dismissible={!undo}
+        actions={
+          undo && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Undo"
+              onPress={() => {
+                setDismissed(true);
+              }}
+            />
+          )
+        }
+        onDismissFocus={onDismissFocus}
+        onKiDismiss={onKiDismiss}
+      >
+        {message}
+      </KiAlert>
+    );
+  }
+  const view = await renderOverlay(<Alert undo={false} key="dismiss" />);
+  await fireEvent(action('Dismiss'), 'focusCapture');
+  await fireEvent.press(action('Dismiss'));
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
+  await view.rerender(overlayTheme(<Alert undo key="undo" />));
+  await fireEvent(action('Undo'), 'focusCapture');
+  await fireEvent.press(action('Undo'));
+  expect(onDismissFocus).toHaveBeenCalledTimes(2);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('S16 hands off after iOS accessibility activation of Dismiss without a focus event', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const onKiDismiss = jest.fn();
+  const onDismissFocus = jest.fn(() => {
+    expect(screen.queryByText(message)).toBeNull();
+  });
+  await renderOverlay(
+    <KiAlert dismissible onDismissFocus={onDismissFocus} onKiDismiss={onKiDismiss}>
+      {message}
+    </KiAlert>,
+  );
+  await fireEvent(action('Dismiss'), 'accessibilityTap');
+  expect(onDismissFocus).toHaveBeenCalledTimes(1);
+  expect(onKiDismiss).toHaveBeenCalledTimes(1);
+});
+
+it('S33 keeps both the info edge and its icon visible in increased contrast', async () => {
+  await renderOverlay(
+    <KiAlert tone="info" icon={<KiIcon name="circle" />}>
+      {message}
+    </KiAlert>,
+    {
+      theme: increasedTheme,
+    },
+  );
+  const style = styles(card());
+  const tokens = increasedTheme().tokens;
+  expect(Number(style.borderWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(
+      String(style.borderColor),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
+  const glyph = hosts('RNSVGGroup')[0];
+  expect(
+    formContrast(
+      brushColor(glyph?.props.stroke),
+      String(style.backgroundColor),
+      tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(3);
 });

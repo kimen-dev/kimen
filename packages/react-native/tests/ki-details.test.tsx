@@ -1,5 +1,7 @@
 // @native:ki-details
 // @spec:085-ki-details
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text } from 'react-native';
@@ -104,4 +106,52 @@ it('S16 named peers share exclusivity within a theme scope', async () => {
   expect(screen.getByText('Export answer')).toBeOnTheScreen();
   expect(screen.getByText('Other answer')).toBeOnTheScreen();
   expect(close.mock.calls).toEqual([[{ open: false }]]);
+});
+
+it('S11 paints the configured summary and gradient while the pointer is over it', async () => {
+  const onKiToggle = jest.fn();
+  await renderNavigation(
+    <KiDetails summary={question} onKiToggle={onKiToggle}>
+      <Text>Settings</Text>
+    </KiDetails>,
+    groups,
+    {
+      tokens: {
+        'ki-details-summary-hover-bg': '#223344',
+        'ki-details-summary-hover-fg': '#334455',
+        'ki-details-bg-image': {
+          angle: 90,
+          stops: [
+            { offset: 0, color: '#112233' },
+            { offset: 1, color: '#445566' },
+          ],
+        },
+      },
+    },
+  );
+  const summary = screen.getByRole('button', { name: question });
+  await fireEvent(summary, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(summary).backgroundColor).toBe('#223344');
+  expect(styles(screen.getByText(question)).color).toBe('#334455');
+  expect(
+    hosts('View').some((node) => styles(node).experimental_backgroundImage !== undefined),
+  ).toBe(true);
+  expect(onKiToggle).not.toHaveBeenCalled();
+});
+
+it('S14 paints a distinct disclosure edge and keyboard focus indicator in increased contrast', async () => {
+  await renderNavigation(<KiDetails summary={question}>Guests can read</KiDetails>, groups, {
+    theme: increasedTheme,
+  });
+  const summary = screen.getByRole('button', { name: question });
+  await fireEvent(summary, 'focus');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const fill = tokens.select({ increasedContrast: true })['ki-details-bg'];
+  expect(
+    formContrast(String(styles(summary).outlineColor), String(fill), page),
+  ).toBeGreaterThanOrEqual(3);
+  const edge = first(hosts('View').filter((node) => styles(node).borderWidth !== undefined));
+  expect(formContrast(String(styles(edge).borderColor), String(fill), page)).toBeGreaterThanOrEqual(
+    3,
+  );
 });

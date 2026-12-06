@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:042-field-help-error
 // Help and error text on every form control: what is shown with the control,
 // and what the engine's own accessibility tree says about it. Asserted on the
@@ -6,7 +7,6 @@
 // that shows what a screen reader receives across shadow roots, so those
 // assertions run on Chromium only; the shown text, read from the documented
 // `help` and `error` parts, and everything else run on every engine.
-import { browserCheckApplies } from './suite-applicability';
 import pageContractCss from '@kimen/tokens/css/base?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -533,42 +533,40 @@ describe('help and error restyle through semantic tokens alone', () => {
     expect(getComputedStyle(found(part(field, 'help'), 'the help line')).color).toBe(reassignedInk);
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S17 under forced colors the error is marked by a symbol, not by color alone', async (context) => {
-      await browserCommands.emulateForcedColors('active');
-      const { send } = await mountForm(
-        '<ki-input label="Email" name="email" required error-text="Enter your email"></ki-input>',
+  it('S17 under forced colors the error is marked by a symbol, not by color alone', async (context) => {
+    await browserCommands.emulateForcedColors('active');
+    const { send } = await mountForm(
+      '<ki-input label="Email" name="email" required error-text="Enter your email"></ki-input>',
+    );
+    const field = found(document.querySelector<Field>('ki-input'), 'the Email field');
+    // An engine may flip the media feature without repainting anything
+    // (forced-colors.browser.spec.ts): measuring there would test the
+    // author's colours. Chromium, the PR gate's engine, must repaint.
+    if (!(await forcedPaletteApplies())) {
+      expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
+        false,
       );
-      const field = found(document.querySelector<Field>('ki-input'), 'the Email field');
-      // An engine may flip the media feature without repainting anything
-      // (forced-colors.browser.spec.ts): measuring there would test the
-      // author's colours. Chromium, the PR gate's engine, must repaint.
-      if (!(await forcedPaletteApplies())) {
-        expect(IS_CHROMIUM, 'Chromium stopped applying the forced palette under emulation').toBe(
-          false,
-        );
-        context.skip(`${navigator.userAgent} does not apply a forced palette under emulation`);
-      }
-      const witness = document.createElement('span');
-      witness.style.color = 'CanvasText';
-      document.body.append(witness);
-      const forcedText = getComputedStyle(witness).color;
+      markBrowserNotApplicable(context, 'forced-palette');
+    }
+    const witness = document.createElement('span');
+    witness.style.color = 'CanvasText';
+    document.body.append(witness);
+    const forcedText = getComputedStyle(witness).color;
 
-      await send();
+    await send();
 
-      await expect.poll(() => shown(field, 'error')).toBe('Enter your email');
-      const line = found(part(field, 'error'), 'the error line');
-      const symbol = found(line.firstElementChild, 'the error symbol');
-      expect(symbol.localName).toBe('svg');
-      expect(symbol.getAttribute('aria-hidden')).toBe('true');
-      const box = symbol.getBoundingClientRect();
-      expect(box.width).toBeGreaterThan(0);
-      expect(box.height).toBeGreaterThan(0);
-      const glyph = found(symbol.querySelector('path'), 'the error symbol path');
-      expect(getComputedStyle(glyph).fill).toBe(forcedText);
-      expect(getComputedStyle(line).color).toBe(forcedText);
-    });
-  }
+    await expect.poll(() => shown(field, 'error')).toBe('Enter your email');
+    const line = found(part(field, 'error'), 'the error line');
+    const symbol = found(line.firstElementChild, 'the error symbol');
+    expect(symbol.localName).toBe('svg');
+    expect(symbol.getAttribute('aria-hidden')).toBe('true');
+    const box = symbol.getBoundingClientRect();
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.height).toBeGreaterThan(0);
+    const glyph = found(symbol.querySelector('path'), 'the error symbol path');
+    expect(getComputedStyle(glyph).fill).toBe(forcedText);
+    expect(getComputedStyle(line).color).toBe(forcedText);
+  });
 
   it('S17 help text carries no error symbol', async () => {
     const field = await mountField('ki-input', 'help-text="You can change this later"');

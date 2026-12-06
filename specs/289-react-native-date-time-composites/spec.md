@@ -84,7 +84,9 @@ Feature: Native date and time composites
 | S24 | Adapted | The calendar uses a centered modal instead of an anchored web popover. |
 | S25 | Applies | Disabled month controls use the generated disabled ink and suppress activation. |
 | S26 | Adapted | Native theme overrides supply the disabled ink. |
-| S27 | Adapted | Native increased contrast selects disabled tokens in place of CSS forced colors. |
+| S27 | Applies | Both disabled month actions use the increased-contrast disabled-ink token. |
+| S28 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
+| S29 | Not applicable | Native applies registered subdivision data locally without a deferred browser redraw during a press. |
 
 ### ki-time-input
 

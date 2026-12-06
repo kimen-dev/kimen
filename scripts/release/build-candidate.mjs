@@ -18,7 +18,6 @@ import { gunzipSync } from 'node:zlib';
 
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { packageContentBudget, packageContentViolations } from '../lib/package-contents.mjs';
-import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 import {
   MCP_BINARY,
   MCP_PACKAGE,
@@ -762,7 +761,7 @@ function unpackTarball(bytes, expected) {
 
 function readPackedFiles(bytes, expected) {
   const tar = unpackTarball(bytes, expected);
-  return { entries: parseTar(tar), packed: packedTarballSize(tar) };
+  return { entries: parseTar(tar), packed: bytes.length };
 }
 
 function* packedFileViolations(entries, expected, packedSize) {

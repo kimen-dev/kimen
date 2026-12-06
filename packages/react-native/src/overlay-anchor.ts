@@ -81,12 +81,15 @@ export function inlineAnchorPosition(
 export function useMeasuredFrame(
   active: boolean,
   onMeasureComplete?: () => void,
+  measuredRef?: RefObject<OverlayFocusTarget | null>,
+  retainFrame = !measuredRef,
 ): {
   ref: RefObject<OverlayFocusTarget | null>;
   measure: () => void;
   frame: Frame | undefined;
 } {
-  const ref = useRef<OverlayFocusTarget>(null);
+  const ownRef = useRef<OverlayFocusTarget>(null);
+  const ref = measuredRef ?? ownRef;
   const [frame, setFrame] = useState<Frame>();
   const sequence = useRef(0);
   const { width, height, fontScale } = useWindowDimensions();
@@ -94,19 +97,21 @@ export function useMeasuredFrame(
   const measure = useCallback(() => {
     if (!active) return;
     const request = ++sequence.current;
-    ref.current?.measureInWindow((x, y, width, height) => {
-      if (request !== sequence.current) return;
+    const target = ref.current;
+    if (!target && measuredRef) setFrame(undefined);
+    target?.measureInWindow((x, y, width, height) => {
+      if (request !== sequence.current || target !== ref.current) return;
       if (width > 0 && height > 0 && [x, y, width, height].every(Number.isFinite)) {
         setFrame((value) =>
           value?.x === x && value.y === y && value.width === width && value.height === height
             ? value
             : { x, y, width, height },
         );
-      }
+      } else if (!retainFrame) setFrame(undefined);
       // The completed request can use the retained frame when native returns no usable bounds.
       onMeasureComplete?.();
     });
-  }, [active, onMeasureComplete]);
+  }, [active, measuredRef, onMeasureComplete, ref, retainFrame]);
 
   useLayoutEffect(() => {
     if (!active) setFrame(undefined);

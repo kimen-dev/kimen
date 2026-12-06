@@ -80,4 +80,10 @@ export type {
 } from './protocol.js';
 export { SURFACE_DOCUMENT } from './generated/surface-document.js';
 export { defineKimenSurface } from './surface.js';
-export type { KimenSurface, KimenSurfaceOptions, SurfaceProfile } from './surface.js';
+export type {
+  KimenSurface,
+  KimenSurfaceOptions,
+  KimenSurfacePolicy,
+  SurfaceProfile,
+} from './surface.js';
+export type { KimenSurfaceArtifact } from './artifact-manifest.js';

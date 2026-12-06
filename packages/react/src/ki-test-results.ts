@@ -19,6 +19,7 @@ export type KiTestResultsEvents = {
 
 export const KiTestResults: StencilReactComponent<KiTestResultsElement, KiTestResultsEvents, Components.KiTestResults> = /*@__PURE__*/ createComponent<KiTestResultsElement, KiTestResultsEvents, Components.KiTestResults>({
     tagName: 'ki-test-results',
+    propResetData: "{\"defaults\":{\"allLabel\":\"All\",\"durationLabel\":\"{ms} ms\",\"emptyLabel\":\"No matching tests\",\"expectedLabel\":\"Expected\",\"failedFilterLabel\":\"Failed\",\"failedLabel\":\"failed\",\"filtersLabel\":\"Filter test results\",\"heading\":\"Test run\",\"passedFilterLabel\":\"Passed\",\"passedLabel\":\"passed\",\"receivedLabel\":\"Received\",\"rerunLabel\":\"Re-run failed\",\"skippedFilterLabel\":\"Skipped\",\"skippedLabel\":\"skipped\",\"suites\":\"[]\",\"summaryLabel\":\"Summary\"},\"attributes\":{\"resolveFrameHref\":null}}",
     elementClass: KiTestResultsElement,
     events: {
       onKiRerunFailed: 'ki-rerun-failed'

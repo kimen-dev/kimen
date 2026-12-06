@@ -34,6 +34,7 @@ import {
   nativeControlsForm,
   zoomedFilterChips,
 } from './fixtures/native-controls';
+import { markBrowserNotApplicable, requireForcedColorsQuery } from './suite-applicability';
 
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
@@ -921,10 +922,7 @@ it.each(['sm', 'md'])(
 it('S9 preserves a forced-palette boundary, mark and visible focus', async (context) => {
   await browserCommands.emulateForcedColors('active');
   try {
-    if (!matchMedia('(forced-colors: active)').matches) {
-      context.skip('This engine does not expose forced colors through Playwright');
-      return;
-    }
+    await requireForcedColorsQuery(context);
     const region = mount();
     const field = select(region, '#query');
     const chip = select(region, 'label[for="tag-news"]');
@@ -1007,10 +1005,7 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
 it('S9 uses the system selection colours for native listbox options', async (context) => {
   await browserCommands.emulateForcedColors('active');
   try {
-    if (!matchMedia('(forced-colors: active)').matches) {
-      context.skip('This engine does not expose forced colors through Playwright');
-      return;
-    }
+    await requireForcedColorsQuery(context);
     const region = mount();
     const system = document.createElement('span');
     system.style.forcedColorAdjust = 'none';
@@ -1140,8 +1135,7 @@ it('S14 preserves Chromium contact autofill paint and script-free submission', a
   );
   if (result.autofillSupported !== true) {
     expect(result.autofillSupported).toBe(false);
-    context.skip('Playwright exposes contact autofill through Chromium CDP');
-    return;
+    markBrowserNotApplicable(context, 'chromium-contact-autofill');
   }
   const { beforeAutofill, afterAutofill } = result;
   expect(result.scriptsDisabled).toBe(true);

@@ -13,6 +13,13 @@ Use `KiMenu` with `KiMenuItem` and optional `KiMenuGroup` children. Include the
 bottom of the usable window. Supply stable, distinct `value` strings for
 checkable items that retain their state across presentations.
 
+When the menu has no explicit `label`, it uses the anchor’s accessible name.
+Plain React Native `Text` can supply that name, including text returned by a
+`Pressable` render function. Give the anchor an explicit accessible name or
+set the menu’s `label` when its content is opaque to React Native text reading.
+A canonical button used as an anchor opens the menu and still runs its authored
+click callback. The menu supplies its disclosure state and activation.
+
 ```tsx
 <KiMenu
   anchor={<Pressable accessibilityRole="button" accessibilityLabel="Sort"><Text>Sort</Text></Pressable>}
@@ -60,9 +67,12 @@ a new presentation.
 ## Floating action and action menu
 
 `KiFab` uses the `ki-fab` group. A fixed FAB sits at the logical inline end
-above the bottom safe area. Supply `bottomInset` on an edge-to-edge screen
-whose parent does not already consume the inset. Reserve clearance in the
-scrolling content. For a collapsing extended FAB, pass a bounded vertical
+above the bottom safe area. It uses the provider’s safe-area snapshot, the
+system safe area on iOS, or the shared estimate for an Android edge-to-edge
+window. Supply `bottomInset` to replace the bottom safe-area edge while keeping
+the inline edges. On iOS with automatic system insets, this value is a minimum
+clearance. Pass a host snapshot if you need an exact override. Reserve clearance in
+the scrolling content. For a collapsing extended FAB, pass a bounded vertical
 offset from the host's scroll callback.
 
 ```tsx
@@ -85,6 +95,9 @@ modal safe area and scrolls above the close button when space runs out.
 The `position` prop places the closed trigger. Use `bottomInset` for
 additional host clearance inside the modal safe area. The list restores
 screen-reader focus to its trigger after dismissal.
+If the host sets `open` before the actions load, the request waits for the
+minimum of two actions. The menu then opens and requests screen-reader focus
+on its first action. Set `open={false}` to cancel the pending request.
 
 ```tsx
 <KiFabMenu label="Create" position="fixed" bottomInset={safeBottom} onKiSelect={select}>
@@ -112,8 +125,12 @@ so the host can persist the change.
 </KiNotificationCenter>
 ```
 
-Supply a native `Pressable` to `for` to use an external bell. Use the built-in
-bell when the feed should manage the unread count in the invoker name.
+Supply a native `Pressable` to `for` to use an external bell. The disclosure
+action uses the bell’s accessible name, including plain text nested in Views
+returned by a render function. Give the bell an explicit `accessibilityLabel`
+when its content is opaque to text reading.
+Use the built-in bell when the feed should manage the unread count in the
+invoker name.
 
 ## Show more
 
@@ -128,3 +145,8 @@ motion preference controls the transition.
   {output}
 </KiShowMore>
 ```
+
+## Toast
+
+Set `ki-toast-bg-image` to a `NativeGradient` to layer a linear gradient over
+the toast fill. Increased Contrast and Reduce Transparency use the solid fill.

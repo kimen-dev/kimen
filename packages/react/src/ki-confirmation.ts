@@ -20,6 +20,7 @@ export type KiConfirmationEvents = {
 
 export const KiConfirmation: StencilReactComponent<KiConfirmationElement, KiConfirmationEvents, Components.KiConfirmation, 'heading' | 'action' | 'approveLabel' | 'denyLabel'> = /*@__PURE__*/ createComponent<KiConfirmationElement, KiConfirmationEvents, Components.KiConfirmation, 'heading' | 'action' | 'approveLabel' | 'denyLabel'>({
     tagName: 'ki-confirmation',
+    propResetData: "{\"defaults\":{\"approvedLabel\":\"Approved\",\"deniedLabel\":\"Denied\",\"expiredLabel\":\"Expired\",\"remember\":false,\"rememberLabel\":\"Allow this action for the rest of this conversation\",\"state\":\"pending\",\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiConfirmationElement,
     events: {
       onKiApprove: 'ki-approve',

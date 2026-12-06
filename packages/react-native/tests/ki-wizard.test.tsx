@@ -4,7 +4,7 @@
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, Text, TextInput, View } from 'react-native';
 import { useKiFormField } from '@kimen/react-native/ki-form';
 import type { KiNativeFormFile, KiNativeFormField } from '@kimen/react-native/ki-form';
 import { KiWizard } from '@kimen/react-native/ki-wizard';
@@ -16,6 +16,10 @@ import { action, material, mockScreenReaderTarget, styles } from './overlay-supp
 const { renderOverlay, overlayTheme } = wizards;
 
 it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a mounted Workspace', async () => {
+  const hardware = jest.spyOn(
+    (View as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
   const target = mockScreenReaderTarget('Review');
   const onKiStepChange = jest.fn();
   try {
@@ -34,6 +38,7 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
     expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
     expect(screen.getByText('Workspace, Completed')).toBeOnTheScreen();
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    expect(hardware).not.toHaveBeenCalled();
     expect(onKiStepChange).toHaveBeenNthCalledWith(1, { current: 'review' });
 
     await fireEvent.press(action('Back'));
@@ -47,6 +52,9 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
 });
 
 it('S4 blocks progress and focuses the invalid required field', async () => {
+  const hardware = jest
+    .spyOn((TextInput as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
   const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
   jest
     .spyOn(native, 'findNodeHandle', 'get')
@@ -78,6 +86,35 @@ it('S4 blocks progress and focuses the invalid required field', async () => {
   expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
   expect(screen.getByText('Check the following fields')).toBeOnTheScreen();
   expect(focus).toHaveBeenCalledWith(705);
+  expect(hardware).toHaveBeenCalledTimes(1);
+});
+
+it('S1 S6 loads schema-authored steps and submits the answers from both steps', async () => {
+  const onKiFinish = jest.fn();
+  await renderOverlay(
+    <KiWizard
+      onKiFinish={onKiFinish}
+      steps={[
+        {
+          id: 'workspace',
+          label: 'Workspace',
+          schema: {
+            type: 'object',
+            properties: { workspace: { type: 'string', title: 'Workspace name' } },
+            required: ['workspace'],
+          },
+        },
+        { id: 'review', label: 'Review' },
+      ]}
+    />,
+  );
+  const workspace = await screen.findByLabelText('Workspace name Required');
+  await fireEvent.changeText(workspace, 'Studio');
+  await fireEvent.press(action('Next'));
+  expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
+  await fireEvent.press(action('Finish'));
+  expect(onKiFinish).toHaveBeenCalledTimes(1);
+  expect(onKiFinish).toHaveBeenCalledWith({ values: { workspace: 'Studio' } });
 });
 
 it('S5 respects the native footer boundary token and allows the status text to scale', async () => {

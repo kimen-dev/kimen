@@ -18,7 +18,7 @@ test('SSR fixtures match literal opening tag names with a tag boundary', () => {
   assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
 });
 
-test('S14: the first-paint checker catches cross-instance references and unusable state', () => {
+test('S14: the first-paint checker catches cross-instance references and unusable state', async () => {
   const fragment = createFragment(`
     <div data-ssr-example="a">
       <label for="other">Label</label><p id="reused"></p>
@@ -26,11 +26,13 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
         <ki-input><template shadowrootmode="open"><input aria-describedby="missing" style="--inset: NaNpx"></template></ki-input>
       </fieldset>
       <div popover="manual"><a href="/help">Help</a></div>
+      <a href="java&#x09;script:void(0)">Executable URL</a>
     </div>
     <div data-ssr-example="b"><input id="other"><p id="reused"></p></div>`);
   assert.deepEqual(
-    checkFirstPaint(fragment).sort(),
+    (await checkFirstPaint(fragment)).sort(),
     [
+      'a has an executable URL in href',
       'duplicate id reused',
       'enabled input in disabled component',
       'input invalid style="--inset: NaNpx;"',
@@ -41,7 +43,7 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
   assert.equal(firstPaintVisible(fragment.querySelector('a')), false);
 });
 
-test('S14: authored sentinel strings survive only in their actual attribute or text', () => {
+test('S14: authored sentinel strings survive only in their actual attribute or text', async () => {
   const authored = createFragment(
     composeExample(
       '<ki-input label="Filter" value="null" style="--label: undefined"></ki-input><p>Infinity</p>',
@@ -53,10 +55,10 @@ test('S14: authored sentinel strings survive only in their actual attribute or t
     host.innerHTML =
       '<template shadowrootmode="open"><label>Filter</label><input value="null"></template>';
   }
-  assert.deepEqual(checkFirstPaint(output, authored), []);
+  assert.deepEqual(await checkFirstPaint(output, authored), []);
   output.querySelector('p').setAttribute('title', 'null');
   output.querySelector('ki-input').style.setProperty('--shift', 'NaNpx');
-  assert.deepEqual(checkFirstPaint(output, authored).sort(), [
+  assert.deepEqual((await checkFirstPaint(output, authored)).sort(), [
     'ki-input invalid style="--label: undefined; --shift: NaNpx;"',
     'p invalid title="null"',
   ]);
@@ -79,13 +81,15 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
   );
 });
 
-test('S14: a JSON null authored in an example is valid rendered text', () => {
+test('S14: a JSON null authored in an example is valid rendered text', async () => {
   const source = composeExample('<ki-json-viewer json=\'{"error":null}\'></ki-json-viewer>', false);
   const output = createFragment(source);
   for (const host of output.querySelectorAll('ki-json-viewer')) {
     host.innerHTML = '<template shadowrootmode="open"><bdi>null</bdi><p>undefined</p></template>';
   }
-  assert.deepEqual(checkFirstPaint(output, createFragment(source)), ['p invalid text "undefined"']);
+  assert.deepEqual(await checkFirstPaint(output, createFragment(source)), [
+    'p invalid text "undefined"',
+  ]);
 });
 
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
@@ -286,5 +290,113 @@ test('S14: the published renderer leaves process state and listeners untouched a
     `,
     ],
     { timeout: 10_000, stdio: 'pipe' },
+  );
+});
+
+test('S17: the shipped loader adopts dirty native controls before its first render', async () => {
+  const { renderToString } = await import(renderer);
+  const { html } = await renderToString(
+    '<form><ki-checkbox name="updates" value="yes">Updates</ki-checkbox>' +
+      '<ki-switch name="notify" checked>Notify</ki-switch>' +
+      '<ki-input name="topic" label="Topic" value="Original"></ki-input>' +
+      '<ki-radio-group name="region" value="us" label="Region">' +
+      '<ki-radio value="us">United States</ki-radio><ki-radio value="eu">Europe</ki-radio>' +
+      '</ki-radio-group><ki-select name="locale" label="Locale" value="en">' +
+      '<ki-option value="en">English</ki-option><ki-option value="es">Spanish</ki-option>' +
+      '</ki-select><ki-rating name="score" label="Score" value="2"></ki-rating></form>',
+    { fullDocument: false, serializeShadowRoot: 'scoped' },
+  );
+  const happyDom = createRequire(import.meta.resolve('vitest')).resolve('happy-dom');
+  const loader = new URL('../loader/index.js', import.meta.url).href;
+  execFileSync(
+    process.execPath,
+    [
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '-e',
+      `
+    import assert from 'node:assert/strict';
+    import { Window } from ${JSON.stringify(happyDom)};
+    const window = new Window({ settings: { disableCSSFileLoading: true } });
+    for (const name of ['document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'Document', 'ShadowRoot', 'Element', 'Node', 'CustomEvent', 'Event', 'MutationObserver', 'customElements', 'requestAnimationFrame', 'CSSStyleSheet']) {
+      Object.defineProperty(globalThis, name, { value: window[name], configurable: true });
+    }
+    const submissions = new Map();
+    window.HTMLElement.prototype.attachInternals = function () {
+      return {
+        states: new Set(),
+        setFormValue: (value) => submissions.set(this, value),
+        setValidity(_flags, message) { this.validationMessage = message ?? ''; },
+      };
+    };
+    globalThis.window = window;
+    // Happy DOM upgrades the element without enqueueing callbacks for existing
+    // observed attributes. Deliver the HTML upgrade reactions before load.
+    const define = window.customElements.define.bind(window.customElements);
+    window.customElements.define = (tag, constructor) => {
+      define(tag, constructor);
+      for (const host of document.querySelectorAll(tag)) {
+        for (const name of constructor.observedAttributes) {
+          if (host.hasAttribute(name)) host.attributeChangedCallback(name, null, host.getAttribute(name));
+        }
+      }
+    };
+    try {
+      document.body.innerHTML = ${JSON.stringify(html)};
+      const checkbox = document.querySelector('ki-checkbox');
+      const originalCheck = checkbox.querySelector('input');
+      originalCheck.checked = true;
+      const toggle = document.querySelector('ki-switch');
+      const originalToggle = toggle.querySelector('input');
+      originalToggle.checked = false;
+      const input = document.querySelector('ki-input');
+      const originalText = input.querySelector('input');
+      originalText.value = 'Early edit';
+      originalText.setSelectionRange(1, 5);
+      const group = document.querySelector('ki-radio-group');
+      /** The option is in its own former shadow root and can be edited before registration. */
+      const radio = group.querySelector('ki-radio[value=eu]');
+      const originalRadio = radio.querySelector('input');
+      originalRadio.checked = true;
+      const select = document.querySelector('ki-select');
+      const originalSelect = select.querySelector('select');
+      assert.equal(originalSelect.value, 'en');
+      originalSelect.value = 'es';
+      const rating = document.querySelector('ki-rating');
+      const picked = rating.querySelector('input[value="3"]');
+      picked.checked = true;
+      assert.equal(rating.querySelector('input[value="2"]').checked, false);
+      const { defineCustomElements } = await import(${JSON.stringify(loader)});
+      await defineCustomElements();
+      await window.happyDOM.whenAsyncComplete();
+      assert.equal(checkbox.shadowRoot.querySelector('input'), originalCheck);
+      assert.equal(originalCheck.checked, true);
+      assert.equal(submissions.get(checkbox), 'yes');
+      assert.equal(toggle.shadowRoot.querySelector('input'), originalToggle);
+      assert.equal(originalToggle.checked, false);
+      assert.equal(submissions.get(toggle), null);
+      assert.equal(input.shadowRoot.querySelector('input'), originalText);
+      assert.equal(originalText.value, 'Early edit');
+      assert.deepEqual([originalText.selectionStart, originalText.selectionEnd], [1, 5]);
+      assert.equal(submissions.get(input), 'Early edit');
+      assert.equal(radio.shadowRoot.querySelector('input'), originalRadio);
+      assert.equal(originalRadio.checked, true);
+      assert.equal(submissions.get(group), 'eu');
+      assert.equal(select.shadowRoot.querySelector('select'), originalSelect);
+      assert.equal(originalSelect.value, 'es');
+      assert.equal(submissions.get(select), 'es');
+      assert.equal(rating.shadowRoot.querySelector('input[value="3"]'), picked);
+      assert.equal(picked.checked, true);
+      assert.equal(submissions.get(rating), '3');
+      rating.formResetCallback();
+      await window.happyDOM.whenAsyncComplete();
+      assert.equal(rating.shadowRoot.querySelector('input:checked').value, '2');
+      assert.equal(submissions.get(rating), '2');
+    } finally {
+      await window.happyDOM.close();
+    }
+  `,
+    ],
+    { encoding: 'utf8', timeout: 10_000 },
   );
 });

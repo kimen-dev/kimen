@@ -264,7 +264,9 @@ function generateComponent(tag, definition, stencil, entry) {
     if (kind === 'prop') {
       const prop = props.get(field);
       const sourceType = prop?.complexType;
-      const defaultValue = dependentDefaults.get(field) ?? initial;
+      const replacement = preserveOmitted[field]?.nativeDefault;
+      const nativeDefault = replacement === undefined ? undefined : JSON.stringify(replacement);
+      const defaultValue = dependentDefaults.get(field) ?? nativeDefault ?? initial;
       const catalogOptional =
         prop?.docsTags?.some(({ name }) => name === 'catalogRequired') &&
         (prop.optional === true || (prop.required === false && defaultValue !== undefined));
@@ -278,7 +280,9 @@ function generateComponent(tag, definition, stencil, entry) {
           ...(defaultValue === undefined ? [] : ['', `@defaultValue ${defaultValue}`]),
         ],
       );
-      if (
+      if (nativeDefault !== undefined)
+        defaults.set(field, literalDefault(nativeDefault, `${tag}.${field}`));
+      else if (
         initial !== undefined &&
         !dependentDefaults.has(field) &&
         !Object.hasOwn(preserveOmitted, field)
@@ -354,6 +358,14 @@ function generateComponent(tag, definition, stencil, entry) {
       'RefObject<ComponentRef<typeof View> | null>',
       'Ref to the native control that opened the modal.',
     ],
+    anchorRef: [
+      'RefObject<ComponentRef<typeof View> | null>',
+      'Ref to the mounted native trigger the counter follows.',
+    ],
+    copyAction: [
+      'ReactNode',
+      'Optional separate action for copying the visible label through the host clipboard.',
+    ],
     initialFocus: ['() => void', 'Called when the native modal is ready to receive focus.'],
     closeLabel: ['string', 'Accessible name of the native close action.', '"Close"'],
     restoreFocus: ['() => void', 'Called after the native modal is dismissed.'],
@@ -375,6 +387,15 @@ function generateComponent(tag, definition, stencil, entry) {
     ],
     accessibilityLabel: ['string', 'Accessible name for the control.'],
     label: ['string', 'Plain label for custom native content.'],
+    questionLabel: ['string', 'Text of the authored question that precedes the group label.'],
+    onDismissFocus: [
+      '() => void',
+      'Request the screen-owned successor after dismissal removes the focused action.',
+    ],
+    portal: [
+      '(content: ReactNode) => ReactNode',
+      'Render the anchored surface in a host-managed non-modal overlay above the screen.',
+    ],
     onEnlarge: [
       '(source: string, restoreFocus: () => void) => void',
       'Called once to enlarge the loaded image. Call restoreFocus after the viewer closes to return screen-reader focus to its invoker.',
@@ -417,7 +438,25 @@ function generateComponent(tag, definition, stencil, entry) {
       '(options: { accept: string; maxFiles?: number | undefined; maxSize?: number | undefined }) => readonly { uri: string; name: string; type?: string; size?: number }[] | Promise<readonly { uri: string; name: string; type?: string; size?: number }[]>',
       'Open the host picker and return portable file descriptors. Return an empty array when the person cancels.',
     ],
-    defaultValue: ['string', 'Initial and reset text for an uncontrolled native composer.'],
+    attachmentRef: [
+      'Ref<{ addAttachments: (files: readonly { uri: string; name: string; type?: string; size?: number }[]) => void }>',
+      'Add file descriptors from an app-owned drop or paste handler using the same validation as the picker.',
+    ],
+    defaultValue: [
+      {
+        'ki-checkbox-group': 'string[]',
+        'ki-combobox': 'string | string[]',
+        'ki-number-input': 'number',
+        'ki-rating': 'number',
+        'ki-slider': 'number | string',
+      }[tag] ?? 'string',
+      'Initial and reset value for an uncontrolled native field.',
+    ],
+    defaultChecked: [
+      'boolean',
+      'Initial and reset checked state for an uncontrolled native field.',
+    ],
+    type: ['"button" | "submit" | "reset"', 'Native form action. Omit for an ordinary button.'],
     announcementText: ['string', 'Explicit spoken text for an authored message body.'],
     announcement: ['string', 'Complete spoken reply supplied by the host.'],
     replyAnnouncementLabel: [
@@ -455,10 +494,12 @@ function generateComponent(tag, definition, stencil, entry) {
     taskCheckedLabel: [
       'string',
       'Localized state spoken for a checked Markdown task. Defaults to “Checked”.',
+      '"Checked"',
     ],
     taskUncheckedLabel: [
       'string',
       'Localized state spoken for an unchecked Markdown task. Defaults to “Unchecked”.',
+      '"Unchecked"',
     ],
   };
   const hostMembersUsed = Object.keys(entry.hostMembers ?? {});
@@ -476,17 +517,13 @@ function generateComponent(tag, definition, stencil, entry) {
     if (initial !== undefined) defaults.set(field, initial);
   }
   const result = [...fields.values()].join('\n');
-  const opener = hostMembersUsed.includes('openerRef');
+  const viewRef = hostMembersUsed.includes('openerRef') || hostMembersUsed.includes('anchorRef');
   const reactTypes = [
-    ...(result.includes(': ReactNode;') ? ['ReactNode'] : []),
-    ...(opener ? ['ComponentRef', 'RefObject'] : []),
-    ...(hostMembersUsed.some(
-      (field) => field === 'formRef' || field === 'carouselRef' || field === 'wizardStepRef',
-    )
-      ? ['Ref']
-      : []),
+    ...(result.includes('ReactNode') ? ['ReactNode'] : []),
+    ...(viewRef ? ['ComponentRef', 'RefObject'] : []),
+    ...(/\bRef</u.test(result) ? ['Ref'] : []),
   ];
-  const nativeImports = opener ? ['View'] : [];
+  const nativeImports = viewRef ? ['View'] : [];
   // The shared resolver costs more than a few inline defaults in standalone entries.
   const shareDefaults = defaults.size > 3;
   const imports = [

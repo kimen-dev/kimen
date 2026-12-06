@@ -8,7 +8,62 @@ import { Platform, TextInput } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { renderNavigation } from './navigation-support.js';
 
-it('S9 exposes the transcript heading before the ungrouped iOS list', async () => {
+it.each(['ios', 'android'] as const)(
+  'S9 exposes the transcript name and separate messages without a transcript heading on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    await renderNavigation(
+      <>
+        <KiConversation label="Project chat">
+          <KiMessage messageRole="user">Ready?</KiMessage>
+          <KiMessage messageRole="event">Searched</KiMessage>
+          <KiMessage
+            author="Ava said"
+            actionsLabel="Reply actions"
+            messageActions={[{ kind: 'regenerate', label: 'Retry reply' }]}
+          >
+            Ready
+          </KiMessage>
+        </KiConversation>
+        <TextInput accessibilityLabel="Draft" />
+      </>,
+      messageGroups,
+    );
+    const log = screen.getByTestId('kimen-conversation-viewport');
+    expect(log).toHaveProp('role', 'log');
+    expect(log).toHaveProp('accessible', false);
+    const transcript = within(log);
+    for (const [type, name] of [
+      ['user', 'You said'],
+      ['event', 'System event'],
+      ['assistant', 'Ava said'],
+    ] as const) {
+      const row = transcript.getByTestId(`kimen-message-${type}`);
+      expect(row).toHaveProp('role', 'article');
+      expect(row).not.toHaveProp('accessible', true);
+      const heading =
+        platform === 'ios'
+          ? within(row).getByRole('heading', { name })
+          : within(row).getByLabelText(name);
+      expect(heading).toHaveProp('role', 'heading');
+    }
+    expect(transcript.getByRole('button', { name: 'Retry reply' })).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Project chat' })).toBeNull();
+    if (platform === 'ios') {
+      const entry = screen.getByRole('text', { name: 'Project chat' });
+      expect(entry).toHaveProp('accessible', true);
+      expect(entry).toHaveProp('focusable', false);
+      expect(transcript.queryByRole('text', { name: 'Project chat' })).toBeNull();
+    } else {
+      expect(log).toHaveProp('accessibilityLabel', 'Project chat');
+      expect(log).toHaveProp('importantForAccessibility', 'yes');
+    }
+    expect(transcript.queryByLabelText('Draft')).toBeNull();
+    expect(screen.getByLabelText('Draft')).toBeOnTheScreen();
+  },
+);
+
+it('S9 exposes the transcript name before the ungrouped iOS log', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   await renderNavigation(
     <>
@@ -32,11 +87,11 @@ it('S9 exposes the transcript heading before the ungrouped iOS list', async () =
   expect(transcript.getByRole('heading', { name: 'Ava said' })).toBeOnTheScreen();
   expect(transcript.getByRole('button', { name: 'Retry reply' })).toBeOnTheScreen();
   expect(list).not.toHaveProp('accessible', true);
-  expect(list).toHaveProp('role', 'list');
-  expect(list).not.toHaveProp('accessibilityLabel');
+  expect(list).toHaveProp('role', 'log');
+  expect(list.props.accessibilityLabel).toBeUndefined();
 
-  const heading = screen.getByRole('header', { name: 'Project chat' });
-  expect(heading).toHaveProp('accessibilityRole', 'header');
+  const heading = screen.getByRole('text', { name: 'Project chat' });
+  expect(heading).toHaveProp('accessibilityRole', 'text');
   expect(heading).toHaveStyle({ position: 'absolute' });
   const siblings = list.parent?.children;
   expect(siblings?.[siblings.indexOf(list) - 1]).toBe(heading);
@@ -44,7 +99,7 @@ it('S9 exposes the transcript heading before the ungrouped iOS list', async () =
   expect(screen.getByLabelText('Draft')).toBeOnTheScreen();
 });
 
-it('S9 exposes the transcript and author headings on Android without hardware focus stops', async () => {
+it('S9 exposes the named transcript and author on Android without hardware focus stops', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderNavigation(
     <KiConversation label="Project chat">
@@ -53,18 +108,15 @@ it('S9 exposes the transcript and author headings on Android without hardware fo
     messageGroups,
   );
   const list = screen.getByTestId('kimen-conversation-viewport');
-  expect(list).toHaveProp('role', 'list');
+  expect(list).toHaveProp('role', 'log');
   expect(list).toHaveProp('accessible', false);
   expect(list).toHaveProp('focusable', false);
   expect(list).not.toHaveProp('screenReaderFocusable', true);
-  const heading = screen.getByLabelText('Project chat');
-  expect(heading).toHaveProp('accessibilityRole', 'header');
-  const author = within(list).getByText('Ava said');
+  expect(screen.getByLabelText('Project chat')).toBe(list);
+  const author = within(list).getByLabelText('Ava said');
   expect(author).toHaveProp('role', 'heading');
-  for (const element of [heading, author]) {
-    expect(element).not.toHaveProp('accessible', true);
-    expect(element).toHaveProp('screenReaderFocusable', true);
-    expect(element).toHaveProp('focusable', false);
-  }
+  expect(author).not.toHaveProp('accessible', true);
+  expect(author).toHaveProp('screenReaderFocusable', true);
+  expect(author).toHaveProp('focusable', false);
   expect(within(list).getByText('Ready')).toBeOnTheScreen();
 });

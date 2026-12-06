@@ -11,15 +11,27 @@ import {
   updateSelection,
 } from '#kimen-shared/table-selection';
 import { sortGlyph, sortRequest } from '#kimen-shared/table-sort';
-import { isValidElement, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 import { DataAction } from './data-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { isAuthoredControl } from './authored-interaction.js';
+import { feedbackText } from './feedback-announcement.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiTableProps } from './generated/ki-table.js';
 import type { KiTableProps, KiTableSortDirection } from './generated/ki-table.js';
 import { nativeContent } from './native-content.js';
+import { overlayTextRuns } from './overlay-text.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -61,10 +73,48 @@ export const KiTableContent: (props: KiTableContentProps) => null = () => null;
 
 const noRows: readonly KiTableRow[] = [];
 
+function contextualContent(
+  content: ReactNode,
+  style: TextStyle,
+  name: (value: string) => string,
+): ReactNode {
+  return overlayTextRuns(content).map((run, index) => {
+    if (typeof run === 'string') {
+      return (
+        <Text key={index} accessibilityLabel={name(run)} style={style}>
+          {run}
+        </Text>
+      );
+    }
+    const node = run.node;
+    if (
+      !isAuthoredControl(node) &&
+      isValidElement<{ children?: ReactNode; accessibilityLabel?: string }>(node)
+    ) {
+      if (node.type === View) {
+        return cloneElement(
+          node,
+          { key: run.key },
+          contextualContent(node.props.children, style, name),
+        );
+      }
+      if (node.type === Text) {
+        const label = node.props.accessibilityLabel ?? feedbackText(node);
+        return cloneElement(node, {
+          key: run.key,
+          ...(label && { accessibilityLabel: name(label) }),
+        });
+      }
+    }
+    return <Fragment key={run.key}>{node}</Fragment>;
+  });
+}
+
 /** Renders authored data in a horizontally scrollable native table. */
 export function KiTable(props: KiTableProps): ReactElement | null {
   const options = resolveKiTableProps(props);
-  const { direction, tokens, typography } = useComponentTheme('ki-table');
+  const { direction, increasedContrast, reducedTransparency, tokens, typography } =
+    useComponentTheme('ki-table');
   const window = useWindowDimensions();
   const android = Platform.OS === 'android';
   const columnHeaderRole = android ? 'heading' : 'columnheader';
@@ -129,6 +179,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   const border = tokens['ki-text-high-em'];
   const separator = separatorBoundary(tokens['ki-table-border-width'], border);
   const bg = tokens['ki-table-bg'];
+  const useGradient = !increasedContrast && !reducedTransparency;
   const selectionStatus = selectionState(records, selected);
   const cell: ViewStyle = {
     width: columnWidth,
@@ -191,12 +242,10 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   function renderRow(item: KiTableRow, isFooter = false, selectableKey?: string) {
     const checked = selectableKey !== undefined && selected.has(selectableKey);
     const headerIndex = columns.findIndex(({ rowHeader }) => rowHeader === true);
-    const headerCell = item.cells[headerIndex];
-    const rowHeaderLabel =
-      item.rowHeaderLabel ??
-      (typeof headerCell === 'string' || typeof headerCell === 'number'
-        ? String(headerCell)
-        : undefined);
+    const rowHeaderLabel = [
+      item.rowHeaderLabel?.trim(),
+      feedbackText(item.cells[headerIndex]),
+    ].find(Boolean);
     return (
       <View
         role="row"
@@ -206,7 +255,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           style={{
             flexDirection: 'row',
             direction,
-            backgroundColor: checked ? tokens['ki-table-row-selected-bg'] : bg,
+            backgroundColor: checked ? tokens['ki-table-row-selected-bg'] : undefined,
           }}
         >
           {options.selectable &&
@@ -219,7 +268,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
                 tableRowLabel(options.rowSelectionLabel, selectableKey, rowHeaderLabel),
               )
             ))}
-          {columns.map(({ rowHeader, numeric, meta }, index) => {
+          {columns.map(({ label, rowHeader, numeric, meta }, index) => {
             const secondary = numeric === true || meta === true;
             const valueStyle = {
               ...typography['body-1'],
@@ -230,6 +279,11 @@ export function KiTable(props: KiTableProps): ReactElement | null {
             };
             const value = item.cells[index];
             const role = rowHeader && !isFooter ? rowHeaderRole : 'cell';
+            const plain = typeof value === 'string' || typeof value === 'number';
+            const name = (text: string) =>
+              [isFooter ? undefined : rowHeaderLabel, label.trim(), text]
+                .filter(Boolean)
+                .join(', ');
             return (
               <View
                 key={index}
@@ -239,12 +293,22 @@ export function KiTable(props: KiTableProps): ReactElement | null {
                   backgroundColor: !checked && secondary ? tokens['ki-table-meta-bg'] : undefined,
                 }}
               >
-                {typeof value === 'string' || typeof value === 'number' ? (
-                  <Text role={role} style={valueStyle}>
+                {plain ? (
+                  <Text
+                    role={role}
+                    accessibilityLabel={
+                      role === 'cell' && String(value).trim() ? name(String(value)) : undefined
+                    }
+                    style={valueStyle}
+                  >
                     {value}
                   </Text>
                 ) : (
-                  <View role={role}>{nativeContent(value, valueStyle)}</View>
+                  <View role={role}>
+                    {role === 'cell'
+                      ? contextualContent(value, valueStyle, name)
+                      : nativeContent(value, valueStyle)}
+                  </View>
                 )}
               </View>
             );
@@ -256,7 +320,15 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   }
 
   const headings = (
-    <View role="rowgroup" style={{ backgroundColor: tokens['ki-table-header-bg'] }}>
+    <View
+      role="rowgroup"
+      style={{
+        backgroundColor: tokens['ki-table-header-bg'],
+        experimental_backgroundImage: useGradient
+          ? gradientPaint(tokens['ki-table-header-bg-image'], header.color)
+          : undefined,
+      }}
+    >
       <View role="row" style={{ flexDirection: 'row', direction }}>
         {options.selectable && checkbox(null, selectionStatus, options.selectAllLabel)}
         {columns.map(({ label, sortKey, sortDirection, numeric }, index) => {
@@ -313,6 +385,9 @@ export function KiTable(props: KiTableProps): ReactElement | null {
         maxHeight: window.height,
         flexShrink: 1,
         backgroundColor: bg,
+        experimental_backgroundImage: useGradient
+          ? gradientPaint(tokens['ki-table-bg-image'], tokens['ki-table-fg'])
+          : undefined,
         borderRadius: tokens['ki-table-radius'],
       }}
     >

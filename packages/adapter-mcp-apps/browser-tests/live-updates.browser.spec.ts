@@ -1,4 +1,5 @@
 // @spec:157-mcp-apps-live-updates
+// @spec:035-live-surface
 // The packaged surface document in a sandboxed frame of a real engine, with
 // real Kimen fields: an update computed on the page's revision keeps the text
 // the person is typing and the keyboard focus, a result without an update
@@ -11,6 +12,8 @@ import { page } from 'vitest/browser';
 import { createKimenSurfaceResource } from '../src/index.js';
 import {
   addItemBatch,
+  chartDraftSpec,
+  comboLine,
   type Fixture,
   initializeResult,
   tasksSpec,
@@ -104,6 +107,28 @@ const titleHasFocus = (view: ViewWindow): boolean => {
 };
 
 describe('an MCP Apps surface changes without a full repaint', () => {
+  it('035 S4 keeps a focused draft while changing a chart to a combo plot', async () => {
+    const host = await embed();
+    host.send(toolResult(chartDraftSpec()));
+    await titleField().fill('Check Thursday');
+    const chart = host.view.document.querySelector('ki-chart');
+    const field = host.view.document.querySelector('ki-input');
+    const props = { type: 'combo', line: comboLine };
+
+    host.send(
+      toolResult(chartDraftSpec(props), 'Runs', {
+        baseRevision: 1,
+        batch: { ops: [{ op: 'set', id: 'runs', props }] },
+      }),
+    );
+
+    await expect.poll(() => chart?.getAttribute('type')).toBe('combo');
+    expect(host.view.document.querySelector('ki-chart')).toBe(chart);
+    expect(host.view.document.querySelector('ki-input')).toBe(field);
+    await expect.element(titleField()).toHaveValue('Check Thursday');
+    expect(titleHasFocus(host.view)).toBe(true);
+  });
+
   it('S1 keeps the text the person is typing and the focus through an update on its revision', async () => {
     const host = await embed();
     await atRevisionTwo(host);

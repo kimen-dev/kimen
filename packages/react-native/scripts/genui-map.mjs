@@ -29,6 +29,16 @@ const metadata = {
 
 const sourceDir = fileURLToPath(new URL('../src/', import.meta.url));
 
+// Keep the existing GenUI theme contract when a view's rendering moves behind
+// an import boundary. General form schema fields have their own host contract.
+const deferredThemeGroups = {
+  'ki-confirmation': ['ki-button', 'ki-checkbox', 'ki-spinner'],
+  'ki-markdown': ['ki-button', 'ki-code-block', 'ki-copy-button', 'ki-note'],
+  'ki-toolbar': ['ki-menu', 'ki-menu-group', 'ki-menu-item'],
+  'ki-user-menu': ['ki-menu-group', 'ki-menu-item'],
+  'ki-wizard': ['ki-form', 'ki-wizard-step'],
+};
+
 // Find theme hooks reachable through the native view and its runtime helpers.
 // A component's own group also covers dynamic tags such as TextField's tag.
 function themeRequirements(manifest) {
@@ -76,7 +86,7 @@ function themeRequirements(manifest) {
   }
 
   return (tag) => {
-    const found = new Set();
+    const found = new Set(deferredThemeGroups[tag]);
     const visited = new Set();
     const pending = [resolve(sourceDir, tag + '.tsx')];
     while (pending.length > 0) {
@@ -163,7 +173,7 @@ export function generateGenUiMap(cem, manifest, contracts) {
       `export const nativeGenUiMap = {\n${entries.map(({ source }) => source).join('\n')}\n} as const;\n`,
     'genui-all':
       generated +
-      "import type { GenUiRegistry } from '../genui-registry.js';\n" +
+      "import type { GenUiRegistry } from '../genui-surface-registry.js';\n" +
       entries.map(({ name, tag }) => `import { ${name} } from '../${tag}.js';\n`).join('') +
       '\n/** Optional registry containing every shipped native catalog component. */\n' +
       'export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({\n' +

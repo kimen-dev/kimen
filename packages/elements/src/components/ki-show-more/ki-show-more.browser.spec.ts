@@ -1,6 +1,7 @@
 // @spec:190-ki-show-more
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import axe from 'axe-core';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { required } from '../../../browser-tests/display-structure';
@@ -17,6 +18,7 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   fixture.replaceChildren();
 });
 afterAll(() => {
@@ -60,8 +62,82 @@ it('S3: exposes the localized name, expanded state and controlled content', asyn
   expect(
     host.shadowRoot?.getElementById(required(toggle.element().getAttribute('aria-controls'))),
   ).toBe(host.shadowRoot?.querySelector('[part="content"]'));
+  const clip = required(host.shadowRoot?.querySelector('[part="content"]'));
+  expect(clip.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    toggle.element().getBoundingClientRect().top,
+  );
   await expectAccessible(fixture);
 });
+
+it.each([false, true])(
+  'S3: confirms the collapsed toggle paint with an independent cover %s',
+  async (covered) => {
+    const host = mount(long());
+    const toggle = page.getByRole('button', { name: 'Show more' });
+    await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+    const button = toggle.element();
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Missing show-more button');
+    const clip = required(host.shadowRoot?.querySelector<HTMLElement>('[part="content"]'));
+    if (covered) {
+      const cover = document.createElement('span');
+      const rect = button.getBoundingClientRect();
+      Object.assign(cover.style, {
+        position: 'fixed',
+        insetInlineStart: `${String(rect.left)}px`,
+        insetBlockStart: `${String(rect.top)}px`,
+        inlineSize: `${String(rect.width)}px`,
+        blockSize: `${String(rect.height)}px`,
+        background: getComputedStyle(button).color,
+        pointerEvents: 'none',
+        zIndex: '1',
+      });
+      fixture.append(cover);
+    }
+
+    const finding: axe.Result = {
+      id: 'color-contrast',
+      description: '',
+      help: '',
+      helpUrl: '',
+      tags: [],
+      nodes: [
+        {
+          element: button,
+          html: button.outerHTML,
+          target: ['button'],
+          any: [
+            {
+              id: 'color-contrast',
+              impact: 'serious',
+              message: '',
+              data: { messageKey: 'bgOverlap' },
+              relatedNodes: [],
+            },
+          ],
+          all: [],
+          none: [],
+        },
+      ],
+    };
+    const runner: {
+      run: (
+        context: Parameters<typeof axe.run>[0],
+      ) => Promise<Pick<axe.AxeResults, 'violations' | 'incomplete' | 'passes'>>;
+    } = axe;
+    const rescan = vi.spyOn(runner, 'run').mockImplementation((context) => {
+      if (context === button) {
+        expect(getComputedStyle(clip).visibility).toBe('hidden');
+        return Promise.resolve({ violations: [], incomplete: [], passes: [finding] });
+      }
+      return Promise.resolve({ violations: [], incomplete: [finding], passes: [] });
+    });
+    const audit = expectAccessible(fixture, { keepPointer: true });
+    if (covered) await expect(audit).rejects.toThrow(/color-contrast\/bgOverlap/u);
+    else await audit;
+    expect(rescan).toHaveBeenCalledTimes(2);
+    expect(getComputedStyle(clip).visibility).toBe('visible');
+  },
+);
 
 it('S4: paints reassigned text ink', async () => {
   const host = mount(

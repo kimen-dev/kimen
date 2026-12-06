@@ -176,7 +176,7 @@ function lowerChartShape(shape: ChartShape, optional = false): Record<string, un
   );
 }
 
-export function structuredPropSchema(
+function structuredPropSchema(
   kind: NonNullable<CatalogPropConstraint['structured']>,
   strict: boolean,
 ): Record<string, unknown> {
@@ -255,39 +255,45 @@ export function propSchema(
   return nullable(base, strict);
 }
 
-export function chartProps(
-  entry: CatalogEntry,
-  strict: boolean,
-  plots = chartPlotContracts(),
-): Record<string, unknown> {
+export function chartProps(entry: CatalogEntry, strict: boolean): Record<string, unknown> {
   const common = Object.entries(entry.props).filter(
     ([name]) => name !== 'type' && !isChartPlotField(name),
   );
-  return {
-    anyOf: plots.map(([type, plot]) => {
-      const properties: Record<string, unknown> = {
-        type: { const: type },
-        ...Object.fromEntries(
-          common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
-        ),
-      };
-      for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
-        const shape =
-          profile === 'chart-data' || profile === 'chart-statuses'
-            ? structuredPropSchema(profile, strict)
-            : strict
-              ? lowerChartShape(chartPlotProfile(profile))
-              : chartPlotProfile(profile);
-        properties[name] = nullable(shape, strict && !Object.hasOwn(plot.required, name));
+  const anyOf = chartPlotContracts(entry.props).flatMap(([type, plot]) => {
+    const properties: Record<string, unknown> = {
+      type: { const: type },
+      ...Object.fromEntries(
+        common.map(([name, constraint]) => [name, propSchema(constraint, strict)]),
+      ),
+    };
+    for (const [name, profile] of Object.entries({ ...plot.required, ...plot.optional })) {
+      const constraint = entry.props[name];
+      if (!constraint) continue;
+      const shape = chartPlotProfile(profile, constraint);
+      const required = Object.hasOwn(plot.required, name);
+      if (!shape) {
+        if (required) return [];
+        properties[name] = strict ? NULL_SCHEMA : false;
+        continue;
       }
-      const required = [
-        'type',
-        ...Object.keys(plot.required),
-        ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
-      ];
-      return closedObject(properties, strict ? Object.keys(properties) : required);
-    }),
-  };
+      const lowered =
+        strict &&
+        constraint.type !== 'enum' &&
+        (profile === 'chart-data' || profile === 'chart-statuses')
+          ? structuredPropSchema(profile, strict)
+          : strict
+            ? lowerChartShape(shape)
+            : shape;
+      properties[name] = nullable(lowered, strict && !required);
+    }
+    const required = [
+      'type',
+      ...Object.keys(plot.required),
+      ...common.filter(([, constraint]) => constraint.required === true).map(([name]) => name),
+    ];
+    return [closedObject(properties, strict ? Object.keys(properties) : required)];
+  });
+  return anyOf.length ? { anyOf } : { not: {} };
 }
 
 export function componentBranch(

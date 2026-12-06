@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiOption } from '../dist/components/ki-option.js';
 import { defineCustomElement as defineKiSelect } from '../dist/components/ki-select.js';
+import type * as Position from '../src/components/ki-select/ki-select-managed-position';
 
 const browserCommands = commands as unknown as {
   holdSelectPositionImport: () => Promise<void>;
@@ -13,6 +14,12 @@ const browserCommands = commands as unknown as {
 };
 
 it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async () => {
+  const requests = () =>
+    performance
+      .getEntriesByType('resource')
+      .filter(({ name }) =>
+        /\/(?:ki-select-managed-position|anchored-overlay-tracker)/u.test(new URL(name).pathname),
+      );
   defineKiSelect();
   defineKiOption();
   const style = document.createElement('style');
@@ -42,9 +49,16 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
         )
         .toBeLessThan(1);
     };
+    const expectCollapsed = () => {
+      expect(list.matches(':popover-open')).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+    };
     const supports = vi.spyOn(CSS, 'supports');
     try {
       await browserCommands.holdSelectPositionImport();
+      trigger.focus();
+      expect(requests()).toHaveLength(0);
       if (
         CSS.supports('inline-size', 'anchor-size(inline)') &&
         CSS.supports('position-anchor', '--ki-select-trigger') &&
@@ -52,39 +66,34 @@ it('S7 S8 S9 S12 S32 cancels a held positioning import with Escape alone', async
       ) {
         await open();
         expect(list.hasAttribute('data-managed-position')).toBe(false);
-        expect(await browserCommands.selectPositionImportRequested()).toBe(false);
+        expect(requests()).toHaveLength(0);
         trigger.click();
-        expect(trigger.getAttribute('aria-expanded')).toBe('false');
-        expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
-        await expect.poll(() => list.matches(':popover-open')).toBe(false);
+        expectCollapsed();
       }
 
-      supports.mockReturnValue(false);
       const change = vi.fn();
       select?.addEventListener('input', change);
       select?.addEventListener('change', change);
-      trigger.focus();
-      await userEvent.keyboard('{ArrowDown}');
+      supports.mockReturnValue(false);
+      // Reopen in the same task as the CSS popup closed, before Stencil renders.
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expectCollapsed();
       const positionModule = await browserCommands.waitForSelectPositionImport();
-      expect(new URL(positionModule).pathname).toMatch(/\/ki-select-managed-position\.js$/u);
-      expect.soft(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect.soft(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expect(await browserCommands.selectPositionImportRequested()).toBe(true);
+      expectCollapsed();
       await userEvent.keyboard('{ArrowDown}{Enter}');
-      expect(list.matches(':popover-open')).toBe(false);
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 
       await userEvent.keyboard('{Escape}');
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
       await browserCommands.releaseSelectPositionImport();
-      await import(/* @vite-ignore */ positionModule);
+      const position: typeof Position = await import(/* @vite-ignore */ positionModule);
+      expect(position.createManagedListbox).toBeTypeOf('function');
       await new Promise((resolve) => requestAnimationFrame(resolve));
       expect(select?.shadowRoot?.activeElement).toBe(trigger);
-      expect(list.matches(':popover-open')).toBe(false);
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.hasAttribute('aria-activedescendant')).toBe(false);
+      expectCollapsed();
       expect(new FormData(fixture).get('country')).toBe('es');
       expect(change).not.toHaveBeenCalled();
 

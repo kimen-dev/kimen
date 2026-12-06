@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
@@ -157,43 +158,41 @@ for (const [path, sample] of samples) {
   const profile = profiles[`${directory}profile.json`];
   if (!profile) throw new Error(`Missing reference profile for ${sample.type}`);
 
-  it.skipIf(!navigator.userAgent.includes('Chrome/'))(
-    `matches the authored ${sample.type} step ends`,
-    async (context) => {
-      const captures = Object.keys(frames).filter((key) => key.startsWith(`${directory}captured/`));
-      if (!captures.length && !(await commands.referenceGateArmed())) {
-        context.skip('Reference capture pending on a browser-capable checkout');
-        return;
+  it(`matches the authored ${sample.type} step ends`, async (context) => {
+    requireChromiumReference(context);
+    const captures = Object.keys(frames).filter((key) => key.startsWith(`${directory}captured/`));
+    if (!captures.length && !(await commands.referenceGateArmed())) {
+      context.skip('Reference capture pending on a browser-capable checkout');
+      return;
+    }
+    expect(captures).toHaveLength(profile.times.length);
+    const styles = stylesheet(
+      base + `\nki-scene-${sample.type} { --ki-scene-font-body: "Instrument Sans"; }`,
+    );
+    const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
+    document.fonts.add(await font.load());
+    defineAllComponents();
+    const scene = await mountCompare(sample);
+    try {
+      for (const [index, time] of profile.times.entries()) {
+        await scene.seek(time);
+        const reference =
+          frames[`${directory}captured/step-${String(index).padStart(2, '0')}.json`];
+        if (!reference) throw new Error(`Missing capture at ${String(time)} seconds`);
+        const actual = scenePaintRecords(stageSvg(scene)) as readonly Paint[];
+        expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(
+          sample.say[index],
+        );
+        const css = getComputedStyle(scene);
+        const dim =
+          css.getPropertyValue('--ki-scene-dim') ||
+          css.getPropertyValue('--ki-motion-narrative-dim');
+        compare(sample.type, stageSvg(scene), actual, reference, 1 - (Number(dim) || 0.72));
       }
-      expect(captures).toHaveLength(profile.times.length);
-      const styles = stylesheet(
-        base + `\nki-scene-${sample.type} { --ki-scene-font-body: "Instrument Sans"; }`,
-      );
-      const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
-      document.fonts.add(await font.load());
-      defineAllComponents();
-      const scene = await mountCompare(sample);
-      try {
-        for (const [index, time] of profile.times.entries()) {
-          await scene.seek(time);
-          const reference =
-            frames[`${directory}captured/step-${String(index).padStart(2, '0')}.json`];
-          if (!reference) throw new Error(`Missing capture at ${String(time)} seconds`);
-          const actual = scenePaintRecords(stageSvg(scene)) as readonly Paint[];
-          expect(scene.shadowRoot?.querySelector('[part="caption"]')?.textContent).toBe(
-            sample.say[index],
-          );
-          const css = getComputedStyle(scene);
-          const dim =
-            css.getPropertyValue('--ki-scene-dim') ||
-            css.getPropertyValue('--ki-motion-narrative-dim');
-          compare(sample.type, stageSvg(scene), actual, reference, 1 - (Number(dim) || 0.72));
-        }
-      } finally {
-        styles.remove();
-        scene.remove();
-        document.fonts.delete(font);
-      }
-    },
-  );
+    } finally {
+      styles.remove();
+      scene.remove();
+      document.fonts.delete(font);
+    }
+  });
 }

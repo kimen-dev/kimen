@@ -6,9 +6,10 @@ import { Text, View } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText } from './feedback-announcement.js';
+import { useActionFocusOrder } from './directional-focus.js';
 import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
+import { inlineLabel } from './inline-label.js';
 import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
 import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
 import { OverlayContent } from './overlay-content.js';
@@ -25,6 +26,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const row = use(MenuRow);
   const hostChecked = use(MenuHostChecked);
   const entry = use(MenuEntry);
+  const focusOrder = useActionFocusOrder(entry);
   const radios = use(MenuRadios);
   const id = useId();
   const [localChecked, setChecked] = useOverlayValue(checked, provided.checked);
@@ -51,8 +53,8 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const presentation = menuItemPresentation(tokens, tone);
   return (
     <CompositeAction
-      label={feedbackText(children)}
-      controlRef={entry}
+      label={inlineLabel(children).trim() || value}
+      {...focusOrder}
       accessibilityRole={role}
       accessibilityState={checkable ? { checked: selected } : undefined}
       onActivate={activate}

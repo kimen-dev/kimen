@@ -90,6 +90,8 @@ The pilot uses [002 ki-button](../002-ki-button/feature.feature), [022 ki-icon-b
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 Each row preserves the source S-ID. Adapted rows test the native observable outcome. Device-only parts such as hardware focus traversal require verification on iOS and Android before publication.
 
 ### ki-icon
@@ -99,7 +101,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S1 | Applies | Draw registered geometry and update it when the application changes the name. |
 | S2 | Adapted | Keep static SVG out of hardware focus traversal. |
 | S3 | Applies | Expose a name only for meaningful icons. |
-| S4 | Not applicable | No browser form serialization. |
+| S4 | Applies | A named field beside a passive icon is the only submitted value. |
 | S5 | Adapted | Use themed stroke width and inherited ink and size from a native parent. |
 | S6 | Applies | Spec 294 rejects unavailable glyphs and reports their names before drawing. |
 | S7 | Applies | Expose no accessible image or asset request for an unknown name. |
@@ -107,7 +109,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S9 | Adapted | Preserve geometry under dark appearance, contrast, transparency and reduced-motion preferences. |
 | S10 | Adapted | A production bundle selecting one glyph contains that registration and no other glyphs. |
 | S11 | Applies | Spec 294 rejects actions attached to a passive icon. |
-| S12 | Not applicable | The web gallery is outside the pilot. Native gallery evidence belongs to the gallery lot. |
+| S12 | Applies | Native gallery fixtures verify meaningful and decorative glyphs, sizes and ink in both schemes of onmars and Material 3. Native device observations are recorded in the [gallery checklist](../295-react-native-expo-gallery/spec.md#gherkin). |
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
@@ -138,39 +140,39 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S4 | Adapted | Hardware or accessibility activation uses the press path. |
 | S5 | Applies | Expose a named button. |
 | S6 | Applies | Expose unavailable state. |
-| S7 | Not applicable | Native views have no associated HTML form. |
-| S8 | Not applicable | Native views have no implicit form submission. |
+| S7 | Applies | Activating an explicit submit action validates and submits KiForm with the named submitter value. |
+| S8 | Applies | The regular action runs without submitting the enclosing KiForm. |
 | S9 | Adapted | A second native theme changes paint. |
 | S10 | Adapted | Explicit dark scheme changes paint. |
 | S11 | Applies | Unknown appearance falls back to defaults. |
-| S12 | Not applicable | Native views have no browser form reset. |
+| S12 | Applies | Activating a reset action restores uncontrolled field defaults. |
 | S13 | Adapted | Position content with native start/end semantics. |
 | S14 | Adapted | Expose the supplied accessibilityHint. |
-| S40 | Adapted | Pass the app’s expanded value to native accessibility state. HTML IDREF relations and panel lifecycle are web-only. |
+| S40 | Adapted | Expose iOS expanded state and a removable Android disclosure action that works with plain or composed names. The Android action names the operation and the trigger when its name is known. The provider can localize the action and announces the committed state after a transition. Loading adds a busy status while retaining disclosure. HTML IDREF relations and panel lifecycle are web-only. |
 | S15 | Adapted | Theme keeps the smallest text at least 12 dp before scaling. |
 | S16 | Applies | Tertiary keeps its onmars alias. |
 | S17 | Applies | Development warns for the deprecated enum. |
 | S18 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle retains selection and reports the change. |
-| S20 | Adapted | Give the action link semantics. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
+| S20 | Adapted | Give the action link semantics. A destination takes precedence over disclosure. Absolute HTTP(S) uses Linking and /start or #start reaches the provider’s host router callback. |
 | S21 | Applies | Disabled links cannot open a destination. |
 | S22 | Adapted | Hardware or accessibility activation follows the same routing path for /start and #start as touch. |
 | S23 | Applies | Expose the link name and role. |
-| S24 | Not applicable | Native links have no browser form owner. |
+| S24 | Applies | The destination link routes without submitting the enclosing KiForm. |
 | S25 | Adapted | Native tokens style the link presentation. |
 | S26 | Adapted | Alignment themes position content at logical start. |
-| S27 | Not applicable | Pointer hover is outside the touch baseline. |
-| S28 | Not applicable | Pointer hover is outside the touch baseline. |
-| S29 | Not applicable | Pointer hover is outside the touch baseline. |
-| S30 | Not applicable | Hover wash is outside the touch baseline. |
+| S27 | Adapted | With native pointer delivery enabled, an enabled outline action changes its paint on pointer hover. |
+| S28 | Adapted | With native pointer delivery enabled, every unselected variant paints on pointer hover. |
+| S29 | Adapted | With native pointer delivery enabled, selected toggles preserve their selection surface on hover. |
+| S30 | Adapted | With native pointer delivery enabled, outline hover uses the configured background, foreground and border. |
 | S31 | Adapted | Theme override changes the selected outline ink. |
-| S32 | Not applicable | Hover wash is outside the touch baseline. |
+| S32 | Adapted | With native pointer delivery enabled, an unselected non-outline toggle uses the configured hover wash. |
 | S33 | Adapted | Theme glyph context sets the slot icon size. |
 | S34 | Adapted | Overriding the glyph-size token resizes it. |
 | S35 | Adapted | A supported theme layout value stretches both native action modes. |
 | S36 | Applies | Pressed paint follows variant and tone. |
 | S37 | Applies | Disabled paint follows tone. |
-| S38 | Adapted | Test compact layout at 200% font scaling. |
+| S38 | Adapted | Set Compact density and system text size to 200% for the extra-small button. Compare its visible height with the space it occupies and verify its 44 dp touch target. |
 | S39 | Adapted | After a rejected activation, the next proposal still starts at the same checked state. The host can accept it by writing selected. Native toggles have no HTML form owner. |
 
 ### ki-icon-button
@@ -185,7 +187,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Applies | Expose the named button with decorative glyph content. |
 | S7 | Applies | Expose unavailable state. |
 | S8 | Adapted | Map the description to an accessibility hint. |
-| S9 | Not applicable | There is no enclosing HTML form on native. |
+| S9 | Applies | The icon action runs without submitting the enclosing KiForm. |
 | S10 | Adapted | A second native theme changes paint. |
 | S11 | Adapted | An explicit dark scheme changes paint. |
 | S12 | Adapted | Updating accessibilityHint replaces the previous hint. |
@@ -195,15 +197,15 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Applies | Development warns for the deprecated enum. |
 | S17 | Not applicable | Native catalog is a later lot. |
 | S19 | Applies | Toggle keeps selection and emits the change once. |
-| S20 | Adapted | Expose explicit false for both optional pressed and expanded states, and remove both accessibility states when their props are removed. |
-| S21 | Not applicable | Pointer hover is outside the touch baseline. |
-| S22 | Not applicable | Pointer hover is outside the touch baseline. |
-| S23 | Not applicable | Hover wash is outside the touch baseline. |
+| S20 | Adapted | Expose explicit false for optional pressed state and iOS expanded state. Android uses a removable action naming the applicable operation and the button. Loading keeps the iOS disclosure state. Android announces the committed change when the action becomes available again. Clear the fields or action when the props stop applying. |
+| S21 | Adapted | With native pointer delivery enabled, every unselected icon toggle variant paints on pointer hover. |
+| S22 | Adapted | With native pointer delivery enabled, selected icon toggles preserve their selection surface on hover. |
+| S23 | Adapted | With native pointer delivery enabled, outline hover uses the configured background, icon foreground and border. |
 | S24 | Adapted | Theme override changes the selected outline ink. |
-| S25 | Not applicable | Hover wash is outside the touch baseline. |
+| S25 | Adapted | With native pointer delivery enabled, an unselected non-outline icon toggle uses the configured hover wash. |
 | S26 | Adapted | Size tokens set the native glyph diameter. |
 | S27 | Adapted | Override the shared glyph-size token in both selections. |
-| S28 | Not applicable | Pointer hover is outside the touch baseline. |
+| S28 | Adapted | With native pointer delivery enabled, an enabled outline icon action changes its paint on pointer hover. |
 | S29 | Applies | Disabled paint follows tone. |
 | S30 | Applies | Holding uses the shared pressed palette. |
 
@@ -221,9 +223,9 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
 | S7 | Adapted | Block hardware and accessibility activation during loading while retaining focus. |
 | S8 | Adapted | Remain in native hardware focus order where supported and keep the focus indicator during loading. |
-| S9 | Not applicable | Native does not serialize HTML form submissions. |
-| S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus. Guard activation on both platforms. |
+| S9 | Applies | A loading submit action retains focus and cannot submit the form. |
+| S10 | Applies | A loading reset action retains focus and cannot reset the fields. |
+| S11 | Applies | Keep the focused control enabled on Android and announce its busy state. iOS reports the unavailable trait without removing hardware focus. |
 | S12 | Adapted | Announce the default label once at the loading transition while retaining focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
 | S14 | Adapted | Start continuous ring animation when motion is enabled. |
@@ -231,7 +233,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
 | S17 | Adapted | Paint the indicator in the button foreground. |
 | S18 | Adapted | Use the overridden component spinner-size token. |
-| S19 | Not applicable | System forced colors is specific to the web contract. |
+| S19 | Applies | The loading ring uses the primary button ink in increased contrast. |
 
 ### ki-icon-button loading
 
@@ -241,23 +243,23 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | --- | --- | --- |
 | S1 | Adapted | Retain the content geometry and center a replacement ring. |
 | S2 | Adapted | Use the per-size spinner diameter in dp. |
-| S3 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
-| S4 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
-| S5 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S3 | Applies | Keep the original surface dimensions and center the ring in compact density and in RTL. |
+| S4 | Applies | Restore the original glyph and activation and clear busy state when loading ends. |
+| S5 | Applies | Keep disabled paint and the glyph. Suppress the loading ring, announcement and activation. |
 | S6 | Adapted | Claim touches while loading and block activation on both the control and its containing action. |
 | S7 | Adapted | Block hardware and accessibility activation during loading while retaining focus. |
 | S8 | Adapted | Remain in native hardware focus order where supported and keep the focus indicator during loading. |
-| S9 | Not applicable | Native does not serialize HTML form submissions. |
-| S10 | Not applicable | Native does not perform HTML form resets. |
-| S11 | Adapted | Keep the accessible name and busy state. iOS exposes the unavailable trait. Android keeps the host enabled to retain hardware focus. Guard activation on both platforms. |
+| S9 | Applies | A loading submit action retains focus and cannot submit the form. |
+| S10 | Applies | A loading reset action retains focus and cannot reset the fields. |
+| S11 | Applies | Keep the focused control enabled on Android and announce its busy state. iOS reports the unavailable trait without removing hardware focus. |
 | S12 | Adapted | Announce the default label once at the loading transition while retaining focus. |
 | S13 | Adapted | Announce the supplied localized loading label. |
-| S14 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S14 | Applies | Start continuous ring rotation when motion is enabled. |
 | S15 | Adapted | Draw a stationary ring under reduced motion. |
 | S16 | Adapted | Keep size and render the indicator legibly across the four native palettes, with accessible busy state. |
-| S17 | Not applicable | The web scenario names the text button. Shared coverage is in the applicable rows. |
+| S17 | Applies | Paint the loading ring in the icon button foreground ink. |
 | S18 | Adapted | Use the overridden component spinner-size token. |
-| S19 | Not applicable | System forced colors is specific to the web contract. |
+| S19 | Applies | The loading ring uses the primary icon-button ink in increased contrast. |
 
 ## Excluded web and desktop surfaces
 

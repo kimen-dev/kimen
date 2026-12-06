@@ -1,5 +1,7 @@
 // @native:ki-suggestion
 // @spec:117-ki-suggestions
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
@@ -90,4 +92,56 @@ it('S6 S7 S8 S13 S14 S15 styles a pressed card and suppresses its dip under redu
   );
   await fireEvent(button(), 'pressIn');
   expect(styles(button()).transform).toBeUndefined();
+});
+
+it('S13 S16 uses the hover wash for a chip and hover description paint for a card', async () => {
+  const sample = (variant: 'chips' | 'cards') => (
+    <KiSuggestions label="Starters" variant={variant}>
+      <KiSuggestion description="Sample description">Start here</KiSuggestion>
+    </KiSuggestions>
+  );
+  const settings = {
+    ...options,
+    tokens: {
+      'ki-suggestion-hover-bg': '#223344',
+      'ki-suggestion-hover-overlay': '#334455',
+      'ki-suggestion-card-hover-description-bg': '#445566',
+      'ki-suggestion-card-hover-description-fg': '#556677',
+    },
+  };
+  const view = await renderThemed(sample('chips'), settings);
+  const chip = screen.getByRole('button', { name: 'Start here' });
+  await fireEvent(chip, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(chip).backgroundColor).toBe('#223344');
+  expect(
+    chip.queryAll((node) => styles(node).backgroundColor === '#334455').length,
+  ).toBeGreaterThan(0);
+  await fireEvent(chip, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+  await view.rerender(themed(sample('cards'), settings));
+  await fireEvent(chip, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(screen.getByText('Sample description'))).toMatchObject({
+    backgroundColor: '#445566',
+    color: '#556677',
+  });
+});
+
+it('S7 keeps the focused card boundary and indicator visible in increased contrast', async () => {
+  await renderThemed(
+    <KiSuggestions label="Suggestions" variant="cards">
+      <KiSuggestion>Draft</KiSuggestion>
+    </KiSuggestions>,
+    {
+      ...options,
+      theme: increasedTheme,
+    },
+  );
+  const button = screen.getByRole('button', { name: 'Draft' });
+  await fireEvent(button, 'focus');
+  const style = styles(button);
+  const page = increasedTheme().tokens['ki-surface-base'];
+  for (const ink of [style.borderColor, style.outlineColor]) {
+    expect(formContrast(String(ink), String(style.backgroundColor), page)).toBeGreaterThanOrEqual(
+      3,
+    );
+  }
 });

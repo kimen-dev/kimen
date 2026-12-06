@@ -20,6 +20,8 @@ export type KiFormEvents = {
 
 export const KiForm: StencilReactComponent<KiFormElement, KiFormEvents, Components.KiForm> = /*@__PURE__*/ createComponent<KiFormElement, KiFormEvents, Components.KiForm>({
     tagName: 'ki-form',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"cancelLabel\":\"Cancel\",\"cancelledLabel\":\"Request cancelled\",\"chooseLabel\":\"Choose\",\"declineLabel\":\"Decline\",\"declinedLabel\":\"Request declined\",\"errorsLabel\":\"Check the following fields\",\"fieldGrid\":false,\"integerLabel\":\"Enter a whole number.\",\"maxLengthLabel\":\"Enter no more than {limit} characters.\",\"minLengthLabel\":\"Enter at least {limit} characters.\",\"resetLabel\":\"Reset\",\"showActions\":true,\"submitLabel\":\"Submit\",\"submittedLabel\":\"Form submitted\"},\"attributes\":{\"schema\":null}}",
     elementClass: KiFormElement,
     events: {
       onKiSubmit: 'ki-submit',

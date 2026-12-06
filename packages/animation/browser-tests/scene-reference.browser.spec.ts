@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
@@ -21,42 +22,41 @@ const captured = import.meta.glob<unknown>(
   },
 );
 
-if (navigator.userAgent.includes('Chrome/')) {
-  it('matches the captured authored Process step ends', async (context) => {
-    if (Object.keys(captured).length === 0 && !(await commands.referenceGateArmed())) {
-      context.skip('Reference capture pending on a browser-capable checkout');
-      return;
+it('matches the captured authored Process step ends', async (context) => {
+  requireChromiumReference(context);
+  if (Object.keys(captured).length === 0 && !(await commands.referenceGateArmed())) {
+    context.skip('Reference capture pending on a browser-capable checkout');
+    return;
+  }
+  expect(Object.keys(captured)).toHaveLength(profile.times.length);
+  const style = document.createElement('style');
+  style.textContent =
+    base +
+    `
+    ki-scene-process { --ki-scene-font-body: "Instrument Sans"; }
+    ki-scene-process::part(rail) { --ki-scene-connector: var(--ki-outline-control); }
+  `;
+  document.head.append(style);
+  const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
+  document.fonts.add(await font.load());
+  defineCustomElement();
+  const scene = await mount(input);
+  scene.locale = profile.locale;
+  scene.motion = 'full';
+  try {
+    for (const [index, time] of profile.times.entries()) {
+      await scene.seek(time);
+      const svg = scene.shadowRoot?.querySelector('svg');
+      if (!svg) throw new Error('Missing rendered stage');
+      const key = `./fixtures/references/process/four-items/captured/step-${String(index).padStart(2, '0')}.json`;
+      expect(scenePaintRecords(svg)).toEqual(captured[key]);
     }
-    expect(Object.keys(captured)).toHaveLength(profile.times.length);
-    const style = document.createElement('style');
-    style.textContent =
-      base +
-      `
-      ki-scene-process { --ki-scene-font-body: "Instrument Sans"; }
-      ki-scene-process::part(rail) { --ki-scene-connector: var(--ki-outline-control); }
-    `;
-    document.head.append(style);
-    const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
-    document.fonts.add(await font.load());
-    defineCustomElement();
-    const scene = await mount(input);
-    scene.locale = profile.locale;
-    scene.motion = 'full';
-    try {
-      for (const [index, time] of profile.times.entries()) {
-        await scene.seek(time);
-        const svg = scene.shadowRoot?.querySelector('svg');
-        if (!svg) throw new Error('Missing rendered stage');
-        const key = `./fixtures/references/process/four-items/captured/step-${String(index).padStart(2, '0')}.json`;
-        expect(scenePaintRecords(svg)).toEqual(captured[key]);
-      }
-    } finally {
-      style.remove();
-      scene.remove();
-      document.fonts.delete(font);
-    }
-  });
-}
+  } finally {
+    style.remove();
+    scene.remove();
+    document.fonts.delete(font);
+  }
+});
 
 it('records a CSS box shift and ignores an inert SVG wrapper', async () => {
   defineCustomElement();

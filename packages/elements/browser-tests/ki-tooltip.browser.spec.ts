@@ -13,7 +13,8 @@ import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, hasVisibleShadow } from './contracts';
 import { disableComponentEffectShadows } from './flat-effects';
 import { moveToNewParent } from './reconnect';
-import { resolvedShadowToken } from './resolved-token';
+import { resolvedColorToken, resolvedShadowToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiTooltipElement = HTMLElement & {
   label: string;
@@ -214,6 +215,9 @@ describe('ki-tooltip pointer path in a real browser', () => {
     await nextFrame();
 
     await expect.element(page.getByRole('tooltip', { name: 'Send immediately' })).toBeVisible();
+    await userEvent.unhover(tooltip);
+
+    await expect.element(tooltip).not.toBeVisible();
   });
 
   it('S1 honors tokenized hover-intent and linger delays with fake timers', async () => {
@@ -270,7 +274,11 @@ describe('ki-tooltip pointer path in a real browser', () => {
     const triggerRect = trigger.getBoundingClientRect();
     const tooltipRect = requireTooltip(host).getBoundingClientRect();
 
-    expect(tooltipRect.top).toBeGreaterThanOrEqual(0);
+    await expect.element(requireTooltip(host)).toBeVisible();
+    expect(tooltipRect.width).toBeGreaterThan(0);
+    expect(tooltipRect.height).toBeGreaterThan(0);
+    expect(tooltipRect.left).toBeGreaterThanOrEqual(0);
+    expect(tooltipRect.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(tooltipRect.bottom).toBeLessThanOrEqual(window.innerHeight);
     expect(tooltipRect.top).toBeGreaterThanOrEqual(triggerRect.bottom);
   });
@@ -408,18 +416,23 @@ describe('ki-tooltip pointer path in a real browser', () => {
     const { host, trigger } = await mount();
     await hoverTrigger(host, trigger);
     const tooltip = requireTooltip(host);
-    const paint = (): string[] => {
-      const style = getComputedStyle(tooltip);
-      return [style.backgroundColor, style.backgroundImage, style.color, style.borderTopLeftRadius];
-    };
-    const onmars = paint();
     const markup = host.outerHTML;
-
-    // Both themes paint a solid fill after #343. Material 3 uses its own inverse colors.
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-
-    await expect.poll(paint).not.toEqual(onmars);
-    expect(host.outerHTML).toBe(markup);
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        const style = getComputedStyle(tooltip);
+        expect(style.backgroundColor, `${theme} ${scheme} surface`).toBe(
+          resolvedColorToken('--ki-tooltip-bg', scheme),
+        );
+        expect(style.color, `${theme} ${scheme} text`).toBe(
+          resolvedColorToken('--ki-tooltip-fg', scheme),
+        );
+        expect(style.backgroundImage).toBe('none');
+        expect(host.outerHTML).toBe(markup);
+        expect(host.shadowRoot?.querySelector('[part="tooltip"]')).toBe(tooltip);
+      }
+    }
     expect(host.outerHTML).toContain('<button aria-description="Send immediately">Send</button>');
   });
 

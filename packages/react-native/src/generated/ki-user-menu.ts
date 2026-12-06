@@ -114,6 +114,12 @@ export interface KiUserMenuProps {
    */
   children?: ReactNode;
   /**
+   * Render the anchored surface in a host-managed non-modal overlay above the screen.
+   *
+   * The app can mount the menu in its screen window to retain traversal of neighboring controls.
+   */
+  portal?: (content: ReactNode) => ReactNode;
+  /**
    * Accessible name of the native close action.
    *
    * Localizes the native menu dismissal action.

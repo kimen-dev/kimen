@@ -16,6 +16,7 @@ export type KiNoteEvents = NonNullable<unknown>;
 
 export const KiNote: StencilReactComponent<KiNoteElement, KiNoteEvents, Components.KiNote> = /*@__PURE__*/ createComponent<KiNoteElement, KiNoteEvents, Components.KiNote>({
     tagName: 'ki-note',
+    propResetData: "{\"defaults\":{\"icon\":true,\"size\":\"md\",\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiNoteElement,
     events: {} as KiNoteEvents,
     defineCustomElement: defineKiNote,

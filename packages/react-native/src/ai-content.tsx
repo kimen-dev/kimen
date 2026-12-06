@@ -3,16 +3,12 @@ import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 import type { StyleProp, TextStyle } from 'react-native';
 
-export function contentItems(children: ReactNode): ReactNode[] {
-  return Children.toArray(children).flatMap((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? contentItems(child.props.children)
-      : [child],
-  );
-}
+import { authoredChildren } from './authored-children.js';
+
+export { authoredChildren as contentItems };
 
 export function plainText(children: ReactNode): string {
-  return contentItems(children)
+  return authoredChildren(children)
     .filter((child) => typeof child === 'string' || typeof child === 'number')
     .join('');
 }
@@ -33,28 +29,22 @@ function replayIterables(children: ReactNode): ReactNode {
   return items;
 }
 
-function mapContent(
-  children: ReactNode,
-  render: (child: ReactNode) => ReactNode,
-  prepare?: (children: ReactNode) => ReactNode,
-): ReactNode[] | null | undefined {
-  return Children.map(prepare ? prepare(children) : children, (child) => {
+export function normalizeContent(children: ReactNode): ReactNode[] | null | undefined {
+  return Children.map(replayIterables(children), (child) => {
     if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
-      const nested = mapContent(child.props.children, render, prepare);
+      const nested = normalizeContent(child.props.children);
       return nested?.length ? cloneElement(child, undefined, nested) : null;
     }
-    return render(child);
+    return child;
   });
 }
 
-export function normalizeContent(children: ReactNode): ReactNode[] | null | undefined {
-  return mapContent(children, (child) => child, replayIterables);
-}
-
 export function renderTextContent(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {
-  return mapContent(children, (child) =>
-    typeof child === 'string' || typeof child === 'number' ? (
-      <Text style={style}>{child}</Text>
+  return authoredChildren(children).map((child, index) =>
+    typeof child !== 'object' ? (
+      <Text key={index} style={style}>
+        {child}
+      </Text>
     ) : (
       child
     ),

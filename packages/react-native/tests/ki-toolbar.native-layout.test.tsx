@@ -108,6 +108,4 @@ if (probe) {
       expect(text.bottom - text.top).toBeGreaterThan(lineHeight);
     },
   );
-} else {
-  it.skip('measures layout with the native Yoga probe', () => undefined);
 }

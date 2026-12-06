@@ -63,7 +63,7 @@ Feature: Native display composites
     Then one accessible summary includes "down 3 ms" and the comparison period
 
   # S10
-  Scenario: A trailing button takes its name from its own visible text
+  Scenario: A trailing button takes its name from its own plain caption
     Given a Remove button at the end of the North row contains a separate Preview control
     And another trailing action is hidden
     When assistive technology reads the trailing button
@@ -74,15 +74,50 @@ Feature: Native display composites
     Given a linked list row with a visible trailing Remove action hidden from assistive technology
     When the reader taps Remove
     Then Remove activates once and the row destination stays closed
+
+  # S12
+  Scenario: Linked rows route taps according to the touched region
+    Given a linked row with a passive badge and enabled, disabled and composed disabled trailing actions
+    When the reader taps one of those regions or the row body
+    Then tapping the row body opens its destination
+    And tapping the trailing region never opens the destination
+    And only an enabled trailing action activates when tapped
+
+  # S13
+  Scenario: A wrapped trailing caption uses its supplied action name
+    Given a trailing button with a wrapped caption and a label of "Remove region"
+    When assistive technology reaches the button
+    Then it is named "Remove region"
+
+  # S14
+  Scenario: A linked caption belongs to one accessibility element
+    Given a linked North row with a caption in a passive native view and a separate Remove action
+    When assistive technology traverses the row
+    Then North is exposed once as a link and Remove is a separate action
+    And secondary text beside an independent action is read only in its own position
+
+  # S15
+  Scenario: Disabling a linked-row action preserves its caption state
+    Given a trailing Draft action with an edited caption
+    When the app disables and re-enables the action
+    Then the edited caption remains throughout
+    And tapping the disabled action neither activates it nor opens the row
+
+  # S16
+  Scenario: A linked row keeps its focus target while its caption or accessories change
+    Given a focused North link in a list row
+    When the app changes the caption wrapper or adds or removes a leading, trailing or secondary action
+    Then focus stays on the same North link
+    And the edited primary caption and the independent actions remain available
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S4, S5, S8, S11 | |
+| Core behavior | S4, S5, S8, S11, S12, S15 | |
 | Keyboard path | S6 | |
-| Assistive-tech outcome | S1, S2, S3, S6, S9, S10 | |
+| Assistive-tech outcome | S1, S2, S3, S6, S9, S10, S13, S14, S16 | |
 | Form participation | | The host owns forms and selected application values. |
 | Theming | S7 | Native font scaling also applies to the inherited theming scenarios. |
 
@@ -106,10 +141,11 @@ Article XII covers generated contracts, native views and token groups.
 
 Visual parts derive from the counterpart of the same name. The empty-state tile derives from `ki-feature-icon` and the list uses the existing list-item choice tokens.
 
-On Android, the card, image invoker and list option paint a custom outline
-when React Native dispatches View focus. On iOS, Full Keyboard Access supplies
-the visible focus indicator. React Native 0.88 keeps View focus dispatch
-behind the default-off imperative-focus flag.
+The card, image invoker and list option paint a custom outline when React Native
+reports native focus. iOS Full Keyboard Access supplies its system indicator.
+On default iOS Fabric, the UIKit keyboard focus engine can focus a View without
+sending JavaScript a focus event. The React Native View bridge gates responder
+focus events and links UIKit focus updates to them only on tvOS.
 
 ### ki-card
 
@@ -117,7 +153,7 @@ behind the default-off imperative-focus flag.
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Applies | Media, header, body and footer keep their reading order. |
+| S1 | Applies | Media, header, body and footer keep their reading order. A generated action name separates title paragraphs and keeps inline spans together. |
 | S2 | Applies | Absent regions leave no gap. |
 | S3 | Applies | Unknown treatments use the default card tokens. |
 | S8 | Adapted | Nested native controls keep their own activation. |
@@ -195,14 +231,14 @@ behind the default-off imperative-focus flag.
 | S3 | Applies | One failure per request shows the fallback and calls onKiError. |
 | S4 | Applies | Refused sources do not reach the native image. |
 | S5 | Applies | A changed source starts a fresh attempt. |
-| S6 | Adapted | A passive figure adds no hardware focus stop. The optional invoker uses system focus paint on iOS. |
+| S6 | Adapted | A passive figure adds no hardware focus stop. The invoker paints focus on reported View events and participates in the iOS system focus path. |
 | S7 | Adapted | Native image semantics expose the supplied description. |
 | S8 | Applies | The fallback retains the description. |
 | S9 | Adapted | A decorative visual hides its descendants. |
 | S10 | Applies | Unnamed informative media uses the fallback. |
 | S11 | Applies | The theme repaints the fallback. |
 | S12 | Adapted | Increased contrast keeps the fallback recognizable. |
-| S13 | Adapted | Native resize mode maps fit. Loading is scheduled by the host. |
+| S13 | Applies | A mounted image is requested immediately with native contain fitting. A native list can defer mounting until a measured row enters its viewport. |
 | S14 | Not applicable | Catalog rendering belongs to a later lot. |
 
 ### ki-list
@@ -232,7 +268,7 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Not applicable | The item owns navigation. |
-| S2 | Adapted | A single new choice replaces the old one. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
+| S2 | Applies | An activated single choice replaces the old one. Selection follows an explicit key or an inferred option value and label across insertion or reordering. |
 | S3 | Not applicable | The item reports conflicts. |
 | S4 | Applies | Disabled options cannot change the selection. |
 | S5 | Adapted | Enabled options use platform Tab, D-pad, Full Keyboard Access and swipe order. |
@@ -240,11 +276,11 @@ behind the default-off imperative-focus flag.
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | A passive list label names the group. Enabled rows expose radio or checkbox roles and checked state. Disabled rows remain readable outside interactive traversal. |
 | S9 | Not applicable | The item owns settings content. |
-| S10 | Not applicable | Native views have no form submission. |
-| S11 | Not applicable | Native views have no browser validity. |
-| S12 | Not applicable | The host resets selection through value. |
+| S10 | Applies | Multiple selected rows contribute repeated entries in reading order. |
+| S11 | Applies | A required list with no selected enabled row blocks submission. |
+| S12 | Applies | Reset restores the original authored selection. |
 | S13 | Applies | The active theme paints selection. |
-| S14 | Adapted | Increased contrast uses native tokens. iOS Full Keyboard Access provides visible focus. |
+| S14 | Adapted | Increased contrast and focus use native tokens on reported focus. iOS Full Keyboard Access supplies a system indicator independently of Fabric. |
 | S15 | Not applicable | The item owns the chevron. |
 | S16 | Adapted | Changes render immediately. |
 | S17 | Not applicable | The item owns touch size. |
@@ -281,22 +317,22 @@ behind the default-off imperative-focus flag.
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
 | S1 | Adapted | The link routes through the provider or Linking. |
-| S2 | Adapted | An activated single option replaces the prior choice. Unkeyed arrays follow React's positional reconciliation. Give rows stable keys when inserting, removing, or reordering them. |
+| S2 | Applies | The activated option replaces the prior choice. Explicit keys and inferred value and label preserve the selected row when an identifiable duplicate arrives. An omitted value still includes authored text hidden from assistive technology. The spoken name omits hidden text. |
 | S3 | Adapted | A conflicting row warns in development. A generated destination and an authored control retain independent native activation. |
 | S4 | Applies | Disabled options cannot activate. |
 | S5 | Adapted | Each enabled option has a platform focus stop in source order. |
 | S6 | Adapted | Platform activation toggles the focused option. |
 | S7 | Not applicable | JavaScript typeahead has no platform key stream. |
 | S8 | Adapted | Each enabled option exposes its name and checked state through a native radio or checkbox role. Disabled options remain readable outside interactive traversal. |
-| S9 | Adapted | The trailing control keeps its explicit name. Its visible passive text supplies the name when nested actions are present. A control without passive text inherits the row text. |
+| S9 | Adapted | The trailing control uses its accessibilityLabel, then its label, then plain inline Text visible to assistive technology. A control with wrapped or custom content supplies a label when a nested action competes for its name. A single control keeps a name already supplied by its native caption. The row text is the default when these sources are empty. |
 | S10 | Not applicable | A native item does not submit form data. |
 | S11 | Not applicable | A native item does not provide validity. |
 | S12 | Not applicable | A native item does not reset a form. |
 | S13 | Applies | Native theme paints the selected row. |
-| S14 | Adapted | Native increased contrast and Android focus tokens preserve state. iOS Full Keyboard Access paints focus. |
+| S14 | Adapted | Native increased contrast and focus tokens preserve state on reported focus. iOS Full Keyboard Access provides its own indicator when Fabric does not dispatch an event. |
 | S15 | Applies | The chevron faces inline end. |
 | S16 | Adapted | Native paint changes render immediately. |
-| S17 | Applies | The touch surface meets the themed minimum target. |
+| S17 | Applies | The accessible link host and selection target each meet the themed 44 dp floor, including dense rows with a separate trailing action. |
 | S18 | Applies | The list leaves space around the selected row. |
 | S19 | Adapted | An authored KiLink retains its route. |
 | S20 | Adapted | The platform focuses and activates the authored KiLink. |
@@ -331,7 +367,7 @@ behind the default-off imperative-focus flag.
 | S1 | Applies | SVG geometry renders the locally encoded value. |
 | S2 | Applies | Changing value rebuilds the code. |
 | S3 | Applies | Empty value renders nothing. |
-| S4 | Not applicable | Web-only appearance attributes have no native props. |
+| S4 | Applies | An unsupported appearance prop preserves the default geometry and the code still decodes. |
 | S5 | Adapted | The named graphic is passive on hardware traversal. |
 | S6 | Applies | A supplied purpose names the image. |
 | S7 | Applies | The encoded value gives the fallback name. |

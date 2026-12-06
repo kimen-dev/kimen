@@ -19,6 +19,8 @@ export type KiTimeInputEvents = {
 
 export const KiTimeInput: StencilReactComponent<KiTimeInputElement, KiTimeInputEvents, Components.KiTimeInput, 'label'> = /*@__PURE__*/ createComponent<KiTimeInputElement, KiTimeInputEvents, Components.KiTimeInput, 'label'>({
     tagName: 'ki-time-input',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"disabled\":false,\"invalidTimeText\":\"Enter a valid time within the allowed range.\",\"listLabel\":\"Suggested times\",\"pickerLabel\":\"Choose time\",\"required\":false,\"step\":30},\"attributes\":{}}",
     elementClass: KiTimeInputElement,
     events: {
       onKiChange: 'ki-change'

@@ -24,6 +24,7 @@ const ROOTS = new Map([
   ['@kimen/mcp-server', 'packages/mcp-server'],
   ['@kimen/docs', 'site/docs'],
   ['@kimen/nx-plugin', 'tools/kimen-plugin'],
+  ['@kimen/react-native', 'packages/react-native'],
 ]);
 const exists = () => true;
 const select = (files, affected = []) => selectAffected({ files, roots: ROOTS, affected, exists });
@@ -88,15 +89,15 @@ for (const path of [
   });
 }
 
-test('a component change takes the projects Nx reports and lints their roots', () => {
+test('a shared component change selects native alongside the projects Nx reports', () => {
   const selection = select(
     ['packages/elements/src/components/ki-card/ki-card.tsx', 'llms-full.txt'],
     ['@kimen/elements', '@kimen/react', '@kimen/docs', '@kimen/elements'],
   );
   assert.deepEqual(selection, {
     scope: 'affected',
-    projects: ['@kimen/docs', '@kimen/elements', '@kimen/react'],
-    lintPaths: ['packages/elements', 'packages/react', 'site/docs'],
+    projects: ['@kimen/docs', '@kimen/elements', '@kimen/react', '@kimen/react-native'],
+    lintPaths: ['packages/elements', 'packages/react', 'packages/react-native', 'site/docs'],
   });
 });
 

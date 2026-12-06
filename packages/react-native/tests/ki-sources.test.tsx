@@ -6,6 +6,15 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Linking } from 'react-native';
 import { renderThemed, styles, themed } from './support.js';
 import { malformedSourceURLs } from './source-url-fixtures.js';
+import { formContrast } from '../src/form-contrast.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { KiCitation } from '@kimen/react-native/ki-citation';
+import {
+  invalidJoinerHost,
+  networkPathSource,
+  numericSiblingOrigin,
+  numericSiblingUrls,
+} from '../../elements/browser-tests/fixtures/idna-hosts.js';
 import { KiSources } from '@kimen/react-native/ki-sources';
 import { KiSource } from '@kimen/react-native/ki-source';
 
@@ -21,19 +30,36 @@ const tags = [
 ] as const;
 const options = { groups: themeGroups('onmars', ...tags) };
 
-it('S4 omits malformed A-labels from the links and source count', async () => {
+it.each(numericSiblingUrls)('S2 shows and dispatches the grouped IDNA host of %s', async (href) => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  try {
+    await renderThemed(
+      <KiSources open>
+        <KiSource href={href} sourceTitle="International source" />
+      </KiSources>,
+      options,
+    );
+    expect(screen.getByText('123.xn--mgbh0fb.example')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: 'International source' }));
+    expect(openURL).toHaveBeenCalledWith(`${numericSiblingOrigin}/x`);
+  } finally {
+    openURL.mockRestore();
+  }
+});
+
+it.each([
+  ...malformedSourceURLs.map(([href]) => ['malformed A-label', href] as const),
+  ['network-path', networkPathSource],
+  ['invalid ContextJ', `https://${invalidJoinerHost}/`],
+])('S4 omits a %s source from both links and count', async (_label, href) => {
   await renderThemed(
     <KiSources open>
-      {malformedSourceURLs.map(([href]) => (
-        <KiSource key={href} href={href} sourceTitle="Malformed" />
-      ))}
-      <KiSource href="https://xn--bcher-kva.round4.test/" sourceTitle="Valid source" />
+      <KiSource href={href} sourceTitle="Rejected source" />
+      <KiSource href="https://0.xn--4db.example/" sourceTitle="Valid source" />
     </KiSources>,
     options,
   );
-  expect(screen.getAllByRole('link').map(({ props }) => props.accessibilityLabel)).toEqual([
-    'Valid source',
-  ]);
+  expect(screen.getAllByRole('link')).toEqual([screen.getByRole('link', { name: 'Valid source' })]);
   expect(screen.getByRole('button', { name: '1 source' })).toBeOnTheScreen();
 });
 
@@ -44,7 +70,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
   const content = (
     <>
       <KiSource sourceTitle="Study" sourceId="study" href="/study" snippet="An excerpt" />
-      <KiSource sourceTitle="Methods" href="https://EXAMPLE.org:443/a" />
+      <KiSource sourceTitle="Methods" href="https://‧.example:443/a" />
       <KiSource sourceTitle="Blocked" href="javascript:invalid" />
     </>
   );
@@ -60,7 +86,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
     'Study',
     'Methods',
   ]);
-  const hostname = screen.getByText('example.org');
+  const hostname = screen.getByText('xn--svg.example');
   expect(screen.getByText('An excerpt')).toBeOnTheScreen();
   expect(screen.queryByText('Blocked')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Study' }));
@@ -68,7 +94,7 @@ it('S2 S4 S9 S11 S14 S16 S22 S23 S24 S27 exposes an ordered disclosure with one 
   await fireEvent.press(screen.getByRole('link', { name: 'Methods' }));
   expect(openURL).toHaveBeenCalledTimes(1);
   const [dispatched] = openURL.mock.lastCall ?? [];
-  expect(dispatched).toBe('https://example.org/a');
+  expect(dispatched).toBe('https://xn--svg.example/a');
   expect(new NodeURL(dispatched ?? '').hostname).toBe(hostname.props.children);
   await fireEvent.press(summary());
   expect(screen.queryByRole('link')).toBeNull();
@@ -106,4 +132,71 @@ it('S12 S17 S18 S19 S20 S21 S25 keeps theme-specific summary and source card pai
       expect(screen.getByText('1 source').props.selectable).not.toBe(true);
     }
   }
+});
+
+it('S19 shows the configured summary hover layer without opening the source list', async () => {
+  await renderThemed(
+    <KiSources>
+      <KiSource sourceTitle="Methods" href="https://example.org" />
+    </KiSources>,
+    {
+      ...options,
+      tokens: {
+        'ki-sources-summary-hover-bg': '#223344',
+        'ki-sources-summary-hover-overlay': '#334455',
+      },
+    },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  await fireEvent(summary, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(summary).backgroundColor).toBe('#223344');
+  expect(
+    summary.queryAll((node) => styles(node).backgroundColor === '#334455').length,
+  ).toBeGreaterThan(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S3 previews resolved source metadata without opening the source list or a modal', async () => {
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="methods"
+        citationSources={[
+          { id: 'methods', sourceTitle: 'Methods', href: 'https://example.org/study' },
+        ]}
+      />
+      <KiSources>
+        <KiSource sourceTitle="Methods" href="https://example.org/study" />
+      </KiSources>
+    </>,
+    { groups: themeGroups('onmars', ...tags, 'ki-popover') },
+  );
+  const summary = screen.getByRole('button', { name: '1 source' });
+  const marker = screen.getByRole('button', { name: 'Source 1: Methods' });
+  expect(screen.queryAllByText('example.org', { includeHiddenElements: true })).toHaveLength(1);
+  await fireEvent(marker, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(screen.getAllByText('example.org', { includeHiddenElements: true })).toHaveLength(2);
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(summary.props.accessibilityState).toMatchObject({ expanded: false });
+});
+
+it('S12 keeps the citation underline and open source card boundary in increased contrast', async () => {
+  await renderThemed(
+    <>
+      <KiCitation
+        citationRef="study"
+        citationSources={[{ id: 'study', href: '/study', sourceTitle: 'Study' }]}
+      />
+      <KiSources open>
+        <KiSource sourceTitle="Study" href="/study" />
+      </KiSources>
+    </>,
+    { groups: themeGroups('onmars', ...tags, 'ki-popover'), theme: increasedTheme },
+  );
+  expect(screen.getByText('1')).toHaveStyle({ textDecorationLine: 'underline' });
+  const style = styles(screen.getByRole('link', { name: 'Study' }));
+  const page = increasedTheme().tokens['ki-surface-base'];
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
 });

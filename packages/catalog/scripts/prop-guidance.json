@@ -9013,7 +9013,7 @@
       "props.confirm-label": [0, 2],
       "props.fullscreen": [0, 2],
       "props.heading": [0, 1, 3],
-      "props.open": [2, 3, 4],
+      "props.open": [2, 3, 4, 5],
       "slots.": [0],
       "slots.footer": [0],
       "events.ki-close": [0],
@@ -9607,7 +9607,7 @@
       "props.value": [1, 2, 3]
     },
     "ki-select": {
-      "description": [0, 1],
+      "description": [0, 1, 2],
       "whenNotToUse": [0],
       "props.custom-error": [0, 1, 2, 6],
       "props.disabled": [0],

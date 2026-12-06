@@ -181,6 +181,10 @@ svg {
   stroke-dasharray: var(--ki-chart-swatch-radius);
 }
 
+.plot-labels > text:not([data-target]) {
+  pointer-events: none;
+}
+
 .chart-halo {
   paint-order: stroke;
   stroke: var(--ki-chart-bg);

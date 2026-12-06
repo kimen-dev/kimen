@@ -20,9 +20,15 @@ import {
   type ScalarDetailField,
   validActionDetails,
 } from './action-detail.js';
-import { chartPropKinds, chartProperty, type ChartPropKind } from './chart-props.js';
+import {
+  chartPlotContracts,
+  chartPropKinds,
+  chartProperty,
+  type ChartPropKind,
+  isChartPlotField,
+} from './chart-props.js';
 import type { Catalog, CatalogEntry, CatalogPropConstraint, ValidationIssue } from './validate.js';
-import { freezeCatalog, inspectCatalog } from './provenance.js';
+import { captureCatalogBase, freezeCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -168,11 +174,11 @@ const baseSchema = z.record(z.string(), entrySchema);
 export const definitionShape: { safeParse(data: unknown): unknown } = definitionSchema;
 export const baseShape: { safeParse(data: unknown): unknown } = baseSchema;
 
-function baseSchemaIssues(error: z.core.$ZodError): readonly RegistrationIssue[] {
+function baseSchemaIssues(error: z.core.$ZodError, path: string): readonly RegistrationIssue[] {
   return error.issues.map((issue) => ({
     code: 'malformed-definition' as const,
     message: issue.message,
-    path: ['options.extend.components', ...issue.path.map(String)].join('.'),
+    path: [path, ...issue.path.map(String)].join('.'),
   }));
 }
 
@@ -569,6 +575,109 @@ function normalizeEntry(input: ParsedEntry): CatalogEntry {
   };
 }
 
+function readBaseCatalog(
+  input: unknown,
+  issues: RegistrationIssue[],
+  path: string,
+): Catalog | undefined {
+  // Read only from the purity-wall clone, including the version and
+  // component map. A supplied catalog can contain getters or a proxy.
+  const snapshot = toPlainData(input, EXTEND_MAX_BYTES, {
+    root: path,
+    surface: path === 'options.extend' ? 'an extended catalog' : 'a catalog snapshot',
+  });
+  if (snapshot.issues.length > 0) {
+    issues.push(...snapshot.issues.map(toRegistrationIssue));
+    return undefined;
+  }
+  const { data } = snapshot;
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    issues.push({ code: 'malformed-definition', message: `${path} is not a catalog value`, path });
+    return undefined;
+  }
+
+  const version = 'catalogSchemaVersion' in data ? data.catalogSchemaVersion : undefined;
+  if (
+    typeof version !== 'string' ||
+    !isCompatibleSchemaVersion(version, catalogStructure.catalogSchemaVersion)
+  ) {
+    issues.push({
+      code: 'unsupported-version',
+      message: `extended catalog declares schema version "${String(version)}"; this registration supports "${catalogStructure.catalogSchemaVersion}"`,
+      path: `${path}.catalogSchemaVersion`,
+      value: typeof version === 'string' ? version : undefined,
+    });
+    return undefined;
+  }
+  const componentPath = `${path}.components`;
+  const parsed = baseSchema.safeParse('components' in data ? data.components : undefined);
+  if (!parsed.success) {
+    issues.push(...baseSchemaIssues(parsed.error, componentPath));
+    return undefined;
+  }
+  const restricted = 'restricted' in data && data.restricted === true;
+  const components: Record<string, CatalogEntry> = {};
+  for (const [key, entry] of Object.entries(parsed.data)) {
+    checkEntry(key, entry, issues, componentPath, restricted);
+    components[key] = normalizeEntry(entry);
+  }
+  const elementsVersion = 'elementsVersion' in data ? data.elementsVersion : undefined;
+  return {
+    catalogSchemaVersion: version,
+    components,
+    ...(typeof elementsVersion === 'string' ? { elementsVersion } : {}),
+    ...(restricted ? { restricted: true } : {}),
+  };
+}
+
+function checkChartContract(
+  chart: CatalogEntry | undefined,
+  root: string,
+  issues: RegistrationIssue[],
+): boolean {
+  if (!chart) return false;
+  const effective = chartPlotContracts(chart.props);
+  const stock = chartPlotContracts();
+  if (!effective.length) {
+    const required = Object.entries(chart.props)
+      .filter(([name, constraint]) => constraint.required && isChartPlotField(name))
+      .map(([name]) => name);
+    issues.push({
+      code: 'malformed-constraint',
+      path: `${root}.ki-chart.props`,
+      message: `ki-chart has no plot compatible with its declared type and required fields${required.length ? ` (${required.join(', ')})` : ''}`,
+    });
+    return false;
+  }
+  return (
+    effective.length < stock.length ||
+    stock.some(([, { required, optional }]) =>
+      [...Object.keys(required), ...Object.keys(optional)].some(
+        (name) => !Object.hasOwn(chart.props, name),
+      ),
+    )
+  );
+}
+
+/** Validates and freezes a serialized catalog using the catalog registration rules. */
+export function restoreCatalog(input: unknown): CatalogCreationResult {
+  const issues: RegistrationIssue[] = [];
+  const catalog = readBaseCatalog(input, issues, 'catalog');
+  if (catalog === undefined || issues.length > 0) return { issues, ok: false };
+  const chartRestricted = checkChartContract(
+    catalog.components['ki-chart'],
+    'catalog.components',
+    issues,
+  );
+  if (issues.length > 0) return { issues, ok: false };
+  // The snapshot includes contract data without root-level emitter provenance.
+  return {
+    catalog: freezeCatalog(chartRestricted ? { ...catalog, restricted: true } : catalog, false),
+    issues: [],
+    ok: true,
+  };
+}
+
 /**
  * Creates an immutable catalog from a data-only definition (S1), optionally
  * extending a base catalog (S2). The definition is untrusted: it crosses
@@ -608,74 +717,20 @@ export function createCatalog(
   }
 
   const base = options.extend;
-  let baseComponents: Record<string, CatalogEntry> | undefined;
-  let baseElementsVersion: string | undefined;
-  let restricted = false;
-  if (base !== undefined) {
-    // The extend base is as untrusted as the definition. Snapshot the WHOLE
-    // base through the purity wall FIRST (review finding: reading
-    // `base.components` or `base.catalogSchemaVersion` directly would invoke a
-    // top-level accessor — arbitrary code or a throw — before the wall could
-    // reject it). Every subsequent read is off the plain-data clone, and every
-    // base entry then runs the SAME semantic checks the definition path runs
-    // (tag grammar, reserved names, key/tag, guidance, constraints, prop-name
-    // safety), so an untrusted base cannot smuggle in a native tag such as
-    // `iframe` that the definition boundary would reject.
-    const baseWall = toPlainData(base, EXTEND_MAX_BYTES, {
-      root: 'options.extend',
-      surface: 'an extended catalog',
-    });
-    if (baseWall.issues.length > 0) {
-      issues.push(...baseWall.issues.map(toRegistrationIssue));
-    } else if (
-      typeof baseWall.data !== 'object' ||
-      baseWall.data === null ||
-      Array.isArray(baseWall.data)
-    ) {
-      issues.push({
-        code: 'malformed-definition',
-        message: 'options.extend is not a catalog value',
-        path: 'options.extend',
-      });
-    } else {
-      const baseRecord = baseWall.data as Record<string, unknown>;
-      const baseVersion = baseRecord['catalogSchemaVersion'];
-      if (
-        typeof baseVersion !== 'string' ||
-        !isCompatibleSchemaVersion(baseVersion, catalogStructure.catalogSchemaVersion)
-      ) {
+  const capturedBase = base === undefined ? undefined : captureCatalogBase(base);
+  const inherited =
+    capturedBase === undefined
+      ? undefined
+      : readBaseCatalog(capturedBase.data, issues, 'options.extend');
+  if (inherited !== undefined) {
+    for (const [key] of entries) {
+      if (Object.hasOwn(inherited.components, key)) {
         issues.push({
-          code: 'unsupported-version',
-          message: `extended catalog declares schema version "${String(baseVersion)}"; this registration supports "${catalogStructure.catalogSchemaVersion}"`,
-          path: 'options.extend.catalogSchemaVersion',
-          value: typeof baseVersion === 'string' ? baseVersion : undefined,
+          code: 'collision',
+          message: `tag "${key}" collides with an entry of the extended catalog`,
+          path: `definition.components.${key}`,
+          value: key,
         });
-      } else {
-        const parsedBase = baseSchema.safeParse(baseRecord['components']);
-        if (!parsedBase.success) {
-          issues.push(...baseSchemaIssues(parsedBase.error));
-        } else {
-          restricted = baseRecord['restricted'] === true;
-          baseComponents = {};
-          for (const [key, entry] of Object.entries(parsedBase.data)) {
-            checkEntry(key, entry, issues, 'options.extend.components', restricted);
-            baseComponents[key] = normalizeEntry(entry);
-          }
-          for (const [key] of entries) {
-            if (Object.hasOwn(baseComponents, key)) {
-              issues.push({
-                code: 'collision',
-                message: `tag "${key}" collides with an entry of the extended catalog`,
-                path: `definition.components.${key}`,
-                value: key,
-              });
-            }
-          }
-          const versionCandidate = baseRecord['elementsVersion'];
-          if (typeof versionCandidate === 'string') {
-            baseElementsVersion = versionCandidate;
-          }
-        }
       }
     }
   }
@@ -683,7 +738,7 @@ export function createCatalog(
     return { issues, ok: false };
   }
 
-  const components: Record<string, CatalogEntry> = baseComponents ?? {};
+  const components: Record<string, CatalogEntry> = { ...inherited?.components };
   for (const [key, entry] of Object.entries(parsed.data.components)) {
     components[key] = normalizeEntry({
       ...entry,
@@ -691,14 +746,22 @@ export function createCatalog(
     });
   }
 
+  const chartRoot =
+    inherited && !Object.hasOwn(parsed.data.components, 'ki-chart')
+      ? 'options.extend.components'
+      : 'definition.components';
+  const chartRestricted = checkChartContract(components['ki-chart'], chartRoot, issues);
+  if (issues.length > 0) return { issues, ok: false };
   const catalog: Catalog = {
     catalogSchemaVersion: catalogStructure.catalogSchemaVersion,
     components: sortedRecord(Object.entries(components)),
-    ...(baseElementsVersion === undefined ? {} : { elementsVersion: baseElementsVersion }),
-    ...(restricted ? { restricted: true } : {}),
+    ...(inherited?.elementsVersion === undefined
+      ? {}
+      : { elementsVersion: inherited.elementsVersion }),
+    ...(chartRestricted || inherited?.restricted === true ? { restricted: true } : {}),
   };
   // Extending plain data validates its shape. Only a known base can establish
   // whether the inherited contract was narrowed before registration.
-  const rootEligible = base === undefined || inspectCatalog(base, () => true) === true;
+  const rootEligible = capturedBase?.rootEligible ?? true;
   return { catalog: freezeCatalog(catalog, rootEligible), issues: [], ok: true };
 }

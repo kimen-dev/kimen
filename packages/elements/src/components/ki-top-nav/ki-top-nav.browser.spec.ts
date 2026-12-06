@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:105-ki-top-nav
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import { defineCustomElement as defineButton } from '../../../dist/components/ki
 import { defineCustomElement as defineCounter } from '../../../dist/components/ki-counter.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const { ariaSnapshotByRole } = commands as unknown as {
   ariaSnapshotByRole: (role: 'navigation' | 'menu', name: string) => Promise<string>;
@@ -393,7 +394,7 @@ it('S8: closes collapsed navigation with Escape and restores trigger focus', asy
   // Vitest's toHaveFocus reads document.activeElement, which stops at the host.
   expect(host.shadowRoot?.activeElement).toBe(trigger);
   await userEvent.tab();
-  await expect.element(overview).toHaveFocus();
+  await expectFocused(overview);
   await userEvent.keyboard('{Escape}');
   await expect.element(part(host, 'links')).not.toBeVisible();
   await expect.element(navigation()).toHaveAttribute('aria-expanded', 'false');
@@ -411,14 +412,14 @@ it('S32: tabs through the disclosure links in order and closes on leaving naviga
 
   const overview = page.getByRole('link', { name: 'Overview' });
   await userEvent.tab();
-  await expect.element(overview).toHaveFocus();
+  await expectFocused(overview);
   await userEvent.tab({ shift: true });
   expect(host.shadowRoot?.activeElement).toBe(trigger);
   await expect.element(navigation()).toHaveAttribute('aria-expanded', 'true');
 
   for (const name of ['Overview', 'Projects', 'Reports', 'Teams', 'Settings']) {
     await userEvent.tab();
-    await expect.element(page.getByRole('link', { name })).toHaveFocus();
+    await expectFocused(page.getByRole('link', { name }));
   }
   await userEvent.tab();
   expect(document.activeElement?.getAttribute('label')).toBe('Notifications, 3 unread');
@@ -454,7 +455,7 @@ it('S11: lets a page-owned first skip link bypass the header', async () => {
   expect(fixture.querySelector('a, button')).toBe(skip.element());
   (skip.element() as HTMLAnchorElement).focus();
   await userEvent.keyboard('{Enter}');
-  await expect.element(page.getByRole('main')).toHaveFocus();
+  await expectFocused(page.getByRole('main'));
 });
 
 it('S12: exposes the named landmark, current page and notification count and passes axe', async () => {
@@ -630,32 +631,30 @@ it('S16: lays out the brand and trailing actions in RTL', async () => {
   );
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S17: keeps a drawn current-page indicator in forced colors', async (test) => {
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    fixture.append(witness);
-    await media.emulateForcedColors('active');
-    try {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const applied =
-        matchMedia('(forced-colors: active)').matches &&
-        getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
-      if (navigator.userAgent.includes('Chrome/')) expect(applied).toBe(true);
-      else if (!applied) test.skip('This browser does not apply a forced palette under emulation');
-      const host = wideHeader();
-      await expect.element(page.getByRole('link', { name: 'Projects' })).toBeVisible();
-      const indicator = getComputedStyle(required(host.querySelector('[aria-current="page"]')));
-      expect(indicator.borderBlockEndStyle).toBe('solid');
-      expect(indicator.borderBlockEndColor).not.toBe(
-        getComputedStyle(part(host, 'bar')).backgroundColor,
-      );
-      expect(Number.parseFloat(indicator.borderBlockEndWidth)).toBeGreaterThanOrEqual(2);
-    } finally {
-      await media.emulateForcedColors(null);
-    }
-  });
-}
+it('S17: keeps a drawn current-page indicator in forced colors', async (test) => {
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'rgb(1, 2, 3)';
+  fixture.append(witness);
+  await media.emulateForcedColors('active');
+  try {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const applied =
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(witness).backgroundColor !== 'rgb(1, 2, 3)';
+    if (navigator.userAgent.includes('Chrome/')) expect(applied).toBe(true);
+    else if (!applied) markBrowserNotApplicable(test, 'forced-palette');
+    const host = wideHeader();
+    await expect.element(page.getByRole('link', { name: 'Projects' })).toBeVisible();
+    const indicator = getComputedStyle(required(host.querySelector('[aria-current="page"]')));
+    expect(indicator.borderBlockEndStyle).toBe('solid');
+    expect(indicator.borderBlockEndColor).not.toBe(
+      getComputedStyle(part(host, 'bar')).backgroundColor,
+    );
+    expect(Number.parseFloat(indicator.borderBlockEndWidth)).toBeGreaterThanOrEqual(2);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
+});
 
 it('S18: changes to the compact height with no transition under reduced motion', async () => {
   await media.emulateReducedMotion('reduce');

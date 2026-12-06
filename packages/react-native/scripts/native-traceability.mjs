@@ -1,64 +1,57 @@
-import { globSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
+import { nativeSpecForPath } from '../../../scripts/lib/native-spec-path.mjs';
 import discovery from '../native-test-discovery.json' with { type: 'json' };
 
-import { inspectJestRegistrations } from './jest-registration.mjs';
+import { checkDirectJestRegistration } from './jest-registration.mjs';
 import { nativeRoot, workspace } from './shared-logic.mjs';
 
-function skipped({ name, members }) {
-  return (
-    ['xdescribe', 'xit', 'xtest'].includes(name) ||
-    members.includes('skip') ||
-    members.includes('todo')
-  );
-}
-
-export function testEvidence(text, file = 'test.tsx') {
-  const { source, calls } = inspectJestRegistrations(text, file);
-  const spec = [];
+export function testEvidence(text, results) {
+  const specs = new Set();
   const tags = [];
   for (const comment of ts.getLeadingCommentRanges(text, 0) ?? []) {
     if (comment.kind !== ts.SyntaxKind.SingleLineCommentTrivia) continue;
     const marker = /^\/\/ @(spec|native):([\w-]+)\s*$/u.exec(text.slice(comment.pos, comment.end));
-    if (marker?.[1] === 'spec') spec.push(marker[2]);
+    if (marker?.[1] === 'spec') specs.add(marker[2]);
     if (marker?.[1] === 'native' && marker[2].startsWith('ki-')) tags.push(marker[2]);
   }
-  const ids = new Set();
-  const registrations = new Map(calls.map((call) => [call.node, call]));
-  // A focused registration can filter other cases. An unused each builder
-  // never registers a case, and the linter prevents calling it indirectly.
-  const focused = calls.some(
-    ({ name, members }) => ['fdescribe', 'fit'].includes(name) || members.includes('only'),
-  );
-  function visit(node) {
-    const call = registrations.get(node);
-    if (call) {
-      if (call.optional || skipped(call)) return;
-      const [title, run] = node.arguments;
-      if (
-        (call.name === 'it' || call.name === 'test') &&
-        run &&
-        title &&
-        ts.isStringLiteralLike(title)
-      ) {
-        const prefix = /^(?:S\d+(?:\s+|$))+/u.exec(title.text)?.[0] ?? '';
-        for (const id of prefix.matchAll(/\bS\d+\b/gu)) ids.add(id[0]);
+  const idsBySpec = new Map([...specs].map((spec) => [spec, new Set()]));
+  const soleSpec = specs.size === 1 ? [...specs][0] : undefined;
+  for (const { failing, status, title } of results) {
+    if (status !== 'passed' || failing === true) continue;
+    const prefix = /^(?:(?:\[\d{3} S\d+\]|S\d+)(?:\s+|$))+/u.exec(title)?.[0] ?? '';
+    for (const [, number, qualified, bare] of prefix.matchAll(/\[(\d{3}) (S\d+)\]|(S\d+)/gu)) {
+      if (bare) {
+        idsBySpec.get(soleSpec)?.add(bare);
+      } else {
+        const matches = [...specs].filter((spec) => spec.startsWith(`${number}-`));
+        if (matches.length === 1) idsBySpec.get(matches[0]).add(qualified);
       }
     }
-    ts.forEachChild(node, visit);
   }
-  if (!focused) visit(source);
-  return { spec, tags, ids };
+  return { tags, idsBySpec };
 }
 
 export function requireEvidence(tests, tag, spec, ids) {
-  const matching = tests.filter(
-    (test) => test.spec.includes(spec) && (tag === null || test.tags.includes(tag)),
-  );
-  const missing = ids.filter((id) => !matching.some((test) => test.ids.has(id)));
+  const matching = tests.filter((test) => tag === null || test.tags.includes(tag));
+  const missing = ids.filter((id) => !matching.some((test) => test.idsBySpec.get(spec)?.has(id)));
   if (missing.length)
     throw new Error(`${tag ?? 'platform'} ${spec} requires native tests for ${missing.join(', ')}`);
+}
+
+export function requireCompleteSuite(path, results) {
+  const omitted = results.filter(({ failing, status }) => status !== 'passed' || failing);
+  if (omitted.length)
+    throw new Error(
+      `Native Jest did not execute every test normally in ${path}: ${omitted.map(({ fullName }) => fullName).join(', ')}`,
+    );
+}
+
+function scenarioIds(source) {
+  return [...source.matchAll(/^\s*# (S\d+)\s*$/gmu)].map((match) => match[1]).sort();
 }
 
 function verifyMatrix({ matrix, heading, spec }) {
@@ -67,9 +60,7 @@ function verifyMatrix({ matrix, heading, spec }) {
   const section = sections.find((part) => part.startsWith(`${heading}\n`));
   if (!section) throw new Error(`Missing native matrix heading ${heading} in ${matrix}`);
   const rows = [...section.matchAll(/^\| (S\d+) \| (Applies|Adapted|Not applicable) \| .+ \|$/gmu)];
-  const all = [...read(`${spec}/feature.feature`).matchAll(/^\s*# (S\d+)\s*$/gmu)]
-    .map((match) => match[1])
-    .sort();
+  const all = scenarioIds(read(`${spec}/feature.feature`));
   if (JSON.stringify(rows.map((match) => match[1]).sort()) !== JSON.stringify(all)) {
     throw new Error(`${heading} must account for every scenario in ${spec}`);
   }
@@ -82,15 +73,62 @@ export function nativeTestPaths(root = nativeRoot) {
     .map((entry) => relative(root, join(entry.parentPath, entry.name)));
 }
 
+function runJest(root) {
+  const temp = mkdtempSync(join(tmpdir(), 'kimen-native-traceability-'));
+  const output = join(temp, 'results.json');
+  try {
+    execFileSync('bash', ['tests/test-note-layout.sh', '--json', '--outputFile', output], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    const report = JSON.parse(readFileSync(output, 'utf8'));
+    if (!report.success) throw new Error('Native Jest did not pass');
+    const reported = report.testResults.reduce(
+      (count, suite) => count + suite.assertionResults.length,
+      0,
+    );
+    if (reported !== report.numTotalTests)
+      throw new Error('Native Jest did not report every registered test');
+    return report.testResults;
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 export function checkNativeTraceability(manifest) {
-  const tests = nativeTestPaths().map((file) =>
-    testEvidence(readFileSync(join(nativeRoot, file), 'utf8'), file),
-  );
+  const root = realpathSync(nativeRoot);
+  const sources = nativeTestPaths(root).map((path) => {
+    const file = join(root, path);
+    const text = readFileSync(file, 'utf8');
+    checkDirectJestRegistration(text, file);
+    return { path, text };
+  });
+  const reports = new Map(runJest(root).map((suite) => [relative(root, suite.name), suite]));
+  const missing = sources.filter(({ path }) => !reports.has(path)).map(({ path }) => path);
+  if (missing.length) {
+    throw new Error(`Native Jest did not report expected suites: ${missing.join(', ')}`);
+  }
+  const tests = sources.map(({ path, text }) => {
+    const { assertionResults } = reports.get(path);
+    requireCompleteSuite(path, assertionResults);
+    return testEvidence(text, assertionResults);
+  });
   for (const [tag, { status, traceability }] of Object.entries(manifest)) {
     if (status !== 'landed') continue;
     if (!traceability?.length) throw new Error(`${tag} lacks native applicability metadata`);
     for (const matrix of traceability)
       requireEvidence(tests, tag, matrix.spec, verifyMatrix(matrix));
   }
-  requireEvidence(tests, null, '277-react-native-foundation', ['S3', 'S4', 'S5', 'S6', 'S8']);
+  for (const feature of globSync('specs/*/feature.feature', { cwd: workspace })) {
+    const spec = nativeSpecForPath(feature);
+    // The Expo gallery owns a separate Jest project under tools.
+    if (spec && spec !== '295-react-native-expo-gallery') {
+      requireEvidence(
+        tests,
+        null,
+        spec,
+        scenarioIds(readFileSync(join(workspace, feature), 'utf8')),
+      );
+    }
+  }
 }

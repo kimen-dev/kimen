@@ -68,11 +68,12 @@ export class KiSources {
       ),
     );
     for (const [element, slot] of this.assignedSlots) {
-      if (!assigned.has(element) && element.slot === slot) element.removeAttribute('slot');
+      if (!assigned.has(element) && element.getAttribute('slot') === slot)
+        element.removeAttribute('slot');
     }
     this.assignedSlots.clear();
     for (const [element, slot] of assigned) {
-      if (element.slot !== slot) element.slot = slot;
+      if (element.getAttribute('slot') !== slot) element.setAttribute('slot', slot);
       this.assignedSlots.set(element, slot);
     }
   }

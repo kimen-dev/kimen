@@ -22,6 +22,16 @@ export interface KiListProps {
    */
   label?: string | undefined;
   /**
+   * Form field name. Multiple selection submits repeated entries under this name.
+   */
+  name?: string | undefined;
+  /**
+   * Requires at least one enabled choice in a selection list.
+   *
+   * @defaultValue false
+   */
+  required?: boolean;
+  /**
    * Enables single or multiple selection. The default supports static, link and control rows.
    *
    * @defaultValue 'none'
@@ -46,6 +56,7 @@ export interface KiListProps {
 }
 
 const KiListDefaults = {
+  required: false,
   selection: "none",
   value: null,
 } as const satisfies Partial<KiListProps>;
@@ -53,6 +64,7 @@ const KiListDefaults = {
 export function resolveKiListProps(props: KiListProps): KiListProps & Required<Pick<KiListProps, keyof typeof KiListDefaults>> & { provided: { value: boolean } } {
   return {
     ...props,
+    required: props.required === undefined ? KiListDefaults.required : props.required,
     selection: props.selection === undefined ? KiListDefaults.selection : props.selection,
     value: props.value === undefined ? KiListDefaults.value : props.value,
     provided: { value: props.value !== undefined },

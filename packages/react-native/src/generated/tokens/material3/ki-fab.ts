@@ -14,6 +14,9 @@ const data = { base: [{
   "ki-fab-font-weight": 500,
   "ki-fab-forced-colors-border-width": 1,
   "ki-fab-gap": 8,
+  "ki-fab-hover-bg": "#eaddff",
+  "ki-fab-hover-overlay": "#1d1b2014",
+  "ki-fab-hover-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":6,"blurRadius":10,"spreadDistance":4,"color":"#00000026","inset":false}],
   "ki-fab-icon-size": 24,
   "ki-fab-lg-font-size": 16,
   "ki-fab-lg-font-weight": 500,
@@ -35,6 +38,8 @@ const data = { base: [{
   "ki-fab-primary-active-overlay": "#1d1b201f",
   "ki-fab-primary-bg": "#6750a4",
   "ki-fab-primary-fg": "#ffffff",
+  "ki-fab-primary-hover-bg": "#6750a4",
+  "ki-fab-primary-hover-overlay": "#1d1b2014",
   "ki-fab-radius": 16,
   "ki-fab-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":8,"spreadDistance":3,"color":"#00000026","inset":false}],
   "ki-fab-size": 56,
@@ -43,10 +48,12 @@ const data = { base: [{
   "ki-fab-surface-active-overlay": "#1d1b201f",
   "ki-fab-surface-bg": "#f7f2fa",
   "ki-fab-surface-fg": "#4f378b",
+  "ki-fab-surface-hover-bg": "#f7f2fa",
+  "ki-fab-surface-hover-overlay": "#1d1b2014",
   "ki-fab-xl-icon-size": 36,
   "ki-fab-xl-radius": 28,
   "ki-fab-xl-size": 96,
-}, {}], dark: [{"ki-fab-active-bg":"#4f378b","ki-fab-active-overlay":"#e6e0e91f","ki-fab-bg":"#4f378b","ki-fab-fg":"#eaddff","ki-fab-primary-active-bg":"#d0bcff","ki-fab-primary-active-overlay":"#e6e0e91f","ki-fab-primary-bg":"#d0bcff","ki-fab-primary-fg":"#381e72","ki-fab-surface-active-bg":"#1d1b20","ki-fab-surface-active-overlay":"#e6e0e91f","ki-fab-surface-bg":"#1d1b20","ki-fab-surface-fg":"#eaddff"},{}], profiles: {
+}, {}], dark: [{"ki-fab-active-bg":"#4f378b","ki-fab-active-overlay":"#e6e0e91f","ki-fab-bg":"#4f378b","ki-fab-fg":"#eaddff","ki-fab-hover-bg":"#4f378b","ki-fab-hover-overlay":"#e6e0e914","ki-fab-primary-active-bg":"#d0bcff","ki-fab-primary-active-overlay":"#e6e0e91f","ki-fab-primary-bg":"#d0bcff","ki-fab-primary-fg":"#381e72","ki-fab-primary-hover-bg":"#d0bcff","ki-fab-primary-hover-overlay":"#e6e0e914","ki-fab-surface-active-bg":"#1d1b20","ki-fab-surface-active-overlay":"#e6e0e91f","ki-fab-surface-bg":"#1d1b20","ki-fab-surface-fg":"#eaddff","ki-fab-surface-hover-bg":"#1d1b20","ki-fab-surface-hover-overlay":"#e6e0e914"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-fab", data);

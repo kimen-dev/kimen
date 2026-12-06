@@ -13,6 +13,7 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, matchesGlob } from 'node:path';
 import test from 'node:test';
@@ -32,11 +33,18 @@ test('the Next gate rejects an empty Node test file', async () => {
   const reporter = join(repositoryRoot, 'scripts/lib/required-node-browser-tests.mjs');
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const run = () =>
+  const run = (...selection) =>
     spawnSync(
       process.execPath,
-      ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stderr', path],
+      [
+        '--test',
+        `--test-reporter=${reporter}`,
+        '--test-reporter-destination=stderr',
+        ...selection,
+        './next.browser.spec.mjs',
+      ],
       {
+        cwd: fixture,
         encoding: 'utf8',
         env,
       },
@@ -54,6 +62,13 @@ test('the Next gate rejects an empty Node test file', async () => {
     await writeFile(path, "import { test } from 'node:test';\ntest('SSR scenario', () => {});\n");
     const executed = run();
     assert.equal(executed.status, 0, executed.stderr);
+    assert.equal(run('--test-name-pattern=missing title').status, 1);
+    await writeFile(
+      path,
+      "import { test } from 'node:test';\ntest('SSR scenario', () => {});\ntest.skip('compiled matrix', () => {});\n",
+    );
+    assert.match(run().stderr, /compiled matrix/u);
+    assert.equal(run().status, 1);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
@@ -224,6 +239,7 @@ test('S6 browser setups isolate shared input and page-level capability emulation
       'chromium-dark',
       'chromium-reduced-motion',
       'chromium-pointer-capability',
+      'chromium-lightbox-touch',
       'chromium-overlay-arrow-1',
       'chromium-overlay-arrow-1.25',
       'chromium-overlay-arrow-1.5',
@@ -290,16 +306,169 @@ test('S1 component-local specs join the appropriate suite without a shared regis
   assert.deepEqual(suitesFor('.logic.spec.ts'), ['elements-unit']);
 });
 
-test('S6 CDP touch specs are scheduled on Chromium and ordinary pointer contracts keep all engines', () => {
+test('085 S10 checks real fragment navigation on every release engine', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const fragment =
+    /it\('S10 reveals a closed native disclosure during fragment navigation'[\s\S]*?^\}\);/mu.exec(
+      source,
+    )?.[0];
+  assert.ok(fragment, 'the component must exercise its real navigation');
+  assert.match(fragment, /getByRole\('link'/u);
+  assert.doesNotMatch(fragment, /markBrowserNotApplicable|server\.browser|\.skip/u);
+  assert.match(source, /S10 native fragment navigation reveals a slotted answer/u);
+});
+
+test('085 S10 checks native text search separately from element fragment navigation', async () => {
+  const [source, fixture, config, guide] = await Promise.all([
+    readFile(
+      join(
+        repositoryRoot,
+        'packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      ),
+      'utf8',
+    ),
+    readFile(
+      join(repositoryRoot, 'packages/elements/browser-tests/fixtures/details-text-search.html'),
+      'utf8',
+    ).catch((error) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    }),
+    readFile(browserConfig, 'utf8'),
+    readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
+  ]);
+  assert.match(source, /S10 reveals the matching \$kind answer during native text search/u);
+  assert.match(fixture, /href="#:~:text=/u);
+  assert.match(fixture, /answer\.setAttribute\('hidden', 'until-found'\)/u);
+  assert.match(fixture, /addEventListener\('beforematch'/u);
+  assert.match(fixture, /addEventListener\('ki-toggle'/u);
+  assert.match(config, /verifyDetailsTextSearch: defineBrowserCommand/u);
+  assert.match(guide, /085 S10.*Find/u);
+});
+
+test('235 S4 records the pinned trusted touch driver limit and a physical swipe on both devices', async () => {
+  const fromElements = createRequire(join(repositoryRoot, 'packages/elements/package.json'));
+  const fromPlaywright = createRequire(fromElements.resolve('playwright/package.json'));
+  const core = dirname(fromPlaywright.resolve('playwright-core/package.json'));
+  const types = await readFile(join(core, 'types/types.d.ts'), 'utf8');
+  const touchscreen = /^export interface Touchscreen \{([\s\S]*?)^\}/mu.exec(types)?.[1];
+  assert.ok(touchscreen);
+  assert.deepEqual(
+    [...touchscreen.matchAll(/^ {2}(\w+)\(/gmu)].map(([, method]) => method),
+    ['tap'],
+  );
+  assert.match(types, /CDP sessions are only supported on Chromium-based browsers/u);
+
+  const guide = await readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8');
+  const checklist = guide
+    .split(/^## /mu)
+    .find((section) => section.startsWith('Founder’s device checklist\n'));
+  assert.ok(checklist, 'missing device checklist');
+  assert.match(checklist, /235 S4/u);
+  assert.match(checklist, /Firefox on Android/u);
+  assert.match(checklist, /Safari on iOS/u);
+  assert.match(checklist, /one finger[\s\S]*Wide coastal view/u);
+});
+
+test('235 S4 registers trusted mouse and touch swipe outcomes in the browser suite', async () => {
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [mouse, touch] = await Promise.all(
+    ['ki-lightbox.browser.spec.ts', 'ki-lightbox.touch.browser.spec.ts'].map((file) =>
+      readFile(new URL(file, lightbox), 'utf8'),
+    ),
+  );
+  assert.match(mouse, /^it\('S4: a trusted mouse swipe[\s\S]*?browser\.pressAndReleasePointer/imu);
+  assert.match(touch, /^it\('S4: a trusted touch swipe[\s\S]*?markBrowserNotApplicable/imu);
+  assert.doesNotMatch(mouse, /emulateHoverCapability|swipeWithCoarsePointer/u);
+  assert.doesNotMatch(touch, /navigator\.userAgent|emulateHoverCapability/u);
+});
+
+test('S6 WebKit schedules 123 S14 and 124 S17/S27 independently of palette repainting', async () => {
+  const webkit = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: 'webkit' });
+  assert.equal(
+    webkit.some(({ exclude }) => exclude?.includes('browser-tests/forced-colors.browser.spec.ts')),
+    false,
+  );
+  const elements = new URL('../../packages/elements/', import.meta.url);
+  for (const [component, scenarios] of [
+    ['ki-carousel', ['14']],
+    ['ki-date-picker', ['17', '27']],
+  ]) {
+    const source = await readFile(
+      new URL(`src/components/${component}/${component}.browser.spec.ts`, elements),
+      'utf8',
+    );
+    assert.doesNotMatch(source, /browserCheckApplies\('forced-colors'\)/u);
+    for (const id of scenarios) {
+      assert.match(
+        source,
+        new RegExp(`it\\('S${id}[^\\n]+\\n[\\s\\S]*?requireForcedColorsQuery\\(`, 'u'),
+      );
+    }
+  }
+  const palette = await readFile(
+    new URL('browser-tests/forced-colors.browser.spec.ts', elements),
+    'utf8',
+  );
+  assert.match(palette, /\? 'forced-palette'\s*:\s*'forced-colors-query'/u);
+  assert.match(palette, /markBrowserNotApplicable\(test, paletteUnavailable\)/u);
+  const registry = JSON.parse(
+    await readFile(new URL('browser-tests/browser-exclusions.json', elements), 'utf8'),
+  );
+  const paletteFile = 'packages/elements/browser-tests/forced-colors.browser.spec.ts';
+  assert.ok(registry['forced-palette'].scenarios[paletteFile].length > 0);
+  assert.deepEqual(
+    registry['forced-colors-query'].scenarios[paletteFile],
+    registry['forced-palette'].scenarios[paletteFile],
+  );
+  const queryOnlyFiles = [
+    'packages/elements/src/components/ki-carousel/ki-carousel.browser.spec.ts',
+    'packages/elements/src/components/ki-date-picker/ki-date-picker.browser.spec.ts',
+  ];
+  for (const [file, ids] of [
+    [queryOnlyFiles[0], ['14']],
+    [queryOnlyFiles[1], ['17', '27']],
+  ]) {
+    for (const id of ids) {
+      const covered = (rule) =>
+        registry[rule].scenarios[file]?.some((name) => name.startsWith(`S${id} `));
+      assert.ok(covered('forced-colors-query'));
+      assert.ok(!covered('forced-palette'));
+    }
+  }
+});
+
+test('S6 pointer projects run each engine’s supported pointer assertions', () => {
   for (const engine of ['chromium', 'firefox', 'webkit']) {
     const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
     const pointer = instances.find(({ name }) => name === `${engine}-pointer-capability`);
     assert.ok(pointer.include.includes('browser-tests/pointer-capability.browser.spec.ts'));
+    assert.ok(pointer.include.includes('src/components/ki-icon/ki-icon.browser.spec.ts'));
     assert.equal(
       pointer.include.some((pattern) => pattern.includes('*.pointer')),
       engine === 'chromium',
     );
   }
+});
+
+test('AI label S15 keeps its registered hover scenario when the device has no hover', async () => {
+  const source = await readFile(
+    join(
+      repositoryRoot,
+      'packages/elements/src/components/ki-ai-label/ki-ai-label.browser.spec.ts',
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('S15 paints the same hover layer as the filled secondary button'[\s\S]*?markBrowserNotApplicable\(test, 'requires-hover'\)/mu,
+  );
 });
 
 test('S6 local non-Linux visual specs are counted and CI or opt-in preserves them', async () => {
@@ -364,7 +533,10 @@ test('S6 local non-Linux visual specs are counted and CI or opt-in preserves the
 
 test('S6 Vitest configs isolate writable caches by suite and browser engine', () => {
   const cacheRoot = join(temporaryRoot, 'kimen-vitest-cache-contract');
-  const commonEnvironment = { KIMEN_CACHE_ROOT: cacheRoot };
+  const commonEnvironment = {
+    KIMEN_CACHE_ROOT: cacheRoot,
+    KIMEN_WORKTREE_CACHE_ROOT: undefined,
+  };
   const unit = inspectVitestConfig(elementsConfig, commonEnvironment);
   const node = inspectVitestConfig(nodeConfig, commonEnvironment);
   const chromium = inspectVitestConfig(browserConfig, {
@@ -393,6 +565,19 @@ test('S6 Vitest configs isolate writable caches by suite and browser engine', ()
     cacheDir: join(cacheRoot, 'vite/elements-browser-firefox'),
     name: 'elements-browser-firefox',
   });
+  const worktreeRoot = join(cacheRoot, 'worktree');
+  for (const [config, expected] of [
+    [elementsConfig, 'elements-unit'],
+    [nodeConfig, 'elements-node'],
+    [browserConfig, 'elements-browser-chromium'],
+  ]) {
+    const observed = inspectVitestConfig(config, {
+      KIMEN_CACHE_ROOT: cacheRoot,
+      KIMEN_WORKTREE_CACHE_ROOT: worktreeRoot,
+      KIMEN_BROWSER_ENGINE: 'chromium',
+    });
+    assert.equal(observed.cacheDir, join(worktreeRoot, 'vite', expected));
+  }
 });
 
 test('S6 browser gate rejects an engine outside the supported matrix', async (t) => {
@@ -743,28 +928,106 @@ test('S6 MCP export belongs to the Chromium target even when Core inherits an op
   assert.ok(discovers(browser, spec));
 });
 
-test('S18 the final shard runs Next SSR acceptance without an opt-in flag', async (t) => {
+test('Message keeps the no-hover assertion registered when hover is available', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-message/ki-message.actions.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('keeps both reply toolbars visible on a device without hover'[\s\S]*?markBrowserNotApplicable/mu,
+  );
+  assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: none\)'\)\.matches\)/mu);
+});
+
+test('Time Slot Picker registers its hover overlay assertion on every pointer', async () => {
+  const source = await readFile(
+    new URL(
+      '../../packages/elements/src/components/ki-time-slot-picker/ki-time-slot-picker.browser.spec.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /^it\('keeps the selected slot surface under its hover overlay'[\s\S]*?markBrowserNotApplicable/mu,
+  );
+  assert.doesNotMatch(source, /^if \(matchMedia\('\(hover: hover\)'\)\.matches\)/mu);
+});
+
+test('235 S4 points the device checklist at the Open Gallery story with its actual labels', async () => {
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [guide, story, gallery] = await Promise.all([
+    readFile(join(repositoryRoot, 'docs/releasing.md'), 'utf8'),
+    readFile(new URL('ki-lightbox.stories.tsx', lightbox), 'utf8'),
+    readFile(new URL('gallery.ts', lightbox), 'utf8'),
+  ]);
+  assert.match(
+    guide,
+    /\[Open Gallery\]\(https:\/\/kimen\.dev\/storybook\/iframe\.html\?id=elements-ki-lightbox--open-gallery\)/u,
+  );
+  const labels = [...gallery.matchAll(/alt: '([^']+)'/gu)].map(([, label]) => label);
+  assert.equal(labels.length, 3);
+  assert.match(story, /OpenGallery: Story = \{ render: \(\) => viewer\(true, swipeImages\) \}/u);
+  const checklist = guide.split('## Founder’s device checklist')[1].split('For Details')[0];
+  for (const label of labels) assert.ok(checklist.includes(label));
+  assert.ok(checklist.includes('`2 of 3`'));
+});
+
+test('085 S10 searches ordinary and until-found answers in separate collapsed runs', async () => {
+  const [fixture, spec, config] = await Promise.all([
+    readFile(
+      join(repositoryRoot, 'packages/elements/browser-tests/fixtures/details-text-search.html'),
+      'utf8',
+    ),
+    readFile(
+      join(
+        repositoryRoot,
+        'packages/elements/src/components/ki-details/ki-details.browser.spec.ts',
+      ),
+      'utf8',
+    ),
+    readFile(browserConfig, 'utf8'),
+  ]);
+  assert.match(fixture, /<p>Guests inherit workspace permissions<\/p>/u);
+  assert.match(fixture, /searchParams\.get\('answer'\) === 'marked'/u);
+  assert.match(fixture, /answer\.setAttribute\('hidden', 'until-found'\)/u);
+  assert.match(spec, /kind: 'ordinary', hidden: null, beforematch: \[\]/u);
+  assert.match(spec, /kind: 'marked', hidden: 'until-found', beforematch: \[true\]/u);
+  assert.match(spec, /verifyDetailsTextSearch\(kind\)/u);
+  assert.match(spec, /toggles: \[true\],\s+open: true,\s+reflected: true/u);
+  assert.match(config, /kind === 'marked' && !capability\.beforematch/u);
+});
+
+test('235 S4 checks one change against a shared three-image gallery', async () => {
+  const lightbox = new URL('../../packages/elements/src/components/ki-lightbox/', import.meta.url);
+  const [gallery, spec, story] = await Promise.all(
+    [
+      'gallery.ts',
+      '../../../browser-tests/ki-lightbox-swipe.fixture.ts',
+      'ki-lightbox.stories.tsx',
+    ].map((file) => readFile(new URL(file, lightbox), 'utf8')),
+  );
+  const swipeImages = /export const swipeImages = \[([\s\S]*?)\] as const/u.exec(gallery);
+  assert.ok(swipeImages);
+  assert.equal([...swipeImages[1].matchAll(/alt:/gu)].length, 3);
+  assert.match(story, /OpenGallery[\s\S]*swipeImages/u);
+  assert.match(spec, /addEventListener\('ki-image-change'/u);
+  assert.match(spec, /expect\(changes\)\.toEqual\(\[1\]\)/u);
+  assert.match(spec, /2 of 3/u);
+});
+
+test('235 S4 isolates the trusted touch case from the ordinary light page in each engine', () => {
+  const touchPath = 'src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts';
   for (const engine of ['chromium', 'firefox', 'webkit']) {
-    const light = inspectBrowserInstances({
-      KIMEN_BROWSER_ENGINE: engine,
-      KIMEN_SSR: '',
-      KIMEN_SSR_PILOT: '',
-    }).find(({ name }) => name === `${engine}-light`);
-    for (const name of ['ssr-badge', 'ssr-upgrade']) {
-      const file = `browser-tests/${name}.browser.spec.ts`;
-      assert.ok(!light.exclude.some((pattern) => matchesGlob(file, pattern)), file);
-    }
-    const fixture = await browserFixture(t, { preparedEngine: engine });
-    const result = runBrowserGate(fixture, engine, { KIMEN_BROWSER_SHARD: '2/2', KIMEN_SSR: '' });
-    assert.equal(result.status, 0, diagnostic(result));
-    assert.match(
-      await readFile(fixture.commandLog, 'utf8'),
-      /exec nx run @kimen\/react:test-next-browser --skipNxCache/u,
-    );
-    assert.match(
-      await readBrowserEvidence(fixture),
-      new RegExp(`browser\\ttest-next-browser:${engine}\\tgreen`, 'u'),
-    );
+    const instances = inspectBrowserInstances({ KIMEN_BROWSER_ENGINE: engine });
+    const isolated = instances.find(({ name }) => name === `${engine}-lightbox-touch`);
+    assert.deepEqual(isolated?.include, [touchPath]);
+    const ordinary = instances.find(({ name }) => name === `${engine}-light`);
+    assert.ok(ordinary?.exclude.includes(touchPath));
   }
 });
 
@@ -778,18 +1041,82 @@ test('S14 the last shard requires a separate SSR run and verifies discovery', as
 });
 
 test('S14 a green runner without executed acceptance tests fails discovery', async () => {
-  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
-  const spec = (name, state) => ({
-    relativeModuleId: `browser-tests/${name}.browser.spec.ts`,
-    children: { allTests: () => [{ result: () => ({ state }) }] },
+  const { default: Reporter, verifyBrowserDiscovery } = await import(
+    '../lib/required-browser-tests.mjs'
+  );
+  const spec = (file, results) => ({
+    id: file,
+    relativeModuleId: `browser-tests/${file}.browser.spec.ts`,
+    children: {
+      allTests: () =>
+        results.map(([name, state]) => ({ id: name, name, result: () => ({ state }) })),
+    },
   });
-  const unrelated = spec('input', 'passed');
-  const badge = spec('ssr-badge', 'passed');
-  const skipped = spec('ssr-upgrade', 'skipped');
-  const upgrade = spec('ssr-upgrade', 'passed');
-  assert.match(verifyBrowserDiscovery([skipped]), /ran zero tests/u);
-  assert.match(verifyBrowserDiscovery([unrelated, badge, skipped], true), /ssr-upgrade/u);
-  assert.equal(verifyBrowserDiscovery([badge, upgrade], true), undefined);
+  const badge = spec('ssr-badge', [['badge pilot', 'passed']]);
+  const styles = spec('ssr-slot-styles', [['projection styles', 'passed']]);
+  const forms = spec('ssr-forms', [['native form ownership', 'passed']]);
+  const cases = ['disabled form', 'delayed form', 'normal form', 'open dialog', 'date invoker'];
+  const upgrade = spec(
+    'ssr-upgrade',
+    cases.map((name) => [name, 'passed']),
+  );
+  const complete = [badge, upgrade, forms, styles];
+  const reporter = new Reporter();
+  reporter.onTestRunStart([]);
+  for (const module of complete) reporter.onTestModuleCollected(module);
+  const verify = (modules) => verifyBrowserDiscovery(modules, true, [], reporter.registrations);
+  assert.match(verifyBrowserDiscovery([]), /ran zero tests/u);
+  assert.match(verify([badge, forms, styles]), /ssr-upgrade/u);
+  assert.equal(verify(complete), undefined);
+  for (const name of cases) {
+    const skipped = spec(
+      'ssr-upgrade',
+      cases.map((title) => [title, title === name ? 'skipped' : 'passed']),
+    );
+    const missing = spec(
+      'ssr-upgrade',
+      cases.filter((title) => title !== name).map((title) => [title, 'passed']),
+    );
+    assert.ok(verify([badge, skipped, forms, styles])?.includes(name));
+    assert.ok(verify([badge, missing, forms, styles])?.includes(name));
+  }
+  assert.match(
+    verifyBrowserDiscovery(complete, true, [], new Map()),
+    /registered zero SSR scenarios/u,
+  );
+});
+
+test('a browser file must finish the scenarios it registered for execution', async () => {
+  const { verifyBrowserDiscovery } = await import('../lib/required-browser-tests.mjs');
+  const project = {};
+  const run = { name: 'performed', options: { mode: 'run' }, result: () => ({ state: 'passed' }) };
+  const lost = {
+    name: 'never reached',
+    options: { mode: 'run' },
+    result: () => ({ state: 'pending' }),
+  };
+  const module = {
+    project,
+    moduleId: '/browser-tests/controls.ts',
+    relativeModuleId: 'browser-tests/controls.ts',
+    children: { allTests: () => [run, lost] },
+  };
+  assert.match(verifyBrowserDiscovery([module]), /never reached/u);
+  assert.match(
+    verifyBrowserDiscovery([module, { ...module, children: { allTests: () => [] } }]),
+    /registered zero tests/u,
+  );
+  const missing = { project, moduleId: '/browser-tests/missing.ts' };
+  assert.match(verifyBrowserDiscovery([module], false, [missing]), /missing\.ts/u);
+  const capabilitySkip = {
+    ...lost,
+    options: { mode: 'skip' },
+    result: () => ({ state: 'skipped' }),
+  };
+  assert.equal(
+    verifyBrowserDiscovery([{ ...module, children: { allTests: () => [run, capabilitySkip] } }]),
+    undefined,
+  );
 });
 
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {
@@ -807,4 +1134,49 @@ test('S18 the Next smoke launches Chromium with the same full executable preflig
   assert.equal(await launch(browserLaunchOptions('chromium')), executable);
   assert.equal(browserLaunchOptions('firefox'), undefined);
   assert.equal(browserLaunchOptions('webkit'), undefined);
+});
+
+test('235 S4 dispatches a swipe from a fresh page without hover setup', async () => {
+  const { default: config } = await import(pathToFileURL(browserConfig).href);
+  const swipe = config.test.browser.commands.swipeWithCoarsePointer;
+  const selector = 'ki-lightbox [part="stage"]';
+  const types = [];
+  let detached = false;
+  let sessions = 0;
+  const target = {
+    count: async () => 1,
+    first: () => target,
+    scrollIntoViewIfNeeded: async () => undefined,
+    boundingBox: async () => ({ x: 20, y: 30, width: 240, height: 100 }),
+  };
+  const page = {
+    frames: () => [
+      {
+        locator: (actual) => {
+          assert.equal(actual, selector);
+          return target;
+        },
+      },
+    ],
+    viewportSize: () => ({ width: 600, height: 400 }),
+    context: () => ({
+      newCDPSession: async (targetPage) => {
+        assert.equal(targetPage, page);
+        sessions += 1;
+        return {
+          send: async (method, { type }) => {
+            assert.equal(method, 'Input.dispatchTouchEvent');
+            types.push(type);
+          },
+          detach: async () => {
+            detached = true;
+          },
+        };
+      },
+    }),
+  };
+  await swipe({ page }, selector);
+  assert.equal(sessions, 1);
+  assert.deepEqual(types, ['touchStart', ...Array(12).fill('touchMove'), 'touchEnd']);
+  assert.equal(detached, true);
 });

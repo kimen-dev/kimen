@@ -20,6 +20,8 @@ export type KiRatingEvents = {
 
 export const KiRating: StencilReactComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'> = /*@__PURE__*/ createComponent<KiRatingElement, Required<KiRatingEvents>, Components.KiRating, 'label'>({
     tagName: 'ki-rating',
+    mutableProps: ["value"],
+    propResetData: "{\"defaults\":{\"controlled\":false,\"disabled\":false,\"iconName\":\"star\",\"max\":5,\"optionLabel\":\"{value} stars\",\"optionSingularLabel\":\"{value} star\",\"precision\":1,\"ratedLabel\":\"Rated {value} out of {max}\",\"readonly\":false,\"required\":false,\"requiredMessage\":\"Select a rating.\",\"scoreLabel\":\"{value} of {max}\",\"tone\":\"neutral\"},\"attributes\":{}}",
     elementClass: KiRatingElement,
     events: {
       onKiActivate: 'ki-activate',

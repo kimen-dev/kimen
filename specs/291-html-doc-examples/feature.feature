@@ -19,11 +19,12 @@ Feature: Published HTML usage examples work when copied
     Given a usage example has rendered
     When the examples gate checks its accessibility
     Then the example passes the shared accessibility audit
+    And an obscured label or a run below its font size’s contrast threshold fails the check
 
   # S4
   Scenario: An example completes its scheduled startup work
     Given a usage example schedules work during startup
     When the examples gate runs the example
     Then startup errors are reported
-    And faults from component timer listeners and later interval ticks are reported within the same window
+    And faults from component listeners, interval ticks, frames and string timers are reported within the same window
     And work still pending after five seconds is reported with its delay

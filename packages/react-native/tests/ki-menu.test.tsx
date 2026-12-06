@@ -1,9 +1,11 @@
 // @native:ki-menu
 // @spec:081-ki-menu
+import type { ReactNode } from 'react';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
 import { KiMenuGroup } from '@kimen/react-native/ki-menu-group';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
@@ -14,6 +16,7 @@ import {
   material,
   measureFrames,
   measurePanel,
+  mockScreenReaderTarget,
   modal,
   layout,
   scrim,
@@ -62,6 +65,151 @@ it('S23 names the menu independently of the invoker and updates the label while 
   expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
     'Native actions',
   );
+});
+
+it('S14 uses a destination button as the menu action, with a development warning', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const navigate = jest.fn();
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const click = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <KiButton href="/files" expanded="false" onClick={click}>
+          Files
+        </KiButton>
+      }
+    >
+      {choices}
+    </KiMenu>,
+    { onNavigate: navigate },
+  );
+  await fireEvent.press(screen.getByText('Files'));
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(navigate).not.toHaveBeenCalled();
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(action('Files').props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Files' },
+  ]);
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('destination'));
+});
+
+it.each([undefined, '/files'] as const)(
+  'S14 gives menu state precedence over standalone toggle and disclosure with href %s',
+  async (href) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const select = jest.fn();
+    const click = jest.fn();
+    const speech = spoken();
+    const menu = (expanded: 'true' | 'false') => (
+      <KiMenu
+        anchor={
+          <KiButton
+            {...(href ? { href } : {})}
+            toggle
+            expanded={expanded}
+            onKiChange={select}
+            onClick={click}
+          >
+            Files
+          </KiButton>
+        }
+      >
+        {choices}
+      </KiMenu>
+    );
+    const view = await renderOverlay(menu('false'));
+    await view.rerender(overlayTheme(menu('true')));
+    expect(speech).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('Files'));
+    expect(select).not.toHaveBeenCalled();
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(action('Files').props.accessibilityActions).toEqual([
+      { name: 'kimen-collapse', label: 'Collapse Files' },
+    ]);
+  },
+);
+
+it.each(['text', 'render prop', 'nested render prop'] as const)(
+  'S14 follows the implicit name of a %s trigger on the open menu',
+  async (kind) => {
+    const menu = (name: string) => (
+      <KiMenu
+        anchor={
+          <Pressable accessibilityRole="button">
+            {kind === 'text' ? (
+              <Text>{name}</Text>
+            ) : (
+              () =>
+                kind === 'render prop' ? (
+                  <Text>{name}</Text>
+                ) : (
+                  <View>
+                    <View>
+                      <Text>{name}</Text>
+                    </View>
+                  </View>
+                )
+            )}
+          </Pressable>
+        }
+      >
+        {choices}
+      </KiMenu>
+    );
+    const view = await renderOverlay(menu('File actions'));
+    const trigger = action('File actions');
+    await fireEvent.press(trigger);
+    const panel = screen.getByTestId('kimen-composite-sheet');
+    expect(panel.props.accessibilityLabel).toBe('File actions');
+
+    await view.rerender(overlayTheme(menu('Report actions')));
+    expect(action('Report actions')).toBe(trigger);
+    expect(screen.getByTestId('kimen-composite-sheet')).toBe(panel);
+    expect(panel.props.accessibilityLabel).toBe('Report actions');
+  },
+);
+
+it('S14 uses an explicit label for an opaque render-prop trigger', async () => {
+  function FileActions() {
+    return <Text>File actions</Text>;
+  }
+  await renderOverlay(
+    <KiMenu
+      label="File commands"
+      anchor={<Pressable accessibilityRole="button">{() => <FileActions />}</Pressable>}
+    >
+      {choices}
+    </KiMenu>,
+  );
+  await fireEvent.press(action('File actions'));
+  expect(screen.getByTestId('kimen-composite-sheet').props.accessibilityLabel).toBe(
+    'File commands',
+  );
+});
+
+it('S14 opens an Android menu through a render-prop disclosure trigger', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const activate = jest.fn();
+  await renderOverlay(
+    <KiMenu
+      anchor={
+        <Pressable accessibilityRole="button" onPress={activate}>
+          {() => <Text>File actions</Text>}
+        </Pressable>
+      }
+    >
+      {choices}
+    </KiMenu>,
+  );
+  const anchor = action('File actions');
+  expect(anchor.props.accessibilityActions).toEqual([
+    { name: 'kimen-expand', label: 'Expand File actions' },
+  ]);
+  await fireEvent(anchor, 'accessibilityAction', { nativeEvent: { actionName: 'kimen-expand' } });
+  expect(row('Open file')).toBeOnTheScreen();
+  expect(activate).toHaveBeenCalledTimes(1);
 });
 
 it('S1 S5 S6 S7 S13 S14 exposes authored order and guards the item and invoker activation paths', async () => {
@@ -139,6 +287,10 @@ it('S4 S8 closes from an outside touch or the platform request', async () => {
 });
 
 it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the clear action', async () => {
+  const inputFocus = jest.spyOn(
+    (TextInput as unknown as { prototype: { focus: () => void } }).prototype,
+    'focus',
+  );
   const announce = spoken();
   await renderOverlay(
     <KiMenu open filterLabel="Search actions" clearLabel="Clear search">
@@ -152,6 +304,7 @@ it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the 
   expect(screen.queryByRole('radio')).toBeNull();
   await fireEvent(action('Clear search'), 'accessibilityTap');
   expect(filter.props.value).toBe('');
+  expect(inputFocus).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('radio')).toHaveLength(2);
   expect(announce).toHaveBeenLastCalledWith('Matching actions: 5');
 });
@@ -206,4 +359,50 @@ it('S17 clamps to the latest safe-area layout while its window measurement is st
   if (!viewport) throw new Error('Expected the safe-area child');
   await fireEvent(viewport, 'layout', layout(205, 165));
   expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 0, top: 0 });
+});
+
+it('S9 keeps the app action and menu items in the same native window when the host supplies a portal', async () => {
+  const portal = jest.fn((content: ReactNode) => content);
+  const save = jest.fn();
+  await renderOverlay(
+    <>
+      <KiMenu open portal={portal}>
+        {choices}
+      </KiMenu>
+      <Pressable accessibilityRole="button" accessibilityLabel="Save" onPress={save} />
+    </>,
+  );
+  expect(portal).toHaveBeenCalled();
+  expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+  expect(screen.getByRole('menuitem', { name: 'Open file' })).toBeOnTheScreen();
+  await fireEvent.press(action('Save'));
+  expect(save).toHaveBeenCalledTimes(1);
+});
+
+it('S6 S12 maps Android focus from the filter and around disabled and filtered actions', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const target = mockScreenReaderTarget('Archive');
+  const select = jest.fn();
+  try {
+    await renderOverlay(
+      <KiMenu open filterLabel="Find action" onKiSelect={select}>
+        <KiMenuItem value="open">Open</KiMenuItem>
+        <KiMenuItem value="blocked" disabled>
+          Blocked
+        </KiMenuItem>
+        <KiMenuItem value="archive">Archive</KiMenuItem>
+      </KiMenu>,
+    );
+    expect(screen.getByRole('menuitem', { name: 'Open' })).toHaveProp(
+      'nextFocusDown',
+      target.nativeTag,
+    );
+    const filter = screen.getByLabelText('Find action');
+    await fireEvent.changeText(filter, 'arch');
+    expect(filter).toHaveProp('nextFocusDown', target.nativeTag);
+    await fireEvent(screen.getByRole('menuitem', { name: 'Archive' }), 'focus');
+    expect(select).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
 });

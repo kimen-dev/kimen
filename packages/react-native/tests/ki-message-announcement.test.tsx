@@ -14,6 +14,21 @@ function Result() {
   return <Text>Custom chart</Text>;
 }
 
+it('S10 announces both rendered parts of a reusable literal iterable once', async () => {
+  const spoken = announce();
+  const parts = new Set(['Build ready.', 'Next step.']);
+  const chat = (streaming: boolean) => (
+    <KiConversation>
+      <KiMessage streaming={streaming}>{parts}</KiMessage>
+    </KiConversation>
+  );
+  const view = await renderNavigation(chat(true), messageGroups);
+  expect(screen.getByText('Build ready.')).toBeOnTheScreen();
+  expect(screen.getByText('Next step.')).toBeOnTheScreen();
+  await view.rerender(navigationThemed(chat(false), messageGroups));
+  expect(spoken.mock.calls).toEqual([['Assistant said. Build ready. Next step.', { queue: true }]]);
+});
+
 it('S10 announces the plain body in authored Text when the stream completes', async () => {
   const spoken = announce();
   const chat = (streaming: boolean) => (

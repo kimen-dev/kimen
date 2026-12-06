@@ -1,6 +1,6 @@
 ---
 title: Your components with Kimen
-description: Ship your own web component with Kimen tokens and offer it through your GenUI catalog.
+description: Offer your own web and native components through the same Kimen GenUI catalog.
 ---
 
 Keep the component, its styles and its GenUI definition in your app’s
@@ -251,3 +251,284 @@ in a closed-tree prompt.
 This path applies to web surfaces you render with `@kimen/catalog`. The
 [MCP Apps adapter](/docs/guides/mcp-apps/) uses the built-in catalog for its
 surfaces and bridge.
+
+## Offer the same component on React Native
+
+Move the catalog definition and its successful `createCatalog` result to
+a shared app module so web, native and the emitter use the same contract.
+The browser's custom element registration stays in the web entry. In the
+native entry, register your React Native view under the same tag on each
+surface that should offer it.
+
+Use the entry object from the catalog you pass to the surface. If you call
+`restrictCatalog`, use the resulting entry and map its remaining members.
+Map each prop, slot and event to a distinct React prop. Use `''` for the
+default slot and `{}` when the catalog declares no members of that kind.
+Slot props receive React nodes, with literal strings displayed as themed
+native text. An event prop receives a callback. Pass the event detail object
+directly to that callback so the renderer can project its declared fields.
+List the provider groups your view uses in `themeGroups`. Use `[]` for
+a view that reads only semantic tokens.
+
+You can map a guarded accessibility prop such as `aria-label` directly to
+`accessibilityLabel`. A catalog prop with `format: 'idref'` can point to
+an app-owned node within the same subtree. Forward the target's
+renderer-supplied `nativeID` to its native view and pass the mapped reference
+to `accessibilityLabelledBy` on Android. React Native exposes label
+references on Android. Use an explicit `accessibilityLabel` for names on
+both platforms. For entries with `events: {}`, a `click` mapping can handle
+an action bound by name.
+
+This example imports the standalone disclosure catalog from the shared app
+module. The view uses native `Pressable`, `Text` and `View` and exposes
+the open state to assistive technology.
+
+```tsx
+import { KiGenUiView } from '@kimen/react-native/genui';
+import type { GenUiRegistry } from '@kimen/react-native/genui';
+import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { Children, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { allowedUrlOrigins, catalog, tag } from './disclosure-catalog';
+import { deliveryPolicyLabel, disclosureLabel } from './messages';
+
+function Disclosure({
+  accessibilityLabel,
+  children,
+  emphasis,
+  href,
+  label,
+}: {
+  accessibilityLabel?: string;
+  children?: ReactNode;
+  emphasis?: 'quiet' | 'strong';
+  href?: string;
+  label?: ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const { tokens } = useKimenTheme();
+  const name = accessibilityLabel?.trim() || disclosureLabel;
+  const target = tokens['ki-control-size-touch'];
+  const targetStyle = { minHeight: target, minWidth: target };
+  return (
+    <View
+      style={{
+        backgroundColor: emphasis === 'strong'
+          ? tokens['ki-surface-primary-low-em']
+          : tokens['ki-surface-s1'],
+        padding: tokens['ki-spacing-standard-inset'],
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        accessibilityState={{ expanded }}
+        style={targetStyle}
+        onPress={() => setExpanded(!expanded)}
+      >
+        {Children.count(label) ? label : <Text allowFontScaling>{name}</Text>}
+      </Pressable>
+      {expanded && <View>{children}</View>}
+      {expanded && href && (
+        <Pressable
+          accessibilityRole="link"
+          style={targetStyle}
+          onPress={() => void Linking.openURL(href).catch(() => undefined)}
+        >
+          <Text style={{ color: tokens['ki-text-high-em'] }}>{deliveryPolicyLabel}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const catalogEntry = catalog.components[tag];
+if (catalogEntry === undefined) throw new Error('Missing disclosure catalog entry.');
+
+const registry = {
+  [tag]: {
+    component: Disclosure,
+    themeGroups: [],
+    consumer: {
+      catalogEntry,
+      props: { emphasis: 'emphasis', destination: 'href', 'aria-label': 'accessibilityLabel' },
+      slots: { label: 'label', '': 'children' },
+      events: {},
+    },
+  },
+} satisfies GenUiRegistry;
+
+const options = { catalog, registry, allowedUrlOrigins, closedTree: true };
+
+export function DeliverySurface({ spec }: { spec: unknown }) {
+  return (
+    <KimenThemeProvider theme={selectNativeTheme} density="touch">
+      <KiGenUiView spec={spec} options={options} onDiagnostic={console.warn} />
+    </KimenThemeProvider>
+  );
+}
+```
+
+Supply the same options to `createGenUiStream` to validate progressive
+subtrees. Full and streaming surfaces reject an unregistered tag, a mismatched
+mapping or a missing provider group before its subtree mounts. Both apply
+the shared URL, action and budget rules. Give the emitter the same catalog
+and closed-tree setting. Import the core
+`@kimen/react-native/genui` entry and the views and token groups the
+surface uses so the app bundle includes just those implementations.
+
+## Serve your catalog in MCP Apps
+
+Build the View in your project and deploy its generated HTML with your MCP
+server. This example registers an order status badge, bundles its styles and
+uses a standalone catalog. Install `@kimen/adapter-mcp-apps`, `@kimen/catalog`,
+`@kimen/elements`, `@kimen/emitter`, `@kimen/tokens` and the build tool `esbuild`.
+
+Register the consumer element in `view.js` before starting the View. The
+adapter reads the catalog, selected glyphs and policy from the document and
+checks that the definitions and glyphs are available before handshaking.
+Register `ki-skeleton` and include its token sheet for the waiting state.
+The placeholder is View-owned. The catalog offers only `example-status`.
+
+```js title="view.js"
+import { startKimenSurface } from '@kimen/adapter-mcp-apps/view';
+import { defineCustomElement as defineSkeleton } from '@kimen/elements/ki-skeleton';
+
+class ExampleStatus extends HTMLElement {
+  static observedAttributes = ['label'];
+
+  connectedCallback() {
+    this.attributeChangedCallback();
+  }
+
+  attributeChangedCallback() {
+    const status = document.createElement('output');
+    status.textContent = this.getAttribute('label') ?? '';
+    this.replaceChildren(status);
+  }
+}
+
+customElements.define('example-status', ExampleStatus);
+defineSkeleton();
+startKimenSurface();
+```
+
+```css title="view.css"
+@import '@kimen/tokens/css/core';
+@import '@kimen/tokens/css/ki-skeleton';
+
+example-status {
+  display: block;
+  padding: var(--ki-space-md);
+  color: var(--ki-text-high-em);
+  background-color: var(--ki-surface-s1);
+}
+```
+
+Run `node build.mjs` to write the self-contained document. Include every
+custom element and glyph your catalog offers in the View bundle. To offer
+Kimen tags, extend or select from the built-in catalog and include the
+matching definitions and token sheets. Their props, slots and event contracts
+stay fixed. Keep JavaScript, CSS, fonts and other assets self-contained.
+
+```js title="build.mjs"
+import { writeFile } from 'node:fs/promises';
+import { createKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
+import { createCatalog } from '@kimen/catalog';
+import { build } from 'esbuild';
+
+const tag = 'example-status';
+const description = 'An order status badge.';
+const whenToUse = 'Show the status for one order.';
+const whenNotToUse = 'Keep essential instructions visible.';
+
+const registered = createCatalog({
+  components: {
+    [tag]: {
+      tag,
+      description,
+      whenToUse,
+      whenNotToUse,
+      props: {
+        label: { type: 'string', required: true, description: 'The current order status.' },
+        destination: { type: 'string', format: 'url', description: 'An order reference URL.' },
+      },
+      slots: {},
+      events: {},
+      propGuidance: [
+        { field: 'description', text: description, props: [], closedSafe: true },
+        { field: 'whenToUse', text: whenToUse, props: [], closedSafe: true },
+        { field: 'whenNotToUse', text: whenNotToUse, props: [], closedSafe: true },
+      ],
+    },
+  },
+});
+if (!registered.ok) throw new Error(JSON.stringify(registered.issues));
+
+const [script, style] = await Promise.all(
+  ['view.js', 'view.css'].map(async (entry) => {
+    const { outputFiles } = await build({
+      entryPoints: [entry],
+      bundle: true,
+      format: 'iife',
+      target: 'es2022',
+      legalComments: 'none',
+      minify: true,
+      write: false,
+    });
+    return outputFiles[0].text;
+  }),
+);
+
+const artifact = createKimenSurfaceArtifact({
+  catalog: registered.catalog,
+  closedTree: true,
+  allowedUrlOrigins: ['https://docs.example'],
+  icons: [],
+  script,
+  style,
+});
+await writeFile('order-status.html', artifact.document);
+```
+
+On the server, load the artifact and declare the resource and tool metadata
+together. Use `surface.catalog` for the agent offer. If your catalog offers glyphs,
+pass `surface.icons` to the emitter. This status badge offers no glyphs.
+Use `surface.policy.closedTree` to apply the artifact’s tree policy to the offer.
+Run `surface.validate()` before returning each complete result, including
+the result paired with a live batch.
+
+```js title="server.mjs"
+import { readFile } from 'node:fs/promises';
+import { defineKimenSurface, surfaceToolResult } from '@kimen/adapter-mcp-apps';
+import { readKimenSurfaceArtifact } from '@kimen/adapter-mcp-apps/surface-artifact';
+import { uiSpecTool } from '@kimen/emitter/compact';
+
+const html = await readFile(new URL('./order-status.html', import.meta.url), 'utf8');
+const artifact = readKimenSurfaceArtifact(html);
+export const surface = defineKimenSurface({ name: 'order-status', artifact });
+
+export const offer = uiSpecTool(surface.catalog, { closedTree: surface.policy.closedTree });
+if (!offer.ok) throw new Error(JSON.stringify(offer.issues));
+
+export function orderResult(spec) {
+  const verdict = surface.validate(spec);
+  if (!verdict.ok) throw new Error(JSON.stringify(verdict.diagnostics));
+  return surfaceToolResult(spec, 'Current order status');
+}
+```
+
+Register `surface.resource` and put `surface.toolMeta` on its render tool.
+If the catalog offers events, register `surface.actionTool` and validate
+each action on the server. The SHA-256 version in the resource URI changes
+with the document, so cached Views keep using the catalog and policy they
+shipped with. Rebuild the View when you update the adapter. The host network
+allowlists are empty. `allowedUrlOrigins`
+filters spec values and grants the View no network access. Malformed updates
+leave the displayed surface intact at any revision. A valid update on a stale
+revision can recover using the complete spec.
+
+Use [MCP Apps](/docs/guides/mcp-apps/) for registration and tool result
+examples.

@@ -88,6 +88,10 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
   static const std::unordered_map<std::string, YGGutter> gaps{
     {"gap", YGGutterAll}, {"rowGap", YGGutterRow}, {"columnGap", YGGutterColumn},
   };
+  static const std::unordered_map<std::string, YGEdge> positions{
+    {"start", YGEdgeStart}, {"end", YGEdgeEnd}, {"top", YGEdgeTop}, {"bottom", YGEdgeBottom},
+    {"left", YGEdgeLeft}, {"right", YGEdgeRight}, {"inset", YGEdgeAll},
+  };
   static const std::unordered_map<std::string, YGEdge> edges{
     {"", YGEdgeAll}, {"Block", YGEdgeVertical}, {"Inline", YGEdgeHorizontal},
     {"Vertical", YGEdgeVertical}, {"Horizontal", YGEdgeHorizontal},
@@ -105,10 +109,8 @@ void applyStyle(YGNodeRef node, const std::string& property, const std::string& 
     YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
   } else if (property == "position") {
     if (value == "absolute") YGNodeStyleSetPositionType(node, YGPositionTypeAbsolute);
-  } else if (property == "start" || property == "end" || property == "top" || property == "bottom") {
-    const auto edge = property == "start" ? YGEdgeStart : property == "end" ? YGEdgeEnd
-      : property == "top" ? YGEdgeTop : YGEdgeBottom;
-    YGNodeStyleSetPosition(node, edge, length(value));
+  } else if (const auto edge = positions.find(property); edge != positions.end()) {
+    YGNodeStyleSetPosition(node, edge->second, length(value));
   } else if (property == "alignItems") {
     YGNodeStyleSetAlignItems(node, alignment.at(value));
   } else if (property == "alignSelf") {
@@ -153,7 +155,8 @@ float offset(const std::vector<LayoutNode>& nodes, int index, float (*coordinate
 
 int main(int argc, char** argv) {
   const bool measureBounds = argc == 3;
-  if (!measureBounds && argc != 5) return 2;
+  const bool allTextBounds = argc == 6 && std::string(argv[5]) == "all";
+  if (!measureBounds && argc != 5 && !allTextBounds) return 2;
 
   // Yoga receives the rendered layout. Only text shaping uses deterministic
   // metrics, with a 0.55 em advance and the rendered scaled line height.
@@ -189,7 +192,8 @@ int main(int argc, char** argv) {
       YGNodeSetMeasureFunc(node, measureText);
     }
   }
-  if (!measureBounds && (note < 0 || body < 0 || glyph < 0 || text < 0)) return 2;
+  const bool textOnly = !measureBounds && note < 0 && body < 0 && glyph < 0;
+  if (!measureBounds && (text < 0 || (!textOnly && (note < 0 || body < 0 || glyph < 0)))) return 2;
 
   const auto root = nodes.front().node;
   YGNodeCalculateLayout(
@@ -202,8 +206,10 @@ int main(int argc, char** argv) {
     std::cout << left << ' ' << top << ' ' << left + YGNodeLayoutGetWidth(node) << ' '
               << top + YGNodeLayoutGetHeight(node) << '\n';
   };
-  if (measureBounds) {
+  if (measureBounds || allTextBounds) {
     for (int index = 0; index < static_cast<int>(nodes.size()); ++index) printBounds(index);
+  } else if (textOnly) {
+    printBounds(text);
   } else {
     for (const int index : {note, body, glyph, text}) printBounds(index);
   }

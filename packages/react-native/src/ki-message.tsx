@@ -22,11 +22,13 @@ import { conversationMessage } from './conversation-markers.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { announceFeedback } from './feedback-announcement.js';
 import { formInk } from './form-contrast.js';
+import { gradientPaint } from './gradient-paint.js';
 import { resolveKiMessageProps } from './generated/ki-message.js';
 import type { KiMessageProps } from './generated/ki-message.js';
 import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useOverlayValue } from './overlay-value.js';
+import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMessageFeedback, KiMessageProps } from './generated/ki-message.js';
@@ -55,9 +57,11 @@ export function KiMessage(props: KiMessageProps) {
     showActionsLabel,
     streaming,
   } = resolveKiMessageProps(props);
-  const { direction, increasedContrast, tokens } = useComponentTheme('ki-conversation');
+  const { direction, increasedContrast, reducedTransparency, tokens } =
+    useComponentTheme('ki-conversation');
   const earlier = use(ConversationTranscript);
   const [disclosed, setDisclosed] = useState(false);
+  const { hovered, pointer } = usePointerHover();
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
   const name = messageAuthor(role, author);
@@ -66,7 +70,7 @@ export function KiMessage(props: KiMessageProps) {
   const toolbar = assistant && actionsLabel?.trim();
   const branches = assistant ? replyBranches(branchIndex ?? 1, branchCount ?? 1) : undefined;
   const status = branches ? replyBranchStatus(branches, branchStatusLabel ?? '') : '';
-  const shown = !earlier || disclosed || (!toolbar && !branches);
+  const shown = !earlier || hovered || disclosed || (!toolbar && !branches);
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -146,11 +150,16 @@ export function KiMessage(props: KiMessageProps) {
         user ? 'kimen-message-user' : event ? 'kimen-message-event' : 'kimen-message-assistant'
       }
       role="article"
+      {...(earlier && assistant ? pointer : undefined)}
       style={
         user
           ? {
               direction,
               backgroundColor: surface,
+              experimental_backgroundImage:
+                increasedContrast || reducedTransparency
+                  ? undefined
+                  : gradientPaint(tokens['ki-message-user-bg-image'], ink),
               alignSelf: 'flex-end',
               maxWidth: tokens['ki-layout-conversation-user-max-width'] as ViewStyle['maxWidth'],
               borderRadius: tokens['ki-message-radius'],
@@ -187,23 +196,14 @@ export function KiMessage(props: KiMessageProps) {
         ))}
       {event && <View style={{ ...rule, flex: 1 }} />}
       <View style={{ flex: user ? undefined : 1, minWidth: zero, gap }}>
-        <Text
+        <View
           {...passiveAccessibility()}
           role="heading"
           accessibilityLabel={name}
           accessibilityState={{ busy: streaming }}
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            top: zero,
-            bottom: zero,
-            start: zero,
-            end: zero,
-            color: tokens['ki-text-none'],
-          }}
-        >
-          {name}
-        </Text>
+          style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
+        />
         <View
           style={{
             flexDirection: 'row',

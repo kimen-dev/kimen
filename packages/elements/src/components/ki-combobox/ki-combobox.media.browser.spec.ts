@@ -1,5 +1,5 @@
+import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:095-ki-combobox
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -42,23 +42,15 @@ async function open(attributes = '') {
   await expect.element(page.getByRole('listbox')).toBeVisible();
 }
 
-if (browserCheckApplies('forced-colors')) {
-  it('S14 outlines the active choice in forced colors', async (context) => {
-    await browser.emulateForcedColors('active');
-    await open();
-    await settleFrames(2);
-    if (
-      !matchMedia('(forced-colors: active)').matches &&
-      !navigator.userAgent.includes('Chrome/')
-    ) {
-      context.skip('The browser cannot apply a forced palette under emulation');
-    }
-    expect(matchMedia('(forced-colors: active)').matches).toBe(true);
-    const style = getComputedStyle(page.getByRole('option', { name: 'Ana' }).element());
-    expect(style.outlineStyle).toBe('solid');
-    expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
-  });
-}
+it('S14 outlines the active choice in forced colors', async (context) => {
+  await browser.emulateForcedColors('active');
+  await open();
+  await settleFrames(2);
+  await requireForcedColorsQuery(context);
+  const style = getComputedStyle(page.getByRole('option', { name: 'Ana' }).element());
+  expect(style.outlineStyle).toBe('solid');
+  expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
+});
 
 it('S15 presents the loading text and slows its spinner under reduced motion', async () => {
   await browser.emulateReducedMotion('no-preference');

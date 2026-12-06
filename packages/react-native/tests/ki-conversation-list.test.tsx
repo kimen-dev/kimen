@@ -157,6 +157,29 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
   }
 });
 
+it('S4 paints the shared focus ring on conversation search', async () => {
+  await renderNavigation(<KiConversationList items={items} searchable />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  const search = screen.getByLabelText('Search chats');
+  await fireEvent(search, 'focus');
+  expect(search).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(search, 'blur');
+  expect(search).not.toHaveStyle({ outlineWidth: 2 });
+});
+
+it('S5 paints and clears the shared outline on the rename editor opened from the row menu', async () => {
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': '#226699' },
+  });
+  await choose('Rename');
+  const editor = screen.getByLabelText('Chat name');
+  await fireEvent(editor, 'focus');
+  expect(editor).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  await fireEvent(editor, 'blur');
+  expect(editor).not.toHaveStyle({ outlineWidth: 2 });
+});
+
 it('S8 marks the current native link and routes it independently of button requests', async () => {
   const route = jest.fn();
   const open = jest.fn();
@@ -308,7 +331,7 @@ it('S8 does not route declarative or unsupported destinations', async () => {
 
 it.each([
   'https://example.com:99999/help',
-  'https://xn--a.example/help',
+  'https://xn--tešla.example/help',
   '\u0001//example.org/chart',
 ])('S8 keeps the malformed destination %s on the native open action', async (href) => {
   await withNativeURL(async () => {
@@ -339,4 +362,43 @@ it('S9 includes metadata in the native name independently of VoiceOver hints', a
   expect(screen.getByText('4 Dec · Ada')).toBeOnTheScreen();
   expect(action('Release notes, 4 Dec · Ada, current page')).toBeOnTheScreen();
   expect(action('Release notes, 2 Dec · Sam')).toBeOnTheScreen();
+});
+
+it.each([
+  ['4 Dec · Ada', 'Pin', { id: 'release', pinned: true }],
+  ['2 Dec · Sam', 'Unpin', { id: 'chart', pinned: false }],
+] as const)(
+  'S4 S9 opens options for the matching conversation named by %s',
+  async (metadata, label, detail) => {
+    const pin = jest.fn();
+    await renderNavigation(
+      <KiConversationList
+        items={[
+          { ...items[0], metadata: '4 Dec · Ada' },
+          { ...items[1], title: 'Release notes', metadata: '2 Dec · Sam' },
+        ]}
+        onKiPin={pin}
+      />,
+      groups,
+      noMotion,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: `Options for Release notes, ${metadata}` }),
+    );
+    await fireEvent.press(screen.getByRole('menuitem', { name: label }));
+    expect(pin.mock.calls).toEqual([[detail]]);
+  },
+);
+
+it('S5 paints and clears the shared keyboard focus ring on history options', async () => {
+  const ring = '#226699';
+  await renderNavigation(<KiConversationList items={items} />, groups, {
+    tokens: { 'ki-focus-ring-color': ring },
+  });
+  const opener = action('Options for Release notes');
+  await fireEvent(opener, 'focus');
+  expect(opener).toHaveStyle({ outlineColor: ring });
+  await fireEvent(opener, 'blur');
+  expect(opener).not.toHaveStyle({ outlineColor: ring });
 });

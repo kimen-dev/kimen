@@ -154,6 +154,8 @@ const wrapperShells = Object.freeze([
   'packages/react/src/runtime.ts',
   'packages/react/src/next-client.ts',
   'packages/react/src/next-server.ts',
+  'packages/react/src/slot-url-policy.ts',
+  'packages/vue/src/dialog-container.ts',
 ]);
 
 const wrappers = Object.freeze([
@@ -276,22 +278,20 @@ function git(root, args, { allowFailure = false } = {}) {
 
 const lines = (source) => source.split(/\r?\n/u).filter(Boolean);
 
-function validateNativeThemeExports(root) {
-  const { exports } = JSON.parse(
-    readFileSync(resolve(root, 'packages/react-native/package.json'), 'utf8'),
-  );
+function validateNativeThemeExports(source, manifest) {
+  const { exports } = JSON.parse(source);
   const expected = nativeThemeExports(nativeTags);
   for (const [entry, targets] of Object.entries(expected)) {
     const actual = exports[entry];
     if (actual === undefined)
-      throw new Error(`generated sync native: missing theme export ${entry}`);
+      throw new Error(`generated sync native: missing theme export ${entry} in ${manifest}`);
     if (JSON.stringify(Object.entries(actual ?? {})) !== JSON.stringify(Object.entries(targets))) {
-      throw new Error(`generated sync native: invalid theme export ${entry}`);
+      throw new Error(`generated sync native: invalid theme export ${entry} in ${manifest}`);
     }
   }
   for (const entry of Object.keys(exports)) {
     if (entry.startsWith('./theme/') && !Object.hasOwn(expected, entry)) {
-      throw new Error(`generated sync native: orphan theme export ${entry}`);
+      throw new Error(`generated sync native: orphan theme export ${entry} in ${manifest}`);
     }
   }
 }
@@ -303,7 +303,14 @@ export function validateGeneratedSync({ root, group, executeGit = git }) {
       `generated sync group must be tokens, surfaces, catalog, native or wrappers; received ${String(group)}`,
     );
   }
-  if (group === 'native') validateNativeThemeExports(root);
+  if (group === 'native') {
+    const manifest = 'packages/react-native/package.json';
+    // The build can rewrite the working manifest before this gate runs.
+    const indexed = executeGit(root, ['show', `:${manifest}`]).stdout;
+    validateNativeThemeExports(indexed, 'the indexed manifest');
+    const working = readFileSync(resolve(root, manifest), 'utf8');
+    if (working !== indexed) validateNativeThemeExports(working, 'the working manifest');
+  }
   const required = new Set(contract.required);
   for (const path of contract.required) {
     const result = executeGit(root, ['ls-files', '--error-unmatch', '--', path], {

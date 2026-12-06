@@ -41,6 +41,8 @@ Feature: Inspect and act on native data composites
 
 ## Native applicability
 
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
+
 ### ki-chart
 
 | Web S-ID | Native applicability | Outcome or reason |
@@ -48,7 +50,7 @@ Feature: Inspect and act on native data composites
 | S1 | Applies | SVG draws vertical, grouped, stacked and horizontal bars. |
 | S2 | Applies | Line, area and scatter geometry use the shared axes. |
 | S3 | Applies | The ring, total and named shares identify the parts. |
-| S4 | Adapted | Tap inspects and selects in one action. Values appear inline without hover. |
+| S4 | Adapted | With native pointer delivery enabled, pointing previews category values. Activation commits the datum and emits the selection. On a stock host, tapping a band renders the selected reading and emits the selection. |
 | S5 | Adapted | The platform traverses individually named values in View data. Activation selects. |
 | S6 | Adapted | View data toggles a named native list of values. |
 | S7 | Applies | The app resolves the named dataset. |
@@ -70,9 +72,9 @@ Feature: Inspect and act on native data composites
 | S23 | Applies | Conversion and drop-off use the same ratios. |
 | S24 | Adapted | The native data list exposes bin counts and reference values. |
 | S25 | Applies | Combo marks and values share a single measure scale. |
-| S26 | Adapted | The platform traverses the declared axis order. Each axis exposes its scores. |
+| S26 | Adapted | The platform traverses the declared axis order. Each axis exposes its scores, and the shared plot paints the axis labels with a chart-surface halo above the marks. |
 | S27 | Adapted | The platform traverses node and flow actions in reading order. |
-| S28 | Adapted | The native data list names each flow and its value. |
+| S28 | Adapted | The native data list names each flow and its value. The shared plot paints the node labels with a chart-surface halo above idle and active flows. |
 | S29 | Not applicable | Guarded spec validation belongs to GenUI. |
 | S30 | Adapted | A native theme override repaints the first chart color. |
 | S31 | Applies | Incomplete radar data displays the description and empty message. |
@@ -92,10 +94,10 @@ Feature: Inspect and act on native data composites
 | S9 | Adapted | The platform traverses each sort action and dispatches activation. |
 | S10 | Adapted | The platform traverses each enabled checkbox and dispatches activation. |
 | S11 | Adapted | The native scroll view owns traversal and scrolling. There is no authored arrow handler. |
-| S12 | Adapted | A caption names the table. Android exposes both header types as native headings for TalkBack. iOS retains column and row header roles. Activating a sortable heading requests sorting, with the current direction exposed as words. HTML scope associations are unavailable in the native tree. |
+| S12 | Applies | The caption and headings remain named. Values carry row and column context without absorbing interactive cell controls. |
 | S13 | Applies | Both selection labels use the supplied text. |
 | S14 | Adapted | Density sets minimum heights. Rows grow with text, and numeric cells align at the logical end. |
-| S15 | Adapted | Native sticky headers use a generated surface. CSS background images and backdrop filters have no native equivalent here. |
+| S15 | Applies | The sticky table uses separate fill and linear-gradient tokens for the frame and heading row. |
 | S16 | Adapted | Token-backed focus and selection indicators remain distinct in native increased contrast. |
 | S17 | Applies | The placeholder is static. |
 | S18 | Adapted | Native sort and selection surfaces have a minimum 44 dp target. |

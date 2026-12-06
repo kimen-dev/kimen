@@ -2,9 +2,10 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import type { CDPSession } from '@vitest/browser-playwright';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { cdp, commands, page, userEvent } from 'vitest/browser';
+import { cdp, commands, page, server, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { defineCustomElement } from '../../../dist/components/ki-details.js';
 
@@ -14,6 +15,12 @@ const fixture = document.createElement('main');
 const browserCommands = commands as unknown as {
   ariaSnapshot: (selector: string) => Promise<string>;
   emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+  verifyDetailsTextSearch: (
+    kind: 'ordinary' | 'marked',
+  ) => Promise<
+    | { unsupported: string }
+    | { match: string; initialOpen: string | null; initialHidden: string | null; evidence: string }
+  >;
 };
 
 beforeAll(() => {
@@ -170,20 +177,32 @@ it('S8 tabs past a disabled summary to visible focus', async () => {
   expect(Number.parseFloat(getComputedStyle(enabled).outlineWidth)).toBeGreaterThan(0);
 });
 
+const richDisclosure =
+  '<ki-details id="rich" summary="Fallback label"><h2 slot="summary">Workspace settings</h2>' +
+  '<p>Change who can join the workspace.</p></ki-details>';
+
 it('S9 preserves the rich heading and exposes native expansion without a named icon', async () => {
-  const { panel, summary } = await mount(
-    '<ki-details id="rich" summary="Fallback label"><h2 slot="summary">Workspace settings</h2>' +
-      '<p>Change who can join the workspace.</p></ki-details>',
-  );
+  const { panel, summary } = await mount(richDisclosure);
   const heading = summary.querySelector('slot')?.assignedElements()[0];
   expect(heading?.localName).toBe('h2');
   expect(heading?.textContent).toBe('Workspace settings');
   expect(summary.querySelector('ki-icon')?.getAttribute('aria-hidden')).toBe('true');
   expect(summary.hasAttribute('aria-expanded')).toBe(false);
-  const expectExpanded = async (expanded: boolean): Promise<void> => {
-    expect(panel.open).toBe(expanded);
-    if (!navigator.userAgent.includes('Chrome/')) return;
+  expect(panel.open).toBe(false);
+  await userEvent.click(summary);
+  expect(panel.open).toBe(true);
+  const snapshot = await browserCommands.ariaSnapshot('#rich');
+  expect(snapshot).toContain('Workspace settings');
+  expect(snapshot).not.toContain('Fallback label');
+  await expectAccessible(fixture);
+});
 
+it('S9 reflects the native expanded state in Chromium’s accessibility tree', async (context) => {
+  if (server.browser !== 'chromium') {
+    markBrowserNotApplicable(context, 'chromium-ax-tree');
+  }
+  const { summary } = await mount(richDisclosure);
+  const expectAxExpanded = async (expanded: boolean): Promise<void> => {
     const session: CDPSession = cdp();
     const { frameTree } = await session.send('Page.getFrameTree');
     const testerUrl = window.location.href.split('#')[0];
@@ -203,13 +222,9 @@ it('S9 preserves the rich heading and exposes native expansion without a named i
     ).toBe(true);
   };
 
-  await expectExpanded(false);
+  await expectAxExpanded(false);
   await userEvent.click(summary);
-  await expectExpanded(true);
-  const snapshot = await browserCommands.ariaSnapshot('#rich');
-  expect(snapshot).toContain('Workspace settings');
-  expect(snapshot).not.toContain('Fallback label');
-  await expectAccessible(fixture);
+  await expectAxExpanded(true);
 });
 
 it('S10 reflects a native reveal of the closed answer', async () => {
@@ -224,28 +239,75 @@ it('S10 reflects a native reveal of the closed answer', async () => {
   await expectCollapsed(panel, summary);
 
   // Exercise the native state change the browser uses to reveal a matching
-  // ancestor. Browser chrome Find is covered by the manual walkthrough.
+  // ancestor. The separate search fixture verifies the native match.
   panel.open = true;
   await expect.poll(() => host.hasAttribute('open')).toBe(true);
   await expect.poll(() => states.slice()).toEqual([true]);
 });
 
-if (navigator.userAgent.includes('Chrome/')) {
-  it('S10 reveals a closed native disclosure during fragment navigation', async () => {
-    const { host } = await mount(
-      '<a href="#details-find-target">Go to permissions</a>' +
-        '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
-    );
-    const initialUrl = window.location.href;
-    try {
-      await page.getByRole('link', { name: 'Go to permissions' }).click();
-      await expect.poll(() => host.open).toBe(true);
-      await expect.element(page.getByText('Guests inherit access.')).toBeVisible();
-    } finally {
-      window.history.replaceState(null, '', initialUrl);
-    }
-  });
-}
+// The HTML ancestor revealing algorithm follows the flat tree through slots.
+// https://html.spec.whatwg.org/multipage/interaction.html#ancestor-revealing-algorithm
+it('S10 native fragment navigation reveals a slotted answer', async () => {
+  fixture.innerHTML =
+    '<a href="#native-find-target">Go to the answer</a>' +
+    '<div id="slotted-disclosure"><p id="native-find-target">Slotted answer</p></div>';
+  const owner = fixture.querySelector('#slotted-disclosure');
+  if (!owner) throw new Error('Missing slotted disclosure probe');
+  const shadow = owner.attachShadow({ mode: 'open' });
+  shadow.innerHTML = '<details><summary>Permissions</summary><div><slot></slot></div></details>';
+  const panel = shadow.querySelector('details');
+  if (!panel) throw new Error('Missing native details probe');
+  const initialUrl = window.location.href;
+  try {
+    expect(panel.open).toBe(false);
+    await page.getByRole('link', { name: 'Go to the answer' }).click();
+    await expect.poll(() => window.location.hash).toBe('#native-find-target');
+    await expect.poll(() => panel.open).toBe(true);
+    await expect.element(page.getByText('Slotted answer')).toBeVisible();
+  } finally {
+    window.history.replaceState(null, '', initialUrl);
+  }
+});
+
+it('S10 reveals a closed native disclosure during fragment navigation', async () => {
+  const { host, panel, summary } = await mount(
+    '<a href="#details-find-target">Go to permissions</a>' +
+      '<ki-details summary="Permissions"><p id="details-find-target">Guests inherit access.</p></ki-details>',
+  );
+  const initialUrl = window.location.href;
+  try {
+    const states = toggles(host);
+    await expectCollapsed(panel, summary);
+    await page.getByRole('link', { name: 'Go to permissions' }).click();
+    await expect.poll(() => window.location.hash).toBe('#details-find-target');
+    await expect.poll(() => panel.open).toBe(true);
+    await expect.poll(() => host.hasAttribute('open')).toBe(true);
+    await expect.poll(() => states).toEqual([true]);
+    await expect.element(page.getByText('Guests inherit access.')).toBeVisible();
+  } finally {
+    window.history.replaceState(null, '', initialUrl);
+  }
+});
+
+it.for([
+  { kind: 'ordinary', hidden: null, beforematch: [] },
+  { kind: 'marked', hidden: 'until-found', beforematch: [true] },
+] as const)(
+  'S10 reveals the matching $kind answer during native text search',
+  async ({ kind, hidden, beforematch }) => {
+    const result = await browserCommands.verifyDetailsTextSearch(kind);
+    if ('unsupported' in result) throw new Error(result.unsupported);
+    expect(result.initialOpen).toBeNull();
+    expect(result.initialHidden).toBe(hidden);
+    expect(result.match).toBe('Guests inherit workspace permissions');
+    expect(JSON.parse(result.evidence)).toEqual({
+      beforematch,
+      toggles: [true],
+      open: true,
+      reflected: true,
+    });
+  },
+);
 
 it('S11 reads the surface, backdrop and hover color from theme tokens', async () => {
   const image = 'linear-gradient(rgb(255, 255, 255), rgb(220, 220, 220))';

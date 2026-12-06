@@ -241,6 +241,9 @@ async function prepareBrowserFixtures() {
     const sheets = tokenStylesheets(result.components.map(({ tag }) => tag)).map((specifier) =>
       specifier.split('/').at(-1),
     );
+    if ('extraSheets' in fixture) {
+      sheets.push(...fixture.extraSheets.filter((sheet) => !sheets.includes(sheet)));
+    }
     const links = sheets.map(
       (sheet) => `<link rel="stylesheet" href="/__kimen_ssr__/tokens/${sheet}.css">`,
     );

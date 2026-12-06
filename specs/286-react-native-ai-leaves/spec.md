@@ -16,9 +16,9 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
-| Assistive-tech outcome | S3, S6 | |
+| Assistive-tech outcome | S3, S6, S7 | |
 | Form participation | | These views do not collect form values. |
 | Theming | | Reuses the web theming scenarios mapped below. |
 
@@ -65,21 +65,41 @@ Feature: Native AI views use application-owned capabilities
     When the reader activates Read
     Then the summary reports its expanded state
     And the supporting detail appears after the summary
+
+  # S7
+  Scenario: A copy action with an empty caption keeps its default name
+    Given a native copy control with a textless caption and a clipboard writer
+    When the reader activates the default-named Copy action
+    Then the writer receives the exact value once
+
+  # S8
+  Scenario: Closing a details window preserves the disclosure draft
+    Given a native disclosure with a draft and an open details window
+    When the reader closes the details window
+    Then the details window is dismissed and the disclosure is collapsed
+    And the draft is available when the disclosure is reopened
 ```
 
 ## Native applicability
+
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
 
 Keyboard activation uses each platform’s focus engine. Disclosure views in
 this lot render inline. Their summaries stay mounted while content opens or
 closes. Screen-reader output, hardware focus and 200% layout need device
 verification.
 
-Collapsed disclosure bodies stay mounted and hidden to preserve child state.
-A host-authored `Modal` inside a disclosure opens a separate native window.
-The host gates its `visible` prop with the committed `open` from `onKiToggle`
-where available, or drives both props from its own state for host-driven
-transitions. Tool call summaries toggle the inline body. A separate
-host-owned trigger controls the overlay.
+Collapsed bodies stay mounted and hidden, preserving their inline state.
+A React Native modal window follows its owner's `visible` prop. A collapse
+leaves an independently owned window open until its owner dismisses it. Supply
+a Close action inside the window and handle Android Back through
+`onRequestClose`. The app can use the same close handler to collapse the
+disclosure and can gate window visibility on the disclosure's open state.
+[React Native Modal API](https://reactnative.dev/docs/modal)
+
+| Native S-ID | Applicability | Native outcome |
+| --- | --- | --- |
+| S7 | Adapted | The window owner dismisses the modal through its Close action or Android Back. A host that owns both states can collapse the disclosure from that handler. The mounted body keeps its draft. |
 
 ### ki-copy-button
 
@@ -92,39 +112,39 @@ host-owned trigger controls the overlay.
 | S5 | Adapted | Platform focus traversal and activation replace DOM key dispatch. |
 | S6 | Adapted | The fixed glyph box changes glyph while the control keeps its name. |
 | S7 | Adapted | The shared timeout restores idle feedback. |
-| S8 | Not applicable | Native copy controls have no HTML form association. |
+| S8 | Applies | Copy reports success separately from KiForm submission and contributes no form data. |
 | S9 | Adapted | Native theme success ink colors the check glyph. |
 | S10 | Not applicable | Native guarded catalog dispatch is future work. |
-| S11 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
+| S11 | Adapted | With native pointer delivery enabled, the copy controls and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
-| S13 | Applies | The application callback receives the exact value and the copy control confirms success. |
+| S13 | Applies | The callback receives the exact value. The control uses the explicit accessibilityLabel or label, accessible caption text, or the localized default name. |
 | S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
 
 ### ki-code-block
 
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
-| S1 | Adapted | The header, gutter and highlights remain. Native source uses one syntax ink. |
+| S1 | Applies | Named TypeScript source renders distinct syntax runs, gutter and selected lines. |
 | S2 | Applies | The original text is readable without syntax colors or interpreted markup. |
 | S3 | Adapted | The current source is passed to the host clipboard writer, preserving whitespace. |
 | S4 | Applies | The line wraps within the code area. |
 | S5 | Adapted | A native horizontal scroll view owns traversal and scrolling. It is the only hardware stop in the Android code area, with copying available through the separate Copy action. iOS lines remain selectable. Verify Android Tab and D-pad traversal on a device. |
 | S6 | Adapted | Native focus and activation replace browser key dispatch. |
 | S7 | Adapted | The code surface exposes the caption and highlight hint. The visible header caption and gutter are hidden from assistive technology. Verify one caption entry in TalkBack on a device. |
-| S8 | Adapted | The highlight fill and marker use native tokens. Syntax-specific inks have no native rendering. |
-| S9 | Adapted | Native contrast mode replaces browser forced colors and the static surface needs no animation. |
+| S8 | Applies | Generated syntax inks and the highlight fill and marker accept theme overrides. |
+| S9 | Applies | The selected line marker and focused viewport outline remain visible in increased contrast and reduced motion. |
 | S10 | Applies | The header follows the interface direction and the code reads left to right. |
 | S11 | Adapted | The native target is at least 44 dp. |
 | S12 | Not applicable | Native guarded catalog dispatch is future work. |
-| S13 | Not applicable | Native renders plain monospaced text without a syntax grammar. |
-| S14 | Not applicable | Native renders plain monospaced text without a syntax grammar. |
+| S13 | Applies | The shared tokenizer distinguishes English Gherkin syntax in nested native text. |
+| S14 | Applies | The shared tokenizer colors Spanish Gherkin keywords while leaving conjunctions inside prose plain. |
 | S15 | Applies | The code area exposes the unchanged source text. |
-| S16 | Not applicable | Native renders plain monospaced text without syntax-specific inks. |
+| S16 | Applies | Native Gherkin keywords use the configured keyword ink. |
 | S17 | Adapted | Omitting the React override restores the generated default. |
-| S18 | Adapted | Hiding the header leaves plain monospace source. |
+| S18 | Applies | Hiding the header preserves syntax highlighting. |
 | S19 | Adapted | The native scroll surface keeps the name and the copy action remains independently accessible. |
-| S20 | Not applicable | Native renders plain monospaced text without syntax-specific weight. |
-| S21 | Adapted | Quaternary rest and press paint carry over. Pointer hover is a web interaction. The default Material 3 copy action stays flat in both schemes on Android API 24–27. |
+| S20 | Applies | The keyword weight token styles keywords while ordinary text inherits its weight. |
+| S21 | Adapted | With native pointer delivery enabled, the code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
 
@@ -151,7 +171,7 @@ host-owned trigger controls the overlay.
 | S7 | Applies | The summary uses the localized label with the elapsed seconds. |
 | S8 | Applies | The summary and steps use the supplied colors. |
 | S9 | Applies | "Thinking…" is readable and still. |
-| S10 | Adapted | Native contrast mode replaces browser forced colors. |
+| S10 | Applies | Increased contrast preserves the summary ink and the open disclosure rule. |
 | S11 | Applies | The step rule is at the right edge of the content. |
 | S12 | Adapted | The summary target uses the native 44 dp token. |
 | S13 | Adapted | Two native activations close the summary. Summary text is nonselectable. |
@@ -163,13 +183,13 @@ host-owned trigger controls the overlay.
 | --- | --- | --- |
 | S1 | Applies | The title, tool id, Done status and 1.2-second duration identify the call. |
 | S2 | Applies | The call is expanded and its error message is visible. |
-| S3 | Adapted | The call stays collapsed and the Failed status is visible. If an error payload supplies a separate native window, the host gates it with its controlled open state. |
-| S4 | Adapted | Platform activation toggles the same focusable summary. The body stays mounted while collapsed, and one-shot payloads survive retries after initial suspension. Distinct authored iterables keep separate payloads even when they return the same cursor. The host supplies a separate trigger for a tool call's overlay. |
+| S3 | Adapted | Failed remains visible and the inline body is hidden. An independent native window stays open until its owner dismisses it. |
+| S4 | Adapted | The focusable summary expands and collapses the mounted body. The modal owner closes an independent window using its Close action or Android Back. Drafts survive collapse. One-shot payloads survive disclosure changes and retries after initial suspension. |
 | S5 | Applies | Assistive technology can read "run_tests", "Running" and the expanded state. |
 | S6 | Adapted | The host callback carries one status transition for the application log. |
 | S7 | Adapted | The host supplies the retry action directly. The caller still owns status. |
 | S8 | Applies | The disclosure and its code payload use the assigned backgrounds. |
-| S9 | Adapted | Native contrast and focus paint replace browser forced colors. |
+| S9 | Applies | The running label and focus outline remain visible in increased contrast. |
 | S10 | Applies | The Running text is visible and the activity indicator is static. |
 | S11 | Applies | The tool identity and status follow the interface reading order. |
 | S12 | Adapted | The summary target uses the native 44 dp token. |
@@ -187,7 +207,7 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The steps appear in order and progress reports one of two. |
-| S2 | Adapted | The native action uses platform focus and activation. On Android API 24–27, the Material 3 approval uses token-derived elevation. |
+| S2 | Applies | Android Enter and Space activate the approval through the native click path. RN 0.88 hosts with key-event delivery also show pressed paint between key down and key up. On iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation for resting and pressed paint. |
 | S3 | Adapted | The foundation announcement API reports each new running summary. |
 | S4 | Applies | Both outcomes are available as text. |
 | S5 | Applies | The enclosure uses the assigned background. |
@@ -207,9 +227,9 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Not applicable | Citation markers and citation-driven ordering belong to phase B. |
-| S2 | Adapted | Both links show the parsed hostname and any supplied snippets. The list passes each parsed result to its card for display and dispatch. International hosts follow the ki-source matrix. |
-| S3 | Not applicable | Citation hover belongs to phase B. |
-| S4 | Adapted | Disallowed destinations and international labels outside the validated subset are omitted from the native list and count. This includes malformed A-labels. Citation rendering belongs to phase B. |
+| S2 | Applies | Both links show their canonical hostnames and any supplied snippets. The displayed hostname and the dispatched absolute URL come from the same parse. |
+| S3 | Adapted | With native pointer delivery enabled, a citation previews the source title and domain on hover without focus transfer or a modal. Activation opens citation details on a stock host. |
+| S4 | Adapted | The list omits disallowed destinations, including invalid international hostnames, from both the links and the count. It also omits network-path references such as `//protocol.relative.invalid` because native has no document base (spec 277). |
 | S5 | Not applicable | Streamed citation numbering belongs to phase B. |
 | S6 | Not applicable | Citation numbering belongs to phase B. |
 | S15 | Not applicable | Guarded native citation resolution is future catalog work. |
@@ -219,12 +239,12 @@ host-owned trigger controls the overlay.
 | S9 | Adapted | The disclosure exposes its state and lists individually named native links. |
 | S10 | Not applicable | Citation token coverage belongs to phase B. |
 | S11 | Applies | The number sits to the right of the source title. |
-| S12 | Adapted | Native contrast replaces forced colors and keeps the source border. |
+| S12 | Applies | Increased contrast preserves the citation underline and the visible border of the expanded source card. |
 | S13 | Not applicable | Citation previews belong to phase B. |
 | S14 | Adapted | The summary and links use 44 dp native targets. Citation activation belongs to phase B. |
 | S17 | Adapted | Two native activations leave the summary closed with nonselectable text. |
 | S18 | Applies | It shows the count in a small rounded control with a hairline border. |
-| S19 | Adapted | Native pressed paint and motion apply. Pointer hover is a web interaction. |
+| S19 | Adapted | The summary shows its hover layer when the host enables pointer delivery. It dips on press when movement is allowed. |
 | S20 | Adapted | Native activation rotates the chevron immediately with reduced motion. |
 | S21 | Adapted | Material 3 uses its own native summary tokens and chevron. |
 | S22 | Adapted | Destination and name are passed through href and sourceTitle. |
@@ -239,9 +259,9 @@ host-owned trigger controls the overlay.
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S2 | Adapted | One parse supplies the displayed hostname and the serialized absolute URL sent to Linking. Native approximates UTS #46 with NFKC, lowercase and RFC 3492 punycode. User information and ports stay out of the displayed hostname. |
+| S2 | Applies | One parse supplies the canonical hostname displayed on the card and the serialized absolute URL sent to Linking. The hostname excludes user information and ports. |
 | S3 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
-| S4 | Adapted | Disallowed destinations produce no source card or link. Native validates IPv4, IPv6 and ports. A-labels must be ASCII after normalization and reproduce that spelling when decoded and re-encoded. Labels fail closed for contextual joiners, unclassified default-ignorable characters, unsupported non-ASCII punctuation, and RTL blocks outside the supported Hebrew and Arabic ranges. Missing case-fold mappings include Cherokee, Greek Extended U+1F80–U+1FFC, mathematical Greek U+1D6D3–U+1D7BB, U+0345 and U+03F2. Only WHATWG dot separators divide labels. RTL labels must meet native first and last character and numeral checks. |
+| S4 | Adapted | Disallowed destinations produce no source card or link. HTTP(S) hosts follow WHATWG URL, with Unicode 17 for non-ASCII domains. A network-path reference such as `//protocol.relative.invalid` has no native document base and produces no card (spec 277). |
 | S5 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S6 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S15 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
@@ -251,7 +271,7 @@ host-owned trigger controls the overlay.
 | S9 | Adapted | The source exposes a named native link. |
 | S10 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S11 | Applies | The number sits to the right of the source title. |
-| S12 | Adapted | Native contrast replaces forced colors for the source card. |
+| S12 | Applies | The source card border remains visible in increased contrast. |
 | S13 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
 | S14 | Adapted | A native source link has a 44 dp target. |
 | S17 | Not applicable | This scenario belongs to the source-list disclosure or phase B citations. |
@@ -274,7 +294,7 @@ host-owned trigger controls the overlay.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Platform traversal follows each item in reading order. Activation alone changes the composer. |
 | S4 | Adapted | A named heading introduces the list. Each item retains its own focusable button and hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | A suggestion in send mode reports selection without submitting the form or changing its entries. |
 | S6 | Not applicable | Item paint is covered by ki-suggestion. |
 | S7 | Not applicable | Item focus paint is covered by ki-suggestion. |
 | S8 | Not applicable | Reduced motion paint is covered by ki-suggestion. |
@@ -285,7 +305,7 @@ host-owned trigger controls the overlay.
 | S13 | Not applicable | Item paint is covered by ki-suggestion. |
 | S14 | Adapted | Group variants propagate to the native items. |
 | S15 | Not applicable | Item paint is covered by ki-suggestion. |
-| S16 | Not applicable | Pointer hover is a web interaction. |
+| S16 | Adapted | With native pointer delivery enabled, hovered onmars chips use the secondary button hover fill and layer. |
 
 ### ki-suggestion
 
@@ -295,25 +315,25 @@ host-owned trigger controls the overlay.
 | S2 | Applies | The composer contains "Draft release notes" and receives focus. |
 | S3 | Adapted | Each named button is separately focusable in platform reading order; activation dispatches selection. |
 | S4 | Adapted | The button exposes its normalized title and description as an accessibility hint. |
-| S5 | Not applicable | Native suggestion controls have no HTML form association. |
+| S5 | Applies | Choosing the suggestion in send mode keeps the draft as the only form value. |
 | S6 | Applies | The card uses the custom colour. |
-| S7 | Adapted | Native contrast and focus paint replace browser forced colors. |
+| S7 | Applies | Increased contrast preserves the card edge and keyboard focus indicator. |
 | S8 | Applies | The button uses no animation or transition. |
 | S9 | Applies | The first suggestion appears at the inline start. |
 | S10 | Adapted | The item is at least 44 dp in both directions. |
 | S11 | Applies | One selection reports "Review the changes". |
 | S12 | Adapted | A synchronous false from the group callback prevents composer changes. |
-| S13 | Adapted | Rest and pressed native description tokens apply; hover is a web interaction. |
+| S13 | Adapted | The card description uses its resting and pressed paint. Hosts that enable native pointer delivery also show the hover paint. |
 | S14 | Applies | The chip uses small neutral secondary button styling. |
 | S15 | Applies | The painted surface scales down to 98 percent. |
-| S16 | Not applicable | Pointer hover is a web interaction. |
+| S16 | Adapted | With native pointer delivery enabled, the onmars chip uses the secondary hover fill and layer. |
 
 ### ki-checkpoint
 
 | S-ID | Applicability | Native outcome |
 | --- | --- | --- |
 | S1 | Applies | The name and time are visible between the messages. |
-| S2 | Adapted | An inline confirmation replaces the dialog. Platform activation confirms once with the checkpoint ID. On Android API 24–27, the Material 3 confirmation uses token-derived elevation. |
+| S2 | Adapted | Enter and Space on Android activate Restore and the inline confirmation through the native click path, confirming once with the checkpoint ID. RN 0.88 hosts with key-event delivery also show pressed paint. iOS Full Keyboard Access owns activation. On Android API 24–27, Material 3 uses token-derived elevation. |
 | S3 | Adapted | Cancel closes the inline decision without requesting restoration. The Restore trigger stays mounted in reading order. |
 | S4 | Adapted | React Native exposes a named text element for the timeline separator and keeps Restore separately accessible. |
 | S5 | Applies | The label uses the assigned foreground. |

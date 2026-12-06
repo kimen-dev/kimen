@@ -4,6 +4,8 @@ Browse a month, week or day and open an event by its name and time.
 
 ## Behavior contract
 
+The web subdivision table has one independent retry URL. Keyboard and pointer actions in the calendar can start the retry. If both imports fail, the fallback week stays in effect until page reload. Affected WebKit versions cache failed imports. [WebKit bug 319492](https://bugs.webkit.org/show_bug.cgi?id=319492)
+
 ```gherkin
 Feature: ki-calendar shows scheduled events
   Browse a month, week or day and open an event by its name and time.
@@ -73,14 +75,49 @@ Feature: ki-calendar shows scheduled events
     When the calendar displays the event
     Then the cell shows time followed by title on one line with an ellipsis if needed
     And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
+
+  # S11
+  Scenario: The calendar retains its fallback week after both subdivision requests fail
+    Given a calendar using the fallback week after two failed subdivision downloads
+    When the connection returns on the same page
+    Then the grid retains its fallback week until the page reloads
+    And the calendar remains usable with that week
+
+  # S12
+  Scenario: Entering an event's keyboard actions retries the subdivision download
+    Given a fallback week after the first subdivision download failed and a day with events has focus
+    When the user presses F2 and the retry succeeds
+    Then the calendar uses the locale subdivision's week start
+    And the focused event action retains focus
+
+  # S13
+  Scenario Outline: An event activation survives a week redraw
+    Given a person holding <input> on an event action while the calendar uses a fallback week
+    When the subdivision data arrives
+    Then the event action stays in place through release
+    And completing the press activates the event once and updates the week start
+
+    Examples:
+      | input           |
+      | the pointer     |
+      | Space           |
+      | Enter           |
+
+  # S14
+  Scenario: The initial week includes events on its first day
+    Given the week containing November 18 uses a US subdivision override for British English
+    And Release starts on Sunday, November 15
+    When the calendar is rendered on the server
+    Then the visible week starts on Sunday, November 15 and includes Release
+    And the upgraded calendar shows the same week and event
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S6, S7, S10 | |
-| Keyboard path | S2, S9 | |
+| Core behavior | S1, S4, S6, S7, S10, S14 | |
+| Keyboard path | S2, S9, S11, S12, S13 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |
 | Form participation | N/A | This component does not submit form values. |
@@ -99,8 +136,16 @@ color in every scheme and contrast mode. One contrast resolver uses the
 painted layers for text (4.5:1), focus outlines and borders (3:1), and event
 marks, keylines and state indicators (3:1). It keeps the preferred ink when
 it passes, tries the theme's neutral inks, then uses the private endpoints
-generated from the black and white primitives. Each focus band and event
-keyline meets its own adjacent paint, including app overrides and pressed fills.
+generated from the black and white primitives. Calendar preserves the authored
+state fills and applies the pressed wash over the day tint. An underline
+identifies the selected date and a separate dot identifies today. A selected
+current date shows both cues. Calendar adds a shape cue when press paint
+provides less than 3:1 against rest. Each cue meets its own adjacent paint,
+including app overrides. Press cues appear immediately and clear on release
+when reduced motion is enabled. Empty month slots have no date action.
+
+When a control uses an inset shadow, Calendar paints the composited fill and
+overlay above the shadow and below the label, event mark and press cue.
 
 Calendar composites translucent app overrides of the theme base over the
 scheme's opaque fallback, white in light and black in dark.

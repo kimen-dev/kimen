@@ -37,12 +37,7 @@
       "ignoreDependencies": ["@babel/runtime"]
     },
     "packages/adapter-mcp-apps": {
-      "entry": [
-        "src/index.ts",
-        "surface/surface-runtime.ts",
-        "scripts/generate-surface.mjs",
-        "*.config.{ts,mjs}"
-      ],
+      "entry": ["browser-tests/*.global-setup.mjs", "*.config.{ts,mjs}"],
       "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
       "stencil": false
     },
@@ -83,6 +78,16 @@
     "tools/*": {
       "entry": ["src/generators/*/generator.js"],
       "project": ["**/*.js"]
+    },
+    "tools/react-native-gallery": {
+      "entry": [
+        "generated/registry.ts",
+        "tests/**/*.test.tsx",
+        "tests/fixtures/diagnostics.probe.tsx",
+        "*.config.cjs"
+      ],
+      "project": ["**/*.{ts,tsx,mjs,cjs}"],
+      "ignoreDependencies": ["babel-preset-expo"]
     },
     "packages/animation": {
       "entry": [

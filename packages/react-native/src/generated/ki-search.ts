@@ -144,6 +144,12 @@ export interface KiSearchProps {
    */
   trailing?: ReactNode;
   /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string;
+  /**
    * The requestId received from onKiInput for the supplied suggestions.
    *
    * Associates async suggestion children with their native request so late batches can be discarded.

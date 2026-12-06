@@ -1,3 +1,4 @@
+import { requireChromiumReference } from './reference-applicability';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 
@@ -292,105 +293,104 @@ function checkText(svg: SVGSVGElement, expected: Paint, actual: Paint, row: numb
 }
 
 export function compareIdeaReference(input: IdeaSpec, reference: string): void {
-  if (navigator.userAgent.includes('Chrome/')) {
-    it(`preserves the captured ${input.type} paint at each beat end`, async (context) => {
-      const prefix = `./fixtures/references/${input.type}/${reference}/captured/`;
-      if (
-        !Object.keys(capturedPaint).some((key) => key.startsWith(prefix)) &&
-        !(await commands.referenceGateArmed())
-      ) {
-        context.skip('Reference capture pending on a browser-capable checkout');
-        return;
-      }
-      stylesheet(base + `ki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`);
-      const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
-      document.fonts.add(await font.load());
+  it(`preserves the captured ${input.type} paint at each beat end`, async (context) => {
+    requireChromiumReference(context);
+    const prefix = `./fixtures/references/${input.type}/${reference}/captured/`;
+    if (
+      !Object.keys(capturedPaint).some((key) => key.startsWith(prefix)) &&
+      !(await commands.referenceGateArmed())
+    ) {
+      context.skip('Reference capture pending on a browser-capable checkout');
+      return;
+    }
+    stylesheet(base + `ki-scene-${input.type} { --ki-scene-font-body: "Instrument Sans"; }`);
+    const font = new FontFace('Instrument Sans', `url(${fontUrl})`, { weight: '100 900' });
+    document.fonts.add(await font.load());
+    try {
+      const scope = document.createElement('section');
+      scope.setAttribute('data-ki-theme', 'onmars');
+      scope.setAttribute('data-ki-color-scheme', 'light');
+      document.body.append(scope);
+      const scene = await mountIdea(input, 'reduced', scope);
+      const svg = stageSvg(scene);
+      const palette = colors(svg);
       try {
-        const scope = document.createElement('section');
-        scope.setAttribute('data-ki-theme', 'onmars');
-        scope.setAttribute('data-ki-color-scheme', 'light');
-        document.body.append(scope);
-        const scene = await mountIdea(input, 'reduced', scope);
-        const svg = stageSvg(scene);
-        const palette = colors(svg);
-        try {
-          for (const [index] of input.say.entries()) {
-            const key = `${prefix}step-${String(index).padStart(2, '0')}`;
-            const records = capturedPaint[`${key}.json`];
-            const markup = capturedSvg[`${key}.svg`];
-            if (!records?.length || !markup) throw new Error(`Missing captured frame ${key}`);
-            const expected = capturedFrame(records, markup, input.type);
-            await scene.goToStep(index);
-            const actual = (scenePaintRecords(svg) as Paint[])
-              .filter(visible)
-              .sort((a, b) => paintOrder(input.type, a.part) - paintOrder(input.type, b.part));
-            const id = ({ part, kind }: Paint) => `${part}:${kind}`;
-            expect(actual.map(id), key).toEqual(expected.map(id));
-            const rows = new Map<string, number>();
-            for (const [slot, from] of expected.entries()) {
-              const to = actual[slot];
-              if (!to) throw new Error(`Missing ${id(from)} in ${key}`);
-              for (const channel of ['fill', 'stroke'] as const) {
-                const role = referenceRole(input.type, index, from, channel);
+        for (const [index] of input.say.entries()) {
+          const key = `${prefix}step-${String(index).padStart(2, '0')}`;
+          const records = capturedPaint[`${key}.json`];
+          const markup = capturedSvg[`${key}.svg`];
+          if (!records?.length || !markup) throw new Error(`Missing captured frame ${key}`);
+          const expected = capturedFrame(records, markup, input.type);
+          await scene.goToStep(index);
+          const actual = (scenePaintRecords(svg) as Paint[])
+            .filter(visible)
+            .sort((a, b) => paintOrder(input.type, a.part) - paintOrder(input.type, b.part));
+          const id = ({ part, kind }: Paint) => `${part}:${kind}`;
+          expect(actual.map(id), key).toEqual(expected.map(id));
+          const rows = new Map<string, number>();
+          for (const [slot, from] of expected.entries()) {
+            const to = actual[slot];
+            if (!to) throw new Error(`Missing ${id(from)} in ${key}`);
+            for (const channel of ['fill', 'stroke'] as const) {
+              const role = referenceRole(input.type, index, from, channel);
+              expect(
+                palette.canonical(to.paint[channel] ?? 'none'),
+                `${key} ${id(from)} ${channel}`,
+              ).toBe(palette.resolve(role));
+              expect(Number(to.paint[`${channel}-opacity`]), id(from)).toBe(1);
+            }
+            expect(to.transform, id(from)).toEqual(from.transform);
+            checkOpacity(input.type, index, from, to);
+            if (to.kind === 'path') {
+              checkPath(svg, from, to);
+              continue;
+            }
+            for (const field of ['x', 'y', 'width', 'height', 'cx', 'cy', 'r']) {
+              // Shared card fitting can move labels by a small amount inside the same box.
+              if (
+                field === 'y' &&
+                to.kind === 'text' &&
+                ((input.type === 'analogy' && /^[lr][0-9]$/u.test(to.part)) ||
+                  (input.type === 'myth-fact' && /^[mr]$/u.test(to.part)))
+              ) {
                 expect(
-                  palette.canonical(to.paint[channel] ?? 'none'),
-                  `${key} ${id(from)} ${channel}`,
-                ).toBe(palette.resolve(role));
-                expect(Number(to.paint[`${channel}-opacity`]), id(from)).toBe(1);
-              }
-              expect(to.transform, id(from)).toEqual(from.transform);
-              checkOpacity(input.type, index, from, to);
-              if (to.kind === 'path') {
-                checkPath(svg, from, to);
-                continue;
-              }
-              for (const field of ['x', 'y', 'width', 'height', 'cx', 'cy', 'r']) {
-                // Shared card fitting can move labels by a small amount inside the same box.
-                if (
-                  field === 'y' &&
-                  to.kind === 'text' &&
-                  ((input.type === 'analogy' && /^[lr][0-9]$/u.test(to.part)) ||
-                    (input.type === 'myth-fact' && /^[mr]$/u.test(to.part)))
-                ) {
-                  expect(
-                    Math.abs(Number(to.geometry[field]) - Number(from.geometry[field])),
-                    id(from),
-                  ).toBeLessThanOrEqual(2);
-                } else {
-                  expect(to.geometry[field], `${id(from)} ${field}`).toBe(from.geometry[field]);
-                }
-              }
-              if (to.kind === 'text') {
-                const row = rows.get(to.part) ?? 0;
-                checkText(svg, from, to, row);
-                const capturedSpans = from.spans ?? [];
-                let word = -1;
-                for (const span of to.spans ?? []) {
-                  if (spanWord(span)) word += 1;
-                  const capturedSpan = capturedSpans[word];
-                  if (!spanWord(span))
-                    expect(
-                      capturedSpan?.text.trim().endsWith(span.text.trim()),
-                      `${key} ${id(from)} punctuation`,
-                    ).toBe(true);
-                  const role = capturedRoles[capturedSpan?.paint['fill'] ?? ''];
-                  if (!role) throw new Error(`Unknown captured word ink in ${id(from)}`);
-                  expect(
-                    palette.canonical(span.paint['fill'] ?? 'none'),
-                    `${key} ${id(from)} ink for ${span.text}`,
-                  ).toBe(palette.resolve(role));
-                }
-                expect(word + 1, `${key} ${id(from)} word ink count`).toBe(capturedSpans.length);
-                rows.set(to.part, row + 1);
+                  Math.abs(Number(to.geometry[field]) - Number(from.geometry[field])),
+                  id(from),
+                ).toBeLessThanOrEqual(2);
+              } else {
+                expect(to.geometry[field], `${id(from)} ${field}`).toBe(from.geometry[field]);
               }
             }
+            if (to.kind === 'text') {
+              const row = rows.get(to.part) ?? 0;
+              checkText(svg, from, to, row);
+              const capturedSpans = from.spans ?? [];
+              let word = -1;
+              for (const span of to.spans ?? []) {
+                if (spanWord(span)) word += 1;
+                const capturedSpan = capturedSpans[word];
+                if (!spanWord(span))
+                  expect(
+                    capturedSpan?.text.trim().endsWith(span.text.trim()),
+                    `${key} ${id(from)} punctuation`,
+                  ).toBe(true);
+                const role = capturedRoles[capturedSpan?.paint['fill'] ?? ''];
+                if (!role) throw new Error(`Unknown captured word ink in ${id(from)}`);
+                expect(
+                  palette.canonical(span.paint['fill'] ?? 'none'),
+                  `${key} ${id(from)} ink for ${span.text}`,
+                ).toBe(palette.resolve(role));
+              }
+              expect(word + 1, `${key} ${id(from)} word ink count`).toBe(capturedSpans.length);
+              rows.set(to.part, row + 1);
+            }
           }
-        } finally {
-          palette.remove();
         }
       } finally {
-        document.fonts.delete(font);
+        palette.remove();
       }
-    });
-  }
+    } finally {
+      document.fonts.delete(font);
+    }
+  });
 }

@@ -9,17 +9,20 @@ import {
   Fragment,
   Suspense,
   cloneElement,
+  createElement,
   isValidElement,
   use,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react';
+import type { ComponentProps, ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
+import { composeRefs } from './compose-refs.js';
 import { Control } from './control.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
 import { committedFeedbackText } from './feedback-announcement.js';
@@ -31,7 +34,7 @@ import { GroupedControl } from './grouped-control.js';
 import { KiIcon } from './ki-icon.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
-import { TimelineContext } from './timeline-context.js';
+import { registerTimelineItemType, TimelineContext } from './timeline-context.js';
 import type { TimelineItemInstance } from './timeline-context.js';
 
 export type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
@@ -61,32 +64,28 @@ function useClippingHost(
 ) {
   const style = StyleSheet.flatten(authoredStyle);
   const clips = style?.overflow === 'hidden' && style.display !== 'contents';
-  const attach = useCallback(
-    (host: HostInstance | null) => {
-      if (host === null) return;
-      if (clips) clippingViews.add(host);
-      const release = typeof ref === 'function' ? ref(host) : undefined;
-      if (ref && typeof ref !== 'function') ref.current = host;
-      return () => {
-        clippingViews.delete(host);
-        if (typeof release === 'function') release();
-        else if (typeof ref === 'function') ref(null);
-        else if (ref) ref.current = null;
-      };
-    },
+  return useMemo(
+    () =>
+      clips
+        ? composeRefs((host) => {
+            if (!host) return;
+            clippingViews.add(host);
+            return () => {
+              clippingViews.delete(host);
+            };
+          }, ref)
+        : ref,
     [clips, ref],
   );
-  return clips || ref ? attach : undefined;
 }
 
-function SummaryView({ ref, ...props }: ComponentProps<typeof View>): ReactElement {
-  const host = useClippingHost(ref, props.style);
-  return <View {...props} ref={host} />;
-}
-
-function SummaryParagraph({ ref, ...props }: ComponentProps<typeof Text>): ReactElement {
-  const host = useClippingHost(ref, props.style);
-  return <Text {...props} ref={host} />;
+function SummaryHost<
+  Props extends {
+    ref?: Ref<HostInstance> | undefined;
+    style?: StyleProp<ViewStyle | TextStyle>;
+  },
+>({ component, props }: { component: ComponentType<Props>; props: Props }): ReactElement {
+  return createElement(component, { ...props, ref: useClippingHost(props.ref, props.style) });
 }
 
 function isSummaryThenable(value: ReactNode): value is Extract<ReactNode, PromiseLike<unknown>> {
@@ -114,14 +113,17 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
     if (!isValidElement<ComponentProps<typeof View> & { fallback?: ReactNode }>(child)) {
       return nativeContent(child, style);
     }
-    if (child.type === Text) {
-      return (
-        <SummaryParagraph
-          {...(child.props as ComponentProps<typeof Text>)}
-          key={child.key ?? undefined}
-          style={[style, child.props.style]}
-        />
-      );
+    if (child.type === Text || child.type === View) {
+      // Both hosts share the clipping lifecycle, while each keeps its own props.
+      const component = child.type as ComponentType<ComponentProps<typeof View>>;
+      const props =
+        child.type === Text
+          ? { ...child.props, style: [style, child.props.style] }
+          : {
+              ...child.props,
+              children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
+            };
+      return <SummaryHost component={component} key={child.key ?? undefined} props={props} />;
     }
     if (child.type === Suspense) {
       // Normalize both slots inside the boundary, where React can suspend or reveal them.
@@ -130,15 +132,10 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
         fallback: <SummaryContent style={style}>{child.props.fallback}</SummaryContent>,
       });
     }
-    if (child.type === Activity || child.type === Fragment || child.type === View) {
-      const content = <SummaryContent style={style}>{child.props.children}</SummaryContent>;
-      return child.type === View ? (
-        <SummaryView {...child.props} key={child.key ?? undefined}>
-          {content}
-        </SummaryView>
-      ) : (
-        cloneElement(child, { children: content })
-      );
+    if (child.type === Activity || child.type === Fragment) {
+      return cloneElement(child, {
+        children: <SummaryContent style={style}>{child.props.children}</SummaryContent>,
+      });
     }
     return child;
   });
@@ -301,3 +298,5 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
     </View>
   );
 }
+
+registerTimelineItemType(KiTimelineItem);

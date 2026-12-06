@@ -31,13 +31,19 @@ Feature: Native form controls participate in mobile accessibility
     Given the native Seats field displays 3 with a maximum of 4
     When assistive technology invokes its increment action
     Then Seats reports a quantity of 4
+
+  # S5
+  Scenario: Copy a native choice label independently of activation
+    Given a native choice with a visible label and a separate Copy action
+    When a person activates Copy
+    Then the application receives the label without changing the choice
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4 | Native activation and native adjustable actions. |
+| Core behavior | S1, S4, S5 | Native activation and native adjustable actions. |
 | Keyboard path | S2 | The device focus engine owns traversal. |
 | Assistive-tech outcome | S1, S3, S4 | Platform activation, scaled text and adjustable actions. |
 | Form participation | | HTML form APIs are excluded. The app owns the committed value. |
@@ -53,7 +59,7 @@ Feature: Native form controls participate in mobile accessibility
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Activation changes the checked state and reports onChange without a separate input event. |
+| S1 | Applies | An enabled activation reports the new checked state through onInput and then onChange. |
 | S2 | Applies | A disabled checkbox does not change. |
 | S3 | Applies | Selecting an unchecked partially selected checkbox resolves it to checked. |
 | S19 | Applies | Selecting a checked partially selected checkbox resolves it to unchecked. |
@@ -66,18 +72,18 @@ Feature: Native form controls participate in mobile accessibility
 | S7 | Applies | The checkbox exposes its name, role and state. |
 | S8 | Applies | A partial selection is exposed as mixed. |
 | S9 | Applies | The disabled state is exposed to assistive technology. |
-| S10 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S11 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S14 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S15 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S10 | Applies | A named checked checkbox contributes its value. |
+| S11 | Applies | An unchecked checkbox contributes no entry. |
+| S12 | Applies | Mixed presentation preserves the underlying checked value. |
+| S13 | Applies | Reset restores the uncontrolled checked default. |
+| S14 | Applies | An unchecked required checkbox blocks submission. |
+| S15 | Applies | A disabled KiFormFieldset makes the checkbox unavailable and excludes it from submission. |
 | S16 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Logical row direction is set by the provider. |
 | S21 | Adapted | Reduced motion disables press feedback animation. |
-| S25 | Not applicable | Native labels use platform touch and focus conventions. |
-| S26 | Not applicable | Native labels use platform touch and focus conventions. |
+| S25 | Applies | Two activations of the visible label return the checkbox to unchecked. The label is nonselectable. |
+| S26 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S28 | Adapted | The row can grow with scaled label text. |
 | S29 | Adapted | Press and accessibility activation report a proposal while preserving mixed state. The host writes checked and indeterminate. An explicit group value owns the checked state when present. |
 | S30 | Not applicable | HTML form reset and FormData are web APIs. The host can restore native props. |
@@ -90,17 +96,17 @@ Feature: Native form controls participate in mobile accessibility
 | S2 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S3 | Adapted | Native hardware or assistive activation reaches the same guarded press path. |
 | S4 | Applies | Assistive technology can identify the group and the options. |
-| S5 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S6 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S5 | Applies | The group contributes one entry per enabled selection under its own name. |
+| S6 | Applies | A submission below the selection minimum shows the group error. |
 | S7 | Adapted | After user interaction, a range overflow uses the authored error message and exposes it as the group hint. |
-| S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S8 | Applies | Reset restores the initial uncontrolled group selection. |
 | S9 | Adapted | Disabled options stay selected and leave the hardware focus path. |
 | S10 | Adapted | Native logical horizontal layout uses the themed gap. |
 | S11 | Adapted | Supplying a new selection silently updates matching options. An explicit empty selection clears checked children. With value omitted, a controlled child uses its checked prop even after the group cached an earlier selection. |
 | S12 | Not applicable | Native catalog and protocol rendering belong to a later lot. |
 | S13 | Applies | A hidden legend still names the group, and is announced once. |
-| S14 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
-| S15 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
+| S14 | Applies | The authored question names the group on both platforms. |
+| S15 | Applies | The group name combines the authored question and its visible label in order. |
 | S16 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 
 ### ki-radio
@@ -138,8 +144,8 @@ Feature: Native form controls participate in mobile accessibility
 | S16 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S17 | Not applicable | The radio-group matrix owns this group-level behavior. |
 | S18 | Not applicable | The radio-group matrix owns this group-level behavior. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
-| S33 | Not applicable | Native labels use platform touch and focus conventions. |
+| S32 | Applies | Activating an option label twice leaves that option selected and its label nonselectable. |
+| S33 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S35 | Adapted | The option row can grow with scaled label text. |
 
 ### ki-radio-group
@@ -155,40 +161,40 @@ Feature: Native form controls participate in mobile accessibility
 | S31 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 | S34 | Not applicable | Native labels use platform touch and focus conventions. |
 | S5 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S6 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S7 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
+| S6 | Adapted | Android Down and Right target the next enabled option. Press or keyboard activation changes selection. |
+| S7 | Adapted | Android directional focus wraps and skips disabled options. Selection waits for activation. |
 | S8 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S9 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S20 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
-| S21 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
+| S21 | Adapted | Android mirrors horizontal directions in RTL and retains vertical order. Selection waits for activation. |
 | S25 | Adapted | The platform traverses every enabled option in authored reading order. Focus preserves selection, and activation selects. Verify Android Tab and D-pad and iOS Full Keyboard Access on device. |
 | S10 | Applies | The group exposes its name, role and the selected state. |
 | S11 | Applies | A disabled option is exposed as unavailable. |
 | S22 | Adapted | The group name includes the localized required instruction. |
-| S23 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S23 | Applies | A failed submission exposes the group error in the field and summary. |
 | S28 | Applies | A hidden label still names the group, and is announced once. |
-| S29 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
-| S30 | Not applicable | Browser IDREF naming is replaced by the authored native group label. |
-| S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S14 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S15 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S24 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S29 | Applies | The authored question names the group on both platforms. |
+| S30 | Applies | The group name combines the authored question with the group label and any required instruction. |
+| S12 | Applies | The selected enabled option contributes its value under the group name. |
+| S13 | Applies | A required empty group blocks submission. |
+| S14 | Applies | Reset restores the uncontrolled group default. |
+| S15 | Applies | A disabled KiFormFieldset makes the group and its options unavailable. |
+| S24 | Applies | A disabled selected option contributes no entry and satisfies the selected state. |
 | S16 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Native options retain authored order in the provider direction. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
-| S33 | Not applicable | Native labels use platform touch and focus conventions. |
+| S32 | Applies | Activating the same option label twice preserves that option as the only selection. |
+| S33 | Applies | An option can expose a separate Copy action without changing group selection. |
 | S35 | Not applicable | Native labels use platform touch and focus conventions. |
 
 ### ki-switch
 
 | Web S-ID | Native applicability | Outcome or reason |
 | --- | --- | --- |
-| S1 | Adapted | Activation turns the switch on and reports onChange without a separate input event. |
+| S1 | Applies | An enabled activation reports the new checked state through onInput and then onChange. |
 | S2 | Applies | Toggling the switch again turns it off. |
 | S3 | Applies | A disabled switch does not toggle. |
-| S4 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S4 | Applies | An untyped truthy checked value has boolean accessibility state and the switch remains operable. |
 | S17 | Applies | Activating the slotted label toggles the switch. |
 | S25 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
 | S27 | Not applicable | React props replace browser attribute coercion and DOM click APIs. |
@@ -198,24 +204,24 @@ Feature: Native form controls participate in mobile accessibility
 | S7 | Applies | The switch exposes its name, role and state. |
 | S8 | Applies | Assistive technology observes the state change. |
 | S9 | Applies | The disabled state is exposed to assistive technology. |
-| S10 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S11 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S18 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S21 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S10 | Applies | A named on switch contributes its value. |
+| S11 | Applies | An off switch contributes no entry. |
+| S12 | Applies | Reset restores the uncontrolled checked default. |
+| S13 | Applies | A disabled KiFormFieldset makes the switch inert and omits its entry. |
+| S18 | Applies | An explicit value replaces the default on value. |
+| S21 | Applies | Reset returns an uncontrolled switch with no initial value to off. |
 | S14 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S15 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S16 | Adapted | The thumb and label follow native logical direction. |
 | S19 | Adapted | Reduced motion suppresses custom press animation. |
 | S23 | Adapted | Themed glyph ink follows the checked and disabled state. |
 | S24 | Adapted | Transparent glyph ink hides the state mark. |
-| S26 | Adapted | The rendered thumb uses its generated shadow token. |
+| S26 | Applies | The thumb uses its shadow token, projected to elevation for Android API 24–27. |
 | S28 | Applies | A settings row fills its field and rows of supporting text appear beneath it. |
 | S29 | Applies | A trailing value leaves the switch name intact. |
 | S30 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
-| S31 | Not applicable | Native labels use platform touch and focus conventions. |
-| S32 | Not applicable | Native labels use platform touch and focus conventions. |
+| S31 | Applies | Two activations of the visible label return the switch to off. The label is nonselectable. |
+| S32 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S33 | Adapted | A nameless visual label adds no space beyond the touch target. |
 | S34 | Applies | Label spacing follows changes to the switch label slot. |
 | S35 | Adapted | The row can grow with scaled label text. |
@@ -232,23 +238,23 @@ Feature: Native form controls participate in mobile accessibility
 | S6 | Applies | Unknown type values fall back to plain text. |
 | S19 | Applies | The label is rendered on screen. |
 | S20 | Applies | Assigning the value programmatically replaces the displayed value. |
-| S21 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S21 | Applies | Submitting an empty required input reveals its invalid appearance and message. |
 | S7 | Adapted | Native hardware focus reaches the editor and enables its focus treatment. |
-| S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S22 | Adapted | Android presents the selectable value as native text eligible for Tab and D-pad focus. Kimen draws no focus ring. iOS disables the underlying noneditable UITextField, which has no editing focus stop or Kimen ring. Verify system focus reachability and highlights on device. |
+| S8 | Applies | The editor action activates the first submit button in current tree order, is blocked if that button is disabled, or submits the form directly when there is no authored submit button. |
+| S22 | Adapted | Android preserves selectable text and draws the ring from native focus. On iOS the disabled, noneditable UITextField sits inside one labeled focusable View. Full Keyboard Access can highlight that View. Default iOS Fabric does not report UIKit View focus. |
 | S9 | Applies | The field is exposed as a labeled text entry. |
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
 | S23 | Applies | The placeholder never becomes the accessible name. |
 | S24 | Adapted | Android presents a labeled text value. iOS presents a noneditable text field. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |
-| S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S14 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S15 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S26 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S27 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S28 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S12 | Applies | A named editor contributes its text. |
+| S13 | Applies | Reset restores the uncontrolled default text. |
+| S14 | Applies | An empty required editable input blocks submission. |
+| S15 | Applies | A disabled KiFormFieldset makes the editor unavailable and excludes its entry. |
+| S26 | Applies | Readonly text is included in submission. |
+| S27 | Applies | Readonly fields are excluded from required validation. |
+| S28 | Applies | A mismatched email or URL blocks submission and surfaces a field error. |
 | S16 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | Adornments follow logical native row direction. |
@@ -277,14 +283,14 @@ Feature: Native form controls participate in mobile accessibility
 | S9 | Applies | The textarea is exposed as a named multiline text field. |
 | S10 | Adapted | The editor name includes the localized required instruction. |
 | S11 | Applies | The disabled state is exposed to assistive technology. |
-| S22 | Adapted | Android presents the labeled value as selectable native text eligible for Tab and D-pad focus. Kimen draws no focus ring. iOS presents a noneditable UITextView. Full Keyboard Access determines reachability and the system highlight. Selection focus draws no Kimen ring. |
+| S22 | Adapted | Android preserves selectable native text and paints the ring on focus. On iOS a noneditable UITextView preserves native selection. Kimen paints on reported focus, and iOS Full Keyboard Access supplies its system indicator when selection focus does not enter the editing delegate. |
 | S25 | Adapted | Supported autocomplete strings bind to native autofill hints. |
-| S12 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S13 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S14 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S15 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S16 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S23 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S12 | Applies | A named textarea contributes its text, including line breaks. |
+| S13 | Applies | Reset restores the uncontrolled default text. |
+| S14 | Applies | An empty required editable textarea blocks submission. |
+| S15 | Applies | A disabled KiFormFieldset disables editing and excludes the field. |
+| S16 | Applies | A disabled textarea contributes no entry. |
+| S23 | Applies | Readonly text is included in submission. |
 | S17 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S18 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S24 | Adapted | The label and editor follow logical native direction. |
@@ -303,9 +309,9 @@ Feature: Native form controls participate in mobile accessibility
 | S6 | Not applicable | The application owns native form validation and submission. |
 | S7 | Not applicable | Native theme and focus treatment are mapped under the textarea contract. |
 | S5 | Adapted | Soft is the default on web and native. It retains edits. The error uses nonblank errorText, then nonblank maxlengthErrorText, then the shared default. The host owns submission. |
-| S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting. Kimen receives the full edit from TextInput before fitting it. The help hint remains available. |
-| S9 | Adapted | The shared UTF-16 count applies after newline normalization. The editor fits replacement text around the selection. Verify clipboard paste and caret placement on iOS and Android. |
-| S10 | Adapted | The editor normalizes CRLF and CR to LF before counting the draft or fitting an edit. It displays the host draft and exposes the length error. While the draft exceeds the hard limit, corrective edits can remove text and replacement text fits within the remaining UTF-16 capacity. Kimen applies the hard limit to normalized input. |
+| S8 | Adapted | On native, set `maxlengthMode="hard"` to cap typing and pasting. `TextInput.maxLength` owns the limit, selection, and IME. The help hint remains available. |
+| S9 | Adapted | `TextInput` can count both CR and LF toward the hard limit before Kimen normalizes the delivered value to LF. For example, a three-unit limit can leave `A\n` after pasting `A\r\nB`, one character earlier than on the web. Soft mode still accepts the full edit. |
+| S10 | Adapted | `TextInput` shows the entire host draft and Kimen validates against the configured maximum. While the draft exceeds the maximum, its current length is the platform ceiling, permitting deletion and same-length replacement. The configured limit resumes once the draft fits. The platform can count CR and LF separately before Kimen normalizes the edit. The count and messages use the normalized value. |
 
 ### ki-number-input
 
@@ -317,9 +323,9 @@ Feature: Native form controls participate in mobile accessibility
 | S4 | Adapted | Expose the editor value, range, hint and named buttons through native accessibility. |
 | S5 | Adapted | A range adjustment updates the value and announces the configured boundary message. |
 | S6 | Adapted | The committed callback carries the plain numeric value and the editor shows the localized percentage. |
-| S7 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S8 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
-| S9 | Not applicable | HTML form submission, reset and fieldset inheritance are outside these native primitives. The host owns validation and committed values. |
+| S7 | Applies | An empty required numeric editor blocks submission. |
+| S8 | Applies | Reset restores the uncontrolled numeric default. |
+| S9 | Applies | A disabled KiFormFieldset disables the editor and its steppers and excludes its entry. |
 | S10 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S11 | Adapted | Logical native row order follows the provider direction. |
 | S12 | Adapted | Stepper targets are at least 44 dp. |

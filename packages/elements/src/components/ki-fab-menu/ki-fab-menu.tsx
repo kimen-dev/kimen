@@ -15,7 +15,11 @@ import {
 import { anchorChild } from '../../utils/anchor-child';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { isServer } from '../../utils/is-server';
-import { getVerticalKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import {
+  consumeRepeatedEnter,
+  getVerticalKeyboardIntent,
+  isNavigationIntent,
+} from '../../utils/keyboard-intent';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -315,7 +319,8 @@ export class KiFabMenu {
   };
 
   private readonly onMenuKeyDown = (event: KeyboardEvent): void => {
-    if (!this.open || event.defaultPrevented || event.isComposing) return;
+    if (!this.open || event.defaultPrevented || event.isComposing || consumeRepeatedEnter(event))
+      return;
     const intent = getVerticalKeyboardIntent(event.key);
     if (intent === 'close') {
       event.preventDefault();

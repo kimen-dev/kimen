@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:119-ki-mobile-nav
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -33,7 +34,7 @@ afterAll(() => {
 it('S7 follows RTL reading order and preserves full targets on a coarse pointer', async (context) => {
   const emulated = await pointer.emulateHoverCapability('none');
   if (!emulated && !navigator.userAgent.includes('Chrome/')) {
-    context.skip('This engine does not emulate a coarse primary pointer');
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
   }
   expect(emulated).toBe(true);
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);

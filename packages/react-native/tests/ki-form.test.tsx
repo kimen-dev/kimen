@@ -2,12 +2,16 @@
 // @spec:217-ki-form
 // @spec:281-react-native-form-composites
 
+import { KiNumberInput } from '@kimen/react-native/ki-number-input';
+import { tokens as numberTokens } from '@kimen/react-native/theme/onmars/ki-number-input';
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, TextInput, View } from 'react-native';
+import { AccessibilityInfo, I18nManager, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
-import { KiForm, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset, useKiForm, useKiFormField } from '@kimen/react-native/ki-form';
 import type {
   KiFormContent,
   KiFormField,
@@ -91,7 +95,7 @@ function TextField({
   );
 }
 
-it('S1 S3 S6 validates and submits prototype-named answers while editors suspend', async () => {
+it('[217 S1] [217 S3] [217 S6] validates and submits prototype-named answers while editors suspend', async () => {
   const editor = jest.spyOn(
     (TextInput as unknown as { prototype: { render: () => unknown } }).prototype,
     'render',
@@ -157,7 +161,7 @@ it('S1 S3 S6 validates and submits prototype-named answers while editors suspend
   expect(await screen.findAllByDisplayValue('Answer for valueOf')).toHaveLength(2);
 });
 
-it('S1 S2 submits ordered files, scalar values and repeated names through the keyboard', async () => {
+it('[217 S1] [217 S2] [281 S6] submits ordered files, scalar values and repeated names through the keyboard', async () => {
   const submit = jest.fn();
   const controller = { current: null as KiNativeFormController | null };
   await renderThemed(
@@ -182,7 +186,7 @@ it('S1 S2 submits ordered files, scalar values and repeated names through the ke
   ]);
 });
 
-it('S3 S4 S5 reveals errors in order, requests focus and resets authored values', async () => {
+it('[217 S3] [217 S4] [217 S5] reveals errors in order, requests focus and resets authored values', async () => {
   const focus = jest
     .spyOn(AccessibilityInfo, 'setAccessibilityFocus')
     .mockImplementation(() => undefined);
@@ -209,7 +213,7 @@ it('S3 S4 S5 reveals errors in order, requests focus and resets authored values'
   expect(screen.queryByText('Check the following fields')).toBeNull();
 });
 
-it('S3 consecutive validations replace the error summary and pending focus', async () => {
+it('[217 S3] consecutive validations replace the error summary and pending focus', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
   const validate = jest.fn<() => string>().mockReturnValue('Amount required');
@@ -256,7 +260,7 @@ it('S3 consecutive validations replace the error summary and pending focus', asy
 });
 
 it.each(['validate', 'getFormData'] as const)(
-  'S3 %s rejects errors from an immediate field read',
+  '[217 S3] %s rejects errors from an immediate field read',
   async (method) => {
     const formRef = { current: null as KiNativeFormController | null };
     const error = new Error('Authored field failed');
@@ -293,7 +297,7 @@ it.each(['validate', 'getFormData'] as const)(
   },
 );
 
-it('S3 retains errors across equivalent renders and clears only changed or removed fields', async () => {
+it('[217 S3] retains errors across equivalent renders and clears only changed or removed fields', async () => {
   const form = (heading: string, update = false) => (
     <KiForm
       heading={heading}
@@ -334,7 +338,7 @@ it('S3 retains errors across equivalent renders and clears only changed or remov
   expect(screen.queryByRole('button', noteError)).toBeNull();
 });
 
-it('S3 reconciles choice errors by allowed values and uses the latest field title', async () => {
+it('[217 S3] reconciles choice errors by allowed values and uses the latest field title', async () => {
   const form = (field: KiFormField) => (
     <KiForm
       requiredFieldLabel="Choose an allowed route"
@@ -370,7 +374,7 @@ it('S3 reconciles choice errors by allowed values and uses the latest field titl
   expect(screen.queryByText('Check the following fields')).toBeNull();
 });
 
-it('S6 responds with typed schema values', async () => {
+it('[217 S6] responds with typed schema values', async () => {
   const respond = jest.fn();
   await renderThemed(
     <KiForm
@@ -397,7 +401,7 @@ it('S6 responds with typed schema values', async () => {
   });
 });
 
-it('S6 submits before a parent rerenders with equivalent schema values', async () => {
+it('[217 S6] submits before a parent rerenders with equivalent schema values', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const submit = jest.fn();
   const schema = { type: 'object', properties: { amount: { type: 'number' } } } as const;
@@ -424,7 +428,7 @@ it('S6 submits before a parent rerenders with equivalent schema values', async (
   }
 });
 
-it('S6 retained controller methods use the latest committed form', async () => {
+it('[217 S6] retained controller methods use the latest committed form', async () => {
   const formRef = { current: null as KiNativeFormController | null };
   const oldSubmit = jest.fn();
   const onKiSubmit = jest.fn();
@@ -478,7 +482,7 @@ it('S6 retained controller methods use the latest committed form', async () => {
   expect(formRef.current).toEqual(methods);
 });
 
-it('S6 a descendant layout effect submits the replacement schema to the new callbacks', async () => {
+it('[217 S6] a descendant layout effect submits the replacement schema to the new callbacks', async () => {
   const previousSubmit = jest.fn();
   const previousRespond = jest.fn();
   const nextSubmit = jest.fn();
@@ -505,7 +509,7 @@ it('S6 a descendant layout effect submits the replacement schema to the new call
   expect(previousRespond).not.toHaveBeenCalled();
 });
 
-it('S3 keeps validation feedback when a descendant layout effect submits newly required fields', async () => {
+it('[217 S3] keeps validation feedback when a descendant layout effect submits newly required fields', async () => {
   const native = jest.requireActual<{ findNodeHandle: unknown }>('react-native');
   jest
     .spyOn(native, 'findNodeHandle', 'get')
@@ -547,7 +551,7 @@ it('S3 keeps validation feedback when a descendant layout effect submits newly r
   expect(focus.mock.calls).toEqual([[421]]);
 });
 
-it('S3 S6 validates and submits the current schema before native measurements arrive', async () => {
+it('[217 S3] [217 S6] validates and submits the current schema before native measurements arrive', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const submit = jest.fn();
   const validate = jest.fn();
@@ -592,7 +596,7 @@ it('S3 S6 validates and submits the current schema before native measurements ar
   }
 });
 
-it('S3 validates an authored number draft even when its registered value stays empty', async () => {
+it('[217 S3] validates an authored number draft even when its registered value stays empty', async () => {
   const controller = { current: null as KiNativeFormController | null };
   const results = jest.fn();
   function AuthoredNumber() {
@@ -643,7 +647,7 @@ it.each([
   ['de-DE', '1,234'],
   ['en-US', '1.234'],
   ['fr-FR', '1,234'],
-])('S6 round-trips a localized numeric prefill in %s', async (language, displayed) => {
+])('[217 S6] round-trips a localized numeric prefill in %s', async (language, displayed) => {
   const NumberFormat = Intl.NumberFormat;
   const locale = jest
     .spyOn(Intl, 'NumberFormat')
@@ -682,7 +686,7 @@ it.each([
   { type: 'number', draft: '0x10', required: false, error: 'Enter an amount' },
   { type: 'number', draft: '1,5', required: true, value: 1.5 },
   { type: 'integer', draft: '1,5', required: true, error: 'Enter a whole number' },
-] as const)('S3 S6 validates a numeric schema draft in de-DE: %j', async (scenario) => {
+] as const)('[217 S3] [217 S6] validates a numeric schema draft in de-DE: %j', async (scenario) => {
   const NumberFormat = Intl.NumberFormat;
   const locale = jest
     .spyOn(Intl, 'NumberFormat')
@@ -733,7 +737,7 @@ it.each([
   [{ type: 'string', format: 'email' }, '\u00a0alice@example.org'],
   [{ type: 'string', format: 'date' }, '2026-02-30'],
 ] as const)(
-  'S3 S6 omits invalid schema prefills from form data and blocks submit: %s',
+  '[217 S3] [217 S6] omits invalid schema prefills from form data and blocks submit: %s',
   async (field, value) => {
     const submit = jest.fn();
     const respond = jest.fn();
@@ -759,7 +763,7 @@ it.each([
 );
 
 it.each(['container', 'field', 'read'] as const)(
-  'S1 S3 S6 reorders moved fields after one refresh frame triggered by %s',
+  '[217 S1] [217 S3] [217 S6] reads current field order on demand after %s',
   async (trigger) => {
     const controller = { current: null as KiNativeFormController | null };
     const submit = jest.fn();
@@ -825,7 +829,6 @@ it.each(['container', 'field', 'read'] as const)(
       if (trigger === 'read') {
         await act(() => jest.advanceTimersByTimeAsync(4 * 17));
         expect(measured).not.toHaveBeenCalled();
-        expect(await current.getFormData()).toEqual(firstOrder);
       } else {
         const view =
           trigger === 'container'
@@ -837,12 +840,11 @@ it.each(['container', 'field', 'read'] as const)(
         await fireEvent(view, 'layout', event);
       }
       expect(measured).not.toHaveBeenCalled();
-      await act(() => jest.advanceTimersByTimeAsync(17));
-      expect(measured.mock.calls).toEqual([['text'], ['file']]);
       expect(await current.getFormData()).toEqual([
         ['route', firstFile],
         ['route', 'North'],
       ]);
+      expect(measured.mock.calls).toEqual([['text'], ['file']]);
       await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
       expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
       invalid = true;
@@ -856,8 +858,94 @@ it.each(['container', 'field', 'read'] as const)(
   },
 );
 
+it.each(['read', 'submit', 'validate'] as const)(
+  '[217 S1] [217 S3] [217 S6] uses fresh visual order on the first %s after an ancestor moves fields',
+  async (trigger) => {
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
+    const measured = jest.fn();
+    const y = { text: 0, file: 44 };
+    let invalid = false;
+    function Field({ file }: { file: boolean }) {
+      const target = useRef<ComponentRef<typeof TextInput>>(null);
+      const kind = file ? 'file' : 'text';
+      const { onLayout } = useKiFormField({
+        name: 'route',
+        label: kind,
+        target,
+        value: file ? firstFile : 'North',
+        validate: () => (invalid ? 'Enter a route' : ''),
+      });
+      return (
+        <View>
+          <TextInput
+            ref={(node) => {
+              target.current = node;
+              if (!node) return;
+              Object.defineProperty(node, 'canonical', {
+                configurable: true,
+                value: { nativeTag: file ? 252 : 251 },
+              });
+              node.measureLayout = (_form, success) => {
+                measured(kind);
+                const position = y[kind];
+                queueMicrotask(() => {
+                  success(0, position, 44, 44);
+                });
+              };
+            }}
+            accessibilityLabel={kind}
+            onLayout={onLayout}
+          />
+        </View>
+      );
+    }
+    jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
+    try {
+      await renderThemed(
+        <KiForm formRef={controller} onKiSubmit={submit}>
+          <Field file={false} />
+          <Field file />
+        </KiForm>,
+        { groups },
+      );
+      const current = controller.current;
+      if (!current) throw new Error('Missing controller');
+      const firstOrder = [
+        ['route', 'North'],
+        ['route', firstFile],
+      ];
+      expect(await current.getFormData()).toEqual(firstOrder);
+      await act(() => jest.advanceTimersByTimeAsync(17));
+      measured.mockClear();
+
+      y.text = 44;
+      y.file = 0;
+      expect(measured).not.toHaveBeenCalled();
+      if (trigger === 'read') {
+        expect(await current.getFormData()).toEqual([
+          ['route', firstFile],
+          ['route', 'North'],
+        ]);
+      } else if (trigger === 'submit') {
+        await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+        expect(submit).toHaveBeenCalledWith({ values: { route: [firstFile, 'North'] } });
+      } else {
+        invalid = true;
+        await act(async () => {
+          expect(await current.validate()).toBe(false);
+        });
+        expect(focus).toHaveBeenLastCalledWith(252);
+      }
+    } finally {
+      jest.useRealTimers();
+    }
+  },
+);
+
 it.each(prototypeNames)(
-  'S1 S3 S6 treats %s as a field name in validation and both submission payloads',
+  '[217 S1] [217 S3] [217 S6] treats %s as a field name in validation and both submission payloads',
   async (name) => {
     const controller = { current: null as KiNativeFormController | null };
     const submit = jest.fn();
@@ -918,3 +1006,100 @@ it.each(prototypeNames)(
     });
   },
 );
+
+it('[281 S11] reenables a nested field with its authored value after the outer fieldset becomes enabled', async () => {
+  const controller = { current: null as KiNativeFormController | null };
+  const form = (disabled: boolean) => (
+    <KiForm formRef={controller}>
+      <KiFormFieldset disabled={disabled}>
+        <KiFormFieldset disabled={false}>
+          <KiInput name="route" label="Route" defaultValue="North" />
+        </KiFormFieldset>
+      </KiFormFieldset>
+    </KiForm>
+  );
+  const view = await renderThemed(form(true), { groups: [...groups, inputTokens] });
+  expect(screen.getByLabelText('Route').props.editable).toBe(false);
+  expect(await controller.current?.getFormData()).toEqual([]);
+  await view.rerender(themed(form(false), { groups: [...groups, inputTokens] }));
+  expect(screen.getByLabelText('Route').props.editable).toBe(true);
+  expect(await controller.current?.getFormData()).toEqual([['route', 'North']]);
+});
+
+it.each(['replacement', 'unmount'] as const)(
+  '[217 S1] [217 S3] discards the pre-commit submission snapshot on %s',
+  async (change) => {
+    const submitted = jest.fn();
+    const controller = { current: null as KiNativeFormController | null };
+    function Answer({ updated }: { updated: boolean }) {
+      useKiFormField({ name: 'route', value: updated ? 'South' : 'North' });
+      return null;
+    }
+    function DuringLayout() {
+      const [updated, setUpdated] = useState(false);
+      useLayoutEffect(() => {
+        controller.current?.submit();
+        setUpdated(true);
+      }, []);
+      if (updated && change === 'unmount') return null;
+      return (
+        <KiForm formRef={controller} onKiSubmit={submitted}>
+          <Answer updated={updated} />
+        </KiForm>
+      );
+    }
+    await renderThemed(<DuringLayout />, { groups: [...groups, inputTokens] });
+    expect(submitted.mock.calls).toEqual(
+      change === 'unmount' ? [] : [[{ values: { route: 'South' } }]],
+    );
+  },
+);
+
+it.each([false, true])(
+  '[217 S1] [217 S3] reads a reordered grid of mixed fields in authored order, RTL is %s',
+  async (rtl) => {
+    jest.replaceProperty(I18nManager, 'isRTL', rtl);
+    const controller = { current: null as KiNativeFormController | null };
+    const submit = jest.fn();
+    const fields = [
+      <KiInput key="text" name="answer" label="Text" required errorText="Required question" />,
+      <KiNumberInput
+        key="number"
+        name="answer"
+        label="Number"
+        required
+        errorText="Required question"
+      />,
+    ];
+    const form = (move: boolean) => (
+      <KiForm fieldGrid formRef={controller} onKiSubmit={submit}>
+        {move ? [...fields].reverse() : fields}
+      </KiForm>
+    );
+    const theme = { groups: [...groups, inputTokens, numberTokens] };
+    const view = await renderThemed(form(false), theme);
+    await view.rerender(themed(form(true), theme));
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    expect(
+      screen
+        .getAllByRole('button', { name: /Required question/u })
+        .map((node) => node.props.accessibilityLabel),
+    ).toEqual(['Number: Required question', 'Text: Required question']);
+    await fireEvent.changeText(screen.getByRole('adjustable', { name: 'Number' }), '2');
+    await fireEvent.changeText(screen.getByLabelText(/^Text \(required\)$/u), 'North');
+    expect(await controller.current?.getFormData()).toEqual([
+      ['answer', 2],
+      ['answer', 'North'],
+    ]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    expect(submit).toHaveBeenCalledWith({ values: { answer: [2, 'North'] } });
+  },
+);
+
+it('[217 S3] keeps schema text entry at least 44 dp wide and high', async () => {
+  await renderThemed(
+    <KiForm schema={{ type: 'object', properties: { City: { type: 'string' } } }} />,
+    { groups },
+  );
+  expect(await screen.findByLabelText('City')).toHaveStyle({ minWidth: 44, minHeight: 44 });
+});

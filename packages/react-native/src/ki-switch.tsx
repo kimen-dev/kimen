@@ -1,8 +1,12 @@
+import { useAuthoredField, useFormDisabled, useKiForm } from './form-controller.js';
+import { plainSlotText } from './overlay-text.js';
+import { useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import '#kimen-glyph/check';
 import '#kimen-glyph/minus';
 import { getIcon } from '#kimen-shared/icon-registry';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { processColor, View } from 'react-native';
 import { markInteractive } from './interactive-mark.js';
 import { SvgXml } from 'react-native-svg';
 
@@ -10,6 +14,7 @@ import { FieldChoice } from './field-choice.js';
 import { fieldHint, FieldAffix, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiSwitchProps } from './generated/ki-switch.js';
 import type { KiSwitchProps } from './generated/ki-switch.js';
+import { legacyElevation } from './legacy-elevation.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiSwitchProps } from './generated/ki-switch.js';
@@ -23,9 +28,29 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       ? options.size
       : undefined;
   const scale = size ? (`ki-switch-${size}` as const) : 'ki-switch';
-  const checked = options.checked;
-  const disabled = options.disabled;
-  const error = disabled ? undefined : custom.error;
+  const shadow = tokens['ki-switch-thumb-shadow'];
+  const elevation = legacyElevation(shadow);
+  const formTarget = useRef<ComponentRef<typeof View>>(null);
+  const initial = useRef(options.defaultChecked ?? false);
+  const [picked, setPicked] = useState(initial.current);
+  const form = useKiForm();
+  const hostOwned = options.provided.checked || (!form && options.defaultChecked === undefined);
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion -- JavaScript callers can supply an untyped checked value.
+  const checked = hostOwned ? Boolean(options.checked) : picked;
+  const disabled = useFormDisabled(options.disabled);
+  const field = useAuthoredField({
+    name: options.name,
+    label: options.accessibilityLabel ?? plainSlotText(options.children),
+    value: checked ? (options.value ?? 'on') : undefined,
+    disabled,
+    target: formTarget,
+    invalid: custom.error,
+    reset: () => {
+      if (!hostOwned) setPicked(initial.current);
+      custom.withdraw();
+    },
+  });
+  const error = disabled ? undefined : (custom.error ?? field.error);
   const row = options.end !== undefined && options.end !== null && options.end !== false;
   const glyphColor =
     tokens[
@@ -35,7 +60,11 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
           ? 'ki-switch-glyph-checked'
           : 'ki-switch-glyph-unchecked'
     ];
-  const glyph = glyphColor === 'transparent' ? undefined : getIcon(checked ? 'check' : 'minus');
+  const packed = processColor(glyphColor);
+  const glyph =
+    typeof packed === 'number' && packed >>> 24 === 0
+      ? undefined
+      : getIcon(checked ? 'check' : 'minus');
 
   return (
     <View style={{ direction, alignSelf: row ? 'stretch' : 'flex-start', flexShrink: 1 }}>
@@ -50,6 +79,9 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       >
         <View style={{ flexShrink: 1 }}>
           <FieldChoice
+            target={formTarget}
+            onLayout={field.onLayout}
+            copyAction={options.copyAction}
             role="switch"
             label={options.accessibilityLabel}
             hint={fieldHint(error ?? options.helpText)}
@@ -69,6 +101,9 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
             }}
             onActivate={() => {
               custom.withdraw();
+              field.clearError();
+              if (!hostOwned) setPicked(!checked);
+              options.onInput?.({ checked: !checked });
               options.onChange?.({ checked: !checked });
             }}
             indicator={(pressed, focused) => {
@@ -109,7 +144,8 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
                       height: tokens[`${scale}-thumb-size`],
                       borderRadius: tokens[`${scale}-thumb-radius`],
                       backgroundColor: tokens[`${prefix}-thumb`],
-                      boxShadow: tokens['ki-switch-thumb-shadow'],
+                      elevation,
+                      boxShadow: elevation === undefined ? shadow : undefined,
                     }}
                   >
                     {glyph && (

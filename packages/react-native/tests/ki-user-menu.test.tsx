@@ -1,7 +1,9 @@
 // @native:ki-user-menu
 // @spec:197-ki-user-menu
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform, Text, View } from 'react-native';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
@@ -20,6 +22,16 @@ import { first, hosts, state } from './support.js';
 const { renderOverlay, overlayTheme } = accounts;
 const profile = () => action('Account: Mars Gotta, MG');
 const row = (name: string) => screen.getByRole('menuitem', { name });
+
+it.each(['', '   '])(
+  'S1 S9 uses the trigger name for a blank panel label %j',
+  async (menuLabel) => {
+    const name = 'Account: Studio Operator, SO';
+    await renderOverlay(<KiUserMenu name="Studio Operator" menuLabel={menuLabel} />);
+    await fireEvent.press(action(name));
+    expect(screen.getByTestId('kimen-composite-sheet')).toHaveProp('accessibilityLabel', name);
+  },
+);
 
 it('S1 S7 opens the account identity and puts plain actions before sign out', async () => {
   await renderOverlay(
@@ -111,6 +123,23 @@ it('S4 restores the avatar on platform dismissal', async () => {
   }
 });
 
+it('S4 exposes Android account disclosure before opening and after dismissal', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await renderOverlay(<KiUserMenu name="Avery Lane" />);
+  const trigger = action('Account: Avery Lane, AL');
+  const expand = { name: 'kimen-expand', label: 'Expand Account: Avery Lane, AL' };
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+  await fireEvent(trigger, 'accessibilityAction', { nativeEvent: { actionName: expand.name } });
+  expect(row('Sign out')).toBeOnTheScreen();
+  expect(trigger.props.accessibilityActions).toEqual([
+    { name: 'kimen-collapse', label: 'Collapse Account: Avery Lane, AL' },
+  ]);
+  await fireEvent(modal(), 'requestClose');
+  expect(screen.queryByRole('menuitem', { name: 'Sign out' })).toBeNull();
+  expect(action('Account: Avery Lane, AL')).toBe(trigger);
+  expect(trigger.props.accessibilityActions).toEqual([expand]);
+});
+
 it('S5 takes its background from the account panel token', async () => {
   await renderOverlay(<KiUserMenu name="Mars Gotta" open />, {
     theme: material,
@@ -123,6 +152,9 @@ it('S5 takes its background from the account panel token', async () => {
 });
 
 it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a committed opening', async () => {
+  const hardware = jest
+    .spyOn((View as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
   const target = mockScreenReaderTarget('Settings');
   measureFrames().mockImplementation((callback) => {
     callback(10, 10, 44, 44);
@@ -148,6 +180,7 @@ it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a
     await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
+    expect(hardware).not.toHaveBeenCalled();
     expect(screen.getByText('Moved')).toBeOnTheScreen();
   } finally {
     target.restore();
@@ -162,7 +195,13 @@ it('distinguishes an omitted open prop from an explicit reset on the same instan
 });
 
 it('S10 anchors to the moved profile and clamps to the current safe area', async () => {
-  const measure = measureFrames([10, 10, 44, 44], [10, 10, 44, 44], [0, 0, 320, 300]);
+  const measure = measureFrames().mockImplementation(function (
+    this: Parameters<typeof styles>[0],
+    callback,
+  ) {
+    if (styles(this).alignSelf === 'flex-start') callback(10, 10, 44, 44);
+    else callback(0, 0, 320, 300);
+  });
   const account = (open: boolean, top: number) => (
     <View style={{ paddingTop: top }}>
       <KiUserMenu name="Mars Gotta" open={open} workspace="Studio" />
@@ -170,9 +209,6 @@ it('S10 anchors to the moved profile and clamps to the current safe area', async
   );
   const view = await renderOverlay(account(false, 0));
   expect(state(profile()).expanded).toBe(false);
-  measure.mockImplementation((callback) => {
-    callback(0, 0, 320, 300);
-  });
   await view.rerender(overlayTheme(account(true, 90)));
   const panel = screen.getByTestId('kimen-composite-sheet');
   const viewport = panel.parent;
@@ -280,3 +316,35 @@ it.each([
     }
   },
 );
+
+it('S8 preserves page traversal when the initially open account menu uses a host portal', async () => {
+  const portal = jest.fn((content: ReactNode) => content);
+  const target = mockScreenReaderTarget('Settings');
+  try {
+    await renderOverlay(
+      <KiUserMenu menuLabel="Account" open portal={portal}>
+        <KiMenuItem value="settings">Settings</KiMenuItem>
+      </KiUserMenu>,
+    );
+    expect(portal).toHaveBeenCalled();
+    expect(screen.container.queryAll(({ type }) => type === 'Modal')).toHaveLength(0);
+    expect(target.focus).not.toHaveBeenCalled();
+  } finally {
+    target.restore();
+  }
+});
+
+it('S5 S8 carries the account menu overrides into a separate host without a provider', async () => {
+  const portal = jest.fn<(content: ReactNode) => null>(() => null);
+  await renderOverlay(<KiUserMenu name="Ada Lovelace" open portal={portal} />, {
+    theme: material,
+    scheme: 'dark',
+    tokens: { 'ki-user-menu-panel-bg': '#112233', 'ki-user-menu-panel-fg': '#abcdef' },
+  });
+  const content = portal.mock.lastCall?.[0];
+  expect(content).toBeDefined();
+  const host = await render(<>{content}</>);
+  expect(styles(host.getByTestId('kimen-composite-sheet')).backgroundColor).toBe('#112233');
+  expect(styles(host.getByText('Ada Lovelace')).color).toBe('#abcdef');
+  expect(host.getByRole('menuitem', { name: 'Sign out' })).toBeOnTheScreen();
+});

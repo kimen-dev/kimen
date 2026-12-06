@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:097-ki-table
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -37,7 +38,7 @@ it('S18: reserves coarse-pointer targets inside a compact table', async (test) =
     if (navigator.userAgent.includes('Chrome/')) {
       throw new Error('Chromium did not emulate a coarse pointer');
     }
-    test.skip('The engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
   fixture.innerHTML = `<ki-table selectable density="compact"><table><caption>Services</caption>

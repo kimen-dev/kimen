@@ -11,21 +11,33 @@ import { defineConfig } from 'vitest/config';
 import { componentRegistrationPlugin } from './scripts/component-registration-plugin.mjs';
 import { auditDocExample } from './scripts/doc-example-browser-command.ts';
 import { followDocPagination } from './scripts/doc-pagination-browser-command.ts';
+import { inspectCommittedSelectLanguage } from './scripts/select-blink-browser-command.ts';
 import { holdBrowserRoute } from './scripts/held-browser-route.ts';
 import { loaderBrowserPlugin } from './scripts/loader-browser-plugin.mjs';
 import { measureThemeFonts } from './scripts/measure-theme-fonts.ts';
+import { captureLabelPaint } from './scripts/paint-browser-command.ts';
 import {
   type NativeControlProbe,
   nativeControlsWithoutJavaScript,
 } from './scripts/native-controls-browser-command.ts';
+import {
+  ssrNativeForms,
+  ssrRadioGroups,
+  ssrScriptedActionContent,
+} from './scripts/ssr-browser-forms.ts';
+import { ssrSlotStyles } from './scripts/ssr-browser-slot-styles.ts';
 import { siteAssetsPlugin } from './scripts/site-assets-plugin.mjs';
 import {
   ssrBadgePilot,
+  ssrAlertDismiss,
+  ssrRatingUpgrade,
+  ssrEarlyNativeControls,
   ssrBooleans,
   ssrOpenDialog,
   ssrDisabledCheckboxGroup,
   ssrScopedSelectValidity,
   ssrDateInvokers,
+  ssrCalendarWeek,
   ssrExpandedTree,
   ssrVisibleInitialStates,
   ssrAnchoredOverlays,
@@ -38,6 +50,7 @@ import {
   ssrValidation,
   ssrCssExperiment,
   ssrForm,
+  ssrNativeSubmit,
   ssrFixturePlugin,
   withIsolatedPage,
 } from './scripts/ssr-browser-command.ts';
@@ -61,10 +74,12 @@ if (!supportedBrowsers.some((browser) => browser === configuredBrowser)) {
 }
 
 const browser = configuredBrowser as SupportedBrowser;
-const subdivisionChunk = /\/ki-date-picker\.subdivisions\.js(?:\?|$)/u;
+const subdivisionChunk = /\/ki-date-picker\.subdivisions\d*\.js(?:\?|$)/u;
+const subdivisionRetryChunk = /\/ki-date-picker\.subdivisions-retry\d*\.js(?:\?|$)/u;
 type HeldBrowserRoute = Awaited<ReturnType<typeof holdBrowserRoute>>;
 const subdivisionChunkHolds = new WeakMap<Page, HeldBrowserRoute>();
 const pointerCapabilitySpec = 'browser-tests/pointer-capability.browser.spec.ts';
+const lightboxTouchSpec = 'src/components/ki-lightbox/ki-lightbox.touch.browser.spec.ts';
 const overlayArrowSpec = 'browser-tests/overlay-arrow-seam.browser.spec.ts';
 const browserSpecPatterns = (suffix: string): string[] =>
   ['browser-tests', 'src/components/ki-*'].map(
@@ -318,11 +333,15 @@ export default defineConfig({
         auditDocExample,
         followDocPagination,
         ssrBadgePilot,
+        ssrAlertDismiss,
+        ssrRatingUpgrade,
+        ssrEarlyNativeControls,
         ssrBooleans,
         ssrOpenDialog,
         ssrDisabledCheckboxGroup,
         ssrScopedSelectValidity,
         ssrDateInvokers,
+        ssrCalendarWeek,
         ssrExpandedTree,
         ssrVisibleInitialStates,
         ssrAnchoredOverlays,
@@ -335,6 +354,7 @@ export default defineConfig({
         ssrValidation,
         ssrCssExperiment,
         ssrForm,
+        ssrNativeSubmit,
         prepareClipboardPaste: defineBrowserCommand(async ({ page }) => {
           await page.bringToFront();
           if (browser !== 'chromium') return false;
@@ -357,9 +377,30 @@ export default defineConfig({
             await session.detach();
           }
         }),
-        holdDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
-          subdivisionChunkHolds.set(page, await holdBrowserRoute(page, subdivisionChunk));
-        }),
+        textareaComposition: defineBrowserCommand(
+          async ({ page }, text: string, commit = false) => {
+            const session = await page.context().newCDPSession(page);
+            try {
+              if (commit) {
+                await session.send('Input.insertText', { text });
+              } else {
+                await session.send('Input.imeSetComposition', {
+                  text,
+                  selectionStart: text.length,
+                  selectionEnd: text.length,
+                });
+              }
+            } finally {
+              await session.detach();
+            }
+          },
+        ),
+        holdDatePickerSubdivisionChunk: defineBrowserCommand(
+          async ({ page }, reject = false, retry = false) => {
+            const pattern = retry ? subdivisionRetryChunk : subdivisionChunk;
+            subdivisionChunkHolds.set(page, await holdBrowserRoute(page, pattern, reject));
+          },
+        ),
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),
@@ -368,6 +409,10 @@ export default defineConfig({
           subdivisionChunkHolds.delete(page);
           await hold?.release();
         }),
+        ssrNativeForms,
+        ssrRadioGroups,
+        ssrScriptedActionContent,
+        ssrSlotStyles,
         downloadFromButton: defineBrowserCommand(async ({ page, iframe }, name: string) => {
           const button = iframe.getByRole('button', { name, exact: true });
           const [download] = await Promise.all([
@@ -456,6 +501,7 @@ export default defineConfig({
           async ({ page }, theme: 'onmars' | 'material3', withFonts: boolean) =>
             measureThemeFonts(page, theme, withFonts),
         ),
+        captureLabelPaint,
         captureOverlayFixture: defineBrowserCommand(async ({ iframe }) => {
           const png = await iframe
             .locator('#overlay-arrow-fixture')
@@ -534,8 +580,6 @@ export default defineConfig({
         // touches through the browser's own gesture detection on every platform,
         // the same path tapWithCoarsePointer relies on.
         swipeWithCoarsePointer: defineBrowserCommand(async ({ page }, selector: string) => {
-          const session = await cdpSessions.get(page);
-          if (!session) throw new Error('Touch emulation must be enabled before swiping');
           for (const frame of page.frames()) {
             const target = frame.locator(selector);
             if ((await target.count()) === 0) continue;
@@ -562,21 +606,28 @@ export default defineConfig({
               new Promise((resolve) => {
                 setTimeout(resolve, milliseconds);
               });
-            await session.send('Input.dispatchTouchEvent', {
-              type: 'touchStart',
-              touchPoints: [{ x: start, y }],
-            });
-            for (let step = 1; step <= steps; step += 1) {
-              await pause(16);
+            // The caller supplies the touch-capable page. Open a session for
+            // its gesture independently of the hover emulation commands.
+            const session = await page.context().newCDPSession(page);
+            try {
               await session.send('Input.dispatchTouchEvent', {
-                type: 'touchMove',
-                touchPoints: [{ x: start - (distance * step) / steps, y }],
+                type: 'touchStart',
+                touchPoints: [{ x: start, y }],
               });
+              for (let step = 1; step <= steps; step += 1) {
+                await pause(16);
+                await session.send('Input.dispatchTouchEvent', {
+                  type: 'touchMove',
+                  touchPoints: [{ x: start - (distance * step) / steps, y }],
+                });
+              }
+              // Rest the finger before lifting it: a release that still carries
+              // velocity starts a fling, which could carry past the next position.
+              await pause(200);
+              await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            } finally {
+              await session.detach();
             }
-            // Rest the finger before lifting it: a release that still carries
-            // velocity starts a fling, which could carry past the next position.
-            await pause(200);
-            await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
             return;
           }
           throw new Error(`Swipe target not found: ${selector}`);
@@ -676,12 +727,15 @@ export default defineConfig({
         // itself instead of reading what the engine exposes across shadow
         // roots (spec 042). CDP exists on Chromium alone: elsewhere this
         // returns null so a spec can report the engine it could not measure.
-        accessibilityTree: defineBrowserCommand(async ({ page }, languageNames: string[] = []) => {
+        accessibilityTree: defineBrowserCommand(async (context, languageNames: string[] = []) => {
+          const { page, iframe } = context;
           if (browser !== 'chromium') {
             return null;
           }
-          const tester = await page.locator('[data-vitest="true"]').elementHandle();
-          const testerUrl = (await tester?.contentFrame())?.url();
+          const owner = await iframe.owner().elementHandle({ timeout: 3000 });
+          const tester = await owner.contentFrame();
+          if (!tester) throw new Error('missing Chromium tester frame');
+          const testerUrl = tester.url();
           const session = await page.context().newCDPSession(page);
           try {
             interface FrameTree {
@@ -695,12 +749,12 @@ export default defineConfig({
             const { frameTree } = (await session.send('Page.getFrameTree')) as {
               frameTree: FrameTree;
             };
-            const frameId = find(frameTree);
+            const frameId = frameTree.childFrames?.map(find).find((id) => id !== undefined);
+            if (frameId === undefined) throw new Error('missing Chromium tester frame');
             await session.send('Accessibility.enable');
-            const { nodes } = (await session.send(
-              'Accessibility.getFullAXTree',
-              frameId === undefined ? {} : { frameId },
-            )) as {
+            const { nodes } = (await session.send('Accessibility.getFullAXTree', {
+              frameId,
+            })) as {
               nodes: {
                 nodeId: string;
                 parentId?: string;
@@ -712,10 +766,22 @@ export default defineConfig({
                 language?: { value?: unknown } | string;
                 backendDOMNodeId?: number;
                 description?: { value?: string };
-                properties?: { name: string; value?: { value?: unknown } }[];
+                properties?: {
+                  name: string;
+                  value?: { value?: unknown; relatedNodes?: { backendDOMNodeId: number }[] };
+                }[];
               }[];
             };
             const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+            const byBackendId = new Map(nodes.map((node) => [node.backendDOMNodeId, node.nodeId]));
+            const ancestorsOf = (parentId?: string): string[] => {
+              const ancestors: string[] = [];
+              while (parentId !== undefined) {
+                ancestors.push(parentId);
+                parentId = byId.get(parentId)?.parentId;
+              }
+              return ancestors;
+            };
             const textOf = (node: (typeof nodes)[number]): string =>
               node.role?.value === 'StaticText'
                 ? (node.name?.value ?? '')
@@ -731,15 +797,15 @@ export default defineConfig({
                 objectId: object.objectId,
                 returnByValue: true,
                 functionDeclaration: `function () {
-                  let element = this instanceof Element ? this : this.parentElement;
-                  while (element) {
-                    const language = element.closest('[lang]');
-                    if (language) return language.getAttribute('lang');
-                    const root = element.getRootNode();
-                    element = root instanceof ShadowRoot ? root.host : null;
-                  }
-                  return null;
-                }`,
+                let element = this instanceof Element ? this : this.parentElement;
+                while (element) {
+                  const language = element.closest('[lang]');
+                  if (language) return language.getAttribute('lang');
+                  const root = element.getRootNode();
+                  element = root instanceof ShadowRoot ? root.host : null;
+                }
+                return null;
+              }`,
               });
               return result.value as unknown;
             };
@@ -747,8 +813,13 @@ export default defineConfig({
               nodes
                 .filter((node) => !node.ignored)
                 .map(async (node) => {
-                  const property = (name: string): unknown =>
-                    node.properties?.find((entry) => entry.name === name)?.value?.value;
+                  const axProperty = (name: string) =>
+                    node.properties?.find((entry) => entry.name === name)?.value;
+                  const property = (name: string): unknown => axProperty(name)?.value;
+                  const relatedIds = (name: string): string[] =>
+                    (axProperty(name)?.relatedNodes ?? [])
+                      .map(({ backendDOMNodeId }) => byBackendId.get(backendDOMNodeId))
+                      .filter((id) => id !== undefined);
                   const live = property('live') ?? null;
                   const parent = node.parentId === undefined ? undefined : byId.get(node.parentId);
                   const name = node.name?.value ?? '';
@@ -761,6 +832,10 @@ export default defineConfig({
                     name,
                     ...(languageNames.includes(name)
                       ? {
+                          nodeId: node.nodeId,
+                          ancestors: ancestorsOf(node.parentId),
+                          controls: relatedIds('controls'),
+                          activeDescendants: relatedIds('activedescendant'),
                           language,
                           value: node.value?.value ?? null,
                           domLanguage:
@@ -790,6 +865,9 @@ export default defineConfig({
             await session.detach();
           }
         }),
+        inspectCommittedSelectLanguage: defineBrowserCommand(async ({ page }, css: string) =>
+          browser === 'chromium' ? inspectCommittedSelectLanguage(page, css) : null,
+        ),
         // Resolving the role and name reads the same getter as the snapshot.
         ariaSnapshotByRole: defineBrowserCommand(
           async ({ page }, role: Parameters<typeof page.getByRole>[0], name?: string) =>
@@ -857,6 +935,51 @@ export default defineConfig({
         resetPointer: defineBrowserCommand(async ({ page }) => {
           await page.mouse.move(0, 0);
         }),
+        verifyDetailsTextSearch: defineBrowserCommand(
+          async ({ page }, kind: 'ordinary' | 'marked') => {
+            return withIsolatedPage(page, {}, async (searchPage) => {
+              // Text directives require a top-level page. Firefox also exposes
+              // the native search and reveal through window.find().
+              const url = new URL('/browser-tests/fixtures/details-text-search.html', page.url());
+              url.searchParams.set('answer', kind);
+              await searchPage.goto(url.href);
+              const answer = searchPage.locator('ki-details p');
+              const output = searchPage.locator('output');
+              await searchPage.locator('ki-details details summary').waitFor();
+              const capability = await searchPage.evaluate(() => ({
+                beforematch:
+                  Object.hasOwn(window, 'onbeforematch') || 'onbeforematch' in document.body,
+                directive: 'fragmentDirective' in document,
+                find: typeof Reflect.get(window, 'find') === 'function',
+              }));
+              if (kind === 'marked' && !capability.beforematch)
+                return { unsupported: 'The driver has no beforematch event' };
+              const useFind = capability.find && (browser === 'firefox' || !capability.directive);
+              if (!useFind && !capability.directive) {
+                return { unsupported: 'The driver has no text fragment search API' };
+              }
+              const match = await answer.textContent();
+              const initialOpen = await searchPage.locator('ki-details').getAttribute('open');
+              const initialHidden = await answer.getAttribute('hidden');
+              if (useFind) {
+                const found = await searchPage.evaluate(
+                  (text) => Reflect.get(window, 'find').call(window, text),
+                  match,
+                );
+                if (!found) throw new Error('Native Find could not match the collapsed answer');
+              } else {
+                await searchPage.getByRole('link', { name: 'Find the answer by text' }).click();
+              }
+              await searchPage.waitForFunction(() => {
+                const host = document.querySelector('ki-details');
+                const answer = host?.querySelector('p');
+                return host?.hasAttribute('open') && answer?.hasAttribute('hidden') === false;
+              });
+              await answer.waitFor({ state: 'visible' });
+              return { match, initialOpen, initialHidden, evidence: await output.textContent() };
+            });
+          },
+        ),
         nativeControlsWithoutJavaScript: defineBrowserCommand(
           ({ page }, css: string, markup: string, probe: NativeControlProbe) =>
             nativeControlsWithoutJavaScript(page, css, markup, probe),
@@ -903,8 +1026,8 @@ export default defineConfig({
             ...browserSpecPatterns('*.dark'),
             ...browserSpecPatterns('*.motion'),
             ...inputDeviceSpecs,
-            ...(browser === 'webkit' ? ['browser-tests/forced-colors.browser.spec.ts'] : []),
             overlayArrowSpec,
+            lightboxTouchSpec,
             ...visualExcludes,
           ],
           // Files in one browser setup have isolated DOMs but share the
@@ -935,6 +1058,16 @@ export default defineConfig({
           // restore the page's original hover capability, so it must not
           // share a project/page with ordinary hover behavior contracts.
           include: browser === 'chromium' ? inputDeviceSpecs : crossEngineInputDeviceSpecs,
+          fileParallelism: false,
+        },
+        {
+          browser,
+          name: `${browser}-lightbox-touch`,
+          include: [lightboxTouchSpec],
+          provider: playwright({
+            ...(launchOptions && { launchOptions }),
+            contextOptions: { hasTouch: true },
+          }),
           fileParallelism: false,
         },
         // Rasterize the seam at actual device scales in each release engine.

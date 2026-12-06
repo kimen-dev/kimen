@@ -144,7 +144,11 @@ it('S5 S7 S11 S14 keeps names and scaled RTL targets with visible, explicit, or 
   }
   await renderNavigation(
     <KiMobileNav>
-      <KiMobileNavItem iconName="missing-example" href="/settings" fallbackLabel="Fallback">
+      <KiMobileNavItem
+        iconName="missing-example"
+        href="/settings"
+        accessibilityLabel="Settings destination"
+      >
         <Composed />
       </KiMobileNavItem>
       <KiMobileNavItem iconName="missing-example" href="/docs" accessibilityLabel="Explicit name">
@@ -164,8 +168,7 @@ it('S5 S7 S11 S14 keeps names and scaled RTL targets with visible, explicit, or 
     { theme: scaled },
   );
   const tabs = screen.getAllByRole('tab');
-  expect(tabs[0]).toHaveAccessibleName('Settings');
-  expect(tabs[0]?.props.accessibilityLabel).toBeUndefined();
+  expect(tabs[0]).toHaveAccessibleName('Settings destination');
   expect(tabs[1]).toHaveAccessibleName('Explicit name');
   expect(tabs[2]).toHaveAccessibleName('Bandeja de entrada');
   expect(tabs[2]).toHaveAccessibilityValue({ text: '3 nuevos' });
@@ -209,6 +212,23 @@ it('S5 S14 names an Android tab from text inside skipped layout wrappers', async
   );
   expect(screen.getByText('Inbox')).toBeOnTheScreen();
   expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
+});
+
+it('S5 S14 uses the native name of a custom caption and falls back for an empty tab', async () => {
+  function InboxCaption() {
+    return <Text>Inbox</Text>;
+  }
+  await renderNavigation(
+    <KiMobileNav>
+      <KiMobileNavItem href="/inbox" iconName="">
+        <InboxCaption />
+      </KiMobileNavItem>
+      <KiMobileNavItem href="/archive" iconName="" />
+    </KiMobileNav>,
+    [bar, item],
+  );
+  expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Destination /archive' })).toBeOnTheScreen();
 });
 
 it('S5 S14 recognizes the icon marker through memo and forwardRef', () => {

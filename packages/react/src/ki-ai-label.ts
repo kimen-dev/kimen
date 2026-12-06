@@ -19,6 +19,7 @@ export type KiAiLabelEvents = {
 
 export const KiAiLabel: StencilReactComponent<KiAiLabelElement, KiAiLabelEvents, Components.KiAiLabel> = /*@__PURE__*/ createComponent<KiAiLabelElement, KiAiLabelEvents, Components.KiAiLabel>({
     tagName: 'ki-ai-label',
+    propResetData: "{\"defaults\":{\"generatedAtLabel\":\"Generated\",\"label\":\"AI\",\"modelLabel\":\"Model:\",\"popoverLabel\":\"About this content\",\"revertLabel\":\"Revert to my text\",\"revertible\":false,\"size\":\"sm\",\"triggerLabel\":\"AI-generated: about this content\"},\"attributes\":{}}",
     elementClass: KiAiLabelElement,
     events: {
       onKiRevert: 'ki-revert'

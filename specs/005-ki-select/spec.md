@@ -308,11 +308,10 @@ Feature: Select
 
   # S9
   Scenario: Escape closes the list without changing the selection
-    Given the open "Country" select is inside an overlay that dismisses on Escape
-    And "Spain" is selected and "France" is highlighted
+    Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Escape
     Then the options close and "Spain" remains selected
-    And the enclosing overlays stay open until further Escape presses dismiss them one at a time
+    And successive Escape presses dismiss the enclosing Kimen menu and dialog one at a time
 
   # S10
   Scenario Outline: Home and End jump the highlight to the ends of the list
@@ -371,6 +370,7 @@ Feature: Select
     When the accessibility tree is queried
     Then it exposes an expanded combobox and a listbox where "France" is marked selected
 
+  # Family: form participation
   # S33
   Scenario: An option keeps its language and text direction
     Given a Spanish select with an English option whose text direction is left to right
@@ -378,7 +378,6 @@ Feature: Select
     Then the option and its selected label expose English and left-to-right text
     And the field label remains Spanish
 
-  # Family: form participation
   # S13
   Scenario: The select submits its value with the form
     Given a form containing a select named "country"
@@ -469,14 +468,15 @@ Feature: Select
 
 ## Requirements *(mandatory)*
 
-S33 verifies the language Kimen supplies to the accessibility tree. On every
-Chromium platform, the browser test uses CDP to find the Blink nodes for the
-open option, inherited option language, committed text and field label, and
-the reset value. It checks the language of each node’s DOM source and the
-tree’s language field when CDP supplies one. Chromium owns the mappings to
-platform accessibility APIs such as ATK and NSAccessibility.
-
 ### Functional Requirements
+
+- **Native form oracle**: The delivery tests compare each observed value, selected
+  option, validity state, message and form entry with a native `<select>`.
+  For the declared omission behavior (S24, S34), Kimen shows its placeholder
+  and contributes no entry until a choice resolves. The native control may
+  choose its first enabled option. The tests adapt Kimen’s declarative
+  `custom-error` to the native custom validity API and preserve the imperative
+  error when reset withdraws that declaration (036 FR-003).
 
 - **FR-001**: The select MUST render a trigger plus a popup list built from
   its `ki-option` children, hold at most one selection at a time, and stay
@@ -503,16 +503,24 @@ platform accessibility APIs such as ATK and NSAccessibility.
   the per-tag modules, npm loader, and site's lazy bundle. The authored attribute
   supplies the reset value. Omission leaves the placeholder and no submitted form
   entry (S34). A pending request resolves when an option arrives or its
-  effective value changes to the requested value. The selected row keeps its
-  identity through metadata edits. The effective value is the submitted value.
-  If it changes, an uncontrolled selection follows the row and a controlled
-  selection resolves the host's value again. Removing the selected option
+  effective value changes to the requested value. A write resolves against the
+  live options, including changes in the same update. On web, an attribute
+  change requests a value once. A selected option keeps its identity and submits
+  its current effective value through relabeling or an explicit value edit.
+  A write equal to that effective value leaves the selected option in place.
+  On each React commit the wrapper writes a supplied `value` only if it differs
+  from the live choice.
+  A controlled native selection keeps the host's value pending while the roster
+  has no matching option. Removing a selected web or uncontrolled native option
   clears both selection and pending request (S24, S25, S33).
 - **FR-005**: A user commit MUST dispatch composed `input` and `change`
   events that cross the shadow boundary, with native-select parity;
-  no component-specific `ki-` events are introduced in v1. Only user
-  commits dispatch these events: programmatic `value` writes and selection
-  changes caused by `ki-option` children being added or removed dispatch
+  no component-specific `ki-` events are introduced in v1. Before dispatch,
+  the select commits the value, closes the popup, and restores trigger focus.
+  Event listeners can reopen the popup or move focus after the commit.
+  Selection writes and resets requested during focus restoration or either
+  notification keep the latest desired state, which applies after the event pair.
+  Programmatic `value` writes and roster changes dispatch
   no `input`/`change` (native parity — programmatic mutation is silent).
 - **FR-006**: Pointer path: activating the trigger toggles the popup;
   activating an enabled option selects it and closes the popup; interacting

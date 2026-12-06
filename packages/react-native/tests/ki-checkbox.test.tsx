@@ -1,10 +1,13 @@
 // @native:ki-checkbox
 // @spec:006-ki-checkbox
+// @spec:280-react-native-forms
 
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Text } from 'react-native';
+import { I18nManager, Pressable, Text } from 'react-native';
 
 import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -15,7 +18,7 @@ import { fields, renderFields } from './fields-support.js';
 import { first, hosts, state, styles } from './support.js';
 
 it.each([false, true])(
-  'S1 S3 S19 S20 S7 S8 resolves a mixed choice from checked=%s',
+  '[006 S1] [006 S3] [006 S19] [006 S20] [006 S7] [006 S8] resolves a mixed choice from checked=%s',
   async (initial) => {
     const change = jest.fn();
     function Example() {
@@ -44,7 +47,7 @@ it.each([false, true])(
   },
 );
 
-it('S2 S5 S6 S9 guards disabled activation and enables the platform focus path', async () => {
+it('[006 S2] [006 S5] [006 S6] [006 S9] guards disabled activation and enables the platform focus path', async () => {
   const change = jest.fn();
   const view = await renderFields(
     <KiCheckbox disabled onChange={change}>
@@ -63,7 +66,7 @@ it('S2 S5 S6 S9 guards disabled activation and enables the platform focus path',
   expect(change).toHaveBeenCalledWith({ checked: true });
 });
 
-it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows native themes', async () => {
+it('[006 S16] [006 S17] [006 S18] [006 S21] [006 S27] [006 S28] keeps an unlabeled visual target compact and follows native themes', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const control = <KiCheckbox accessibilityLabel="Europe" checked />;
   const view = await renderFields(control, [tokens], { scheme: 'light' });
@@ -83,7 +86,7 @@ it('S16 S17 S18 S21 S27 S28 keeps an unlabeled visual target compact and follows
   expect(screen.queryByText('Europe')).toBeNull();
 });
 
-it('S29 retains mixed state through a rejected request and an accepted retry', async () => {
+it('[006 S29] retains mixed state through a rejected request and an accepted retry', async () => {
   const activate = jest.fn();
   const change = jest.fn();
   const example = (checked: boolean, indeterminate: boolean) => (
@@ -113,4 +116,117 @@ it('S29 retains mixed state through a rejected request and an accepted retry', a
     [{ current: false, proposed: true }],
   ]);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('[006 S1] [280 S1] emits input once before change on each guarded activation', async () => {
+  const order: string[] = [];
+  const input = jest.fn(() => {
+    order.push('input');
+  });
+  const change = jest.fn(() => {
+    order.push('change');
+  });
+  const callbacks = { onInput: input, onChange: change };
+  await renderFields(
+    <>
+      <KiCheckbox {...callbacks} checked={false}>
+        Alerts
+      </KiCheckbox>
+      <KiCheckbox {...callbacks} disabled>
+        Disabled alerts
+      </KiCheckbox>
+    </>,
+    [tokens],
+  );
+  const field = screen.getByRole('checkbox', { name: 'Alerts' });
+  await fireEvent.press(field);
+  await fireEvent(field, 'accessibilityTap');
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Disabled alerts' }));
+  expect(input.mock.calls).toEqual([[{ checked: true }], [{ checked: true }]]);
+  expect(change.mock.calls).toEqual(input.mock.calls);
+
+  expect(order).toEqual(['input', 'change', 'input', 'change']);
+});
+
+it('[006 S10] [006 S11] [006 S12] [006 S13] [006 S14] validates and resets an authored checkbox independently of its mixed presentation', async () => {
+  const named = { name: 'consent', defaultChecked: true };
+  const form = await renderAuthoredForm(
+    <KiCheckbox {...named} required value="agreed" indeterminate errorText="Consent required">
+      Consent
+    </KiCheckbox>,
+    [tokens],
+  );
+  expect(await form.entries()).toEqual([['consent', 'agreed']]);
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Consent' }));
+  expect(await form.entries()).toEqual([]);
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Consent: Consent required' })).toBeTruthy();
+  await form.reset();
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { consent: 'agreed' } });
+});
+
+it('[006 S15] inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiCheckbox {...{ name: 'choice' }} checked required>
+        Choice
+      </KiCheckbox>
+    </KiFormFieldset>,
+    [tokens],
+  );
+  expect(state(screen.getByRole('checkbox', { name: 'Choice' })).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('[006 S5] [006 S26] [280 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
+  const copy = jest.fn();
+  const select = jest.fn();
+  await renderFields(
+    <KiCheckbox
+      onChange={select}
+      copyAction={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Copy Primary"
+          onPress={() => copy('Primary')}
+        />
+      }
+    >
+      Primary
+    </KiCheckbox>,
+    [tokens],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy Primary' }));
+  expect(copy.mock.calls).toEqual([['Primary']]);
+  expect(select).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Primary' }));
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(copy).toHaveBeenCalledTimes(1);
+});
+
+it('[006 S25] two label activations return to unchecked and keep the label nonselectable', async () => {
+  function Preferences() {
+    const [checked, setChecked] = useState(false);
+    return (
+      <KiCheckbox
+        checked={checked}
+        onChange={(value) => {
+          setChecked(value.checked);
+        }}
+      >
+        Europe
+      </KiCheckbox>
+    );
+  }
+  await renderFields(<Preferences />, [tokens]);
+  const option = () => screen.getByRole('checkbox', { name: 'Europe' });
+  const label = () => screen.getByText('Europe');
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(true);
+  await fireEvent.press(label());
+  expect(state(option()).checked).toBe(false);
+  expect(label().props.selectable).not.toBe(true);
 });

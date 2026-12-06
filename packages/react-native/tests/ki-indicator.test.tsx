@@ -59,3 +59,27 @@ it('S9 S10 projects Material 3 geometry and dark Onmars ink', async () => {
     tokens.select({ scheme: 'dark' })['ki-indicator-dot-current-color'],
   );
 });
+
+it('S5 ignores an unsupported appearance prop and keeps the default dots', async () => {
+  const options = {
+    groups: [tokens],
+    theme: (input?: Parameters<typeof selectNativeTheme>[0]) =>
+      selectNativeTheme({ ...input, reducedMotion: true }),
+  };
+  const indicator = () => screen.getByRole('image', { name: 'Slides, 2 / 3' });
+  const appearance = () =>
+    indicator()
+      .children.filter((child) => typeof child !== 'string')
+      .map(styles);
+  const view = await renderThemed(<KiIndicator count={3} current={2} label="Slides" />, options);
+  const defaultDots = appearance();
+  expect(defaultDots).toHaveLength(3);
+  const unsupportedAppearance = { variant: 'numbered' };
+  await view.rerender(
+    themed(
+      <KiIndicator count={3} current={2} label="Slides" {...unsupportedAppearance} />,
+      options,
+    ),
+  );
+  expect(appearance()).toEqual(defaultDots);
+});

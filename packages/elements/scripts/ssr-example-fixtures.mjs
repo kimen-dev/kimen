@@ -39,6 +39,14 @@ export const documentedExamples = [
     htmlExamples(file).filter(({ markup }) => componentDocs.has(file) || kimenMarkup.test(markup)),
   );
 
+export const scriptedActionExamples = ['ki-tree', 'ki-segmented-control'].map((tag) => {
+  const example = documentedExamples.find(({ name }) =>
+    name.startsWith(`packages/elements/src/components/${tag}/usage/examples.md (HTML block 1)`),
+  );
+  if (!example) throw new Error(`Missing the first documented example for ${tag}`);
+  return example.markup;
+});
+
 // The catalog's intrinsic entries use authored document markup directly.
 const nativeExample = {
   name: 'catalog native HTML',

@@ -20,7 +20,6 @@
 // Deterministic: a pure transform of the dependency builds — no network, no
 // date, no randomness, no machine path — so regeneration is byte-identical and
 // a host's cached audit stays valid (030 S2, 165 S4).
-import { createHash } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -29,9 +28,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { catalogData, listBlocks, NATIVE_PRIMITIVE_TAGS } from '@kimen/catalog';
 import { build, transform } from 'esbuild';
 
+import { assertSurfaceInline, offlineSurfaceDocument } from '../src/surface-html.ts';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = resolve(here, '..');
-const runtimeModule = resolve(packageRoot, 'surface/surface-runtime.ts');
+const runtimeModule = resolve(packageRoot, 'src/surface-runtime.ts');
 
 // Build outputs and sources of the workspace packages the document embeds.
 // Like the catalog generator, this reads them by workspace path: they are
@@ -294,14 +295,20 @@ function assertInlinable(tag, text) {
       `adapter-mcp-apps: the surface <${tag}> names an external origin: ${[...new Set(external)].join(', ')}`,
     );
   }
-  // The digests in the content policy cover the text between the tags. Nothing
-  // inside may end the element early, open an escaped section or be
-  // normalized by the HTML tokenizer: the browser must hash the very string
-  // that was hashed here.
-  if (text.toLowerCase().includes(`</${tag}`) || text.includes('<!--') || text.includes('\r')) {
-    throw new Error(`adapter-mcp-apps: the surface <${tag}> cannot be inlined verbatim`);
-  }
+  assertSurfaceInline(tag, text);
 }
+
+const inlineSubdivisionRetry = {
+  name: 'inline-subdivision-retry',
+  setup({ onResolve }) {
+    onResolve({ filter: /^\.\/ki-date-picker\.subdivisions-retry\.js$/ }, ({ importer, kind }) => {
+      if (kind === 'dynamic-import' && dirname(importer) === elementsComponents) {
+        // The self-contained document makes no module requests.
+        return { path: resolve(elementsComponents, 'ki-date-picker.subdivisions.js') };
+      }
+    });
+  },
+};
 
 async function bundleScript(tags, effective, icons) {
   const loaded = { count: 0 };
@@ -322,6 +329,7 @@ async function bundleScript(tags, effective, icons) {
     platform: 'browser',
     plugins: [
       tsExtensionPlugin,
+      inlineSubdivisionRetry,
       ...(effective === undefined ? [] : [subsetCatalogPlugin(effective, loaded)]),
       validatorPlugin,
       stockSurfaceIconSelectionPlugin(packageRoot, icons),
@@ -379,8 +387,6 @@ async function bundleStyle(subsetTags) {
   return style;
 }
 
-const digest = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
-
 /**
  * One surface document. Without `subset` it is the full document: every
  * catalog component registered, the generated catalog built in. With a
@@ -426,35 +432,7 @@ export async function generateSurfaceDocument({ subset } = {}) {
     bundleStyle(effective === undefined ? undefined : tags),
   ]);
 
-  // A content policy that references no external origin and admits exactly
-  // the two inline elements below, by digest: an injected or smuggled script,
-  // an inline handler, a style attribute and evaluated code are all refused
-  // (defense in depth — safe even if the host does not enforce its own
-  // policy, spec Assumptions).
-  const csp = [
-    "default-src 'none'",
-    `script-src ${digest(script)}`,
-    `style-src ${digest(style)}`,
-    'img-src data:',
-    "base-uri 'none'",
-    "form-action 'none'",
-  ].join('; ');
-
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${csp}">
-<title>Kimen surface</title>
-<style>${style}</style>
-</head>
-<body>
-<div id="kimen-surface"></div>
-<script>${script}</script>
-</body>
-</html>
-`;
+  const html = offlineSurfaceDocument(style, script);
   // Every document imports the stock glyphs and declares them as the only
   // names a spec may use (spec 069 S14), so those names are what it offers.
   return { catalog, components, html, icons, packages, tags };

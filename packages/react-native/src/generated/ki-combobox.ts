@@ -144,6 +144,12 @@ export interface KiComboboxProps {
    */
   onChange?: (detail: { value: string | string[] }) => void;
   /**
+   * Initial and reset value for an uncontrolled native field.
+   *
+   * Seed an uncontrolled native field and restore that value on reset.
+   */
+  defaultValue?: string | string[];
+  /**
    * Accessible name of the native close action.
    *
    * Names the native suggestions dismissal action.

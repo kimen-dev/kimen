@@ -1,4 +1,6 @@
 // @spec:034-framework-wrappers
+// @spec:193-ki-split-panel
+// @spec:004-ki-textarea
 // React wrapper behavior in a real browser: typed rendering (S1), ki-*
 // custom events as callback props (S2), controlled form usage over the
 // native composed input event (S7), and per-component lazy
@@ -8,6 +10,7 @@ import { type ComponentRef, createRef, StrictMode, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 // S11 requires direct imports that leave ki-dialog unregistered.
 import { KiAlert } from '../src/ki-alert';
 import { KiButton } from '../src/ki-button';
@@ -17,10 +20,12 @@ import { KiOption } from '../src/ki-option';
 import { KiRadio } from '../src/ki-radio';
 import { KiRadioGroup } from '../src/ki-radio-group';
 import { KiSelect } from '../src/ki-select';
+import { KiSplitPanel } from '../src/ki-split-panel';
 import { KiSuggestions } from '../src/ki-suggestions';
 import { KiTab } from '../src/ki-tab';
 import { KiTabPanel } from '../src/ki-tab-panel';
 import { KiTabs } from '../src/ki-tabs';
+import { KiTextarea } from '../src/ki-textarea';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -60,6 +65,54 @@ afterEach(async () => {
 });
 
 describe('react wrapper', () => {
+  it('S7 S20 echoes controlled textarea edits without rewriting the live value and commits on blur', async () => {
+    function ControlledTextarea() {
+      const [value, setValue] = useState('');
+      return (
+        <>
+          <KiTextarea
+            label="Draft"
+            value={value}
+            onInput={(event) => {
+              setValue(event.currentTarget.value);
+            }}
+          />
+          <output>{value}</output>
+          <button type="button">Done</button>
+        </>
+      );
+    }
+
+    const surface = mountOnce(<ControlledTextarea />);
+    const textbox = page.getByRole('textbox', { name: 'Draft' });
+    await expect.element(textbox).toBeVisible();
+    const textarea = surface.querySelector('ki-textarea');
+    assert.exists(textarea);
+    const setter = Object.getOwnPropertyDescriptor(
+      Reflect.getPrototypeOf(textarea) ?? {},
+      'value',
+    )?.set?.bind(textarea);
+    assert.exists(setter);
+    const redundantWrites: string[] = [];
+    const valueSetter = vi.spyOn(textarea, 'value', 'set').mockImplementation((next) => {
+      if (textarea.value === next) redundantWrites.push(next);
+      setter(next);
+    });
+    const commits: string[] = [];
+    textarea.addEventListener('change', () => commits.push(textarea.value));
+    try {
+      await textbox.click();
+      await userEvent.keyboard('Save me');
+      await expect.poll(() => surface.querySelector('output')?.textContent).toBe('Save me');
+      expect(commits).toEqual([]);
+      await page.getByRole('button', { name: 'Done' }).click();
+      expect(commits).toEqual(['Save me']);
+      expect(redundantWrites).toEqual([]);
+    } finally {
+      valueSetter.mockRestore();
+    }
+  });
+
   it('S1 renders the underlying element with typed props', async () => {
     const surface = mount(<KiButton variant="primary">Save</KiButton>);
     await flush();
@@ -143,7 +196,7 @@ describe('react wrapper', () => {
     alert.removeEventListener('ki-dismiss', dismiss);
   });
 
-  it('sets, updates and clears an object prop on the host without an attribute', async () => {
+  it('writes an object prop on mount, change and removal', async () => {
     const initial = { value: 'draft', focus: vi.fn() };
     const updated = { value: 'revision', focus: vi.fn() };
     const element = createRef<ComponentRef<typeof KiSuggestions>>();
@@ -152,6 +205,13 @@ describe('react wrapper', () => {
     const suggestions = element.current;
     assert.exists(suggestions);
     expect(suggestions.hasAttribute('composer')).toBe(false);
+
+    const imperative = { value: 'edited', focus: vi.fn() };
+    suggestions.composer = imperative;
+    flushSync(() =>
+      root?.render(<KiSuggestions label="Other prompts" ref={element} composer={initial} />),
+    );
+    expect(suggestions.composer).toBe(imperative);
 
     flushSync(() =>
       root?.render(<KiSuggestions label="Prompts" ref={element} composer={updated} />),
@@ -285,6 +345,38 @@ describe('react wrapper', () => {
     expect(seen).toEqual(['edited']);
     expect(input.value).toBe('edited');
     expect(surface.querySelector('output')?.textContent).toBe('edited');
+  });
+
+  it('S2 restores the position when the parent rejects a separator resize', async () => {
+    const split = createRef<ComponentRef<typeof KiSplitPanel>>();
+    mountOnce(<KiSplitPanel ref={split} position={40} handleLabel="Resize sections" />);
+    const separator = () =>
+      split.current?.shadowRoot?.querySelector<HTMLElement>('[role="separator"]');
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('40');
+    separator()?.focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('50');
+
+    flushSync(() =>
+      root?.render(<KiSplitPanel ref={split} position={40} handleLabel="Review sections" />),
+    );
+    await expect.poll(() => separator()?.getAttribute('aria-valuenow')).toBe('40');
+  });
+
+  it('S7 restores a controlled input after the parent rejects an edit', async () => {
+    const input = createRef<ComponentRef<typeof KiInput>>();
+    mountOnce(<KiInput ref={input} label="Decision" value="approved" />);
+    await expect.poll(() => input.current?.value).toBe('approved');
+    const field = input.current?.shadowRoot?.querySelector('input');
+    assert.exists(field);
+    field.value = 'rejected';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    expect(input.current?.value).toBe('rejected');
+
+    flushSync(() =>
+      root?.render(<KiInput ref={input} label="Reviewed decision" value="approved" />),
+    );
+    await expect.poll(() => field.value).toBe('approved');
   });
 
   // React assigns every prop as a property, on the children too, and inserts

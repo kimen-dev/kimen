@@ -1,7 +1,5 @@
 // @native:ki-timeline
 // @spec:114-ki-timeline
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { KiTimeline } from '@kimen/react-native/ki-timeline';
 import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
@@ -19,7 +17,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode, ReactPortal } from 'react';
+import type { ReactElement, ReactNode, ReactPortal, RefCallback } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { createRoot } from 'test-renderer';
 import type { TextInstance, ViewInstance } from 'react-native';
@@ -79,17 +77,77 @@ function rows() {
   return screen.getAllByText(/^(Review|Undated|Deploy|Ship)$/u).map((text) => text.children[0]);
 }
 
-it('S1 S2 keeps the order of the authored rows and lets the host reorder them', async () => {
+it('S1 S2 sorts dated rows and retains source order for ties and undated rows', async () => {
   const spoken = announce();
   const view = await renderData(feed(), [timeline]);
-  expect(rows()).toEqual(['Review', 'Undated', 'Deploy', 'Ship']);
+  expect(rows()).toEqual(['Deploy', 'Ship', 'Review', 'Undated']);
   await view.rerender(dataView(feed('oldest-first'), [timeline]));
-  expect(rows()).toEqual(['Review', 'Undated', 'Deploy', 'Ship']);
+  expect(rows()).toEqual(['Review', 'Deploy', 'Ship', 'Undated']);
   await view.rerender(dataView(feed('oldest-first', true), [timeline]));
-  expect(rows()).toEqual(['Ship', 'Deploy', 'Undated', 'Review']);
+  expect(rows()).toEqual(['Review', 'Ship', 'Deploy', 'Undated']);
   await advanceWindow();
   expect(spoken).not.toHaveBeenCalled();
 });
+
+it('S1 S2 keeps a disclosure with its dated row when chronology changes across transparent groups', async () => {
+  const grouped = (order: 'newest-first' | 'oldest-first') => (
+    <KiTimeline order={order}>
+      <Fragment key="first group">
+        <KiTimelineItem
+          datetime="2026-11-18"
+          details="Review details"
+          detailsLabel="Open review details"
+        >
+          Review
+        </KiTimelineItem>
+        <KiTimelineItem>Undated</KiTimelineItem>
+      </Fragment>
+      <Fragment key="second group">
+        <KiTimelineItem datetime="2026-11-19">Deploy</KiTimelineItem>
+        <KiTimelineItem datetime="2026-11-19">Ship</KiTimelineItem>
+      </Fragment>
+    </KiTimeline>
+  );
+  const view = await renderData(grouped('newest-first'), [timeline]);
+  expect(rows()).toEqual(['Deploy', 'Ship', 'Review', 'Undated']);
+  await fireEvent.press(screen.getByRole('button', { name: 'Open review details' }));
+  await view.rerender(dataView(grouped('oldest-first'), [timeline]));
+  expect(rows()).toEqual(['Review', 'Deploy', 'Ship', 'Undated']);
+  expect(screen.getByText('Review details')).toBeOnTheScreen();
+});
+
+it('S7 keeps an unkeyed disclosure when the single row becomes an array', async () => {
+  const spoken = announce();
+  const original = item('Original');
+  const feed = (add: boolean) => (
+    <KiTimeline>{add ? [item('Arrival'), original] : original}</KiTimeline>
+  );
+  const view = await renderData(feed(false), [timeline]);
+  await fireEvent.press(screen.getByRole('button', { name: 'Original' }));
+  await view.rerender(dataView(feed(true), [timeline]));
+  await advanceWindow();
+  expect(screen.getByText('Original details')).toBeOnTheScreen();
+  expect(spoken.mock.calls).toEqual([['Arrival', { queue: true }]]);
+});
+
+it.each([false, true])(
+  'S7 keeps a keyed row mounted when its fragment grows (sibling %s)',
+  async (sibling) => {
+    const spoken = announce();
+    const review = item('Review', 'review');
+    const arrival = item('Arrival', 'arrival');
+    const feed = (add: boolean) => {
+      const group = <Fragment key="activity">{add ? [arrival, review] : review}</Fragment>;
+      return <KiTimeline>{sibling ? [group, item('Other', 'other')] : group}</KiTimeline>;
+    };
+    const view = await renderData(feed(false), [timeline]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Review' }));
+    await view.rerender(dataView(feed(true), [timeline]));
+    await advanceWindow();
+    expect(screen.getByText('Review details')).toBeOnTheScreen();
+    expect(spoken.mock.calls).toEqual([['Arrival', { queue: true }]]);
+  },
+);
 
 it('S6 S7 keeps a named list and announces incoming rows together', async () => {
   const spoken = announce();
@@ -204,8 +262,7 @@ const compositions: [string, (rows: ReactElement[]) => ReactNode][] = [
   ['direct children', (rows) => rows],
   [
     'single-child fragments',
-    (rows) =>
-      rows.map((row) => <Fragment {...(row.key === null ? {} : { key: row.key })}>{row}</Fragment>),
+    (rows) => rows.map((row) => <Fragment key={row.key ?? undefined}>{row}</Fragment>),
   ],
   ['one map', (rows) => Children.map(rows, (row) => [row])],
   [
@@ -220,7 +277,7 @@ const compositions: [string, (rows: ReactElement[]) => ReactNode][] = [
   ['toArray after a map', (rows) => Children.toArray(Children.map(rows, (row) => [row]))],
 ];
 
-it.each(compositions)('S7 follows mounted instances through %s', async (_name, compose) => {
+it.each(compositions)('S7 keeps identifiable rows stable through %s', async (_name, compose) => {
   for (const keyed of [true, false]) {
     const spoken = announce();
     const feed = (labels: string[]) => (
@@ -241,9 +298,9 @@ it.each(compositions)('S7 follows mounted instances through %s', async (_name, c
     await view.rerender(dataView(feed(['New', 'B', 'A']), [timeline]));
     await advanceWindow();
     expect(spoken).toHaveBeenCalledTimes(1);
-    expect(spoken).toHaveBeenCalledWith(keyed ? 'New' : 'A', { queue: true });
-    expect(screen.getByText(keyed ? 'A details' : 'New details')).toBeOnTheScreen();
-    expect(screen.queryByText(keyed ? 'New details' : 'A details')).toBeNull();
+    expect(spoken).toHaveBeenCalledWith('New', { queue: true });
+    expect(screen.getByText('A details')).toBeOnTheScreen();
+    expect(screen.queryByText('New details')).toBeNull();
     await view.unmount();
   }
 });
@@ -445,7 +502,6 @@ const shapes: [string, Shape, Shape][] = [
     (row) => <Fragment key="group">{row}</Fragment>,
     (row) => <>{row}</>,
   ],
-  ['fragment and array', (row) => <>{row}</>, (row) => [row]],
   ['array and Children.map', (row) => [row], (row) => Children.map([row], (element) => [element])],
   ['array and Children.toArray', (row) => [row], (row) => Children.toArray([row])],
   [
@@ -464,35 +520,46 @@ const shapes: [string, Shape, Shape][] = [
   ],
 ];
 
-it.each(shapes)('S7 follows plain React across %s in both directions', async (_name, from, to) => {
-  const spoken = announce();
-  for (const key of ['row', undefined]) {
-    const row = pair('A', key);
-    const feed = (shape: Shape) => (
-      <>
-        <KiTimeline>{shape(row.native)}</KiTimeline>
-        <View>{shape(row.reference)}</View>
-      </>
-    );
-    const view = await renderData(feed(from), [timeline]);
-    expect(row.nativeMounts).toHaveBeenCalledTimes(1);
-    await advanceWindow();
-    expect(spoken).not.toHaveBeenCalled();
-    for (const shape of [to, from]) {
-      await row.openAndIncrement();
-      const mounted = row.referenceMounts.mock.calls.length;
-      spoken.mockClear();
-      await view.rerender(dataView(feed(shape), [timeline]));
-      row.expectSameState();
-      const arrivals = row.referenceMounts.mock.calls.length - mounted;
+it.each(shapes)(
+  'S7 keeps inferred row identity across normalization and preserves authored keys through %s',
+  async (name, from, to) => {
+    const spoken = announce();
+    for (const key of ['row', undefined]) {
+      const row = pair('A', key);
+      const feed = (shape: Shape) => (
+        <>
+          <KiTimeline>{shape(row.native)}</KiTimeline>
+          <View>{shape(row.reference)}</View>
+        </>
+      );
+      const view = await renderData(feed(from), [timeline]);
+      expect(row.nativeMounts).toHaveBeenCalledTimes(1);
       await advanceWindow();
-      expect(spoken).toHaveBeenCalledTimes(arrivals);
-      if (arrivals) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
+      expect(spoken).not.toHaveBeenCalled();
+      for (const shape of [to, from]) {
+        await row.openAndIncrement();
+        const mounted = row.referenceMounts.mock.calls.length;
+        spoken.mockClear();
+        await view.rerender(dataView(feed(shape), [timeline]));
+        if (key !== undefined || !/array|map/iu.test(name)) {
+          row.expectSameState();
+        } else {
+          expect(state(screen.getByRole('button', { name: 'A' })).expanded).toBe(true);
+          expect(row.nativeMounts).toHaveBeenCalledTimes(1);
+        }
+        const arrivals =
+          key !== undefined || !/array|map/iu.test(name)
+            ? row.referenceMounts.mock.calls.length - mounted
+            : 0;
+        await advanceWindow();
+        expect(spoken).toHaveBeenCalledTimes(arrivals);
+        if (arrivals) expect(spoken).toHaveBeenCalledWith('A', { queue: true });
+      }
+      await view.unmount();
+      spoken.mockClear();
     }
-    await view.unmount();
-    spoken.mockClear();
-  }
-});
+  },
+);
 
 it.each(['row', undefined])(
   'S7 follows a stable Promise under Suspense in both directions (key %s)',
@@ -587,11 +654,6 @@ it.each(['row', undefined])(
     expect(spoken).toHaveBeenLastCalledWith('Added row', { queue: true });
   },
 );
-
-it('S7 renders the authored rows without traversing them', () => {
-  const source = readFileSync(join(__dirname, '../src/ki-timeline.tsx'), 'utf8');
-  expect(source).not.toMatch(/\b(?:Children|cloneElement|isValidElement|nativeContent)\b/u);
-});
 
 function listHost(label?: string) {
   return first(
@@ -1143,6 +1205,33 @@ it('S7 walks a boxless fallback and leaves the hidden primary unread', async () 
   expect(spoken.mock.calls).toEqual([['Visible audit fallback complete', { queue: true }]]);
 });
 
+it('S7 detaches callback refs with React 19 cleanup semantics', async () => {
+  let assigned: ViewInstance | null = null;
+  const assignment = ((host: ViewInstance | null) =>
+    (assigned = host)) as unknown as RefCallback<ViewInstance>;
+  const release = jest.fn<() => void>();
+  const attach = jest.fn<RefCallback<ViewInstance>>(() => release);
+  const mounted = await renderData(
+    <KiTimeline>
+      <KiTimelineItem>
+        <View ref={assignment} style={{ overflow: 'hidden' }}>
+          <Text>Assigned</Text>
+        </View>
+        <View ref={attach} style={{ overflow: 'hidden' }}>
+          <Text>Cleanup</Text>
+        </View>
+      </KiTimelineItem>
+    </KiTimeline>,
+    [timeline],
+  );
+  expect(assigned).not.toBeNull();
+  expect(attach).toHaveBeenCalledTimes(1);
+  await mounted.unmount();
+  expect(assigned).toBeNull();
+  expect(release).toHaveBeenCalledTimes(1);
+  expect(attach).toHaveBeenCalledTimes(1);
+});
+
 it('S7 skips fully clipped fallbacks by layout size and reads through boxless views', async () => {
   const spoken = announce();
   const pending = pendingSummary();
@@ -1350,6 +1439,38 @@ it('S7 batches plain and boxless fallbacks at the original deadline after a forw
   await advanceWindow(1);
   expect(spoken.mock.calls).toEqual([['Loading audit\nLoading review', { queue: true }]]);
 });
+
+const unkeyedShapes: [string, (rows: ReactElement[]) => ReactNode][] = [
+  ['direct array', (rows) => rows],
+  ['normalized array', (rows) => Children.toArray(rows)],
+  ['mapped array', (rows) => Children.map(rows, (row) => [row])],
+];
+
+it.each(unkeyedShapes)(
+  'S7 announces only the new row and keeps the original disclosure across a %s prepend',
+  async (_name, shape) => {
+    const spoken = announce();
+    const feed = (labels: string[]) => (
+      <KiTimeline>
+        {shape(
+          labels.map((label) => (
+            <KiTimelineItem detailsLabel={label} details={`${label} details`}>
+              {`${label} summary`}
+            </KiTimelineItem>
+          )),
+        )}
+      </KiTimeline>
+    );
+    const view = await renderData(feed(['First', 'Second']), [timeline]);
+    await fireEvent.press(screen.getByRole('button', { name: 'First' }));
+    await view.rerender(dataView(feed(['New', 'First', 'Second']), [timeline]));
+    expect(state(screen.getByRole('button', { name: 'New' })).expanded).toBe(false);
+    expect(state(screen.getByRole('button', { name: 'First' })).expanded).toBe(true);
+    await advanceWindow();
+    expect(spoken).toHaveBeenCalledTimes(1);
+    expect(spoken).toHaveBeenCalledWith('New summary', { queue: true });
+  },
+);
 
 it.each([
   { name: 'a host view', Surface: View },

@@ -1,8 +1,159 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
-export function countExecutedTests(report, runner) {
+import browserExclusions from '../../packages/elements/browser-tests/browser-exclusions.json' with {
+  type: 'json',
+};
+
+import releaseInventory from './release-browser-inventory.json' with { type: 'json' };
+
+const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
+const keyFor = ({ project, path }) => JSON.stringify([project, path]);
+const labelFor = ({ project, path }) => `${project} ${path}`;
+
+function indexSpecs(entries, label) {
+  const index = new Map();
+  for (const entry of entries) {
+    if (
+      !nonempty(entry.project) ||
+      !nonempty(entry.path) ||
+      isAbsolute(entry.path) ||
+      entry.path === '..' ||
+      entry.path.startsWith(`..${sep}`)
+    )
+      throw new Error(`invalid ${label} browser file identity`);
+    const key = keyFor(entry);
+    if (index.has(key)) throw new Error(`duplicate ${label} browser file ${labelFor(entry)}`);
+    index.set(key, entry);
+  }
+  return index;
+}
+
+function checkCaseNames(spec, assertions, failures) {
+  const actual = new Map();
+  for (const { ancestorTitles, title } of assertions) {
+    if (!Array.isArray(ancestorTitles) || !nonempty(title)) {
+      failures.push(`${labelFor(spec)}: browser assertion is missing its full name`);
+      continue;
+    }
+    const name = [...ancestorTitles, title].join(' > ');
+    actual.set(name, (actual.get(name) ?? 0) + 1);
+  }
+  for (const name of spec.cases) {
+    const copies = actual.get(name) ?? 0;
+    if (!copies) failures.push(`${labelFor(spec)}: missing assertion ${name}`);
+    else actual.set(name, copies - 1);
+  }
+  for (const [name, copies] of actual) {
+    if (copies) failures.push(`${labelFor(spec)}: unplanned or duplicate assertion ${name}`);
+  }
+}
+
+export function checkExpectedBrowserFiles({ workspace, planned, specs, reported }, files) {
+  if (
+    !isAbsolute(workspace ?? '') ||
+    ![planned, specs, reported].every((entries) => Array.isArray(entries) && entries.length) ||
+    !Array.isArray(files) ||
+    reported.length !== files.length
+  )
+    throw new Error('incomplete browser collection or execution evidence');
+
+  const schedule = indexSpecs(planned, 'scheduled');
+  const collected = indexSpecs(specs, 'collected');
+  const run = indexSpecs(reported, 'reported');
+  const failures = [];
+  for (const [key, spec] of schedule) {
+    if (!collected.has(key)) failures.push(`missing collected browser file ${labelFor(spec)}`);
+    if (!run.has(key)) failures.push(`missing reported browser file ${labelFor(spec)}`);
+  }
+  for (const [key, spec] of collected) {
+    if (!schedule.has(key)) failures.push(`unplanned collected browser file ${labelFor(spec)}`);
+    if (!Array.isArray(spec.cases) || !spec.cases.length || !spec.cases.every(nonempty))
+      failures.push(`${labelFor(spec)}: missing collected assertions`);
+  }
+  for (const [index, identity] of reported.entries()) {
+    const { name, assertionResults } = files[index];
+    const spec = collected.get(keyFor(identity));
+    if (
+      !spec ||
+      !nonempty(name) ||
+      relative(workspace, resolve(workspace, name)) !== identity.path
+    ) {
+      failures.push(`unplanned or mismatched reported browser file ${labelFor(identity)}`);
+      continue;
+    }
+    if (Array.isArray(spec.cases)) checkCaseNames(spec, assertionResults, failures);
+  }
+  if (failures.length) throw new Error(failures.join('\n'));
+}
+
+function verifyExclusion(test, engine, path, project) {
+  const parts = [...(Array.isArray(test.ancestorTitles) ? test.ancestorTitles : []), test.title];
+  const fullName = parts.join(' > ');
+  const projects = Object.values(releaseInventory[engine] ?? {})
+    .flatMap(Object.entries)
+    .filter(([, files]) => files.includes(path))
+    .map(([name]) => name);
+  const evidence = test?.meta?.browserApplicability;
+  const key = evidence?.key;
+  const rule =
+    typeof key === 'string' && Object.hasOwn(browserExclusions, key)
+      ? browserExclusions[key]
+      : undefined;
+  if (
+    evidence?.status !== 'not-applicable' ||
+    evidence.engine !== engine ||
+    !rule?.engines.includes(engine) ||
+    projects.length !== 1 ||
+    projects[0] !== project ||
+    !Array.isArray(test.ancestorTitles) ||
+    !test.ancestorTitles.every(nonempty) ||
+    test.fullName !== parts.join(' ') ||
+    !nonempty(test.title) ||
+    !nonempty(rule.reason) ||
+    !nonempty(rule.proof) ||
+    evidence.scenario !== fullName ||
+    evidence.reason !== rule.reason ||
+    evidence.proof !== rule.proof ||
+    !rule.scenarios[path]?.includes(fullName)
+  ) {
+    throw new Error(
+      `undeclared platform exclusion for skipped browser assertion ${engine} ${project} ${path}: ${fullName} (${evidence?.key ?? 'missing key'})`,
+    );
+  }
+}
+
+function explicitPlatformExclusions(report, engine, expected) {
+  const workspace = expected?.workspace ?? process.cwd();
+  const files = report?.testResults;
+  if (
+    !Array.isArray(files) ||
+    !files.length ||
+    files.some((file) => file?.status !== 'passed' || !Array.isArray(file.assertionResults))
+  )
+    throw new Error('incomplete Vitest file execution evidence');
+
+  let passed = 0;
+  let excluded = 0;
+  for (const [index, { name, assertionResults }] of files.entries()) {
+    for (const test of assertionResults) {
+      if (test?.status === 'passed' && test.meta?.browserApplicability === undefined) {
+        passed += 1;
+      } else if (test?.status === 'skipped') {
+        const path = nonempty(name) ? relative(workspace, resolve(workspace, name)) : '';
+        verifyExclusion(test, engine, path, expected?.reported?.[index]?.project);
+        excluded += 1;
+      } else {
+        throw new Error('Vitest report contains a failed or pending test');
+      }
+    }
+  }
+  if (passed !== report.numPassedTests)
+    throw new Error('Vitest report must match its passing count');
+  return excluded;
+}
+
+export function countExecutedTests(report, runner, engine, expected) {
   const {
     success,
     numTotalTests: total,
@@ -15,38 +166,29 @@ export function countExecutedTests(report, runner) {
     success !== true ||
     !Number.isSafeInteger(passed) ||
     passed < 1 ||
-    total !== passed ||
     failed !== 0 ||
-    pending !== 0 ||
     todo !== 0
   ) {
     throw new Error(
       `expected execution evidence with tests passed and zero failed, skipped or pending tests (passed ${passed}, pending ${pending}, todo ${todo})`,
     );
   }
-  if (runner === 'vitest') {
-    const files = report.testResults;
-    if (
-      !Array.isArray(files) ||
-      !files.length ||
-      files.some((file) => file?.status !== 'passed' || !Array.isArray(file.assertionResults))
-    )
-      throw new Error('incomplete Vitest file execution evidence');
-    const assertions = files.flatMap(({ assertionResults }) => assertionResults);
-    if (assertions.length !== passed || assertions.some((test) => test?.status !== 'passed')) {
-      throw new Error('Vitest assertions do not match the passing execution count');
-    }
-  } else if (runner !== 'node') {
+  if (runner !== 'vitest' && runner !== 'node') {
     throw new Error(`unknown browser test reporter: ${runner}`);
   }
+  const excluded = runner === 'vitest' ? explicitPlatformExclusions(report, engine, expected) : 0;
+  if (total !== passed + excluded || pending !== excluded) {
+    throw new Error('report counts do not match executed tests and declared platform exclusions');
+  }
+  if (expected) checkExpectedBrowserFiles(expected, report.testResults);
   return passed;
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
   try {
-    const [, , runner, file] = process.argv;
+    const [, , runner, file, engine] = process.argv;
     const report = JSON.parse(await readFile(file, 'utf8'));
-    process.stdout.write(String(countExecutedTests(report, runner)));
+    process.stdout.write(String(countExecutedTests(report, runner, engine)));
   } catch (error) {
     console.error(`browser test report: ${error.message}`);
     process.exitCode = 1;

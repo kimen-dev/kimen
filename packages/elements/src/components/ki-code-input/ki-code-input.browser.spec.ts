@@ -1,11 +1,12 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-code-input.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 type CodeInputElement = HTMLElement & { value: string };
 
@@ -263,7 +264,7 @@ it('S5: exposes one required textbox with a name and delivery help', async () =>
     cellsOf(element).every((cell) => cell.parentElement?.getAttribute('aria-hidden') === 'true'),
   ).toBe(true);
   await userEvent.keyboard('{Tab}');
-  await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'After' }));
   await expectAccessible(fixture);
 });
 
@@ -303,6 +304,10 @@ it('S7: submits a single named value and keeps completion separate from submissi
   submit.textContent = 'Verify';
   submit.type = 'submit';
   form.append(submit);
+  form.insertAdjacentHTML(
+    'beforeend',
+    '<input type="hidden" name="elements"><input type="hidden" name="requestSubmit">',
+  );
   const submittedCodes: FormDataEntryValue[][] = [];
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -373,31 +378,29 @@ it('S11: keeps the focused caret visible and still under reduced motion', async 
   }
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S12: shows the boundaries and a distinct focus outline in forced colours', async (test) => {
-    if ((await browserCommands.emulateForcedColors('active')) === false) {
-      test.skip('This browser cannot emulate forced colours');
-    }
-    try {
-      const element = await mount();
-      await textbox().click();
+it('S12: shows the boundaries and a distinct focus outline in forced colours', async (test) => {
+  if ((await browserCommands.emulateForcedColors('active')) === false) {
+    markBrowserNotApplicable(test, 'forced-colors-query');
+  }
+  try {
+    const element = await mount();
+    await textbox().click();
 
-      await expect
-        .poll(() => {
-          const active = cellAt(element, 0);
-          const resting = cellAt(element, 1);
-          return getComputedStyle(active).outlineStyle !== getComputedStyle(resting).outlineStyle;
-        })
-        .toBe(true);
-      const resting = cellAt(element, 1);
-      expect(getComputedStyle(resting).borderBlockStartColor).not.toBe(
-        getComputedStyle(resting).backgroundColor,
-      );
-    } finally {
-      await browserCommands.emulateForcedColors(null);
-    }
-  });
-}
+    await expect
+      .poll(() => {
+        const active = cellAt(element, 0);
+        const resting = cellAt(element, 1);
+        return getComputedStyle(active).outlineStyle !== getComputedStyle(resting).outlineStyle;
+      })
+      .toBe(true);
+    const resting = cellAt(element, 1);
+    expect(getComputedStyle(resting).borderBlockStartColor).not.toBe(
+      getComputedStyle(resting).backgroundColor,
+    );
+  } finally {
+    await browserCommands.emulateForcedColors(null);
+  }
+});
 
 it('S13: aligns the field to the RTL start and preserves the order of the code', async () => {
   fixture.dir = 'rtl';

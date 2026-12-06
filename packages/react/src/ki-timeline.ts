@@ -16,6 +16,7 @@ export type KiTimelineEvents = NonNullable<unknown>;
 
 export const KiTimeline: StencilReactComponent<KiTimelineElement, KiTimelineEvents, Components.KiTimeline> = /*@__PURE__*/ createComponent<KiTimelineElement, KiTimelineEvents, Components.KiTimeline>({
     tagName: 'ki-timeline',
+    propResetData: "{\"defaults\":{\"order\":\"newest-first\"},\"attributes\":{}}",
     elementClass: KiTimelineElement,
     events: {} as KiTimelineEvents,
     defineCustomElement: defineKiTimeline,

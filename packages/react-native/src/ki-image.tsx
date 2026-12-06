@@ -12,7 +12,8 @@ import { Image, Pressable, View } from 'react-native';
 import type { ImageLoadEvent } from 'react-native';
 
 import { accessibleGraphic } from './accessible-graphic.js';
-import { ContentFocus, useContentFocus, ImagePressOutline } from './content-focus.js';
+import { useNativeFocus } from './native-focus.js';
+import { ContentFocus, ImagePressOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiImageProps } from './generated/ki-image.js';
 import type { KiImageProps } from './generated/ki-image.js';
@@ -59,7 +60,7 @@ function ImageAttempt({
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [naturalRatio, setNaturalRatio] = useState<number>();
-  const { focused, focusEvents } = useContentFocus();
+  const { focused, focusEvents } = useNativeFocus();
   const [pressed, setPressed] = useState(false);
   const alt = description?.trim() ?? '';
   const showImage = showImageSource(requested, decorative || alt, refused || failed);

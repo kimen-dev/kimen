@@ -60,11 +60,10 @@ focused element.
 
 ### User Story 2 - A wrong or late update never leaves the page out of step (Priority: P1)
 
-The page and the server can drift: two answers cross, a batch was computed
-against content the page no longer shows, or a hostile batch arrives. In
-every such case the page paints the full spec that the same result carries,
-so it always ends showing what the server described. The server does not
-need to know what happened on the page.
+The page and the server can drift when two answers cross or a batch was
+computed against content the page no longer shows. The full spec can recover
+from that drift. A refused property change on the current revision preserves
+what the person is typing.
 
 **Why this priority**: an update path that can leave the page showing
 something the server never described is worse than the full repaint it
@@ -131,8 +130,9 @@ Feature: MCP Apps surfaces change without a full repaint
   A tool result always carries the full spec it describes and may also carry
   an update: a live batch and the page revision it was computed on. The page
   applies the update only on that revision and only when the live surface
-  accepts it, so what the person is typing survives; in every other case it
-  paints the full spec, as before. Each action call tells the server where
+  accepts it. A refused property change on the current revision preserves
+  the displayed surface and draft. A stale revision can recover by painting
+  the full spec. Each action call tells the server where
   the person acted: the bound node's id and the page revision.
 
   Rule: An update changes only what it names, or the full spec wins
@@ -251,15 +251,16 @@ the interaction families belong to the catalog components it paints.
      the actions the current surface was created with, and the live surface
      accepts the batch. Nothing else changes: existing elements keep their
      identity, focus, typed values and scroll;
-  3. otherwise the full spec paints (FR-002), as a result without an update
-     does.
+  3. a property validation failure on the current revision refuses the result
+     and preserves the displayed surface, draft and revision. Other cases
+     eligible for recovery paint the full spec (FR-002).
 - **FR-004 (page revision)**: the page revision is 0 before the first paint
   and advances by exactly one on every full paint and on every applied
   update; it never decreases and never repeats during the page's life. It is
   the bridge's own counter, not the live surface's, because each full paint
   creates a new live surface whose own revision starts again.
-- **FR-005 (observable fallback)**: an update that is present and not applied
-  is reported through the bridge's refusal channel as one inert refusal with
+- **FR-005 (observable fallback)**: when the full spec paints as recovery,
+  the bridge reports the skipped update as one inert refusal with
   the reason `update-not-applied`, naming why (stale revision, different
   declared actions, or the live surface's first diagnostic). The result itself
   is accepted: it painted its full spec.

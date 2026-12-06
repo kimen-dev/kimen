@@ -43,14 +43,17 @@ tinted surface. Onmars draws a hairline on all four sides of filled fields.
 Material 3 draws a bottom indicator. Both appearances keep the label above the field.
 The default appearance follows the theme.
 
-`minlength` uses native minimum-length validation. The default `maxlength-mode="soft"`
-keeps edits past `maxlength` and blocks submission until the value fits. Set
-`maxlength-mode="hard"` to cap typing and pasting, like `ki-input`. Both
-modes preserve assigned drafts and validate their length in UTF-16 code units.
+`minlength` validates nonempty text after newline normalization, including assigned drafts. The default `maxlength-mode="soft"`
+keeps edits past `maxlength` and blocks submission until the value fits. On
+the web, `maxlength-mode="hard"` uses the browser's native textarea
+`maxlength` for editing. Both modes preserve assigned drafts and validate
+their length in UTF-16 code units after normalizing line endings to LF.
 With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Use `maxlength-error-text` to
-localize the default length error.
+when the user reaches or exceeds the limit. Default validation messages
+follow the field's HTML language in English and Spanish. Use `error-text`
+to supply a message in any language. `maxlength-error-text` supplies a
+message specific to exceeding the maximum.
 
 <Demo
   layout="block"

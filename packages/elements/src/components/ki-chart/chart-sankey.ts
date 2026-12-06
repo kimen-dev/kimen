@@ -103,17 +103,20 @@ export function drawSankey(
             rx: 2,
             fill: id === highlighted ? chartColor(1) : 'var(--ki-chart-label)',
           }),
-          svg(
-            'text',
-            {
-              class: 'tick chart-halo',
-              x: position,
-              y: center,
-              dy: '.32em',
-              'text-anchor': last ? 'end' : 'start',
-            },
-            value === undefined ? text : `${text} ${yText(value)}`,
-          ),
+        ),
+      label: (index: number) =>
+        svg(
+          'text',
+          {
+            key: id,
+            class: 'tick chart-halo',
+            x: position,
+            y: center,
+            dy: '.32em',
+            'text-anchor': last ? 'end' : 'start',
+            'data-target': index,
+          },
+          value === undefined ? text : `${text} ${yText(value)}`,
         ),
     };
   });
@@ -128,6 +131,11 @@ export function drawSankey(
       flows.map((item) => item.hit(indices.get(item) ?? -1)),
       flows.map((item) => item.draw(indices.get(item) ?? -1)),
       blocks.map((item) => item.draw(indices.get(item) ?? -1)),
+      svg(
+        'g',
+        { class: 'plot-labels' },
+        blocks.map((item) => item.label(indices.get(item) ?? -1)),
+      ),
     ],
     targets: items.map(({ target }) => target),
   };

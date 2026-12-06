@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:094-toggle-icon-button
 // Coarse-pointer emulation belongs to the isolated pointer-capability project.
 import tokensCss from '@kimen/tokens/css?raw';
@@ -45,7 +46,7 @@ function hitsAtEdges(control: HTMLButtonElement, side: number): (Element | null)
 it('S12 keeps compact selected toggles usable with a coarse pointer and honors opt-in touch density', async (test) => {
   const emulated = await browserCommands.emulateHoverCapability('none');
   try {
-    if (!emulated) test.skip('this engine cannot emulate a coarse pointer');
+    if (!emulated) markBrowserNotApplicable(test, 'chromium-cdp-axis');
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);
     const fixture = document.createElement('main');
     fixture.style.cssText = 'display:flex;gap:32px;padding:32px;';

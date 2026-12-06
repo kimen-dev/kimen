@@ -1,4 +1,4 @@
-import { browserCheckApplies } from './suite-applicability';
+import { markBrowserNotApplicable } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:049-ki-toast
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -21,7 +21,8 @@ import { defineCustomElement } from '../dist/components/ki-toast.js';
 import { expectAccessible, parkPointer } from './axe';
 import { expectMatchingButtonPaint } from './button-paint';
 import { repaintedUnderForcedDark } from './color-scheme';
-import { resolvedShadowToken } from './resolved-token';
+import { resolvedColorToken, resolvedShadowToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiToastElement = HTMLElement & {
   dismissed: boolean;
@@ -477,20 +478,29 @@ describe('ki-toast core behavior', () => {
     expect(seen).toEqual([{ reason: 'button' }]);
   });
 
-  it('S10 runs the action and leaves', async () => {
-    const seen = recordDismissals();
-    const el = await mountToast({ message: 'Message archived', action: 'Undo' });
-    let undone = 0;
-    el.querySelector('button')?.addEventListener('click', () => {
-      undone += 1;
+  it('S10 runs Undo before reporting one action dismissal to the page', async () => {
+    const region = document.createElement('main');
+    document.body.append(region);
+    const el = await mountToast(
+      { message: 'Message archived', action: 'Undo', actionElement: 'ki-button' },
+      region,
+    );
+    const undo = page.getByRole('button', { name: 'Undo' });
+    await expect.element(undo).toBeVisible();
+    const trace: unknown[] = [];
+    undo.element().addEventListener('click', () => trace.push('Undo'));
+    region.addEventListener('ki-dismiss', (event) => {
+      trace.push((event as CustomEvent<unknown>).detail);
     });
 
-    await userEvent.click(page.getByRole('button', { name: 'Undo' }));
-    await settle();
+    await undo.click();
 
-    expect(undone).toBe(1);
+    await expect
+      .element(page.getByText('Message archived', { exact: true }))
+      .not.toBeInTheDocument();
+    await expect.element(undo).not.toBeInTheDocument();
     expect(displayed(el)).toBe(false);
-    expect(seen).toEqual([{ reason: 'action' }]);
+    expect(trace).toEqual(['Undo', { reason: 'action' }]);
   });
 
   it('S11 offers no dismiss button when it is not dismissible', async () => {
@@ -500,20 +510,25 @@ describe('ki-toast core behavior', () => {
     expect(el.shadowRoot?.querySelector('button, ki-icon-button')).toBeNull();
   });
 
-  it('S12 shows again with its full time when the page clears dismissed', async () => {
+  it('S12 shows again with a fresh four-second lifetime after timing out', async () => {
     await useClock();
+    const seen = recordDismissals();
     const el = await mountToast({ duration: 4000 });
     await pass(4000);
     expect(displayed(el)).toBe(false);
+    expect(seen).toEqual([{ reason: 'timeout' }]);
 
     el.dismissed = false;
     await settle();
 
     expect(displayed(el)).toBe(true);
-    await pass(3600);
+    expect(liveText(el)).toBe('Draft saved');
+    await pass(3800);
     expect(displayed(el)).toBe(true);
-    await pass(500);
+    expect(seen).toHaveLength(1);
+    await pass(200);
     expect(displayed(el)).toBe(false);
+    expect(seen).toEqual([{ reason: 'timeout' }, { reason: 'timeout' }]);
   });
 
   it('S13 renders an unknown tone with the neutral appearance', async () => {
@@ -532,30 +547,55 @@ describe('ki-toast core behavior', () => {
 });
 
 describe('ki-toast keyboard path', () => {
-  it('S22 tabs to the action and then the dismiss button, with visible focus', async () => {
-    const el = await mountToast({ message: 'Message archived', action: 'Undo' });
-    const undo = el.querySelector('button');
+  it('S22 tabs to the action and dismiss button, with a painted focus ring on each', async () => {
+    const el = await mountToast({
+      message: 'Message archived',
+      action: 'Undo',
+      actionElement: 'ki-button',
+    });
+    const undo = page.getByRole('button', { name: 'Undo' });
+    await expect.element(undo).toBeVisible();
+    const buttons = [undo.element(), dismissButton(el)];
 
-    await userEvent.keyboard('{Tab}');
-    expect(document.activeElement).toBe(undo);
-    expect(undo?.matches(':focus-visible')).toBe(true);
-
-    await userEvent.keyboard('{Tab}');
-    const dismiss = dismissButton(el);
-    expect(part(el, 'dismiss').shadowRoot?.activeElement).toBe(dismiss);
-    expect(dismiss.matches(':focus-visible')).toBe(true);
-    expect(getComputedStyle(dismiss).outlineStyle).not.toBe('none');
+    for (const button of buttons) {
+      await userEvent.keyboard('{Tab}');
+      const root = button.getRootNode();
+      if (!(root instanceof ShadowRoot)) throw new Error('Expected a native shadow button');
+      await expect.poll(() => root.activeElement).toBe(button);
+      const ring = getComputedStyle(button);
+      expect(button.matches(':focus-visible')).toBe(true);
+      expect(ring.outlineStyle).toBe('solid');
+      expect(parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
+      expect(ring.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+    }
   });
 
-  it('S23 holds the time while keyboard focus is inside the toast', async () => {
+  it('S23 holds a focused toast and resumes its remaining time when focus leaves', async () => {
     await useClock();
+    const seen = recordDismissals();
     const el = await mountToast({ duration: 4000 });
-
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.textContent = 'Save';
+    save.tabIndex = 0;
+    document.body.append(save);
+    await pass(1000);
+    const dismiss = dismissButton(el);
     await userEvent.keyboard('{Tab}');
-    expect(part(el, 'dismiss').shadowRoot?.activeElement).toBe(dismissButton(el));
+    expect(part(el, 'dismiss').shadowRoot?.activeElement).toBe(dismiss);
+
     await pass(6000);
 
     expect(displayed(el)).toBe(true);
+    expect(part(el, 'dismiss').shadowRoot?.activeElement).toBe(dismiss);
+    expect(seen).toEqual([]);
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(save);
+    await pass(2400);
+    expect(displayed(el)).toBe(true);
+    await pass(700);
+    expect(displayed(el)).toBe(false);
+    expect(seen).toEqual([{ reason: 'timeout' }]);
   });
 });
 
@@ -697,22 +737,21 @@ describe('ki-toast theming', () => {
   });
 
   it('S35 restyles every tone through the material3 tokens alone', async () => {
-    const onmars = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mountToast({ tone });
-      const surface = getComputedStyle(part(el, 'toast'));
-      onmars.set(tone, `${surface.backgroundColor} ${surface.borderTopLeftRadius}`);
-    }
-
-    cleanup();
+    ensureTokens();
     ensureStyle(MATERIAL3_STYLE_ID, material3Css);
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    for (const tone of tones) {
-      const el = await mountToast({ tone });
-      const surface = getComputedStyle(part(el, 'toast'));
-      expect(`${surface.backgroundColor} ${surface.borderTopLeftRadius}`, tone).not.toBe(
-        onmars.get(tone),
-      );
+    const toasts = await Promise.all(tones.map((tone) => mountToast({ tone })));
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        const expected = resolvedColorToken('--ki-toast-bg', scheme);
+        for (const el of toasts) {
+          expect(
+            getComputedStyle(part(el, 'toast')).backgroundColor,
+            `${theme} ${scheme} ${el.tone}`,
+          ).toBe(expected);
+        }
+      }
     }
   });
 
@@ -771,65 +810,58 @@ describe('ki-toast theming', () => {
     }
   });
 
-  if (browserCheckApplies('reduced-transparency')) {
-    it('S41 stays opaque and raised under reduced transparency', async (test) => {
-      document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
-      if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
-        test.skip('this engine cannot emulate prefers-reduced-transparency');
-      }
-      try {
-        const el = await mountToast({ tone: 'success' });
-        const surface = getComputedStyle(part(el, 'toast'));
+  it('S41 stays opaque and raised under reduced transparency', async (test) => {
+    document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
+    if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
+      markBrowserNotApplicable(test, 'reduced-transparency');
+    }
+    try {
+      const el = await mountToast({ tone: 'success' });
+      const surface = getComputedStyle(part(el, 'toast'));
 
-        expect(surface.backdropFilter).toBe('none');
-        expect(surface.backgroundColor).toMatch(/^rgb\(/u);
-        expect(surface.boxShadow).not.toBe('none');
-      } finally {
-        await browserCommands.emulateReducedTransparency(null);
-      }
-    });
-  }
+      expect(surface.backdropFilter).toBe('none');
+      expect(surface.backgroundColor).toMatch(/^rgb\(/u);
+      expect(surface.boxShadow).not.toBe('none');
+    } finally {
+      await browserCommands.emulateReducedTransparency(null);
+    }
+  });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S42 keeps its edge and a visible icon under forced colors', async (test) => {
+  it('S42 keeps its edge and a visible icon under forced colors', async (test) => {
+    if ((await browserCommands.emulateForcedColors('active')) === false) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
+    }
+    try {
+      const el = await mountToast({ tone: 'info' });
+      const surface = getComputedStyle(part(el, 'toast'));
+      const forced = canvasText();
+
+      expect(surface.borderTopStyle).toBe('solid');
+      expect(surface.borderTopColor).toBe(forced);
+      expect(getComputedStyle(part(el, 'icon')).color).toBe(forced);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
+
+  it('uses the forced button color for the dismiss glyph', async (test) => {
+    const toast = await mountToast({ duration: 0 });
+    await browserCommands.emulateReducedMotion('reduce');
+    try {
       if ((await browserCommands.emulateForcedColors('active')) === false) {
-        test.skip('this engine cannot emulate forced colors');
+        markBrowserNotApplicable(test, 'forced-colors-query');
       }
-      try {
-        const el = await mountToast({ tone: 'info' });
-        const surface = getComputedStyle(part(el, 'toast'));
-        const forced = canvasText();
+      const dismissPath = part(toast, 'dismiss').querySelector('path');
+      if (dismissPath === null) throw new Error('Expected a dismiss glyph');
+      expect(getComputedStyle(dismissPath).fill).toBe(getComputedStyle(dismissButton(toast)).color);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+      await browserCommands.emulateReducedMotion(null);
+    }
+  });
 
-        expect(surface.borderTopStyle).toBe('solid');
-        expect(surface.borderTopColor).toBe(forced);
-        expect(getComputedStyle(part(el, 'icon')).color).toBe(forced);
-      } finally {
-        await browserCommands.emulateForcedColors(null);
-      }
-    });
-  }
-
-  if (browserCheckApplies('forced-colors')) {
-    it('uses the forced button color for the dismiss glyph', async (test) => {
-      const toast = await mountToast({ duration: 0 });
-      await browserCommands.emulateReducedMotion('reduce');
-      try {
-        if ((await browserCommands.emulateForcedColors('active')) === false) {
-          test.skip('this engine cannot emulate forced colors');
-        }
-        const dismissPath = part(toast, 'dismiss').querySelector('path');
-        if (dismissPath === null) throw new Error('Expected a dismiss glyph');
-        expect(getComputedStyle(dismissPath).fill).toBe(
-          getComputedStyle(dismissButton(toast)).color,
-        );
-      } finally {
-        await browserCommands.emulateForcedColors(null);
-        await browserCommands.emulateReducedMotion(null);
-      }
-    });
-  }
-
-  it('S43 gives the dismiss button and the action touch-sized targets under touch density', async () => {
+  it('S43 keeps both touch targets reachable in a 320px viewport', async () => {
+    await page.viewport(320, 640);
     const section = document.createElement('section');
     section.setAttribute('data-ki-density', 'touch');
     document.body.append(section);
@@ -848,7 +880,11 @@ describe('ki-toast theming', () => {
       throw new Error('ki-button rendered no native button');
     }
 
-    expect(missesAcross(dismissButton(el), TOUCH_TARGET_MIN)).toEqual([]);
+    const dismiss = dismissButton(el);
+    await expect.element(undoButton).toBeVisible();
+    await expect.element(dismiss).toBeVisible();
+    expect(missesAcross(dismiss, TOUCH_TARGET_MIN)).toEqual([]);
     expect(missesAcross(undoButton, TOUCH_TARGET_MIN)).toEqual([]);
+    expect(box(undoButton).right).toBeLessThanOrEqual(box(dismiss).left);
   });
 });

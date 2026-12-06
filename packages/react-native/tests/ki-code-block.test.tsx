@@ -1,10 +1,24 @@
 // @native:ki-code-block
 // @spec:127-ki-code-block
+import { increasedTheme } from './visual-contrast.fixture.js';
+import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform } from 'react-native';
-import { announce, controlPaint, hosts, renderThemed, styles, themed } from './support.js';
-import { themeGroups, themeSelector } from './theme-support.js';
+import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
+import {
+  announce,
+  controlPaint,
+  first,
+  hosts,
+  paint,
+  renderThemed,
+  styles,
+  svgHost,
+  themed,
+} from './support.js';
+import { KiButton } from '@kimen/react-native/ki-button';
+import { themeGroups } from './theme-support.js';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -12,6 +26,8 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { tokens as KiCopyButtonTokens } from '@kimen/react-native/theme/onmars/ki-copy-button';
+
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 
 const options = {
   groups: [
@@ -23,6 +39,98 @@ const options = {
     KiCopyButtonTokens,
   ],
 };
+
+it('S1 S8 S18 paints TypeScript runs with a hidden header and keeps the original clipboard text', async () => {
+  const source = '// notes\r\nconst result = run("work", 7);\r\n';
+  const writeClipboard = jest.fn<(value: string) => void>();
+  const theme = {
+    ...options,
+    tokens: {
+      'ki-code-comment': '#223344',
+      'ki-code-function': '#224455',
+      'ki-code-keyword': '#225566',
+      'ki-code-number': '#226677',
+      'ki-code-string': '#227788',
+      'ki-code-highlight-bg': '#220022',
+    },
+  };
+  const snippet = (headerHidden: boolean) => (
+    <KiCodeBlock
+      language="ts"
+      filename="test.ts"
+      highlight="2"
+      lineNumbers
+      {...{ headerHidden, writeClipboard }}
+    >
+      {source}
+    </KiCodeBlock>
+  );
+  const view = await renderThemed(snippet(false), theme);
+  const hidden = { includeHiddenElements: true };
+  expect(screen.getByText('ts · test.ts', hidden)).toBeOnTheScreen();
+  await view.rerender(themed(snippet(true), theme));
+  expect(screen.queryByText('ts · test.ts', hidden)).toBeNull();
+  for (const [run, color] of [
+    ['// notes', '#223344'],
+    ['const', '#225566'],
+    ['run', '#224455'],
+    ['"work"', '#227788'],
+    ['7', '#226677'],
+  ] as const) {
+    expect(styles(screen.getByText(run, hidden)).color).toBe(color);
+  }
+  const keyword = screen.getByText('const', hidden);
+  expect(keyword.parent?.children).toContain(keyword);
+  expect(styles(keyword.parent ?? keyword).color).toBe(KiCodeBlockTokens.select({})['ki-code-fg']);
+  expect(hosts('View').some((node) => styles(node).backgroundColor === '#220022')).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+  expect(writeClipboard.mock.calls).toEqual([[source]]);
+  expect(screen.getByLabelText('ts · test.ts').props.accessibilityValue).toEqual({ text: source });
+});
+
+it('S13 S14 S16 S20 paints English and Spanish Gherkin and inherits prose weight', async () => {
+  const source = [
+    '# language: es',
+    '@ticket',
+    'Feature: Archive',
+    'Given "archive" contains files',
+    'Cuando Ana y Eva consultan e imprimen <file>',
+    '  """',
+    'payload',
+    '  """',
+    '| name |',
+  ].join('\n');
+  await renderThemed(
+    <KiCodeBlock language="gherkin" copyable={false}>
+      {source}
+    </KiCodeBlock>,
+    {
+      ...options,
+      tokens: { 'ki-code-keyword': '#aa3322', 'ki-code-keyword-weight': 500 },
+    },
+  );
+  const hidden = { includeHiddenElements: true };
+  const tokens = KiCodeBlockTokens.select({});
+  for (const keyword of ['Feature:', 'Given', 'Cuando']) {
+    expect(styles(screen.getByText(keyword, hidden))).toMatchObject({
+      color: '#aa3322',
+      fontWeight: 500,
+    });
+  }
+  for (const [run, ink] of [
+    ['# language: es', tokens['ki-code-comment']],
+    ['@ticket', tokens['ki-code-function']],
+    ['"archive"', tokens['ki-code-string']],
+    ['<file>', tokens['ki-code-number']],
+    ['payload', tokens['ki-code-string']],
+    ['name', tokens['ki-code-string']],
+  ] as const) {
+    expect(styles(screen.getByText(run, hidden)).color).toBe(ink);
+  }
+  const spanish = screen.getByText('Cuando', hidden).parent;
+  expect(spanish?.children).toContain(' Ana y Eva consultan e imprimen ');
+  expect(styles(spanish ?? screen.getByText('Cuando', hidden)).fontWeight).toBeUndefined();
+});
 
 it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter and highlighted lines', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -143,13 +251,50 @@ it('S23 reports one failure when the application clipboard writer rejects', asyn
   expect(spoken).toHaveBeenCalledWith('Host clipboard unavailable', { queue: true });
 });
 
+it('S21 matches quaternary paint on pointer enter and leave at the code copy action', async () => {
+  enablePressabilityPointerHover();
+  await renderThemed(
+    <>
+      <KiCodeBlock>const answer = 42;</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = () => screen.getByRole('button', { name: 'Copy code' });
+  const reference = () => screen.getByRole('button', { name: 'Reference' });
+  const snapshot = () => {
+    const { backgroundColor, borderColor, boxShadow } = controlPaint(copy());
+    const ref = controlPaint(reference());
+    const ink = paint(svgHost().props.color);
+    expect({ backgroundColor, borderColor, boxShadow, ink }).toEqual({
+      backgroundColor: ref.backgroundColor,
+      borderColor: ref.borderColor,
+      boxShadow: ref.boxShadow,
+      ink: paint(styles(screen.getByText('Reference')).color),
+    });
+    return { backgroundColor, borderColor, boxShadow, ink };
+  };
+
+  const rest = snapshot();
+  await dispatchPointer(copy(), 'pointerEnter', 'touch');
+  expect(snapshot()).toEqual(rest);
+  for (const pointerType of ['mouse', 'pen'] as const) {
+    await dispatchPointer(copy(), 'pointerEnter', pointerType);
+    await dispatchPointer(reference(), 'pointerEnter', pointerType);
+    expect(snapshot().backgroundColor).not.toBe(rest.backgroundColor);
+    await dispatchPointer(copy(), 'pointerLeave', pointerType);
+    await dispatchPointer(reference(), 'pointerLeave', pointerType);
+    expect(snapshot()).toEqual(rest);
+  }
+});
+
 it.each(['light', 'dark'] as const)(
   'S21 keeps the default Material 3 code copy action flat on Android API 27 in %s mode',
   async (scheme) => {
     jest.replaceProperty(Platform, 'OS', 'android');
     jest.spyOn(Platform, 'Version', 'get').mockReturnValue(27);
     await renderThemed(<KiCodeBlock>const answer = 42;</KiCodeBlock>, {
-      theme: themeSelector('material3'),
+      theme: material,
       scheme,
       groups: themeGroups(
         'material3',
@@ -167,3 +312,55 @@ it.each(['light', 'dark'] as const)(
     expect(controlPaint(copy)).toMatchObject({ elevation: undefined, boxShadow: undefined });
   },
 );
+
+it('S21 matches quaternary copy and reference paint before and during hover', async () => {
+  await renderThemed(
+    <>
+      <KiCodeBlock>code</KiCodeBlock>
+      <KiButton variant="quaternary">Reference</KiButton>
+    </>,
+    options,
+  );
+  const copy = screen.getByRole('button', { name: 'Copy code' });
+  const reference = screen.getByRole('button', { name: 'Reference' });
+  const face = (control: typeof copy) =>
+    styles(first(control.queryAll((node) => styles(node).borderWidth !== undefined)));
+  const match = () => {
+    expect(face(copy)).toMatchObject({
+      backgroundColor: face(reference).backgroundColor,
+      borderColor: face(reference).borderColor,
+      boxShadow: face(reference).boxShadow,
+    });
+    expect(svgHost().props.color).toBe(styles(screen.getByText('Reference')).color);
+  };
+  match();
+  const rest = face(copy);
+  await fireEvent(copy, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(face(copy)).not.toEqual(rest);
+  await fireEvent(reference, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  match();
+});
+
+it('S9 keeps the selected line marker and focused code viewport visible in increased contrast', async () => {
+  await renderThemed(
+    <KiCodeBlock label="Excerpt" lineNumbers highlight="2">
+      {'first\nsecond'}
+    </KiCodeBlock>,
+    {
+      ...options,
+      theme: increasedTheme,
+    },
+  );
+  const viewport = first(hosts('RCTScrollView'));
+  await fireEvent(viewport, 'focus');
+  const row = screen.getByText('second').parent;
+  if (!row) throw new Error('Expected the highlighted line');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const marker = styles(row);
+  expect(Number(marker.borderStartWidth)).toBeGreaterThan(0);
+  expect(
+    formContrast(String(marker.borderStartColor), String(marker.backgroundColor), page),
+  ).toBeGreaterThanOrEqual(3);
+  expect(Number(styles(viewport).outlineWidth)).toBeGreaterThan(0);
+  expect(formContrast(String(styles(viewport).outlineColor), page, page)).toBeGreaterThanOrEqual(3);
+});

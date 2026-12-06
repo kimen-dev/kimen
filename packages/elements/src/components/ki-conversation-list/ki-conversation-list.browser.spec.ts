@@ -313,6 +313,27 @@ it('S9: shows plain metadata and describes the title without renaming it', async
     .not.toHaveAccessibleDescription();
 });
 
+it('S4 S9: distinguishes options for conversations with the same title', async () => {
+  const history = mount();
+  history.items = (history.items ?? []).map((row) => ({
+    ...row,
+    title: 'Release notes',
+    metadata: row.id === 'release' ? '4 Dec · Ada' : '2 Dec · Sam',
+  }));
+  const pin = vi.fn();
+  history.addEventListener('ki-pin', pin);
+
+  for (const [metadata, label, detail] of [
+    ['4 Dec · Ada', 'Unpin', { id: 'release', pinned: false }],
+    ['2 Dec · Sam', 'Pin', { id: 'chart', pinned: true }],
+  ] as const) {
+    await page.getByRole('button', { name: `Options for Release notes, ${metadata}` }).click();
+    await page.getByRole('menuitem', { name: label, exact: true }).click();
+    expect(pin).toHaveBeenLastCalledWith(expect.objectContaining({ detail }));
+  }
+  expect(pin).toHaveBeenCalledTimes(2);
+});
+
 it('S10: keeps keyboard focus when a row changes from a button to a link and back', async () => {
   const history = mount();
   const items = history.items ?? [];
@@ -332,4 +353,13 @@ it('S10: keeps keyboard focus when a row changes from a button to a link and bac
   history.addEventListener('ki-open-conversation', opened);
   await userEvent.keyboard('{Enter}');
   expect(opened).toHaveBeenCalledOnce();
+});
+
+it('S8: keeps the URL engine normalization for an international hostname', async () => {
+  const history = mount();
+  const href = 'https://bücher.example/Release notes';
+  history.items = [{ id: 'release', title: 'Release notes', updated: Date.now(), href }];
+  await expect
+    .element(page.getByRole('link', { name: 'Release notes', exact: true }))
+    .toHaveAttribute('href', new URL(href).href);
 });

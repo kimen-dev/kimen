@@ -13,8 +13,11 @@ import {
   h,
   type EventEmitter,
 } from '@stencil/core';
+
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { formatLocale } from '../../utils/format-locale';
+import { isServer } from '../../utils/is-server';
 import { rankedRows } from './chart-bar-list';
 import { chartColor, type Datum } from './chart-data';
 import { donutParts } from './chart-donut';
@@ -352,19 +355,25 @@ export class KiChart {
     const rtl = this.host.matches(':dir(rtl)');
     const width = tooltip.offsetWidth;
     const height = tooltip.offsetHeight;
-    const offset = Number.parseFloat(
+    const tokenOffset = Number.parseFloat(
       getComputedStyle(tooltip).getPropertyValue('--ki-tooltip-offset'),
     );
+    const offset = Number.isFinite(tokenOffset) ? tokenOffset : 8;
     const position = resolveOverlayPosition({
       placement: 'top',
       dir: rtl ? 'rtl' : 'ltr',
       triggerRect: { left, top, right: left, bottom: top, width: 0, height: 0 },
       popupRect: { left: 0, top: 0, right: width, bottom: height, width, height },
       viewport: { width: plot.clientWidth, height: plot.clientHeight },
-      offset: Number.isFinite(offset) ? offset : 8,
+      offset,
     });
+    // Keep the Sankey tooltip above the endpoints on both sides of the flow.
+    const labels = this.type === 'sankey' && svg?.querySelector('.plot-labels');
+    const y = labels
+      ? Math.min(position.y, labels.getBoundingClientRect().top - plotRect.top - height - offset)
+      : position.y;
     tooltip.style.insetInlineStart = `${String(rtl ? plot.clientWidth - position.x - width : position.x)}px`;
-    tooltip.style.insetBlockStart = `${String(position.y)}px`;
+    tooltip.style.insetBlockStart = `${String(y)}px`;
   }
 
   connectedCallback() {
@@ -448,7 +457,7 @@ export class KiChart {
     const tracker = type === 'tracker';
     const list = type === 'bar-list';
     const ranked = list && model ? rankedRows(model) : undefined;
-    const rtl = this.host.matches(':dir(rtl)');
+    const rtl = !isServer && this.host.matches(':dir(rtl)');
     const locale = formatLocale(this.host);
     const xText = x ? channelFormatter(x, locale) : String;
     const yText = y ? channelFormatter(y, locale) : String;
@@ -537,6 +546,7 @@ export class KiChart {
       }
       const keyboardTarget = targets[this.keyboardIndex];
       if (event.key === 'Enter' && keyboardTarget) {
+        if (consumeRepeatedEnter(event)) return;
         event.preventDefault();
         const link = ranked?.[this.keyboardIndex]?.href
           ? this.plot?.querySelectorAll('li')[this.keyboardIndex]?.querySelector('a')
@@ -738,7 +748,6 @@ export class KiChart {
                     ...(plotWidth > width ? { inlineSize: `${String(plotWidth)}px` } : {}),
                   }}
                   aria-hidden="true"
-                  direction={rtl ? 'rtl' : 'ltr'}
                 >
                   {(((type === 'bar' || type === 'combo') &&
                     fields.length > (type === 'combo' ? 2 : 1)) ||

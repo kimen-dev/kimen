@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:116-ki-prompt-input
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -265,6 +266,22 @@ it.each([
   expect(sent).not.toHaveBeenCalled();
 });
 
+it.each([
+  ['enter', '{Shift>}{Enter>3/}{/Shift}'],
+  ['mod-enter', '{Enter>3/}'],
+  ['mod-enter', '{Shift>}{Enter>3/}{/Shift}'],
+])('S9 %s inserts every newline while %s is held', async (mode, keys) => {
+  const host = await mount(`submit-on="${mode}" value="Hello"`);
+  const sent = requests(host);
+  const control = textbox(host);
+  control.focus();
+  control.setSelectionRange(5, 5);
+  await userEvent.keyboard(keys);
+  expect(control.value).toBe('Hello\n\n\n');
+  expect(host.value).toBe('Hello\n\n\n');
+  expect(sent).not.toHaveBeenCalled();
+});
+
 it.each(['Control', 'Meta'])('S10 %s+Enter sends in modifier mode', async (modifier) => {
   const host = await mount('submit-on="mod-enter" value="Hello"');
   const sent = requests(host);
@@ -387,7 +404,7 @@ it('S17 mirrors attachment and send positions in RTL without overflow', async ()
   expect(field.scrollWidth - field.clientWidth).toBeLessThanOrEqual(0.5);
 });
 
-it('S19 keeps the border and keyboard focus visible in forced colours', async ({ skip }) => {
+it('S19 keeps the border and keyboard focus visible in forced colours', async (context) => {
   const host = await mount();
   const field = part(host, 'field');
   const control = textbox(host);
@@ -397,7 +414,7 @@ it('S19 keeps the border and keyboard focus visible in forced colours', async ({
     await media.emulateForcedColors('active');
     const forcedColors = matchMedia('(forced-colors: active)');
     if (!navigator.userAgent.includes('Chrome/') && !forcedColors.matches) {
-      skip('This engine does not emulate forced colours');
+      markBrowserNotApplicable(context, 'forced-colors-query');
       return;
     }
     await expect.poll(() => forcedColors.matches).toBe(true);

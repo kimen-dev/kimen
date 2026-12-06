@@ -10,12 +10,11 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
-import { isCompositionKey } from '../../utils/keyboard-intent';
+import { consumeRepeatedEnter, isCompositionKey } from '../../utils/keyboard-intent';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { arrayData } from '../../utils/array-data';
 import {
   conversationDeleteFocus,
-  conversationHref,
   conversationMetadata,
   conversationRename,
   conversationRowAction,
@@ -23,6 +22,7 @@ import {
   isCurrentConversation,
   type KiConversationHistoryItem,
 } from './ki-conversation-list.data';
+import { conversationHref } from './ki-conversation-list.href';
 
 /**
  * Searchable, date-grouped conversation history with item management.
@@ -141,8 +141,7 @@ export class KiConversationList {
 
   private focusEditor = false;
   private focusRow: string | undefined;
-  private deletedRowOrder: string[] | undefined;
-  private closingDelete: string | undefined;
+  private closingDelete: string | string[] | undefined;
   private dialog: HTMLKiDialogElement | undefined;
 
   private get rows(): HTMLElement[] {
@@ -171,7 +170,8 @@ export class KiConversationList {
   }
 
   private finishRename(event: KeyboardEvent, item: KiConversationHistoryItem): void {
-    if (isCompositionKey(event) || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+    if (isCompositionKey(event) || consumeRepeatedEnter(event)) return;
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
     event.preventDefault();
     const detail = conversationRename(item, this.renaming?.draft);
     this.focusRow = item.id;
@@ -199,44 +199,47 @@ export class KiConversationList {
     }
   }
 
-  private readonly closeConfirmation = (event: CustomEvent): void => {
+  private readonly closeConfirmation = (event: CustomEvent, approved = false): void => {
     event.stopPropagation();
-    this.closingDelete = this.deleting?.id;
+    const item = this.deleting;
+    this.closingDelete =
+      approved && item
+        ? conversationDeleteFocus(
+            this.rows.map((row) => row.dataset.conversationId ?? ''),
+            item.id,
+          )
+        : item?.id;
     this.deleting = undefined;
     void this.dialog?.close();
+    if (approved && item) this.kiDelete.emit({ id: item.id });
   };
 
   private readonly confirmDelete = (event: CustomEvent): void => {
-    const item = this.deleting;
-    if (item) {
-      const ids = this.rows.map((row) => row.dataset.conversationId ?? '');
-      this.deletedRowOrder = conversationDeleteFocus(ids, item.id);
-    }
-    this.closeConfirmation(event);
-    if (item) this.kiDelete.emit({ id: item.id });
+    this.closeConfirmation(event, true);
   };
 
   private readonly restoreDeleteFocus = (event: CustomEvent): void => {
     event.stopPropagation();
-    const id = this.closingDelete ?? this.deleting?.id;
-    const order = this.deletedRowOrder;
+    const closed = this.closingDelete;
     this.closingDelete = undefined;
-    this.deletedRowOrder = undefined;
+    // A new decision may have been requested while the earlier dialog exited.
+    if (closed !== undefined && this.deleting) return;
+    const target = closed ?? this.deleting?.id;
     this.deleting = undefined;
     const root = this.host.shadowRoot;
-    if (!root || id === undefined) return;
-    const options = Array.from(root.querySelectorAll<HTMLElement>('.options'));
-    const rows = new Map(this.rows.map((row) => [row.dataset.conversationId, row]));
-    const surviving = order?.find((next) => rows.has(next));
-    const target = order
-      ? surviving === undefined
-        ? undefined
-        : rows.get(surviving)
-      : options.find((button) => button.dataset.conversationId === id);
-    const fallback =
+    if (!root || target === undefined) return;
+    // Cancel returns to the row's options. Approval tries its former neighbors.
+    const approved = Array.isArray(target);
+    const targets = new Map(
+      Array.from(root.querySelectorAll<HTMLElement>(approved ? '.open' : '.options'), (element) => [
+        element.dataset.conversationId,
+        element,
+      ]),
+    );
+    const destination =
+      targets.get(approved ? target.find((id) => targets.has(id)) : target) ??
       root.querySelector<HTMLElement>('[data-history-search]') ??
       root.querySelector<HTMLElement>('[data-history-new]');
-    const destination = target ?? fallback;
     if (destination) focusThroughShadow(destination);
   };
 
@@ -312,7 +315,7 @@ export class KiConversationList {
             data-conversation-id={item.id}
             size="xs"
             variant="quaternary"
-            label={`${this.optionsLabel} ${item.title}`}
+            label={`${this.optionsLabel} ${item.title}${metadata ? `, ${metadata}` : ''}`}
           >
             <ki-icon name="ellipsis" />
           </ki-icon-button>,

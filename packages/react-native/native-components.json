@@ -33,6 +33,9 @@
   },
   "ki-alert": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns focusable siblings of an inline alert."
+    },
     "exclusions": [
       {
         "members": [
@@ -805,29 +808,23 @@
         "reason": "Browser-controlled downloads require host ownership on native."
       },
       {
-        "members": ["prop:name"],
-        "reason": "There is no browser form serialization."
-      },
-      {
         "members": ["prop:rel"],
         "reason": "Browser link relation flags have no native equivalent."
       },
       {
         "members": ["prop:target"],
         "reason": "Native links do not select a browser browsing context."
-      },
-      {
-        "members": ["prop:type"],
-        "reason": "Native buttons do not submit or reset an HTML form."
-      },
-      {
-        "members": ["prop:value"],
-        "reason": "There is no browser form serialization."
       }
     ],
     "hostMembers": {
       "onClick": "Preserve React activation without a DOM click event.",
       "accessibilityHint": "Adapt the React host accessibility description to native accessibility."
+    },
+    "preserveOmitted": {
+      "type": {
+        "source": "'submit'",
+        "reason": "Native buttons without an explicit action continue to behave as ordinary buttons, including inside composite controls."
+      }
     },
     "traceability": [
       {
@@ -855,6 +852,10 @@
       "prop:disabled": {
         "text": "Reports the action as unavailable and prevents activation. Disabled takes precedence over loading.",
         "reason": "Reflect native activation and unavailable state."
+      },
+      "prop:expanded": {
+        "text": "App-owned disclosure state for a button that opens a menu or panel. Supplying href keeps link semantics and omits disclosure. iOS exposes expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.",
+        "reason": "Describe disclosure on native and how the host supplies its action name."
       },
       "prop:loading": {
         "text": "Marks the action as pending. The ring replaces the visible content while its layout and accessible name are retained. The control remains focusable where the platform supports it and blocks activation. Set `loadingLabel` for the status announcement.",
@@ -913,7 +914,7 @@
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on focus or touch hold.",
+        "text": "Place KiButton or KiIconButton in reading order. In an attached split group, supply the second button as KiMenu.anchor. Wrap a labeled toggle in KiTooltip to show its label on a touch hold or on Android hardware focus.",
         "reason": "Describe the native view and host composition."
       }
     },
@@ -1444,13 +1445,11 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
+      "copyAction": "Pass a separate KiCopyButton with the visible checkbox label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -1459,9 +1458,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "trackOmissions": {
+      "checked": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -1470,6 +1472,13 @@
         "spec": "006-ki-checkbox"
       }
     ],
+    "standardEvents": {
+      "input": {
+        "type": "{ checked: boolean }",
+        "firesWhen": "Called once with the new checked state immediately before onChange.",
+        "reason": "Deliver the standard input notification through a React callback."
+      }
+    },
     "memberGuidance": {
       "prop:checked": {
         "text": "Current state. Store the value reported by onChange and pass it back.",
@@ -1500,10 +1509,6 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "dependentDefaults": {
@@ -1520,9 +1525,13 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label.",
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {
@@ -1671,18 +1680,19 @@
     "preserveOmitted": {
       "reorderHelp": {
         "source": "'Use Alt+Left or Alt+Right, or press this grip and then another to move the chip.'",
-        "reason": "Platform action names replace the default web keyboard instructions."
+        "nativeDefault": "Drag this grip, or activate this grip and then another to move the chip.",
+        "reason": "Native touch and accessibility actions replace the web keyboard instructions."
       }
     },
     "guidance": {
       "whenToUse": {
-        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes native accessibility actions.",
+        "text": "Apply filters, represent picked values or offer a contextual action. A reorderable group exposes a native grip for touch and accessibility actions.",
         "reason": "Native reorder actions replace web tooltips."
       }
     },
     "memberGuidance": {
       "prop:reorderHelp": {
-        "text": "Optional localized hint for the native reorder actions.",
+        "text": "Localized hint for the native drag and pick-and-place grip.",
         "reason": "The web default describes shortcuts specific to the browser."
       }
     }
@@ -1724,8 +1734,8 @@
     },
     "memberGuidance": {
       "prop:reorderable": {
-        "text": "Expose accessibility actions that move a chip earlier or later in reading order.",
-        "reason": "Native reorder actions replace HTML drag and drop."
+        "text": "Allow dragging a grip, tapping one grip to pick and another to place, and moving via accessibility actions.",
+        "reason": "Native PanResponder and the grip share the reorder commit with accessibility actions."
       }
     }
   },
@@ -1771,8 +1781,8 @@
     ],
     "guidance": {
       "description": {
-        "text": "Presents named, monospaced source with line controls and clipboard feedback.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Presents named, monospaced source with syntax highlighting, line controls and clipboard feedback.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "whenNotToUse": {
         "text": "Use a text input when the reader should edit the source.",
@@ -1781,8 +1791,8 @@
     },
     "memberGuidance": {
       "prop:language": {
-        "text": "Language label shown in the header.",
-        "reason": "Native source uses a single syntax ink."
+        "text": "Language label and syntax grammar. TypeScript, JavaScript, JSON and English or Spanish Gherkin render with syntax colors.",
+        "reason": "Native text runs use the shared tokenizer."
       },
       "prop:writeClipboard": {
         "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
@@ -1876,6 +1886,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "closeLabel": "Names the native suggestions dismissal action."
     },
     "trackOmissions": {
@@ -2393,7 +2404,17 @@
         "reason": "Native has no DOM source lookup. Pass the current source through value."
       }
     ],
+    "hostMembers": {
+      "accessibilityLabel": "Explicit spoken name for the native copy action."
+    },
+    "trackOmissions": {
+      "label": "A supplied label takes precedence while an omitted label is a fallback for a textless caption."
+    },
     "memberGuidance": {
+      "prop:label": {
+        "text": "Supply a localized accessible name. An explicit accessibilityLabel takes precedence.",
+        "reason": "The native action uses the localized Copy default when the caption has no accessible text."
+      },
       "prop:writeClipboard": {
         "text": "Supply the application's clipboard writer. Throw or reject to report a failed copy. Omitting the writer reports a copy failure.",
         "reason": "React Native delegates clipboard writes to the host application."
@@ -2415,6 +2436,9 @@
   },
   "ki-counter": {
     "status": "landed",
+    "hostMembers": {
+      "anchorRef": "Mount the counter in a viewport-sized overlay beside the trigger. Re-render on scroll to refresh the measured position."
+    },
     "exclusions": [
       {
         "members": ["part:indicator"],
@@ -2446,7 +2470,7 @@
       },
       {
         "members": ["prop:for"],
-        "reason": "Native layout has no document IDs or scrollport anchoring. Place the counter in the trigger slot."
+        "reason": "Use anchorRef to target a mounted native view in place of a DOM ID."
       }
     ],
     "traceability": [
@@ -2645,6 +2669,11 @@
         "matrix": "282-react-native-overlay-primitives",
         "heading": "ki-dialog",
         "spec": "012-ki-dialog"
+      },
+      {
+        "matrix": "282-react-native-overlay-primitives",
+        "heading": "ki-dialog fullscreen",
+        "spec": "126-fullscreen-dialog"
       }
     ],
     "guidance": {
@@ -2672,7 +2701,7 @@
         "reason": "React controls visibility without DOM attributes."
       },
       "event:ki-close": {
-        "text": "Reports the dismissal reason after the native modal closes and focus restoration runs.",
+        "text": "Reports the dismissal reason and opening ID after the native modal closes and any applicable focus restoration runs.",
         "reason": "The completion callback follows dismissal. The fullscreen request callback carries the veto."
       }
     },
@@ -2801,7 +2830,7 @@
         "reason": "React controls visibility without DOM attributes."
       },
       "prop:size": {
-        "text": "Optional positive length in dp (default or dp), px, rem (16 dp), or percent of the relevant window axis. Overrides the themed width or bottom height cap.",
+        "text": "Positive length in dp (default or dp), px, rem (16 dp), or percent of the usable window axis. A percentage sets the side width or caps the bottom height within the safe area. A fixed length overrides the themed width or bottom height cap.",
         "reason": "Native interprets these documented lengths without a browser CSS parser."
       }
     }
@@ -3058,6 +3087,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "bottomInset": "Provide the bottom safe-area inset in dp when the parent does not already consume it."
     },
     "trackOmissions": {
@@ -3698,6 +3728,7 @@
       }
     ],
     "hostMembers": {
+      "type": "Native form actions are opt-in for icon buttons.",
       "onClick": "Preserve React activation without a DOM click event.",
       "accessibilityHint": "Adapt the React host accessibility description to native accessibility."
     },
@@ -3747,7 +3778,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:expanded": {
-        "text": "App-owned expanded accessibility state for the action that opens a menu or panel. Omit it for actions without disclosure state.",
+        "text": "App-owned disclosure state for an action that opens a menu or panel. iOS exposes an expanded accessibility state. Android offers one removable action for the applicable operation and includes the trigger name when it can be resolved. The theme provider can localize the action and committed state announcement.",
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {
@@ -4042,10 +4073,6 @@
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       },
       {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
-      },
-      {
         "members": ["prop:aiSuggestionText"],
         "reason": "The browser discovers a directly slotted AI label by DOM tag. Native React affixes carry their own accessible name for provenance."
       }
@@ -4056,9 +4083,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {
@@ -4215,10 +4245,6 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."
-      },
-      {
-        "members": ["prop:name", "prop:required"],
-        "reason": "Native lists have no ElementInternals, browser form submission or validity."
       }
     ],
     "traceability": [
@@ -4405,13 +4431,18 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "closeLabel": "Localize the action that closes the native menu.",
       "accessibilityLabel": "Supply a native name for the menu surface when label is omitted. An authored invoker can provide the name instead."
     },
     "memberGuidance": {
       "prop:anchor": {
-        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. An omitted or empty anchor presents the menu as a bottom sheet when open.",
+        "text": "Pass a native Pressable, KiButton, or KiIconButton as the menu invoker. A destination button used as an invoker opens the menu. An omitted or empty anchor presents the menu as a bottom sheet when open.",
         "reason": "React Native uses a native pressable invoker in place of a DOM id."
+      },
+      "prop:label": {
+        "text": "Accessible name of the action list. Omit to use the trigger’s accessible name or plain native text, including text from a Pressable render function. Supply a menu label or trigger accessibilityLabel when custom children make the text unavailable.",
+        "reason": "Native can read plain Text and View structures from the invoker."
       }
     },
     "trackOmissions": {
@@ -4771,7 +4802,7 @@
     "hostMembers": {
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "onDestinationSelect": "Use a host callback when the item is rendered without a navigation bar.",
-      "fallbackLabel": "Provides an accessible name when the tab has neither an explicit name nor exposed children."
+      "fallbackLabel": "Names a tab without an authored caption. Give a custom caption without spoken text an accessibilityLabel."
     },
     "memberGuidance": {
       "prop:href": {
@@ -5025,13 +5056,10 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "lang": "Supplies the same explicit locale as a web field lang attribute. By default the native device locale is used."
     },
     "guidance": {
@@ -5040,8 +5068,8 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
     },
     "traceability": [
@@ -5386,6 +5414,7 @@
       }
     },
     "hostMembers": {
+      "portal": "The host mounts the anchored surface in the screen window so neighboring controls remain traversable.",
       "initialFocus": "The host can focus the first appropriate control when native presentation completes.",
       "closeLabel": "A native modal backplane needs a named close control because iOS has no general hardware Escape event."
     }
@@ -5566,6 +5595,7 @@
     ],
     "hostMembers": {
       "pickAttachments": "The application owns the platform file picker and returns descriptors with byte sizes.",
+      "attachmentRef": "The application owns drop and paste events and passes their file descriptors to addAttachments.",
       "defaultValue": "Seeds an uncontrolled draft and supplies its KiForm reset value.",
       "closeLabel": "The native suggestions list has a named dismissal action."
     },
@@ -5676,6 +5706,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible option label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -5727,10 +5758,6 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "guidance": {
@@ -5739,9 +5766,16 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "questionLabel": "Cross-platform text association includes the optional visible group label and required instruction.",
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
+    },
+    "trackOmissions": {
+      "value": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -5804,6 +5838,9 @@
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
     ],
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
+    },
     "traceability": [
       {
         "matrix": "281-react-native-form-composites",
@@ -5988,6 +6025,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "suggestionsRequestId": "Associates async suggestion children with their native request so late batches can be discarded."
     },
     "nativeTypes": {
@@ -6255,10 +6293,17 @@
         "spec": "005-ki-select"
       }
     ],
+    "memberGuidance": {
+      "prop:value": {
+        "text": "Controlled selection, like TextInput. Update it in onChange to accept a choice. Omit value to release control and let the picker manage its selection. An explicit empty string selects an empty-valued option when one is available.",
+        "reason": "Native selection follows a controlled React prop and has no HTML form attributes."
+      }
+    },
     "trackOmissions": {
       "value": "An explicit empty value can identify an authored empty option. An omitted value opens with no selection."
     },
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "closeLabel": "Labels the explicit iOS and Android modal dismissal action.",
       "openerRef": "References the actual select trigger for a native form error summary."
     },
@@ -6460,6 +6505,7 @@
       }
     ],
     "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset.",
       "lang": "Native locale for its value announcement."
     }
   },
@@ -7119,13 +7165,11 @@
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name", "prop:value"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "hostMembers": {
+      "defaultChecked": "Seed an uncontrolled native field and restore that value on reset.",
+      "copyAction": "Pass a separate KiCopyButton with the visible switch label as its value.",
       "accessibilityLabel": "Supports a label for icon-only or custom React children, in place of the browser host aria-label."
     },
     "guidance": {
@@ -7134,9 +7178,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "trackOmissions": {
+      "checked": "Distinguish a host-owned field from an uncontrolled reset default."
     },
     "traceability": [
       {
@@ -7145,6 +7192,13 @@
         "spec": "008-ki-switch"
       }
     ],
+    "standardEvents": {
+      "input": {
+        "type": "{ checked: boolean }",
+        "firesWhen": "Called once with the new checked state immediately before onChange.",
+        "reason": "Deliver the standard input notification through a React callback."
+      }
+    },
     "memberGuidance": {
       "prop:checked": {
         "text": "Current state. Store the value reported by onChange and pass it back.",
@@ -7565,10 +7619,6 @@
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
-      },
-      {
-        "members": ["prop:name"],
-        "reason": "Browser form serialization is outside this native field."
       }
     ],
     "guidance": {
@@ -7577,9 +7627,12 @@
         "reason": "Describe when to render the native field."
       },
       "whenNotToUse": {
-        "text": "Use an application-owned form to collect and submit values.",
-        "reason": "Native field controls do not submit an HTML form."
+        "text": "Use KiForm to collect named native fields and validate them before submission.",
+        "reason": "Describe the native form owner."
       }
+    },
+    "hostMembers": {
+      "defaultValue": "Seed an uncontrolled native field and restore that value on reset."
     },
     "traceability": [
       {
@@ -7595,7 +7648,7 @@
     ],
     "memberGuidance": {
       "prop:maxlength": {
-        "text": "Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode caps user edits. Both modes keep host-supplied drafts and expose a length error when the draft exceeds the maximum. The application owns submission.",
+        "text": "Maximum length in UTF-16 code units. Soft mode keeps longer user edits. Hard mode uses the platform limit, which can count CRLF before line endings are normalized. Both modes validate host-supplied drafts. The application owns submission.",
         "reason": "Describe validation on the native platform."
       },
       "prop:required": {
@@ -7608,7 +7661,8 @@
       }
     },
     "trackOmissions": {
-      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled."
+      "value": "Retain local commits when omitted and treat an explicitly empty string as host-controlled.",
+      "maxlengthErrorText": "Use the device-language message when omitted and preserve explicit host wording."
     },
     "requiredInstruction": {
       "fallback": "(required)",
@@ -7698,6 +7752,9 @@
   },
   "ki-toast": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "A standalone toast delegates its successor to the host screen."
+    },
     "exclusions": [
       {
         "members": [
@@ -7790,6 +7847,9 @@
   },
   "ki-toaster": {
     "status": "landed",
+    "hostMembers": {
+      "onDismissFocus": "The screen owns keyboard focus after a focused toast leaves, even when another dismiss action remains."
+    },
     "exclusions": [
       {
         "members": ["part:stack"],
@@ -7952,6 +8012,9 @@
   },
   "ki-tooltip": {
     "status": "landed",
+    "hostMembers": {
+      "closeLabel": "Names the accessibility action used to dismiss an open hint."
+    },
     "exclusions": [
       {
         "members": ["part:tooltip"],
@@ -8020,7 +8083,7 @@
     ],
     "guidance": {
       "description": {
-        "text": "Reveal supplementary information beside a trigger on hardware focus or long press.",
+        "text": "Reveal supplementary information beside a trigger on a touch hold or on Android hardware focus.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {
@@ -8142,6 +8205,7 @@
       }
     ],
     "hostMembers": {
+      "copyAction": "Pass a separate KiCopyButton with the visible tree item label as its value.",
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
       "levelLabel": "Use {level} to describe this row\u2019s depth.",
@@ -8575,6 +8639,7 @@
     ],
     "portableDeclaration": "components/ki-user-menu/ki-user-menu.d.ts",
     "hostMembers": {
+      "portal": "The app can mount the menu in its screen window to retain traversal of neighboring controls.",
       "closeLabel": "Localizes the native menu dismissal action."
     },
     "guidance": {

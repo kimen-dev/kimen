@@ -32,53 +32,71 @@ describe('ki-select form helpers', () => {
   });
 });
 
-it.each(selectValueCases)('$name', ({ start, initialValue, expected, steps }) => {
-  let choices = start;
-  let authored = initialValue;
-  let controlled = initialValue;
-  let state: SelectState<string> = selectRequest(controlled);
-  const roster = () =>
-    choices.map(({ id, label, value }) => ({
-      identity: id,
-      label,
-      value: optionValue(value, label),
-      disabled: false,
-    }));
-  function check(outcome: typeof expected) {
-    const result = reconcileSelection(roster(), state, controlled);
-    state = result.state;
-    const expectedState =
-      outcome.selected !== null
-        ? { identity: outcome.selected }
-        : outcome.pending === undefined
-          ? undefined
-          : { pending: outcome.pending };
-    expect(state).toEqual(expectedState);
-    expect(selectFormValue(result.option)).toBe(outcome.formValue);
-  }
-  check(expected);
-  for (const step of steps) {
-    const op = step.operation;
-    choices = updateChoices(choices, op);
-    switch (op.kind) {
-      case 'attribute':
-        authored = op.value;
-        break;
-      case 'release':
-        authored = undefined;
-        break;
-    }
-    if (op.kind === 'request' || op.kind === 'attribute' || op.kind === 'release') {
-      controlled = op.kind === 'release' ? undefined : op.value;
-      state = selectRequest(controlled, state);
-    } else if (op.kind === 'choose') {
-      controlled = undefined;
-      state = { identity: op.id };
-    } else if (op.kind === 'reset') {
-      controlled = authored;
-      const resetValue = authored ?? (roster().some(({ value }) => value === '') ? '' : undefined);
-      state = selectRequest(resetValue);
-    }
-    check(step.expected);
-  }
+describe.each(['web', 'native'] as const)('Select value model on %s', (platform) => {
+  const native = platform === 'native';
+  it.each(selectValueCases.filter(({ webOnly }) => !native || webOnly === undefined))(
+    '$name',
+    ({ start, initialValue, expected, steps }) => {
+      let choices = start;
+      let authored = initialValue;
+      let controlled = native ? initialValue : undefined;
+      let state: SelectState<string> = selectRequest(initialValue);
+      const roster = () =>
+        choices.map(({ id, label, value }) => ({
+          identity: id,
+          label,
+          value: optionValue(value, label),
+          disabled: false,
+        }));
+      function check(outcome: typeof expected) {
+        const result = reconcileSelection(roster(), state, controlled);
+        state = result.state;
+        const expectedState =
+          outcome.selected !== null
+            ? { identity: outcome.selected }
+            : outcome.pending === undefined
+              ? undefined
+              : { pending: outcome.pending };
+        expect(state).toEqual(expectedState);
+        expect(selectFormValue(result.option)).toBe(outcome.formValue);
+      }
+      function request(value?: string) {
+        if (native) {
+          if (value === controlled) return;
+          controlled = value;
+        }
+        state = selectRequest(value, state, roster());
+      }
+      check(expected);
+      for (const step of steps) {
+        const op = step.operation;
+        choices = updateChoices(choices, op);
+        switch (op.kind) {
+          case 'attribute':
+            if (authored !== op.value) request(op.value);
+            authored = op.value;
+            break;
+          case 'release':
+            request();
+            authored = undefined;
+            break;
+          case 'request':
+            request(op.value);
+            break;
+          case 'replace':
+            if (op.request !== undefined) request(op.request);
+            break;
+          case 'choose':
+            state = { identity: op.id };
+            break;
+          case 'reset':
+            state = selectRequest(
+              authored ?? (roster().some(({ value }) => value === '') ? '' : undefined),
+            );
+            break;
+        }
+        check(native ? (step.nativeExpected ?? step.expected) : step.expected);
+      }
+    },
+  );
 });

@@ -1,4 +1,4 @@
-import { browserCheckApplies } from './suite-applicability';
+import { markBrowserNotApplicable } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:011-ki-alert
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -12,6 +12,8 @@ import { expectAccessible } from './axe';
 import { hasVisibleShadow } from './contracts';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { disableComponentEffectShadows } from './flat-effects';
+import { resolvedColorToken } from './resolved-token';
+import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
 type KiAlertElement = HTMLElement & {
   dismissed: boolean;
@@ -386,33 +388,35 @@ describe('ki-alert in a real browser', () => {
     await expectAccessible(main);
   });
 
-  it('S3 dismissing a dismissible alert hides it and dispatches one non-cancelable event', async () => {
+  it('S3 a keyboard dismissal hides the alert and notifies the page exactly once', async () => {
     cleanup();
-    const el = await mount('Backup completed', { dismissible: true });
-    const button = dismissButton(el);
+    const region = document.createElement('main');
+    document.body.append(region);
+    const el = await mount('Backup completed', { dismissible: true }, region);
+    const message = page.getByText('Backup completed', { exact: true });
+    const button = page.getByRole('button', { name: 'Dismiss' });
     const events: CustomEvent<null>[] = [];
-    el.addEventListener('ki-dismiss', (event) => {
+    region.addEventListener('ki-dismiss', (event) => {
       event.preventDefault();
       events.push(event as CustomEvent<null>);
     });
 
-    expect(button).toBeInstanceOf(HTMLButtonElement);
-    if (!button) {
-      throw new Error('ki-alert did not render a dismiss button');
-    }
-    await userEvent.click(button);
-    await nextFrame();
+    await expect.element(message).toBeVisible();
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => el.shadowRoot?.activeElement).toBe(button.element());
+    await userEvent.keyboard(' ');
 
+    await expect.element(el).not.toBeVisible();
+    await expect.element(button).not.toBeInTheDocument();
     expect(el.dismissed).toBe(true);
-    expect(el.hasAttribute('dismissed')).toBe(true);
-    expect(getComputedStyle(el).display).toBe('none');
-    expect(el.shadowRoot?.querySelector('[part="alert"]')).toBeNull();
     expect(events).toHaveLength(1);
-    expect(events[0]?.bubbles).toBe(true);
-    expect(events[0]?.composed).toBe(true);
-    expect(events[0]?.cancelable).toBe(false);
-    expect(events[0]?.detail).toBeNull();
-    expect(el.dismissed).toBe(true);
+    expect(events[0]).toMatchObject({
+      target: el,
+      bubbles: true,
+      composed: true,
+      cancelable: false,
+      detail: null,
+    });
   });
 
   // A press shows whatever the input. Firefox never matches `:active` on a
@@ -467,16 +471,18 @@ describe('ki-alert in a real browser', () => {
     expect(dismissButton(el)).toBeNull();
   });
 
-  it('S19 clearing dismissed displays the alert again with a populated live wrapper', async () => {
+  it('S19 clearing dismissed restores the visible message and its live region', async () => {
     cleanup();
-    const el = await mount('Backup completed', { dismissed: true });
+    const el = await mount('Backup completed', { dismissed: true, dismissible: true });
+    const message = page.getByText('Backup completed', { exact: true });
+    await expect.element(el).not.toBeVisible();
 
-    expect(el.shadowRoot?.querySelector('[part="alert"]')).toBeNull();
     el.dismissed = false;
-    await nextFrame();
 
-    expect(part(el, 'alert')).toBeInstanceOf(HTMLElement);
-    expect(liveWrapper(el).querySelector('[part="message"] slot')).toBeInstanceOf(HTMLSlotElement);
+    await expect.element(message).toBeVisible();
+    await expect.element(page.getByRole('status')).toBeVisible();
+    expect(liveText(el)).toBe('Backup completed');
+    await expect.element(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
   });
 
   it('S6 reaches the dismiss control with Tab and shows visible focus', async () => {
@@ -735,26 +741,21 @@ describe('ki-alert in a real browser', () => {
   it('S13 material3 restyles all five alert tones through tokens alone', async () => {
     cleanup();
     ensureTokens();
-    const onmars = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      onmars.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    cleanup();
-    ensureTokens();
     ensureMaterial3Tokens();
-    document.documentElement.setAttribute('data-ki-theme', 'material3');
-    const material3 = new Map<string, string>();
-    for (const tone of tones) {
-      const el = await mount(tone, { tone });
-      material3.set(tone, getComputedStyle(part(el, 'card')).backgroundColor);
-    }
-
-    for (const tone of tones) {
-      expect(material3.get(tone), `${tone} should restyle under material3`).not.toBe(
-        onmars.get(tone),
-      );
+    const alerts = await Promise.all(tones.map((tone) => mount(tone, { tone })));
+    for (const theme of THEMES) {
+      for (const scheme of SCHEMES) {
+        themeDocument(theme, scheme);
+        await settleAnimations();
+        for (const [index, tone] of tones.entries()) {
+          const el = alerts[index];
+          if (!el) throw new Error(`Missing ${tone} alert`);
+          expect(
+            getComputedStyle(part(el, 'card')).backgroundColor,
+            `${theme} ${scheme} ${tone}`,
+          ).toBe(resolvedColorToken(`--ki-alert-${tone}-bg`, scheme));
+        }
+      }
     }
   });
 
@@ -967,24 +968,42 @@ describe('ki-alert card, icon and actions', () => {
     expect(box(part(el, 'icon')).width).toBe(0);
   });
 
-  it('S39 the icon leads a headingless message, with actions below it and space for dismissal', async () => {
-    cleanup();
-    const el = await mountComposed({ dismissible: true, icon: ICON, actions: ['Retry'] });
-    el.style.inlineSize = '260px';
-    const icon = box(part(el, 'icon'));
-    const message = box(part(el, 'message'));
-    const actions = box(part(el, 'actions'));
-    const dismiss = box(part(el, 'dismiss'));
+  it.each(['ltr', 'rtl'])(
+    'S39 aligns the icon, wrapped message, Retry and dismissal in %s',
+    async (direction) => {
+      cleanup();
+      const text = 'Something went wrong while saving your changes. Try again.';
+      const el = await mountComposed({
+        message: text,
+        dismissible: true,
+        icon: ICON,
+        actions: ['Retry'],
+      });
+      el.dir = direction;
+      el.style.inlineSize = '260px';
+      const messagePart = part(el, 'message');
+      const message = box(messagePart);
+      const icon = box(part(el, 'icon'));
+      const retry = page.getByRole('button', { name: 'Retry' });
+      await expect.element(retry).toBeVisible();
+      const action = box(retry.element());
+      const dismiss = box(part(el, 'dismiss'));
 
-    // The 24px frame shares the dismiss control's row, centred on the
-    // message's 20px first line.
-    expect(icon.top).toBeCloseTo(dismiss.top, 0);
-    expect(middle(icon)).toBeCloseTo(firstLineCenter(part(el, 'message')), 0);
-    expect(message.left - icon.right).toBeCloseTo(12, 0);
-    expect(actions.left).toBeCloseTo(message.left, 0);
-    expect(actions.top - message.bottom).toBeCloseTo(12, 0);
-    expect(dismiss.left - message.right).toBeCloseTo(12, 0);
-  });
+      expect(message.height).toBeGreaterThan(parseFloat(getComputedStyle(messagePart).lineHeight));
+      expect(middle(icon)).toBeCloseTo(firstLineCenter(messagePart), 0);
+      expect(icon.top).toBeCloseTo(dismiss.top, 0);
+      expect(action.top - message.bottom).toBeCloseTo(12, 0);
+      if (direction === 'rtl') {
+        expect(icon.left - message.right).toBeCloseTo(12, 0);
+        expect(message.left - dismiss.right).toBeCloseTo(12, 0);
+        expect(action.right).toBeCloseTo(message.right, 0);
+      } else {
+        expect(message.left - icon.right).toBeCloseTo(12, 0);
+        expect(dismiss.left - message.right).toBeCloseTo(12, 0);
+        expect(action.left).toBeCloseTo(message.left, 0);
+      }
+    },
+  );
 
   it('S23 slotted actions sit in one row at the bottom of the card, 12px after the message', async () => {
     cleanup();
@@ -1185,61 +1204,54 @@ describe('ki-alert card, icon and actions', () => {
     expect(signOut.left).toBeGreaterThan(stay.right);
   });
 
-  if (browserCheckApplies('forced-colors')) {
-    it('S33 under forced colors the alert keeps its edge and a visible icon', async (test) => {
-      cleanup();
-      if ((await browserCommands.emulateForcedColors('active')) === false) {
-        test.skip('this engine cannot emulate forced colors');
-      }
-      try {
-        const el = await mountComposed({ tone: 'info', icon: ICON, actions: ['Review'] });
-        const canvasText = (() => {
-          const probe = document.createElement('span');
-          probe.style.color = 'CanvasText';
-          document.body.append(probe);
-          const value = getComputedStyle(probe).color;
-          probe.remove();
-          return value;
-        })();
-        const shell = getComputedStyle(part(el, 'alert'));
+  it('S33 under forced colors the alert keeps its edge and a visible icon', async (test) => {
+    cleanup();
+    if ((await browserCommands.emulateForcedColors('active')) === false) {
+      markBrowserNotApplicable(test, 'forced-colors-query');
+    }
+    try {
+      const el = await mountComposed({ tone: 'info', icon: ICON, actions: ['Review'] });
+      const canvasText = (() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'CanvasText';
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      })();
+      const shell = getComputedStyle(part(el, 'alert'));
 
-        expect(shell.borderTopStyle).toBe('solid');
-        expect(shell.borderTopColor).toBe(canvasText);
-        expect(getComputedStyle(part(el, 'icon')).color).toBe(canvasText);
-      } finally {
-        await browserCommands.emulateForcedColors(null);
-      }
-    });
-  }
+      expect(shell.borderTopStyle).toBe('solid');
+      expect(shell.borderTopColor).toBe(canvasText);
+      expect(getComputedStyle(part(el, 'icon')).color).toBe(canvasText);
+    } finally {
+      await browserCommands.emulateForcedColors(null);
+    }
+  });
 
-  if (browserCheckApplies('reduced-transparency')) {
-    it('S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation', async (test) => {
-      cleanup();
-      document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
-      // A theme that raises the card (the A1 master values); onmars v2 lays it flat.
-      document.documentElement.style.setProperty(
-        '--ki-alert-card-shadow',
-        'var(--ki-elevation-e5)',
-      );
-      if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
-        document.documentElement.style.removeProperty('--ki-alert-card-shadow');
-        test.skip('this engine cannot emulate prefers-reduced-transparency');
-      }
-      try {
-        const el = await mountComposed({ tone: 'info', icon: ICON });
-        const shell = getComputedStyle(part(el, 'alert'));
-        const card = getComputedStyle(part(el, 'card'));
+  it('S34 reduced transparency makes the shell opaque, drops its blur and keeps the card elevation', async (test) => {
+    cleanup();
+    document.documentElement.setAttribute('data-ki-color-scheme', 'dark');
+    // A theme that raises the card (the A1 master values); onmars v2 lays it flat.
+    document.documentElement.style.setProperty('--ki-alert-card-shadow', 'var(--ki-elevation-e5)');
+    if (!(await browserCommands.emulateReducedTransparency('reduce'))) {
+      document.documentElement.style.removeProperty('--ki-alert-card-shadow');
+      markBrowserNotApplicable(test, 'reduced-transparency');
+    }
+    try {
+      const el = await mountComposed({ tone: 'info', icon: ICON });
+      const shell = getComputedStyle(part(el, 'alert'));
+      const card = getComputedStyle(part(el, 'card'));
 
-        expect(['none', 'blur(0px)']).toContain(shell.backdropFilter);
-        expect(shell.backgroundColor).toMatch(/^rgb\(/u);
-        expect(card.backgroundColor).toMatch(/^rgb\(/u);
-        expect(hasVisibleShadow(card.boxShadow)).toBe(true);
-      } finally {
-        document.documentElement.style.removeProperty('--ki-alert-card-shadow');
-        await browserCommands.emulateReducedTransparency(null);
-      }
-    });
-  }
+      expect(['none', 'blur(0px)']).toContain(shell.backdropFilter);
+      expect(shell.backgroundColor).toMatch(/^rgb\(/u);
+      expect(card.backgroundColor).toMatch(/^rgb\(/u);
+      expect(hasVisibleShadow(card.boxShadow)).toBe(true);
+    } finally {
+      document.documentElement.style.removeProperty('--ki-alert-card-shadow');
+      await browserCommands.emulateReducedTransparency(null);
+    }
+  });
 
   it('S35 without an icon the heading leaves room for the dismiss control', async () => {
     cleanup();

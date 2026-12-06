@@ -16,6 +16,7 @@ export type KiBreadcrumbItemEvents = NonNullable<unknown>;
 
 export const KiBreadcrumbItem: StencilReactComponent<KiBreadcrumbItemElement, KiBreadcrumbItemEvents, Components.KiBreadcrumbItem> = /*@__PURE__*/ createComponent<KiBreadcrumbItemElement, KiBreadcrumbItemEvents, Components.KiBreadcrumbItem>({
     tagName: 'ki-breadcrumb-item',
+    propResetData: "{\"defaults\":{\"current\":false},\"attributes\":{}}",
     elementClass: KiBreadcrumbItemElement,
     events: {} as KiBreadcrumbItemEvents,
     defineCustomElement: defineKiBreadcrumbItem,

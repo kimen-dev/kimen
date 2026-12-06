@@ -1,10 +1,14 @@
-import { afterEach, beforeEach, jest } from '@jest/globals';
+import { afterEach, beforeEach, expect, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { AccessibilityInfo, AppState, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, View } from 'react-native';
 
 import { KimenThemeProvider } from '@kimen/react-native/theme';
-import type { KimenThemeProviderProps, NativeComponentTag } from '@kimen/react-native/theme';
+import type {
+  KimenThemeProviderProps,
+  NativeComponentTag,
+  NativeComponentTokens,
+} from '@kimen/react-native/theme';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 
 import { first, state } from './support.js';
@@ -42,15 +46,43 @@ export function overlayTests(...tags: readonly NativeComponentTag[]) {
       </KimenThemeProvider>
     );
   }
+  async function expectProfilePaint(
+    view: Awaited<ReturnType<typeof render>>,
+    node: ReactElement,
+    token: keyof NativeComponentTokens,
+    actual: () => unknown,
+  ) {
+    for (const name of ['onmars', 'material3'] as const) {
+      const group = first(themeGroups(name, first(tags)));
+      const theme = themeSelector(name);
+      for (const scheme of ['light', 'dark'] as const) {
+        const expected = group.select({ scheme })[token];
+        expect(typeof expected).toBe('string');
+        await view.rerender(overlayTheme(node, { theme, scheme }));
+        expect({ name, scheme, paint: actual() }).toEqual({ name, scheme, paint: expected });
+      }
+    }
+  }
+
   return {
+    expectProfilePaint,
     overlayTheme,
     renderOverlay: (node: ReactElement, settings?: Settings) =>
       render(overlayTheme(node, settings)),
   };
 }
 
+export function mockJavaScriptAnimations() {
+  jest.useFakeTimers();
+  const timing = Animated.timing;
+  return jest
+    .spyOn(Animated, 'timing')
+    .mockImplementation((value, options) => timing(value, { ...options, useNativeDriver: false }));
+}
+
 export function modal() {
-  return first(screen.container.queryAll(({ type }) => type === 'Modal'));
+  const modals = screen.container.queryAll(({ type }) => type === 'Modal');
+  return modals.find(({ props }) => props.visible === true) ?? first(modals);
 }
 
 export function modalContainer() {
@@ -94,25 +126,7 @@ interface ViewMeasurement {
 }
 const viewMethods = (View as unknown as { prototype: ViewMeasurement }).prototype;
 
-export function mockScreenReaderTarget(label: string) {
-  const nativeTag = 481;
-  const previous = Object.getOwnPropertyDescriptor(viewMethods, 'canonical');
-  Object.defineProperty(viewMethods, 'canonical', {
-    configurable: true,
-    get(this: { props: { accessibilityLabel?: string } }) {
-      return this.props.accessibilityLabel === label ? { nativeTag } : undefined;
-    },
-  });
-  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();
-  return {
-    focus,
-    nativeTag,
-    restore: () => {
-      if (previous) Object.defineProperty(viewMethods, 'canonical', previous);
-      else Reflect.deleteProperty(viewMethods, 'canonical');
-    },
-  };
-}
+export { mockScreenReaderTarget } from './screen-reader-support.js';
 
 export function measureFrames(...frames: readonly (readonly [number, number, number, number])[]) {
   const measure = jest.spyOn(viewMethods, 'measureInWindow');

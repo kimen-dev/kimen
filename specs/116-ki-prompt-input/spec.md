@@ -115,14 +115,17 @@ Feature: ki-prompt-input composes an assistant message
   # S9
   Scenario Outline: Newline shortcuts preserve a multiline draft
     Given a focused composer configured for <mode> with draft "Hello"
-    When the person presses <keys>
-    Then a newline is inserted and no send event is emitted
+    When the person uses <keys> <press>
+    Then the draft gains <newlines> and no send event is emitted
 
     Examples:
-      | mode      | keys          |
-      | enter     | Shift+Enter   |
-      | mod-enter | Enter         |
-      | mod-enter | Shift+Enter   |
+      | mode      | keys        | press             | newlines       |
+      | enter     | Shift+Enter | once              | one newline    |
+      | mod-enter | Enter       | once              | one newline    |
+      | mod-enter | Shift+Enter | once              | one newline    |
+      | enter     | Shift+Enter | held for repeats  | three newlines |
+      | mod-enter | Enter       | held for repeats  | three newlines |
+      | mod-enter | Shift+Enter | held for repeats  | three newlines |
 
   # S10
   Scenario Outline: Modifier Enter sends in modifier mode

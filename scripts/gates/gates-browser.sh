@@ -171,20 +171,33 @@ confirmed_execution() {
   shift 3
   rm -f -- "$report" || return 1
   "$@" || return 1
-  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report")" || return 1
+  count="$(node scripts/gates/check-browser-execution.mjs "$runner" "$report" "$ENGINE")" || return 1
+  record_browser_evidence "executed:$name:$count" green
+}
+
+confirmed_vitest_execution() {
+  local name="$1" report="$2" count
+  shift 2
+  rm -f -- "$report" "$report.expected.json" || return 1
+  KIMEN_BROWSER_COLLECTION="$report.expected.json" KIMEN_BROWSER_WORKSPACE="$PWD" \
+    "$@" || return 1
+  count="$(node scripts/gates/browser-evidence-manifest.mjs verify-report "$report" "$ENGINE")" ||
+    return 1
   record_browser_evidence "executed:$name:$count" green
 }
 
 BROWSER_REPORTERS=(--reporter=default "--reporter=$PWD/scripts/lib/required-browser-tests.mjs")
+
 run_vitest_gate() {
   local name="$1" target="$2" report report_key
   shift 2
   if [ "$require_execution" = true ]; then
     report_key="${name//:/-}"
     report="$KIMEN_GATE_EVIDENCE_FILE.${report_key//\//-}.json"
-    run_browser_gate "$name" confirmed_execution "$name" vitest "$report" \
+    run_browser_gate "$name" confirmed_vitest_execution "$name" "$report" \
       pnpm exec nx run "$target" --skipNxCache -- "$@" \
-      "${BROWSER_REPORTERS[@]}" --reporter=json "--outputFile.json=$report"
+      "${BROWSER_REPORTERS[@]}" --reporter=json "--outputFile.json=$report" \
+      "--reporter=$PWD/scripts/gates/vitest-browser-collection.mjs"
   else
     run_browser_gate "$name" pnpm exec nx run "$target" --skipNxCache -- "$@" "${BROWSER_REPORTERS[@]}"
   fi
@@ -303,7 +316,11 @@ fi
 if selected mcp-server; then
   # The dedicated Chromium config is outside Core's Node test collection.
   # Require the prepared executable here so a skipped browser cannot go green.
-  if [ "$require_execution" = true ]; then
+  if [ "${KIMEN_LOCAL_BROWSER_AUDIT:-}" = 1 ] && [ "${KIMEN_LOCAL_MCP_BLOCKED:-}" = 1 ]; then
+    record_browser_evidence "test-browser-mcp-server:$ENGINE" not-run
+    echo "── BROWSER[$ENGINE] MCP export: not run (blocked by sandboxed Chromium launch)"
+    browser_status=1
+  elif [ "$require_execution" = true ]; then
     KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 KIMEN_CHROMIUM_PATH="$BROWSER_EXECUTABLE" \
       run_vitest_gate "test-browser-mcp-server:$ENGINE" @kimen/mcp-server:test-browser
   else

@@ -1,30 +1,26 @@
-import { isValidElement, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { cloneElement, isValidElement, lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Animated, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import type { OverlayPlacement } from '#kimen-shared/anchored-overlay-position';
 
-import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
-import type { Frame } from './overlay-anchor.js';
 import type { OverlayClosingRef } from './overlay-closing.js';
-import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
-import { CompositeAction } from './composite-action.js';
-import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
-import { OverlayModal } from './overlay-modal.js';
-import { useOverlayMotion } from './overlay-motion.js';
-import { OverlayTrigger } from './overlay-trigger.js';
+import { useOverlayClosing } from './overlay-closing.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
-import { useSheetEntryFocus } from './sheet-entry-focus.js';
+import { useOverlayEscape } from './overlay-escape.js';
+import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
+import { OverlayTrigger } from './overlay-trigger.js';
 import { useThemeContext } from './theme-context.js';
 
-interface CompositeSheetProps {
+export interface CompositeSheetProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   role: 'menu' | 'dialog';
+  moveFocus?: boolean | undefined;
   label?: string | undefined;
   closeLabel: string;
   ink: string;
   trigger?: ReactNode;
+  triggerName?: string | undefined;
   Trigger?: typeof OverlayTrigger | undefined;
   placement?: OverlayPlacement;
   openerRef?: OverlayOpenerRef | undefined;
@@ -32,214 +28,93 @@ interface CompositeSheetProps {
   lightDismiss?: boolean;
   onClosed?: (() => void) | undefined;
   initialFocus?: (() => void) | undefined;
+  portal?: ((content: ReactNode) => ReactNode) | undefined;
   childEntry?: boolean;
   children: (
     entry: RefObject<OverlayFocusTarget | null>,
     close: () => void,
     closing: OverlayClosingRef,
   ) => ReactNode;
-  surface: ViewStyle & { backgroundColor: string; maxWidth: number; maxHeight?: number };
+  surface: ViewStyle & {
+    backgroundColor: string;
+    maxWidth: number;
+    minWidth?: number;
+    maxHeight?: number;
+  };
 }
 
-export function CompositeSheet({
-  open,
-  setOpen,
-  role,
-  label,
-  closeLabel,
-  ink,
-  trigger,
-  Trigger = OverlayTrigger,
-  placement = 'bottom-start',
-  openerRef,
-  scrim = true,
-  lightDismiss = true,
-  onClosed,
-  initialFocus,
-  childEntry = false,
-  children,
-  surface,
-}: CompositeSheetProps) {
-  const moveFocus = useSheetEntryFocus(open);
-  const { direction, reducedMotion, tokens } = useThemeContext().value;
-  const { width, height } = useWindowDimensions();
-  const { present, opacity } = useOverlayMotion(
-    open,
-    reducedMotion,
-    tokens['ki-motion-duration-fast'],
-    tokens['ki-motion-easing-standard'],
-  );
-  const external = isValidElement<{ accessibilityLabel?: string }>(trigger);
-  const ownRef = useRef<OverlayFocusTarget>(null);
-  const [anchorReady, setAnchorReady] = useState(false);
-  const awaitingAnchor = useRef(false);
-  const settleAnchor = useCallback(() => {
-    if (!awaitingAnchor.current) return;
-    awaitingAnchor.current = false;
-    setAnchorReady(true);
+const SheetWindow = lazy(async () => ({
+  default: (await import('./composite-sheet-window.js')).CompositeSheetWindow,
+}));
+
+export function CompositeSheet(props: CompositeSheetProps) {
+  const { open, setOpen, trigger, triggerName, Trigger = OverlayTrigger, openerRef } = props;
+  const { disclosureLabels } = useThemeContext();
+  const external = isValidElement(trigger);
+  const triggerRef = useRef<OverlayFocusTarget>(null);
+  const anchor = useRef<OverlayFocusTarget>(null);
+  const [layout, setLayout] = useState(0);
+  const [ready, setReady] = useState(false);
+  const markReady = useCallback(() => {
+    setReady(true);
   }, []);
-  const anchor = useMeasuredFrame(external && present, settleAnchor);
-  const measureTrigger = anchor.measure;
-  useLayoutEffect(() => {
-    measureTrigger();
-  }, [measureTrigger, trigger]);
-  const zero = tokens['ki-layout-spacing-zero'];
-  const viewport = useMeasuredFrame(present);
-  const [safeLayout, setSafeLayout] = useState<Frame>();
-  useLayoutEffect(() => {
-    if (!present) {
-      setSafeLayout(undefined);
-      setAnchorReady(false);
-      awaitingAnchor.current = false;
-    }
-  }, [present]);
-  function layoutViewport({ nativeEvent: { layout } }: LayoutChangeEvent) {
-    const { x, y, width, height } = layout;
-    if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0) return;
-    setSafeLayout((previous) =>
-      previous?.x === x &&
-      previous.y === y &&
-      previous.width === width &&
-      previous.height === height
-        ? previous
-        : layout,
-    );
-    viewport.measure();
-  }
-  const { panel, onLayout } = usePanelLayout(external && present);
-  const bounds = safeLayout ?? { x: zero, y: zero, width, height };
-  const refinement = viewport.frame;
-  const usable =
-    refinement?.width === bounds.width && refinement.height === bounds.height
-      ? { ...bounds, x: refinement.x, y: refinement.y }
-      : bounds;
-  const maxWidth = Math.min(surface.maxWidth, usable.width);
-  const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
-  const effective =
-    anchor.frame &&
-    panel &&
-    anchorPosition(
-      anchor.frame,
-      { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
-      usable,
-      placement,
-      direction,
-      tokens['ki-anchored-surface-gap'],
-    );
-  const sheet = !external;
   const closing = useOverlayClosing(open);
   const close = () => {
     if (closing.current) return;
     closing.current = true;
     setOpen(false);
   };
-  const requestOpen = (next: boolean) => {
-    if (next) setOpen(true);
-    else close();
+  useOverlayEscape(open && !ready, close);
+  const toggle = () => {
+    if (open) close();
+    else setOpen(true);
   };
-  const name = label ?? (external ? trigger.props.accessibilityLabel : undefined);
-
   return (
     <>
       {external && (
         <Trigger
-          anchorRef={anchor.ref}
-          triggerRef={ownRef}
-          onLayout={anchor.measure}
-          prepare={(control, pilot) => prepareOverlayDisclosure(control, pilot, open, requestOpen)}
-          onActivate={() => {
-            requestOpen(!open);
+          anchorRef={anchor}
+          triggerRef={triggerRef}
+          onLayout={() => {
+            setLayout((previous) => previous + 1);
           }}
+          prepare={(control, pilot) => {
+            const disclosure = prepareOverlayDisclosure(
+              control,
+              pilot,
+              open,
+              toggle,
+              disclosureLabels,
+              triggerName,
+            );
+            return open && !ready
+              ? cloneElement(disclosure, {
+                  onAccessibilityEscape: () => {
+                    control.props.onAccessibilityEscape?.();
+                    close();
+                  },
+                })
+              : disclosure;
+          }}
+          onActivate={toggle}
         >
           {trigger}
         </Trigger>
       )}
-      <OverlayModal
-        present={present}
-        interactive={open}
-        focusReady={open && (!external || (anchorReady && Boolean(effective)))}
-        moveFocus={moveFocus}
-        openerRef={openerRef ?? ownRef}
-        label={name}
-        initialFocus={initialFocus}
-        scrim={scrim}
-        onScrim={lightDismiss ? close : undefined}
-        onEscape={close}
-        onShow={() => {
-          if (!external) return;
-          awaitingAnchor.current = true;
-          measureTrigger();
-        }}
-        onClosed={onClosed}
-      >
-        {(entry, panelRef) => {
-          const closeAction = (
-            <View style={{ alignSelf: 'flex-end' }}>
-              <CompositeAction
-                controlRef={childEntry ? undefined : entry}
-                label={closeLabel}
-                paint={{ fill: surface.backgroundColor, ink }}
-                onActivate={close}
-              >
-                {(color) => (
-                  <Text style={{ color, fontSize: tokens['ki-typography-size-body'] }}>
-                    {closeLabel}
-                  </Text>
-                )}
-              </CompositeAction>
-            </View>
-          );
-          const panelView = present && (
-            <Animated.View
-              ref={panelRef}
-              onLayout={external ? onLayout : undefined}
-              collapsable={false}
-              role={role}
-              accessibilityLabel={name}
-              testID="kimen-composite-sheet"
-              style={{
-                ...surface,
-                opacity,
-                direction,
-                alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
-                position: effective || sheet ? 'absolute' : undefined,
-                bottom: sheet ? zero : undefined,
-                width: sheet ? maxWidth : undefined,
-                start: effective?.start,
-                top: effective?.y,
-                maxWidth,
-                minWidth: Math.min(
-                  typeof surface.minWidth === 'number' ? surface.minWidth : zero,
-                  maxWidth,
-                ),
-                maxHeight,
-              }}
-            >
-              <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-                {children(entry, close, closing)}
-              </ScrollView>
-              {closeAction}
-            </Animated.View>
-          );
-          return (
-            <OverlayClosing.Provider value={closing}>
-              <View
-                ref={viewport.ref}
-                onLayout={layoutViewport}
-                collapsable={false}
-                pointerEvents="box-none"
-                style={{
-                  flex: 1,
-                  justifyContent: 'flex-end',
-                  alignItems: 'center',
-                }}
-              >
-                {panelView}
-              </View>
-            </OverlayClosing.Provider>
-          );
-        }}
-      </OverlayModal>
+      {(open || ready) && (
+        <Suspense fallback={null}>
+          <SheetWindow
+            options={props}
+            anchorRef={anchor}
+            anchorLayout={layout}
+            opener={openerRef ?? triggerRef}
+            external={external}
+            close={close}
+            closing={closing}
+            onMount={markReady}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

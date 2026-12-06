@@ -6,12 +6,15 @@ import {
 } from '#kimen-shared/ki-wizard-state';
 import {
   isValidElement,
+  lazy,
+  Suspense,
   useCallback,
   useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import type { ComponentType } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { announceNative } from './activity.js';
@@ -20,13 +23,13 @@ import type { KiNativeFormValues } from './form-controller.js';
 import { resolveKiWizardProps } from './generated/ki-wizard.js';
 import type { KiWizardProps } from './generated/ki-wizard.js';
 import { CompositeAction } from './composite-action.js';
-import { KiWizardStep } from './ki-wizard-step.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { formInk } from './form-contrast.js';
 import { useOverlayValue } from './overlay-value.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useComponentTheme } from './theme-context.js';
+import { canonicalGenUiViews } from './genui-registry.js';
 import { WizardPosition } from './wizard-owner.js';
 import type { WizardRegistration } from './wizard-owner.js';
 
@@ -42,6 +45,10 @@ interface Transition {
   readonly step: WizardRegistration;
   readonly invalid: boolean;
 }
+
+const AuthoredStep = lazy(async () => ({
+  default: (await import('./ki-wizard-step.js')).KiWizardStep,
+}));
 
 export function KiWizard(props: KiWizardProps) {
   const options = resolveKiWizardProps(props);
@@ -74,9 +81,19 @@ export function KiWizard(props: KiWizardProps) {
   );
   const index = wizardActiveIndex(roster, current);
   const active = roster[index];
+  const definitions =
+    options.steps &&
+    uniqueWizardSteps(options.steps, (_step, ids) => {
+      let index = 1;
+      while (ids.has(`step-${String(index)}`)) index++;
+      return `step-${String(index)}`;
+    });
+  const visibleSteps = active ? roster : (definitions ?? []);
+  const visibleIndex = active ? index : wizardActiveIndex(visibleSteps, current);
+  const preview = active ? undefined : definitions?.[visibleIndex];
   const count = options.countLabel
-    .replaceAll('{current}', String(index + 1))
-    .replaceAll('{total}', String(roster.length));
+    .replaceAll('{current}', String(visibleIndex + 1))
+    .replaceAll('{total}', String(visibleSteps.length));
   const status = options.statusLabel ? `${count} · ${options.statusLabel}` : count;
   const stateLabel = {
     current: options.currentLabel,
@@ -193,13 +210,6 @@ export function KiWizard(props: KiWizardProps) {
     [move],
   );
 
-  const submit = useCallback(
-    (identity: string) => {
-      void goForward(identity);
-    },
-    [goForward],
-  );
-
   function footerAction(label: string, activate: () => void, primary: boolean, disabled = false) {
     const fill = primary ? tokens['ki-surface-primary-high-em'] : paint;
     const pressedFill = primary ? tokens['ki-surface-primary-med-em'] : tokens['ki-surface-s2'];
@@ -222,28 +232,47 @@ export function KiWizard(props: KiWizardProps) {
     );
   }
 
-  const authored = options.steps
-    ? uniqueWizardSteps(options.steps, (_step, ids) => {
-        let index = 1;
-        while (ids.has(`step-${String(index)}`)) index++;
-        return `step-${String(index)}`;
-      }).map(({ id, label, description, schema }) => ({
+  const authored = definitions
+    ? definitions.map(({ id, label, description, schema }) => ({
         key: id,
         node: (
-          <KiWizardStep
-            stepId={id}
-            label={label}
-            description={description}
-            schema={schema}
-            chooseLabel={options.chooseLabel}
-            integerLabel={options.integerLabel}
-            maxLengthLabel={options.maxLengthLabel}
-            minLengthLabel={options.minLengthLabel}
-          />
+          <Suspense
+            fallback={
+              preview?.id === id && (
+                <View>
+                  <Text
+                    accessibilityRole="header"
+                    style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
+                  >
+                    {label}
+                  </Text>
+                  {!!description && (
+                    <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
+                      {description}
+                    </Text>
+                  )}
+                </View>
+              )
+            }
+          >
+            <AuthoredStep
+              stepId={id}
+              label={label}
+              description={description}
+              schema={schema}
+              chooseLabel={options.chooseLabel}
+              integerLabel={options.integerLabel}
+              maxLengthLabel={options.maxLengthLabel}
+              minLengthLabel={options.minLengthLabel}
+            />
+          </Suspense>
         ),
       }))
     : overlayTextRuns(options.children).flatMap((run) =>
-        typeof run !== 'string' && isValidElement(run.node) && run.node.type === KiWizardStep
+        typeof run !== 'string' &&
+        isValidElement(run.node) &&
+        typeof run.node.type === 'function' &&
+        canonicalGenUiViews.get(run.node.type as ComponentType<never>) === 'ki-wizard-step'
           ? [run]
           : [],
       );
@@ -258,38 +287,41 @@ export function KiWizard(props: KiWizardProps) {
         gap: tokens['ki-wizard-gap'],
       }}
     >
-      {!!active && (
+      {(active ?? preview) && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
         >
           <NavigationName label={options.label} role="group" />
-          {roster.map(({ id, label, identity }, position) => (
-            <Text
-              key={identity}
-              style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
-              accessible={Platform.OS !== 'android'}
-              importantForAccessibility="yes"
-            >
-              {[
-                label,
-                stateLabel[wizardStepState(id, position === index, invalid, completed)],
-                position === index && invalid === id ? options.errorLabel : undefined,
-              ]
-                .filter(Boolean)
-                .join(', ')}
-            </Text>
-          ))}
+          {visibleSteps.map((step, position) => {
+            const { id, label } = step;
+            return (
+              <Text
+                key={'identity' in step ? step.identity : id}
+                style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
+                accessible={Platform.OS !== 'android'}
+                importantForAccessibility="yes"
+              >
+                {[
+                  label,
+                  stateLabel[wizardStepState(id, position === visibleIndex, invalid, completed)],
+                  position === visibleIndex && invalid === id ? options.errorLabel : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </Text>
+            );
+          })}
         </View>
       )}
       {authored.map(({ key, node }, order) => (
         <WizardPosition.Provider
           key={key}
-          value={{ order, register, submit, selection: active?.identity }}
+          value={{ order, register, submit: goForward, selection: active?.identity }}
         >
           {node}
         </WizardPosition.Provider>
       ))}
-      {!!active && (
+      {(active ?? preview) && (
         <View style={{ gap: tokens['ki-layout-spacing-md'] }}>
           <View
             style={separatorBoundary(
@@ -301,13 +333,14 @@ export function KiWizard(props: KiWizardProps) {
           <View
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
           >
-            {footerAction(options.backLabel, goBack, false, index === 0)}
+            {footerAction(options.backLabel, goBack, false, !active || index === 0)}
             {footerAction(
-              index === roster.length - 1 ? options.finishLabel : options.nextLabel,
+              visibleIndex === visibleSteps.length - 1 ? options.finishLabel : options.nextLabel,
               () => {
                 void goForward();
               },
               true,
+              !active,
             )}
           </View>
         </View>

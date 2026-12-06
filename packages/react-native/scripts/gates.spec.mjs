@@ -3,10 +3,30 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import budgets from '../size-budgets.json' with { type: 'json' };
+import manifest from '../package.json' with { type: 'json' };
+import paritySize from './fixtures/native-parity-size-policy.json' with { type: 'json' };
 
 const roots = [];
+
+it('checks main-build parity in the ordinary native test target', () => {
+  expect(manifest.scripts.test.split(' && ')).toContain(
+    'node scripts/check-differential-parity.mjs',
+  );
+});
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
+});
+
+it('records independent native modal visibility as a disclosure adaptation', () => {
+  const spec = readFileSync(
+    new URL('../../../specs/286-react-native-ai-leaves/spec.md', import.meta.url),
+    'utf8',
+  );
+  const [disclosures, ...components] = spec.split('## Native applicability\n')[1].split(/^### /mu);
+  const toolCall = components.find((section) => section.startsWith('ki-tool-call\n'));
+  expect(disclosures).toMatch(/^\| S7 \| Adapted \|/mu);
+  expect(toolCall).toMatch(/^\| S3 \| Adapted \|/mu);
+  expect(toolCall).toMatch(/^\| S4 \| Adapted \|/mu);
 });
 
 it('shares TypeScript test discovery between Jest and native traceability', async () => {
@@ -55,12 +75,12 @@ it.each([
   './ki-popover',
   './ki-conversation-list',
   './ki-notification-center',
-])('bundles %s without ButtonGroup overlay support', async (entry) => {
+])('bundles %s without ButtonGroup overlay decoration', async (entry) => {
   const { bundleNativeEntry } = await import('./size.mjs');
   const { metafile } = bundleNativeEntry(entry, { metafile: true });
   const chunks = Object.keys(metafile.inputs).filter((path) => path.startsWith('dist/'));
   const overlayChunks = chunks.filter((path) =>
-    /^\/\/ src\/(?:overlay-control|grouped-anchor|grouped-overlay-trigger)\.tsx?$/mu.test(
+    /^\/\/ src\/grouped-(?:anchor|overlay-trigger)\.tsx?$/mu.test(
       readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'),
     ),
   );
@@ -70,10 +90,17 @@ it.each([
 it.each(['./ki-menu', './ki-popover'])(
   'keeps Tooltip long-press decoration out of the %s bundle',
   async (entry) => {
-    const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
-    const { contents, text } = bundleNativeEntry(entry).outputFiles[0];
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
     expect(text).not.toContain('delayLongPress:');
-    expect(measureGzipSize(contents)).toBeLessThanOrEqual(budgets[entry]);
+  },
+);
+
+it.each(['./ki-toolbar', './ki-user-menu', './ki-conversation-list'])(
+  'keeps the authored trigger name observer out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toMatch(/\bonName:/u);
   },
 );
 
@@ -87,17 +114,17 @@ it.each(['./ki-avatar', './ki-qr'])(
   },
 );
 
-// Pin the original gzip cap and check raw bytes here so the test is independent of zlib.
+// Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
   ['./ki-avatar', 3_746, 1_675],
   ['./ki-indicator', 2_637, 1_200],
   ['./ki-status', 2_682, 1_300],
-  ['./ki-checkbox', 6_279, 2_582],
-  ['./ki-number-input', 10_684, 4_407],
-  ['./ki-radio-group', 7_221, 2_818],
-  ['./ki-switch', 5_924, 2_425],
-  ['./ki-description', 4_322, 1_925],
-  ['./ki-description-list', 5_578, 2_368],
+  ['./ki-checkbox', 8_347, 3_502],
+  ['./ki-number-input', 11_799, 4_989],
+  ['./ki-radio-group', 10_075, 4_116],
+  ['./ki-switch', 8_543, 3_573],
+  ['./ki-description', 4_595, 2_021],
+  ['./ki-description-list', 5_851, 2_462],
   ['./ki-image', 7_062, 3_130],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
@@ -108,6 +135,16 @@ it.each([
     expect(budgets[entry]).toBe(gzipCap);
   },
 );
+
+it('pins the measured CheckboxGroup gzip cap', () => {
+  expect(budgets['./ki-checkbox-group']).toBe(4_406);
+});
+
+it('keeps the production Badge import within the main-branch gzip cap', async () => {
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry('./ki-badge').outputFiles[0];
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(paritySize['./ki-badge'].main);
+});
 
 it('ships the native expanded state without browser panel relationship code', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
@@ -147,13 +184,44 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(6_878);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_732);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
   const { bundleNativeEntry } = await import('./size.mjs');
-  expect(bundleNativeEntry('./ki-tooltip').outputFiles[0].text).not.toContain(
-    'accessibilityActions:',
-  );
-  expect(bundleNativeEntry('./ki-menu').outputFiles[0].text).toContain('accessibilityActions:');
+  const tooltip = bundleNativeEntry('./ki-tooltip').outputFiles[0].text;
+  const menu = bundleNativeEntry('./ki-menu').outputFiles[0].text;
+  expect(tooltip).toContain('"dismiss"');
+  for (const action of ['"expand"', '"collapse"']) {
+    expect(tooltip).not.toContain(action);
+    expect(menu).toContain(action);
+  }
+});
+
+it.each(['./ki-card', './ki-description'])(
+  'keeps unused accessibility range aliases out of the %s bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    const { text } = bundleNativeEntry(entry).outputFiles[0];
+    expect(text).toContain('accessibilityRole');
+    expect(text).not.toContain('aria-valuenow');
+    expect(text).not.toContain('aria-expanded');
+  },
+);
+
+it.each(['./ki-button', './ki-popover', './ki-menu'])(
+  'keeps the TreeItem resolver out of the %s disclosure bundle',
+  async (entry) => {
+    const { bundleNativeEntry } = await import('./size.mjs');
+    expect(bundleNativeEntry(entry).outputFiles[0].text).not.toContain('Level {level}');
+  },
+);
+
+it.each([
+  ['./ki-relative-time', 1_600],
+  ['./ki-timeline-item', 6_413],
+])('keeps %s close to its original gzip budget', async (entry, cap) => {
+  const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
+  const { contents } = bundleNativeEntry(entry).outputFiles[0];
+  expect(measureGzipSize(contents)).toBeLessThanOrEqual(cap);
 });

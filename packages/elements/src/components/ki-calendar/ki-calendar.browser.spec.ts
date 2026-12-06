@@ -163,6 +163,29 @@ it('S9: the grid has one Tab stop and its action mode reaches overflow by keyboa
   await expectFocused(cell);
 });
 
+it('S9: a redrawn action moves into overflow and falls back to its day if removed', async () => {
+  const element = calendar() as HTMLKiCalendarElement;
+  element.view = 'week';
+  element.events = ['Planning', 'Review', 'Reminder', 'Release'].map((title) => ({
+    id: title,
+    title,
+    start: '2026-11-18',
+  }));
+  const cell = page.getByRole('gridcell', { name: /^18 November 2026\b/u });
+  const release = cell.getByRole('button', { name: /Release/u });
+  await expect.element(release).toBeVisible();
+  (cell.element() as HTMLElement).focus();
+  await userEvent.keyboard('{F2}{ArrowDown}{ArrowDown}{ArrowDown}');
+  await expectFocused(release);
+
+  element.view = 'month';
+  await expectFocused(release);
+
+  element.events = element.events.filter(({ id }) => id !== 'Release');
+  await expect.element(release).not.toBeInTheDocument();
+  await expectFocused(cell);
+});
+
 it('S8: a timed continuation exposes local timing and a distinct calendar name, including in overflow', async () => {
   const element = calendar() as HTMLKiCalendarElement;
   element.events = [

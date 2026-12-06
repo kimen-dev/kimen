@@ -54,9 +54,9 @@ it('S7 S8 S27 retains typeahead while the managed positioner loads', async () =>
     expect(new FormData(form).get('country')).toBe('pl');
     expect(change).toHaveBeenCalledTimes(1);
   } finally {
-    await browserCommands.releaseSelectPositionImport();
     supports.mockRestore();
     form.remove();
     style.remove();
+    await browserCommands.releaseSelectPositionImport();
   }
 });

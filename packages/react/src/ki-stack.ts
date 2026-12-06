@@ -16,6 +16,7 @@ export type KiStackEvents = NonNullable<unknown>;
 
 export const KiStack: StencilReactComponent<KiStackElement, KiStackEvents, Components.KiStack> = /*@__PURE__*/ createComponent<KiStackElement, KiStackEvents, Components.KiStack>({
     tagName: 'ki-stack',
+    propResetData: "{\"defaults\":{\"align\":\"stretch\",\"direction\":\"column\",\"gap\":\"md\",\"justify\":\"start\",\"wrap\":false},\"attributes\":{}}",
     elementClass: KiStackElement,
     events: {} as KiStackEvents,
     defineCustomElement: defineKiStack,

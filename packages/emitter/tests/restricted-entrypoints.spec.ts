@@ -1,5 +1,6 @@
 // @spec:301-catalog-host-options
-import { catalogData, createCatalog } from '@kimen/catalog';
+import { runInNewContext } from 'node:vm';
+import { catalogData, createCatalog, validateUiSpec } from '@kimen/catalog';
 import { animationCatalog } from '@kimen/catalog/animation';
 import { expect, it, vi } from 'vitest';
 import { catalogPrompt, uiSpecJsonSchema, uiSpecTool } from '../src/index.js';
@@ -113,7 +114,7 @@ const rootDerivations = [
 ] as const;
 
 function expectUnverifiedCatalog(
-  catalog: ReturnType<typeof restrictCatalog>,
+  catalog: ReturnType<typeof restrictCatalog> & { readonly metadata?: unknown },
   options?: { components: readonly string[] },
 ) {
   for (const [derive, subpath] of rootDerivations) {
@@ -149,6 +150,47 @@ it('S13 refuses a reconstructed chart with a hand-narrowed plot contract', () =>
     expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
   }
   expectUnverifiedCatalog(structuredClone(candidate));
+});
+
+it('S13 routes a standalone histogram registration to artifacts that advertise only its plots', () => {
+  const chart = catalogData.components['ki-chart'];
+  const registration = createCatalog({
+    components: {
+      'ki-chart': {
+        ...chart,
+        props: { ...chart.props, type: { ...chart.props.type, values: ['histogram'] } },
+      },
+    },
+  });
+  if (!registration.ok) throw new Error(JSON.stringify(registration.issues));
+  const { catalog } = registration;
+  const validate = (type: string) =>
+    validateUiSpec(
+      {
+        version: 1,
+        root: {
+          component: 'ki-chart',
+          props: {
+            type,
+            heading: 'Runs',
+            description: 'Daily runs',
+            data: { rows: [{ runs: 1 }] },
+            x: { field: 'runs', type: 'quantitative' },
+          },
+        },
+      },
+      { catalog },
+    );
+  expect(validate('histogram').ok).toBe(true);
+  expect(validate('heatmap').ok).toBe(false);
+  for (const [derive, subpath] of rootDerivations) {
+    const outcome = derive(catalog);
+    expect(outcome).toMatchObject({ ok: false, issues: [{ code: 'restricted-catalog' }] });
+    expect(outcome.issues[0]?.message).toContain(`@kimen/emitter/${subpath}`);
+  }
+  const schema = JSON.stringify(hostSchema(catalog));
+  expect(schema).toContain('"const":"histogram"');
+  expect(schema).not.toContain('"const":"heatmap"');
 });
 
 it('S13 checks the component map again when a previously accepted catalog is edited', () => {
@@ -229,6 +271,37 @@ it('S13 refuses a rebuilt narrowed registration even after another registration 
   expectUnverifiedCatalog(extension.catalog);
 });
 
+it.each(['component map', 'restriction marker'])(
+  'S13 ignores a late %s when registering against a captured base',
+  (late) => {
+    const { catalogSchemaVersion, components } = narrowChip();
+    const readMap = vi.fn();
+    const base = new Proxy(
+      { catalogSchemaVersion, components: { ...components } },
+      {
+        getOwnPropertyDescriptor(target, key) {
+          if (key === 'restricted' && late === 'restriction marker' && readMap.mock.calls.length) {
+            return { configurable: true, enumerable: true, value: true };
+          }
+          const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
+          if (key !== 'components' || !descriptor) return descriptor;
+          readMap();
+          return readMap.mock.calls.length > 1 && late === 'component map'
+            ? { ...descriptor, value: components }
+            : descriptor;
+        },
+      },
+    );
+    const extension = createCatalog(
+      { components: { 'host-note': { ...catalogData.components['ki-card'], tag: 'host-note' } } },
+      { extend: base },
+    );
+    if (!extension.ok) throw new Error(JSON.stringify(extension.issues));
+    expectUnverifiedCatalog(extension.catalog);
+    expect(readMap).toHaveBeenCalledTimes(1);
+  },
+);
+
 const copies = [
   ['spread', (catalog: ReturnType<typeof restrictCatalog>) => ({ ...catalog })],
   ['structured clone', structuredClone<ReturnType<typeof restrictCatalog>>],
@@ -269,6 +342,53 @@ it('S11 copies an Animation restriction for derivation and retains its local val
   expect(hostPrompt(copy)).toEqual(hostPrompt(catalog));
   expect(hostSchema(copy)).toEqual(hostSchema(catalog));
 });
+
+it('S11 S12 derives from the issued Animation envelope and its copy and rejects a proxy', () => {
+  const options = { components: ['ki-scene-agent-loop'] };
+  const copy = { ...animationCatalog };
+  for (const [derive] of rootDerivations) {
+    const original = derive(animationCatalog, options);
+    expect(original.ok).toBe(true);
+    expect(derive(copy, options)).toEqual(original);
+  }
+  expectUnverifiedCatalog(new Proxy(copy, {}), options);
+  expect(
+    structuredClone(copy).components['ki-scene-agent-loop']?.props.spec?.scene?.schema,
+  ).toEqual(animationCatalog.components['ki-scene-agent-loop']?.props.spec?.scene?.schema);
+});
+
+it.each([catalogData, animationCatalog])(
+  'S11 accepts a shallow copy with clone-safe host metadata',
+  (catalog) => {
+    const copy = {
+      ...catalog,
+      metadata: { paths: ['workspace'], labels: new Map([['role', 'host']]) },
+    };
+    const options = { components: ['ki-card'] };
+    for (const [derive] of rootDerivations) {
+      expect(derive(catalog, options).ok).toBe(true);
+      expect(derive(copy, options)).toEqual(derive(catalog, options));
+    }
+  },
+);
+
+it('S12 declines metadata with a nested accessor without reading it', () => {
+  const read = vi.fn(() => 'unexpected');
+  const item = Object.defineProperty({}, 'label', { enumerable: true, get: read });
+  expectUnverifiedCatalog({ ...catalogData, metadata: new Set([item]) });
+  expect(read).not.toHaveBeenCalled();
+});
+
+it.each(['new Map([["label", item]])', 'new Set([item])'])(
+  'S12 declines foreign collection metadata %s without reading its contents',
+  (source) => {
+    const read = vi.fn(() => 'unexpected');
+    const item = Object.defineProperty({}, 'label', { enumerable: true, get: read });
+    const metadata: unknown = runInNewContext(source, { item });
+    expectUnverifiedCatalog({ ...catalogData, metadata }, { components: ['ki-card'] });
+    expect(read).not.toHaveBeenCalled();
+  },
+);
 
 it('S11 restrictCatalog owns and freezes the copied data', () => {
   const entry = catalogData.components['ki-chip'];
@@ -395,7 +515,7 @@ it('S12 rejects a symbol-keyed accessor before any root derivation reads it', ()
   }
 });
 
-it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
+it('S11 root derivations check issued catalogs, restrictions and copies the same way', () => {
   const registered = createCatalog(
     {
       components: {
@@ -435,7 +555,7 @@ it('S11 repeated root derivations do not walk Kimen-owned catalogs', () => {
         issues: [{ code: 'restricted-catalog' }],
       });
     }
-    expect(walk).not.toHaveBeenCalled();
+    expect(walk).toHaveBeenCalledTimes(5 * derives.length);
   } finally {
     walk.mockRestore();
   }

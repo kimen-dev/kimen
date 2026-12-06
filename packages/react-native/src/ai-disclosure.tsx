@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { AccessibilityRole, ViewProps, StyleProp, ViewStyle } from 'react-native';
 
+import { usePointerHover } from './pointer-hover.js';
 import { useThemeContext } from './theme-context.js';
 
 export function useDisclosure(
@@ -64,8 +65,9 @@ interface DisclosureActionProps {
   role?: AccessibilityRole;
   onActivate: () => void;
   onExpandedChange?: (open: boolean) => void;
-  paint?: (pressed: boolean) => StyleProp<ViewStyle>;
-  children: ReactNode | ((pressed: boolean) => ReactNode);
+  hoverOverlay?: string | null;
+  paint?: (pressed: boolean, hovered: boolean) => StyleProp<ViewStyle>;
+  children: ReactNode | ((pressed: boolean, hovered: boolean) => ReactNode);
 }
 
 /** Shared native focus and activation for compact disclosure headers and leaf actions. */
@@ -75,6 +77,7 @@ export function DisclosureAction({
   expanded,
   style,
   paint,
+  hoverOverlay,
   role = 'button',
   onActivate,
   onExpandedChange,
@@ -85,10 +88,13 @@ export function DisclosureAction({
   } = useThemeContext();
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const { hovered, pointer } = usePointerHover();
+  const hover = hovered && !pressed;
   const androidDisclosure = Platform.OS === 'android' && expanded !== undefined && onExpandedChange;
 
   return (
     <Pressable
+      {...(hoverOverlay === undefined ? undefined : pointer)}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
@@ -129,7 +135,7 @@ export function DisclosureAction({
           justifyContent: 'center',
         },
         style,
-        paint?.(pressed),
+        paint?.(pressed, hover),
         focused && {
           outlineColor: tokens['ki-focus-ring-color'],
           outlineWidth: tokens['ki-focus-ring-width'],
@@ -137,7 +143,18 @@ export function DisclosureAction({
         },
       ]}
     >
-      {typeof children === 'function' ? children(pressed) : children}
+      {hover && hoverOverlay && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            inset: tokens['ki-layout-spacing-zero'],
+            borderRadius: StyleSheet.flatten(style)?.borderRadius,
+            backgroundColor: hoverOverlay,
+          }}
+        />
+      )}
+      {typeof children === 'function' ? children(pressed, hover) : children}
     </Pressable>
   );
 }

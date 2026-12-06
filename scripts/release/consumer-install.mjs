@@ -266,8 +266,14 @@ export async function installLockedConsumer({
     writeFile(globalConfig, ''),
   ]);
   async function run(tool, args) {
+    // Let a Corepack shim read the workspace's pin, while pnpm operates on
+    // the isolated project. That project has no default manager of its own.
+    const pnpm = tool === 'pnpm';
+    const commandArgs = pnpm ? [args[0], '--dir', root, ...args.slice(1)] : args;
     try {
-      return (await execFileAsync(tool, args, { cwd: root, env, timeout })).stdout;
+      return (
+        await execFileAsync(tool, commandArgs, { cwd: pnpm ? workspaceRoot : root, env, timeout })
+      ).stdout;
     } catch (error) {
       throw new Error(
         `offline consumer ${tool} ${args[0]} failed: ${error.stderr || error.stdout || error.message}`,

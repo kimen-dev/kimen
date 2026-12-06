@@ -1,5 +1,5 @@
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:090-ki-feature-icon
-import { browserCheckApplies } from '../../../browser-tests/suite-applicability';
 import '../../../icons/shield-check.js';
 
 import tokensCss from '@kimen/tokens/css?raw';
@@ -9,6 +9,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineFeatureIcon } from '../../../dist/components/ki-feature-icon.js';
 import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
+import { expectFocused } from '../../../browser-tests/release-focus';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -157,7 +158,7 @@ it('S5 tabs directly between nearby controls even when the slotted SVG has tabin
 
   await userEvent.keyboard('{Tab}');
 
-  await expect.element(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+  await expectFocused(page.getByRole('button', { name: 'Next' }));
 });
 
 it('S6 exposes the heading and hides the labelled glyph from assistive technology', async () => {
@@ -215,56 +216,54 @@ it('S8 uses inherited surface and geometry overrides and keeps the glyph centere
   expect(getComputedStyle(glyph).stroke).toBe(foreground);
 });
 
-if (browserCheckApplies('forced-colors')) {
-  it('S9 uses system colours for the tile, glyph and visible edge', async (test) => {
-    const witness = document.createElement('span');
-    witness.style.backgroundColor = 'rgb(1, 2, 3)';
-    fixture.innerHTML = iconMarkup('tone="primary"');
-    fixture.append(witness);
-    const host = element(fixture, 'ki-feature-icon');
-    const tile = await tileOf(host);
-    const authorPaint = getComputedStyle(witness).backgroundColor;
+it('S9 uses system colours for the tile, glyph and visible edge', async (test) => {
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'rgb(1, 2, 3)';
+  fixture.innerHTML = iconMarkup('tone="primary"');
+  fixture.append(witness);
+  const host = element(fixture, 'ki-feature-icon');
+  const tile = await tileOf(host);
+  const authorPaint = getComputedStyle(witness).backgroundColor;
 
-    try {
-      await media.emulateForcedColors('active');
-      const paletteApplies = () =>
-        matchMedia('(forced-colors: active)').matches &&
-        getComputedStyle(witness).backgroundColor !== authorPaint;
-      const repainted = await expect
-        .poll(paletteApplies, { timeout: 1000 })
-        .toBe(true)
-        .then(
-          () => true,
-          () => false,
-        );
-      if (!repainted && !navigator.userAgent.includes('Chrome/')) {
-        test.skip('This browser does not apply a forced palette under emulation');
-      }
-      expect(repainted, 'The forced palette should repaint the witness').toBe(true);
-
-      witness.style.backgroundColor = 'Canvas';
-      witness.style.color = 'CanvasText';
-      const system = getComputedStyle(witness);
-      const painted = getComputedStyle(tile);
-      const glyph = getComputedStyle(element(host, 'svg'));
-
-      expect(painted.backgroundColor).toBe(system.backgroundColor);
-      expect(glyph.stroke).toBe(system.color);
-      expect(glyph.stroke).not.toBe(painted.backgroundColor);
-      const visibleOutline =
-        painted.outlineStyle !== 'none' &&
-        Number.parseFloat(painted.outlineWidth) > 0 &&
-        painted.outlineColor === system.color;
-      const visibleBorder =
-        painted.borderBlockStartStyle !== 'none' &&
-        Number.parseFloat(painted.borderBlockStartWidth) > 0 &&
-        painted.borderBlockStartColor === system.color;
-      expect(visibleOutline || visibleBorder).toBe(true);
-    } finally {
-      await media.emulateForcedColors(null);
+  try {
+    await media.emulateForcedColors('active');
+    const paletteApplies = () =>
+      matchMedia('(forced-colors: active)').matches &&
+      getComputedStyle(witness).backgroundColor !== authorPaint;
+    const repainted = await expect
+      .poll(paletteApplies, { timeout: 1000 })
+      .toBe(true)
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!repainted && !navigator.userAgent.includes('Chrome/')) {
+      markBrowserNotApplicable(test, 'forced-palette');
     }
-  });
-}
+    expect(repainted, 'The forced palette should repaint the witness').toBe(true);
+
+    witness.style.backgroundColor = 'Canvas';
+    witness.style.color = 'CanvasText';
+    const system = getComputedStyle(witness);
+    const painted = getComputedStyle(tile);
+    const glyph = getComputedStyle(element(host, 'svg'));
+
+    expect(painted.backgroundColor).toBe(system.backgroundColor);
+    expect(glyph.stroke).toBe(system.color);
+    expect(glyph.stroke).not.toBe(painted.backgroundColor);
+    const visibleOutline =
+      painted.outlineStyle !== 'none' &&
+      Number.parseFloat(painted.outlineWidth) > 0 &&
+      painted.outlineColor === system.color;
+    const visibleBorder =
+      painted.borderBlockStartStyle !== 'none' &&
+      Number.parseFloat(painted.borderBlockStartWidth) > 0 &&
+      painted.borderBlockStartColor === system.color;
+    expect(visibleOutline || visibleBorder).toBe(true);
+  } finally {
+    await media.emulateForcedColors(null);
+  }
+});
 
 it('S10 repaints a changed tone without motion under reduced motion', async () => {
   try {

@@ -1,9 +1,10 @@
 // @native:ki-checkbox-group
 // @spec:077-ki-checkbox-group
 
+import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { I18nManager } from 'react-native';
+import { I18nManager, Text } from 'react-native';
 
 import { KiCheckbox } from '@kimen/react-native/ki-checkbox';
 import { KiCheckboxGroup } from '@kimen/react-native/ki-checkbox-group';
@@ -134,4 +135,53 @@ it('S11 accepts a controlled child proposal through the explicit group value', a
   await view.rerender(fields(example([], false), groups));
   expect(state(europe()).checked).toBe(false);
   expect(change).not.toHaveBeenCalled();
+});
+
+it('S14 S15 combines the authored question with the visible label and keeps options reachable', async () => {
+  const question = 'Where do you ship?';
+  const contents = (label: string) => (
+    <>
+      <Text accessibilityRole="header">{question}</Text>
+      <KiCheckboxGroup label={label} questionLabel={question}>
+        <KiCheckbox value="eu">Europe</KiCheckbox>
+      </KiCheckboxGroup>
+    </>
+  );
+  const view = await renderFields(contents(''), groups);
+  expect(screen.getByRole('header', { name: question })).toBeOnTheScreen();
+  expect(screen.getByRole('group', { name: question })).toBeOnTheScreen();
+  await view.rerender(fields(contents('Pick all that apply'), groups));
+  expect(screen.getByRole('group', { name: `${question} Pick all that apply` })).toBeOnTheScreen();
+  expect(screen.getByText('Pick all that apply')).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Europe' })).toBeEnabled();
+});
+
+it('S5 S6 S8 registers a single ordered group and restores its starting selection', async () => {
+  const named = { name: 'region' };
+  const childName = { name: 'ignored-child' };
+  const form = await renderAuthoredForm(
+    <KiCheckboxGroup {...named} label="Regions" min={1} errorText="Choose a region">
+      <KiCheckbox {...childName} checked value="eu">
+        Europe
+      </KiCheckbox>
+      <KiCheckbox {...childName} value="am">
+        Americas
+      </KiCheckbox>
+      <KiCheckbox {...childName} checked value="ap" disabled>
+        Asia Pacific
+      </KiCheckbox>
+    </KiCheckboxGroup>,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Americas' }));
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { region: ['eu', 'am'] } });
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Europe' }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Americas' }));
+  form.submitted.mockClear();
+  await form.submit();
+  expect(form.submitted).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Regions: Choose a region' })).toBeTruthy();
+  await form.reset();
+  expect(await form.entries()).toEqual([['region', 'eu']]);
 });

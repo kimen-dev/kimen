@@ -23,7 +23,11 @@ it.each(editors)(
     expect(host().type).toMatch(/^(RCT|Android).*(TextInput|TextField|TextView)/u);
     expect(host()).toHaveProp('editable', false);
     await view.rerender(fields(<Field {...options} readonly />, [group]));
-    expect(host()).toHaveProp('editable', false);
+    const readonlyEditor = screen.container.queryAll((node) =>
+      /^(RCT|Android).*(TextInput|TextField|TextView)/u.test(node.type),
+    );
+    expect(readonlyEditor).toHaveLength(1);
+    expect(readonlyEditor[0]).toHaveProp('editable', false);
     await view.rerender(fields(<Field {...options} />, [group]));
     expect(host()).toHaveProp('editable', true);
   },

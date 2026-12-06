@@ -16,6 +16,7 @@ export type KiTerminalEvents = NonNullable<unknown>;
 
 export const KiTerminal: StencilReactComponent<KiTerminalElement, KiTerminalEvents, Components.KiTerminal> = /*@__PURE__*/ createComponent<KiTerminalElement, KiTerminalEvents, Components.KiTerminal>({
     tagName: 'ki-terminal',
+    propResetData: "{\"defaults\":{\"command\":\"\",\"copiedLabel\":\"Copied\",\"copyErrorLabel\":\"Couldn't copy\",\"copyLabel\":\"Copy command\",\"errorLabel\":\"Failed\",\"exitLabel\":\"Exit\",\"label\":\"Terminal\",\"output\":\"\",\"outputLabel\":\"Output\",\"runningLabel\":\"Running\",\"secondsLabel\":\"s\",\"status\":\"running\",\"successLabel\":\"Succeeded\"},\"attributes\":{\"lines\":null}}",
     elementClass: KiTerminalElement,
     events: {} as KiTerminalEvents,
     defineCustomElement: defineKiTerminal,

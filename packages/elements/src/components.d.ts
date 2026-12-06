@@ -39,7 +39,7 @@ import { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 import { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 import { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 import { KiDiagramView } from "./components/ki-diagram/ki-diagram";
-import { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
+import { KiDialogCloseDetail, KiDialogOpenDetail } from "./components/ki-dialog/ki-dialog";
 import { KiDiffLayout } from "./components/ki-diff/ki-diff";
 import { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 import { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -157,7 +157,7 @@ export { DatePickerMode } from "./components/ki-date-picker/ki-date-picker.dates
 export { DatePickerChangeDetail } from "./components/ki-date-picker/ki-date-picker";
 export { KiDetailsToggleDetail } from "./components/ki-details/ki-details";
 export { KiDiagramView } from "./components/ki-diagram/ki-diagram";
-export { KiDialogCloseDetail } from "./components/ki-dialog/ki-dialog";
+export { KiDialogCloseDetail, KiDialogOpenDetail } from "./components/ki-dialog/ki-dialog";
 export { KiDiffLayout } from "./components/ki-diff/ki-diff";
 export { KiDividerOrientation } from "./components/ki-divider/ki-divider";
 export { KiDrawerCloseDetail, KiDrawerPlacement } from "./components/ki-drawer/ki-drawer";
@@ -3143,6 +3143,10 @@ export namespace Components {
          */
         "confirmLabel"?: string;
         /**
+          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
+         */
+        "description"?: string;
+        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -3152,7 +3156,7 @@ export namespace Components {
          */
         "heading": string;
         /**
-          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open": boolean;
@@ -6442,6 +6446,8 @@ export namespace Components {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -6499,7 +6505,7 @@ export namespace Components {
          */
         "size": KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. Assigning it selects the first matching option silently; the attribute is the reset/default declaration and is not updated by user commits.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value": string;
@@ -7342,7 +7348,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+          * Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
           * @default false
          */
         "selected": boolean;
@@ -7671,7 +7677,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -7694,6 +7700,7 @@ export namespace Components {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
@@ -7703,7 +7710,7 @@ export namespace Components {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -8018,7 +8025,7 @@ export namespace Components {
          */
         "heading"?: string;
         /**
-          * Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+          * State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
           * @default false
          */
         "queued": boolean;
@@ -10572,6 +10579,7 @@ declare global {
         new (): HTMLKiDiagramElement;
     };
     interface HTMLKiDialogElementEventMap {
+        "ki-open": KiDialogOpenDetail;
         "ki-close": KiDialogCloseDetail;
         "ki-confirm": void;
     }
@@ -11722,6 +11730,8 @@ declare global {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -16001,6 +16011,10 @@ declare namespace LocalJSX {
          */
         "confirmLabel"?: string;
         /**
+          * Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
+         */
+        "description"?: string;
+        /**
           * Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
           * @default 'never'
          */
@@ -16010,7 +16024,7 @@ declare namespace LocalJSX {
          */
         "heading": string;
         /**
-          * Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and focus restoration. A veto has no effect there, and the event can fire without a gesture.
+          * Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. Use `detail.phase` to distinguish a fullscreen dismissal request from a completion. Compare its opening ID with the one from `ki-open` before updating the active decision.
          */
         "onKi-close"?: (event: KiDialogCustomEvent<KiDialogCloseDetail>) => void;
         /**
@@ -16018,7 +16032,11 @@ declare namespace LocalJSX {
          */
         "onKi-confirm"?: (event: KiDialogCustomEvent<void>) => void;
         /**
-          * Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+          * Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
+         */
+        "onKi-open"?: (event: KiDialogCustomEvent<KiDialogOpenDetail>) => void;
+        /**
+          * Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
           * @default false
          */
         "open"?: boolean;
@@ -19494,6 +19512,8 @@ declare namespace LocalJSX {
      * Like a native field, it answers `checkValidity()`, `reportValidity()`,
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
+     * On web, closed-state typeahead opens the list on the matching enabled option.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -19555,7 +19575,7 @@ declare namespace LocalJSX {
          */
         "size"?: KiSelectSize;
         /**
-          * Live projection of the selected option value, or `""` when unselected. Assigning it selects the first matching option silently; the attribute is the reset/default declaration and is not updated by user commits.
+          * Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
           * @default ''
          */
         "value"?: string;
@@ -20422,7 +20442,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+          * Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
           * @default false
          */
         "selected"?: boolean;
@@ -20767,7 +20787,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -20794,6 +20814,7 @@ declare namespace LocalJSX {
         "maxlength"?: number;
         /**
           * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
         "maxlengthErrorText"?: string;
@@ -20803,7 +20824,7 @@ declare namespace LocalJSX {
          */
         "maxlengthMode"?: 'soft' | 'hard';
         /**
-          * Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+          * Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
           * @minimum 0
           * @maximum 2147483647
          */
@@ -21142,7 +21163,7 @@ declare namespace LocalJSX {
          */
         "onKi-dismiss"?: (event: KiToastCustomEvent<KiToastDismissDetail>) => void;
         /**
-          * Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+          * State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
           * @default false
          */
         "queued"?: boolean;
@@ -23050,6 +23071,7 @@ declare namespace LocalJSX {
     interface KiDialogAttributes {
         "open": boolean;
         "heading": string;
+        "description"?: string;
         "closeOnBackdrop": boolean;
         "fullscreen": 'never' | 'compact' | 'always';
         "confirmLabel": string;
@@ -25378,6 +25400,8 @@ declare module "@stencil/core" {
              * Like a native field, it answers `checkValidity()`, `reportValidity()`,
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
+             * On web, closed-state typeahead opens the list on the matching enabled option.
+             * Typing refines the highlighted choice by prefix. Enter or Space commits it.
              * @whenToUse choose exactly one value from a known closed list, especially
              * when there are roughly five or more choices or space is limited.
              * @whenNotToUse `ki-radio-group` for a few always-visible choices,

@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:096-ki-breadcrumb
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -36,7 +37,7 @@ function expectTarget(element: Element, minimum: number): void {
 
 it('S9 meets the coarse-pointer target minimum and grows with opt-in touch density', async (test) => {
   if (!(await browserCommands.emulateHoverCapability('none'))) {
-    test.skip('this engine cannot emulate a coarse pointer');
+    markBrowserNotApplicable(test, 'chromium-cdp-axis');
   }
   try {
     expect(matchMedia('(pointer: coarse)').matches).toBe(true);

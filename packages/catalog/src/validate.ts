@@ -58,7 +58,7 @@ import {
 import { sourceTags } from './source-reference.js';
 import { validTimeSlots } from './time-slot-validation.js';
 import { isUrlProp, urlViolation } from './url-policy.js';
-import { checkWorkflow } from './workflow.js';
+import { checkWorkflow, checkWorkflowEdges } from './workflow.js';
 import { utf8Bytes } from './utf8.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
@@ -601,6 +601,8 @@ interface CheckContext {
   readonly insideCell?: boolean;
   readonly insideProsePreview?: boolean;
   readonly inlineTranscriptsOnly?: boolean | undefined;
+  /** Check values observable during a DOM write, before coupled node rules apply. */
+  readonly propWrite?: boolean | undefined;
 }
 
 /**
@@ -697,6 +699,14 @@ function checkProp(
   issues: ValidationIssue[],
 ): void {
   if (constraint.scene !== undefined && typeof value === 'string') {
+    if (typeof constraint.scene.issues !== 'function') {
+      issues.push({
+        code: 'invalid-scene',
+        message: 'This scene requires a local Animation catalog validator.',
+        path,
+      });
+      return;
+    }
     for (const detail of constraint.scene.issues(value)) {
       issues.push({
         code: 'invalid-scene',
@@ -791,6 +801,7 @@ function checkRequiredProps(
   entry: CatalogEntry,
   path: string,
   issues: ValidationIssue[],
+  propWrite: boolean,
 ): void {
   for (const [name, constraint] of Object.entries(entry.props)) {
     if (constraint.required !== true) {
@@ -801,7 +812,7 @@ function checkRequiredProps(
     // (spec 037: a decorative image's alt); white space alone stays blank.
     const deliberatelyEmpty = constraint.allowEmpty === true && value === '';
     const blank = typeof value === 'string' && value.trim() === '' && !deliberatelyEmpty;
-    if (value === undefined || blank) {
+    if (blank || (value === undefined && !propWrite)) {
       issues.push(
         locatedIssue(
           'missing-required-prop',
@@ -1145,8 +1156,17 @@ function checkFormAction(
   }
 }
 
-function checkDecisionTargets(node: UiSpecNode, path: string, issues: ValidationIssue[]): void {
-  if (node.component === 'ki-checkpoint' && ownEntry(node.props, 'restorable') === true) {
+function checkDecisionTargets(
+  node: UiSpecNode,
+  path: string,
+  issues: ValidationIssue[],
+  propWrite: boolean,
+): void {
+  if (
+    !propWrite &&
+    node.component === 'ki-checkpoint' &&
+    ownEntry(node.props, 'restorable') === true
+  ) {
     const id = ownEntry(node.props, 'checkpoint-id');
     if (id === undefined || (typeof id === 'string' && id.trim() === '')) {
       issues.push({
@@ -1159,7 +1179,7 @@ function checkDecisionTargets(node: UiSpecNode, path: string, issues: Validation
   if (node.component !== 'ki-plan') return;
 
   const source = ownEntry(node.props, 'steps');
-  const proposed = ownEntry(node.props, 'state') === 'proposed';
+  const proposed = !propWrite && ownEntry(node.props, 'state') === 'proposed';
   if (source === undefined) {
     const children = node.slots?.[''];
     if (
@@ -1253,7 +1273,12 @@ function checkChartPlot(
   for (const [name, value] of Object.entries(node.props ?? {})) {
     if (!isChartPlotField(name)) continue;
     const profile = ownEntry(allowed, name);
-    if (profile !== undefined && acceptsChartPlotProp(value, profile)) continue;
+    if (
+      profile !== undefined &&
+      acceptsChartPlotProp(value, profile, ownEntry(entry.props, name))
+    ) {
+      continue;
+    }
     issues.push({
       code: 'invalid-prop-type',
       message: `ki-chart prop "${name}" is incompatible with the selected plot type`,
@@ -1280,7 +1305,11 @@ function checkChartPlot(
       value: problem.name,
     });
   }
-  if (type !== 'bar-list') return;
+  checkChartDestinations(node, path, context);
+}
+
+function checkChartDestinations(node: UiSpecNode, path: string, context: CheckContext): void {
+  if (node.component !== 'ki-chart' || ownEntry(node.props, 'type') !== 'bar-list') return;
   const href = ownEntry(node.props, 'href-field');
   const data = ownEntry(node.props, 'data');
   if (typeof href !== 'string' || typeof data !== 'string') return;
@@ -1376,6 +1405,21 @@ function hasInlineTranscript(value: unknown): boolean {
     );
   } catch {
     return false;
+  }
+}
+
+function checkTranscriptSource(node: UiSpecNode, path: string, context: CheckContext): void {
+  if (
+    context.inlineTranscriptsOnly === true &&
+    node.component === 'ki-transcript' &&
+    !hasInlineTranscript(ownEntry(node.props, 'segments'))
+  ) {
+    context.issues.push({
+      code: 'missing-required-prop',
+      message: 'ki-transcript requires inline segments on this offline surface',
+      path: `${path}.props.segments`,
+      value: 'segments',
+    });
   }
 }
 
@@ -1482,19 +1526,15 @@ function checkNode(node: UiSpecNode, path: string, context: CheckContext): void 
     }
   }
   if (entry !== undefined) {
-    checkRequiredProps(node, entry, path, issues);
-    checkDecisionTargets(node, path, issues);
-    if (
-      context.inlineTranscriptsOnly === true &&
-      node.component === 'ki-transcript' &&
-      !hasInlineTranscript(ownEntry(node.props, 'segments'))
-    ) {
-      issues.push({
-        code: 'missing-required-prop',
-        message: 'ki-transcript requires inline segments on this offline surface',
-        path: `${path}.props.segments`,
-        value: 'segments',
-      });
+    const propWrite = context.propWrite === true;
+    checkRequiredProps(node, entry, path, issues, propWrite);
+    checkDecisionTargets(node, path, issues, propWrite);
+    checkTranscriptSource(node, path, context);
+    if (propWrite) {
+      // Sources can change as a consequence of another prop being written.
+      checkChartDestinations(node, path, context);
+      if (node.component === 'ki-workflow') checkWorkflowEdges(node, path, issues);
+      return;
     }
     if (node.component === 'ki-source' && ownEntry(node.props, 'href') === undefined) {
       const excerpt = ownEntry(node.props, 'snippet');
@@ -1670,6 +1710,8 @@ export interface ValidationContext {
  * participating roots. The report names the root by `rootPath`. A
  * `fragment` is a live op's node: its placement is checked where it lands,
  * on the batch's resulting state, never as a root of its own (spec 158 D4).
+ * `propWrite` is the attribute-facing projection of a live node. Its whole
+ * contract is validated separately on the resulting state.
  */
 export function validatePlainData(
   data: unknown,
@@ -1681,12 +1723,14 @@ export function validatePlainData(
     blockPage = !fragment,
     requireBlockIds = fragment,
     maxExpandedBytes = VALIDATION_MAX_BYTES,
+    propWrite = false,
   }: {
     readonly fragment?: boolean;
     readonly rootPath?: string;
     readonly blockPage?: boolean;
     readonly requireBlockIds?: boolean;
     readonly maxExpandedBytes?: number;
+    readonly propWrite?: boolean;
   } = {},
 ): ValidationReport & { spec?: UiSpec } {
   const expanded = expandBlocks(
@@ -1736,6 +1780,7 @@ export function validatePlainData(
     entries: (context.catalog ?? builtInCatalog).components,
     issues,
     inlineTranscriptsOnly: context.inlineTranscriptsOnly,
+    propWrite,
     scope: nodeScope,
   });
   if (scope === undefined) {

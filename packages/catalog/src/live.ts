@@ -559,6 +559,7 @@ interface ApplyContext {
   } | null;
   readonly components: Readonly<Record<string, CatalogEntry>>;
   readonly allowUserStateOverride: boolean;
+  readonly checkWrite?: (node: MNode, at: string, props?: Readonly<Record<string, Scalar>>) => void;
 }
 
 /**
@@ -931,6 +932,11 @@ function applySet(
     } else {
       defineOwn(node.props, name, value);
     }
+    ctx.checkWrite?.(node, at);
+    const fallback = overriding && value === null ? constraint?.default : undefined;
+    if (fallback !== undefined) {
+      ctx.checkWrite?.(node, at, { ...node.props, [name]: fallback });
+    }
     const element = node.dom;
     if (ctx.dom === null || element === undefined) {
       continue;
@@ -1108,6 +1114,10 @@ function applyReset(
         `"${name}" of node "${op.id}" holds input the user has not sent; reset it after an action delivers it`,
       );
     }
+    const fallback = constraint.default;
+    if (fallback !== undefined && ownEntry(node.props, name) === undefined) {
+      ctx.checkWrite?.(node, at, { ...node.props, [name]: fallback });
+    }
   }
   const element = node.dom;
   if (ctx.dom !== null && element !== undefined) {
@@ -1156,6 +1166,66 @@ function applyOps(
     }
   }
   return null;
+}
+
+function readLiveBatch(
+  input: unknown,
+  batchBudgets: LiveBatchBudgets,
+): { batch?: ParsedBatch; diagnostics: readonly RenderDiagnostic[] } {
+  // 1. Purity wall over the whole batch: no foreign code runs past here.
+  const wall = toPlainData(input, ABSOLUTE_MAX_BYTES, BATCH_LABELS);
+  if (wall.issues.length > 0) {
+    return { diagnostics: wall.issues.map(toDiagnostic) };
+  }
+  // 2. Per-batch byte budget over the exact serialized clone.
+  const bytes = payloadBytes(wall.data);
+  if (bytes > batchBudgets.maxBytes) {
+    return {
+      diagnostics: [
+        fail(
+          'batch',
+          'batch-size-budget',
+          `batch payload of ${String(bytes)} bytes exceeds the ${String(batchBudgets.maxBytes)}-byte batch budget`,
+          String(bytes),
+        ),
+      ],
+    };
+  }
+  // 3. Batch shape.
+  const parsed = batchSchema.safeParse(wall.data);
+  if (!parsed.success) {
+    return {
+      diagnostics: parsed.error.issues.map((issue) =>
+        fail(['batch', ...issue.path.map(String)].join('.'), 'malformed-batch', issue.message),
+      ),
+    };
+  }
+  const batch = parsed.data;
+  if (batch.ops.length > batchBudgets.maxOps) {
+    return {
+      diagnostics: [
+        fail(
+          'batch.ops',
+          'batch-op-budget',
+          `batch of ${String(batch.ops.length)} ops exceeds the ${String(batchBudgets.maxOps)}-op batch budget`,
+          String(batch.ops.length),
+        ),
+      ],
+    };
+  }
+  return { batch, diagnostics: [] };
+}
+
+/** Checks a live batch's envelope, data and budgets without applying its operations. */
+export function preflightLiveBatch(
+  input: unknown,
+  budgets?: Partial<LiveBatchBudgets>,
+): RenderResult {
+  const { batch, diagnostics } = readLiveBatch(input, {
+    ...DEFAULT_LIVE_BATCH_BUDGETS,
+    ...budgets,
+  });
+  return { diagnostics, ok: batch !== undefined };
 }
 
 /**
@@ -1394,13 +1464,14 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
   const validateNode = (
     raw: unknown,
     at: string,
+    propWrite = false,
   ): { node?: UiSpecNode; diagnostics: RenderDiagnostic[] } => {
     // The prospective target can be in another root, or a later op.
     const report = validatePlainData(
       { actions, root: raw, version: 1 },
       context,
       createValidationScope(),
-      { fragment: true },
+      { fragment: true, propWrite },
     );
     if (!report.ok || report.spec === undefined) {
       return { diagnostics: report.issues.map((issue) => rebase(issue, `${at}.node`)) };
@@ -1513,43 +1584,8 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     if (skew !== null) {
       return result([skew]);
     }
-    // 1. Purity wall over the whole batch: no foreign code runs past here.
-    const wall = toPlainData(input, ABSOLUTE_MAX_BYTES, BATCH_LABELS);
-    if (wall.issues.length > 0) {
-      return result(wall.issues.map(toDiagnostic));
-    }
-    // 2. Per-batch byte budget over the exact serialized clone.
-    const bytes = payloadBytes(wall.data);
-    if (bytes > batchBudgets.maxBytes) {
-      return result([
-        fail(
-          'batch',
-          'batch-size-budget',
-          `batch payload of ${String(bytes)} bytes exceeds the ${String(batchBudgets.maxBytes)}-byte batch budget`,
-          String(bytes),
-        ),
-      ]);
-    }
-    // 3. Batch shape.
-    const parsed = batchSchema.safeParse(wall.data);
-    if (!parsed.success) {
-      return result(
-        parsed.error.issues.map((issue) =>
-          fail(['batch', ...issue.path.map(String)].join('.'), 'malformed-batch', issue.message),
-        ),
-      );
-    }
-    const batch = parsed.data;
-    if (batch.ops.length > batchBudgets.maxOps) {
-      return result([
-        fail(
-          'batch.ops',
-          'batch-op-budget',
-          `batch of ${String(batch.ops.length)} ops exceeds the ${String(batchBudgets.maxOps)}-op batch budget`,
-          String(batch.ops.length),
-        ),
-      ]);
-    }
+    const { batch, diagnostics } = readLiveBatch(input, batchBudgets);
+    if (batch === undefined) return result(diagnostics);
     // 4. Optimistic concurrency.
     if (batch.ifRevision !== undefined && batch.ifRevision !== revision) {
       return result([
@@ -1592,11 +1628,22 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     // 6. The ops applied to a copy of the state, then the RESULTING state
     // validated as a whole. Nothing has touched the DOM yet.
     const shadow = cloneState(live);
+    let writeFailure: RenderDiagnostic | undefined;
     const shadowFailure = applyOps(shadow, batch.ops, {
       allowUserStateOverride,
       components,
       dom: null,
       materialize: (index) => fromPlain(nodeAt(index), null, ''),
+      // A component can observe each write synchronously. Validate the
+      // exposed values here and the complete node in validateState below.
+      checkWrite: (node, at, props) => {
+        if (writeFailure !== undefined) return;
+        writeFailure = validateNode(
+          { component: node.component, props: { ...(props ?? node.props) } },
+          at,
+          true,
+        ).diagnostics[0];
+      },
     });
     if (shadowFailure !== null) {
       return result([shadowFailure]);
@@ -1610,6 +1657,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     if (stateDiagnostics.length > 0) {
       return result(stateDiagnostics);
     }
+    if (writeFailure !== undefined) return result([writeFailure]);
     // 7. New subtrees built detached first: a component constructor that
     // throws rejects the batch before any attached node changes.
     // Target nodes of the resulting state (spec 152): every dialog, and

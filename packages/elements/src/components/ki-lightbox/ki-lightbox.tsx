@@ -295,7 +295,6 @@ export class KiLightbox {
     const index = this.normalizedIndex(count);
     const image = images[index];
     const heading = image?.alt.trim() ? image.alt : this.label;
-    const rtl = this.rtl;
     const download = image?.src.trim() && offendingScheme(image.src) === null;
     return (
       <ki-dialog
@@ -350,7 +349,7 @@ export class KiLightbox {
                   this.select(index - 1);
                 }}
               >
-                <ki-icon name={rtl ? 'chevron-right' : 'chevron-left'} />
+                <ki-icon class="directional" name="chevron-left" />
               </ki-icon-button>
               <div
                 part="stage"
@@ -386,7 +385,7 @@ export class KiLightbox {
                   this.select(index + 1);
                 }}
               >
-                <ki-icon name={rtl ? 'chevron-left' : 'chevron-right'} />
+                <ki-icon class="directional" name="chevron-right" />
               </ki-icon-button>
             </div>
             {count > 1 && (

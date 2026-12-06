@@ -1,10 +1,13 @@
 // @native:ki-prompt-input
 // @spec:116-ki-prompt-input
+import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiForm } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
 import { KiPromptInput } from '@kimen/react-native/ki-prompt-input';
 import type {
+  KiPromptInputAttachmentController,
   KiPromptInputProps,
   KiPromptSuggestDetail,
 } from '@kimen/react-native/ki-prompt-input';
@@ -15,7 +18,15 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { execFileSync } from 'node:child_process';
 import { createRef } from 'react';
-import { AccessibilityInfo, Dimensions, I18nManager, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Dimensions,
+  I18nManager,
+  Platform,
+  Text,
+  View,
+} from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
 import { announce, first, state, styles } from './support.js';
@@ -504,4 +515,122 @@ it('S25 uses the large onmars button corner for the composer and its editor heig
   expect(styles(field()).height).toBe(button.minHeight);
   await fireEvent(field(), 'focus');
   expect(styles(composer()).boxShadow).toHaveLength(1);
+});
+
+it('S30 Android Back dismisses only the prompt results and keeps the editor draft', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const addBackHandler = jest.spyOn(BackHandler, 'addEventListener').mockClear();
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      onKiSuggest={({ respond }) => {
+        respond([{ id: 'notes', label: 'Notes', kind: 'file' }]);
+      }}
+    />,
+    groups,
+  );
+  await fireEvent.changeText(field(), '@no');
+  expect(screen.getByRole('option', { name: 'Notes' })).toBeOnTheScreen();
+  const back = addBackHandler.mock.calls.at(-1)?.[1];
+  expect(back).toBeDefined();
+  await act(() => {
+    expect(back?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+  });
+  expect(screen.queryByRole('option', { name: 'Notes' })).toBeNull();
+  expect(field()).toHaveDisplayValue('@no');
+});
+
+it('S15 inherits disabled fieldset state and contributes no form entry', async () => {
+  const form = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiPromptInput name="choice" label="Choice" defaultValue="Ready" />
+    </KiFormFieldset>,
+    groups,
+  );
+  expect(state(screen.getByLabelText('Choice')).disabled).toBe(true);
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: {} });
+});
+
+it('S3 accepts validated drop and paste descriptors from the host without requiring a picker', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const submitted = jest.fn();
+  await renderNavigation(
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept=".csv"
+      maxSize={10}
+      maxFiles={1}
+      onKiSubmit={submitted}
+    />,
+    groups,
+  );
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+  await act(() => handle?.addAttachments([oversized, csv, { ...csv, name: 'extra.csv' }]));
+  expect(screen.getByText(/oversized.csv exceeds the file size limit/)).toBeOnTheScreen();
+  expect(screen.getByText(/extra.csv exceeds the maximum number of attachments/)).toBeOnTheScreen();
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
+  await fireEvent.press(action('Send'));
+  expect(submitted.mock.calls).toEqual([[{ text: '', files: [csv] }]]);
+});
+
+it('S3 S4 shares the attachment limit between late picker results and host intake', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const submitted = jest.fn();
+  let complete: ((files: readonly (typeof csv)[]) => void) | undefined;
+  const picker = new Promise<readonly (typeof csv)[]>((resolve) => {
+    complete = resolve;
+  });
+  await renderNavigation(
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept=".csv"
+      maxFiles={1}
+      pickAttachments={() => picker}
+      onKiSubmit={submitted}
+    />,
+    groups,
+  );
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+  await fireEvent.press(action('Attach files'));
+  await act(() => handle?.addAttachments([csv]));
+  await act(() => {
+    complete?.([{ ...csv, name: 'picked.csv' }]);
+  });
+  expect(
+    screen.getByText(/picked.csv exceeds the maximum number of attachments/),
+  ).toBeOnTheScreen();
+  await fireEvent.press(action('Send'));
+  expect(submitted.mock.calls).toEqual([[{ text: '', files: [csv] }]]);
+});
+
+it('S3 uses the current attachment policy when a host retains the mounted handle', async () => {
+  const attachmentRef = createRef<KiPromptInputAttachmentController>();
+  const composer = (accept: string, disabled: boolean) => (
+    <KiPromptInput
+      attachmentRef={attachmentRef}
+      label={label}
+      accept={accept}
+      disabled={disabled}
+    />
+  );
+  const view = await renderNavigation(composer('.csv', false), groups);
+  const handle = attachmentRef.current;
+  expect(handle).not.toBeNull();
+
+  await view.rerender(navigationThemed(composer('.csv', true), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(screen.queryByRole('button', { name: 'Remove incidents.csv' })).toBeNull();
+
+  await view.rerender(navigationThemed(composer('.png', false), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(screen.getByText(/incidents.csv has an unsupported file type/)).toBeOnTheScreen();
+
+  await view.rerender(navigationThemed(composer('.csv', false), groups));
+  await act(() => handle?.addAttachments([csv]));
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
 });

@@ -16,6 +16,7 @@ export type KiCitationEvents = NonNullable<unknown>;
 
 export const KiCitation: StencilReactComponent<KiCitationElement, KiCitationEvents, Components.KiCitation, 'citationRef'> = /*@__PURE__*/ createComponent<KiCitationElement, KiCitationEvents, Components.KiCitation, 'citationRef'>({
     tagName: 'ki-citation',
+    propResetData: "{\"defaults\":{\"labelTemplate\":\"Source {number}: {title}\"},\"attributes\":{\"citationRef\":\"ref\"}}",
     elementClass: KiCitationElement,
     events: {} as KiCitationEvents,
     defineCustomElement: defineKiCitation,

@@ -22,6 +22,39 @@ element types or individual glyphs directly. See
 peers and TypeScript setup. Load the core and the token sheets for the
 components each example renders, or import the full stylesheet.
 
+## Control component state from React
+
+A mutable prop controls the component when you supply it. On each React
+commit, the generated wrapper compares the prop with the live element
+value. A changed input, switch, split position, or overlay state persists
+when the parent accepts it. An unchanged prop restores the parent's value
+if the component changed it. Other props are applied on prop changes and
+return to their element defaults when omitted or set to `undefined`.
+Omit a mutable prop or pass `undefined` to let the component manage its
+current value. The wrapper reconciles it after its children commit and
+stops writing it when released.
+
+A dialog with `open={true}` opens again on the next React commit after
+dismissal if the parent still supplies `true`. Update your state in
+`onKiClose` when you accept the dismissal.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+return (
+  <>
+    <button type="button" onClick={() => setOpen(true)}>Review changes</button>
+    <KiDialog heading="Review changes" open={open} onKiClose={() => setOpen(false)}>
+      <p>These changes are ready to publish.</p>
+    </KiDialog>
+  </>
+);
+```
+
+When a fullscreen close request should be vetoed, call
+`event.preventDefault()` and keep `open` true. An uncontrolled dialog can
+be opened with a declarative command or a call to `show()` on its ref.
+
 ## Submit forms with KiButton
 
 `KiButton type="submit"` runs HTML's `requestSubmit()` from its internal
@@ -67,8 +100,8 @@ a submitter and uses the same handler without the button intent.
    `event.currentTarget.checked` in React's `onInput`, or read
    `checked` from the host in a native `change` listener attached
    through the ref.
-3. When the wrapper next commits, it reapplies React's `checked` prop,
-   even when that prop is the same as on its previous commit. A handler
+3. When the wrapper next commits, it restores React's `checked` prop if
+   the live value differs. A handler
    that only logs the event schedules no state update. The host can stay
    toggled until the wrapper commits again.
 

@@ -1,13 +1,12 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, I18nManager, Modal, Platform, Pressable, Text } from 'react-native';
-import { hosts, renderThemed, styles, themed } from './support.js';
+import { Animated, I18nManager, Modal, Platform, Pressable, Text, TextInput } from 'react-native';
+import { first, hosts, renderThemed, styles, svgStrokeColor, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
@@ -16,9 +15,26 @@ import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/k
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as KiToolCallTokens } from '@kimen/react-native/theme/onmars/ki-tool-call';
 
+import { formContrast } from '../src/form-contrast.js';
+
+jest.mock('react-native/Libraries/Modal/Modal', () =>
+  jest.requireActual('react-native/Libraries/Modal/Modal'),
+);
+
 const options = {
   groups: [KiButtonTokens, KiIconTokens, KiIconButtonTokens, KiSpinnerTokens, KiToolCallTokens],
 };
+
+const errorOverlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
+
+async function expectErrorOverlayClosed() {
+  const dismissing = errorOverlay();
+  if (dismissing) {
+    expect(dismissing).toHaveProp('visible', false);
+    await fireEvent(dismissing, 'dismiss');
+  }
+  expect(errorOverlay()).toBeNull();
+}
 
 it('S1 S4 S5 S8 S11 S12 S13 opens named payloads and exposes status, expansion and localized duration', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
@@ -113,12 +129,70 @@ it('S3 S4 closes a host-owned overlay gated by the same open prop as the disclos
   }
 
   const view = await renderThemed(call(true), options);
-  const overlay = () => screen.queryByTestId('error-overlay', { includeHiddenElements: true });
-  expect(overlay()).toBeOnTheScreen();
+  expect(errorOverlay()).toBeOnTheScreen();
   await view.rerender(themed(call(false), options));
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: false })).toBeOnTheScreen();
-  expect(overlay()).toBeNull();
+  await expectErrorOverlayClosed();
 });
+
+it.each(['android', 'ios'] as const)(
+  'S3 S4 closes a consumer-owned window from the window and retains the draft on %s',
+  async (platform) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    function ConsumerBody() {
+      const [draft, setDraft] = useState('');
+      const [visible, setVisible] = useState(false);
+      function close() {
+        setVisible(false);
+      }
+      return (
+        <>
+          <TextInput accessibilityLabel="Draft note" value={draft} onChangeText={setDraft} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setVisible(true);
+            }}
+          >
+            <Text>Inspect error</Text>
+          </Pressable>
+          <Modal visible={visible} onRequestClose={close} testID="error-overlay">
+            <Pressable accessibilityRole="button" onPress={close}>
+              <Text>Close error details</Text>
+            </Pressable>
+          </Modal>
+        </>
+      );
+    }
+    const call = (open: boolean) => (
+      <KiToolCall name="deploy" status="failed" open={open} error={<ConsumerBody />} />
+    );
+    const view = await renderThemed(call(true), options);
+    await fireEvent.changeText(screen.getByLabelText('Draft note'), 'Retry after review');
+    await fireEvent.press(screen.getByRole('button', { name: 'Inspect error' }));
+
+    await view.rerender(themed(call(false), options));
+    expect(
+      screen.getByRole('button', { name: 'deploy Failed', expanded: false }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Draft note')).toBeNull();
+    const overlay = screen.getByTestId('error-overlay', { includeHiddenElements: true });
+    expect(overlay).toHaveProp('visible', true);
+    if (platform === 'android') {
+      await fireEvent(overlay, 'requestClose');
+    } else {
+      // Jest nests the modal under the hidden view. iOS presents it in front of that view.
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Close error details', includeHiddenElements: true }),
+      );
+    }
+    await expectErrorOverlayClosed();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'deploy Failed' }));
+    expect(screen.getByLabelText('Draft note')).toHaveProp('value', 'Retry after review');
+    expect(errorOverlay()).toBeNull();
+  },
+);
 
 it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
   function Host() {
@@ -134,7 +208,7 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
         >
           <Text>Show error details</Text>
         </Pressable>
-        <Modal visible={open}>
+        <Modal visible={open} testID="error-overlay">
           <Text>Overlay error details</Text>
           <Pressable
             accessibilityRole="button"
@@ -156,11 +230,7 @@ it('S3 S4 uses a host-owned trigger for a tool overlay', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Show error details' }));
   expect(screen.getByText('Overlay error details')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Close error details' }));
-  expect(screen.queryByText('Overlay error details')).toBeNull();
-
-  const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
-  expect(readme).toContain('host-driven transitions');
-  expect(readme).toContain('host-owned trigger');
+  await expectErrorOverlayClosed();
 });
 
 it('S4 preserves the output of a one-shot iterator across disclosure activation', async () => {
@@ -303,7 +373,7 @@ it('S18 reads a passive status row without offering a hardware stop until output
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('S19 S20 discloses a failed passive call with either an error message or Retry alone', async () => {
+it('S19 discloses a failed passive call with an error message', async () => {
   const tool = { name: 'deploy', passive: true };
   const view = await renderThemed(
     <KiToolCall {...tool} status="running" error="Unavailable" />,
@@ -315,14 +385,81 @@ it('S19 S20 discloses a failed passive call with either an error message or Retr
   );
   expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
   expect(screen.getByText('Unavailable')).toBeOnTheScreen();
+});
 
+it('S10 keeps the passive running indicator visible and static under reduced motion', async () => {
+  const loop = jest.spyOn(Animated, 'loop');
+  await renderThemed(<KiToolCall name="run_tests" status="running" passive />, {
+    ...options,
+    theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }),
+  });
+  const row = screen.getByLabelText('run_tests Running');
+  expect(row).toBeOnTheScreen();
+  expect(screen.getByText('Running')).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
+  const indicator = first(hosts('RNSVGCircle').filter(({ props }) => props.strokeDasharray));
+  expect(Number(indicator.props.r)).toBeGreaterThan(0);
+  expect(Number(indicator.props.strokeWidth)).toBeGreaterThan(0);
+  const surface = row.parent && styles(row.parent).backgroundColor;
+  if (typeof surface !== 'string') throw new Error('Expected the passive row surface');
+  const arc = svgStrokeColor(indicator);
+  expect(formContrast(arc, surface, '#ffffff')).toBeGreaterThanOrEqual(3);
+  expect(loop).not.toHaveBeenCalled();
+});
+
+it('S11 places the passive tool identity before its status in RTL reading order', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderThemed(<KiToolCall name="search_docs" status="done" passive />, options);
+  const row = screen.getByLabelText('search_docs Done');
+  const identity = screen.getByText('search_docs');
+  const status = screen.getByText('Done');
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(styles(first([row.parent].filter((parent) => parent !== null))).direction).toBe('rtl');
+  expect(styles(row).flexDirection).toBe('row');
+  expect(row.children.indexOf(identity)).toBeGreaterThanOrEqual(0);
+  expect(row.children.indexOf(status)).toBeGreaterThan(row.children.indexOf(identity));
+});
+
+it('S20 opens Retry-only when the mounted passive call changes only its status', async () => {
   const onKiToolRetry = jest.fn();
-  await view.rerender(
-    themed(
-      <KiToolCall {...tool} status="failed" retryable onKiToolRetry={onKiToolRetry} />,
-      options,
+  const onKiToolToggle = jest.fn();
+  const tool = { name: 'deploy', passive: true, retryable: true, onKiToolRetry, onKiToolToggle };
+  const view = await renderThemed(<KiToolCall {...tool} status="running" />, options);
+  expect(screen.getByLabelText('deploy Running')).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
+
+  await view.rerender(themed(<KiToolCall {...tool} status="failed" />, options));
+
+  expect(screen.getByRole('button', { name: 'deploy Failed', expanded: true })).toBeOnTheScreen();
+  const retry = screen.getByRole('button', { name: 'Retry' });
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+  expect(screen.queryByText('Error')).toBeNull();
+  await fireEvent.press(retry);
+  expect(onKiToolRetry.mock.calls).toEqual([[{ name: 'deploy' }]]);
+  expect(onKiToolToggle).not.toHaveBeenCalled();
+});
+
+it('S9 keeps the focused call outline and running status legible in increased contrast', async () => {
+  await renderThemed(<KiToolCall name="run_tests" status="running" />, {
+    ...options,
+    theme: increasedTheme,
+  });
+  const summary = screen.getByRole('button', { name: 'run_tests Running' });
+  await fireEvent(summary, 'focus');
+  const page = increasedTheme().tokens['ki-surface-base'];
+  const style = styles(summary);
+  expect(
+    formContrast(
+      String(style.outlineColor),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
     ),
-  );
-  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
-  expect(onKiToolRetry).toHaveBeenCalledWith({ name: 'deploy' });
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    formContrast(
+      String(styles(screen.getByText('Running')).color),
+      String(KiToolCallTokens.select({ increasedContrast: true })['ki-tool-call-bg']),
+      page,
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
 });

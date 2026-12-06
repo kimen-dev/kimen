@@ -1,3 +1,4 @@
+import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:118-ki-reasoning
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -254,7 +255,7 @@ it('S9 stops the thinking shimmer under reduced motion and keeps text readable',
   }
 });
 
-it('S10 preserves readable summary text and the rule in forced colors', async ({ skip }) => {
+it('S10 preserves readable summary text and the rule in forced colors', async (context) => {
   const { summary, body } = await mount(`<ki-reasoning open>${stepList}</ki-reasoning>`);
   await expect.element(page.getByText('Thinking…')).toBeVisible();
   try {
@@ -266,7 +267,7 @@ it('S10 preserves readable summary text and the rule in forced colors', async ({
     if (navigator.userAgent.includes('Chrome/')) {
       await expect.poll(usesForcedPalette).toBe(true);
     } else if (!usesForcedPalette()) {
-      skip('This browser does not paint a forced palette under emulation');
+      markBrowserNotApplicable(context, 'forced-palette');
     }
 
     fixture.style.color = 'CanvasText';

@@ -905,14 +905,19 @@ function oneAnchorButtonContract({ target, css, names }) {
     allowedMedia: ANCHOR_BUTTON_MEDIA,
   });
   const values = Object.fromEntries(ANCHOR_BUTTON_ATTRIBUTES.map((name) => [name, new Set()]));
+  let nativeButton = false;
   for (const rule of rules.flatMap((rule) => rule.nested ?? [rule])) {
     for (const selector of splitTopLevel(rule.prelude, ',', label)) {
-      if (!/^a\[href\]\[data-ki-button(?:[=\]])/u.test(canonicalPrelude(selector))) {
+      const canonical = canonicalPrelude(selector);
+      if (!/^(?:a\[href\]|button)\[data-ki-button(?:[=\]])/u.test(canonical)) {
         throw new Error(`${label} styles an unscoped selector ${rule.prelude}`);
       }
-      // Only positive attributes on the link advertise values. State
+      nativeButton ||= canonical.startsWith('button[');
+      // Only positive attributes on the control advertise values. State
       // exclusions such as :not([data-ki-button="outline"]) do not.
-      const compound = selector.trim().match(/^a(?:\[[^\]]+\]|:where\(\s*\[[^\]]+\]\s*\))+/u)?.[0];
+      const compound = selector
+        .trim()
+        .match(/^(?:a|button)(?:\[[^\]]+\]|:where\(\s*\[[^\]]+\]\s*\))+/u)?.[0];
       for (const [, name, doubleQuoted, singleQuoted, bare] of (compound ?? '').matchAll(
         /\[(data-ki-(?:button|size|tone))\s*=\s*(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\s*\]/gu,
       )) {
@@ -937,7 +942,7 @@ function oneAnchorButtonContract({ target, css, names }) {
   const attributeValues = Object.fromEntries(
     Object.entries(values).map(([name, options]) => [name, [...options].sort()]),
   );
-  return { target, anchorButton: true, attributeValues };
+  return { target, anchorButton: true, ...(nativeButton && { nativeButton }), attributeValues };
 }
 
 function nativeControlContract({ subpath, target, css, names }) {

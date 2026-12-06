@@ -12,7 +12,7 @@ export type Operation =
   | { kind: 'edit'; id: string; label?: string; value?: string | null }
   | { kind: 'language'; id: string; lang: string; dir: 'ltr' | 'rtl' }
   | { kind: 'remove'; id: string }
-  | { kind: 'replace'; options: readonly Choice[] }
+  | { kind: 'replace'; options: readonly Choice[]; request?: string }
   | { kind: 'choose'; id: string }
   | { kind: 'reset' };
 
@@ -25,6 +25,7 @@ interface Expected {
 interface Step {
   operation: Operation;
   expected: Expected;
+  nativeExpected?: Expected;
   commit?: string;
 }
 
@@ -46,6 +47,18 @@ const loading = { id: 'fr', label: 'Loading' };
 const empty = { selected: null, formValue: null };
 const pending = (value: string): Expected => ({ ...empty, pending: value });
 const selected = (id: string, formValue: string): Expected => ({ selected: id, formValue });
+
+export const pendingReleaseCase: SelectCase = {
+  name: 'S5 S25 S34 cancels a released pending value before its option arrives',
+  start: [],
+  initialValue: 'es',
+  expected: pending('es'),
+  steps: [
+    { operation: { kind: 'release' }, expected: empty },
+    { operation: { kind: 'insert', option: spain }, expected: empty },
+    { operation: { kind: 'request', value: 'es' }, expected: selected('es', 'es') },
+  ],
+};
 
 export function updateChoices(choices: readonly Choice[], op: Operation): readonly Choice[] {
   switch (op.kind) {
@@ -73,6 +86,23 @@ export function updateChoices(choices: readonly Choice[], op: Operation): readon
 }
 
 export const selectValueCases: readonly SelectCase[] = [
+  pendingReleaseCase,
+  {
+    name: 'S5 S25 resolves a write in the same update as a roster replacement',
+    start: [france, spain],
+    initialValue: 'fr',
+    expected: selected('fr', 'fr'),
+    steps: [
+      {
+        operation: {
+          kind: 'replace',
+          options: [{ id: 'new-es', value: 'es', label: 'España' }],
+          request: 'es',
+        },
+        expected: selected('new-es', 'es'),
+      },
+    ],
+  },
   {
     name: 'S24 S34 distinguishes omission and an explicit same-empty request',
     start: [all, france],
@@ -85,6 +115,43 @@ export const selectValueCases: readonly SelectCase[] = [
     initialValue: '',
     expected: selected('all', ''),
     steps: [],
+  },
+  {
+    name: 'S1 S34 keeps the selected empty duplicate through equal property and attribute writes',
+    start: [all, { id: 'everywhere', label: 'Everywhere', value: '' }],
+    initialValue: '',
+    expected: selected('all', ''),
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'everywhere' },
+        expected: selected('everywhere', ''),
+        commit: '',
+      },
+      { operation: { kind: 'request', value: '' }, expected: selected('everywhere', '') },
+      { operation: { kind: 'attribute', value: '' }, expected: selected('everywhere', '') },
+    ],
+  },
+  {
+    name: 'S1 S25 retains a chosen duplicate when a matching host value is supplied',
+    start: [france, { id: 'other', label: 'France by train', value: 'fr' }],
+    expected: empty,
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'other' },
+        expected: selected('other', 'fr'),
+        commit: 'fr',
+      },
+      { operation: { kind: 'request', value: 'fr' }, expected: selected('other', 'fr') },
+      { operation: { kind: 'attribute', value: 'fr' }, expected: selected('other', 'fr') },
+      {
+        operation: {
+          kind: 'replace',
+          options: [{ id: 'replacement', label: 'France by car', value: 'fr' }],
+          request: 'fr',
+        },
+        expected: selected('replacement', 'fr'),
+      },
+    ],
   },
   {
     name: 'S34 keeps a property request for an empty option that arrives later',
@@ -191,22 +258,44 @@ export const selectValueCases: readonly SelectCase[] = [
     ],
   },
   {
-    name: 'S25 S33 waits for the controlled value after an implicit relabel and clears on removal',
+    name: 'S25 S33 relabels an authored web choice and keeps the native controlled value',
     start: [implicitFrance],
     initialValue: 'France',
     expected: selected('fr', 'France'),
     steps: [
-      { operation: { kind: 'edit', id: 'fr', label: 'Frankreich' }, expected: pending('France') },
+      {
+        operation: { kind: 'edit', id: 'fr', label: 'Frankreich' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: pending('France'),
+      },
+      {
+        operation: { kind: 'attribute', value: 'France' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: pending('France'),
+      },
       {
         operation: { kind: 'insert', option: { id: 'new', label: 'France' } },
-        expected: selected('new', 'France'),
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: selected('new', 'France'),
       },
-      { operation: { kind: 'remove', id: 'new' }, expected: empty },
-      { operation: { kind: 'edit', id: 'fr', label: 'France' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'new' },
+        expected: selected('fr', 'Frankreich'),
+        nativeExpected: pending('France'),
+      },
+      {
+        operation: { kind: 'edit', id: 'fr', label: 'France' },
+        expected: selected('fr', 'France'),
+      },
+      {
+        operation: { kind: 'remove', id: 'fr' },
+        expected: empty,
+        nativeExpected: pending('France'),
+      },
     ],
   },
   {
-    name: 'S25 S33 preserves a controlled choice through metadata and resolves a newer host value',
+    name: 'S25 S33 preserves a choice through metadata and resolves a newer host value',
     start: [france, spain],
     initialValue: 'fr',
     expected: selected('fr', 'fr'),
@@ -223,20 +312,25 @@ export const selectValueCases: readonly SelectCase[] = [
     ],
   },
   {
-    name: 'S25 finds the remaining match when a controlled option changes its value',
+    name: 'S25 follows an explicit value edit on web and resolves the controlled value on native',
     start: [france, { id: 'other', label: 'France by train', value: 'fr' }],
     initialValue: 'fr',
     expected: selected('fr', 'fr'),
     steps: [
       {
         operation: { kind: 'edit', id: 'fr', value: 'different' },
-        expected: selected('other', 'fr'),
+        expected: selected('fr', 'different'),
+        nativeExpected: selected('other', 'fr'),
       },
-      { operation: { kind: 'edit', id: 'fr', value: 'fr' }, expected: selected('other', 'fr') },
+      {
+        operation: { kind: 'edit', id: 'fr', value: 'fr' },
+        expected: selected('fr', 'fr'),
+        nativeExpected: selected('other', 'fr'),
+      },
     ],
   },
   {
-    name: 'S25 S33 follows an implicit label after the host releases the binding',
+    name: 'S25 S33 follows an implicit label after the host removes its value',
     start: [implicitFrance],
     initialValue: 'France',
     expected: selected('fr', 'France'),
@@ -263,7 +357,11 @@ export const selectValueCases: readonly SelectCase[] = [
         operation: { kind: 'edit', id: 'other', label: 'France en train' },
         expected: selected('other', 'fr'),
       },
-      { operation: { kind: 'remove', id: 'other' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'other' },
+        expected: empty,
+        nativeExpected: selected('fr', 'fr'),
+      },
     ],
   },
   {
@@ -280,8 +378,42 @@ export const selectValueCases: readonly SelectCase[] = [
         },
         expected: selected('fr', 'fr'),
       },
-      { operation: { kind: 'remove', id: 'fr' }, expected: empty },
-      { operation: { kind: 'language', id: 'other', lang: 'fr', dir: 'ltr' }, expected: empty },
+      {
+        operation: { kind: 'remove', id: 'fr' },
+        expected: empty,
+        nativeExpected: selected('other', 'fr'),
+      },
+      {
+        operation: { kind: 'language', id: 'other', lang: 'fr', dir: 'ltr' },
+        expected: empty,
+        nativeExpected: selected('other', 'fr'),
+      },
+    ],
+  },
+  {
+    name: 'S5 S25 recovers a controlled native value after a roster refresh',
+    start: [france],
+    initialValue: 'fr',
+    expected: selected('fr', 'fr'),
+    steps: [
+      {
+        operation: { kind: 'replace', options: [] },
+        expected: empty,
+        nativeExpected: pending('fr'),
+      },
+      {
+        operation: { kind: 'insert', option: spain },
+        expected: empty,
+        nativeExpected: pending('fr'),
+      },
+      {
+        operation: {
+          kind: 'insert',
+          option: { id: 'new-fr', value: 'fr', label: 'France refreshed' },
+        },
+        expected: empty,
+        nativeExpected: selected('new-fr', 'fr'),
+      },
     ],
   },
   {
@@ -341,6 +473,21 @@ export const selectValueCases: readonly SelectCase[] = [
     start: [all],
     expected: empty,
     steps: [{ operation: { kind: 'reset' }, expected: selected('all', '') }],
+    webOnly: 'form reset',
+  },
+  {
+    name: 'S15 S34 restores the first empty option on reset after a duplicate was chosen',
+    start: [all, { id: 'everywhere', label: 'Everywhere', value: '' }],
+    initialValue: '',
+    expected: selected('all', ''),
+    steps: [
+      {
+        operation: { kind: 'choose', id: 'everywhere' },
+        expected: selected('everywhere', ''),
+        commit: '',
+      },
+      { operation: { kind: 'reset' }, expected: selected('all', '') },
+    ],
     webOnly: 'form reset',
   },
   {

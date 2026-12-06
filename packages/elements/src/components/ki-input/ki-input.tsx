@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   applyFieldLengthLimit,
   CountedFieldMessage,
@@ -352,6 +353,15 @@ export class KiInput {
     this.syncValidity();
   }
 
+  private componentWillLoad(): void {
+    if (!Build.isBrowser) return;
+    const input = this.host.shadowRoot?.querySelector('input');
+    if (input?.defaultValue === this.value && input.value !== this.value) {
+      this.customErrorWithdrawn = true;
+      this.value = input.value;
+    }
+  }
+
   componentDidLoad(): void {
     this.syncFormValue();
     this.syncValidity();
@@ -450,7 +460,8 @@ export class KiInput {
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
-      event.isComposing
+      event.isComposing ||
+      consumeRepeatedEnter(event)
     ) {
       return;
     }

@@ -62,9 +62,13 @@ if (process.env.KIMEN_SSR_CLIENT_ONLY !== '1') {
     copyFile(new URL('hydrate-entry.mjs.txt', import.meta.url), new URL('index.mjs', dist)),
     copyFile(new URL('ssr-dom.mjs', import.meta.url), new URL('dom.mjs', dist)),
     copyFile(
+      new URL('ssr-native-actions.mjs', import.meta.url),
+      new URL('ssr-native-actions.mjs', dist),
+    ),
+    copyFile(
       new URL('ssr-id-references.mjs', import.meta.url),
       new URL('ssr-id-references.mjs', dist),
     ),
-    copyFile(new URL('hydrate-entry.d.mts.txt', import.meta.url), new URL('index.d.mts', dist)),
+    copyFile(new URL('hydrate-entry.d.mts', import.meta.url), new URL('index.d.mts', dist)),
   ]);
 }

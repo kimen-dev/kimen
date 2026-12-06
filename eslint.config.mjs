@@ -50,6 +50,10 @@ const moduleBoundaries = {
       onlyDependOnLibsWithTags: ['scope:tokens'],
     },
     {
+      sourceTag: 'scope:native-gallery',
+      onlyDependOnLibsWithTags: ['scope:native'],
+    },
+    {
       sourceTag: 'scope:wrapper',
       onlyDependOnLibsWithTags: ['scope:elements'],
     },
@@ -177,19 +181,6 @@ export default tseslint.config(
     },
   },
   {
-    // The native build admits only generated glyph geometry and binds its own registry.
-    files: ['packages/react-native/src/**/*.{ts,tsx}'],
-    rules: {
-      '@nx/enforce-module-boundaries': [
-        'error',
-        {
-          ...moduleBoundaries,
-          allow: [...moduleBoundaries.allow, '^\\.\\./\\.\\./elements/icons/[a-z][a-z0-9-]*\\.js$'],
-        },
-      ],
-    },
-  },
-  {
     // Build-time access to the web token compiler. Native view sources keep the regular boundaries.
     files: ['packages/react-native/scripts/tokens/*.mjs'],
     rules: {
@@ -277,7 +268,11 @@ export default tseslint.config(
   {
     // These private type references are emitted inside the native package.
     // Runtime imports still resolve through the reviewed shared source boundary.
-    files: ['packages/react-native/src/genui.tsx', 'packages/react-native/src/genui-plan.ts'],
+    files: [
+      'packages/react-native/src/genui.tsx',
+      'packages/react-native/src/genui-plan.ts',
+      'packages/react-native/src/genui-surface-registry.ts',
+    ],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -308,6 +303,22 @@ export default tseslint.config(
     },
   },
   {
+    // The affected selector and native evidence gate share native-only spec discovery.
+    files: ['packages/react-native/scripts/native-traceability.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./\\.\\./scripts/lib/native-spec-path\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [`packages/react-native/${nativeTests.pattern}`],
     plugins: { native: nativeLint },
     rules: { 'native/direct-jest-registration': 'error' },
@@ -317,6 +328,7 @@ export default tseslint.config(
     files: [
       'packages/react-native/tests/**/*.{ts,tsx}',
       'packages/react-native/scripts/fixtures/genui-ten-tags.ts',
+      'packages/react-native/scripts/idna-bundle.spec.mjs',
     ],
     rules: {
       '@nx/enforce-module-boundaries': [
@@ -327,6 +339,9 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
+            // App fixtures use the built catalog's registration and entry types.
+            '^(?:\\.\\./){2,3}catalog/dist/(?:register|validate)\\.js$',
+            '^\\.\\./\\.\\./elements/browser-tests/fixtures/idna-hosts\\.js$',
             '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],
         },
@@ -339,6 +354,7 @@ export default tseslint.config(
       '**/*.mjs',
       '**/*.config.ts',
       'packages/react-native/*.config.cjs',
+      'tools/react-native-gallery/*.config.cjs',
       '.github/scripts/**/*.cjs',
       'scripts/**',
       'tools/**',
@@ -357,6 +373,23 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/explicit-module-boundary-types': 'off',
+    },
+  },
+  {
+    files: ['tools/react-native-gallery/**/*.{ts,tsx,cjs}'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          // The private gallery reuses the native Jest setup and checks the raw manifest.
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./packages/react-native/(?:babel|jest)\\.config\\.cjs$',
+            '^\\.\\./\\.\\./\\.\\./packages/react-native/(?:native-components\\.json|tests/(?:animation|screen-reader)-support)$',
+          ],
+        },
+      ],
     },
   },
   {
@@ -387,7 +420,12 @@ export default tseslint.config(
   },
   {
     // Nx generators and trusted GitHub controllers are loaded through CommonJS.
-    files: ['tools/**/*.js', '.github/scripts/**/*.cjs', 'packages/react-native/*.config.cjs'],
+    files: [
+      'tools/**/*.js',
+      '.github/scripts/**/*.cjs',
+      'packages/react-native/*.config.cjs',
+      'tools/react-native-gallery/*.config.cjs',
+    ],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

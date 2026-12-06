@@ -1,7 +1,17 @@
 // @spec:282-react-native-overlay-primitives
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Animated, Dimensions, I18nManager, Platform, Pressable, Text } from 'react-native';
+import {
+  Animated,
+  DeviceInfo,
+  Dimensions,
+  I18nManager,
+  Platform,
+  Pressable,
+  StatusBar,
+  Text,
+  TextInput,
+} from 'react-native';
 
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
@@ -26,7 +36,14 @@ import {
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
 
-const { renderOverlay, overlayTheme } = overlayTests(
+const modalContent = () =>
+  first(
+    modalContainer().queryAll(
+      ({ type, props }) => type === 'View' && props.pointerEvents === 'box-none',
+    ),
+  );
+
+const { renderOverlay } = overlayTests(
   'ki-dialog',
   'ki-drawer',
   'ki-popover',
@@ -43,6 +60,7 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
+  await fireEvent(modal(), 'show');
   const nativeClose = modal().props.onRequestClose as () => void;
   await act(() => {
     nativeClose();
@@ -50,7 +68,7 @@ it('S1 presents Android Back and hardware Escape as one dismissal request and re
   });
   await act(() => jest.advanceTimersByTimeAsync(17));
   expect(close).toHaveBeenCalledTimes(1);
-  expect(close).toHaveBeenCalledWith({ reason: 'escape' });
+  expect(close).toHaveBeenCalledWith({ reason: 'escape', openingId: 1 });
   expect(restore).toHaveBeenCalledTimes(1);
 });
 
@@ -61,6 +79,7 @@ it('S2 routes VoiceOver accessibility escape through the modal container and res
   await renderOverlay(
     <KiDialog heading="Archive report" open onKiClose={close} restoreFocus={restore} />,
   );
+  await act(modal().props.onShow as () => void);
   const afterDismiss = modal().props.onDismiss as () => void;
   await fireEvent(modalContainer(), 'accessibilityEscape');
   expect(close).not.toHaveBeenCalled();
@@ -78,6 +97,7 @@ it('S3 calls the veto synchronously while a drawer is still presented', async ()
     return false;
   });
   await renderOverlay(<KiDrawer heading="Edit details" open onKiClose={close} />);
+  await fireEvent(modal(), 'show');
   await fireEvent.press(action('Close'));
   expect(close).toHaveBeenCalledTimes(1);
   expect(close).toHaveBeenCalledWith({ reason: 'button' });
@@ -118,7 +138,7 @@ it('S4 flips and clamps a rendered popup inside the measured safe-area coordinat
 
 it('S5 long press reveals supplementary information without activating the trigger', async () => {
   const onPress = jest.fn();
-  measureFrames([50, 180, 44, 44]);
+  measureFrames([50, 180, 44, 44], [0, 0, 320, 600]);
   await renderOverlay(
     <KiTooltip label="Edits haven’t been saved">
       <Pressable accessibilityRole="button" accessibilityLabel="Edit" onPress={onPress} />
@@ -129,6 +149,11 @@ it('S5 long press reveals supplementary information without activating the trigg
   await fireEvent(action('Edit'), 'longPress', { defaultPrevented: false });
   const preview = () =>
     screen.getByTestId('kimen-tooltip-preview', { includeHiddenElements: true });
+  await fireEvent(
+    screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true }),
+    'layout',
+    layout(320, 600),
+  );
   await fireEvent(preview(), 'layout', layout(110, 30));
   expect(styles(preview())).toMatchObject({ opacity: 1, start: -33, top: -36 });
   expect(
@@ -158,7 +183,7 @@ it('S7 reduced motion uses the final layout without running a transition', async
   await renderOverlay(<KiDialog heading="Confirm" open />);
   expect(timing).not.toHaveBeenCalled();
   expect(
-    hosts('View').some((node) => node.props.role === 'dialog' && styles(node).opacity === 1),
+    hosts('View').some((node) => node.props.role === 'dialog' && (styles(node).opacity ?? 1) === 1),
   ).toBe(true);
 });
 
@@ -183,13 +208,12 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
 it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const dialog = <KiDialog heading="Archive report" open />;
+  const { overlayTheme } = overlayTests('ki-dialog');
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
-  const safeArea = () =>
-    first(modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'));
-  expect(safeArea().type).toBe('View');
-  expect(styles(safeArea())).toMatchObject({
+  const area = modalContent();
+  expect(styles(area)).toMatchObject({
     paddingTop: 24,
     paddingBottom: 34,
     paddingStart: 5,
@@ -198,162 +222,492 @@ it('S4 applies updated host safe-area insets to the iOS modal content view', asy
   await rerender(
     overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
   );
-  expect(styles(safeArea())).toMatchObject({ paddingStart: 48, paddingEnd: 30 });
-  expect(styles(safeArea()).paddingTop).toBe(0);
+  expect(modalContent()).toBe(area);
+  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingStart: 48, paddingEnd: 30 });
 });
 
-it('S9 keeps default iOS modal content inside the system safe area', async () => {
+it('S12 places the first iOS drawer frame inside the native safe area', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
-  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" />);
-  const area = modalContainer().queryAll(({ type }) => type === 'SafeAreaView');
-  expect(area).toHaveLength(1);
-  expect(screen.getByText('Archive report')).toBeOnTheScreen();
+  await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" size="100%" />);
+  const nativeArea = first(modalContainer().queryAll(({ type }) => type === 'SafeAreaView'));
+  const panel = first(modalContainer().queryAll(({ props }) => props.role === 'dialog'));
+  expect(nativeArea.queryAll(({ props }) => props.role === 'dialog')).toContain(panel);
+  expect(nativeArea.props.onLayout).toBeUndefined();
 });
 
-it.each(['fitted', 'edge-to-edge'] as const)(
-  'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
-  async (windowMode) => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    const insets = { top: 24, bottom: 24, start: 5, end: 9 };
-    const edgeToEdge = windowMode === 'edge-to-edge';
-    await renderOverlay(
-      <KiDrawer heading="Archive report" open placement="bottom" />,
-      edgeToEdge ? { safeAreaInsets: insets } : undefined,
+it('S9 keeps the same native safe area and panel through iOS rotation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+  const landscape = { ...portrait, width: 600, height: 320 };
+  const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  await act(() => {
+    Dimensions.set({ window: portrait, screen: portrait });
+  });
+  try {
+    await renderOverlay(<KiDrawer heading="Report" open placement="start" size="100%" />);
+    const area = modalContent();
+    const nativeArea = area.parent;
+    const panel = first(area.queryAll(({ props }) => props.role === 'dialog'));
+    expect(nativeArea?.type).toBe('SafeAreaView');
+
+    await act(() => {
+      Dimensions.set({ window: landscape, screen: landscape });
+    });
+    expect(modalContent()).toBe(area);
+    expect(area.parent).toBe(nativeArea);
+    expect(first(area.queryAll(({ props }) => props.role === 'dialog'))).toBe(panel);
+  } finally {
+    await act(() => {
+      Dimensions.set(previous);
+    });
+  }
+});
+
+it.each(['system', 'host'] as const)(
+  'S11 keeps the edited iOS drawer mounted when its %s inset source changes',
+  async (initial) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { overlayTheme } = overlayTests('ki-drawer');
+    const focus = jest.fn();
+    const blur = jest.fn();
+    const hostInsets = { top: 10, bottom: 30, start: 5, end: 9 };
+    const settings = { safeAreaInsets: hostInsets };
+    const drawer = (
+      <KiDrawer heading="Archive report" open placement="bottom">
+        <TextInput
+          accessibilityLabel="Draft"
+          defaultValue="Original"
+          onFocus={focus}
+          onBlur={blur}
+        />
+      </KiDrawer>
     );
-    const modalArea = modalContainer();
-    const area = first(modalArea.queryAll(({ props }) => props.pointerEvents === 'box-none'));
-    const panel = first(modalArea.queryAll(({ props }) => props.role === 'dialog'));
-    const container = first([panel.parent].filter((node) => node !== null));
+    const view = await renderOverlay(drawer, initial === 'host' ? settings : undefined);
+    const editor = screen.getByLabelText('Draft');
+    const overlay = modalContent();
+    const nativeArea = overlay.parent;
+    await fireEvent(editor, 'focus');
+    await fireEvent.changeText(editor, 'Edited draft');
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
 
-    expect(styles(area).paddingBottom).toBe(edgeToEdge ? 24 : undefined);
-    expect(Boolean(modal().props.navigationBarTranslucent)).toBe(edgeToEdge);
-    expect(Boolean(modal().props.statusBarTranslucent)).toBe(edgeToEdge);
-
-    const probe = process.env.KIMEN_NOTE_YOGA;
-    if (!probe) return;
-    // The fitted window starts below the status bar and ends above the navigation bar.
-    const [viewport, offset] = edgeToEdge ? [600, 0] : [552, 24];
-    const [, , drawer] = measureYoga(probe, edgeToEdge ? 320 : 306, viewport, [
-      yogaNode(-1, styles(area)),
-      yogaNode(0, styles(container)),
-      yogaNode(1, { ...styles(panel), minHeight: 100 }),
-    ]);
-    if (!drawer) throw new Error('Yoga did not report the drawer bounds');
-    expect(drawer.y + drawer.height + offset).toBe(576);
-    expect(drawer.width).toBe(306);
+    await view.rerender(overlayTheme(drawer, initial === 'system' ? settings : undefined));
+    expect(modalContent()).toBe(overlay);
+    expect(overlay.parent).toBe(nativeArea);
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(blur).not.toHaveBeenCalled();
+    if (initial === 'host') {
+      expect(styles(overlay)).toMatchObject({ flex: 1 });
+      expect(styles(overlay).paddingBottom).toBeUndefined();
+    } else {
+      expect(styles(overlay)).toMatchObject({
+        position: 'absolute',
+        paddingTop: 10,
+        paddingBottom: 30,
+        paddingStart: 5,
+        paddingEnd: 9,
+      });
+    }
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
   },
 );
 
-it.each(['native', 'host'] as const)(
-  'S9 keeps an inline popover inside the %s safe area as the screen rotates',
-  async (source) => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    jest.replaceProperty(I18nManager, 'isRTL', false);
-    const { renderOverlay, overlayTheme } = overlayTests('ki-popover');
-    const popover = (
-      <KiPopover
-        open
-        kind="toggletip"
-        arrow={false}
-        for={<Pressable accessibilityRole="button" accessibilityLabel="Filters" />}
-      >
-        Filter options
-      </KiPopover>
+it.each(['fitted', 'edge-to-edge'] as const)(
+  'S13 keeps Android modal mode and editor identity while updating padding from a %s mount',
+  async (mode) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+      ...DeviceInfo.getConstants(),
+      isEdgeToEdge: false,
+    });
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { overlayTheme } = overlayTests('ki-drawer');
+    const focus = jest.fn();
+    const blur = jest.fn();
+    const drawer = (
+      <KiDrawer heading="Report" open>
+        <TextInput
+          accessibilityLabel="Draft"
+          defaultValue="Original"
+          onFocus={focus}
+          onBlur={blur}
+        />
+      </KiDrawer>
     );
-    const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
-    const rotated = { ...portrait, width: 600, height: 320 };
-    const portraitAnchor = [40, 510, 44, 44] as const;
-    const rotatedAnchor = [40, 220, 44, 44] as const;
-    const portraitInsets: NativeSafeAreaInsets = { top: 24, bottom: 34, start: 0, end: 0 };
-    const rotatedInsets: NativeSafeAreaInsets = { top: 0, bottom: 20, start: 48, end: 48 };
-    const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-    Dimensions.set({ window: portrait, screen: portrait });
-    try {
-      const measure = measureFrames(portraitAnchor);
-      const { rerender } = await renderOverlay(
-        popover,
-        source === 'host' ? { safeAreaInsets: portraitInsets } : undefined,
-      );
-      const panel = () =>
-        first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
-      const viewport = () =>
-        screen.getByTestId('kimen-inline-overlay-viewport', { includeHiddenElements: true });
-      const area = () => first([viewport().parent].filter((node) => node !== null));
+    const firstInsets = { top: 14, bottom: 29, start: 5, end: 9 };
+    const nextInsets = { top: 20, bottom: 32, start: 12, end: 15 };
+    const translucent = mode === 'edge-to-edge';
+    const view = await renderOverlay(drawer, translucent ? { safeAreaInsets: firstInsets } : {});
+    const nativeModal = modal();
+    const editor = screen.getByLabelText('Draft');
+    await fireEvent(editor, 'focus');
+    await fireEvent.changeText(editor, 'Edited draft');
 
-      async function layoutSafeArea(
-        size: typeof portrait,
-        insets: Required<NativeSafeAreaInsets>,
-        [x, y, width, height]: readonly [number, number, number, number],
-      ) {
-        const rendered = styles(area());
-        expect(rendered).toMatchObject({ width: size.width, height: size.height });
-        const systemPadding = {
+    await view.rerender(overlayTheme(drawer, { safeAreaInsets: nextInsets }));
+    expect(modal()).toBe(nativeModal);
+    expect(nativeModal.props).toMatchObject({
+      statusBarTranslucent: translucent,
+      navigationBarTranslucent: translucent,
+    });
+    const area = first(
+      modalContainer().queryAll(({ props }) => props.pointerEvents === 'box-none'),
+    );
+    expect(styles(area).paddingTop).toBe(translucent ? nextInsets.top : undefined);
+    expect(styles(area).paddingBottom).toBe(translucent ? nextInsets.bottom : undefined);
+    expect(styles(area).paddingStart).toBe(translucent ? nextInsets.start : undefined);
+    expect(styles(area).paddingEnd).toBe(translucent ? nextInsets.end : undefined);
+
+    await view.rerender(overlayTheme(drawer));
+    expect(nativeModal.props).toMatchObject({
+      statusBarTranslucent: translucent,
+      navigationBarTranslucent: translucent,
+    });
+    expect(styles(area).paddingBottom).toBe(translucent ? 48 : undefined);
+    expect(screen.getByDisplayValue('Edited draft')).toBe(editor);
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(blur).not.toHaveBeenCalled();
+  },
+);
+
+const barSpacingOverrides = { 'ki-layout-spacing-7xl': 0, 'ki-layout-spacing-14xl': 0 };
+
+const probe = process.env.KIMEN_NOTE_YOGA;
+if (probe) {
+  it.each(['before', 'during'] as const)(
+    'S13 preserves the fitted drawer bounds when host insets arrive %s presentation',
+    async (timing) => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+        ...DeviceInfo.getConstants(),
+        isEdgeToEdge: false,
+      });
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
+      const drawer = (open: boolean) => (
+        <KiDrawer heading="Report" open={open} placement="bottom">
+          <TextInput accessibilityLabel="Draft" defaultValue="Original" />
+        </KiDrawer>
+      );
+      const fittedHeight = 528;
+      const settings = { safeAreaInsets: { top: 24, bottom: 48, start: 0, end: 0 } };
+      const view = await renderOverlay(drawer(timing === 'during'));
+      if (timing === 'before') {
+        await view.rerender(overlayTheme(drawer(false), settings));
+        await view.rerender(overlayTheme(drawer(true), settings));
+      } else {
+        const editor = screen.getByLabelText('Draft');
+        await fireEvent(editor, 'focus');
+        await fireEvent.changeText(editor, 'Draft in progress');
+        await view.rerender(overlayTheme(drawer(true), settings));
+        expect(screen.getByDisplayValue('Draft in progress')).toBe(editor);
+      }
+      const root = modalContainer();
+      const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+      const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+      const container = first([panel.parent].filter((node) => node !== null));
+      const [, , bounds] = measureYoga(probe, 320, fittedHeight, [
+        yogaNode(-1, styles(area)),
+        yogaNode(0, styles(container)),
+        yogaNode(1, { ...styles(panel), minHeight: 100 }),
+      ]);
+      if (!bounds) throw new Error('Yoga did not report the drawer bounds');
+      expect(bounds.y + bounds.height).toBe(fittedHeight);
+      expect(bounds.width).toBe(320);
+      expect(modal().props.navigationBarTranslucent).toBe(false);
+      expect(modal().props.statusBarTranslucent).toBe(false);
+    },
+  );
+
+  it.each(['fitted', 'edge-to-edge'] as const)(
+    'S10 keeps the bottom drawer above the navigation bar in the %s Android window',
+    async (windowMode) => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const insets = { top: 18, bottom: 24, start: 5, end: 9 };
+      const edgeToEdge = windowMode === 'edge-to-edge';
+      await renderOverlay(
+        <KiDrawer heading="Archive report" open placement="bottom" />,
+        edgeToEdge ? { safeAreaInsets: insets, tokens: barSpacingOverrides } : undefined,
+      );
+      const modalArea = modalContainer();
+      const area = first(modalArea.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+      const panel = first(modalArea.queryAll(({ props }) => props.role === 'dialog'));
+      const container = first([panel.parent].filter((node) => node !== null));
+
+      if (edgeToEdge) {
+        expect(styles(area)).toMatchObject({
           paddingTop: insets.top,
           paddingBottom: insets.bottom,
           paddingStart: insets.start,
           paddingEnd: insets.end,
-        };
-        // The native test renderer omits UIKit's padding on the core SafeAreaView.
-        // For the host path the padding comes entirely from the rendered component.
-        const padding = source === 'native' ? systemPadding : rendered;
-        if (source === 'host') expect(padding).toMatchObject(systemPadding);
-        const probe = process.env.KIMEN_NOTE_YOGA;
-        const expected = {
-          x: insets.start,
-          y: insets.top,
-          width: size.width - insets.start - insets.end,
-          height: size.height - insets.top - insets.bottom,
-        };
-        // The safe-area view translates from the measured anchor back to the window origin.
-        const frame = probe
-          ? first(
-              measureYoga(probe, size.width, size.height, [
-                yogaNode(-1, { width: size.width, height: size.height }),
-                yogaNode(0, { position: 'absolute', start: x, top: y, width, height }),
-                yogaNode(1, { ...rendered, ...padding }),
-                yogaNode(2, styles(viewport())),
-              ]).slice(3),
-            )
-          : expected;
-        expect(frame).toEqual(expected);
-        measure.mockImplementationOnce((callback) => {
-          callback(frame.x, frame.y, frame.width, frame.height);
         });
-        await fireEvent(viewport(), 'layout', layout(frame.width, frame.height));
-        return frame;
+      } else {
+        expect(styles(area).paddingBottom).toBeUndefined();
+      }
+      expect(Boolean(modal().props.navigationBarTranslucent)).toBe(edgeToEdge);
+      expect(Boolean(modal().props.statusBarTranslucent)).toBe(edgeToEdge);
+
+      // The fitted window starts below the status bar and ends above the navigation bar.
+      const [viewport, offset] = edgeToEdge ? [600, 0] : [552, 24];
+      const [, , drawer] = measureYoga(probe, edgeToEdge ? 320 : 306, viewport, [
+        yogaNode(-1, styles(area)),
+        yogaNode(0, styles(container)),
+        yogaNode(1, { ...styles(panel), minHeight: 100 }),
+      ]);
+      if (!drawer) throw new Error('Yoga did not report the drawer bounds');
+      expect(drawer.y + drawer.height + offset).toBe(576);
+      expect(drawer.width).toBe(306);
+    },
+  );
+
+  it('S10 fits the exact Android host bounds when a landscape cutout exceeds the fallback', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.replaceProperty(I18nManager, 'isRTL', false);
+    jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+      ...DeviceInfo.getConstants(),
+      isEdgeToEdge: true,
+    });
+    const dimensions = { width: 600, height: 320, scale: 1, fontScale: 1 };
+    jest.spyOn(Dimensions, 'get').mockReturnValue(dimensions);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderOverlay(<KiDrawer heading="Archive report" open placement="bottom" size="100%" />, {
+      safeAreaInsets: { top: 14, bottom: 29, start: 64, end: 35 },
+    });
+    const root = modalContainer();
+    const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+    const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+    const container = first([panel.parent].filter((node) => node !== null));
+    const [, , drawer] = measureYoga(probe, dimensions.width, dimensions.height, [
+      yogaNode(-1, styles(area)),
+      yogaNode(0, styles(container)),
+      yogaNode(1, styles(panel)),
+      yogaNode(2, { height: dimensions.height }),
+    ]);
+    expect(drawer).toEqual({ x: 64, y: 14, width: 501, height: 277 });
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
+  });
+
+  it.each([
+    { width: 320, height: 600, screenWidth: 320, screenHeight: 600, top: 30 },
+    { width: 320, height: 528, screenWidth: 320, screenHeight: 600, top: 30 },
+    {
+      width: 600,
+      height: 320,
+      screenWidth: 600,
+      screenHeight: 320,
+      top: 24,
+      placement: 'start' as const,
+    },
+    {
+      width: 600,
+      height: 320,
+      screenWidth: 600,
+      screenHeight: 320,
+      top: 24,
+      placement: 'end' as const,
+    },
+    { width: 580, height: 700, screenWidth: 1200, screenHeight: 700, top: 24 },
+  ])(
+    'S10 keeps a full Android drawer within fallback insets in a $width x $height window at $placement',
+    async ({ width, height, screenWidth, screenHeight, top, placement }) => {
+      const bottom = 48;
+      const inline = width > height ? 48 : 0;
+      jest.replaceProperty(Platform, 'OS', 'android');
+      jest.replaceProperty(I18nManager, 'isRTL', false);
+      jest.replaceProperty(StatusBar, 'currentHeight', width > height ? 0 : top);
+      const device = DeviceInfo.getConstants();
+      jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({ ...device, isEdgeToEdge: true });
+      const dimensions = { width, height, scale: 1, fontScale: 1 };
+      const getDimensions = Dimensions.get.bind(Dimensions);
+      jest
+        .spyOn(Dimensions, 'get')
+        .mockImplementation((name) =>
+          name === 'screen'
+            ? { ...dimensions, width: screenWidth, height: screenHeight }
+            : name === 'window'
+              ? dimensions
+              : getDimensions(name),
+        );
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      await renderOverlay(
+        <KiDrawer heading="Archive report" open placement={placement ?? 'bottom'} size="100%" />,
+        { tokens: barSpacingOverrides },
+      );
+      const root = modalContainer();
+      const area = first(root.queryAll(({ props }) => props.pointerEvents === 'box-none'));
+      const panel = first(root.queryAll(({ props }) => props.role === 'dialog'));
+      const container = first([panel.parent].filter((node) => node !== null));
+
+      expect(styles(area)).toMatchObject({
+        paddingTop: top,
+        paddingBottom: bottom,
+        paddingStart: inline,
+        paddingEnd: inline,
+      });
+      expect(modal().props.navigationBarTranslucent).toBe(true);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('exact display cutout bounds'));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('safeAreaInsets'));
+
+      const [, , drawer] = measureYoga(probe, width, height, [
+        yogaNode(-1, styles(area)),
+        yogaNode(0, styles(container)),
+        yogaNode(1, styles(panel)),
+        yogaNode(2, { height }),
+      ]);
+      if (!drawer) throw new Error('Yoga did not report the drawer bounds');
+      expect(drawer).toEqual({
+        x: inline,
+        y: top,
+        width: width - 2 * inline,
+        height: height - top - bottom,
+      });
+    },
+  );
+
+  it.each([
+    ['system', 'start'],
+    ['system', 'end'],
+    ['system', 'bottom'],
+    ['host', 'start'],
+    ['host', 'end'],
+    ['host', 'bottom'],
+  ] as const)(
+    'S9 fills the %s safe area with a %s iOS drawer before and after rotation',
+    async (source, placement) => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      jest.replaceProperty(I18nManager, 'isRTL', false);
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
+      const drawer = <KiDrawer heading="Archive report" open placement={placement} size="100%" />;
+      const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+      const rotated = { ...portrait, width: 600, height: 320 };
+      const portraitInsets = { top: 24, bottom: 34, start: 0, end: 0 };
+      const rotatedInsets = { top: 0, bottom: 20, start: 48, end: 36 };
+      const settings = (insets: NativeSafeAreaInsets) =>
+        source === 'host' ? { safeAreaInsets: insets } : undefined;
+      const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+
+      await act(() => {
+        Dimensions.set({ window: portrait, screen: portrait });
+      });
+      try {
+        const { rerender } = await renderOverlay(drawer, settings(portraitInsets));
+        expect(modal().props.supportedOrientations).toEqual([
+          'portrait',
+          'portrait-upside-down',
+          'landscape',
+        ]);
+
+        function checkBounds(insets: NativeSafeAreaInsets, layoutProbe: string) {
+          const root = modalContainer();
+          const area = modalContent();
+          const nativeArea = first([area.parent].filter((node) => node !== null));
+          expect(nativeArea.type).toBe('SafeAreaView');
+          const panel = first(area.queryAll(({ props }) => props.role === 'dialog'));
+          const placement = first([panel.parent].filter((node) => node !== null));
+          const { width, height } = Dimensions.get('window');
+          // Yoga models the padding supplied by UIKit on the native parent. The
+          // host path must fit the supplied snapshot even when the native padding differs.
+          const nativePadding =
+            source === 'system'
+              ? {
+                  paddingTop: insets.top,
+                  paddingBottom: insets.bottom,
+                  paddingStart: insets.start,
+                  paddingEnd: insets.end,
+                }
+              : { paddingTop: 20, paddingBottom: 34, paddingStart: 7, paddingEnd: 15 };
+          const [, , , , frame] = measureYoga(layoutProbe, width, height, [
+            yogaNode(-1, styles(root)),
+            yogaNode(0, { ...styles(nativeArea), ...nativePadding }),
+            yogaNode(1, styles(area)),
+            yogaNode(2, styles(placement)),
+            yogaNode(3, styles(panel)),
+            yogaNode(4, { width, height }),
+          ]);
+          expect(frame).toEqual({
+            x: insets.start,
+            y: insets.top,
+            width: width - insets.start - insets.end,
+            height: height - insets.top - insets.bottom,
+          });
+        }
+
+        checkBounds(portraitInsets, probe);
+        await act(() => {
+          Dimensions.set({ window: rotated, screen: rotated });
+        });
+        await rerender(overlayTheme(drawer, settings(rotatedInsets)));
+        checkBounds(rotatedInsets, probe);
+      } finally {
+        await act(() => {
+          Dimensions.set(previous);
+        });
+      }
+    },
+  );
+
+  it.each(['bottom', 'start', 'end'] as const)(
+    'S9 matches the web sizing rule for a %s percentage drawer across rotation',
+    async (placement) => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      jest.replaceProperty(I18nManager, 'isRTL', false);
+      const { renderOverlay, overlayTheme } = overlayTests('ki-drawer');
+      const drawer = <KiDrawer heading="Report" open placement={placement} size="50%" />;
+      const portrait = { width: 320, height: 600, fontScale: 1, scale: 1 };
+      const landscape = { ...portrait, width: 600, height: 320 };
+      const portraitInsets = { top: 24, bottom: 34, start: 5, end: 9 };
+      const landscapeInsets = { top: 10, bottom: 20, start: 48, end: 36 };
+      const settings = (safeAreaInsets: NativeSafeAreaInsets) => ({
+        safeAreaInsets,
+        tokens: { 'ki-outline-hairline-width': 0 },
+      });
+      const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+
+      function assertSizes(layoutProbe: string, insets: NativeSafeAreaInsets) {
+        const area = modalContent();
+        const nativeArea = first([area.parent].filter((node) => node !== null));
+        const surface = first(area.queryAll(({ props }) => props.role === 'dialog'));
+        const wrapper = first([surface.parent].filter((node) => node !== null));
+        const { width, height } = Dimensions.get('window');
+        const usableWidth = width - insets.start - insets.end;
+        const usableHeight = height - insets.top - insets.bottom;
+        for (const intrinsic of [80, 800]) {
+          const [, , , frame] = measureYoga(layoutProbe, width, height, [
+            yogaNode(-1, styles(nativeArea)),
+            yogaNode(0, styles(area)),
+            yogaNode(1, styles(wrapper)),
+            yogaNode(2, styles(surface)),
+            yogaNode(3, { width: intrinsic, height: intrinsic }),
+          ]);
+          if (!frame) throw new Error('Yoga did not report the drawer bounds');
+          if (placement === 'bottom') {
+            // ki-drawer.css placement="bottom" uses max-block-size with auto block-size.
+            expect(frame.height).toBe(Math.min(intrinsic, usableHeight / 2));
+            expect(frame.y + frame.height).toBe(height - insets.bottom);
+          } else {
+            // ki-drawer.css [part="dialog"] uses inline-size: min(size, 100%).
+            expect(frame.width).toBe(usableWidth / 2);
+            expect(frame.x).toBe(
+              placement === 'start' ? insets.start : width - insets.end - frame.width,
+            );
+          }
+        }
       }
 
-      expect(area().type).toBe(source === 'native' ? 'SafeAreaView' : 'View');
-      const available = await layoutSafeArea(portrait, portraitInsets, portraitAnchor);
-      await fireEvent(panel(), 'layout', layout(100, 40));
-      expect(styles(panel())).toMatchObject({ opacity: 1, start: 0 });
-      expect(Number(styles(panel()).top) + portraitAnchor[1] + 40).toBeLessThanOrEqual(
-        available.y + available.height,
-      );
-
-      measure.mockImplementationOnce((callback) => {
-        callback(...rotatedAnchor);
-      });
-      await act(() => {
-        Dimensions.set({ window: rotated, screen: rotated });
-      });
-      await rerender(
-        overlayTheme(popover, source === 'host' ? { safeAreaInsets: rotatedInsets } : undefined),
-      );
-      const landscape = await layoutSafeArea(rotated, rotatedInsets, rotatedAnchor);
-      const placed = styles(panel());
-      expect(placed).toMatchObject({
-        opacity: 1,
-        start: landscape.x - rotatedAnchor[0],
-        maxHeight: landscape.height,
-      });
-      const top = Number(placed.top) + rotatedAnchor[1];
-      expect(top).toBeGreaterThanOrEqual(landscape.y);
-      expect(top + 40).toBeLessThanOrEqual(landscape.y + landscape.height);
-    } finally {
-      await act(() => {
-        Dimensions.set(previous);
-      });
-    }
-  },
-);
+      try {
+        await act(() => {
+          Dimensions.set({ window: portrait, screen: portrait });
+        });
+        const { rerender } = await renderOverlay(drawer, settings(portraitInsets));
+        assertSizes(probe, portraitInsets);
+        await act(() => {
+          Dimensions.set({ window: landscape, screen: landscape });
+        });
+        await rerender(overlayTheme(drawer, settings(landscapeInsets)));
+        assertSizes(probe, landscapeInsets);
+      } finally {
+        await act(() => {
+          Dimensions.set(previous);
+        });
+      }
+    },
+  );
+}

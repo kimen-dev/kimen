@@ -1,7 +1,7 @@
 import type { Page, Route } from 'playwright';
 
 /** Leave intercepted requests registered until their final action has settled. */
-export async function holdBrowserRoute(page: Page, pattern: RegExp) {
+export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = false) {
   let releaseRequests: () => void = () => undefined;
   let reportRequest: (url: string) => void = () => undefined;
   const held = new Promise<void>((resolve) => {
@@ -17,10 +17,15 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp) {
     reportRequest(route.request().url());
     const request = held
       .then(async () => {
-        await route.continue();
+        if (reject) await route.abort();
+        else await route.continue();
         return undefined;
       })
-      .catch((error: unknown) => ({ error }));
+      .catch((error: unknown) =>
+        error instanceof Error && error.message.endsWith('Route is already handled!')
+          ? undefined
+          : { error },
+      );
     requests.push(request);
     await request;
   };

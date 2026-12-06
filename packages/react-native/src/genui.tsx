@@ -13,6 +13,7 @@ import {
   use,
   useEffect,
   useEffectEvent,
+  useId,
   useInsertionEffect,
   useLayoutEffect,
   useMemo,
@@ -34,16 +35,22 @@ import {
   controlledFields,
   nativeBindings,
   nativeEntry,
+  nativeReferences,
   nativeSpecGuard,
   nativeThemeDiagnostics,
 } from './genui-plan.js';
 import type { NativeThemeGroups } from './genui-plan.js';
-import type { GenUiRegistry } from './genui-registry.js';
+import type { GenUiRegistry } from './genui-surface-registry.js';
+import { snapshotRegistry } from './genui-surface-registry.js';
 import { nativeSlotMode } from './genui-slots.js';
 import { cancelNavigationFor } from './navigation.js';
 import { Theme, useThemeContext } from './theme-context.js';
 
-export type { GenUiRegistration, GenUiRegistry } from './genui-registry.js';
+export type {
+  GenUiConsumerMapping,
+  GenUiRegistration,
+  GenUiRegistry,
+} from './genui-surface-registry.js';
 export type {
   ActionEvent,
   PreflightOptions,
@@ -94,7 +101,15 @@ export interface KiGenUiViewProps extends ActionChannels {
 }
 
 /** Validate a replacement before rendering. React preserves matching native view identities. */
-export function KiGenUiView({ spec, options, ...channels }: KiGenUiViewProps): ReactElement | null {
+export function KiGenUiView({
+  spec,
+  options: supplied,
+  ...channels
+}: KiGenUiViewProps): ReactElement | null {
+  const options = useMemo(
+    () => ({ ...supplied, registry: snapshotRegistry(supplied.registry) }),
+    [supplied],
+  );
   const groups = use(Theme)?.groups;
   const result = useMemo(() => {
     const prepared = prepareUiSpec(spec, options, new Set(options.icons));
@@ -158,7 +173,7 @@ export function createGenUiStream(
 ): KiGenUiStream {
   const listeners = new Set<() => void>();
   const surfaces = new Set<{ readonly groups: NativeThemeGroups | undefined }>();
-  const registry = { ...options.registry };
+  const registry = snapshotRegistry(options.registry);
   const guard = nativeSpecGuard({ ...options, registry });
   let snapshot: StreamSnapshot = { roots: [], diagnostic: undefined };
   const publish = () => {
@@ -171,7 +186,7 @@ export function createGenUiStream(
       publish();
     },
     (spec, path) => {
-      const diagnostics = guard(spec);
+      const diagnostics = guard(spec, path);
       if (diagnostics.length > 0) return diagnostics;
       for (const { groups } of surfaces) {
         const missing = nativeThemeDiagnostics(spec.root, path, registry, groups);
@@ -280,7 +295,21 @@ interface Edit {
 
 interface Frame {
   readonly authored: Map<string, Scalar | undefined>;
-  readonly bindings: Map<string, Readonly<Record<string, string>>>;
+  readonly views: Map<string, MountedView>;
+}
+
+interface MountedView {
+  readonly component: ComponentType<never>;
+  readonly parent: MountedView | undefined;
+  readonly events: Map<string, MountedEvent>;
+  identity: object;
+}
+
+interface MountedEvent {
+  readonly prop: string;
+  readonly action: string | undefined;
+  readonly report: (detail?: unknown) => void;
+  identity: object;
 }
 
 function Surface({
@@ -293,6 +322,7 @@ function Surface({
   channels: ActionChannels;
 }) {
   const catalog: Catalog = options.catalog ?? catalogStructure;
+  const surfaceId = useId();
   const maxActionBurst = options.budgets?.maxActionBurst ?? DEFAULT_ACTION_BURST;
   const actionRefillMs = options.budgets?.actionRefillMs ?? DEFAULT_ACTION_REFILL_MS;
   const [edits, setEdits] = useState<ReadonlyMap<string, Edit>>(() => new Map());
@@ -300,9 +330,8 @@ function Surface({
     frame: Frame;
     gate: ReturnType<typeof createActionGate>;
     channels: ActionChannels;
-    identities: Map<string, object>;
   } | null>(null);
-  const frame: Frame = { authored: new Map(), bindings: new Map() };
+  const frame: Frame = { authored: new Map(), views: new Map() };
   const gate = useMemo(
     () =>
       createActionGate({ maxActionBurst, actionRefillMs }, (diagnostic) => {
@@ -312,11 +341,19 @@ function Surface({
   );
 
   useInsertionEffect(() => {
-    const identities = committed.current?.identities ?? new Map<string, object>();
-    for (const key of identities.keys()) {
-      if (!frame.authored.has(key)) identities.delete(key);
+    const previous = committed.current?.frame.views;
+    for (const [key, view] of frame.views) {
+      const before = previous?.get(key);
+      if (before?.component !== view.component || before.parent?.identity !== view.parent?.identity)
+        continue;
+      view.identity = before.identity;
+      for (const [event, binding] of view.events) {
+        const existing = before.events.get(event);
+        if (existing?.prop === binding.prop && existing.action === binding.action)
+          binding.identity = existing.identity;
+      }
     }
-    committed.current = { frame, channels, gate, identities };
+    committed.current = { frame, channels, gate };
   });
   useInsertionEffect(
     () => () => {
@@ -337,25 +374,38 @@ function Surface({
     path: string,
     key: string,
     reactKey: string,
+    nativeIdFor: (id: string) => string | undefined,
     parent?: UiSpecNode,
+    parentView?: MountedView,
   ): ReactElement {
-    const native = nativeEntry(node.component);
     const entry = catalog.components[node.component];
     const registration = Object.hasOwn(options.registry, node.component)
       ? options.registry[node.component]
       : undefined;
+    const native = nativeEntry(node.component) ?? registration?.consumer;
     if (!native || !entry || !registration)
       throw new Error('Native GenUI requires a prepared node.');
+    const view: MountedView = {
+      component: registration.component,
+      parent: parentView,
+      events: new Map(),
+      identity: {},
+    };
+    // Visit parents first so a replaced ancestor retires its descendants' callbacks.
+    frame.views.set(key, view);
     const props = node.props ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [name, value] of Object.entries(props)) {
       const field = native.props[name];
       if (!field) continue;
+      const constraint = entry.props[name];
+      if (constraint?.format === 'idref' && typeof value === 'string') {
+        mapped[field] = nativeIdFor(value);
+        continue;
+      }
       const profile = chartProperty(node.component, name);
       mapped[field] =
-        profile !== undefined &&
-        entry.props[name]?.structured === profile &&
-        typeof value === 'string'
+        profile !== undefined && constraint?.structured === profile && typeof value === 'string'
           ? readChartProp(value, profile)
           : value;
     }
@@ -370,7 +420,8 @@ function Surface({
     for (const [slot, children] of Object.entries(node.slots ?? {})) {
       const name = native.slots[slot];
       if (name === undefined) continue;
-      const wrapText = nativeSlotMode(node.component, slot) === 'view-text';
+      const wrapText =
+        registration.consumer !== undefined || nativeSlotMode(node.component, slot) === 'view-text';
       const content = children.map((child, index): ReactNode => {
         if (typeof child === 'string')
           return wrapText ? <SlotText key={index}>{child}</SlotText> : child;
@@ -380,7 +431,9 @@ function Surface({
           `${path}.slots.${slot}[${String(index)}]`,
           key + JSON.stringify([slot, identity]),
           identity,
+          nativeIdFor,
           node,
+          view,
         );
       });
       mapped[name] = content.length === 1 ? content[0] : content;
@@ -390,7 +443,6 @@ function Surface({
     }
 
     const bindings = nativeBindings(node, entry, parent);
-    frame.bindings.set(key, bindings);
     for (const [event, name] of Object.entries(native.events)) {
       const action = Object.hasOwn(bindings, event) ? bindings[event] : undefined;
       if (
@@ -398,9 +450,9 @@ function Surface({
         (field === undefined || (event !== 'change' && event !== 'input'))
       )
         continue;
-      const reportEvent = (detail?: unknown): void => {
+      const report = (detail?: unknown): void => {
         const current = committed.current;
-        if (current?.frame !== frame) return;
+        if (!current) return;
         const signal = { type: event, detail };
         if (field !== undefined && (event === 'change' || event === 'input')) {
           const next = detailValue(detail, field);
@@ -425,7 +477,7 @@ function Surface({
         if (projected === null) return;
         const payload =
           projected ??
-          (event === 'click'
+          (event === 'click' && typeof node.action === 'string'
             ? { ...props }
             : liveActionData(
                 props,
@@ -457,28 +509,28 @@ function Surface({
           data,
           ...(projected === undefined ? {} : { detail: projected }),
         };
-        let identity = current.identities.get(key);
-        if (!identity) {
-          identity = {};
-          current.identities.set(key, identity);
-        }
         const deliver = () => committed.current?.channels.onAction?.(report);
         if (current.channels.isLocalAction?.(report)) deliver();
         else
           gate.offer({
             action,
             path,
-            element: identity,
+            element: view.identity,
             deliver,
             present: () => {
               const active = committed.current;
               return (
                 active?.gate === gate &&
-                active.identities.get(key) === identity &&
-                active.frame.bindings.get(key)?.[event] === action
+                active.frame.views.get(key)?.events.get(event)?.identity === binding.identity
               );
             },
           });
+      };
+      const binding: MountedEvent = { action, prop: name, report, identity: {} };
+      view.events.set(event, binding);
+      const reportEvent = (detail?: unknown): void => {
+        const active = committed.current?.frame.views.get(key)?.events.get(event);
+        if (active?.identity === binding.identity) active.report(detail);
       };
       mapped[name] = reportEvent;
       if (event === 'click' && typeof node.action === 'string' && channels.onAction) {
@@ -493,8 +545,10 @@ function Surface({
     ) {
       mapped['interactive'] = true;
     }
+    const nativeID = node.id === undefined ? undefined : nativeIdFor(node.id);
     return createElement(registration.component as ComponentType<Record<string, unknown>>, {
       ...mapped,
+      ...(nativeID === undefined ? {} : { nativeID }),
       key: reactKey,
     });
   }
@@ -504,7 +558,13 @@ function Surface({
       {roots.map(({ node, path }, index) => {
         const identity = nodeKey(node, index);
         const key = roots.length === 1 && path === 'root' ? identity : path;
-        return renderNode(node, path, key, key);
+        const refs =
+          catalog === catalogStructure
+            ? undefined
+            : nativeReferences(node, path, catalog, options.registry).references;
+        return renderNode(node, path, key, key, (id) =>
+          refs?.has(id) ? `${surfaceId}/${path}/${id}` : undefined,
+        );
       })}
     </>
   );

@@ -56,15 +56,12 @@ export function renderCompositeEntry(group, projectRoot) {
 export const MARGINAL_CEILING = 8_700;
 export const WORST_CASE_CEILING = 12_199;
 
-// Retain the audited formatter allowances. Shared implicit submission brings
-// the merged Number Input bundles to 6,180 and 12,523 B Brotli. Budget each
-// measured overrun plus 64 B.
-export const NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE = { marginal: 419, worstCase: 405 };
-export const NUMBER_INPUT_ENTRY_CEILINGS = {
-  marginal: 5_825 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.marginal,
-  worstCase: 12_182 + NUMBER_INPUT_SHARED_SUBMIT_ALLOWANCE.worstCase,
-};
+// Keep the formatter below the audited Brotli regression. The standalone
+// check adds the same shared SSR runtime allowance as all other components.
+export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 5_825, worstCase: 12_182 };
 const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
+const SUBDIVISION_MODULE = 'ki-date-picker.subdivisions';
+const weekDataConsumers = new Set(['ki-calendar', 'ki-date-picker', 'ki-form', 'ki-wizard']);
 
 /**
  * A composite uses the largest reviewed ceiling declared by its members.
@@ -152,7 +149,7 @@ export function createSizeLimitConfig({
     })),
   ];
 
-  return subjects.flatMap((subject) => {
+  const checks = subjects.flatMap((subject) => {
     const paths = subject.members.map((tag) => toDistPath(tag, projectRoot));
     const path = subject.composite ? (compositeEntries[subject.id] ?? paths) : paths[0];
     // Select's managed positioner loads only on browsers without CSS anchors.
@@ -163,7 +160,10 @@ export function createSizeLimitConfig({
     if (selectEntry && !fallbackGzip) {
       throw new Error('The Select composite requires a managed position fallback gzip ceiling');
     }
-    const entry = selectEntry ? { entry: [parse(path).name] } : {};
+    const entry =
+      selectEntry || weekDataConsumers.has(subject.id)
+        ? { entry: [path].flat().map((entryPath) => parse(entryPath).name) }
+        : {};
     const gzipCeiling = Math.min(
       selectEntry ? 9_000 : Infinity,
       ...subject.members.map(
@@ -212,6 +212,20 @@ export function createSizeLimitConfig({
         : []),
     ];
   });
+  if (!onlyTag && subjects.some(({ id }) => weekDataConsumers.has(id))) {
+    for (const suffix of ['', '-retry']) {
+      checks.push({
+        name: suffix
+          ? 'Calendar subdivision retry data (deferred)'
+          : 'Calendar subdivision data (deferred)',
+        path: toDistPath(SUBDIVISION_MODULE + suffix, projectRoot),
+        rolldown: false,
+        // The published deferred chunks are 4,550 and 4,551 B Brotli with bundled zlib.
+        limit: '4614 B',
+      });
+    }
+  }
+  return checks;
 }
 
 /** Give the excluded runtime one import spelling regardless of the bundle entry location. */

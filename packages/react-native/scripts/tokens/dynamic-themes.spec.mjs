@@ -22,8 +22,8 @@ import { expect, it, onTestFinished } from 'vitest';
 
 import { themeRegistry } from '../../../tokens/style-dictionary.config.mjs';
 import { bundleNativePackage } from '../build.mjs';
-import { bundleNativeEntry } from '../size.mjs';
 import cssReference from './fixtures/css-reference.json' with { type: 'json' };
+import { toPosixPath } from './paths.mjs';
 
 const workspace = fileURLToPath(new URL('../../../../', import.meta.url));
 const tokens = 'packages/tokens';
@@ -31,8 +31,26 @@ const native = 'packages/react-native';
 const worktree = (...paths) => join(workspace, ...paths);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
+function unusedThemeName(preferred, registry = themeRegistry) {
+  const unused = preferred.find((name) => !Object.hasOwn(registry, name));
+  if (unused !== undefined) return unused;
+  const base = preferred.at(-1);
+  let suffix = 1;
+  while (Object.hasOwn(registry, `${base}-${suffix}`)) suffix += 1;
+  return `${base}-${suffix}`;
+}
+
+function registerFixtureTheme(root, entry, composition) {
+  const key = JSON.stringify(entry);
+  const diagnostic = JSON.stringify(`Fixture theme ${entry} is already registered`);
+  appendFileSync(
+    join(root, tokens, 'style-dictionary.config.mjs'),
+    `\nif (Object.hasOwn(themeRegistry, ${key})) throw new Error(${diagnostic});\nthemeRegistry[${key}] = ${composition};\n`,
+  );
+}
+
 function themeFixture(entry, composition) {
-  const root = mkdtempSync(join(tmpdir(), 'kimen-theme-fixture-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'kimen-theme-fixture-')));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const files = [
     `${tokens}/build.mjs`,
@@ -56,10 +74,7 @@ function themeFixture(entry, composition) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     symlinkSync(worktree(file), join(root, file), 'dir');
   }
-  appendFileSync(
-    join(root, tokens, 'style-dictionary.config.mjs'),
-    `\nthemeRegistry[${JSON.stringify(entry)}] = ${composition};\n`,
-  );
+  registerFixtureTheme(root, entry, composition);
   return root;
 }
 
@@ -82,7 +97,7 @@ it.each(
 )(
   'S1 rejects $entry before $project writes outputs',
   ({ entry, composition, message, project, script, outputs }) => {
-    const root = themeFixture(entry, composition);
+    const root = themeFixture(unusedThemeName([entry]), composition);
     const cwd = join(root, project);
     const manifestPath = join(cwd, 'package.json');
     const before = readFileSync(manifestPath, 'utf8');
@@ -139,24 +154,23 @@ it.each(
 )(
   'S6 rejects a translucent $scheme $mode surface before $project writes outputs',
   ({ scheme, config, mode, value, overrides, project, script, outputs }) => {
+    const name = unusedThemeName(['translucent']);
+    const source = `tokens/${name}.tokens.json`;
     const root = themeFixture(
-      'translucent',
+      name,
       `{
       light: lightConfig,
       dark: darkConfig,
-      ${scheme}: { ...${config}, include: [...${config}.include, ...${config}.source], source: ['tokens/translucent.tokens.json'] },
+      ${scheme}: { ...${config}, include: [...${config}.include, ...${config}.source], source: [${JSON.stringify(source)}] },
     }`,
     );
-    writeFileSync(
-      join(root, tokens, 'tokens/translucent.tokens.json'),
-      JSON.stringify({ ki: overrides }),
-    );
+    writeFileSync(join(root, tokens, source), JSON.stringify({ ki: overrides }));
     const cwd = join(root, project);
     const manifestPath = join(cwd, 'package.json');
     const before = readFileSync(manifestPath, 'utf8');
     const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(`"translucent" ${scheme} ${mode}`);
+    expect(result.stderr).toContain(`${JSON.stringify(name)} ${scheme} ${mode}`);
     expect(result.stderr).toContain(`ki-surface-base must be opaque, got "${value}"`);
     expect(outputs.filter((output) => existsSync(join(cwd, output)))).toEqual([]);
     expect(readFileSync(manifestPath, 'utf8')).toBe(before);
@@ -164,12 +178,12 @@ it.each(
   60_000,
 );
 
-function consumerThemeFixture() {
+function consumerThemeFixture(name = unusedThemeName(['fixture'])) {
   const root = themeFixture(
-    'fixture',
+    name,
     `{
-      light: { ...lightConfig, include: [...lightConfig.include, ...lightConfig.source], source: ['tokens/fixture.light.tokens.json'] },
-      dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/fixture.dark.tokens.json', 'tokens/component/button.fixture.tokens.json'] },
+      light: { ...lightConfig, include: [...lightConfig.include, ...lightConfig.source], source: ['tokens/${name}.light.tokens.json'] },
+      dark: { ...darkConfig, include: [...darkConfig.include, ...darkConfig.source], source: ['tokens/${name}.dark.tokens.json', 'tokens/component/button.${name}.tokens.json'] },
     }`,
   );
   const palettes = {
@@ -188,7 +202,7 @@ function consumerThemeFixture() {
       primary: { neutral: { rest: { bg: { $type: 'color', $value: button } } } },
     };
     writeFileSync(
-      join(root, tokens, `tokens/fixture.${scheme}.tokens.json`),
+      join(root, tokens, `tokens/${name}.${scheme}.tokens.json`),
       JSON.stringify({
         ki: {
           surface: { base: { $type: 'color', $value: color } },
@@ -198,7 +212,7 @@ function consumerThemeFixture() {
     );
     if (scheme === 'dark') {
       writeFileSync(
-        join(root, tokens, 'tokens/component/button.fixture.tokens.json'),
+        join(root, tokens, `tokens/component/button.${name}.tokens.json`),
         JSON.stringify({ ki: { button: component } }),
       );
     }
@@ -212,6 +226,43 @@ function run(cwd, script, ...args) {
   return result.stdout;
 }
 const tsc = worktree('node_modules/typescript/bin/tsc');
+
+it('S3 retains current theme groups using Windows relative paths', () => {
+  const root = themeFixture(
+    unusedThemeName(['portable-paths']),
+    '{ light: lightConfig, dark: darkConfig }',
+  );
+  const cwd = join(root, native);
+  const sources = join(cwd, 'src/generated/tokens');
+  const declarations = join(cwd, 'dist/types/react-native/src/generated/tokens');
+  for (const directory of [sources, declarations]) {
+    mkdirSync(join(directory, 'onmars'), { recursive: true });
+  }
+  writeFileSync(join(sources, 'onmars/removed.ts'), 'stale source');
+  writeFileSync(join(declarations, 'onmars/ki-button.d.ts'), 'current declaration');
+  writeFileSync(join(declarations, 'onmars/removed.d.ts'), 'stale declaration');
+
+  writeFileSync(
+    join(cwd, 'windows-relative.mjs'),
+    `
+    import { syncBuiltinESMExports } from 'node:module';
+    import path from 'node:path';
+    const relative = path.relative;
+    path.relative = (from, to) => path.basename(from) === 'tokens'
+      && path.basename(path.dirname(from)) === 'generated'
+        ? path.win32.relative(from, to)
+        : relative(from, to);
+    syncBuiltinESMExports();
+  `,
+  );
+  run(cwd, '--import', './windows-relative.mjs', 'scripts/tokens/generate-theme.mjs');
+  expect(existsSync(join(sources, 'onmars/ki-button.ts'))).toBe(true);
+  expect(readFileSync(join(declarations, 'onmars/ki-button.d.ts'), 'utf8')).toBe(
+    'current declaration',
+  );
+  expect(existsSync(join(sources, 'onmars/removed.ts'))).toBe(false);
+  expect(existsSync(join(declarations, 'onmars/removed.d.ts'))).toBe(false);
+}, 60_000);
 
 it('S1 generates private immutable contrast endpoints from the DTCG primitives', async () => {
   const root = consumerThemeFixture();
@@ -247,9 +298,11 @@ function assertReferenceCss(directory) {
 }
 
 it('S1 adding a theme preserves the fixed web stylesheet reference', async () => {
-  const root = consumerThemeFixture();
+  const name = unusedThemeName(['fixture']);
+  const root = consumerThemeFixture(name);
   const config = join(root, tokens, 'style-dictionary.config.mjs');
-  appendFileSync(config, '\nthemeRegistry.review = themeRegistry.fixture;\n');
+  const sibling = unusedThemeName(['review'], { ...themeRegistry, [name]: true });
+  registerFixtureTheme(root, sibling, `themeRegistry[${JSON.stringify(name)}]`);
   run(join(root, tokens), 'build.mjs');
 
   const css = join(root, tokens, 'dist/css');
@@ -275,8 +328,31 @@ it('S1 adding a theme preserves the fixed web stylesheet reference', async () =>
   }
 }, 60_000);
 
-it('S2 S4 builds an added registry theme and resolves its JS and types from a consumer', () => {
-  const root = consumerThemeFixture();
+function consumerFixtureName(registry) {
+  // Scheme names are valid registry names and already occur in selector bundles.
+  return unusedThemeName(['light', 'dark', 'fixture'], registry);
+}
+
+it('S2 allocates a unique consumer fixture when all preferred names are registered', () => {
+  const registered = Object.fromEntries(
+    ['light', 'dark', 'fixture', 'fixture-1'].map((name) => [name, themeRegistry.onmars]),
+  );
+  const name = consumerFixtureName(registered);
+  expect(Object.hasOwn(registered, name)).toBe(false);
+  expect(name).toBe('fixture-2');
+});
+
+it('S2 refuses to replace a fixture registration in the temporary registry', async () => {
+  const name = unusedThemeName(['duplicate-fixture']);
+  const root = themeFixture(name, '{ light: lightConfig, dark: darkConfig }');
+  registerFixtureTheme(root, name, '{ light: darkConfig, dark: lightConfig }');
+  const config = pathToFileURL(join(root, tokens, 'style-dictionary.config.mjs')).href;
+  await expect(import(config)).rejects.toThrow(`Fixture theme ${name} is already registered`);
+});
+
+it('S2 S4 S5 builds, imports, and isolates an added registry theme', async () => {
+  const name = consumerFixtureName(themeRegistry);
+  const root = consumerThemeFixture(name);
   run(join(root, tokens), 'build.mjs');
   expect(run(root, 'scripts/gates/check-tokens.mjs')).toMatch(/PASS tokens: \d+ compositions/u);
   const cwd = join(root, native);
@@ -315,16 +391,32 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   expect(readFileSync(join(declarations, 'onmars.d.ts'), 'utf8')).toBe('kept for incremental tsc');
   run(cwd, 'scripts/generate.mjs');
   run(cwd, tsc, '-p', 'tsconfig.json');
-  run(cwd, 'scripts/build.mjs');
+  run(
+    cwd,
+    '--input-type=module',
+    '--eval',
+    `
+    import { writeFile } from 'node:fs/promises';
+    import { bundleNativePackage } from './scripts/build.mjs';
+    const { metafile } = await bundleNativePackage();
+    await writeFile('bundle-outputs.json', JSON.stringify(metafile.outputs));
+  `,
+  );
+  const outputs = new Map(
+    Object.entries(read(join(cwd, 'bundle-outputs.json'))).map(([path, output]) => [
+      toPosixPath(path),
+      output,
+    ]),
+  );
   expect(existsSync(join(declarations, '../contrast-endpoints.d.ts'))).toBe(true);
 
   const { exports } = read(join(cwd, 'package.json'));
   const tags = Object.keys(read(join(cwd, 'native-components.json')));
   const fixtureExports = Object.entries(exports).filter(
-    ([entry]) => entry === './theme/fixture' || entry.startsWith('./theme/fixture/'),
+    ([entry]) => entry === `./theme/${name}` || entry.startsWith(`./theme/${name}/`),
   );
   expect(fixtureExports.map(([entry]) => entry).sort()).toEqual(
-    ['./theme/fixture', ...tags.map((tag) => `./theme/fixture/${tag}`)].sort(),
+    [`./theme/${name}`, ...tags.map((tag) => `./theme/${name}/${tag}`)].sort(),
   );
   for (const [, targets] of fixtureExports) {
     for (const target of Object.values(targets)) {
@@ -336,9 +428,9 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
     join(cwd, 'consumer.mts'),
     `
     import type { NativeThemeName } from '@kimen/react-native/theme';
-    import { selectNativeTheme } from '@kimen/react-native/theme/fixture';
-    import { tokens } from '@kimen/react-native/theme/fixture/ki-button';
-    const name: NativeThemeName = 'fixture';
+    import { selectNativeTheme } from '@kimen/react-native/theme/${name}';
+    import { tokens } from '@kimen/react-native/theme/${name}/ki-button';
+    const name: NativeThemeName = ${JSON.stringify(name)};
     const light = selectNativeTheme({ scheme: 'light' });
     const dark = selectNativeTheme({ scheme: 'dark' });
     console.log(JSON.stringify({
@@ -367,7 +459,7 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
   );
   const actual = JSON.parse(run(cwd, 'consumer.mjs'));
   expect(actual).toMatchObject({
-    themes: ['fixture', 'fixture', 'fixture', 'fixture'],
+    themes: [name, name, name, name],
     component: 'ki-button',
     light: '#dff3ff',
     dark: '#085268',
@@ -384,28 +476,37 @@ it('S2 S4 builds an added registry theme and resolves its JS and types from a co
       ?.split(' | ')
       .map((name) => JSON.parse(name))
       .sort(),
-  ).toEqual([...Object.keys(themeRegistry), 'fixture'].sort());
+  ).toEqual([...Object.keys(themeRegistry), name].sort());
+  const { themeRegistry: registered } = await import(
+    pathToFileURL(join(root, tokens, 'style-dictionary.config.mjs')).href
+  );
+  assertThemeEntries(cwd, registered, outputs);
+  assertConsumerTheme(bundleThemeConsumer(cwd, name), name, outputs);
 }, 90_000);
 
-it('S5 bundles a semantic selector and component groups without unrelated theme data', () => {
-  const { exports } = read(worktree(native, 'package.json'));
+const palettePrefix = 'src/generated/tokens/';
+
+function assertThemeEntries(directory, registry, packageOutputs) {
+  const { exports, name } = read(join(directory, 'package.json'));
   const keys = Object.keys(exports);
-  const themes = Object.keys(themeRegistry);
-  for (const theme of themes) {
+  for (const theme of Object.keys(registry)) {
     const selector = `./theme/${theme}`;
     const groups = keys.filter((entry) => entry.startsWith(`${selector}/`));
     expect(groups.length).toBeGreaterThan(0);
     for (const entry of [selector, ...groups]) {
-      const { metafile, outputFiles } = bundleNativeEntry(entry, { metafile: true });
-      const inputs = Object.keys(metafile.inputs);
-      const themeInputs = inputs.filter((file) => file.startsWith('dist/theme/'));
-      expect(themeInputs).toEqual([`dist${entry.slice(1)}.js`]);
-      const bundle = outputFiles[0].text;
-      for (const other of themes.filter((name) => name !== theme)) {
-        expect(bundle).not.toContain(JSON.stringify(other));
-      }
+      const { metafile } = bundleConsumer(
+        directory,
+        `export * from ${JSON.stringify(name + entry.slice(1))};`,
+      );
+      const source = `${palettePrefix}${entry.slice('./theme/'.length)}.ts`;
+      expect(paletteSources(metafile, packageOutputs), entry).toEqual([source]);
     }
   }
+}
+
+it('S5 bundles a semantic selector and component groups without unrelated theme data', async () => {
+  const { directory, outputs } = await buildConsumerPackage();
+  assertThemeEntries(directory, themeRegistry, outputs);
 });
 
 async function buildConsumerPackage(plugins = []) {
@@ -417,14 +518,14 @@ async function buildConsumerPackage(plugins = []) {
     directory,
     outputs: new Map(
       Object.entries(metafile.outputs).map(([file, output]) => [
-        relative(directory, resolve(worktree(native), file)),
+        toPosixPath(relative(directory, resolve(worktree(native), file))),
         output,
       ]),
     ),
   };
 }
 
-function bundleThemeConsumer(directory, theme, extra = '') {
+function bundleConsumer(directory, contents) {
   const pkg = read(join(directory, 'package.json'));
   return buildSync({
     absWorkingDir: directory,
@@ -443,7 +544,15 @@ function bundleThemeConsumer(directory, theme, extra = '') {
       sourcefile: 'app.tsx',
       loader: 'tsx',
       resolveDir: directory,
-      contents: `
+      contents,
+    },
+  });
+}
+
+function bundleThemeConsumer(directory, theme, extra = '') {
+  return bundleConsumer(
+    directory,
+    `
         import { KimenThemeProvider } from '@kimen/react-native/theme';
         import { KiButton } from '@kimen/react-native/ki-button';
         import { selectNativeTheme } from '@kimen/react-native/theme/${theme}';
@@ -455,47 +564,52 @@ function bundleThemeConsumer(directory, theme, extra = '') {
             <KiButton>Save</KiButton>
           </KimenThemeProvider>;
         }
-      `,
-    },
-  });
+    `,
+  );
 }
 
 function reachedInputs(metafile) {
-  const entry = Object.keys(metafile.outputs).find(
-    (file) => metafile.outputs[file].entryPoint === 'app.tsx',
+  const byPath = new Map(
+    Object.entries(metafile.outputs).map(([path, output]) => [toPosixPath(path), output]),
   );
+  const entry = [...byPath].find(([, output]) => output.entryPoint === 'app.tsx')?.[0];
   if (!entry) throw new Error('Missing theme consumer entry in the esbuild metafile');
 
   const outputs = new Set([entry]);
   const files = new Set();
   for (const file of outputs) {
-    const { imports, inputs } = metafile.outputs[file];
+    const { imports, inputs } = byPath.get(file);
     for (const dependency of imports) {
-      if (!dependency.external) outputs.add(dependency.path);
+      if (!dependency.external) outputs.add(toPosixPath(dependency.path));
     }
     for (const [input, { bytesInOutput }] of Object.entries(inputs)) {
-      if (bytesInOutput > 0) files.add(input);
+      if (bytesInOutput > 0) files.add(toPosixPath(input));
     }
   }
   return files;
 }
 
-function assertConsumerTheme({ metafile }, theme, packageOutputs) {
-  const prefix = 'src/generated/tokens/';
+function paletteSources(metafile, packageOutputs) {
   const sources = new Set();
   // The consumer sees package entries and chunks. Their build metadata names the sources.
   for (const file of reachedInputs(metafile)) {
     for (const [source, { bytesInOutput }] of Object.entries(
       packageOutputs.get(file)?.inputs ?? {},
     )) {
-      if (source.startsWith(prefix) && bytesInOutput > 0) sources.add(source);
+      const path = toPosixPath(source);
+      if (path.startsWith(palettePrefix) && bytesInOutput > 0) sources.add(path);
     }
   }
-  const actual = [...sources].sort();
+  return [...sources].sort();
+}
+
+function assertConsumerTheme({ metafile }, theme, packageOutputs) {
+  const actual = paletteSources(metafile, packageOutputs);
+  const selector = `${palettePrefix}${theme}`;
   const expected = [
-    `${prefix}${theme}.ts`,
-    `${prefix}${theme}/ki-button.ts`,
-    `${prefix}${theme}/ki-spinner.ts`,
+    `${selector}.ts`,
+    `${selector}/ki-button.ts`,
+    `${selector}/ki-spinner.ts`,
   ].sort();
   if (actual.join('\n') !== expected.join('\n')) {
     throw new Error(`Expected only the ${theme} consumer palette, got ${actual.join(', ')}`);
@@ -528,14 +642,17 @@ it('S5 detects a foreign provider fallback in a shared chunk', async () => {
   const providerFallback = {
     name: 'provider-fallback',
     setup(builder) {
-      builder.onLoad({ filter: /\/src\/theme\.tsx$/ }, ({ path }) => ({
-        loader: 'tsx',
-        resolveDir: dirname(path),
-        contents: `import { selectNativeTheme as fallback } from './generated/tokens/material3.js';\n${readFileSync(
-          path,
-          'utf8',
-        ).replaceAll('  theme,\n  scheme,', '  theme = fallback,\n  scheme,')}`,
-      }));
+      builder.onLoad({ filter: /theme\.tsx$/ }, ({ path }) => {
+        if (!toPosixPath(path).endsWith('/src/theme.tsx')) return undefined;
+        return {
+          loader: 'tsx',
+          resolveDir: dirname(path),
+          contents: `import { selectNativeTheme as fallback } from './generated/tokens/material3.js';\n${readFileSync(
+            path,
+            'utf8',
+          ).replaceAll('  theme,\n  scheme,', '  theme = fallback,\n  scheme,')}`,
+        };
+      });
     },
   };
   const { directory, outputs } = await buildConsumerPackage([providerFallback]);
@@ -551,7 +668,10 @@ it('S5 detects a foreign provider fallback in a shared chunk', async () => {
   expect(
     [...inputs].some(
       (file) =>
-        file.startsWith('dist/chunks/') && outputs.get(file)?.inputs[fallback]?.bytesInOutput > 0,
+        file.startsWith('dist/chunks/') &&
+        Object.entries(outputs.get(file)?.inputs ?? {}).some(
+          ([source, input]) => toPosixPath(source) === fallback && input.bytesInOutput > 0,
+        ),
     ),
   ).toBe(true);
   expect(() => assertConsumerTheme(app, 'onmars', outputs)).toThrow(fallback);

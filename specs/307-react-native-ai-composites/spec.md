@@ -11,7 +11,7 @@ Note and Divider. Transcript derives from the selected ListItem, Input and CopyB
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4 | Web contracts cover provenance, reference, attachment and reading behavior. |
+| Core behavior | S1, S2, S3, S4, S6 | Web contracts cover provenance, reference, attachment and reading behavior. |
 | Keyboard path | S2 | Native traversal and iOS Full Keyboard Access are verified on device. |
 | Assistive-tech outcome | S1, S3, S5 | |
 | Form participation | | The components do not own form values. |
@@ -53,9 +53,18 @@ Feature: Native AI and content composites
     When the application's playback position enters Leo's cue
     Then assistive technology announces Leo's cue once
     And focus stays where the reader left it
+
+  # S6
+  Scenario: Read a streamed answer while code and callout controls are loading
+    Given a streamed answer contains a code sample and a callout
+    When more text arrives while their enhanced views are loading
+    Then the latest code sample and callout text are visible
+    And Copy is available once the code controls are ready
 ```
 
 ## Native applicability
+
+Pointer-dependent rows require [native host pointer delivery](../../packages/react-native/README.md#pointer-hover). Stock builds use the available touch and focus paths.
 
 ### ki-ai-label
 
@@ -68,16 +77,16 @@ Feature: Native AI and content composites
 | S3 | Applies | Revert asks the host once and closes the explanation. |
 | S4 | Adapted | Platform activation opens the modal. Android Back or Escape, and iOS Close, outside press or Accessibility Escape dismiss it. The overlay restores screen-reader focus. Hardware focus belongs to the platform. |
 | S5 | Adapted | The platform traverses the open modal in reading order. Dismissal returns to the surrounding controls. |
-| S6 | Adapted | The stock button exposes “AI-generated: about this content” and its expanded state. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
+| S6 | Adapted | The stock button exposes “AI-generated: about this content” and the platform’s disclosure semantics. An authored trigger name takes precedence. An authored mark supplies its own name when the trigger name is omitted. The generated default covers a mark with no readable text. |
 | S7 | Adapted | The host includes the provenance in the field hint and can place the mark beside the field. |
-| S8 | Not applicable | The mark declares no native form value. The web submission scenario belongs to the field. |
+| S8 | Applies | Submitting the authored field keeps the AI label out of its form value. |
 | S9 | Adapted | The generated component theme controls the fill and ink. |
 | S10 | Applies | Direction puts the decorative glyph at logical start. |
 | S11 | Adapted | Native increased contrast supplies the visible mark and explanation. |
 | S12 | Applies | The existing overlay respects reduced motion. |
 | S13 | Adapted | The actionable surface provides a 44 dp target independently of the painted mark. |
 | S14 | Applies | The painted small mark uses the extra-small dimensions and radius. |
-| S15 | Not applicable | The native touch interaction uses a pressed layer. Web hover is not required. |
+| S15 | Adapted | With native pointer delivery enabled, an interactive disclosure uses the secondary hover layer. |
 | S16 | Adapted | Motion preference controls the dip while the pressed fill remains visible. |
 
 ### ki-citation
@@ -88,13 +97,13 @@ Feature: Native AI and content composites
 | --- | --- | --- |
 | S1 | Adapted | Pass the ordered references and declared sources from the same answer. The shared model numbers repeated references consistently. |
 | S2 | Not applicable | The source-count disclosure is KiSources behavior. |
-| S3 | Adapted | Activation shows the title and domain in a native reference panel. |
+| S3 | Adapted | With native pointer delivery enabled, the reference previews its title and domain on hover without focus transfer or a modal. Activation opens citation details on a stock host. |
 | S4 | Adapted | Missing references and rejected URLs create no action. |
 | S5 | Adapted | New reference order updates existing markers on the same mounted answer. |
 | S6 | Adapted | Each citation reads only the source set and reference order supplied by its answer. |
 | S7 | Adapted | Platform focus reaches the marker. Activate to preview, then dismiss via Android Back or Escape, or iOS Close, outside press or Accessibility Escape. Screen-reader focus returns to the marker. |
 | S8 | Adapted | Platform activation opens a native panel with a named reference action instead of opening a separate list. |
-| S9 | Adapted | The named marker is a button with expanded state. A destination in the panel is a named link. |
+| S9 | Adapted | The named marker is a button with iOS expanded state or a labeled Android disclosure action. A destination in the panel is a named link. |
 | S10 | Adapted | The generated citation surface token paints the marker. |
 | S11 | Applies | The number starts the native citation trigger in either direction. |
 | S12 | Adapted | Native increased contrast paints the named marker and panel. |

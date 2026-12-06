@@ -2,6 +2,8 @@
 
 Native React components for Expo Go and bare React Native on the New Architecture. Each component has its own entry and uses the same generated contract and token sources as Kimen for web.
 
+Browse every native component and review its device checklist in the [Expo Go gallery](../../tools/react-native-gallery/README.md).
+
 Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
 
 ```tsx
@@ -59,12 +61,24 @@ const { isRTL } = I18nManager;
 
 Pass all four edges from the same window snapshot. Use zero for an unobstructed
 edge. Nested Kimen theme providers inherit the whole snapshot unless they supply
-a complete replacement. On iOS, overlays use React
-Native’s core `SafeAreaView` by default. Passing `safeAreaInsets` uses the host
-insets and avoids that deprecated view. On Android, supplying insets presents
-modal windows edge to edge and pads their content within the system bars. Use
-insets relative to the full window. Omitting insets uses the Android modal
-window defaults.
+a complete replacement. On iOS, React Native’s core `SafeAreaView` lays out
+overlay content inside the system safe area on open and on rotation. With
+`safeAreaInsets`, the same content view spans the window and applies the host
+snapshot as padding. The view and its children stay mounted through inset
+source changes. [React Native SafeAreaView](https://reactnative.dev/docs/safeareaview)
+
+On Android, a modal mounted with host insets requests edge-to-edge presentation.
+Its window mode stays fixed when the host updates the snapshot. Edge-to-edge
+modals apply full-window insets. Fitted modals use the system-fitted bounds.
+When Android enforces edge-to-edge and the
+host omits insets, Kimen reserves the measured status-bar height with a 24 dp
+floor at the top and 48 dp at the bottom. Landscape windows also reserve 48 dp
+on each inline edge. Estimates use the app window’s orientation, so a portrait
+split-screen pane keeps its inline width. Theme spacing applies inside that clearance. Development builds
+warn when an open modal uses the estimate. Pass the complete host snapshot
+for exact device-specific bar and cutout bounds. Fitted Android windows use
+system padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
+· [Android system-bar dimensions](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/res/values/dimens.xml)
 
 The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
 The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
@@ -76,6 +90,35 @@ The package is private during device review. [Foundation spec](../../specs/277-r
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
+disclosure action on Android. A composed button keeps the accessible name
+calculated by React Native. Buttons, Menu, and Popover use the provider’s
+`disclosureLabels.expand` and `disclosureLabels.collapse` to name the custom
+actions. Supply localized text with `{name}` to place the trigger name in the
+phrase. By default the operation precedes the name when it can be resolved.
+The optional `expanded` and `collapsed` entries localize announcements of
+standalone button state changes. A button with a destination keeps link
+semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
+
+## Pointer hover
+
+Mouse, trackpad and pen hover depends on native W3C pointer dispatch. Stock
+React Native mobile builds have dispatch disabled. Touch activation, long
+press and focus work through the existing native paths. [Android flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt#L15-L24), [iOS flag default](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Base/RCTConstants.m#L29-L41)
+
+To opt in, set the flag in the app's native startup code **before creating
+the React Native surface**, then rebuild the app.
+
+- Android sets `com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true` before the activity creates its React surface. [Android surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactSurfaceView.kt#L71-L76)
+- iOS calls `RCTSetDispatchW3CPointerEvents(YES)` from Objective-C startup code using `<React/RCTConstants.h>`. [iOS surface initialization](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L148-L165)
+- Expo Go uses the native settings built into its binary. Use an Expo development build to set the startup flag. [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/)
+
+With dispatch enabled, eligible controls use theme hover paint, tooltips
+use theme show and hide delays and stay open over the crossing area and
+bubble. Citations and charts show passive previews, and earlier replies
+reveal their actions. Activating a
+citation opens its details. Activating a chart datum selects it.
+
 ## Form fields
 
 Import the view and its token group from separate entries. For a group, also
@@ -106,8 +149,10 @@ export function Regions() {
 
 - `KiCheckbox` and `KiSwitch` report `onChange({ checked })`. A checkbox also supports `indeterminate`. A switch can display a separate trailing value with `end`.
 - `KiCheckboxGroup` uses each child's initial checked state when `value` is omitted. Pass `[]` to clear the selection. `KiRadioGroup` accepts direct `KiRadio` children and reports a new choice with `onChange({ value })`. Each enabled option has its own native focus stop. Activation changes selection.
+- `KiCheckbox`, `KiRadio`, `KiSwitch` and `KiTreeItem` accept an optional `copyAction` beside the row. Supply a named `KiCopyButton` with the visible label as `value` and the application's `writeClipboard` callback. The row keeps its own activation gesture.
 - `KiInput` and `KiTextarea` report `onInput({ value })` as a person edits and `onChange({ value })` on commit. The input accepts `start`, `end` and `action` content. The textarea supports `rows` and a character count.
 - `KiNumberInput` reports numeric values through the same callbacks. Supply `lang` to override the device locale, `format` for display format and `steppers` to show separate increment and decrement buttons. The editor also exposes native adjustment actions.
+- In a controlled `KiCombobox`, choosing an option with `value=""` reports an empty string. Echoing that value keeps the choice selected, including when the host continues to supply the previous value while saving. Pass `value={[]}` to clear any selection or `value={['']}` to restore the empty-valued choice. An independent `value=""` write also clears the field.
 
 Labels, help and errors are exposed to assistive technology through native
 accessibility. Supply localized `labelHint` with `required` for input, textarea and radio groups.
@@ -123,13 +168,17 @@ Select retains the choice on the reconciled React row. Unkeyed arrays
 reconcile by position. Give `KiOption` rows stable keys when inserting,
 removing or reordering them.
 
-For an option rendered by your own component, supply `KiOption label` for collapsed text and typeahead and `accessibilityLabel` for the spoken name. The picker preserves your component in the row. Give custom `KiListItem` trailing actions their own accessible name.
+Both Select and Combobox use `KiOption label` for the displayed selection and matching, and `accessibilityLabel` for the spoken name. The picker preserves the row content and uses the text passed as children to provide the default display and search caption. The submitted option value comes from `value`, then authored text, then `label`. Use `value=""` to submit an empty string. Give custom trailing actions an `accessibilityLabel` or `label` if their names come from internal component state. An authored caption can name the action. The row name is the fallback.
+
+A linked `KiListItem` reserves its trailing region for trailing actions. Tapping the region leaves the row's destination closed, including over passive content and disabled actions. For a composed action elsewhere inside the row, pass the same `disabled` value to the control and its `KiListItemAction` wrapper from `@kimen/react-native/ki-list-item`. The wrapper keeps the action mounted and consumes touches while disabled.
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 
 [Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
+
+`KiCopyButton` uses `accessibilityLabel`, then an explicit `label`, then the accessible caption. A textless caption keeps the localized Copy default.
 
 Import each view and its token group by tag. Supply the groups for any views
 composed together. The same groups carry each brand's light, dark and preference
@@ -138,7 +187,7 @@ variants.
 | View | Use |
 | --- | --- |
 | `KiCopyButton` | Pass the exact current `value` and an application-owned `writeClipboard` callback. The button keeps its accessible name while it announces the result. Add the button, icon and spinner token groups. |
-| `KiCodeBlock` | Pass source as text children. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
+| `KiCodeBlock` | Pass source as text children. Set `language` for TypeScript, JavaScript, JSON, or English or Spanish Gherkin highlighting. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
 | `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
 | `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
 | `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
@@ -162,19 +211,24 @@ export function CopyInvite({
 }
 ```
 
-All disclosure actions expose expanded state and keep their summary independently
-focusable. Suggestions and sources follow platform reading order. Clipboard
+Disclosure summaries stay independently focusable. iOS exposes expanded state
+on panel triggers, and Android offers named actions to open and close the
+panel. Suggestions and sources follow platform reading order. Clipboard
 controls report `onKiCopyError` when the writer is absent, throws, or rejects.
 
-Collapsed disclosure bodies stay mounted to preserve child state. A React Native
-`Modal` inside a body opens a separate window whose visibility the app owns.
-For host-driven transitions, pass the same host state to the disclosure's
-`open` prop and to `<Modal visible={open}>`. Components that emit
-`onKiToggle` also let the host follow summary activation.
-`KiToolCall` summary activation updates its inline disclosure and calls
-`onKiToolToggle` with `{ open }`. Initialization, changes to the `open` prop,
-and automatic expansion on failure are silent. Use a host-owned trigger and
-visibility state when the overlay has its own action.
+Disclosure bodies stay mounted and hidden on collapse, preserving inline
+drafts. A nested React Native `Modal` follows its owner's `visible` prop.
+Collapsing the disclosure leaves a window with independent visibility open
+until its owner dismisses it. Put a Close action inside the window and handle
+Android Back through `onRequestClose`. Both paths should set `visible` to
+`false`. [React Native Modal API](https://reactnative.dev/docs/modal)
+
+When the app owns both states, gate the window's visibility on the
+disclosure's `open` state and use the window's close handler to collapse the
+disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
+`onKiToggle` in `KiReasoning` when the summary sends `{ open }`.
+Initialization, changes to the `open` prop, and automatic expansion on
+failure are silent.
 
 See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
@@ -195,6 +249,17 @@ Completion speech comes from plain authored text or the source of a directly com
 When a native conversation announces a completed reply, it includes the state of Markdown tasks. Pass `taskCheckedLabel` and `taskUncheckedLabel` to `KiMarkdown` to localize the spoken states. The defaults are “Checked” and “Unchecked”.
 
 ## Overlays and feedback
+
+When reusing a `KiDialog`, remember the `openingId` from `onKiOpen` and
+compare it with the ID from `onKiClose` before updating the active decision.
+Both callbacks receive their detail object directly. In fullscreen,
+`onKiRequestClose` receives the same ID and can return `false` to veto the
+dismissal.
+
+Use `description` for a short visible summary. The dialog also exposes it
+through `accessibilityHint` on the dialog and its initial header target.
+VoiceOver speaks the hint when hints are enabled, and the summary remains
+available in the dialog content.
 
 Import the component and the matching theme group by tag. Supply the alert's
 and toast's glyph theme with `ki-icon`. A dismissible toast composes the pilot
@@ -251,15 +316,19 @@ function IncidentEditor() {
   applies to each drawer close request. Set `modal={false}` for an inline
   drawer that leaves sibling controls available. Use a unitless string such
   as `size="128"` for dp. A size string can also use dp, px, rem (16 dp), or
-  percent of the window axis.
+  a percentage of the usable window axis after all four insets. Percentages set
+  the side width or cap the bottom height so shorter content stays compact. Layout
+  updates when the window rotates or resizes.
 - **Popover and tooltip** measure a React Native `Pressable` trigger.
   `<KiPopover for={<Pressable>…</Pressable>}>…</KiPopover>` uses `for` for
   the trigger and `children` for the panel. Localize its native close action
   through `closeLabel`. Use the `ki-tooltip` token group alongside `ki-popover`
   for rich appearance. A plain toggletip stays inline and its trigger toggles
   it closed. A plain tooltip receives its trigger as children
-  and a supplementary `label`. Hardware focus or a long press reveals the
-  preview. A tap runs the original action. The tooltip also accepts a
+  and a supplementary `label`. A touch hold or Android hardware focus reveals
+  the preview. On hosts that deliver pointer events, mouse and pen hover also
+  reveal it. Moving onto the preview keeps it visible until the pointer leaves.
+  A tap runs the original action. The tooltip also accepts a
   `KiButton` or `KiIconButton` trigger. For a rich tooltip, pass the trigger
   through `for` and supply `heading` and direct text children.
 - **Pressable actions and popover triggers** are independently accessible.
@@ -280,6 +349,73 @@ Reduced motion keeps overlays at their final positions. Modal surfaces
 use the platform's safe area and scroll bodies that can accommodate
 larger text.
 
+### Tooltip device verification
+
+On Android, check that hardware focus on a standalone trigger and on Bold in
+a ButtonGroup shows its tooltip and that moving focus away dismisses it.
+On iPhone, check the same controls with Full Keyboard Access and verify that
+VoiceOver reads the hint and a touch hold still reveals the tooltip. The
+default iPhone Fabric build gates View focus and blur events behind the
+internal `enableImperativeFocus` flag. `focusable` allows the view to receive
+focus and does not enable those events. [Fabric focus implementation](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1877-L1903)
+· [Feature flag defaults](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h#L160-L162)
+
+### Copy control pointer verification
+
+CopyButton and CodeBlock use quaternary hover paint when the app’s native
+build dispatches pointer events. Default React Native 0.88 Android and iOS
+builds omit hover delivery. On a device with pointer dispatch enabled, use a
+mouse to enter and leave both copy actions. Compare their colors with a
+quaternary button, then check press feedback on a default build.
+[Android pointer dispatch flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/config/ReactFeatureFlags.kt)
+· [iOS pointer handler](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/React/Fabric/RCTSurfaceTouchHandler.mm#L162-L164)
+
+### Keyboard and screen-reader focus
+
+Pass `onDismissFocus` to an inline `KiAlert` or standalone `KiToast` to focus the
+next control owned by the screen. On iOS, an explicit dismiss action or
+VoiceOver escape on a toast requests the handoff even without a focus event.
+When the app dismisses an alert by changing its prop, the app owns the handoff
+if iOS has supplied no focus event. [React Native iOS focus events](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1739)
+`KiToaster` requests screen-reader focus on the next visible dismiss action and
+calls the same hook for the screen-owned keyboard handoff, even when a
+dismiss action remains. An editor target can use its React Native
+`TextInput` ref. On stock React Native 0.88, a generic `View` or `Pressable`
+does not support imperative hardware focus. The OS handles traversal for
+those controls. Android arrow destinations use `nextFocus*`, and tabs and
+radio options select on activation.
+
+`KiPopover`, `KiMenu`, `KiFabMenu`, and `KiUserMenu` accept a `portal` function. Mount its content in your
+screen's full-window overlay host so the anchored panel shares keyboard and
+screen-reader traversal with neighboring controls. The content retains the
+theme of the declaring component, including any local overrides. Dialogs and modal drawers
+use the native modal window.
+
+Use the named close action, Android Back, or VoiceOver's escape gesture to
+dismiss an overlay. A tooltip inside a modal handles the first Android Back
+while its preview is visible. Localize the tooltip's accessibility action with
+`closeLabel`. On opening a loaded FAB menu, `onKiOpen` runs after the first
+action receives its screen-reader focus request.
+
+### Accessible names in composed content
+
+Use `questionLabel` on `KiCheckboxGroup` and `KiRadioGroup` for the text of a
+question rendered elsewhere on the screen. The group combines that text with
+its own label, and each option keeps its individual name.
+
+A single direct `KiLink` child with an `href` supplies the route, appearance,
+content, and focus stop of an outer `KiLink`. A direct native `Pressable` or
+`Text` link can also run the app router through its own press handler. The
+outer link's destination and content provide the fallback when the child is absent.
+
+On Android, forward keyboard focus from the selected tab reaches its named
+passive panel. On iOS, VoiceOver reads the panel name as a heading. Full
+Keyboard Access skips the passive heading. Panels with controls keep those
+controls in the focus order. [React Native iOS focus eligibility](https://raw.githubusercontent.com/react/react-native/v0.88.1/packages/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm#L1435)
+
+Table values include the available row and column names, and cell controls
+keep their own activation.
+
 ## Data and time views
 
 See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.
@@ -295,7 +431,11 @@ Import each view from its own entry. Add the following groups from your selected
 | `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
 | `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
 
-Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device. Relative time with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date.
+Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device.
+
+`KiRelativeTime` and `KiTimelineItem` use `Intl.RelativeTimeFormat` for relative wording. When the runtime provides the formatter, `KiRelativeTime` with `sync` refreshes at wording boundaries while the app is active. Its accessible name gives the absolute date. On stock React Native 0.88 Hermes, both views show a localized absolute date from first render, including in both `numeric` modes and with `sync` enabled. [Hermes Intl constructors](https://raw.githubusercontent.com/meta/hermes/hermes-v260318099.0.5/lib/VM/JSLib/Intl.cpp#L1613-L1643)
+
+On iOS Hermes, `KiFormatNumber` can display the platform’s converted measurement when Foundation prevents compact formatting in the requested unit. A US device can show `37 mi` for `59320` meters with compact notation and zero fraction digits.
 
 Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement against a benchmark. Pass `label` to name the reading and `unit` for the displayed unit. For a supporting trend, use a short sequence in `KiSparkline` and describe the period and finding. Its neutral ink follows the selected theme scheme.
 
@@ -307,7 +447,7 @@ Use `KiMeter` with `variant="bullet"` and a `target` to show a measurement again
 </KiCalendar>
 ```
 
-Give each `KiTimelineItem` a stable React key. Keep the keys of its enclosing groups stable so React can preserve each row when groups move. Disclosure belongs to the mounted row. React reconciles the supplied tree as it would in a plain `View`. Sort your data before rendering rows to control chronology. The native `order` prop is accepted for contract parity. Connectors use registration order, then measured positions for rows in the shared vertical stack. Without stable keys, React reuses rows by position. Replacing the content at a reused position can retain its expanded details. Suspense and Activity can hide or reveal retained rows without resetting their details.
+Timeline orders declared `KiTimelineItem` rows newest first, with stable ties and undated rows last. Set `order="oldest-first"` to reverse dated chronology. Arrays and transparent fragments participate in that order. Explicit React keys preserve disclosure across row edits. Unkeyed rows are identified by their date and readable summary. Rows rendered inside custom components, Suspense or Activity keep their enclosing React boundary, so place those boundaries in the desired order. Connectors use each row’s measured position in the shared vertical stack.
 
 Timeline keeps initial history silent, including when a pending summary resolves. New rows enter a 200 ms batch at registration. At delivery, each surviving row contributes the visible text of its committed summary. The batch reads the visible Suspense branch, including direct thenables, thenables in child arrays and fragments, and nested boundaries. Put Suspense around the row to announce the resolved content when the row mounts. Put Suspense around a summary paragraph to give its branches independent visibility. The reader skips hidden Activity content and uses pre-transform layout size to identify fully clipped views and authored Text paragraphs. It follows descendants of `display: 'contents'` views and supports plain text and rich summaries. Write inline spans inside a Text paragraph. Paragraphs receive the Timeline summary tokens as defaults, and explicit Text styles take precedence. Later edits stay silent.
 

@@ -35,6 +35,7 @@ import {
   loaderBundleEvidence,
   workspaceBundlers,
 } from '../consumer-loader-bundles.mjs';
+import { workspaceCorepackHome } from '../release/consumer-install.mjs';
 import {
   createConsumerFixture,
   diagnostic,
@@ -46,6 +47,10 @@ import {
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hiddenImport = '@kimen/elements/dist/private.js';
+
+// These CLI tests exercise inputs and validation without starting a loader browser.
+const runQuickstart = (fixture, environment) =>
+  runConsumerContract(fixture, environment, 'quickstart');
 
 test('S8 the isolated fixture can reuse the workspace Corepack shim with egress disabled', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRegistration: false });
@@ -73,33 +78,150 @@ exec "$workspace_pnpm" "$@"
     if (previous === undefined) delete process.env.COREPACK_HOME;
     else process.env.COREPACK_HOME = previous;
   });
-  const result = runConsumerContract(fixture, {
+  const result = runQuickstart(fixture, {
     PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
   });
   assert.equal(result.status, 1);
   assert.match(diagnostic(result), /registration call/u);
 });
 
-test('S8 a broken quickstart still checks the installed loader during a release audit', async (t) => {
-  const fixture = await createConsumerFixture(t, { includeRegistration: false });
-  await assert.rejects(
-    executeConsumerContract(
-      {
-        'elements-tarball': fixture.elementsTarball,
-        'tokens-tarball': fixture.tokensTarball,
-        'consumer-dir': fixture.consumer,
-        'cache-dir': join(fixture.root, 'cache'),
-        report: fixture.report,
-      },
-      {
-        audit: true,
-        bundleLoaderApplications: async () => [],
-        runLoaderBundleSmoke: async () => {
-          throw new Error('injected loader failure');
-        },
-      },
+test('S8 the standalone real smoke keeps the prepared Corepack cache in the offline recipe', async (t) => {
+  const fixture = await createConsumerFixture(t, {
+    includeAnchorButton: true,
+    includeRegistration: false,
+  });
+  const bin = join(fixture.root, 'bin');
+  const prepared = join(fixture.root, 'prepared-corepack');
+  const browsers = join(fixture.root, 'empty-browsers');
+  await Promise.all([mkdir(bin), mkdir(prepared), mkdir(browsers)]);
+  await writeFile(join(prepared, 'ready'), '');
+  await writeFile(join(bin, 'workspace-corepack'), `${workspaceCorepackHome()}\n`);
+  await writeFile(join(bin, 'pinned-workspace'), `${await realpath(repositoryRoot)}\n`);
+  for (const tool of ['npm', 'pnpm']) {
+    const path = spawnSync('sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' });
+    assert.equal(path.status, 0, path.stderr);
+    await symlink(path.stdout.trim(), join(bin, `real-${tool}`));
+  }
+  await Promise.all([
+    copyFile(fixture.elementsTarball, join(bin, 'elements.tgz')),
+    copyFile(fixture.tokensTarball, join(bin, 'tokens.tgz')),
+    writeFile(
+      join(bin, 'npm'),
+      `#!/bin/sh
+if [ "$1" != pack ]; then exec "\${0%/*}/real-npm" "$@"; fi
+package="\${2##*/}"
+for destination do :; done
+cp "\${0%/*}/$package.tgz" "$destination/$package.tgz" || exit
+printf '[{"filename":"%s.tgz"}]\\n' "$package"
+`,
+      { mode: 0o755 },
     ),
+    writeFile(
+      join(bin, 'pnpm'),
+      `#!/bin/sh
+if [ "$COREPACK_ENABLE_NETWORK" != 0 ] || [ ! -f "$COREPACK_HOME/ready" ]; then
+  echo 'the smoke did not preserve the prepared Corepack cache' >&2
+  exit 91
+fi
+IFS= read -r workspace <"\${0%/*}/pinned-workspace"
+if [ "$(pwd -P)" != "$workspace" ] || [ "$2" != --dir ]; then
+  echo 'Corepack has no project pin outside the workspace without a default manager' >&2
+  exit 92
+fi
+touch "\${0%/*}/prepared-pnpm-used"
+IFS= read -r COREPACK_HOME <"\${0%/*}/workspace-corepack"
+export COREPACK_HOME
+exec "\${0%/*}/real-pnpm" "$@"
+`,
+      { mode: 0o755 },
+    ),
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [join(repositoryRoot, 'scripts/tests/consumer-contract-real-smoke.mjs')],
+    {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        COREPACK_HOME: prepared,
+        KIMEN_CACHE_ENV_READY: '1',
+        PATH: `${bin}:${process.env.PATH}`,
+        PLAYWRIGHT_BROWSERS_PATH: browsers,
+      },
+    },
+  );
+  assert.equal(result.status, 1);
+  assert.match(diagnostic(result), /registration call/u);
+  await readFile(join(bin, 'prepared-pnpm-used'));
+});
+
+test('S8 the PR packed consumer reports both quickstart and loader failures', async (t) => {
+  const fixture = await createConsumerFixture(t, { includeRegistration: false });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const runContract = (inputs) =>
+    executeConsumerContract(inputs, {
+      bundleLoaderApplications,
+      runLoaderBundleSmoke: async ({ bundles }) => {
+        assert.deepEqual(
+          bundles.map(({ bundler }) => bundler),
+          ['esbuild', 'vite'],
+        );
+        throw new Error('injected loader failure');
+      },
+    });
+
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract }),
     /registration call[\s\S]*injected loader failure/u,
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'quickstart' }, { verify, runContract }),
+    (error) =>
+      /registration call/u.test(error.message) && !/injected loader failure/u.test(error.message),
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'loader' }, { verify, runContract }),
+    (error) =>
+      /injected loader failure/u.test(error.message) && !/registration call/u.test(error.message),
+  );
+});
+
+test('S8 a missing shipped install recipe does not block the fixed packed loader install', async (t) => {
+  const fixture = await createConsumerFixture(t, { installCommands: [] });
+  const { verify, ...options } = await packConsumerCandidate(fixture);
+  const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
+  const runContract = (inputs) =>
+    executeConsumerContract(inputs, {
+      bundleLoaderApplications: async (input) => {
+        const { dependencies } = JSON.parse(
+          await readFile(join(input.consumerDirectory, 'package.json'), 'utf8'),
+        );
+        assert.deepEqual(Object.keys(dependencies), ['@kimen/elements']);
+        return bundleLoaderApplications(input);
+      },
+      runLoaderBundleSmoke: async ({ bundles }) => {
+        const failures = bundles.map(({ bundler }) => `${bundler}: injected loader failure`);
+        throw new Error(failures.join('\n'));
+      },
+    });
+
+  await assert.rejects(
+    runPackedConsumer(options, { verify, runContract }),
+    /no observed installation example[\s\S]*esbuild: injected loader failure[\s\S]*vite: injected loader failure/u,
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'quickstart' }, { verify, runContract }),
+    (error) =>
+      /no observed installation example/u.test(error.message) &&
+      !/injected loader failure/u.test(error.message),
+  );
+  await assert.rejects(
+    runPackedConsumer({ ...options, check: 'loader' }, { verify, runContract }),
+    (error) =>
+      /esbuild: injected loader failure[\s\S]*vite: injected loader failure/u.test(error.message) &&
+      !/no observed installation example/u.test(error.message),
   );
 });
 
@@ -115,7 +237,6 @@ test('S8 a failed esbuild build still runs the browser probe on the successful V
         report: fixture.report,
       },
       {
-        audit: true,
         runBrowserSmoke: async () => ({}),
         bundleLoaderApplications: (input) =>
           bundleLoaderApplications(input, {
@@ -143,6 +264,7 @@ test('S8 an invalid Elements quickstart still reports a separate packed Animatio
   const fixture = await createConsumerFixture(t, { includeRegistration: false });
   await assert.rejects(
     executeConsumerContract({
+      check: 'quickstart',
       'elements-tarball': fixture.elementsTarball,
       'tokens-tarball': fixture.tokensTarball,
       'animation-tarball': join(fixture.root, 'missing-animation.tgz'),
@@ -569,7 +691,7 @@ test('@spec:018-project-integrity-hardening S8 rejects incomplete alternative in
     importPath: hiddenImport,
     installCommands: ['npm install @kimen/elements', 'pnpm add @kimen/tokens'],
   });
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /npm install @kimen\/elements: .*absent for @kimen\/tokens/iu);
@@ -638,7 +760,7 @@ test('@spec:018-project-integrity-hardening S8 compiles and renders from each do
 test('@spec:018-project-integrity-hardening S8 rejects a physically packed llms import that is absent from package exports', async (t) => {
   const fixture = await createConsumerFixture(t, { importPath: hiddenImport });
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /not exported|non-exported|package exports/i);
@@ -656,7 +778,7 @@ test('S8 installs distinct candidate tarballs with identical input basenames', a
     await copyFile(fixture[key], path);
     fixture[key] = path;
   }
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
   assert.notEqual(result.status, 0);
   // The missing export is checked only after both tarballs were installed.
   assert.match(diagnostic(result), /non-exported|not exported/iu);
@@ -671,7 +793,7 @@ test('S8 installs distinct candidate tarballs with identical input basenames', a
 test('@spec:018-project-integrity-hardening S8 rejects unknown browser engines before consuming the candidate', async (t) => {
   const fixture = await createConsumerFixture(t);
 
-  const result = runConsumerContract(fixture, { KIMEN_BROWSER_ENGINE: 'safari' });
+  const result = runQuickstart(fixture, { KIMEN_BROWSER_ENGINE: 'safari' });
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /KIMEN_BROWSER_ENGINE.*chromium.*firefox.*webkit.*safari/iu);
@@ -682,7 +804,7 @@ test('@spec:018-project-integrity-hardening S8 rejects an llms file that is not 
   const fixture = await createConsumerFixture(t);
   await writeFile(fixture.llms, '# stale external guidance\n', 'utf8');
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /llms.*(?:tarball|packed|bytes|mismatch)/iu);
@@ -693,7 +815,7 @@ test('@spec:018-project-integrity-hardening S8 rejects installation guidance for
     installPackages: ['@kimen/elements', '@kimen/wrong'],
   });
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /installation.*@kimen\/wrong|@kimen\/wrong.*installation/iu);
@@ -703,7 +825,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a pre-populated consumer 
   const fixture = await createConsumerFixture(t);
   await writeFile(join(fixture.consumer, 'stale-lock.json'), '{}\n', 'utf8');
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /consumer directory.*(?:empty|clean)/iu);
@@ -714,7 +836,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a clean-consumer path tha
   await rm(fixture.consumer, { force: true, recursive: true });
   await symlink(fixture.home, fixture.consumer, 'dir');
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /consumer directory.*symbolic link/iu);
@@ -723,7 +845,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a clean-consumer path tha
 test('@spec:018-project-integrity-hardening S8 rejects guidance that imports registration but never calls it', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRegistration: false });
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /defineCustomElement|registration.*call/iu);
@@ -737,7 +859,7 @@ test('@spec:018-project-integrity-hardening S8 the PR candidate runner rejects a
   const { verify, ...options } = await packConsumerCandidate(fixture);
   const { runPackedConsumer } = await import('../release/packed-consumer.mjs');
   await assert.rejects(
-    runPackedConsumer(options, { verify }),
+    runPackedConsumer({ ...options, check: 'quickstart' }, { verify }),
     /must include a registration call to the imported defineCustomElement/u,
   );
 });
@@ -753,6 +875,11 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
       schemaVersion: 1,
       installationExamples: [{ command, packages }],
       installationRuns: [{ command, manager, status: 'passed' }],
+      loaderInstallation: {
+        command: 'npm install @kimen/elements',
+        manager: 'npm',
+        status: 'passed',
+      },
       packages: packages.map((name) => ({ name, source: 'tarball', workspaceLinked: false })),
       snippets: [{ index: 1, language: 'ts', status: 'passed' }],
       loader: ['esbuild', 'vite'].map((bundler) => ({
@@ -784,6 +911,35 @@ test('S8 both release and PR reject Yarn in otherwise complete packed consumer e
   assert.deepEqual(
     await runPackedConsumer(options, { verify, runContract: async () => evidence('npm') }),
     evidence('npm'),
+  );
+  const { loader: bothBundles, loaderInstallation, ...quickstart } = evidence('npm');
+  const { schemaVersion, packages } = quickstart;
+  const loaderReport = {
+    schemaVersion,
+    loaderInstallation,
+    packages: packages.slice(0, 1),
+    loader: bothBundles,
+  };
+  assert.deepEqual(
+    await runPackedConsumer(
+      { ...options, check: 'quickstart' },
+      { verify, runContract: async () => quickstart },
+    ),
+    quickstart,
+  );
+  assert.deepEqual(
+    await runPackedConsumer(
+      { ...options, check: 'loader' },
+      { verify, runContract: async () => loaderReport },
+    ),
+    loaderReport,
+  );
+  await assert.rejects(
+    runPackedConsumer(
+      { ...options, check: 'loader' },
+      { verify, runContract: async () => ({ ...loaderReport, loader: [] }) },
+    ),
+    /incomplete packed loader evidence/u,
   );
   const [esbuild, vite] = evidence('npm').loader;
   for (const loader of [
@@ -850,7 +1006,10 @@ test('S3 both bundlers detect an undisplayed dialog in the initial packed loader
   }).then(
     () => assert.fail('loader should reject the inlined dialog'),
     (error) =>
-      assert.match(error.message, /^pnpm add .*: inlined dialog rejected by both bundlers$/u),
+      assert.match(
+        error.message,
+        /^Packed Elements loader: inlined dialog rejected by both bundlers$/u,
+      ),
   );
 });
 
@@ -897,7 +1056,7 @@ test('S3 both bundlers reject a packed button implementation reached by startup 
 test('@spec:018-project-integrity-hardening S8 rejects a minified bare runtime import whose export target is absent', async (t) => {
   const fixture = await createConsumerFixture(t, { includeRuntime: false });
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /runtime.*(?:absent|missing|export target)/iu);
@@ -923,7 +1082,7 @@ test('@spec:018-project-integrity-hardening S8 rejects a tarball whose llms entr
 test('@spec:018-project-integrity-hardening S8 rejects an elements tarball that omits its documented llms file', async (t) => {
   const fixture = await createConsumerFixture(t, { packedLlms: false });
 
-  const result = runConsumerContract(fixture);
+  const result = runQuickstart(fixture);
 
   assert.notEqual(result.status, 0);
   assert.match(diagnostic(result), /packed llms|llms.*(?:missing|tarball)/iu);

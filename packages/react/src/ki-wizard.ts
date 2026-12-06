@@ -20,6 +20,8 @@ export type KiWizardEvents = {
 
 export const KiWizard: StencilReactComponent<KiWizardElement, KiWizardEvents, Components.KiWizard> = /*@__PURE__*/ createComponent<KiWizardElement, KiWizardEvents, Components.KiWizard>({
     tagName: 'ki-wizard',
+    mutableProps: ["current"],
+    propResetData: "{\"defaults\":{\"backLabel\":\"Back\",\"chooseLabel\":\"Choose\",\"countLabel\":\"Step {current} of {total}\",\"currentLabel\":\"Current\",\"doneLabel\":\"Completed\",\"errorLabel\":\"Check this step\",\"finishLabel\":\"Finish\",\"integerLabel\":\"Enter a whole number.\",\"label\":\"Setup\",\"linear\":true,\"maxLengthLabel\":\"Enter no more than {limit} characters.\",\"minLengthLabel\":\"Enter at least {limit} characters.\",\"nextLabel\":\"Next\",\"upcomingLabel\":\"Not started\"},\"attributes\":{\"steps\":null}}",
     elementClass: KiWizardElement,
     events: {
       onKiStepChange: 'ki-step-change',

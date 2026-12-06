@@ -148,13 +148,8 @@ function browserShard(rows, label) {
       fail(`${label} records ${suite} outside the final Chromium shard`);
     }
   }
-  const packedRows = rows.filter(({ id }) => id.startsWith('packed-consumer:'));
-  if (
-    last
-      ? packedRows.length !== 1 || packedRows[0].id !== `packed-consumer:${engine}`
-      : packedRows.length !== 0
-  ) {
-    fail(`${label} must record the packed ${engine} consumer only in the final shard`);
+  if (rows.some(({ id }) => id.startsWith('packed-consumer:'))) {
+    fail(`${label} embeds a packed consumer row in ordinary shard evidence`);
   }
   for (const { id } of rows) {
     if (
@@ -177,11 +172,39 @@ function browserShard(rows, label) {
 // browser job. Returns the composed current-run evidence text.
 export function composeReleaseGateEvidence({ core, browser }) {
   const coreRows = parseRows(core, 'core evidence');
+  const candidates = coreRows.filter(({ id }) => id.startsWith('release-candidate:'));
+  const candidate = candidates[0];
+  const digest = /^release-candidate:([0-9a-f]{64})$/u.exec(candidate?.id)?.[1];
+  if (
+    candidates.length !== 1 ||
+    candidate.origin !== 'core' ||
+    candidate.status !== 'green' ||
+    !digest
+  ) {
+    fail('core evidence must record exactly one green candidate digest');
+  }
   if (!Array.isArray(browser) || browser.length === 0) fail('no browser evidence was given');
   const shards = new Map(RELEASE_BROWSER_ENGINES.map((engine) => [engine, new Map()]));
   const browserRows = [];
+  const packed = new Set();
   for (const { label, source } of browser) {
     const rows = parseRows(source, label);
+    if (rows[0].origin === 'packed-browser') {
+      const match = /^packed-consumer:([a-z]+)(?::(.*))?$/u.exec(rows[0].id);
+      const engine = match?.[1];
+      if (
+        rows.length !== 1 ||
+        !RELEASE_BROWSER_ENGINES.includes(engine) ||
+        rows[0].status !== 'green'
+      ) {
+        fail(`${label} must record exactly one green packed consumer result`);
+      }
+      if (match[2] !== digest) fail(`${label} does not match the candidate digest ${digest}`);
+      if (packed.has(engine)) fail(`${engine} packed consumer is recorded twice`);
+      packed.add(engine);
+      browserRows.push(rows[0]);
+      continue;
+    }
     const shard = browserShard(rows, label);
     const { engine, index } = shard;
     const engineShards = shards.get(engine);
@@ -224,6 +247,9 @@ export function composeReleaseGateEvidence({ core, browser }) {
         `release\tvisual-comparisons:${engine}:${scope}:${String(compared)}/${String(total)}\tgreen`,
       );
     }
+  }
+  for (const engine of RELEASE_BROWSER_ENGINES) {
+    if (!packed.has(engine)) fail(`no packed consumer evidence for ${engine}`);
   }
   for (const id of requiredCore) {
     const records = coreRows.filter((row) => row.id === id);
@@ -273,7 +299,7 @@ export async function runComposeCli({
   });
   await writeFile(options.output, evidence, 'utf8');
   stdout.write(
-    `release gate evidence: ${String(options.browser.length)} browser shards across ${RELEASE_BROWSER_ENGINES.join(', ')}; ${BROWSER_GATE_EVIDENCE_ID} green\n`,
+    `release gate evidence: ${RELEASE_BROWSER_ENGINES.join(', ')} browser shards and packed consumers verified; ${BROWSER_GATE_EVIDENCE_ID} green\n`,
   );
   return evidence;
 }

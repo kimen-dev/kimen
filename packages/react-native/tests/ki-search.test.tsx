@@ -1,10 +1,14 @@
 // @native:ki-search
 // @spec:099-ki-search
 
+import { renderAuthoredForm } from './authored-form-support.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { startTransition, useState } from 'react';
-import { AccessibilityInfo, I18nManager, Text } from 'react-native';
+import { AccessibilityInfo, BackHandler, I18nManager, Platform, Text } from 'react-native';
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as inputTokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { KiSearch } from '@kimen/react-native/ki-search';
 import { KiSearchSuggestion } from '@kimen/react-native/ki-search-suggestion';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-search';
@@ -459,4 +463,96 @@ it('S10 S14 honors a host close after the host echoed a local search opening', a
   await view.rerender(themed(sample(true), { groups }));
   await view.rerender(themed(sample(false), { groups }));
   expect(screen.queryByRole('option')).toBeNull();
+});
+
+it('S9 S10 handles Android Back in the docked search without leaving the screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const addBackHandler = jest.spyOn(BackHandler, 'addEventListener').mockClear();
+  const clear = jest.fn();
+  await renderThemed(<KiSearch mode="docked" open value="dialog" onKiClear={clear} />, { groups });
+  const search = screen.getByRole('searchbox');
+  const pressBack = async () => {
+    const back = addBackHandler.mock.calls.at(-1)?.[1];
+    expect(back).toBeDefined();
+    await act(() => {
+      expect(back?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
+    });
+  };
+  await pressBack();
+  expect(search).toHaveDisplayValue('');
+  expect(search).toHaveProp('accessibilityState', expect.objectContaining({ expanded: true }));
+  expect(clear).toHaveBeenCalledTimes(1);
+  await pressBack();
+  expect(search).toHaveProp('accessibilityState', expect.objectContaining({ expanded: false }));
+  expect(clear).toHaveBeenCalledTimes(1);
+});
+
+it('S15 S16 submits the current query and resets to the starting query', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" />, groups);
+  await fireEvent.changeText(screen.getByRole('searchbox', { name: 'Find' }), 'Rome');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Rome' } });
+  await form.reset();
+  expect(await form.entries()).toEqual([['q', '']]);
+});
+
+it('S15 submits the displayed query after an edit with no host echo', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input.props.value).toBe('Paris');
+  await form.submit();
+  expect(form.submitted).toHaveBeenCalledWith({ values: { q: 'Paris' } });
+});
+
+it('S16 restores the host query on reset after a local edit', async () => {
+  const form = await renderAuthoredForm(<KiSearch name="q" label="Find" value="Rome" />, groups);
+  const input = screen.getByRole('searchbox', { name: 'Find' });
+  await fireEvent.changeText(input, 'Paris');
+  expect(input).toHaveProp('value', 'Paris');
+  await form.reset();
+  expect(input).toHaveProp('value', 'Rome');
+  await form.submit();
+  expect(form.submitted.mock.calls).toEqual([[{ values: { q: 'Rome' } }]]);
+});
+
+it('S28 repaints the docked search bar and a medium input with matching hover fill and edge', async () => {
+  const surface = (field: ReturnType<typeof searchEditor>) => {
+    let node = field.parent;
+    while (node && !styles(node).borderColor) node = node.parent;
+    if (!node) throw new Error('Expected the editor surface');
+    return node;
+  };
+  await renderThemed(
+    <>
+      <KiSearch mode="docked" />
+      <KiInput label="Reference" size="md" />
+    </>,
+    { groups: [tokens, inputTokens] },
+  );
+  const search = surface(searchEditor('docked'));
+  const input = surface(screen.getByLabelText('Reference'));
+  const rest = styles(search).borderColor;
+  await fireEvent(search, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(search).borderColor).not.toBe(rest);
+  await fireEvent(input, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+  expect(styles(search)).toMatchObject({
+    backgroundColor: styles(input).backgroundColor,
+    borderColor: styles(input).borderColor,
+  });
+});
+
+it('S19 paints the increased-contrast focus outline around the search field', async () => {
+  await renderThemed(<KiSearch mode="docked" />, { groups, theme: increasedTheme });
+  const field = screen.getByRole('searchbox');
+  await fireEvent(field, 'focus');
+  const tokens = increasedTheme().tokens;
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        outlineColor: tokens['ki-focus-ring-color'],
+        outlineWidth: tokens['ki-focus-ring-width'],
+      }),
+    ]),
+  );
 });
