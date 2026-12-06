@@ -1415,6 +1415,39 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
+  async function withNativeDialog<T>(host: HTMLElement, observe: () => Promise<T>): Promise<T> {
+    const native = document.createElement('dialog');
+    const content = [...host.childNodes];
+    native.append(...content);
+    document.body.append(native);
+    try {
+      native.show();
+      return await observe();
+    } finally {
+      native.close();
+      host.append(...content);
+      native.remove();
+    }
+  }
+
+  async function nativeTabOrder(
+    host: HTMLElement,
+    first: HTMLElement,
+    stops: readonly Element[],
+  ): Promise<Element[]> {
+    return withNativeDialog(host, async () => {
+      first.focus();
+      const observed: Element[] = [];
+      for (let step = 0; step < 20 && observed.length < stops.length; step++) {
+        await userEvent.tab();
+        const active = activeElementDeep();
+        if (active && stops.includes(active) && !observed.includes(active)) observed.push(active);
+      }
+      expect(observed).toHaveLength(stops.length);
+      return observed;
+    });
+  }
+
   it.each(['render', 'cancel'] as const)(
     'S7 S25 keeps later dialogs behind a deferred presentation until %s',
     async (settlement) => {
@@ -1706,13 +1739,22 @@ describe('ki-dialog in a real browser', () => {
         const player = el.querySelector(tag);
         if (!player) throw new Error('Missing native player');
         const action = requireEl(el, 'button');
-        await openDialog(el);
         await waitFor(
           () => player.readyState >= HTMLMediaElement.HAVE_METADATA,
           'native media controls have loaded',
         );
+        const nativeEntries = await withNativeDialog(el, async () => {
+          const entries: boolean[] = [];
+          for (const backward of [false, true]) {
+            action.focus();
+            await userEvent.tab({ shift: backward });
+            entries.push(activeElementDeep() === player);
+          }
+          return entries;
+        });
+        await openDialog(el);
 
-        for (const backward of [false, true]) {
+        for (const [direction, backward] of [false, true].entries()) {
           action.focus();
           let defaultTab = false;
           action.addEventListener(
@@ -1723,7 +1765,7 @@ describe('ki-dialog in a real browser', () => {
             { once: true },
           );
           await tabTo(player, backward);
-          expect(defaultTab).toBe(backward === leading);
+          expect(defaultTab).toBe(nativeEntries[direction]);
           await traverseMediaControls(player, backward);
           expect(activeElementDeep()).toBe(action);
         }
@@ -1824,24 +1866,26 @@ describe('ki-dialog in a real browser', () => {
     const end = requireEl(el, 'button:nth-of-type(2)');
     const area = requireEl(el, 'area');
     await el.querySelector('img')?.decode();
-    await openDialog(el);
     await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
+    const order = await nativeTabOrder(el, start, [player, area, end]);
+    await openDialog(el);
 
     for (const backward of [false, true]) {
-      (backward ? end : start).focus();
-      if (!backward) await tabTo(area);
-      await tabTo(player, backward);
-      await tabTo(player, backward);
-      for (let step = 0; step < 20 && activeElementDeep() === player; step++) {
-        await userEvent.tab({ shift: backward });
+      start.focus();
+      const targets = backward ? [...order].reverse() : order;
+      for (const target of [...targets, start]) {
+        if (activeElementDeep() === player) {
+          await traverseMediaControls(player, backward);
+          expect(activeElementDeep()).toBe(target);
+        } else {
+          await tabTo(target, backward);
+        }
       }
-      expect(activeElementDeep()).toBe(backward ? area : end);
-      if (backward) await tabTo(start, true);
     }
     await el.close();
   });
 
-  it('S24 visits an image-map link before the button between its image and map', async () => {
+  it('S24 follows native order when a button separates an image from its map', async () => {
     cleanup();
     const el = await mountDialog(
       {},
@@ -1863,13 +1907,12 @@ describe('ki-dialog in a real browser', () => {
     const area = requireEl(root, 'area');
     const button = requireEl(el, 'button');
     const details = requireEl(root, 'button');
+    const order = await nativeTabOrder(el, button, [area, details]);
     await openDialog(el);
     button.focus();
-    await tabTo(area);
-    await tabTo(details);
+    for (const target of order) await tabTo(target);
     await tabTo(button);
-    await tabTo(details, true);
-    await tabTo(area, true);
+    for (const target of [...order].reverse()) await tabTo(target, true);
     await tabTo(button, true);
   });
 
