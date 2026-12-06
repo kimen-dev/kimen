@@ -31,7 +31,7 @@ it('S2 Home follows the rendered week before and after a live locale finishes lo
     await expect.element(heading).toHaveAccessibleName('Sunday');
     (day(18).element() as HTMLElement).focus();
     fixture.firstElementChild?.setAttribute('locale', 'en-GB-u-rg-usca');
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await expect.element(heading).toHaveAccessibleName('Monday');
     await expectFocused(day(18));
     await userEvent.keyboard('{Home}');

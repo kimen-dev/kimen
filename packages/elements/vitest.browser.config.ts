@@ -404,6 +404,11 @@ export default defineConfig({
         datePickerSubdivisionChunkRequested: defineBrowserCommand(({ page }) => {
           return subdivisionChunkHolds.get(page)?.requested ?? false;
         }),
+        waitForDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
+          const hold = subdivisionChunkHolds.get(page);
+          if (!hold) throw new Error('The date-picker subdivision request is not held');
+          return await hold.started;
+        }),
         releaseDatePickerSubdivisionChunk: defineBrowserCommand(async ({ page }) => {
           const hold = subdivisionChunkHolds.get(page);
           subdivisionChunkHolds.delete(page);

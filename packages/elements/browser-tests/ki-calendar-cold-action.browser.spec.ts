@@ -25,7 +25,7 @@ it('S2 S9 S12 retries on F2 and keeps the event action focused when the week red
     document.head.append(styles);
     document.body.append(fixture);
 
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     const heading = page.getByRole('columnheader').first();
     await expect.element(heading).toHaveAccessibleName('Monday');
     await commands.releaseDatePickerSubdivisionChunk();
@@ -37,7 +37,7 @@ it('S2 S9 S12 retries on F2 and keeps the event action focused when the week red
     (cell.element() as HTMLElement).focus();
     await userEvent.keyboard('{F2}');
     await expectFocused(cell.getByRole('button', { name: /Planning/u }));
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(heading).toHaveAccessibleName('Monday');
     await expectFocused(release);
