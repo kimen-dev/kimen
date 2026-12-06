@@ -8,8 +8,8 @@ import { nativeThemeExports } from '../../packages/react-native/scripts/tokens/t
 import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
 // The train's lazy native presentations add emitted chunks and declarations.
-// The measured archive is 1_038_165 B gzip and 4_539_680 B unpacked.
-const limits = { size: 1_038_229, unpackedSize: 4_539_744 };
+// The founder approved 64 B above the 1_038_718 B CI gzip measurement on 2026-12-06.
+const limits = { size: 1_038_782, unpackedSize: 4_539_744 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;

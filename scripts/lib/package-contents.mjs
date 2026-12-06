@@ -162,7 +162,8 @@ export const packageContentRules = Object.freeze({
     // The train measures 1,432,593 B packed and 5,614,876 B unpacked.
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
     // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
-    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_636_342 }),
+    // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
+    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     mapsEveryModule: true,

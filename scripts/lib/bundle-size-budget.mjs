@@ -1259,12 +1259,12 @@ const CONSUMER_MCP_APPS_ROUND_THREE_SHARED_DELTAS = {
 
 // The combined Catalog validator, SSR controls and consumer live-update renderer
 // exceed these derived caps with bundled zlib. Each raised cap leaves 64 B.
-// The founder approved the final full gzip and form Brotli caps on 2026-12-06.
+// The founder approved the final MCP Apps and MCP startup caps on 2026-12-06.
 const TRAIN2_SHARED_DELTAS = {
-  mcpApps: { gzip: 556 },
+  mcpApps: { gzip: 556, brotli: 224 },
   mcpAppsData: { raw: 651, gzip: 278 },
   mcpAppsForm: { gzip: 93, brotli: 705 },
-  mcpServer: { gzip: 550, brotli: 691 },
+  mcpServer: { gzip: 772, brotli: 691 },
   genuiHost: { raw: 103, gzip: 73, brotli: 84 },
 };
 
