@@ -1,3 +1,5 @@
+/** @typedef {typeof import('playwright')} Playwright */
+
 /**
  * Chromium preflight validates the full browser, which uses a separate
  * executable from Playwright's default Chromium Headless Shell.

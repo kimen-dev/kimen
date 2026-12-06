@@ -162,9 +162,142 @@ contrast on rendered UI in your browser suite.
    fills under more contrast. Assert that the fills are opaque in both
    schemes and that relevant surfaces drop their backdrop blur.
 
-## Coming soon: build from DTCG
+## Compile your DTCG sources
 
-The supported route for a consumer-owned theme today is the CSS workflow above.
+Install `@kimen/tokens` in your app. Put the following files alongside each
+other. The app supplies its own ink and density, and explicitly starts from
+Kimen's onmars defaults for the tokens it leaves alone.
+
+```json title="kimen-theme.json"
+{
+  "version": 1,
+  "name": "field-notes",
+  "base": "onmars",
+  "sources": ["common.tokens.json"],
+  "light": [],
+  "dark": ["dark.tokens.json"],
+  "contrast": { "light": ["contrast.tokens.json"], "dark": [] },
+  "reducedTransparency": { "light": ["opaque.tokens.json"], "dark": [] },
+  "density": { "default": [], "compact": ["compact.tokens.json"], "touch": [] },
+  "output": { "css": "dist/theme.css", "compiled": "dist/theme.json" }
+}
+```
+
+```json title="common.tokens.json"
+{
+  "app": {
+    "ink": { "$type": "color", "$value": "#062d25" }
+  },
+  "ki": {
+    "text": {
+      "high-em": { "$type": "color", "$value": "{app.ink}" }
+    }
+  }
+}
+```
+
+```json title="dark.tokens.json"
+{
+  "app": {
+    "ink": { "$type": "color", "$value": "#f1fff8" }
+  }
+}
+```
+
+```json title="contrast.tokens.json"
+{
+  "ki": {
+    "contrast-more": {
+      "text": {
+        "supporting": { "$type": "color", "$value": "#001a14" }
+      }
+    }
+  }
+}
+```
+
+```json title="opaque.tokens.json"
+{
+  "ki": {
+    "reduced-transparency": {
+      "surface": {
+        "primary-tint": { "$type": "color", "$value": "#dceee4" }
+      }
+    }
+  }
+}
+```
+
+```json title="compact.tokens.json"
+{
+  "ki": {
+    "density": {
+      "space-scale": { "$type": "number", "$value": 0.8 }
+    }
+  }
+}
+```
+
+```sh title="Build and check"
+pnpm exec kimen-tokens build-theme kimen-theme.json
+pnpm exec kimen-tokens check-theme --contrast dist/theme.css
+```
+
+All paths are relative to the config. The JSON config has version `1` and
+requires all the fields shown. Use empty arrays for layers you leave at their
+defaults. Pick a lowercase, hyphen-separated name for the compiled theme.
+Set `"base": null` to supply all the public tokens yourself.
+
+- `sources` applies to both schemes. The `light` and `dark` files override
+  that layer for each scheme. Preference files override the corresponding
+  `ki.contrast-more.*` and `ki.reduced-transparency.*` public mode tokens.
+  More contrast activates both preferences.
+- Each `density` entry supplies only document-inherited density tokens.
+  The default layer establishes what a nested `data-ki-density="default"`
+  restores. Compact and touch start with those values, apply any selected
+  baseline's adjustments, and then apply your overrides.
+- Use DTCG JSON groups with `$type`, `$value` and curly-brace aliases.
+  A file may declare helper tokens under an app-owned namespace. Kimen
+  declarations and aliases use the published DTCG paths. Within one layer,
+  define each path once. The CSS supports the same scheme-dependent
+  colors and composite color parts as Kimen's own stylesheets.
+
+Import `dist/theme.css` after `@kimen/tokens/css/core` and any per-tag
+sheets you load. The generated sheet supplies the app-wide defaults on the
+document and on nested theme roots. Its `name` identifies the compiled
+data. Use the same scheme, preference and density attributes shown above.
+For example, the following region pins dark mode and sets compact density.
+
+```html
+<section data-ki-theme="field-notes" data-ki-color-scheme="dark" data-ki-density="compact">
+  <ki-button type="button">Save field notes</ki-button>
+</section>
+```
+
+The build and `check-theme --contrast` run the same checks. Verification
+requires complete public token coverage and the compiler's rule format.
+It checks both schemes with default preferences, reduced transparency and
+more contrast. It uses 4.5:1 for text, 3:1 for graphical roles and control
+boundaries, and checks that `--ki-surface-base` is opaque independently of
+those ratios. Run the check on the generated CSS before bundling or minifying
+it. For partial or hand-authored CSS, use `check-theme` and your rendered
+browser checks.
+
+### Compiled data for platform tooling
+
+The second output, `dist/theme.json`, supplies the input for native theme
+projection. The version-1 object has `version`, `name`, and `profiles`.
+The 18 profile keys have the form `scheme/density/mode`. Schemes are
+`light` and `dark`. Densities are `default`, `compact` and `touch`.
+Modes are `default`, `reduced-transparency` and `contrast-more`. Each
+profile maps public kebab-cased token names, such as `ki-text-high-em`,
+to a resolved DTCG `{ "type": "color", "value": "#062d25" }` entry. It
+preserves composite values and units for the target platform to project.
+Legacy tokens without a DTCG type have `type: null`.
+
+Node-based build tooling can import `buildTheme` from
+`@kimen/tokens/build-theme`. It accepts a config path, writes the same
+two files and returns the `CompiledConsumerTheme` object.
 
 ## Coming soon: native themes
 

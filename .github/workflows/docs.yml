@@ -12,6 +12,8 @@ on:
     paths:
       - 'site/**'
       - 'scripts/build-site.sh'
+      - 'scripts/tests/consumer-theme.test.mjs'
+      - 'scripts/tests/fixtures/consumer-theme.mjs'
       - 'packages/tokens/**'
       - 'packages/elements/**'
       - 'packages/animation/**'
@@ -86,6 +88,9 @@ jobs:
 
       - name: Execute the MCP Apps consumer guide with packed packages
         run: pnpm --filter @kimen/adapter-mcp-apps test:consumer
+
+      - name: Execute the consumer theme guide with packed tokens
+        run: node --test scripts/tests/consumer-theme.test.mjs
 
       - name: Build docs site
         run: pnpm --filter @kimen/docs build
