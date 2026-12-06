@@ -983,10 +983,37 @@ it.skipIf(server.browser !== 'chromium')(
       <form><ki-textarea name="draft" label="Draft" value="R" maxlength="3"
         maxlength-mode="hard"></ki-textarea>
         <button type="button">Done</button></form>
+      <form><textarea aria-label="Native draft" maxlength="3">R</textarea></form>
     `);
     const form = fixture.querySelector('form');
     const host = fixture.querySelector<TextField>('ki-textarea');
     if (!form || !host) throw new Error('Missing textarea form');
+    const nativeTextbox = page.getByRole('textbox', { name: 'Native draft' });
+    const nativeControl = nativeTextbox.element() as HTMLTextAreaElement;
+    const nativeForm = nativeControl.form;
+    if (!nativeForm) throw new Error('Missing reference textarea form');
+    const compositionEnd = ({ data, isTrusted }: CompositionEvent) => ({ data, isTrusted });
+    const nativeEnded = vi.fn(compositionEnd);
+    nativeControl.value = 'A';
+    await nativeTextbox.click();
+    nativeControl.setSelectionRange(1, 1);
+    nativeControl.addEventListener('compositionend', nativeEnded);
+    await commands.textareaComposition('k');
+    expect(nativeControl.value).toBe('Ak');
+    const nativeReset = vi.fn();
+    nativeControl.addEventListener(
+      'beforeinput',
+      (event) => {
+        if (!event.isComposing || event.data !== 'か') return;
+        nativeForm.reset();
+        nativeReset(event.isTrusted, nativeControl.value);
+      },
+      { once: true },
+    );
+    await commands.textareaComposition('か', true);
+    expect(nativeReset).toHaveBeenCalledExactlyOnceWith(true, 'R');
+    expect(nativeEnded).toHaveBeenCalledOnce();
+
     const textbox = page.getByRole('textbox', { name: 'Draft' });
     await expect.element(textbox).toHaveValue('R');
     host.value = 'A';
@@ -997,7 +1024,7 @@ it.skipIf(server.browser !== 'chromium')(
     const editorInputs = vi.fn<(event: Event) => void>();
     const editorDrafts: string[] = [];
     const hostInputs = vi.fn<(event: Event) => void>();
-    const ended = vi.fn();
+    const ended = vi.fn(compositionEnd);
     const committed: string[] = [];
     control.addEventListener(
       'input',
@@ -1038,9 +1065,9 @@ it.skipIf(server.browser !== 'chromium')(
     );
     expect(editorDrafts[1]).toContain('か');
     expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
-    expect(ended).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ data: 'か', isTrusted: true }),
-    );
+    // The browser owns the final composition event and its payload after
+    // a synchronous reset. The component must preserve that native event.
+    expect(ended.mock.results).toEqual(nativeEnded.mock.results);
     await expect.element(textbox).toHaveValue('R');
     expect(new FormData(form).get('draft')).toBe('R');
     expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
