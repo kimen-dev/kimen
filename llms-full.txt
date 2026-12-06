@@ -1668,9 +1668,9 @@ content and label lines of this two-line choice.
 </ki-button>
 ```
 
-## Links that must work without JavaScript
+## Links and submit buttons that must work without JavaScript
 
-Load the anchor stylesheet with the button tokens in the page CSS. If you
+Load the button stylesheet with the button tokens in the page CSS. If you
 already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
 
 ```css
@@ -1681,14 +1681,21 @@ already load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.
 
 ```html
 <a href="/start" data-ki-button="primary" data-ki-size="lg">Get started</a>
+
+<form action="/preferences" method="post">
+  <label>Display name <input name="displayName" required></label>
+  <button type="submit" data-ki-button="primary">Save preferences</button>
+</form>
 ```
 
-The anchor follows its `href` on click or Enter. An empty or unrecognized
-`data-ki-button` value uses the secondary palette. Size defaults to `md`
-and tone to `neutral`. The anchor follows regional density and the reader's
-reduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap
-the label in a `span` to match the button's icon spacing. For disabled,
-loading, or toggle actions, use `ki-button`.
+The anchor follows its `href` on click or Enter. A native button keeps its
+HTML behavior for `type="submit"`, `type="reset"`, or `type="button"`.
+Use the native `disabled` attribute for an unavailable action. An empty or
+unrecognized `data-ki-button` value uses the secondary palette. Size defaults
+to `md` and tone to `neutral`. Both elements follow regional density and the
+reader's reduced-motion preference. When adding an inline SVG or `ki-icon`
+child, wrap the label in a `span` to match the button's icon spacing. Use
+`ki-button` for loading and toggle actions.
 
 Attributes:
 - `command` ("close" | "request-close" | "show-modal" | undefined): Dialog action to run for `commandfor`. Use `show-modal` to open, `close` for direct dismissal, or `request-close` for guarded dismissal. Choose a command for local dialog control and omit it for other actions.
@@ -5717,7 +5724,9 @@ Below 600 CSS pixels the modal fills the window and keeps its heading and
 actions visible above the scrollable body. At wider widths `Save` moves to
 the centered dialog's footer. Handle `ki-confirm` to save the form and call
 `close()` after success. In fullscreen, call `preventDefault()` on
-`ki-close` to veto Escape or the header close button while editing.
+`ki-close` to veto Escape or the header close button while editing. Check
+`detail.phase === 'request'` and match `detail.openingId` to the opening from
+`ki-open` before vetoing the request.
 
 When importing the dialog directly, register `ki-button` to use the themed
 confirmation button. A single-element import still provides a native
@@ -5727,9 +5736,10 @@ Attributes:
 - `close-label` (string, default 'Close'): Accessible name for the fullscreen close button. Localize it or describe the effect of dismissing, for example "Discard and close".
 - `close-on-backdrop` (boolean, default false): Opts into backdrop light-dismiss. Omit this attribute for critical confirmations. When to use: low-risk dialogs where an outside click may safely dismiss. When NOT to use: destructive confirmations or decisions that should not be lost to a stray click; omit the attribute entirely rather than setting it to `"false"`.
 - `confirm-label` (string | undefined): Label for the optional confirmation button. Use an action verb such as "Save". The button is in the fullscreen header or the centered footer.
+- `description` (string | undefined): Short visible text that gives assistive technology additional context. Use a brief sentence that complements the heading. Blank values clear it.
 - `fullscreen` ("always" | "compact" | "never", default 'never'): Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
 - `heading` (string, required): Visible dialog title and accessible-name source. Always provide a heading; an empty value intentionally leaves the native dialog unnamed. When to use: name the interrupting decision, for example "Delete account?". When NOT to use: do not omit it for production dialogs; APG modal dialogs require an accessible name.
-- `open` (boolean, default false): Reflected live modal state. Add it or call `show()` to open; remove it or call `close()` to close. When open, the native dialog enters the top layer and the page behind is inert. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not set the internal native `<dialog open>` attribute; the host attribute is the only public source of truth.
+- `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
 
 Slots:
 - (default): Dialog body content.
@@ -5743,8 +5753,9 @@ Parts:
 - `heading`: Visible h2 title, rendered only when `heading` is non-empty.
 
 Events:
-- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and focus restoration. A veto has no effect there, and the event can fire without a gesture.
+- `ki-close` (CustomEvent<KiDialogCloseDetail>): Call `preventDefault()` to veto fullscreen Escape or the header close button, which report `escape` and `method` respectively. On every other path (centered Escape, backdrop, invoker commands, `close()` or clearing `open`) the event reports after close and any applicable focus restoration. Use `detail.phase` to distinguish a fullscreen dismissal request from a completion. Compare its opening ID with the one from `ki-open` before updating the active decision.
 - `ki-confirm` (CustomEvent<void>): The user activated the confirmation button. Handle validation, submission and dismissal in the application.
+- `ki-open` (CustomEvent<KiDialogOpenDetail>): Announces the opening ID when the dialog becomes modal. Keep the ID of the active decision to correlate a later `ki-close` with that decision.
 
 Methods:
 - `close()` (Promise<void>): Closes the dialog and reports `method`. No-op when already closed. Equivalent to removing the host `open` attribute. Footer actions never close automatically; wire them to this method or an invoker command. When to use: resolve footer actions, programmatic dismissals, and application-controlled cancellation. When NOT to use: do not use for Escape or backdrop bookkeeping; those paths set their own close reasons.
@@ -12202,7 +12213,7 @@ CSS custom properties:
 
 ### ki-select
 
-A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element.
+A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it.
 
 When to use: choose exactly one value from a known closed list, especially
 when there are roughly five or more choices or space is limited.
@@ -12261,7 +12272,7 @@ Attributes:
 - `placeholder` (string, default ''): Text shown while no option is selected. When NOT to use: do not use it as a replacement for `label`.
 - `required` (boolean, default false): Requires a non-empty submitted value. The platform validation message is donated by a hidden native select.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed trigger size (`--ki-select-{size}-*` tokens): the trigger is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and indicator; the label and help text follow in three steps. The listbox and its options keep their size. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
-- `value` (string, default ''): Live projection of the selected option value, or `""` when unselected. Assigning it selects the first matching option silently; the attribute is the reset/default declaration and is not updated by user commits.
+- `value` (string, default ''): Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
 
 Slots:
 - (default): `ki-option` data children. They do not paint; rows are mirrored.
@@ -14338,7 +14349,7 @@ inline with it.
 
 Attributes:
 - `disabled` (boolean, default false): Prevents selection by every modality and exposes the unavailable state.
-- `selected` (boolean, default false): Output-only selected state written by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
+- `selected` (boolean, default false): Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab-panel`. The first tab with a value owns it; later duplicates render but are not selectable.
 
 Slots:
@@ -15012,14 +15023,14 @@ Attributes:
 - `autocomplete` (string | undefined): Autofill detail token forwarded to the native textarea. When to use: expose entry purpose such as `street-address` when available. When NOT to use: omit when no valid autofill purpose applies.
 - `custom-error` (string | undefined): An error of the application's own, such as a server-side verdict on the submitted text ("This title is taken"). While it holds text the field is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting at the person's next change of the text, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for `required` or a length limit the field enforces itself; `error-text` words those. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
 - `disabled` (boolean, default false): Disables editing, focus, validation and form-data contribution. When to use: make a field temporarily unavailable. When NOT to use: do not use disabled for readonly review text that should submit.
-- `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it the browser's own message shows, in the browser's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+- `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: what to write, or how long. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
 - `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
 - `maxlength-mode` ("hard" | "soft" | undefined, default 'soft'): Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
-- `minlength` (number | undefined, minimum 0, maximum 2147483647): Native minimum length in UTF-16 code units for a nonempty user edit. When to use: require a minimum number of characters in an answer.
+- `minlength` (number | undefined, minimum 0, maximum 2147483647): Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
 - `name` (string | undefined): Form-data key used when the textarea submits with a form. When to use: provide for fields whose text must be included in FormData. When NOT to use: omit for display-only or client-only fields.
 - `placeholder` (string | undefined): Hint shown while the textarea is empty. When to use: add an example or short formatting hint. When NOT to use: do not use placeholder as the accessible name or required instruction.
 - `readonly` (boolean, default false): Makes the textarea focusable and selectable while rejecting edits. When to use: show submitted or policy text that should still be included in form data. When NOT to use: do not use readonly to remove a field from submission; use disabled.
@@ -15689,7 +15700,7 @@ Attributes:
 - `dismissible` (boolean, default true): Shows the dismiss button, a ghost `ki-icon-button` named by `dismiss-label`. Escape still dismisses a focused toast without it. When to use: keep it on unless the toast leaves on its own and the page offers no other way to read it again. When NOT to use: do not turn it off on a toast that waits for the person.
 - `duration` (number | undefined, minimum 0): How long the toast stays, in milliseconds, before it leaves on its own; `0` keeps it until it is dismissed. Ignored (treated as `0`) when the toast holds an action or its tone is `danger`. Unset, or not a finite number of zero or more, it is 5000. The time stops while the pointer rests on the toaster, while focus is inside it, or while the page is hidden, and continues with what was left. Changing it restarts the time. When to use: give a longer message more time. When NOT to use: do not shorten it below what a person needs to read the message.
 - `heading` (string | undefined): Optional bold first line, inside the live region. Empty strings render no heading. It is a `strong` element, never a document heading. When to use: a short label for the event ("Changes saved"). When NOT to use: do not use it for page structure.
-- `queued` (boolean, default false): Output-only state written by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
+- `queued` (boolean, default false): State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Picks the icon and its ink, and the live-region urgency: `danger` exposes `role="alert"` and never leaves on its own; `neutral`, `info`, `success`, `warning`, absent and unrecognized values expose `role="status"`. The surface and the text look the same in every tone. Unknown values render neutral. When to use: choose the tone that describes what happened. When NOT to use: do not use tone for emphasis; a lasting failure belongs in `ki-alert`.
 
 Slots:

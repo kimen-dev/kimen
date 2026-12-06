@@ -7091,7 +7091,7 @@
         }
       ],
       "usage": {
-        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nFor script-free HTML, use `<a data-ki-button href=\"/start\">Get started</a>` (see the ki-button docs).\nWith JavaScript, `href` on `ki-button` renders a native link after registration.\nEnter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n\n## Links that must work without JavaScript\n\nLoad the anchor stylesheet with the button tokens in the page CSS. If you\nalready load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.\n\n```css\n@import '@kimen/tokens/css/core';\n@import '@kimen/tokens/css/ki-button';\n@import '@kimen/tokens/css/anchor-button';\n```\n\n```html\n<a href=\"/start\" data-ki-button=\"primary\" data-ki-size=\"lg\">Get started</a>\n```\n\nThe anchor follows its `href` on click or Enter. An empty or unrecognized\n`data-ki-button` value uses the secondary palette. Size defaults to `md`\nand tone to `neutral`. The anchor follows regional density and the reader's\nreduced-motion preference. When adding an inline SVG or `ki-icon` child, wrap\nthe label in a `span` to match the button's icon spacing. For disabled,\nloading, or toggle actions, use `ki-button`.\n"
+        "examples": "A standalone primary action:\n\n```html\n<ki-button variant=\"primary\">Save</ki-button>\n```\n\nIn momentary mode `type` defaults to `submit`. Use `type=\"button\"` for an independent action inside a form.\n\n```html\n<form>\n  <ki-button type=\"button\">Cancel</ki-button>\n  <ki-button variant=\"primary\">Save changes</ki-button>\n</form>\n```\n\nFor script-free HTML, use `<a data-ki-button href=\"/start\">Get started</a>` (see the ki-button docs).\nWith JavaScript, `href` on `ki-button` renders a native link after registration.\nEnter follows it, it never submits its form, and `target=\"_blank\"` without `rel` gets `rel=\"noreferrer noopener\"`.\n\n```html\n<ki-button variant=\"primary\" href=\"/start\">Get started</ki-button>\n```\n\nUse `toggle` for a persistent action. `selected` sets the starting state and each activation changes `aria-pressed` while keeping the label. Toggle mode acts independently of form submission and reset, regardless of `type`.\n\n```html\n<ki-button id=\"pin\" variant=\"outline\" toggle selected>Pin</ki-button>\n<script type=\"module\">\n  const button = document.getElementById('pin');\n  button.addEventListener('ki-change', ({ detail: { selected } }) => {\n    console.log('Pinned', selected);\n  });\n</script>\n```\n\nEnabled outline actions use `--ki-button-outline-hover-bg`,\n`--ki-button-outline-hover-fg` and `--ki-button-outline-hover-border` on hover.\nUnselected filled and quiet toggles use `--ki-button-toggle-unselected-hover-overlay`.\nA selected toggle keeps its fill on hover. Use `--ki-button-outline-selected-border`\nto set the selected outline edge.\n\nProgrammatic writes to `selected` are silent. A parent coordinating several toggles can listen for their bubbling `ki-change` events and update their `selected` values together.\n\nOpen a dialog with `command=\"show-modal\"` and its ID in `commandfor`. The\ndialog and invoker share a document or shadow root. The command takes\nprecedence over form submission or reset.\n\n```html\n<ki-button commandfor=\"draft-preview\" command=\"show-modal\">Preview draft</ki-button>\n<ki-dialog id=\"draft-preview\" heading=\"Draft preview\">\n  This draft is visible only to you.\n  <ki-button slot=\"footer\" commandfor=\"draft-preview\" command=\"close\">Done</ki-button>\n</ki-dialog>\n```\n\nProgrammatic creation after registration; string attributes and properties are interchangeable:\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-button';\n\ndefineCustomElement();\n\nconst saveButton = document.createElement('ki-button');\nsaveButton.setAttribute('type', 'button');\nsaveButton.textContent = 'Save';\ndocument.body.append(saveButton);\n```\n\nThe leading and trailing slots use `--ki-button-{size}-icon-size` for their\nbox and for a directly slotted `ki-icon` glyph. The button token takes\nprecedence over an explicit `size` on that icon.\n\nWhile the action a button started is in progress, set `loading` on it instead of `disabled`: it keeps its width and focus, ignores further activation (it neither submits nor resets its form), draws a spinner in place of its label and announces `loading-label` (default \"Loading\") as a polite status message. Clear it when the action ends:\n\n```html\n<form id=\"profile\">\n  <ki-button variant=\"primary\" loading-label=\"Saving\">Save changes</ki-button>\n</form>\n<script type=\"module\">\n  const form = document.getElementById('profile');\n  const save = form.querySelector('ki-button');\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    save.loading = true;\n    try {\n      await fetch('/profile', { method: 'POST', body: new FormData(form) });\n    } finally {\n      save.loading = false;\n    }\n  });\n</script>\n```\n\nA button or link fits its content by default. Set `--ki-button-inline-size`\nto `100%` to fill the containing block. The alignment tokens start-align the\ncontent and label lines of this two-line choice.\n\n```html\n<style>\n  .choice {\n    --ki-button-inline-size: 100%;\n    --ki-button-justify-content: start;\n    --ki-button-text-align: start;\n  }\n</style>\n<ki-button class=\"choice\" variant=\"outline\" toggle>\n  <strong>Starter</strong><br />One agent, one repository\n</ki-button>\n```\n\n## Links and submit buttons that must work without JavaScript\n\nLoad the button stylesheet with the button tokens in the page CSS. If you\nalready load `@kimen/tokens/css`, add only `@kimen/tokens/css/anchor-button`.\n\n```css\n@import '@kimen/tokens/css/core';\n@import '@kimen/tokens/css/ki-button';\n@import '@kimen/tokens/css/anchor-button';\n```\n\n```html\n<a href=\"/start\" data-ki-button=\"primary\" data-ki-size=\"lg\">Get started</a>\n\n<form action=\"/preferences\" method=\"post\">\n  <label>Display name <input name=\"displayName\" required></label>\n  <button type=\"submit\" data-ki-button=\"primary\">Save preferences</button>\n</form>\n```\n\nThe anchor follows its `href` on click or Enter. A native button keeps its\nHTML behavior for `type=\"submit\"`, `type=\"reset\"`, or `type=\"button\"`.\nUse the native `disabled` attribute for an unavailable action. An empty or\nunrecognized `data-ki-button` value uses the secondary palette. Size defaults\nto `md` and tone to `neutral`. Both elements follow regional density and the\nreader's reduced-motion preference. When adding an inline SVG or `ki-icon`\nchild, wrap the label in a `span` to match the button's icon spacing. Use\n`ki-button` for loading and toggle actions.\n"
       },
       "props": [
         {
@@ -11210,7 +11210,23 @@
           "docsTags": []
         }
       ],
-      "listeners": [],
+      "listeners": [
+        {
+          "event": "keydown",
+          "capture": true,
+          "passive": false
+        },
+        {
+          "event": "pointerdown",
+          "capture": true,
+          "passive": true
+        },
+        {
+          "event": "click",
+          "capture": true,
+          "passive": false
+        }
+      ],
       "styles": [],
       "slots": [
         {
@@ -29895,6 +29911,11 @@
           "passive": false
         },
         {
+          "event": "click",
+          "capture": false,
+          "passive": false
+        },
+        {
           "event": "keydown",
           "capture": false,
           "passive": false
@@ -31731,7 +31752,7 @@
         }
       ],
       "usage": {
-        "examples": "A modal confirmation. `heading` names the dialog and actions go in the `footer`\nslot. Each invoker uses the dialog's ID within the same document or shadow root.\n\n```html\n<ki-button commandfor=\"confirm-dialog\" command=\"show-modal\" tone=\"danger\">Delete draft</ki-button>\n<ki-dialog heading=\"Delete draft?\" id=\"confirm-dialog\">\n  <p>This permanently removes the draft.</p>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"request-close\" autofocus>Cancel</ki-button>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"close\" tone=\"danger\" variant=\"primary\">Delete</ki-button>\n</ki-dialog>\n```\n\n`close` dismisses the dialog. `request-close` first gives the dialog a chance\nto cancel the request. After an accepted close command, the opening button\nregains focus and `ki-close` reports `detail.reason: 'command'`. `show()` and\n`close()` remain available for programmatic control.\n\n\n## Edit a longer form\n\n```html\n<ki-button commandfor=\"event-details\" command=\"show-modal\">Add event</ki-button>\n<ki-dialog id=\"event-details\" heading=\"New event\" fullscreen=\"compact\"\n  confirm-label=\"Save\" close-label=\"Discard and close\">\n  <ki-input label=\"Title\"></ki-input>\n  <ki-input label=\"Date\"></ki-input>\n</ki-dialog>\n```\n\nBelow 600 CSS pixels the modal fills the window and keeps its heading and\nactions visible above the scrollable body. At wider widths `Save` moves to\nthe centered dialog's footer. Handle `ki-confirm` to save the form and call\n`close()` after success. In fullscreen, call `preventDefault()` on\n`ki-close` to veto Escape or the header close button while editing.\n\nWhen importing the dialog directly, register `ki-button` to use the themed\nconfirmation button. A single-element import still provides a native\nconfirmation button with the same label and event.\n"
+        "examples": "A modal confirmation. `heading` names the dialog and actions go in the `footer`\nslot. Each invoker uses the dialog's ID within the same document or shadow root.\n\n```html\n<ki-button commandfor=\"confirm-dialog\" command=\"show-modal\" tone=\"danger\">Delete draft</ki-button>\n<ki-dialog heading=\"Delete draft?\" id=\"confirm-dialog\">\n  <p>This permanently removes the draft.</p>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"request-close\" autofocus>Cancel</ki-button>\n  <ki-button slot=\"footer\" commandfor=\"confirm-dialog\" command=\"close\" tone=\"danger\" variant=\"primary\">Delete</ki-button>\n</ki-dialog>\n```\n\n`close` dismisses the dialog. `request-close` first gives the dialog a chance\nto cancel the request. After an accepted close command, the opening button\nregains focus and `ki-close` reports `detail.reason: 'command'`. `show()` and\n`close()` remain available for programmatic control.\n\n\n## Edit a longer form\n\n```html\n<ki-button commandfor=\"event-details\" command=\"show-modal\">Add event</ki-button>\n<ki-dialog id=\"event-details\" heading=\"New event\" fullscreen=\"compact\"\n  confirm-label=\"Save\" close-label=\"Discard and close\">\n  <ki-input label=\"Title\"></ki-input>\n  <ki-input label=\"Date\"></ki-input>\n</ki-dialog>\n```\n\nBelow 600 CSS pixels the modal fills the window and keeps its heading and\nactions visible above the scrollable body. At wider widths `Save` moves to\nthe centered dialog's footer. Handle `ki-confirm` to save the form and call\n`close()` after success. In fullscreen, call `preventDefault()` on\n`ki-close` to veto Escape or the header close button while editing. Check\n`detail.phase === 'request'` and match `detail.openingId` to the opening from\n`ki-open` before vetoing the request.\n\nWhen importing the dialog directly, register `ki-button` to use the themed\nconfirmation button. A single-element import still provides a native\nconfirmation button with the same label and event.\n"
       },
       "props": [
         {
@@ -31771,7 +31792,7 @@
             "resolved": "boolean",
             "references": {}
           },
-          "mutable": true,
+          "mutable": false,
           "attr": "close-on-backdrop",
           "reflectToAttr": true,
           "docs": "Opts into backdrop light-dismiss. Omit this attribute for critical\nconfirmations.\nWhen to use: low-risk dialogs where an outside click may safely dismiss.\nWhen NOT to use: destructive confirmations or decisions that should not be\nlost to a stray click; omit the attribute entirely rather than setting it\nto `\"false\"`.",
@@ -31804,6 +31825,32 @@
           "attr": "confirm-label",
           "reflectToAttr": true,
           "docs": "Label for the optional confirmation button. Use an action verb such as\n\"Save\". The button is in the fullscreen header or the centered footer.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": true,
+          "docs": "Short visible text that gives assistive technology additional context.\nUse a brief sentence that complements the heading. Blank values clear it.",
           "docsTags": [],
           "values": [
             {
@@ -31890,7 +31937,7 @@
           "mutable": true,
           "attr": "open",
           "reflectToAttr": true,
-          "docs": "Reflected live modal state. Add it or call `show()` to open; remove it or\ncall `close()` to close. When open, the native dialog enters the top layer\nand the page behind is inert.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not set the internal native `<dialog open>` attribute;\nthe host attribute is the only public source of truth.",
+          "docs": "Requested modal state. Set it or call `show()` to open; clear it or\ncall `close()` to close. An in-progress presentation settles before the\ndialog applies the latest request. The host attribute mirrors the request.\nAn accepted dismissal clears it before the exit settles.\nWhen to use: bind application state to the dialog's modal lifecycle.\nWhen NOT to use: do not manipulate the presentation directly.",
           "docsTags": [
             {
               "name": "default",
@@ -31905,8 +31952,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         }
       ],
       "methods": [
@@ -31973,7 +32020,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and focus restoration. A veto has\nno effect there, and the event can fire without a gesture.",
+          "docs": "Call `preventDefault()` to veto fullscreen Escape or the header close\nbutton, which report `escape` and `method` respectively. On every other\npath (centered Escape, backdrop, invoker commands, `close()` or clearing\n`open`) the event reports after close and any applicable focus restoration.\nUse `detail.phase` to distinguish a fullscreen dismissal request from a\ncompletion. Compare its opening ID with the one from `ki-open` before\nupdating the active decision.",
           "docsTags": []
         },
         {
@@ -31988,6 +32035,26 @@
           "cancelable": false,
           "composed": true,
           "docs": "The user activated the confirmation button. Handle validation, submission\nand dismissal in the application.",
+          "docsTags": []
+        },
+        {
+          "event": "ki-open",
+          "detail": "KiDialogOpenDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "KiDialogOpenDetail",
+            "resolved": "KiDialogOpenDetail",
+            "references": {
+              "KiDialogOpenDetail": {
+                "location": "local",
+                "path": "src/components/ki-dialog/ki-dialog.tsx",
+                "id": "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail"
+              }
+            }
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Announces the opening ID when the dialog becomes modal. Keep the ID of\nthe active decision to correlate a later `ki-close` with that decision.",
           "docsTags": []
         }
       ],
@@ -40538,9 +40605,6 @@
         "ki-alert": [
           "ki-icon"
         ],
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-date-picker": [
           "ki-icon"
         ]
@@ -41567,7 +41631,6 @@
         "ki-meter",
         "ki-mobile-nav-item",
         "ki-notification-center",
-        "ki-number-input",
         "ki-pagination",
         "ki-plan",
         "ki-plan-step",
@@ -41722,9 +41785,6 @@
           "ki-icon"
         ],
         "ki-notification-center": [
-          "ki-icon"
-        ],
-        "ki-number-input": [
           "ki-icon"
         ],
         "ki-pagination": [
@@ -56194,13 +56254,8 @@
         "ki-form",
         "ki-wizard-step"
       ],
-      "dependencies": [
-        "ki-icon"
-      ],
+      "dependencies": [],
       "dependencyGraph": {
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-form": [
           "ki-number-input"
         ],
@@ -67124,7 +67179,7 @@
       "filePath": "src/components/ki-select/ki-select.tsx",
       "encapsulation": "shadow",
       "tag": "ki-select",
-      "docs": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.",
+      "docs": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -67486,7 +67541,7 @@
           "mutable": true,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "Live projection of the selected option value, or `\"\"` when unselected.\nAssigning it selects the first matching option silently; the attribute is\nthe reset/default declaration and is not updated by user commits.",
+          "docs": "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value.",
           "docsTags": [
             {
               "name": "default",
@@ -77042,7 +77097,7 @@
           "mutable": false,
           "attr": "selected",
           "reflectToAttr": true,
-          "docs": "Output-only selected state written by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
+          "docs": "Selected state written only by `ki-tabs`. Set the group's `value`\nto choose an initial tab; author-set `selected` is overwritten.",
           "docsTags": [
             {
               "name": "default",
@@ -80227,7 +80282,7 @@
           "mutable": false,
           "attr": "error-text",
           "reflectToAttr": true,
-          "docs": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`. Say how to\nfix the answer. Without it the browser's own message shows, in the\nbrowser's language. An error set with `custom-error` or\n`setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
+          "docs": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
           "docsTags": [],
           "values": [
             {
@@ -80356,7 +80411,7 @@
           "name": "maxlengthErrorText",
           "type": "string | undefined",
           "complexType": {
-            "original": "string",
+            "original": "string | undefined",
             "resolved": "string | undefined",
             "references": {}
           },
@@ -80366,11 +80421,14 @@
           "docs": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
           "docsTags": [
             {
+              "name": "attributeReflects",
+              "text": "Supplied values"
+            },
+            {
               "name": "default",
               "text": "'Shorten the text to fit the character limit.'"
             }
           ],
-          "default": "'Shorten the text to fit the character limit.'",
           "values": [
             {
               "type": "string"
@@ -80381,8 +80439,9 @@
           ],
           "optional": true,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true,
+          "default": "'Shorten the text to fit the character limit.'"
         },
         {
           "name": "maxlengthMode",
@@ -80432,7 +80491,7 @@
           "mutable": false,
           "attr": "minlength",
           "reflectToAttr": true,
-          "docs": "Native minimum length in UTF-16 code units for a nonempty user edit.\nWhen to use: require a minimum number of characters in an answer.",
+          "docs": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
           "docsTags": [
             {
               "name": "minimum",
@@ -80705,8 +80764,8 @@
           ],
           "optional": false,
           "required": false,
-          "getter": false,
-          "setter": false
+          "getter": true,
+          "setter": true
         }
       ],
       "methods": [],
@@ -84191,7 +84250,7 @@
           "mutable": true,
           "attr": "queued",
           "reflectToAttr": true,
-          "docs": "Output-only state written by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.",
+          "docs": "State written only by an enclosing `ki-toaster`: true while the\ntoast waits for a place. A queued toast renders nothing, is absent from\nthe accessibility tree and its time does not run. Authors do not set it;\nthe toaster overwrites it.",
           "docsTags": [
             {
               "name": "default",
@@ -92212,9 +92271,6 @@
           "ki-textarea",
           "ki-input"
         ],
-        "ki-number-input": [
-          "ki-icon"
-        ],
         "ki-date-picker": [
           "ki-icon"
         ]
@@ -92717,9 +92773,6 @@
           "ki-date-picker",
           "ki-textarea",
           "ki-input"
-        ],
-        "ki-number-input": [
-          "ki-icon"
         ],
         "ki-date-picker": [
           "ki-icon"
@@ -96502,8 +96555,13 @@
       "path": "src/components/ki-diagram/ki-diagram.tsx"
     },
     "src/components/ki-dialog/ki-dialog.tsx::KiDialogCloseDetail": {
-      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n}",
+      "declaration": "export interface KiDialogCloseDetail {\n  /** Dismissal path: programmatic, Escape, opt-in backdrop, or an invoker command. The fullscreen close button uses `method`. */\n  reason: KiDialogCloseReason;\n  /** ID supplied by the dialog for this opening. Optional for authored legacy events. */\n  openingId?: number;\n  /** A fullscreen dismissal request or a finished dismissal. Present on web dialog events. */\n  phase?: 'request' | 'completion';\n}",
       "docstring": "Event payload for `ki-close`.",
+      "path": "src/components/ki-dialog/ki-dialog.tsx"
+    },
+    "src/components/ki-dialog/ki-dialog.tsx::KiDialogOpenDetail": {
+      "declaration": "export interface KiDialogOpenDetail {\n  /** Identifies this opening of the dialog instance. Compare with the ID on `ki-close`. */\n  openingId: number;\n}",
+      "docstring": "Event payload for `ki-open`.",
       "path": "src/components/ki-dialog/ki-dialog.tsx"
     },
     "src/components/ki-diff/ki-diff.tsx::KiDiffLayout": {
