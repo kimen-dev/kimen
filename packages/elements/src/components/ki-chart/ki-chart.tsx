@@ -355,19 +355,25 @@ export class KiChart {
     const rtl = this.host.matches(':dir(rtl)');
     const width = tooltip.offsetWidth;
     const height = tooltip.offsetHeight;
-    const offset = Number.parseFloat(
+    const tokenOffset = Number.parseFloat(
       getComputedStyle(tooltip).getPropertyValue('--ki-tooltip-offset'),
     );
+    const offset = Number.isFinite(tokenOffset) ? tokenOffset : 8;
     const position = resolveOverlayPosition({
       placement: 'top',
       dir: rtl ? 'rtl' : 'ltr',
       triggerRect: { left, top, right: left, bottom: top, width: 0, height: 0 },
       popupRect: { left: 0, top: 0, right: width, bottom: height, width, height },
       viewport: { width: plot.clientWidth, height: plot.clientHeight },
-      offset: Number.isFinite(offset) ? offset : 8,
+      offset,
     });
+    // Keep the Sankey tooltip above the endpoints on both sides of the flow.
+    const labels = this.type === 'sankey' && svg?.querySelector('.plot-labels');
+    const y = labels
+      ? Math.min(position.y, labels.getBoundingClientRect().top - plotRect.top - height - offset)
+      : position.y;
     tooltip.style.insetInlineStart = `${String(rtl ? plot.clientWidth - position.x - width : position.x)}px`;
-    tooltip.style.insetBlockStart = `${String(position.y)}px`;
+    tooltip.style.insetBlockStart = `${String(y)}px`;
   }
 
   connectedCallback() {
