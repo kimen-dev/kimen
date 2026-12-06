@@ -903,7 +903,10 @@
       ]
     },
     "mcp-server": {
-      "mcp-server-browser": ["packages/mcp-server/tests/animation-browser.spec.ts"]
+      "mcp-server-browser": [
+        "packages/mcp-server/tests/animation-browser.spec.ts",
+        "packages/mcp-server/tests/consumer-view.browser.spec.ts"
+      ]
     }
   },
   "firefox": {

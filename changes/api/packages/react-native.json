@@ -192,6 +192,24 @@
       },
       "target": "./dist/genui-inventory.js"
     },
+    "./genui-offer": {
+      "declaration": "./dist/types/react-native/src/genui-offer.d.ts",
+      "symbols": {
+        "NativeGenUiOffer": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeGenUiOffer {\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly options: GenUiOptions;\n    readonly validate: (spec: unknown) => RenderResult;\n}"
+        },
+        "createNativeGenUiOffer": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function createNativeGenUiOffer(supplied: GenUiOptions & {\n    readonly catalog: Catalog;\n}, loadedThemeGroups: readonly NativeComponentTag[]): NativeGenUiOffer;"
+        }
+      },
+      "target": "./dist/genui-offer.js"
+    },
     "./genui/all": {
       "declaration": "./dist/types/react-native/src/generated/genui-all.d.ts",
       "symbols": {

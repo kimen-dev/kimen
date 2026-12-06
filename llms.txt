@@ -221,6 +221,7 @@ methods, CSS custom properties and examples.
 - [@kimen/emitter](https://kimen.dev/llms/emitter.md): Configure ANY LLM to emit valid Kimen UI specs: derive a system prompt, a catalog-specialized JSON Schema (with provider-strict lowerings) or a tool definition from the catalog in use — built-in or registered — and close the reliability loop with normalization and a single-round repair message.
 - [@kimen/adapter-a2ui](https://kimen.dev/llms/adapter-a2ui.md): Your agent runtime speaks the A2UI protocol and its surfaces should render as Kimen components with the guardrail enforced.
 - [@kimen/adapter-mcp-apps](https://kimen.dev/llms/adapter-mcp-apps.md): You ship an MCP server and want tool results to render as interactive Kimen surfaces in MCP Apps (SEP-1865) hosts.
+- [@kimen/mcp-server](https://kimen.dev/llms/mcp-server.md): Connect an MCP agent to the vocabulary your project offers.
 
 ## Guides
 

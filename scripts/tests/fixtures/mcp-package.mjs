@@ -5,15 +5,26 @@ const binary = 'dist/kimen-mcp.mjs';
 export const mcpFixtureFields = {
   license: 'Apache-2.0',
   bin: { 'kimen-mcp': `./${binary}` },
-  files: [binary, 'dist/animation', 'COMPAT.md', 'NOTICE'],
-  peerDependencies: { 'playwright-core': '1.65.1' },
-  peerDependenciesMeta: { 'playwright-core': { optional: true } },
+  exports: { '.': { types: './dist/types/server.d.ts', import: `./${binary}` } },
+  files: [binary, 'dist/animation', 'dist/types/server.d.ts', 'COMPAT.md', 'NOTICE'],
+  peerDependencies: {
+    '@kimen/catalog': 'workspace:*',
+    '@modelcontextprotocol/server': '^2.4.0',
+    'playwright-core': '1.65.1',
+  },
+  peerDependenciesMeta: {
+    '@kimen/catalog': { optional: true },
+    '@modelcontextprotocol/server': { optional: true },
+    'playwright-core': { optional: true },
+  },
   devDependencies: { '@kimen/catalog': 'workspace:*' },
 };
 
 export async function writeMcpFixtureFiles(directory, version, bundledPackages = []) {
   const animation = join(directory, 'dist/animation');
   await mkdir(animation, { recursive: true });
+  await mkdir(join(directory, 'dist/types'), { recursive: true });
+  await writeFile(join(directory, 'dist/types/server.d.ts'), 'export {};\n');
   await Promise.all(
     ['job.js', 'render.js', 'custom.js', 'custom-worker.js'].map((file) =>
       writeFile(join(animation, file), 'export {};\n'),

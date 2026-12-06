@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "rootDir": "src/api",
+    "outDir": "dist/types"
+  },
+  "files": ["src/api/server.ts"],
+  "include": []
+}

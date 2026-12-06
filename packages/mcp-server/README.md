@@ -232,3 +232,15 @@ The browser integration suite uses the already-installed Chromium. Set
 ```sh
 KIMEN_REQUIRE_ANIMATION_BROWSER=1 KIMEN_SKIP_ANIMATION_BROWSER=0 pnpm exec nx run @kimen/mcp-server:test-browser --skipNxCache --parallel=1
 ```
+
+## Serve an app catalog
+
+Import `createKimenServer` from `@kimen/mcp-server` and pass `{ catalog }`
+for discovery and guarded validation. Add `surface` with a matching offline
+artifact from `@kimen/adapter-mcp-apps/surface-artifact` to serve an interactive
+MCP Apps View. For native discovery, pass the effective catalog and offer from
+`createNativeGenUiOffer`. Use the SDK transport to connect each server instance.
+TypeScript programs use the catalog and MCP SDK declarations from their installs.
+
+[Your components with Kimen](https://kimen.dev/docs/guides/your-components/#connect-agents-to-your-catalog)
+shows a complete example and the `formatCatalogMarkdown` export for agent docs.

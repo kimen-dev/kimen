@@ -13,8 +13,8 @@ order, which is also the order the candidate records them in:
 1. `@kimen/elements`
 2. `@kimen/tokens`
 3. `@kimen/animation`
-4. `@kimen/mcp-server`
-5. `@kimen/catalog`
+4. `@kimen/catalog`
+5. `@kimen/mcp-server`
 6. `@kimen/emitter`
 7. `@kimen/adapter-a2ui`
 8. `@kimen/adapter-mcp-apps`

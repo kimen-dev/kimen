@@ -10,6 +10,7 @@
  * concerns, FR-011). No DOM, no network, no model calls, no protocol
  * vocabulary.
  */
+export { formatCatalogMarkdown } from './catalog-markdown.js';
 export { normalizeEmission, repairPrompt } from './emission.js';
 export type { Derivation, EmitterIssue, EmitterIssueCode } from './issues.js';
 export { catalogPrompt } from './prompt.js';

@@ -1152,7 +1152,7 @@ describe('agent surfaces', () => {
     );
   });
 
-  it('S2 shipped GenUI sources describe the catalog, the emitter and both adapters from real exports', async () => {
+  it('S2 shipped GenUI sources describe the catalog, the emitter, both adapters and the server from real exports', async () => {
     const { genUi, packages } = await readWorkspaceGenUi();
 
     expect(genUi.packages.map((entry) => entry.directory)).toEqual([
@@ -1160,6 +1160,7 @@ describe('agent surfaces', () => {
       'packages/emitter',
       'packages/adapter-a2ui',
       'packages/adapter-mcp-apps',
+      'packages/mcp-server',
     ]);
     expect(validateGenUiSurfaces(genUi, packages)).toEqual([]);
     expect(genUi.packages.flatMap((entry) => entry.entryPoints.map(({ name }) => name))).toEqual(
@@ -1168,6 +1169,7 @@ describe('agent surfaces', () => {
         'renderUiSpec',
         'createStreamingRenderer',
         'catalogPrompt',
+        'formatCatalogMarkdown',
         'uiSpecJsonSchema',
         'uiSpecTool',
         'normalizeEmission',
@@ -1177,6 +1179,7 @@ describe('agent surfaces', () => {
         'declareToolSurface',
         'surfaceToolResult',
         'createSurfaceBridge',
+        'createKimenServer',
       ]),
     );
 
@@ -1185,6 +1188,7 @@ describe('agent surfaces', () => {
     expect(section).toContain('### @kimen/emitter');
     expect(section).toContain('### @kimen/adapter-a2ui');
     expect(section).toContain('### @kimen/adapter-mcp-apps');
+    expect(section).toContain('### @kimen/mcp-server');
   });
 
   it('S4 runBuildSurfaces rejects a GenUI entry point missing from its package entry module', async () => {

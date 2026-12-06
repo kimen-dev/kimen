@@ -13,7 +13,11 @@ export default defineConfig({
     // the reference MCP client: the shipped artifact is what is tested.
     environment: 'node',
     include: ['tests/**/*.spec.ts'],
-    exclude: [...configDefaults.exclude, 'tests/animation-browser.spec.ts'],
+    exclude: [
+      ...configDefaults.exclude,
+      'tests/animation-browser.spec.ts',
+      'tests/consumer-view.browser.spec.ts',
+    ],
     testTimeout: 30_000,
   },
 });

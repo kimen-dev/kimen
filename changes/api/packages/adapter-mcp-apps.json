@@ -361,7 +361,7 @@
           "kinds": [
             "value"
           ],
-          "signature": "export declare function defineKimenSurface(options?: KimenSurfaceOptions): KimenSurface;"
+          "signature": "export declare function defineKimenSurface(options?: KimenSurfaceOptions): KimenSurface & {\n    readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;\n};"
         },
         "isSupportedProtocolVersion": {
           "kinds": [

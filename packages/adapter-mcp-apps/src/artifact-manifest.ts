@@ -68,7 +68,17 @@ export interface KimenSurfaceArtifact {
   readonly version: string;
 }
 
-const manifests = /* @__PURE__ */ new WeakMap<KimenSurfaceArtifact, SurfaceArtifactManifest>();
+// Separate bundled copies of the adapter still share artifact provenance in one realm.
+const manifestsKey = Symbol.for('kimen.mcp-apps.artifacts.v1');
+
+function manifests(): WeakMap<KimenSurfaceArtifact, SurfaceArtifactManifest> {
+  const existing: unknown = Reflect.get(globalThis, manifestsKey);
+  if (existing instanceof WeakMap)
+    return existing as WeakMap<KimenSurfaceArtifact, SurfaceArtifactManifest>;
+  const map = new WeakMap<KimenSurfaceArtifact, SurfaceArtifactManifest>();
+  Object.defineProperty(globalThis, manifestsKey, { value: map });
+  return map;
+}
 
 export function bindSurfaceArtifact(
   document: string,
@@ -76,12 +86,19 @@ export function bindSurfaceArtifact(
   manifest: SurfaceArtifactManifest,
 ): KimenSurfaceArtifact {
   const artifact = Object.freeze({ document, version }) as KimenSurfaceArtifact;
-  manifests.set(artifact, manifest);
+  manifests().set(artifact, manifest);
   return artifact;
 }
 
-export function surfaceArtifactManifest(artifact: KimenSurfaceArtifact): SurfaceArtifactManifest {
-  const manifest = manifests.get(artifact);
+export function surfaceArtifactManifest(
+  artifact: KimenSurfaceArtifact,
+  version: string,
+): SurfaceArtifactManifest {
+  const manifest = manifests().get(artifact);
   if (!manifest) throw new TypeError('Expected an MCP Apps artifact built or read by the adapter');
+  if (manifest.adapterVersion !== version)
+    throw new TypeError(
+      'MCP Apps artifact version differs from the adapter version. Rebuild the View.',
+    );
   return manifest;
 }

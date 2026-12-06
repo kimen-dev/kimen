@@ -694,7 +694,7 @@ describe('language-model index and documents', () => {
     expect(packaged).not.toContain('@kimen/catalog');
   });
 
-  it('S13 the committed repository index links the catalog, the emitter and both adapters', async () => {
+  it('S13 the committed repository index links the catalog, the emitter, both adapters and the server', async () => {
     const [index, genUi] = await Promise.all([
       readFile(new URL('llms.txt', workspaceRoot), 'utf8'),
       readWorkspaceGenUi(),
@@ -706,9 +706,10 @@ describe('language-model index and documents', () => {
       '@kimen/emitter',
       '@kimen/adapter-a2ui',
       '@kimen/adapter-mcp-apps',
+      '@kimen/mcp-server',
     ]);
     expect(guides.map((link) => link.url)).toEqual(
-      ['catalog', 'emitter', 'adapter-a2ui', 'adapter-mcp-apps'].map(
+      ['catalog', 'emitter', 'adapter-a2ui', 'adapter-mcp-apps', 'mcp-server'].map(
         (name) => `https://kimen.dev/llms/${name}.md`,
       ),
     );

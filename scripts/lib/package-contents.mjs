@@ -95,6 +95,7 @@ export const packageContentRules = Object.freeze({
     unmappedModules: Object.freeze([]),
     assets: Object.freeze([
       'COMPAT.md',
+      'dist/types/server.d.ts',
       // These resources are loaded from the packaged directory on tool calls.
       'dist/animation/job.js',
       'dist/animation/render.js',
