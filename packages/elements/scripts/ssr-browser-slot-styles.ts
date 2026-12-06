@@ -55,11 +55,38 @@ function slotAppearance(keys: string[] | null) {
     const computed = getComputedStyle(element, selector);
     return Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]));
   }
+  function composedText(root: Element): string {
+    const range = document.createRange();
+    function text(node: Node): string {
+      if (node instanceof Text) {
+        range.selectNodeContents(node);
+        return range.getClientRects().length ? node.data : '';
+      }
+      if (!(node instanceof Element) || node.matches('script, style')) return '';
+      const children =
+        node instanceof HTMLSlotElement
+          ? node.assignedNodes({ flatten: true })
+          : (node.shadowRoot ?? node).childNodes;
+      return [...children].map(text).join('');
+    }
+    return text(root).replace(/\s+/gu, ' ').trim();
+  }
   const results = [];
   for (const element of elements) {
     const key = element.getAttribute('data-ssr-source') ?? '';
     if (keys ? !keys.includes(key) : !assigned.has(element)) continue;
     const initial = styles(element, properties);
+    // A nested slot can have assignments inside a branch that is itself
+    // unassigned. DSD has no computed style there. Scoped HTML preserves the
+    // branch in the DOM for upgrade and must still suppress its rendering.
+    const tag = element.localName;
+    if (
+      !initial['display'] ||
+      (element.closest('[data-ki-ssr-unassigned][hidden]') && element.getClientRects().length === 0)
+    ) {
+      results.push({ key, tag, unassigned: true, text: null });
+      continue;
+    }
     const after = styles(element, pseudo, '::after');
     const before = styles(element, pseudo, '::before');
     const interactive = element instanceof HTMLElement || element instanceof SVGElement;
@@ -77,17 +104,7 @@ function slotAppearance(keys: string[] | null) {
         }
       : null;
     if (interactive && focused) element.blur();
-    // The host's innerText omits the shadow-rendered summary in DSD, while
-    // it includes that same summary in the scoped form. Read the rendered
-    // disclosure at the same boundary in both serializations.
-    const disclosure =
-      element.localName === 'ki-details'
-        ? (element.shadowRoot ?? element).querySelector('details')
-        : null;
-    const text =
-      disclosure?.innerText ??
-      (element instanceof HTMLElement ? element.innerText : element.textContent);
-    results.push({ key, tag: element.localName, text, initial, before, after, focused });
+    results.push({ key, tag, text: composedText(element), initial, before, after, focused });
   }
   return results.sort((left, right) => left.key.localeCompare(right.key));
 }
