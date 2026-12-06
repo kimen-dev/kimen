@@ -57,6 +57,9 @@ function mount(attributes = savedDate, label = 'Departure') {
   const picker = fixture.querySelector<HTMLElement & { value: string }>('ki-date-picker');
   const form = fixture.querySelector('form');
   if (!picker || !form) throw new Error('Missing date picker form');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+  });
   const events: unknown[] = [];
   picker.addEventListener('ki-change', (event) =>
     events.push((event as CustomEvent<unknown>).detail),
@@ -123,8 +126,7 @@ it('S4 discards a draft when the user cancels', async () => {
 it('S5 commits a localized typed date', async () => {
   const { picker, form, events } = mount('');
   const submitted: FormDataEntryValue[] = [];
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', () => {
     submitted.push(...new FormData(form).getAll('departure'));
   });
   await field().fill('20/11/2026');
@@ -233,8 +235,7 @@ it('S11 uses full weekday names in the requested weekday order', async () => {
 it('S12 contributes a single named ISO range to submitted form data', async () => {
   const { form } = mount('mode="range" value="2026-11-12/2026-11-16"', 'Stay');
   const submissions: FormData[] = [];
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', () => {
     submissions.push(new FormData(form));
   });
   await page.getByRole('button', { name: 'Book' }).click();
@@ -255,8 +256,7 @@ it('S13 blocks a submission with impossible input and exposes its error', async 
 it('S14 resets the live value to its authored default', async () => {
   const { picker, form } = mount();
   const submissions: FormData[] = [];
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', () => {
     submissions.push(new FormData(form));
   });
   await field().fill('20/11/2026');
@@ -542,12 +542,9 @@ it('S27 uses GrayText on both disabled month arrows in forced colors', async (co
 });
 
 it('dismisses when the user clicks outside', async () => {
-  const { form } = mount();
+  mount();
   await openCalendar();
   const book = page.getByRole('button', { name: 'Book' });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-  });
   await book.click();
   await expectClosed();
 });
