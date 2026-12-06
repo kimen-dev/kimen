@@ -19,6 +19,7 @@ import {
   uninstallKimen,
   unmountAll,
 } from './modes';
+import { expectFocused } from './release-focus';
 import { resolvedColorToken } from './resolved-token';
 
 type TextField = HTMLElement & {
@@ -1133,7 +1134,7 @@ it('S13 S20 a same-value form reset discards the pending blur commit', async () 
   await expect.element(textbox).toHaveValue('A');
 
   form.reset();
-  await expect.element(textbox).toHaveFocus();
+  await expectFocused(textbox);
   await page.getByRole('button', { name: 'Done' }).click();
 
   expect(new FormData(form).get('draft')).toBe('A');
