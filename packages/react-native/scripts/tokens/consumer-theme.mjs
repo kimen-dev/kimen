@@ -7,7 +7,7 @@ import { cssColorString, resolvedColorMix } from '../../../tokens/theme-checker/
 import schema from '../../src/generated/consumer-theme-schema.json' with { type: 'json' };
 import { createGroup, createTheme } from '../../src/theme-data.ts';
 import { projectNativeProfile } from './project-native-profile.mjs';
-import { profileKeyHash, splitThemeData } from './profile-data.mjs';
+import { splitThemeData } from './profile-data.mjs';
 
 const {
   referenceTheme,
@@ -16,23 +16,78 @@ const {
   nativeOnly,
   textareaAppearance,
   nullable,
-  publicTokenHash,
+  webOnly,
+  privateNative,
 } = schema;
 const load = createRequire(import.meta.url);
 const sections = ['semantic', ...components];
 
-function tokenOwners() {
-  // Read only the inventory from the shipped registry. All public values
-  // in the result come from the compiled application profiles.
+function tokenInventory() {
+  // Read only projected keys and supported relative representations from
+  // the shipped registry. Theme values come from the compiled application.
   const reference = `./theme/${referenceTheme}`;
   const semantic = load(`${reference}.js`).selectNativeTheme().tokens;
-  return Object.fromEntries([
-    ...Object.keys(semantic).map((name) => [name, 'semantic']),
-    ...components.flatMap((tag) =>
-      Object.keys(load(`${reference}/${tag}.js`).tokens.select({})).map((name) => [name, tag]),
-    ),
+  const entries = [
+    ['semantic', semantic],
+    ...components.map((tag) => [tag, load(`${reference}/${tag}.js`).tokens.select({})]),
+  ];
+  const owners = Object.fromEntries(
+    entries.flatMap(([owner, tokens]) => Object.keys(tokens).map((name) => [name, owner])),
+  );
+  const relative = {
+    ratios: new Set(),
+    percentages: new Set(['ki-button-inline-size']),
+    numeric: new Set(),
+  };
+  for (const [, tokens] of entries) {
+    for (const [name, value] of Object.entries(tokens)) {
+      if (value && Object.hasOwn(value, 'em')) relative.ratios.add(name);
+      if (typeof value === 'number') relative.numeric.add(name);
+      if (typeof value === 'string' && value.endsWith('%')) relative.percentages.add(name);
+    }
+  }
+  const internal = new Set(privateNative);
+  const publicNames = new Set([
+    ...Object.keys(owners).filter((name) => !internal.has(name)),
+    ...webOnly,
   ]);
+  return { owners, relative, publicNames };
 }
+
+function isTokenValue(value) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value !== 'object') return false;
+  const prototype = Object.getPrototypeOf(value);
+  return (
+    (Array.isArray(value) || prototype === Object.prototype || prototype === null) &&
+    Object.values(value).every(isTokenValue)
+  );
+}
+
+function checkProfile(profile, id, publicNames) {
+  for (const name of publicNames) {
+    if (!Object.hasOwn(profile, name))
+      throw new Error(`Incomplete compiled consumer theme: ${id} is missing token ${name}.`);
+    const entry = profile[name];
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      Array.isArray(entry) ||
+      !Object.hasOwn(entry, 'type') ||
+      !Object.hasOwn(entry, 'value') ||
+      (entry.type !== null && (typeof entry.type !== 'string' || entry.type === '')) ||
+      entry.value == null ||
+      !isTokenValue(entry.value)
+    ) {
+      throw new Error(`Invalid compiled consumer theme profile ${id}: invalid token ${name}.`);
+    }
+  }
+  const extra = Object.keys(profile).find((name) => !publicNames.has(name));
+  if (extra)
+    throw new Error(`Invalid compiled consumer theme profile ${id}: unknown token ${extra}.`);
+}
+
 const aliases = Object.entries(textareaAppearance);
 function projectColor(value) {
   const resolved = resolvedColorMix(value);
@@ -42,14 +97,14 @@ function projectColor(value) {
 }
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-let owners;
+let inventory;
 
 function compile(compiled) {
   if (compiled?.version !== 1)
     throw new Error('Unsupported compiled consumer theme version. Use version 1.');
   if (typeof compiled.name !== 'string' || !namePattern.test(compiled.name))
     throw new Error('Compiled consumer theme requires a lowercase, hyphen-separated name.');
-  owners ??= tokenOwners();
+  const { owners, relative, publicNames } = (inventory ??= tokenInventory());
   const names = Object.keys(owners);
   const included = new Set(names.map((name) => textareaAppearance[name] ?? name));
   const required = names.filter((name) => !nullable.includes(name));
@@ -58,25 +113,10 @@ function compile(compiled) {
     const profile = compiled.profiles?.[id];
     if (!profile || typeof profile !== 'object' || Array.isArray(profile))
       throw new Error(`Incomplete compiled consumer theme: missing profile ${id}.`);
-    const keys = Object.keys(profile);
-    if (profileKeyHash(keys) !== publicTokenHash) {
-      const missing = [...included].find(
-        (name) => !Object.hasOwn(nativeOnly, name) && !Object.hasOwn(profile, name),
-      );
-      throw new Error(
-        `Incomplete compiled consumer theme: ${id} is missing ${missing ?? 'the expected public token set'}.`,
-      );
-    }
+    checkProfile(profile, id, publicNames);
     const tokenValue = (name) => {
       const entry = profile[name] ?? nativeOnly[name];
-      if (
-        !entry ||
-        !Object.hasOwn(entry, 'value') ||
-        entry.value == null ||
-        (entry.type !== null && typeof entry.type !== 'string')
-      ) {
-        throw new Error(`Invalid or missing token ${name}`);
-      }
+      if (!entry) throw new Error(`Missing token ${name}`);
       return entry.type === 'color' ? { ...entry, value: projectColor(entry.value) } : entry;
     };
     try {
@@ -87,6 +127,7 @@ function compile(compiled) {
         },
         projectColor,
         included,
+        relative,
       );
       for (const [name, source] of aliases) composition.tokens[name] = composition.tokens[source];
       for (const name of required) {

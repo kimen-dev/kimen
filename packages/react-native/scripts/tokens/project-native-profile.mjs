@@ -1,16 +1,88 @@
-const numberWithUnit = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|r?em|ms|s)?$/u;
+const numberWithUnit = /^([+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?)([a-z]+|%)?$/iu;
 const dimensionUnit = /^(?:-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|r?em)$/u;
 const CSS_BASE_DP = 16;
+const absoluteUnits = {
+  px: 1,
+  rem: CSS_BASE_DP,
+  in: 96,
+  cm: 96 / 2.54,
+  mm: 96 / 25.4,
+  q: 96 / 101.6,
+  pt: 96 / 72,
+  pc: 16,
+  ms: 1,
+  s: 1000,
+};
 
-function numeric(value, em = CSS_BASE_DP) {
+function numericParts(value) {
+  const dimension =
+    value !== null && typeof value === 'object' ? `${value.value}${value.unit}` : value;
+  const match = typeof dimension === 'string' && numberWithUnit.exec(dimension);
+  return match ? { amount: Number(match[1]), unit: match[2]?.toLowerCase() ?? '' } : undefined;
+}
+
+function numeric(value, em, lh, percent) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (value !== null && typeof value === 'object')
-    return numeric(`${value.value}${value.unit}`, em);
-  const match = typeof value === 'string' && numberWithUnit.exec(value);
-  if (!match) throw new Error(`Unsupported native numeric token ${JSON.stringify(value)}`);
-  const [, number, unit] = match;
-  const multiplier = { rem: CSS_BASE_DP, em, s: 1000 }[unit] ?? 1;
-  return Number(number) * multiplier;
+  const parts = numericParts(value);
+  const unit = parts?.unit;
+  const scale = { '': 1, em, lh, '%': percent, ...absoluteUnits };
+  const multiplier = Object.hasOwn(scale, unit) ? scale[unit] : undefined;
+  const length = parts?.amount * multiplier;
+  if (!Number.isFinite(length)) {
+    throw new Error(
+      `Unsupported native numeric token ${JSON.stringify(value)} or missing length basis`,
+    );
+  }
+  return length;
+}
+
+function matchingFontSize(name, has) {
+  const suffix = ['-letter-spacing', '-line-height'].find((end) => name.endsWith(end));
+  if (!suffix) return undefined;
+  const prefix = name.slice(0, -suffix.length);
+  return [`${prefix}-font-size`, `${prefix}-size`].find(has);
+}
+
+function consumerLength(profile, name, value, localFont) {
+  const unit = numericParts(value)?.unit;
+  if (unit !== 'em' && unit !== 'lh' && unit !== '%') return numeric(value);
+
+  const button = /^(ki-button-(?:xs|sm|md|lg|xl))-(.+)$/u.exec(name);
+  const buttonFont = button && `${button[1]}-font-size`;
+  const buttonLine = button && `${button[1]}-line-height`;
+  const readLength = (token) => consumerLength(profile, token, profile.tokenValue(token).value);
+  if (unit === 'lh') {
+    // When setting font-size or line-height, lh refers to the parent's line height.
+    const line =
+      buttonLine && name !== buttonLine && name !== buttonFont ? readLength(buttonLine) : undefined;
+    return numeric(value, undefined, line);
+  }
+
+  const role = /^ki-typography-line-height-(.+)$/u.exec(name)?.[1];
+  // Title aliases inherit the empty-state or tooltip heading's own parent.
+  const inherited =
+    name === buttonFont ||
+    /^(?:ki-typography-size-title-1|ki-empty-state-heading-size(?:-sm)?|ki-tooltip-rich-font-size)$/u.test(
+      name,
+    );
+  const richHeading = name === 'ki-tooltip-rich-heading-size';
+  const fontKey = richHeading
+    ? 'ki-tooltip-rich-font-size'
+    : buttonFont || (role ? `ki-typography-size-${role}` : matchingFontSize(name, profile.has));
+  // These styles inherit the document font on web. Relative component dimensions
+  // with no single known font context fail at build time.
+  const font =
+    localFont ??
+    (inherited || name.startsWith('ki-card-')
+      ? CSS_BASE_DP
+      : fontKey && profile.has(fontKey)
+        ? readLength(fontKey)
+        : undefined);
+  const percent =
+    localFont !== undefined || inherited || richHeading || name.endsWith('-line-height')
+      ? font / 100
+      : undefined;
+  return numeric(value, font, undefined, percent);
 }
 
 function color(value, resolveMix) {
@@ -24,17 +96,17 @@ function color(value, resolveMix) {
   throw new Error(`Unsupported native colour ${JSON.stringify(value)}`);
 }
 
-function shadows(value, resolveMix) {
+function shadows(value, resolveMix, length) {
   if (value === 'none' || value === '0 0 rgba(0, 0, 0, 0)') return [];
   if (typeof value === 'string') throw new Error(`Unsupported native shadow ${value}`);
-  if (Array.isArray(value)) return value.flatMap((layer) => shadows(layer, resolveMix));
+  if (Array.isArray(value)) return value.flatMap((layer) => shadows(layer, resolveMix, length));
   const { color: ink, offsetX, offsetY, blur = 0, spread = 0, inset = false } = value;
   return [
     {
-      offsetX: numeric(offsetX),
-      offsetY: numeric(offsetY),
-      blurRadius: numeric(blur),
-      spreadDistance: numeric(spread),
+      offsetX: length(offsetX),
+      offsetY: length(offsetY),
+      blurRadius: length(blur),
+      spreadDistance: length(spread),
       color: color(ink, resolveMix),
       inset,
     },
@@ -107,7 +179,7 @@ const pointerPaint = [
   /^ki-(?:ai-label-hover-overlay|citation-hover-(?:bg|fg))$/u,
 ];
 
-function convert(name, type, value, resolveMix, fontSize) {
+function convert(name, type, value, resolveMix, length, consumer) {
   if (
     /-backdrop-/u.test(name) ||
     (/(?:^|-)hover(?:-|$)/u.test(name) && !pointerPaint.some((pattern) => pattern.test(name)))
@@ -129,7 +201,7 @@ function convert(name, type, value, resolveMix, fontSize) {
   }
   if (value === 'fit-content' || value === 'max-content' || value === 'min-content') return 'auto';
   if (type === 'fontWeight') return fontWeight(value);
-  if (typeof value === 'number') return numeric(value);
+  if (typeof value === 'number') return length(value);
   const isInk = typeof value === 'string' && /^(?:#|rgba?\(|color-mix\()/u.test(value);
   const firstLayer = Array.isArray(value)
     ? value.find((layer) => typeof layer === 'object')
@@ -138,7 +210,7 @@ function convert(name, type, value, resolveMix, fontSize) {
     firstLayer !== null && typeof firstLayer === 'object' && 'offsetX' in firstLayer;
   if (isInk) return color(value, resolveMix);
   if (name.endsWith('-shadow') || shadowShape || type === 'shadow') {
-    return shadows(value, resolveMix);
+    return shadows(value, resolveMix, length);
   }
   if (type === 'color' && typeof value === 'string' && visualKeyword.test(value))
     return color(value, resolveMix);
@@ -146,18 +218,19 @@ function convert(name, type, value, resolveMix, fontSize) {
     type === 'dimension' ||
     type === 'duration' ||
     type === 'number' ||
-    (typeof value === 'string' && dimensionUnit.test(value))
+    (typeof value === 'string' && dimensionUnit.test(value)) ||
+    (consumer && numericParts(value)?.unit)
   )
-    return numeric(value, fontSize);
+    return length(value);
   if (type === 'fontFamily' || /(?:^|-)font-family(?:-|$)/u.test(name)) return family(value);
   if (type === 'border')
     return {
       color: color(value.color, resolveMix),
-      width: numeric(value.width),
+      width: length(value.width),
       style: value.style,
     };
   if (type === 'typography') {
-    const fontSize = numeric(value.fontSize);
+    const fontSize = length(value.fontSize);
     return {
       fontFamily: family(value.fontFamily),
       fontSize,
@@ -165,8 +238,8 @@ function convert(name, type, value, resolveMix, fontSize) {
       lineHeight:
         typeof value.lineHeight === 'number'
           ? value.lineHeight * fontSize
-          : numeric(value.lineHeight, fontSize),
-      letterSpacing: numeric(value.letterSpacing ?? 0, fontSize),
+          : length(value.lineHeight, fontSize),
+      letterSpacing: length(value.letterSpacing ?? 0, fontSize),
     };
   }
   if (type === 'cubicBezier' && (!Array.isArray(value) || value.length !== 4)) {
@@ -176,27 +249,53 @@ function convert(name, type, value, resolveMix, fontSize) {
   return typeof value === 'string' && visualKeyword.test(value) ? value : null;
 }
 
-export function projectNativeProfile({ tokenValue, has }, resolveMix, included) {
+export function projectNativeProfile(profile, resolveMix, included, relative) {
+  const { tokenValue, has } = profile;
   const entries = [...included].sort();
   const tokens = {};
   const failures = [];
   for (const name of entries) {
     try {
       const { type, value } = tokenValue(name);
-      const prefix = name.endsWith('-letter-spacing')
-        ? name.slice(0, -'-letter-spacing'.length)
-        : '';
-      const family =
-        prefix && [`${prefix}-font-size`, `${prefix}-size`].find((candidate) => has(candidate));
-      const fontSize = family ? numeric(tokenValue(family).value) : undefined;
-      // Preserve an em ratio until the consuming text knows its actual font.
-      tokens[name] =
-        typeof value === 'string' &&
-        value.endsWith('em') &&
-        !value.endsWith('rem') &&
-        fontSize === undefined
-          ? { em: numeric(value, 1) }
-          : convert(name, type, value, resolveMix, fontSize);
+      const unit = numericParts(value)?.unit;
+      if (relative) {
+        if (relative.ratios.has(name)) {
+          if (unit !== 'em') throw new Error('This native token requires an em ratio');
+          tokens[name] = { em: numeric(value, 1) };
+        } else if (unit === '%' && relative.percentages.has(name)) {
+          tokens[name] = `${numericParts(value).amount}%`;
+        } else {
+          tokens[name] = convert(
+            name,
+            type,
+            value,
+            resolveMix,
+            (raw, font) => consumerLength(profile, name, raw, font),
+            true,
+          );
+        }
+        if (
+          relative.numeric.has(name) &&
+          tokens[name] !== null &&
+          typeof tokens[name] !== 'number'
+        ) {
+          throw new Error('This native token requires a numeric value');
+        }
+      } else {
+        const family = name.endsWith('-letter-spacing') && matchingFontSize(name, has);
+        const fontSize = family ? numeric(tokenValue(family).value, CSS_BASE_DP) : undefined;
+        tokens[name] =
+          unit === 'em' && fontSize === undefined
+            ? { em: numeric(value, 1) }
+            : convert(
+                name,
+                type,
+                value,
+                resolveMix,
+                (raw, font) => numeric(raw, font ?? fontSize ?? CSS_BASE_DP),
+                false,
+              );
+      }
     } catch (error) {
       failures.push(`${name}: ${error.message}`);
     }
@@ -217,7 +316,8 @@ export function projectNativeProfile({ tokenValue, has }, resolveMix, included) 
       fontWeight: fontWeight(
         tokens[`ki-typography-weight-${familyRole === 'body' ? 'body' : 'display'}-normal`],
       ),
-      lineHeight: typeof raw === 'number' ? raw * fontSize : numeric(raw, fontSize),
+      lineHeight:
+        typeof raw === 'number' ? raw * fontSize : relative ? tokens[line] : numeric(raw, fontSize),
     };
   }
   return { tokens, typography };

@@ -1,11 +1,3 @@
-import { createHash } from 'node:crypto';
-
-export function profileKeyHash(keys) {
-  return createHash('sha256')
-    .update([...keys].sort().join('\n'))
-    .digest('hex');
-}
-
 function overrides(base, target) {
   return Object.fromEntries(
     Object.entries(target).filter(

@@ -166,7 +166,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Compact data entries and large emitted modules in place. Small runtime
   // modules keep the original source markers used by the bundle diagnostics.
   for (const [file, { bytes }] of Object.entries(result.metafile.outputs)) {
-    if (bytes < 8192 && !/^dist\/(?:theme|icons)\//u.test(toPosixPath(file))) continue;
+    if (bytes < 6144 && !/^dist\/(?:theme|icons)\//u.test(toPosixPath(file))) continue;
     const path = join(nativeRoot, file);
     const { code } = await transform(await readFile(path, 'utf8'), {
       target: 'es2022',

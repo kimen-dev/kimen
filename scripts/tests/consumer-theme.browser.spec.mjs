@@ -26,8 +26,10 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
   const { build } = buildTools('esbuild');
   const { outputFiles } = await build({
     stdin: {
-      contents:
-        "import { defineCustomElement } from '@kimen/elements/ki-button'; defineCustomElement();",
+      contents: `import { defineCustomElement as defineButton } from '@kimen/elements/ki-button';
+import { defineCustomElement as defineCard } from '@kimen/elements/ki-card';
+defineButton();
+defineCard();`,
       resolveDir: cwd,
     },
     bundle: true,
@@ -48,7 +50,10 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
       <p class="ink">Field notes</p>
       <p class="supporting">Draft</p>
       <div class="tint">Summary</div>
-      <article class="card">Your latest draft</article>
+      <ki-card interactive>
+        <h2 slot="header">Field notes</h2>
+        Your latest draft
+      </ki-card>
       <div data-ki-theme="field-notes">
         <ki-button id="compact" type="button">Save field notes</ki-button>
         <div data-ki-density="default">
@@ -66,75 +71,89 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
     .ink { color: var(--ki-text-high-em); }
     .supporting { color: var(--ki-text-supporting); }
     .tint { background-color: var(--ki-surface-primary-tint); }
-    .card { background-color: var(--ki-card-bg); }
+    html { font-size: 16px; }
     .mark { display: block; inline-size: 1rem; block-size: 1rem; background: var(--ki-outline-control); }
   `,
   });
   await page.addScriptTag({ content: outputFiles[0].text, type: 'module' });
   await page.locator('#compact button').waitFor();
+  await page.locator('ki-card .title').waitFor();
   const main = page.locator('main');
   for (const scheme of ['light', 'dark']) {
     for (const mode of ['default', 'reduced-transparency', 'contrast-more']) {
-      const result = await main.evaluate(
-        (/** @type {HTMLElement} */ node, { scheme, mode }) => {
-          node.dataset.kiColorScheme = scheme;
-          node.toggleAttribute('data-ki-transparency', mode === 'reduced-transparency');
-          node.toggleAttribute('data-ki-contrast', mode === 'contrast-more');
-          if (mode === 'reduced-transparency') node.dataset.kiTransparency = 'reduce';
-          if (mode === 'contrast-more') node.dataset.kiContrast = 'more';
-          const view = node.ownerDocument.defaultView;
-          if (!view) throw new Error('Theme sample has no browser view');
-          const style = (/** @type {string} */ selector) => {
-            const item = node.querySelector(selector);
-            if (!item) throw new Error(`Theme sample is missing ${selector}`);
-            return view.getComputedStyle(item);
-          };
-          const button = node.querySelector('#compact')?.shadowRoot?.querySelector('button');
-          if (!button) throw new Error('Packed button did not render');
-          const renderedButton = view.getComputedStyle(button);
-          return {
-            page: view.getComputedStyle(node).backgroundColor,
-            ink: style('.ink').color,
-            support: style('.supporting').color,
-            mark: style('.mark').backgroundColor,
-            tint: style('.tint').backgroundColor,
-            buttonInk: renderedButton.color,
-            buttonFill: renderedButton.backgroundColor,
-            buttonFont: renderedButton.fontFamily,
-            buttonHeight: renderedButton.getPropertyValue('--ki-button-md-height').trim(),
-            cardFill: style('.card').backgroundColor,
-            compact: Number(style('#compact').getPropertyValue('--ki-density-space-scale')),
-            standard: Number(style('#standard').getPropertyValue('--ki-density-space-scale')),
-          };
-        },
-        { scheme, mode },
-      );
-      const background = parseColor(result.page);
-      const fill = compositeOver(parseColor(result.buttonFill), background);
-      const context = `${scheme}/${mode}`;
-      assert.deepEqual(
-        parseColor(result.ink),
-        parseColor(scheme === 'light' ? '#062d25' : '#f1fff8'),
-        context,
-      );
-      assert.ok(contrastRatio(parseColor(result.ink), background) >= 4.5, context);
-      assert.ok(contrastRatio(parseColor(result.buttonInk), fill) >= 4.5, context);
-      assert.ok(contrastRatio(parseColor(result.mark), background) >= 3, context);
-      // The same app-owned paint and typography are asserted in the packed native fixture.
-      assert.match(result.buttonFont, /^Georgia(?:,|$)/u, context);
-      assert.equal(result.buttonHeight, '3rem', context);
-      assert.deepEqual(
-        parseColor(result.cardFill),
-        parseColor(scheme === 'light' ? '#fbfdfc' : '#22221f'),
-        context,
-      );
-      assert.equal(result.compact, 0.8, context);
-      assert.equal(result.standard, 1, context);
-      if (scheme === 'light' && mode === 'contrast-more') {
-        assert.deepEqual(parseColor(result.support), parseColor('#001a14'));
-      }
-      if (scheme === 'light' && mode !== 'default') {
-        assert.deepEqual(parseColor(result.tint), parseColor('#dceee4'));
+      for (const density of ['default', 'compact', 'touch']) {
+        const result = await main.evaluate(
+          (/** @type {HTMLElement} */ node, { scheme, mode, density }) => {
+            node.dataset.kiColorScheme = scheme;
+            node.dataset.kiDensity = density;
+            node.toggleAttribute('data-ki-transparency', mode === 'reduced-transparency');
+            node.toggleAttribute('data-ki-contrast', mode === 'contrast-more');
+            if (mode === 'reduced-transparency') node.dataset.kiTransparency = 'reduce';
+            if (mode === 'contrast-more') node.dataset.kiContrast = 'more';
+            const view = node.ownerDocument.defaultView;
+            if (!view) throw new Error('Theme sample has no browser view');
+            const style = (/** @type {string} */ selector) => {
+              const item = node.querySelector(selector);
+              if (!item) throw new Error(`Theme sample is missing ${selector}`);
+              return view.getComputedStyle(item);
+            };
+            const button = node.querySelector('#compact')?.shadowRoot?.querySelector('button');
+            const card = node.querySelector('ki-card')?.shadowRoot;
+            const title = card?.querySelector('.title');
+            const surface = card?.querySelector('[part="card"]');
+            if (!button || !title || !surface)
+              throw new Error('Packed button or card did not render');
+            const renderedButton = view.getComputedStyle(button);
+            return {
+              page: view.getComputedStyle(node).backgroundColor,
+              ink: style('.ink').color,
+              support: style('.supporting').color,
+              mark: style('.mark').backgroundColor,
+              tint: style('.tint').backgroundColor,
+              buttonInk: renderedButton.color,
+              buttonFill: renderedButton.backgroundColor,
+              buttonFont: renderedButton.fontFamily,
+              buttonHeight: renderedButton.minHeight,
+              cardFill: view.getComputedStyle(surface).backgroundColor,
+              cardTitle: view.getComputedStyle(title).fontSize,
+              compact: Number(style('#compact').getPropertyValue('--ki-density-space-scale')),
+              standard: Number(style('#standard').getPropertyValue('--ki-density-space-scale')),
+            };
+          },
+          { scheme, mode, density },
+        );
+        const background = parseColor(result.page);
+        const fill = compositeOver(parseColor(result.buttonFill), background);
+        const context = `${scheme}/${density}/${mode}`;
+        assert.deepEqual(
+          parseColor(result.ink),
+          parseColor(scheme === 'light' ? '#062d25' : '#f1fff8'),
+          context,
+        );
+        assert.ok(contrastRatio(parseColor(result.ink), background) >= 4.5, context);
+        assert.ok(contrastRatio(parseColor(result.buttonInk), fill) >= 4.5, context);
+        assert.ok(contrastRatio(parseColor(result.mark), background) >= 3, context);
+        // The same app-owned paint and typography are asserted in the packed native fixture.
+        assert.match(result.buttonFont, /^Georgia(?:,|$)/u, context);
+        assert.equal(
+          Number.parseFloat(result.buttonHeight),
+          { default: 48, compact: 40, touch: 52 }[density],
+          context,
+        );
+        assert.equal(result.cardTitle, '24px', context);
+        assert.deepEqual(
+          parseColor(result.cardFill),
+          parseColor(scheme === 'light' ? '#fbfdfc' : '#22221f'),
+          context,
+        );
+        if (density === 'compact') assert.equal(result.compact, 0.8, context);
+        assert.equal(result.standard, 1, context);
+        if (scheme === 'light' && mode === 'contrast-more') {
+          assert.deepEqual(parseColor(result.support), parseColor('#001a14'));
+        }
+        if (scheme === 'light' && mode !== 'default') {
+          assert.deepEqual(parseColor(result.tint), parseColor('#dceee4'));
+        }
       }
     }
   }

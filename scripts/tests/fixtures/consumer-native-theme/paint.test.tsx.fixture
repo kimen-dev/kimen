@@ -6,6 +6,7 @@ import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { selectNativeTheme as builtIn } from '@kimen/react-native/theme/onmars';
 import { tokens as builtInCard } from '@kimen/react-native/theme/onmars/ki-card';
 import { App } from './App';
+import profiles from './expected-profiles.json';
 import { theme } from './dist/native/theme.mjs';
 import { tokens as card } from './dist/native/ki-card.mjs';
 import { tokens as differentCard } from './dist/different/ki-card.mjs';
@@ -17,12 +18,34 @@ it('S1 paints the guide’s Button and Card with the app’s values', async () =
     button.queryAll((node) => StyleSheet.flatten(node.props.style)?.minHeight === 48),
   ).not.toHaveLength(0);
   expect(screen.getByText('Save field notes')).toHaveStyle({ fontFamily: 'Georgia' });
+  expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: 24 });
   expect(screen.getByText('Your latest draft')).toBeOnTheScreen();
   expect(
     screen.container.queryAll(
       (node) => StyleSheet.flatten(node.props.style)?.backgroundColor === '#fbfdfc',
     ),
   ).not.toHaveLength(0);
+});
+
+it('S1 S2 paints the CSS dimensions in all 18 profiles', async () => {
+  expect(profiles).toHaveLength(18);
+  for (const { scheme, density, increasedContrast, reducedTransparency, height, title } of profiles) {
+    const view = await render(
+      <KimenThemeProvider
+        theme={(options) =>
+          theme({ ...options, scheme, density, increasedContrast, reducedTransparency })
+        }
+      >
+        <App />
+      </KimenThemeProvider>,
+    );
+    expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: title });
+    const button = screen.getByRole('button', { name: 'Save field notes' });
+    expect(
+      button.queryAll((node) => StyleSheet.flatten(node.props.style)?.minHeight === height),
+    ).not.toHaveLength(0);
+    await view.unmount();
+  }
 });
 
 it('S4 rejects a group from the other theme in either direction', async () => {

@@ -15,7 +15,7 @@ import { consumerThemeData } from '../../../tokens/theme-checker/consumer-data.m
 import { resolveNativeComposition } from './native-values.mjs';
 import { DENSITIES, MODES } from '../../../tokens/scripts/theme-stylesheet.mjs';
 import { isQuaternaryHoverToken } from './project-native-profile.mjs';
-import { profileKeyHash, splitThemeData } from './profile-data.mjs';
+import { splitThemeData } from './profile-data.mjs';
 import { toPosixPath } from './paths.mjs';
 import { nativeThemeExports } from './theme-entries.mjs';
 
@@ -273,6 +273,10 @@ await writeFile(
 const projectedOwners = Object.fromEntries([...owners].filter(([name]) => !unsupported.has(name)));
 // The package build follows the tokens build, which supplies the version 1 public key set.
 if (process.argv.includes('--consumer-schema')) {
+  const publicNames = new Set(
+    consumerThemeData().publicPaths.map((path) => path.replaceAll('.', '-')),
+  );
+
   const nativeOnly = Object.fromEntries(
     shared
       .filter(({ filePath }) => filePath === navigationTokens)
@@ -290,9 +294,11 @@ if (process.argv.includes('--consumer-schema')) {
         nullable: Object.keys(projectedOwners).filter((name) =>
           all.some(({ tokens }) => tokens[name] === null),
         ),
-        publicTokenHash: profileKeyHash(
-          consumerThemeData().publicPaths.map((path) => path.replaceAll('.', '-')),
-        ),
+        // Common keys are already present in native palette modules.
+        webOnly: [...publicNames].filter((name) => !Object.hasOwn(projectedOwners, name)).sort(),
+        privateNative: Object.keys(projectedOwners)
+          .filter((name) => !publicNames.has(name))
+          .sort(),
       },
       null,
       2,

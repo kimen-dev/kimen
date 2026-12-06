@@ -18,7 +18,10 @@ export function snippet(source, language, title) {
   return block;
 }
 
-export async function buildPackedThemeExample(t, { elements = false, manager = 'npm' } = {}) {
+export async function buildPackedThemeExample(
+  t,
+  { elements = false, manager = 'npm', beforeBuild = undefined } = {},
+) {
   const temporary = await realpath(await mkdtemp(join(tmpdir(), 'kimen-packed-theme-')));
   t.after(() => rm(temporary, { recursive: true, force: true }));
   const cwd = join(temporary, 'app');
@@ -70,7 +73,8 @@ export async function buildPackedThemeExample(t, { elements = false, manager = '
     ...Object.values(config.reducedTransparency).flat(),
     ...Object.values(config.density).flat(),
   ]);
-  await writeFile(join(cwd, configFile), configContent);
+  await beforeBuild?.({ cwd, pack, markdown, config });
+  await writeFile(join(cwd, configFile), JSON.stringify(config));
   for (const file of sources) await writeFile(join(cwd, file), snippet(markdown, 'json', file));
 
   const cli = (...args) => run(join(cwd, 'node_modules/.bin/kimen-tokens'), args, { cwd });
@@ -88,5 +92,5 @@ export async function buildPackedThemeExample(t, { elements = false, manager = '
   for (const args of commands) await cli(...args);
   const css = await readFile(join(cwd, config.output.css), 'utf8');
   const compiled = JSON.parse(await readFile(join(cwd, config.output.compiled), 'utf8'));
-  return { cwd, cli, css, compiled, pack, markdown, config };
+  return { cwd, cli, css, compiled, markdown };
 }

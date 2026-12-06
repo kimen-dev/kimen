@@ -48,12 +48,13 @@ async function installPackedNative(cwd, archive) {
 }
 
 async function nativeConsumer(t) {
-  const fixture = await buildPackedThemeExample(t);
-  const { cwd, cli, config, pack, markdown } = fixture;
-  await installPackedNative(cwd, await pack('react-native'));
-  config.output = JSON.parse(snippet(markdown, 'json', 'Native output'));
-  await writeFile(join(cwd, 'kimen-theme.json'), JSON.stringify(config));
-  await cli('build-theme', 'kimen-theme.json');
+  const fixture = await buildPackedThemeExample(t, {
+    async beforeBuild({ cwd, pack, markdown, config }) {
+      await installPackedNative(cwd, await pack('react-native'));
+      config.output = JSON.parse(snippet(markdown, 'json', 'Native output'));
+    },
+  });
+  const { cwd, markdown } = fixture;
   await writeFile(join(cwd, 'App.tsx'), snippet(markdown, 'tsx', 'App.tsx'));
   await writeFile(join(cwd, 'build.mjs'), snippet(markdown, 'js', 'Inspect native profiles'));
   await writeFile(
@@ -69,6 +70,7 @@ async function nativeConsumer(t) {
 
 test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme', async (t) => {
   const { cwd, compiled, css, api, projected, emitted, importFromApp } = await nativeConsumer(t);
+  const renderProfiles = [];
   await t.test('S2: native outputs agree with the CSS across all eighteen profiles', async () => {
     const emittedGroups = new Map(
       await Promise.all(
@@ -122,8 +124,28 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
       const button = emittedGroups.get('ki-button').select(options);
       assert.equal(
         button['ki-button-md-height'],
-        16 * Number.parseFloat(values.get('--ki-button-md-height')),
+        Number.parseFloat(values.get('--ki-button-md-height')) *
+          Number.parseFloat(values.get('--ki-button-md-font-size')),
+        profile,
       );
+      const title = 16 * Number.parseFloat(values.get('--ki-typography-size-title-1'));
+      assert.equal(theme.tokens['ki-typography-size-title-1'], title, profile);
+      assert.equal(theme.typography['title-1'].fontSize, title, profile);
+      const base =
+        Number.parseFloat(values.get('--ki-button-md-height')) *
+        Number.parseFloat(values.get('--ki-button-md-font-size'));
+      const cssPixels = (name) => {
+        const value = values.get(name);
+        assert.match(value, /(?:px|rem)$/u);
+        return Number.parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
+      };
+      const offset = cssPixels('--ki-density-control-offset');
+      const minimum = cssPixels('--ki-density-target-min');
+      renderProfiles.push({
+        ...options,
+        height: Math.max(Math.min(minimum, base), base + offset),
+        title,
+      });
       const card = emittedGroups.get('ki-card').select(options);
       assert.deepEqual(
         parseColor(card['ki-card-bg']),
@@ -148,6 +170,45 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
     );
   });
 
+  await t.test(
+    'S2 S3: dimension objects convert and contextual units fail with the token name',
+    () => {
+      const input = cloneCompiled(compiled);
+      const id = 'dark/default/default';
+      const name = 'ki-button-md-height';
+      const entry = input.profiles[id][name];
+      input.profiles[id]['ki-button-md-font-size'].value = '18px';
+      entry.value = { value: 3, unit: 'em' };
+      const height = () =>
+        api
+          .createNativeTheme(input)
+          .groups.find(({ component }) => component === 'ki-button')
+          .select({ scheme: 'dark' })[name];
+      assert.equal(height(), 54);
+      entry.value = '36pt';
+      assert.equal(height(), 48);
+      entry.value = '2lh';
+      input.profiles[id]['ki-button-md-line-height'].value = '1.5em';
+      assert.equal(height(), 54);
+      input.profiles[id]['ki-typography-size-title-1'].value = '150%';
+      const typography = api.createNativeTheme(input).theme({ scheme: 'dark' }).typography;
+      assert.equal(typography['title-1'].fontSize, 24);
+      for (const value of ['3ch', '20vh', '40%', 'fit-content']) {
+        entry.value = value;
+        assert.throws(
+          () => api.createNativeTheme(input),
+          /dark\/default\/default[\s\S]*ki-button-md-height/u,
+        );
+      }
+      entry.value = '3em';
+      input.profiles[id]['ki-density-target-min'].value = '2em';
+      assert.throws(
+        () => api.createNativeTheme(input),
+        /dark\/default\/default[\s\S]*ki-density-target-min/u,
+      );
+    },
+  );
+
   await t.test('S3: an unknown version, absent profile or missing token is rejected', () => {
     const create = api.createNativeTheme;
     assert.throws(() => create({ ...compiled, version: 2 }), /unsupported.*version.*1/iu);
@@ -160,6 +221,11 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
       'ki-button-md-height': { type: 'dimension' },
     };
     assert.throws(() => create(broken), /dark\/touch\/contrast-more.*ki-button-md-height/isu);
+    broken.profiles[id] = { ...compiled.profiles[id], 'ki-card-bg-image': { type: null } };
+    assert.throws(() => create(broken), /dark\/touch\/contrast-more.*ki-card-bg-image/isu);
+    broken.profiles[id] = { ...compiled.profiles[id] };
+    Reflect.deleteProperty(broken.profiles[id], 'ki-card-bg-image');
+    assert.throws(() => create(broken), /dark\/touch\/contrast-more.*ki-card-bg-image/isu);
     Reflect.deleteProperty(broken.profiles, id);
     assert.throws(() => create(broken), /missing profile dark\/touch\/contrast-more/u);
   });
@@ -278,6 +344,7 @@ void [props, tag, KimenThemeProvider, useKimenTheme];
       for (const file of ['ki-card.mjs', 'runtime.mjs']) {
         await writeFile(join(directory, file), files.get(file));
       }
+      await writeFile(join(cwd, 'expected-profiles.json'), JSON.stringify(renderProfiles));
       await copyFile(
         new URL('./fixtures/consumer-native-theme/paint.test.tsx.fixture', import.meta.url),
         join(cwd, 'paint.test.tsx'),
@@ -319,7 +386,7 @@ module.exports = (request, options) => resolve(request,
         [nativeRequire.resolve('jest/bin/jest'), '--config', configPath, '--runInBand'],
         { cwd },
       );
-      assert.match(stderr, /4 passed, 4 total/u);
+      assert.match(stderr, /5 passed, 5 total/u);
     },
   );
 });
