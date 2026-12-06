@@ -133,6 +133,7 @@ export class KiDialog {
     if (this.reflectingOpen) return;
 
     this.requestOpen(value);
+    if (this.dialog && this.renderedInputs === this.modalInputs()) this.reconcile();
   }
 
   /**
@@ -341,8 +342,9 @@ export class KiDialog {
    */
   @Method()
   show(): Promise<void> {
+    const settled = this.whenSettled();
     this.requestOpen(true);
-    return this.whenSettled();
+    return settled;
   }
 
   /**
@@ -355,8 +357,9 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
+    const settled = this.whenSettled();
     this.requestOpen(false);
-    return this.whenSettled();
+    return settled;
   }
 
   @Listen('command')
@@ -368,6 +371,7 @@ export class KiDialog {
 
     if (command === 'close') {
       this.requestOpen(false, 'command');
+      this.reconcile();
       return;
     }
 
@@ -379,6 +383,8 @@ export class KiDialog {
     }
 
     if (
+      this.actual === 'closing' ||
+      (this.actual === 'opening' && !this.desiredOpen) ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {
@@ -707,6 +713,15 @@ export class KiDialog {
       boundary.tabIndex = event.shiftKey ? 1 : 0;
       requestAnimationFrame(() => {
         boundary.tabIndex = -1;
+        // Some native players leave focus on the document when their last
+        // private control advances past a positive-tabindex edge.
+        if (
+          dialog.open &&
+          topOverlayModal(dialog.ownerDocument) === dialog &&
+          activeElementThroughShadow(dialog.ownerDocument) === dialog.ownerDocument.body
+        ) {
+          opposite.focus();
+        }
       });
       return;
     }
@@ -811,10 +826,13 @@ export class KiDialog {
     }
 
     if (this.presentationAttempt) return;
-    if (!dialog || !this.host.isConnected || !transition) {
+    if (!this.host.isConnected || !transition) {
       this.releaseSettlement();
       return;
     }
+    // A method can be called immediately after connection, before Stencil
+    // mounts the native panel. The first render resumes reconciliation.
+    if (!dialog) return;
 
     const document = this.host.ownerDocument;
     const rendering = renderOwners.get(document);
