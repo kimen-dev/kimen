@@ -141,8 +141,7 @@ export class KiConversationList {
 
   private focusEditor = false;
   private focusRow: string | undefined;
-  private deletedRowOrder: string[] | undefined;
-  private closingDelete: string | undefined;
+  private closingDelete: { id: string; order: string[] | undefined } | undefined;
   private dialog: HTMLKiDialogElement | undefined;
 
   private get rows(): HTMLElement[] {
@@ -200,44 +199,47 @@ export class KiConversationList {
     }
   }
 
-  private readonly closeConfirmation = (event: CustomEvent): void => {
+  private readonly closeConfirmation = (event: CustomEvent, order?: string[]): void => {
     event.stopPropagation();
-    this.closingDelete = this.deleting?.id;
+    this.closingDelete = this.deleting && { id: this.deleting.id, order };
     this.deleting = undefined;
     void this.dialog?.close();
   };
 
   private readonly confirmDelete = (event: CustomEvent): void => {
     const item = this.deleting;
-    if (item) {
-      const ids = this.rows.map((row) => row.dataset.conversationId ?? '');
-      this.deletedRowOrder = conversationDeleteFocus(ids, item.id);
-    }
-    this.closeConfirmation(event);
+    const order = item
+      ? conversationDeleteFocus(
+          this.rows.map((row) => row.dataset.conversationId ?? ''),
+          item.id,
+        )
+      : undefined;
+    this.closeConfirmation(event, order);
     if (item) this.kiDelete.emit({ id: item.id });
   };
 
   private readonly restoreDeleteFocus = (event: CustomEvent): void => {
+    if (event.target !== event.currentTarget) return;
     event.stopPropagation();
-    const id = this.closingDelete ?? this.deleting?.id;
-    const order = this.deletedRowOrder;
+    const closing = this.closingDelete;
     this.closingDelete = undefined;
-    this.deletedRowOrder = undefined;
+    // A new decision may have been requested while the earlier dialog exited.
+    if (closing && this.deleting) return;
+    const id = closing?.id ?? this.deleting?.id;
+    const order = closing?.order;
     this.deleting = undefined;
     const root = this.host.shadowRoot;
     if (!root || id === undefined) return;
-    const options = Array.from(root.querySelectorAll<HTMLElement>('.options'));
-    const rows = new Map(this.rows.map((row) => [row.dataset.conversationId, row]));
-    const surviving = order?.find((next) => rows.has(next));
-    const target = order
-      ? surviving === undefined
-        ? undefined
-        : rows.get(surviving)
-      : options.find((button) => button.dataset.conversationId === id);
-    const fallback =
+    const targets = new Map(
+      Array.from(root.querySelectorAll<HTMLElement>(order ? '.open' : '.options'), (element) => [
+        element.dataset.conversationId,
+        element,
+      ]),
+    );
+    const destination =
+      targets.get(order ? order.find((next) => targets.has(next)) : id) ??
       root.querySelector<HTMLElement>('[data-history-search]') ??
       root.querySelector<HTMLElement>('[data-history-new]');
-    const destination = target ?? fallback;
     if (destination) focusThroughShadow(destination);
   };
 
