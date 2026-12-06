@@ -142,7 +142,9 @@ export class KiTextarea {
   @Prop() get maxlengthErrorText(): string | undefined {
     // Stencil also replays accessors when connecting the host. A default
     // returned before that replay would be stored as an authored message.
-    return this.authoredMaximumMessage ?? (this.connected ? defaultMaxlengthErrorText : undefined);
+    return (
+      this.authoredMaximumMessage ?? (this.languageObserver ? defaultMaxlengthErrorText : undefined)
+    );
   }
 
   set maxlengthErrorText(message: string | undefined) {
@@ -153,7 +155,6 @@ export class KiTextarea {
   }
 
   private authoredMaximumMessage: string | undefined;
-  private connected = false;
 
   // An authored attribute can match the public default exactly.
   @AttrDeserialize('maxlengthErrorText')
@@ -452,7 +453,6 @@ export class KiTextarea {
   }
 
   private connectedCallback(): void {
-    this.connected = true;
     if (!Build.isBrowser || typeof MutationObserver === 'undefined') return;
     const refresh = (): void => {
       observer.disconnect();

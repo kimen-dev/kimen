@@ -691,12 +691,13 @@ export class KiDialog {
     const backward = event.shiftKey;
     const opposite = targets.at(backward ? -1 : 0);
     if (!active || !opposite) return;
-    if (!(targets as readonly Element[]).includes(active)) {
+    const activeIndex = (targets as readonly Element[]).indexOf(active);
+    if (activeIndex < 0) {
       event.preventDefault();
       (findStopInDirection(active, targets, backward) ?? opposite).focus();
       return;
     }
-    if (active !== targets.at(backward ? 0 : -1)) return;
+    if (activeIndex !== (backward ? 0 : targets.length - 1)) return;
 
     if (isNativePlayer(active)) {
       // The browser retargets every private media control to the player. Keep
