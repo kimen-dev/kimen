@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { stripVTControlCharacters } from 'node:util';
 
 const require = createRequire(import.meta.url);
 
@@ -20,7 +21,8 @@ test('S1 a rendered fixture failure reports warnings and errors together', () =>
     ],
     { cwd: new URL('../', import.meta.url), encoding: 'utf8' },
   );
-  const output = result.stdout + result.stderr;
+  // CI forces colour, so Jest interleaves ANSI codes inside the failure title.
+  const output = stripVTControlCharacters(result.stdout + result.stderr);
   assert.equal(result.status, 1, output);
   assert.match(output, /● reports diagnostics from a successful fixture render/u);
   assert.match(output, /probe render warning/u, output);
