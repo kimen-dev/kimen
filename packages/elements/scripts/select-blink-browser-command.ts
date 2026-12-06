@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import { ownedBlinkLanguage } from './select-blink-language.ts';
 
 const label = 'País';
 const value = 'All countries';
+
+async function setInspectorFlag(inspector: Page, checkbox: Locator, checked: boolean) {
+  await Promise.all([inspector.waitForNavigation(), checkbox.setChecked(checked)]);
+}
 
 async function blinkDump(inspector: Page, url: string, marker: string): Promise<string[]> {
   const row = inspector.locator('#pages .row').filter({
@@ -66,7 +70,7 @@ export async function inspectCommittedSelectLanguage(page: Page, css: string) {
     const extended = inspector.locator('#extendedProperties');
     if (!(await extended.isChecked())) {
       restoreMode = true;
-      await extended.check();
+      await setInspectorFlag(inspector, extended, true);
     }
     await probe.bringToFront();
 
@@ -130,7 +134,19 @@ export async function inspectCommittedSelectLanguage(page: Page, css: string) {
     };
   } finally {
     try {
-      if (restoreMode) await inspector?.locator('#extendedProperties').uncheck();
+      if (restoreMode && inspector) {
+        const extended = inspector.locator('#extendedProperties');
+        const isolate = inspector.locator('#isolate');
+        // Inspecting a live tree can activate Chromium's platform AX mode.
+        // Its inspector locks that checkbox until platform activation is suppressed.
+        const temporarilyIsolate = !(await extended.isEnabled());
+        if (temporarilyIsolate) await setInspectorFlag(inspector, isolate, true);
+        try {
+          if (await extended.isChecked()) await setInspectorFlag(inspector, extended, false);
+        } finally {
+          if (temporarilyIsolate) await setInspectorFlag(inspector, isolate, false);
+        }
+      }
     } finally {
       await Promise.all([inspector?.close(), probe.close()]);
       await page.bringToFront();
