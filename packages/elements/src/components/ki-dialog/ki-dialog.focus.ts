@@ -167,6 +167,12 @@ function imageForArea(area: Element): HTMLImageElement | null {
   const name = area.closest('map')?.name;
   if (!name) return null;
   const tree = area.getRootNode() as Document | ShadowRoot;
+  // Blink neither exposes nor focuses image-map areas within a shadow tree.
+  if (
+    tree instanceof ShadowRoot &&
+    area.ownerDocument.defaultView?.navigator.userAgent.includes('Chrome/')
+  )
+    return null;
   return tree.querySelector<HTMLImageElement>(`img[usemap="${CSS.escape(`#${name}`)}"]`);
 }
 
@@ -205,7 +211,7 @@ function isFocusable(element: HTMLElement): boolean {
  * Tab stops of its own (its controls) that the page cannot see —
  * `document.activeElement` stays the media element across all of them.
  */
-export function isNativePlayer(element: Element): boolean {
+export function isNativePlayer(element: Element): element is HTMLMediaElement {
   return (
     (element.localName === 'video' || element.localName === 'audio') &&
     element.hasAttribute('controls')
@@ -228,21 +234,21 @@ function isUnavailable(element: FocusTarget): boolean {
 
 function isNativeFocusable(element: FocusTarget): boolean {
   const name = element.localName;
-  if (isSvgElement(element)) {
-    if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
-    return (
-      name === 'a' &&
-      (element.hasAttribute('href') ||
-        element.hasAttributeNS('http://www.w3.org/1999/xlink', 'href'))
-    );
-  }
   if (name === 'input') {
     // A hidden input matches the native-focusable selector but cannot receive
     // focus; treating it as a target would send entry focus to a no-op and
     // strand the dialog (codex review).
     return element.getAttribute('type') !== 'hidden';
   }
-  if (element.hasAttribute('tabindex')) return element.tabIndex >= 0;
+  // Callers already reject negative tabindex and unavailable controls.
+  if (element.hasAttribute('tabindex')) return true;
+  if (isSvgElement(element)) {
+    return (
+      name === 'a' &&
+      (element.hasAttribute('href') ||
+        element.hasAttributeNS('http://www.w3.org/1999/xlink', 'href'))
+    );
+  }
   if (name === 'button' || name === 'select' || name === 'textarea') {
     return true;
   }

@@ -1415,18 +1415,26 @@ describe('ki-dialog in a real browser', () => {
     await expect.poll(() => activeElementDeep()).toBe(target);
   }
 
-  async function withNativeDialog<T>(host: HTMLElement, observe: () => Promise<T>): Promise<T> {
+  async function withNativeDialog<T>(
+    host: HTMLElement,
+    observe: (after: HTMLElement) => Promise<T>,
+  ): Promise<T> {
     const native = document.createElement('dialog');
     const content = [...host.childNodes];
+    const before = document.createElement('button');
+    const after = document.createElement('button');
     native.append(...content);
-    document.body.append(native);
+    // Keep the modeless reference from wrapping through the browser chrome.
+    document.body.append(before, native, after);
     try {
       native.show();
-      return await observe();
+      return await observe(after);
     } finally {
       native.close();
       host.append(...content);
+      before.remove();
       native.remove();
+      after.remove();
     }
   }
 
@@ -1434,16 +1442,20 @@ describe('ki-dialog in a real browser', () => {
     host: HTMLElement,
     first: HTMLElement,
     stops: readonly Element[],
+    engineDependent?: Element,
   ): Promise<Element[]> {
-    return withNativeDialog(host, async () => {
+    return withNativeDialog(host, async (after) => {
       first.focus();
       const observed: Element[] = [];
       for (let step = 0; step < 20 && observed.length < stops.length; step++) {
         await userEvent.tab();
         const active = activeElementDeep();
         if (active && stops.includes(active) && !observed.includes(active)) observed.push(active);
+        if (active === after) break;
       }
-      expect(observed).toHaveLength(stops.length);
+      expect(observed).toEqual(
+        expect.arrayContaining(stops.filter((stop) => stop !== engineDependent)),
+      );
       return observed;
     });
   }
@@ -1757,13 +1769,12 @@ describe('ki-dialog in a real browser', () => {
         for (const [direction, backward] of [false, true].entries()) {
           action.focus();
           let defaultTab = false;
-          action.addEventListener(
-            'keydown',
-            (event) => {
-              defaultTab = event.key === 'Tab' && !event.defaultPrevented;
-            },
-            { once: true },
-          );
+          const observeTab = (event: KeyboardEvent) => {
+            if (event.key !== 'Tab') return;
+            defaultTab = !event.defaultPrevented && activeElementDeep() === action;
+            action.removeEventListener('keydown', observeTab);
+          };
+          action.addEventListener('keydown', observeTab);
           await tabTo(player, backward);
           expect(defaultTab).toBe(nativeEntries[direction]);
           await traverseMediaControls(player, backward);
@@ -1885,36 +1896,50 @@ describe('ki-dialog in a real browser', () => {
     await el.close();
   });
 
-  it('S24 follows native order when a button separates an image from its map', async () => {
-    cleanup();
-    const el = await mountDialog(
-      {},
-      document.body,
-      '<button tabindex="0">Venue</button><div id="map-host"></div>',
-    );
-    const outer = requireEl(el, '#map-host').attachShadow({ mode: 'open' });
-    const mapHost = document.createElement('div');
-    outer.append(mapHost);
-    const root = mapHost.attachShadow({ mode: 'open' });
-    root.innerHTML = `
+  it.each(['light', 'shadow'] as const)(
+    'S24 follows native order when a button separates an image from its map in %s DOM',
+    async (tree) => {
+      cleanup();
+      const el = await mountDialog(
+        {},
+        document.body,
+        '<button tabindex="0">Venue</button><div id="map-host"></div>',
+      );
+      const container = requireEl(el, '#map-host');
+      let root: HTMLElement | ShadowRoot = container;
+      if (tree === 'shadow') {
+        const outer = container.attachShadow({ mode: 'open' });
+        const mapHost = document.createElement('div');
+        outer.append(mapHost);
+        root = mapHost.attachShadow({ mode: 'open' });
+      }
+      root.innerHTML = `
       <img alt="Venue map" width="64" height="64" usemap="#venue"
         src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAJklEQVR42mNIKFmBFblFtGBFDKMaaKKhZ84RrMjEKQUrGtVAEw0AykRZEK3RLr0AAAAASUVORK5CYII=">
       <button tabindex="0">Open venue details</button>
       <map name="venue">
         <area alt="Hall" shape="rect" coords="0,0,64,64" href="#hall" tabindex="0">
       </map>`;
-    await root.querySelector('img')?.decode();
-    const area = requireEl(root, 'area');
-    const button = requireEl(el, 'button');
-    const details = requireEl(root, 'button');
-    const order = await nativeTabOrder(el, button, [area, details]);
-    await openDialog(el);
-    button.focus();
-    for (const target of order) await tabTo(target);
-    await tabTo(button);
-    for (const target of [...order].reverse()) await tabTo(target, true);
-    await tabTo(button, true);
-  });
+      await root.querySelector('img')?.decode();
+      const area = requireEl(root, 'area');
+      const button = requireEl(el, 'button');
+      const details = requireEl(root, 'button');
+      // Blink does not associate an image map inside a shadow root. The light
+      // DOM fixture must reach its area in every engine.
+      const order = await nativeTabOrder(
+        el,
+        button,
+        [area, details],
+        tree === 'shadow' ? area : undefined,
+      );
+      await openDialog(el);
+      button.focus();
+      for (const target of order) await tabTo(target);
+      await tabTo(button);
+      for (const target of [...order].reverse()) await tabTo(target, true);
+      await tabTo(button, true);
+    },
+  );
 
   // ki-video keeps its play button mounted after it yields to the native
   // player (the button fades out and hides). The trap went on counting that

@@ -704,28 +704,41 @@ export class KiDialog {
       const boundary = dialog.querySelector<HTMLElement>(
         `[data-media-wrap="${backward ? 'start' : 'end'}"]`,
       );
-      if (!boundary) return;
+      if (!boundary || boundary.tabIndex >= 0) return;
       boundary.tabIndex = backward ? 1 : 0;
-      requestAnimationFrame(() => {
-        boundary.tabIndex = -1;
-        // Some native players leave focus on the document when their last
-        // private control advances past a positive-tabindex edge.
-        if (
-          ownerDocument.activeElement === ownerDocument.body &&
-          topOverlayModal(ownerDocument) === dialog
-        ) {
-          opposite.focus();
-        }
-      });
+      active.addEventListener(
+        'focusout',
+        () => {
+          // Private controls can consume Tab without bubbling keydown. Let
+          // the native focus transition reach the boundary before disarming it.
+          setTimeout(() => {
+            boundary.tabIndex = -1;
+            if (
+              ownerDocument.activeElement === ownerDocument.body &&
+              topOverlayModal(ownerDocument) === dialog
+            ) {
+              opposite.focus();
+            }
+          });
+        },
+        { once: true },
+      );
       return;
     }
 
+    if (backward && opposite.tabIndex === 0 && isNativePlayer(opposite)) {
+      // Start the native reverse traversal after the player. A direct focus()
+      // enters at the first internal control.
+      dialog.querySelector<HTMLElement>('[data-media-wrap="end"]')?.focus();
+      return;
+    }
     event.preventDefault();
     opposite.focus();
   };
 
   private readonly handleMediaWrap = (event: FocusEvent): void => {
     const boundary = event.currentTarget as HTMLElement;
+    if (boundary.tabIndex < 0 && boundary.dataset.mediaWrap === 'end') return;
     boundary.tabIndex = -1;
     const dialog = this.dialog;
     if (!dialog?.open) return;
