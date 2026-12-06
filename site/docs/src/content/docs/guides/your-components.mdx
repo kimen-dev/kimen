@@ -577,7 +577,10 @@ For stdio, install `@modelcontextprotocol/server` and use
 For native, `createNativeGenUiOffer(options, loadedThemeGroups)` from
 `@kimen/react-native/genui-offer` takes the registered catalog and registry
 from the native example, plus the names of the groups the provider loads.
-Pass `offer.options` to `KiGenUiView` and use `offer.catalog` for Markdown or
-JSON Schema. For a discovery server use `createKimenServer({ catalog:
-offer.catalog, surface: offer })`. Use the same theme groups and icon imports
-in the native View so its validation and advertised vocabulary agree.
+Pass `offer.options` to `KiGenUiView` and use `offer.catalog` for Markdown.
+For JSON Schema, import `uiSpecJsonSchema` from `@kimen/emitter/compact` and
+pass `{ closedTree: true }`. Include `icons: offer.icons` when the list has
+entries. If your server can load the same registry, use
+`createKimenServer({ catalog: offer.catalog, surface: offer })`. Use the same
+theme groups and icon imports in the native View so its validation and
+advertised vocabulary agree.
