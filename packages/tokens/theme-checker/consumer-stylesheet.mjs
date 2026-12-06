@@ -8,31 +8,14 @@ import {
   selectScheme,
 } from '../scripts/theme-stylesheet.mjs';
 import { checkTheme } from './check-theme.mjs';
-import { assertOpaqueBase, compositeOver, contrastRatio, parseColor } from './contrast-colors.mjs';
-import {
-  componentPairs,
-  controlBoundaryCells,
-  CONTRAST_PAIRS,
-  DIAGRAM_MARK_PAIRS,
-  DIAGRAM_TEXT_PAIRS,
-  MIN_RATIO,
-  MOBILE_NAV_STATE_PAIRS,
-  MOBILE_NAV_TEXT_PAIRS,
-  NON_TEXT_MIN_RATIO,
-  pageGraphicMarks,
-  placeholderCells,
-  ratioReadoutPairs,
-  stateWash,
-} from './contrast-roles.mjs';
+import { assertOpaqueBase } from './contrast-colors.mjs';
+import { evaluateContrastProfile } from './contrast-policy.mjs';
 import { tokenValue } from './css-declarations.mjs';
 import { consumerThemeData, SCHEMES } from './consumer-data.mjs';
 
 const declaration = /^ {2}(--ki-[a-z0-9-]+): (.+);$/u;
 const nameFromPath = (path) => `--${path.replaceAll('.', '-')}`;
 const densityLevels = [...DENSITIES, 'default'];
-const pageSurface = '--ki-surface-s0';
-const baseSurface = '--ki-surface-base';
-const pageSurfaces = [pageSurface, '--ki-surface-s1', '--ki-surface-s2'];
 
 function contract() {
   const { publicPaths, inherited } = consumerThemeData();
@@ -155,97 +138,13 @@ function resolver(declarations, scheme, profile) {
   return value;
 }
 
-function rolePairs(declarations) {
-  const component = componentPairs(declarations);
-  const icons = component.flatMap(({ surface }) => {
-    const text = surface.replace(/-bg$/u, '-icon');
-    return declarations.has(text) ? [{ text, surface, minRatio: NON_TEXT_MIN_RATIO }] : [];
-  });
-  return [
-    ...CONTRAST_PAIRS,
-    ...DIAGRAM_TEXT_PAIRS,
-    ...DIAGRAM_MARK_PAIRS,
-    ...MOBILE_NAV_TEXT_PAIRS,
-    ...MOBILE_NAV_STATE_PAIRS,
-    ...component,
-    ...icons,
-    ...placeholderCells(declarations).flatMap(({ placeholder: text, fills }) =>
-      fills.map((surface) => ({ text, surface })),
-    ),
-    ...ratioReadoutPairs(declarations).map(({ indicator: text, track: surface }) => ({
-      text,
-      surface,
-      minRatio: NON_TEXT_MIN_RATIO,
-    })),
-    ...pageGraphicMarks(declarations).map((text) => ({
-      text,
-      surface: pageSurface,
-      minRatio: NON_TEXT_MIN_RATIO,
-    })),
-    ...pageSurfaces.map((surface) => ({
-      text: '--ki-outline-control',
-      surface,
-      minRatio: NON_TEXT_MIN_RATIO,
-    })),
-  ];
-}
-
-function checkProfile(profile, scheme, declarations, pairs, boundaries, report) {
-  const resolveValue = resolver(declarations, scheme, profile);
-  for (const name of declarations.keys()) resolveValue(name);
-  const color = (name) => {
-    try {
-      return parseColor(resolveValue(name));
-    } catch (error) {
-      throw new Error(`${profile}: ${name}: ${error.message}`, { cause: error });
-    }
-  };
-  const rawBase = resolveValue(baseSurface);
-  try {
-    assertOpaqueBase(rawBase, profile);
-  } catch (error) {
-    report('theme-opacity', error.message);
-    return;
-  }
-  const base = color(baseSurface);
-  const page = compositeOver(color(pageSurface), base);
-  const paintedPage = (name) => (name === pageSurface ? page : compositeOver(color(name), page));
-  for (const { text, surface, component, minRatio = MIN_RATIO } of pairs) {
-    const fill = color(surface);
-    const ink = color(text);
-    const backdrops =
-      (component === 'link' || component === 'rating') && fill.a < 1 ? pageSurfaces : [pageSurface];
-    for (const backdrop of backdrops) {
-      const under = surface === pageSurface ? base : paintedPage(backdrop);
-      const backdropFill = compositeOver(fill, under);
-      const wash = stateWash(surface);
-      const painted = wash === null ? backdropFill : compositeOver(color(wash), backdropFill);
-      const ratio = contrastRatio(ink, painted);
-      if (ratio < minRatio) {
-        const via = backdrops.length > 1 ? ` over ${backdrop}` : '';
-        report(
-          'theme-contrast',
-          `${profile}: ${text} on ${surface}${via}: ${Number(ratio.toFixed(4))}:1 (min ${minRatio}:1)`,
-        );
-      }
-    }
-  }
-  for (const surface of pageSurfaces) {
-    const backdrop = paintedPage(surface);
-    for (const { stem, members } of boundaries) {
-      const ratio = Math.max(...members.map((name) => contrastRatio(color(name), backdrop)));
-      if (ratio < NON_TEXT_MIN_RATIO) {
-        report(
-          'theme-contrast',
-          `${profile}: ${stem} boundary on ${surface}: ${Number(ratio.toFixed(4))}:1 (min ${NON_TEXT_MIN_RATIO}:1)`,
-        );
-      }
-    }
-  }
+function resolveProfile(declarations, scheme, profile) {
+  const value = resolver(declarations, scheme, profile);
+  return new Map([...declarations.keys()].map((name) => [name, value(name)]));
 }
 
 /** Verify the exact selectors, cascade, and roles that the compiler emits. */
-export function checkConsumerStylesheet(css, file) {
+export function checkConsumerStylesheet(css, file, verifyProfile) {
   const { inherited } = contract();
   const contextual = block(css, ':root,\n:where([data-ki-theme])');
   const document = block(css, '\n:root');
@@ -277,19 +176,58 @@ export function checkConsumerStylesheet(css, file) {
   const report = (code, fix) =>
     errors.set(fix, { code, severity: 'error', file, line: 1, column: 1, fix });
   const modes = modeReassignments(declarations);
-  const pairs = rolePairs(declarations);
-  const boundaries = controlBoundaryCells(declarations);
+  const forPolicy = (values) =>
+    new Map(
+      [...values].filter(
+        ([name]) => !modes.some(({ mode }) => name.startsWith(`--ki-${mode.name}-`)),
+      ),
+    );
+  const checked = [];
   for (const scheme of SCHEMES) {
-    checkProfile(`${scheme}/default`, scheme, declarations, pairs, boundaries, report);
-    for (const { mode } of modes) {
+    const standard = resolveProfile(declarations, scheme, `${scheme}/default`);
+    const standardPolicy = forPolicy(standard);
+    for (const mode of [undefined, ...modes.map((entry) => entry.mode)]) {
+      const modeName = mode?.name ?? 'default';
+      const profile = `${scheme}/${modeName}`;
       const active = modes.filter(({ mode: item }) =>
-        item.activations.includes(mode.activations[0]),
+        item.activations.includes(mode?.activations[0]),
       );
-      const effective = new Map([
-        ...declarations,
-        ...active.flatMap(({ declarations: values }) => [...values]),
-      ]);
-      checkProfile(`${scheme}/${mode.name}`, scheme, effective, pairs, boundaries, report);
+      const effective =
+        mode === undefined
+          ? standard
+          : resolveProfile(
+              new Map([
+                ...declarations,
+                ...active.flatMap(({ declarations: values }) => [...values]),
+              ]),
+              scheme,
+              profile,
+            );
+      try {
+        assertOpaqueBase(effective.get('--ki-surface-base'), profile);
+      } catch (error) {
+        report('theme-opacity', error.message);
+        continue;
+      }
+      for (const failure of evaluateContrastProfile({
+        profile,
+        declarations: forPolicy(effective),
+        standard: standardPolicy,
+        mode: mode?.name ?? 'standard',
+      }))
+        report('theme-contrast', failure);
+      if (verifyProfile) checked.push({ scheme, modeName, effective });
+    }
+  }
+  if (errors.size === 0) {
+    for (const { scheme, modeName, effective } of checked) {
+      for (const { level, declarations: density } of levels) {
+        const values = new Map(effective);
+        for (const [name, value] of density) {
+          values.set(name, selectScheme(value, scheme === 'dark' ? 1 : 0));
+        }
+        verifyProfile(`${scheme}/${level}/${modeName}`, values);
+      }
     }
   }
   return [...errors.values()];

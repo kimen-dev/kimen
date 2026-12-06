@@ -29,7 +29,7 @@ test('S1 S4: the published guide builds and checks a theme using the packed CLI'
     assert.equal(error.code, 1);
     assert.match(
       error.stdout,
-      /light\/default: --ki-text-high-em on --ki-surface-s0: 1:1 \(min 4\.5:1\)/u,
+      /light\/default --ki-text-high-em on --ki-surface-s0: 1 \(min 4\.5\)/u,
     );
     return true;
   });

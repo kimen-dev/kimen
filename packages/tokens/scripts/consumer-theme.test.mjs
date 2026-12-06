@@ -60,10 +60,12 @@ test('S1: resolves application aliases, both schemes, preferences and density in
   );
   await fixture.write('dark.tokens.json', { app: { ink: value('#f1fff8') } });
   await fixture.write('contrast.tokens.json', {
-    ki: { 'contrast-more': { text: { supporting: value('#001a14') } } },
+    app: { 'supporting-ink': value('#001a14') },
+    ki: { 'contrast-more': { text: { supporting: value('{app.supporting-ink}') } } },
   });
   await fixture.write('compact.tokens.json', {
-    ki: { density: { 'space-scale': value(0.8, 'number') } },
+    app: { 'density-scale': value(0.8, 'number') },
+    ki: { density: { 'space-scale': value('{app.density-scale}', 'number') } },
   });
   passed(fixture.build());
   passed(fixture.run('check-theme', '--contrast', fixture.css));
@@ -108,12 +110,12 @@ test('S3 S4: verifies complete stylesheets and reports separate text and non-tex
     [
       /^ {2}--ki-text-high-em: [^\n]+/mu,
       '  --ki-text-high-em: var(--ki-surface-s0);',
-      /--ki-text-high-em on --ki-surface-s0: 1:1.*4\.5:1/u,
+      /--ki-text-high-em on --ki-surface-s0: 1 \(min 4\.5/u,
     ],
     [
       /^ {2}--ki-mobile-nav-indicator-fg: [^\n]+/mu,
       '  --ki-mobile-nav-indicator-fg: var(--ki-mobile-nav-bg);',
-      /--ki-mobile-nav-indicator-fg on --ki-mobile-nav-bg: 1:1.*3:1/u,
+      /--ki-mobile-nav-indicator-fg on --ki-mobile-nav-bg: 1 \(min 3/u,
     ],
   ];
   for (const [pattern, replacement, diagnostic] of changes) {
@@ -135,7 +137,7 @@ test('S5 S6: rejects a transparent base independently and preserves both validat
     [{ surface: { base: value('rgba(255, 255, 255, 0.999)') } }, /ki-surface-base must be opaque/u],
     [
       { text: { 'high-em': value('{ki.surface.s0}') } },
-      /--ki-text-high-em on --ki-surface-s0: 1:1/u,
+      /--ki-text-high-em on --ki-surface-s0: 1 \(min 4\.5/u,
     ],
   ]) {
     await fixture.write('common.tokens.json', { ki: token });
@@ -174,6 +176,53 @@ test('S4: composite a translucent page once when checking a transparent card', a
   await writeFile(fixture.css, broken);
   failed(
     fixture.run('check-theme', '--contrast', fixture.css),
-    /light\/default: --ki-card-fg on --ki-card-bg: 3\.[0-9]+:1 \(min 4\.5:1\)/u,
+    /light\/default --ki-card-fg on --ki-card-bg: 3\.[0-9]+ \(min 4\.5\)/u,
   );
 });
+
+const policyCases = [
+  {
+    label: 'a chart series at 1:1',
+    file: 'common.tokens.json',
+    source: { ki: { chart: { 8: value('{ki.chart.bg}') } } },
+    property: 'chart-8',
+    expression: 'var(--ki-chart-bg)',
+    diagnostic: /--ki-chart-8 on --ki-chart-bg: 1 \(min 3\)/u,
+  },
+  {
+    label: 'more-contrast supporting text at 6.10:1',
+    file: 'contrast.tokens.json',
+    source: { ki: { 'contrast-more': { text: { supporting: value('#626262') } } } },
+    property: 'contrast-more-text-supporting',
+    expression: 'light-dark(#626262, #ffffff)',
+    diagnostic: /light\/contrast-more --ki-text-supporting on --ki-surface-s0: 6\.0997 \(min 7/u,
+  },
+];
+
+for (const { label, file, source, property, expression, diagnostic } of policyCases) {
+  test(`S4 S6: the build and checker reject ${label}`, async (t) => {
+    const fixture = await project(
+      t,
+      {},
+      { contrast: { light: ['contrast.tokens.json'], dark: [] } },
+    );
+    await fixture.write('contrast.tokens.json', {});
+    passed(fixture.build());
+    const css = await fixture.read('out/theme.css');
+    const compiled = await fixture.read('out/theme.json');
+    await fixture.write(file, source);
+    failed(fixture.build(), diagnostic);
+    assert.equal(await fixture.read('out/theme.css'), css);
+    assert.equal(await fixture.read('out/theme.json'), compiled);
+
+    const edited = css
+      .split('\n')
+      .map((line) =>
+        line.startsWith(`  --ki-${property}: `) ? `  --ki-${property}: ${expression};` : line,
+      )
+      .join('\n');
+    assert.notEqual(edited, css);
+    await writeFile(fixture.css, edited);
+    failed(fixture.run('check-theme', '--contrast', fixture.css), diagnostic);
+  });
+}
