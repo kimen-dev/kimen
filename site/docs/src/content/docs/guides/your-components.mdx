@@ -567,20 +567,31 @@ const { catalog } = defineKimenSurface({ artifact });
 
 export const createAgentServer = (interactive = false) =>
   createKimenServer({ catalog, ...(interactive ? { surface: artifact } : {}) });
-export const catalogMarkdown = formatCatalogMarkdown(catalog);
+export async function catalogMarkdown(client) {
+  const { contents: [resource] } = await client.readResource({ uri: 'kimen://catalog' });
+  return formatCatalogMarkdown(JSON.parse(resource.text));
+}
 ```
 
-Attach a fresh instance to each connection through your MCP SDK transport.
-For stdio, install `@modelcontextprotocol/server` and use
-`serveStdio(() => createAgentServer(true))` from its `/stdio` entry.
+For stdio, install `@modelcontextprotocol/server` 2.4.0 or a later compatible
+version. Run `node stdio.mjs --interactive` for the MCP Apps View or
+`node stdio.mjs` for discovery and validation.
+
+```js title="stdio.mjs"
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { createAgentServer } from './agents.mjs';
+
+const interactive = process.argv.includes('--interactive');
+serveStdio(() => (interactive ? createAgentServer(true) : createAgentServer()).server);
+```
 
 For native, `createNativeGenUiOffer(options, loadedThemeGroups)` from
 `@kimen/react-native/genui-offer` takes the registered catalog and registry
 from the native example, plus the names of the groups the provider loads.
 Pass `offer.options` to `KiGenUiView` and use `offer.catalog` for Markdown.
 For JSON Schema, import `uiSpecJsonSchema` from `@kimen/emitter/compact` and
-pass `{ closedTree: true }`. Include `icons: offer.icons` when the list has
-entries. If your server can load the same registry, use
+pass `{ closedTree: true }`. The offer includes the loaded glyph vocabulary.
+If your server can load the same registry, use
 `createKimenServer({ catalog: offer.catalog, surface: offer })`. Use the same
 theme groups and icon imports in the native View so its validation and
 advertised vocabulary agree.

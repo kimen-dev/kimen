@@ -4,7 +4,7 @@ Feature: Agent discovery for a consumer catalog
   # S1
   Scenario: A consumer's agent discovers and validates its own tag
     Given a consumer project installs the packed server and creates a catalog with its own status tag
-    When its agent consults the server about that catalog
+    When its agent consults the server over stdio
     Then the listing, description, schema and guide describe the status tag
     And the server accepts a valid status spec without offering an interactive View
 
@@ -26,7 +26,7 @@ Feature: Agent discovery for a consumer catalog
     Given a consumer status with a URL prop and an activation event
     When its spec violates URL, action or size policy
     Then the server rejects the spec before returning an interactive result
-    And the offer omits components that require a URL
+    And the offer omits denied URL properties and components that require them
 
   # S5
   Scenario: A consumer publishes stable agent documentation
@@ -40,3 +40,4 @@ Feature: Agent discovery for a consumer catalog
     When the consumer derives the native agent vocabulary
     Then the offer and verdict include the registered tags
     And validation and rendering refuse entries outside the native offer
+    And the offer limits glyph properties to the loaded glyphs

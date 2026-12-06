@@ -1,11 +1,11 @@
 // @spec:314-consumer-agent-discovery
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { Client } from '@modelcontextprotocol/client';
-import { InMemoryTransport } from '@modelcontextprotocol/server';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 import {
   buildPackedConsumerExample,
@@ -23,16 +23,21 @@ const specs = [
   { version: 1, root: { component: builtinTag, slots: { '': ['Verified'] } } },
 ];
 
-async function usingMcp(server, check) {
-  const [serverTransport, clientTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'packed-discovery-test', version: '1.0.0' });
+async function usingMcp(entry, interactive, check) {
+  const client = new Client(
+    { name: 'packed-discovery-test', version: '1.0.0' },
+    { versionNegotiation: { mode: 'pin', pin: '2026-07-28' } },
+  );
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: interactive ? [entry, '--interactive'] : [entry],
+  });
   try {
-    await server.connect(serverTransport);
-    await client.connect(clientTransport);
+    await client.connect(transport, { timeout: 5000 });
+    assert.equal(client.getProtocolEra(), 'modern');
     return await check(client);
   } finally {
     await client.close();
-    await server.close();
   }
 }
 
@@ -41,18 +46,42 @@ export function verifyPackedAgentExample() {
   return buildPackedConsumerExample(async ({ consumer, tarballs }) => {
     await unpackWorkspacePackage('mcp-server', tarballs, consumer);
     const source = await readFile(guide, 'utf8');
-    const snippet = source.split('\n```js title="agents.mjs"\n')[1]?.split('\n```')[0];
-    assert.ok(snippet, 'Missing the executable agent guide');
-    const entry = join(consumer, 'agents.mjs');
-    await writeFile(entry, snippet);
-    const { createAgentServer, catalogMarkdown } = await import(pathToFileURL(entry).href);
-    assert.match(
-      catalogMarkdown,
-      /<example-status>[\s\S]+The current order status\./u,
-      'S5 catalog Markdown',
-    );
+    for (const name of ['agents.mjs', 'stdio.mjs']) {
+      const marker = `\n\`\`\`js title="${name}"\n`;
+      const snippet = source.split(marker)[1]?.split('\n```')[0];
+      assert.ok(snippet, `Missing executable ${name} in the consumer guide`);
+      await writeFile(join(consumer, name), snippet);
+    }
+    const modules = join(consumer, 'node_modules/@modelcontextprotocol');
+    await mkdir(modules, { recursive: true });
+    const installedSdk = new URL('../', import.meta.resolve('@modelcontextprotocol/server/stdio'));
+    await symlink(fileURLToPath(installedSdk), join(modules, 'server'), 'dir');
+    const { catalogMarkdown } = await import(pathToFileURL(join(consumer, 'agents.mjs')).href);
+    const stdio = join(consumer, 'stdio.mjs');
+    await usingMcp(stdio, false, async (client) => {
+      const schema = await client.readResource({ uri: 'kimen://schema/ui-spec' });
+      assert.match(schema.contents[0].text, /example-status/u, 'S1 standalone schema');
+      assert.doesNotMatch(schema.contents[0].text, /"destination"/u, 'S4 denied URL prop');
+      const guide = await client.readResource({ uri: 'kimen://guide/ui-spec' });
+      assert.match(guide.contents[0].text, /example-status/u);
+      assert.ok(!guide.contents[0].text.includes('`destination`'));
+      const markdown = await catalogMarkdown(client);
+      assert.match(
+        markdown,
+        /<example-status>[\s\S]+`label` \(string, required\)/u,
+        'S5 catalog Markdown',
+      );
+      assert.ok(!markdown.includes('`destination`'));
+      const validation = await client.callTool({
+        name: 'kimen_validate_spec',
+        arguments: { spec: specs[0] },
+      });
+      assert.equal(validation.structuredContent.ok, true);
+      const { tools } = await client.listTools();
+      assert.ok(!tools.some(({ name }) => name === 'kimen_render_spec'));
+    });
 
-    return usingMcp(createAgentServer(true), async (client) => {
+    return usingMcp(stdio, true, async (client) => {
       const listing = await client.callTool({ name: 'kimen_list_components' });
       assert.deepEqual(
         listing.structuredContent.components.map(({ tag }) => tag),

@@ -10,7 +10,9 @@ If its tools are not in your tool list, the server is not connected: say so
 and point the person to that guide instead of guessing component names.
 
 A project can run `createKimenServer({ catalog, surface })` with its own
-catalog. Choose tags from this connection's listing, which may contain a
+catalog. For stdio with a compatible MCP SDK from 2.4.0, give `serveStdio`
+a factory that returns `createKimenServer({ catalog, surface }).server`.
+Choose tags from this connection's listing, which may contain a
 project prefix or a native subset. Check the tools list for `kimen_render_spec`
 before offering an interactive View. Use the consumer guide to configure the
 server, bind its offline artifact or publish the catalog as Markdown.
