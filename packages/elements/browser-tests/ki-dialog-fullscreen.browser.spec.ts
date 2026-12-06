@@ -436,7 +436,7 @@ it('S6 S7 S9 the first Shift+Tab reaches a footer action added as the dialog ope
     dialog.append(record);
     dialog.open = true;
 
-    expect(part(dialog, 'dialog').matches(':modal')).toBe(true);
+    await expect.poll(() => part(dialog, 'dialog').matches(':modal')).toBe(true);
     expect.soft(footer.hidden).toBe(false);
     expect.soft(document.activeElement).toBe(record);
     const close = dismiss().element() as HTMLElement;

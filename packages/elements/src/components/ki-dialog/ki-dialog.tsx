@@ -133,7 +133,6 @@ export class KiDialog {
     if (this.reflectingOpen) return;
 
     this.requestOpen(value);
-    this.reconcile();
   }
 
   /**
@@ -382,7 +381,6 @@ export class KiDialog {
 
     if (
       this.actual === 'closing' ||
-      (this.actual === 'opening' && !this.desiredOpen) ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {
