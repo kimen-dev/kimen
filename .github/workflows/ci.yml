@@ -44,7 +44,7 @@ jobs:
   core:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     permissions:
       contents: read
     outputs:
