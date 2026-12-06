@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 usage() {
-  echo 'gates-core: usage: gates-core.sh [--built] [--group static|budgets|infra|test] | gates-core.sh specs/NNN-feature' >&2
+  echo 'gates-core: usage: gates-core.sh [--built] [--group generated-sync|static|budgets|infra|test] | gates-core.sh specs/NNN-feature' >&2
   exit 1
 }
 BUILT=false
@@ -23,7 +23,7 @@ parse_options() {
       --group)
         [ -z "$GROUP" ] || usage
         case "${2:-}" in
-          static|budgets|infra|test) GROUP="$2" ;;
+          generated-sync|static|budgets|infra|test) GROUP="$2" ;;
           *) usage ;;
         esac
         shift 2
@@ -183,6 +183,10 @@ agent_skills() {
     [ -f .agents/skills/frontend-qa/SKILL.md ]
 }
 
+native_affected() {
+  [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-native,* ]]
+}
+
 static_gates() {
   contract_gates
   run_core_gate workflows pnpm run check:workflows
@@ -203,16 +207,16 @@ static_gates() {
   else
     run_core_gate build pnpm exec nx run-many -t build
   fi
-  run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
-  run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
-  run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
-  run_core_gate wrappers-sync node scripts/gates/check-generated-sync.mjs wrappers
+  # CI runs these checks on the producer's checkout before archiving. The
+  # serial local and release runs check the regeneration in this checkout.
+  if [ -z "$GROUP" ]; then
+    generated_sync_gates
+  fi
   run_core_gate design-provenance node scripts/gates/check-design-provenance.mjs
   run_core_gate public-api pnpm run check:api
   run_core_gate token-contract pnpm run check:tokens
   run_core_gate component-inventory pnpm run check:component-inventory
-  if [ "$SCOPE" = full ] || [[ ",${KIMEN_AFFECTED_PROJECTS:-}," == *,@kimen/react-native,* ]]; then
-    run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
+  if native_affected; then
     run_core_gate native-contract node packages/react-native/scripts/check-foundation.mjs
     run_core_gate native-shared node packages/react-native/scripts/check-foundation.mjs shared
   fi
@@ -231,6 +235,16 @@ static_gates() {
   run_core_gate typecheck pnpm run typecheck
   run_core_gate deadcode pnpm run deadcode
   run_core_gate contrast pnpm --filter @kimen/tokens contrast
+}
+
+generated_sync_gates() {
+  run_core_gate tokens-sync node scripts/gates/check-generated-sync.mjs tokens
+  run_core_gate surfaces-sync node scripts/gates/check-generated-sync.mjs surfaces
+  run_core_gate catalog-sync node scripts/gates/check-generated-sync.mjs catalog
+  run_core_gate wrappers-sync node scripts/gates/check-generated-sync.mjs wrappers
+  if native_affected; then
+    run_core_gate native-sync node scripts/gates/check-generated-sync.mjs native
+  fi
 }
 
 budgets_gates() {
@@ -269,6 +283,7 @@ fi
 
 case "$GROUP" in
   '') static_gates; budgets_gates; infra_gates; test_gates ;;
+  generated-sync) generated_sync_gates ;;
   static) static_gates ;;
   budgets) budgets_gates ;;
   infra) infra_gates ;;

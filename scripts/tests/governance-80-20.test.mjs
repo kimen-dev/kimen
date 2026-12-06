@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, lstat, readFile, readdir, readlink } from 'node:fs/promises';
+import { access, lstat, mkdtemp, readFile, readdir, readlink, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 
 const repositoryRoot = new URL('../../', import.meta.url);
@@ -95,6 +97,17 @@ test('the required result is green only when every job and shard succeeds', asyn
   );
   assert.match(job('core'), /^ {10}bash scripts\/gates\/gates-tarballs\.sh /mu);
   const { jobs } = parseYaml(workflow);
+  const producer = jobs['core-build'].steps;
+  const build = producer.findIndex(({ id }) => id === 'build');
+  const handoff = producer.findIndex(
+    ({ run }) => run === 'bash scripts/gates/prepare-ci-build-artifact.sh',
+  );
+  const upload = producer.findIndex(({ id }) => id === 'build-upload');
+  assert.ok(build >= 0 && handoff > build && upload > handoff);
+  assert.equal(
+    producer[handoff].if,
+    "steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'",
+  );
   const groups = jobs['core-gates'];
   assert.deepEqual(groups.strategy.matrix.group, ['static', 'budgets', 'infra', 'test']);
   assert.equal(groups.strategy['fail-fast'], false);
@@ -134,6 +147,63 @@ test('the required result is green only when every job and shard succeeds', asyn
       assert.throws(() => evaluate({ ...success, [key]: result }), { status: 1 });
     }
   }
+});
+
+test('@spec:018 S2 quality fails if an individual matrix leg does not complete', async () => {
+  const { jobs } = parseYaml(await readRepositoryFile('.github/workflows/ci.yml'));
+  const verdict = jobs.quality.steps.find(({ name }) => name === 'Every part of the suite passed');
+  const success = Object.fromEntries(Object.keys(verdict.env).map((key) => [key, 'success']));
+  const evaluate = (env) => execFileSync('bash', ['-e', '-c', verdict.run], { env });
+  assert.doesNotThrow(() => evaluate(success));
+
+  const legs = [
+    ['core-build', 'build-result'],
+    ...jobs['core-gates'].strategy.matrix.group.map((group) => ['core-gates', group]),
+    ...jobs.browser.strategy.matrix.shard.map((shard) => ['browser', `shard-${shard}`]),
+  ];
+  for (const [job, output] of legs) {
+    const key = Object.keys(verdict.env).find(
+      (key) => verdict.env[key] === `\${{ needs.${job}.outputs.${output} }}`,
+    );
+    assert.ok(key, `${job} ${output} must report its own result to quality`);
+    assert.match(jobs[job].outputs[output], /job\.status == 'success'/u);
+    // Keep the matrix's job-level result green. Its individual leg may have
+    // skipped the gate, been cancelled, or never emitted an output.
+    for (const result of ['skipped', 'cancelled', 'failure', '']) {
+      assert.throws(() => evaluate({ ...success, [key]: result }), { status: 1 });
+    }
+    const missing = { ...success };
+    Reflect.deleteProperty(missing, key);
+    assert.throws(() => evaluate(missing), { status: 1 });
+  }
+});
+
+test('browser completion only accepts a run gate or an explicitly empty plan', async (t) => {
+  const { jobs } = parseYaml(await readRepositoryFile('.github/workflows/ci.yml'));
+  const complete = jobs.browser.steps.find(({ id }) => id === 'complete');
+  assert.ok(complete, 'the browser job must confirm that its scheduled gate ran');
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-ci-browser-completion-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const output = join(directory, 'output');
+  const evaluate = (env) =>
+    execFileSync('bash', ['-e', '-c', `: >"$GITHUB_OUTPUT"\n${complete.run}cat "$GITHUB_OUTPUT"`], {
+      env: { GITHUB_OUTPUT: output, ...env },
+    }).toString();
+  const full = { SCOPE: 'full', PLAN_OUTCOME: 'success', SUITES: 'elements' };
+  assert.match(evaluate({ ...full, GATE_OUTCOME: 'success' }), /result=success/u);
+  for (const GATE_OUTCOME of ['skipped', 'cancelled', '']) {
+    assert.throws(() => evaluate({ ...full, GATE_OUTCOME }), { status: 1 });
+  }
+  assert.throws(() => evaluate({ ...full, SUITES: '', GATE_OUTCOME: 'skipped' }), { status: 1 });
+  assert.throws(
+    () => evaluate({ ...full, SCOPE: 'affected', PLAN_OUTCOME: 'skipped', SUITES: '' }),
+    { status: 1 },
+  );
+  assert.match(
+    evaluate({ ...full, SCOPE: 'affected', SUITES: '', GATE_OUTCOME: 'skipped' }),
+    /result=success/u,
+  );
+  assert.match(evaluate({ SCOPE: 'workflows' }), /result=success/u);
 });
 
 test('dependency-only PRs keep one required result and run affected quality', async () => {
@@ -259,7 +329,11 @@ test('the affected scope is opt-in and only CI opts in', async () => {
   const select =
     'node scripts/gates/select-affected.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA" >"$RUNNER_TEMP/affected.env"';
 
-  assert.equal(workflow.split(select).length - 1, 2, 'core-gates and browser each select');
+  assert.equal(
+    workflow.split(select).length - 1,
+    3,
+    'core-build, core-gates and browser each select',
+  );
   for (const block of workflow.split('- name: Select the affected projects').slice(1)) {
     assert.match(
       block,

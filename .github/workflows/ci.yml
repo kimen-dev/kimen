@@ -52,6 +52,7 @@ jobs:
       scope: ${{ steps.scope.outputs.scope }}
       base: ${{ steps.scope.outputs.base }}
       head: ${{ steps.scope.outputs.head }}
+      build-result: ${{ job.status == 'success' && steps.build.outcome || '' }}
       build-artifact-id: ${{ steps.build-upload.outputs.artifact-id }}
     steps:
       - name: Harden runner
@@ -130,16 +131,28 @@ jobs:
           SCOPE: ${{ steps.scope.outputs.scope }}
         run: |
           case "$SCOPE" in
-            full|affected)
-              pnpm exec nx run-many -t build
-              pnpm exec nx run-many -t build,size,test --graph="$RUNNER_TEMP/core-tasks.json"
-              node scripts/gates/archive-ci-build.mjs "$RUNNER_TEMP/core-tasks.json" "$RUNNER_TEMP/core-build.tar.gz"
-              ;;
+            full|affected) pnpm exec nx run-many -t build ;;
             dependencies|workflows|sandbox)
               echo "The $SCOPE scope builds and validates packages in core."
               ;;
             *) exit 1 ;;
           esac
+
+      - name: Select the affected projects
+        if: steps.scope.outputs.scope == 'affected'
+        env:
+          KIMEN_BASE_SHA: ${{ steps.scope.outputs.base }}
+          KIMEN_HEAD_SHA: ${{ steps.scope.outputs.head }}
+        run: |
+          node scripts/gates/select-affected.mjs --base "$KIMEN_BASE_SHA" --head "$KIMEN_HEAD_SHA" >"$RUNNER_TEMP/affected.env"
+          cat "$RUNNER_TEMP/affected.env"
+          cat "$RUNNER_TEMP/affected.env" >>"$GITHUB_ENV"
+
+      # Some generated sources are outside Nx's archive outputs. Compare the
+      # actual regenerated checkout with its Git index before publishing it.
+      - name: Verify generated sources and archive the workspace build
+        if: steps.scope.outputs.scope == 'full' || steps.scope.outputs.scope == 'affected'
+        run: bash scripts/gates/prepare-ci-build-artifact.sh
 
       - name: Upload the workspace build
         id: build-upload
@@ -348,6 +361,13 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    # Distinct keys let quality verify each leg. The runner omits the empty
+    # outputs, including those from legs that did not finish successfully.
+    outputs:
+      static: ${{ matrix.group == 'static' && job.status == 'success' && steps.gates.outputs.result || '' }}
+      budgets: ${{ matrix.group == 'budgets' && job.status == 'success' && steps.gates.outputs.result || '' }}
+      infra: ${{ matrix.group == 'infra' && job.status == 'success' && steps.gates.outputs.result || '' }}
+      test: ${{ matrix.group == 'test' && job.status == 'success' && steps.gates.outputs.result || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -465,8 +485,16 @@ jobs:
           cat "$RUNNER_TEMP/affected.env" >>"$GITHUB_ENV"
 
       - name: Run the core gate group
-        if: needs.core-build.outputs.scope == 'full' || needs.core-build.outputs.scope == 'affected'
-        run: bash scripts/gates/gates-core.sh --built --group "${{ matrix.group }}"
+        id: gates
+        env:
+          SCOPE: ${{ needs.core-build.outputs.scope }}
+        run: |
+          case "$SCOPE" in
+            full|affected) bash scripts/gates/gates-core.sh --built --group "${{ matrix.group }}" ;;
+            dependencies|workflows|sandbox) : ;; # Check group scope logged the intentional skip.
+            *) exit 1 ;;
+          esac
+          printf 'result=success\n' >>"$GITHUB_OUTPUT"
 
   # The browser gate of the suite, its elements files split in four: each
   # shard runs a quarter of them, and the last one also the Chromium-only
@@ -483,6 +511,11 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    outputs:
+      shard-1: ${{ matrix.shard == 1 && job.status == 'success' && steps.complete.outputs.result || '' }}
+      shard-2: ${{ matrix.shard == 2 && job.status == 'success' && steps.complete.outputs.result || '' }}
+      shard-3: ${{ matrix.shard == 3 && job.status == 'success' && steps.complete.outputs.result || '' }}
+      shard-4: ${{ matrix.shard == 4 && job.status == 'success' && steps.complete.outputs.result || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -573,6 +606,7 @@ jobs:
         run: |
           bash scripts/gates/gates-browser.sh chromium --plan >"$RUNNER_TEMP/plan.out"
           cat "$RUNNER_TEMP/plan.out"
+          grep -Eqx 'suites=.*' "$RUNNER_TEMP/plan.out"
           cat "$RUNNER_TEMP/plan.out" >>"$GITHUB_OUTPUT"
 
       # The Chromium build of the pinned Playwright, kept between runs under
@@ -618,10 +652,34 @@ jobs:
           pnpm --filter @kimen/react run test-browser-wrapper
 
       - name: Browser quality
+        id: gate
         if: ${{ !cancelled() && steps.plan.outputs.suites != '' && (success() || steps.react18.outcome == 'failure') }}
         env:
           KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
         run: bash scripts/gates/gates-browser.sh chromium
+
+      - name: Confirm browser shard completion
+        id: complete
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+          PLAN_OUTCOME: ${{ steps.plan.outcome }}
+          SUITES: ${{ steps.plan.outputs.suites }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          case "$SCOPE" in
+            full|affected)
+              test "$PLAN_OUTCOME" = success
+              if [ -n "$SUITES" ]; then
+                test "$GATE_OUTCOME" = success
+              else
+                test "$SCOPE" = affected
+                echo 'No browser suites affected in this shard.'
+              fi
+              ;;
+            dependencies|workflows|sandbox) echo "No browser suites for the $SCOPE scope." ;;
+            *) exit 1 ;;
+          esac
+          printf 'result=success\n' >>"$GITHUB_OUTPUT"
 
   packed-consumer:
     name: browser (chromium packed consumer)
@@ -746,11 +804,21 @@ jobs:
           CORE_RESULT: ${{ needs.core.result }}
           BROWSER_RESULT: ${{ needs.browser.result }}
           PACKED_CONSUMER_RESULT: ${{ needs.packed-consumer.result }}
+          BUILD: ${{ needs.core-build.outputs.build-result }}
+          STATIC: ${{ needs.core-gates.outputs.static }}
+          BUDGETS: ${{ needs.core-gates.outputs.budgets }}
+          INFRA: ${{ needs.core-gates.outputs.infra }}
+          TEST: ${{ needs.core-gates.outputs.test }}
+          SHARD_1: ${{ needs.browser.outputs.shard-1 }}
+          SHARD_2: ${{ needs.browser.outputs.shard-2 }}
+          SHARD_3: ${{ needs.browser.outputs.shard-3 }}
+          SHARD_4: ${{ needs.browser.outputs.shard-4 }}
         run: |
-          printf 'core build: %s\ncore gates: %s\ncore: %s\nbrowser: %s\npacked consumer: %s\n' \
-            "$CORE_BUILD_RESULT" "$CORE_GATES_RESULT" "$CORE_RESULT" "$BROWSER_RESULT" "$PACKED_CONSUMER_RESULT"
-          [ "$CORE_BUILD_RESULT" = 'success' ] &&
-            [ "$CORE_GATES_RESULT" = 'success' ] &&
-            [ "$CORE_RESULT" = 'success' ] &&
-            [ "$BROWSER_RESULT" = 'success' ] &&
-            [ "$PACKED_CONSUMER_RESULT" = 'success' ]
+          failed=0
+          for leg in CORE_BUILD_RESULT CORE_GATES_RESULT CORE_RESULT BROWSER_RESULT PACKED_CONSUMER_RESULT \
+            BUILD STATIC BUDGETS INFRA TEST SHARD_1 SHARD_2 SHARD_3 SHARD_4; do
+            result=${!leg}
+            printf '%s: %s\n' "$leg" "${result:-missing}"
+            [ "$result" = success ] || failed=1
+          done
+          exit "$failed"
