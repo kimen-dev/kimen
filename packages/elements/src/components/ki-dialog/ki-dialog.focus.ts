@@ -53,7 +53,9 @@ function composedPosition(active: Element, target: Element): number {
   // Compare rendered branches first, even if both endpoints share a light DOM tree.
   const activePath = orderPath(active);
   const targetPath = orderPath(
-    target.localName === 'area' ? (imageForArea(target) ?? target) : target,
+    target instanceof HTMLAreaElement && traversesAreasAtTheImage(target)
+      ? (imageForArea(target) ?? target)
+      : target,
   );
   while (activePath.length && activePath.at(-1) === targetPath.at(-1)) {
     activePath.pop();
@@ -73,12 +75,19 @@ function orderPath(start: Element): Element[] {
   return path;
 }
 
+function traversesAreasAtTheImage(element: Element): boolean {
+  // Gecko traverses map areas from the image's layout frame. Blink and
+  // WebKit visit the area at its position in DOM focus order.
+  return /\bGecko\//u.test(element.ownerDocument.defaultView?.navigator.userAgent ?? '');
+}
+
 function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarget[] {
+  const areasAtImage = traversesAreasAtTheImage(dialog);
   const entries: { priority: number; targets: FocusTarget[] }[] = [];
-  function visit(element: Node): void {
+  function visit(element: Node, fromImage = false): void {
     if (!(element instanceof Element) || element.hasAttribute('inert')) return;
     if (element === dialog || element.matches(':modal, [data-media-wrap]')) return;
-    if (element instanceof HTMLAreaElement) return;
+    if (element instanceof HTMLAreaElement && areasAtImage !== fromImage) return;
     const shadow = element.shadowRoot;
     const slot = element instanceof HTMLSlotElement ? element : undefined;
     const ownsScope = shadow ?? slot;
@@ -111,24 +120,13 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarg
         targets,
       });
     }
-    if (element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
+    if (areasAtImage && element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
       const name = element.useMap.slice(1);
       const tree = element.getRootNode() as Document | ShadowRoot;
       const map = tree.querySelector<HTMLMapElement>(`map[name="${CSS.escape(name)}"]`);
       // The image anchors the map's focusable shapes in this scope.
       for (const area of map?.areas ?? []) {
-        if (
-          area instanceof HTMLAreaElement &&
-          !isUnavailable(area) &&
-          isNativeFocusable(area) &&
-          imageForArea(area) === element &&
-          isDialogFocusTarget(area, dialog)
-        ) {
-          entries.push({
-            priority: area.tabIndex > 0 ? area.tabIndex : Number.POSITIVE_INFINITY,
-            targets: [area],
-          });
-        }
+        if (imageForArea(area) === element) visit(area, true);
       }
     }
     if (!ownsScope) for (const child of element.children) visit(child);

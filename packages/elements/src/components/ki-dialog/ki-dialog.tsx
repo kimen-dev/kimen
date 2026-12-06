@@ -133,7 +133,7 @@ export class KiDialog {
     if (this.reflectingOpen) return;
 
     this.requestOpen(value);
-    if (this.dialog && this.renderedInputs === this.modalInputs()) this.reconcile();
+    this.reconcile();
   }
 
   /**
@@ -342,9 +342,8 @@ export class KiDialog {
    */
   @Method()
   show(): Promise<void> {
-    const settled = this.whenSettled();
     this.requestOpen(true);
-    return settled;
+    return this.whenSettled();
   }
 
   /**
@@ -357,9 +356,8 @@ export class KiDialog {
    */
   @Method()
   close(): Promise<void> {
-    const settled = this.whenSettled();
     this.requestOpen(false);
-    return settled;
+    return this.whenSettled();
   }
 
   @Listen('command')
@@ -414,10 +412,6 @@ export class KiDialog {
     this.invoker = invoker;
     this.closeReason = reason;
     this.reflectOpen();
-    this.handleOpenChange();
-  }
-
-  protected handleOpenChange(): void {
     this.scheduleReconciliation();
   }
 
@@ -678,7 +672,8 @@ export class KiDialog {
     if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
       return;
     }
-    const top = overlayModalForPath(event.composedPath(), dialog.ownerDocument);
+    const ownerDocument = dialog.ownerDocument;
+    const top = overlayModalForPath(event.composedPath(), ownerDocument);
     if (top && dialog !== top) return;
 
     // Measure before the browser resolves the next stop for this keystroke.
@@ -690,7 +685,7 @@ export class KiDialog {
       return;
     }
 
-    const active = activeElementThroughShadow(dialog.ownerDocument);
+    const active = activeElementThroughShadow(ownerDocument);
     const edgeIndex = event.shiftKey ? 0 : targets.length - 1;
     const edge = targets[edgeIndex];
     const opposite = targets.at(event.shiftKey ? -1 : 0);
@@ -703,7 +698,7 @@ export class KiDialog {
     }
     if (activeIndex !== edgeIndex) return;
 
-    if (isNativePlayer(edge) && active === edge) {
+    if (isNativePlayer(edge)) {
       // The browser retargets every private media control to the player. Keep
       // its default navigation and catch only the step out of the media scope.
       const boundary = dialog.querySelector<HTMLElement>(
@@ -716,9 +711,8 @@ export class KiDialog {
         // Some native players leave focus on the document when their last
         // private control advances past a positive-tabindex edge.
         if (
-          dialog.open &&
-          topOverlayModal(dialog.ownerDocument) === dialog &&
-          activeElementThroughShadow(dialog.ownerDocument) === dialog.ownerDocument.body
+          ownerDocument.activeElement === ownerDocument.body &&
+          topOverlayModal(ownerDocument) === dialog
         ) {
           opposite.focus();
         }
