@@ -222,7 +222,9 @@ export async function verifiesPaintedLabel(
   const svg = label instanceof SVGTextElement;
   if (!label.isConnected || (svg && label.querySelector('textPath'))) return false;
   await document.fonts.ready;
-  const matrix = svg ? label.getScreenCTM() : null;
+  // Blink returns an SVGMatrix with affine components and no DOMMatrix methods.
+  const screenMatrix = svg ? label.getScreenCTM() : null;
+  const matrix = screenMatrix && DOMMatrix.fromMatrix(screenMatrix);
   if (svg && !matrix?.is2D) return false;
   const range = document.createRange();
   if (!svg) {

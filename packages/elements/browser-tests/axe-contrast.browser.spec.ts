@@ -83,7 +83,7 @@ it.each([
       </style>
       <div part="plot">
         <svg aria-hidden="true" width="180" height="65" style="display:block;background:white">
-          <g class="plot-labels">
+          <g class="plot-labels" transform="translate(4 2)">
             <text class="chart-halo" x="10" y="40" fill="#888" style="font:700 24px sans-serif">Revenue<tspan x="118" fill="${lowContrast ? '#888' : '#444'}" font-size="12">Q1</tspan></text>
           </g>
         </svg>
