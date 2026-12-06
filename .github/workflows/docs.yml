@@ -12,6 +12,11 @@ on:
     paths:
       - 'site/**'
       - 'scripts/build-site.sh'
+      - 'scripts/tests/consumer-theme.test.mjs'
+      - 'scripts/tests/consumer-native-theme.spec.mjs'
+      - 'scripts/tests/fixtures/consumer-native-theme/**'
+      - 'packages/react-native/**'
+      - 'scripts/tests/fixtures/consumer-theme.mjs'
       - 'packages/tokens/**'
       - 'packages/elements/**'
       - 'packages/animation/**'
@@ -93,6 +98,12 @@ jobs:
 
       - name: Execute the agent consumer guide with packed packages
         run: pnpm --filter @kimen/mcp-server test:consumer
+
+      - name: Execute the consumer theme guide with packed tokens
+        run: node --test scripts/tests/consumer-theme.test.mjs
+
+      - name: Execute the React Native consumer theme guide with packed packages
+        run: node --test scripts/tests/consumer-native-theme.spec.mjs
 
       - name: Build docs site
         run: pnpm --filter @kimen/docs build

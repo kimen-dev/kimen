@@ -5,6 +5,7 @@ const requireFromElements = createRequire(
   new URL('../../packages/elements/package.json', import.meta.url),
 );
 
+/** @returns {import('../../packages/elements/scripts/browser-launch-options.mjs').Playwright} */
 export function loadElementsPlaywright() {
   return requireFromElements('playwright');
 }

@@ -46,9 +46,8 @@ function bounds(name: string, verifyHalo = false) {
     (text) =>
       text.queryAll((span) => span.type === 'RNSVGTSpan' && span.props.content === name).length > 0,
   );
-  const { props } = first(layers.filter((text) => text.props.testID === 'ki-chart-label-ink')) as {
-    props: LabelProps;
-  };
+  const props = first(layers.filter((text) => text.props.testID === 'ki-chart-label-ink'))
+    .props as LabelProps;
   if (verifyHalo) {
     const halo = first(layers.filter((text) => text.props.testID === 'ki-chart-label-halo'));
     expect(halo.props).toMatchObject({ x: props.x, y: props.y, font: props.font });

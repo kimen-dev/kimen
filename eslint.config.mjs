@@ -206,7 +206,7 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet))\\.mjs$',
+            '^\\.\\./\\.\\./\\.\\./tokens/(?:style-dictionary\\.config|scripts/(?:component-sheets|theme-stylesheet)|theme-checker/(?:color-value|consumer-data))\\.mjs$',
           ],
         },
       ],

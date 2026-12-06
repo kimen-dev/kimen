@@ -469,9 +469,8 @@ Translucent variants defined as mixes follow their ramp step. See
 [Build your own theme](https://kimen.dev/docs/guides/theming/#build-your-own-theme).
 
 The public contract is the `--ki-*` custom-property name set: a theme
-reassigns names of that set and never adds one, and its stylesheet ships
-only the tokens whose value differs from the default theme. Only colours may
-depend on the colour scheme — a token whose light and dark values differ in
+reassigns names of that set and never adds one. CSS overrides can carry
+just the tokens you change. Only colours may depend on the colour scheme — a token whose light and dark values differ in
 anything else fails the build.
 
 A theme declares on `:root` or on `[data-ki-theme='name']`, in a stylesheet
@@ -505,8 +504,8 @@ If the package is installed, you can also run `kimen-tokens check-theme theme.cs
 Findings include the file, line, column and a suggested fix. For example,
 write `0px` for a dimension token used in CSS math. An `unread-token` warning
 applies only to a component-layer token that no Kimen component reads and no
-shipped token aliases. The checker does not measure contrast. Errors exit
-with status 1. Warnings alone exit with status 0.
+shipped token aliases. Errors exit with status 1. Warnings alone exit with
+status 0.
 
 For Node tools, import `checkTheme` from `@kimen/tokens/check-theme`. Pass
 the CSS text and an optional `{ file }` label to get the findings array.
@@ -519,6 +518,21 @@ warnings cover shapes, shadows, status colors and button feedback in component
 families without a reference design.
 The checker follows aliases in the current CSS rule and in the shipped token
 inventory. Use the design checklist for the remaining visual rules.
+
+### Compile a theme from DTCG
+
+```sh
+kimen-tokens build-theme kimen-theme.json
+kimen-tokens check-theme --contrast dist/theme.css
+```
+
+The versioned [theme configuration](https://kimen.dev/docs/guides/your-theme/#compile-your-dtcg-sources)
+selects the app's DTCG sources, schemes, preference modes, density and output
+paths. The build emits complete CSS and resolved token data for platform tooling.
+It runs the same checks as `check-theme --contrast`, including public token
+coverage, Kimen’s role and preference-mode thresholds, and an opaque surface
+base. Use the plain checker
+for partial CSS overrides.
 
 ### Turning off shadows
 

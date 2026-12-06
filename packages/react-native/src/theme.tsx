@@ -11,8 +11,11 @@ import {
 import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type {
   NativeComponentTag,
+  NativeConsumerThemeId,
   NativeDensity,
   NativeScheme,
+  NativeThemeIdentity,
+  NativeThemeName,
   NativeThemeSource,
   NativeTokenGroup,
   NativeTokens,
@@ -109,6 +112,13 @@ const preferences = {
   androidContrast: () => AccessibilityInfo.isHighTextContrastEnabled(),
 };
 
+function themeIdentity(value: {
+  theme: NativeThemeName;
+  identity?: NativeConsumerThemeId;
+}): NativeThemeIdentity {
+  return value.identity ?? value.theme;
+}
+
 /** Supplies the application's theme and platform preferences to native Kimen views. */
 export function KimenThemeProvider({
   theme,
@@ -160,12 +170,13 @@ export function KimenThemeProvider({
       boldText: parent?.boldText ?? boldText,
       fontScale,
     });
+    const identity = themeIdentity(resolved);
     const selectedGroups = new Map<NativeComponentTag, NativeTokenGroup>(
-      parent?.theme === resolved.theme ? context?.groups : undefined,
+      parent && themeIdentity(parent) === identity ? context?.groups : undefined,
     );
     for (const group of groups ?? []) {
-      if (group.theme !== resolved.theme)
-        throw new Error(`Token group ${group.component} belongs to ${group.theme}`);
+      const owner = themeIdentity(group);
+      if (owner !== identity) throw new Error(`Token group ${group.component} belongs to ${owner}`);
       selectedGroups.set(group.component, group);
     }
     const groupTokens = {};
@@ -226,4 +237,9 @@ export function KimenThemeProvider({
 /** Reads the closest application's native Kimen theme. */
 export function useKimenTheme(): KimenTheme {
   return useThemeContext().value;
+}
+
+/** Identifies the selected built-in or application-owned theme. */
+export function useKimenThemeIdentity(): NativeThemeIdentity {
+  return themeIdentity(useKimenTheme());
 }

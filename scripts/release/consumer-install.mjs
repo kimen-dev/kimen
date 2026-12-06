@@ -14,7 +14,7 @@ const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
 const consumerRegistry = 'https://consumer.invalid/';
 // Use the pinned parsers in the workspace toolchain.
 const fromNx = createRequire(createRequire(import.meta.url).resolve('nx/package.json'));
-const { satisfies, subset } = fromNx('semver');
+const { rcompare, satisfies, subset } = fromNx('semver');
 const { parse: parseYaml } = fromNx('yaml');
 
 export function workspaceCorepackHome() {
@@ -146,7 +146,7 @@ async function lockedDependencies(tarballs, requestedPackages, frameworks, impor
             `locked pnpm installation resolves ${key} to both ${prior.target} and ${target}`,
           );
         }
-        edges.set(key, { parent, parentName: manifest.name, name, target });
+        edges.set(key, { parent, parentName: manifest.name, name, range, target });
       }
     }
   }
@@ -197,9 +197,28 @@ function consumerResolutions(graph, files) {
       .map(([name, [[id]]]) => [name, files.get(id)]),
   );
   const pnpm = { ...npm };
+  // npm may match a parent file override before reaching its nested rules.
+  // Prefer version-qualified child rules when their descending precedence
+  // reproduces every locked edge. Keep parent scopes for other graphs.
+  const ranges = Object.groupBy(graph.edges.values(), ({ name }) => name);
+  const versionRouted = new Set();
+  for (const [name, versions] of Object.entries(names)) {
+    if (versions.length === 1) continue;
+    const ordered = versions.toSorted(([, left], [, right]) =>
+      rcompare(left.version, right.version),
+    );
+    const matchesLock = (ranges[name] ?? []).every(
+      ({ range, target }) =>
+        ordered.find(([, { version }]) => satisfies(version, range))?.[0] === target,
+    );
+    if (!matchesLock) continue;
+    versionRouted.add(name);
+    for (const [id] of ordered) npm[id] = files.get(id);
+  }
   for (const [selector, { parent, parentName, name, target }] of graph.edges) {
     if (names[name].length === 1) continue;
     pnpm[selector] = files.get(target);
+    if (versionRouted.has(name)) continue;
     const key = names[parentName].length === 1 ? parentName : parent;
     const existing = npm[key];
     npm[key] = {
