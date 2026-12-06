@@ -24,17 +24,26 @@ export async function writeConsumerThemeData({ light, dark }, { publicNames, inh
   const defaults = entries(lightDictionary);
   const variant = async (config) =>
     delta(defaults, entries(await readNativeThemeDictionary(config)));
+  const types = [...new Set(defaults.map(([, , type]) => type))];
+  // Store each path suffix once. The low bit records public membership, so
+  // the compiler can rebuild the public path list without a second name table.
+  let previousPath = [];
+  const packedDefaults = lightDictionary.allTokens.map(({ path, name, original, $type }) => {
+    let shared = 0;
+    while (shared < path.length - 1 && path[shared] === previousPath[shared]) shared += 1;
+    previousPath = path;
+    const flags = (types.indexOf($type ?? null) << 1) | Number(publicNames.has(`--${name}`));
+    return [shared, path.slice(shared).join('.'), original.$value, flags];
+  });
   const data = {
-    defaults,
+    defaults: packedDefaults,
+    types,
     dark: await variant(dark),
     densities: Object.fromEntries(
       await Promise.all(
         DENSITIES.map(async (level) => [level, await variant(withDensity(light, level))]),
       ),
     ),
-    publicPaths: lightDictionary.allTokens
-      .filter(({ name }) => publicNames.has(`--${name}`))
-      .map(({ path }) => path.join('.')),
     inherited: [...inherited],
   };
   await writeFile(

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, it } from 'vitest';
 
-import { checkTheme } from '../../packages/tokens/theme-checker/check-theme.mjs';
+import { checkTheme } from '../../packages/tokens/theme-checker/checker.mjs';
 
 it('reports findings in source order with a useful location and fix', () => {
   const file = 'theme-mistakes.css';

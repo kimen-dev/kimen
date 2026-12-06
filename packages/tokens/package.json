@@ -15,12 +15,15 @@
   },
   "files": [
     "css",
-    "dist",
+    "dist/css",
+    "dist/consumer-theme-data.br",
+    "dist/theme-checker-data.mjs",
+    "dist/theme-compiler-*.mjs",
     "fonts",
-    "theme-checker",
-    "scripts/component-sheets.mjs",
-    "scripts/deprecation.mjs",
-    "scripts/theme-stylesheet.mjs",
+    "theme-checker/*.d.mts",
+    "theme-checker/build-theme.mjs",
+    "theme-checker/check-theme.mjs",
+    "theme-checker/cli.mjs",
     "NOTICE"
   ],
   "exports": {
@@ -169,6 +172,7 @@
   "devDependencies": {
     "@size-limit/esbuild": "14.3.0",
     "@size-limit/file": "14.3.0",
+    "esbuild": "0.28.2",
     "size-limit": "14.3.0"
   },
   "dependencies": {

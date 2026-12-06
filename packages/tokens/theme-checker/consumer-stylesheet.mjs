@@ -7,7 +7,7 @@ import {
   renderBaseStylesheet,
   selectScheme,
 } from '../scripts/theme-stylesheet.mjs';
-import { checkTheme } from './check-theme.mjs';
+import { checkTheme } from './checker.mjs';
 import { assertOpaqueBase } from './contrast-colors.mjs';
 import { evaluateContrastProfile } from './contrast-policy.mjs';
 import { tokenValue } from './css-declarations.mjs';

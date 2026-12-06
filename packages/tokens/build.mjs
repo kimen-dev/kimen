@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import StyleDictionary from 'style-dictionary';
 
+import { bundleThemeCompiler } from './scripts/bundle-theme-compiler.mjs';
 import {
   componentSourceOf,
   declaredNames,
@@ -426,3 +427,4 @@ await writeThemeCheckerData({
 });
 
 await writeConsumerThemeData(defaultTheme, { publicNames: declaredNames(fullCss), inherited });
+await bundleThemeCompiler();

@@ -31,6 +31,15 @@
       "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
       "stencil": false
     },
+    "packages/tokens": {
+      "entry": [
+        "*.config.{ts,mjs}",
+        "size-limit/**/*.{ts,tsx}",
+        "theme-checker/{checker,command,compiler}.mjs"
+      ],
+      "project": ["**/*.{ts,tsx,mjs}", "!**/*.d.ts"],
+      "stencil": false
+    },
     "packages/react-native": {
       "entry": ["src/ki-*.tsx", "scripts/**/*.mjs", "tests/**/*.test.{ts,tsx}", "*.config.cjs"],
       "project": ["**/*.{ts,tsx,mjs,cjs}", "!**/*.d.ts"],
