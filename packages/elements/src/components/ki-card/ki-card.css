@@ -72,7 +72,8 @@
   cursor: pointer;
 }
 
-[data-generated-trigger] > [part="header"] > slot {
+[data-generated-trigger] > [part="header"] > slot,
+[data-generated-trigger] > [part="header"] slot[name="header"]::slotted(*) {
   display: none;
 }
 
