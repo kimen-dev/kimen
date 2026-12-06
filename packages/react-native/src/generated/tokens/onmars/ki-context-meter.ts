@@ -10,8 +10,7 @@ const data = { base: [{
   "ki-context-meter-trigger-fg": "#5e5953",
   "ki-context-meter-warning-fg": "#945b05",
   "ki-context-meter-warning-mark": "#f29408",
-}, {}], dark: [{"ki-context-meter-mark-color":"#edebe7","ki-context-meter-series-1":"#edebe7","ki-context-meter-series-2":"#bfbcb6","ki-context-meter-series-3":"#9e9b96","ki-context-meter-track-color":"#312f2b","ki-context-meter-trigger-fg":"#bfbcb6","ki-context-meter-warning-fg":"#fbcb84","ki-context-meter-warning-mark":"#f9b652"},{}], profiles: {
+}, {}], dark: [{"ki-context-meter-mark-color":"#edebe7","ki-context-meter-series-1":"#edebe7","ki-context-meter-series-2":"#bfbcb6","ki-context-meter-series-3":"#9e9b96","ki-context-meter-track-color":"#312f2b","ki-context-meter-trigger-fg":"#ffffffcc","ki-context-meter-warning-fg":"#fbcb84","ki-context-meter-warning-mark":"#f9b652"},{}], profiles: {
   "light/default/contrast-more": [{"ki-context-meter-trigger-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-context-meter-trigger-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-context-meter", data);

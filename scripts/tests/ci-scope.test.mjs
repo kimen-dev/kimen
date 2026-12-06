@@ -140,7 +140,7 @@ const workflowTests = async () =>
 // The run block of the core step that only this scope enables.
 function workflowPolicyRun(workflow) {
   const step =
-    /^ {8}if: steps\.scope\.outputs\.scope == 'workflows'\n {8}run: \|\n((?: {10}.+\n)+)/mu.exec(
+    /^ {8}if: needs\.core-build\.outputs\.scope == 'workflows'\n {8}run: \|\n((?: {10}.+\n)+)/mu.exec(
       workflow,
     );
   return (step?.[1] ?? '')

@@ -14,7 +14,7 @@ import {
   type Catalog,
   type CatalogEntry,
   catalogData,
-  preflightUiSpec,
+  prepareUiSpec,
   type RenderResult,
 } from '@kimen/catalog';
 
@@ -23,6 +23,7 @@ import {
   type KimenSurfaceArtifact,
   surfaceArtifactManifest,
 } from './artifact-manifest.js';
+import { KIMEN_APP_INFO } from './bridge.js';
 import { SURFACE_DOCUMENT, SURFACE_DOCUMENT_ICONS } from './generated/surface-document.js';
 import {
   declareActionTool,
@@ -160,12 +161,16 @@ function withDocumentIcons<T>(icons: readonly string[], check: () => T): T {
  * Declares one Kimen surface: its resource, the tool metadata and action tool
  * that name it, and the catalog and preflight that judge its specs.
  */
-export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurface {
+export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurface & {
+  /** Returns the expanded spec. Pass true to refuse URL props. */
+  readonly prepare: (spec: unknown, denyUrls?: true) => ReturnType<typeof prepareUiSpec>;
+} {
   const { artifact, profile } = options;
   if (artifact !== undefined && profile !== undefined) {
     throw new TypeError('defineKimenSurface accepts either an artifact or a profile');
   }
-  const manifest = artifact === undefined ? undefined : surfaceArtifactManifest(artifact);
+  const manifest =
+    artifact === undefined ? undefined : surfaceArtifactManifest(artifact, KIMEN_APP_INFO.version);
   const baseName = options.name ?? profile?.name ?? 'surface';
   const name =
     artifact === undefined ? baseName : `${encodeURIComponent(baseName)}/${artifact.version}`;
@@ -190,6 +195,16 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
     Object.freeze(resource._meta);
     Object.freeze(resource);
   }
+  const prepare = (spec: unknown, denyUrls?: true) =>
+    withDocumentIcons(icons, () =>
+      prepareUiSpec(spec, {
+        catalog,
+        inlineTranscriptsOnly: true,
+        ...policy,
+        ...(denyUrls ? { allowedUrlOrigins: [] } : {}),
+        requireBlockIds: true,
+      }),
+    );
   return Object.freeze({
     actionTool: declareActionTool(name),
     catalog,
@@ -197,14 +212,10 @@ export function defineKimenSurface(options: KimenSurfaceOptions = {}): KimenSurf
     ...(policy === undefined ? {} : { policy }),
     resource,
     toolMeta: declareToolSurface(name),
-    validate: (spec: unknown): RenderResult =>
-      withDocumentIcons(icons, () =>
-        preflightUiSpec(spec, {
-          catalog,
-          inlineTranscriptsOnly: true,
-          ...policy,
-          requireBlockIds: true,
-        }),
-      ),
+    prepare,
+    validate: (spec: unknown): RenderResult => {
+      const { diagnostics, ok } = prepare(spec);
+      return { diagnostics, ok };
+    },
   });
 }

@@ -305,8 +305,12 @@ The review of 29 November 2026 applied these rules to 15 families: FAB, FabMenu,
 | More contrast: control boundaries | 4.5:1 |
 | More contrast: separators | 3:1 |
 
-- Every component `-bg`/`-fg` pair is measured as text on `ki-surface-s0`.
-  Checkbox and radio indicators are measured at 3:1.
+- The component contrast sweep uses `ki-surface-s0` by default. Button,
+  icon button and FAB palettes also cover `ki-surface-s0` through
+  `ki-surface-s4`, with translucent fills and state layers composited in
+  paint order. Outline borders and focus rings are checked on that same
+  surface range.
+- Checkbox and radio indicators are measured at 3:1.
 - Disabled controls are exempt and stay faint on purpose.
 
 ## Material 3

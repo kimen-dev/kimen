@@ -37,7 +37,7 @@ it('S11 S28 234 S2 S11 keeps both fallback grids usable after both subdivision r
     for (const retry of [false, true]) {
       if (retry) await commands.holdDatePickerSubdivisionChunk(true, true);
       await userEvent.click(glyph);
-      await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+      await commands.waitForDatePickerSubdivisionChunk();
       await expect.element(heading).toHaveAccessibleName('Monday');
       await expectFocused(selected);
       await commands.releaseDatePickerSubdivisionChunk();

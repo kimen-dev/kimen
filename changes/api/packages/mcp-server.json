@@ -1,0 +1,29 @@
+{
+  "modules": {
+    ".": {
+      "declaration": "./dist/types/server.d.ts",
+      "symbols": {
+        "KimenServerOptions": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface KimenServerOptions {\n    readonly catalog: Catalog;\n    readonly surface?: {\n        readonly document: string;\n    } | NativeDiscoverySurface;\n}"
+        },
+        "NativeDiscoverySurface": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeDiscoverySurface {\n    readonly catalog: Catalog;\n    readonly icons: readonly string[];\n    readonly validate: (spec: unknown) => RenderResult;\n}"
+        },
+        "createKimenServer": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function createKimenServer(options?: KimenServerOptions): McpServer;"
+        }
+      },
+      "target": "./dist/kimen-mcp.mjs"
+    }
+  },
+  "package": "@kimen/mcp-server"
+}

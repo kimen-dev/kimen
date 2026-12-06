@@ -8,6 +8,9 @@
   "catalog": true,
   "catalogAction": "ki-compact",
   "sizeBudget": {
+    "tokenTagSheet": {
+      "brotli": 87
+    },
     "mcpApps": {
       "raw": 7781,
       "gzip": 1432,

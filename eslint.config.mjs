@@ -181,6 +181,22 @@ export default tseslint.config(
     },
   },
   {
+    // Run both guides against the same isolated tarball fixture.
+    files: ['packages/mcp-server/scripts/check-consumer-example.mjs'],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          ...moduleBoundaries,
+          allow: [
+            ...moduleBoundaries.allow,
+            '^\\.\\./\\.\\./adapter-mcp-apps/scripts/check-consumer-example\\.mjs$',
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Build-time access to the web token compiler. Native view sources keep the regular boundaries.
     files: ['packages/react-native/scripts/tokens/*.mjs'],
     rules: {
@@ -337,10 +353,10 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:genui(?:-inventory|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory|-offer|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
             // App fixtures use the built catalog's registration and entry types.
-            '^(?:\\.\\./){2,3}catalog/dist/(?:register|validate)\\.js$',
+            '^(?:\\.\\./){2,3}catalog/dist/(?:index|register|validate)\\.js$',
             '^\\.\\./\\.\\./elements/browser-tests/fixtures/idna-hosts\\.js$',
             '^\\.\\./\\.\\./elements/browser-tests/fixtures/select-value-cases\\.js$',
           ],

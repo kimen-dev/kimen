@@ -9,8 +9,10 @@ import { packedTarballSize } from '../lib/packed-tarball-size.mjs';
 
 // The train's lazy native presentations add emitted chunks and declarations.
 // The CI-pinned Linux pack also measured 1_038_857 B gzip with restrictive file modes.
-// The founder's standing rule (2026-12-06) leaves 64 B above that measurement.
-const limits = { size: 1_038_921, unpackedSize: 4_539_744 };
+// X6's native discovery entry (./genui-offer) brings the pack to 1_040_564 B
+// packed and 4_544_576 B unpacked. The founder approved both plus 64 B on
+// 2026-12-06.
+const limits = { size: 1_040_628, unpackedSize: 4_544_640 };
 const directory = mkdtempSync(join(tmpdir(), 'kimen-native-package-size-'));
 let pack;
 let size;

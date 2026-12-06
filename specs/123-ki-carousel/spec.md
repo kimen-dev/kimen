@@ -254,6 +254,15 @@ tokens that give the same values, never another component's tokens, so the
 carousel sheet stays small and the spec 166 override order holds. Material 3
 keeps the computed styles of its arrows and slides unchanged.
 
+## Amendment A5
+
+**2026-12-06 founder decision (Train 3).** The onmars carousel aliases the
+outline icon button's resting and hover paint tokens directly. The pressed
+arrow uses the resting border. This supersedes A4's semantic-only alias rule.
+The carousel token sheet includes the outline icon button token source under
+spec 166. Material 3 keeps its raised, filled controls and theme-specific
+hover and pressed paint.
+
 ## Gherkin scenarios
 
 ```gherkin

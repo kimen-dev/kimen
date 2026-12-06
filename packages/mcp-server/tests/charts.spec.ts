@@ -1,16 +1,16 @@
 // @spec:180-ki-chart
-import { validateUiSpec } from '@kimen/catalog';
+import { catalogData, validateUiSpec } from '@kimen/catalog';
 import { expect, it } from 'vitest';
 import { describeComponent, descriptionText } from '../src/catalog-answers.js';
 import { connect } from './harness.js';
 
 it('describes chart inputs and exposes catalog validation for both elements', () => {
-  const chart = describeComponent('ki-chart');
-  const sparkline = describeComponent('ki-sparkline');
+  const chart = describeComponent(catalogData, 'ki-chart', true);
+  const sparkline = describeComponent(catalogData, 'ki-sparkline', true);
   expect(chart?.props['x']?.structured).toBe('chart-channel');
   expect(sparkline?.props['values']?.structured).toBe('sparkline-values');
   if (!chart) throw new Error('Chart description missing');
-  expect(descriptionText(chart)).toContain('chart-data');
+  expect(descriptionText(catalogData, chart, true)).toContain('chart-data');
   expect(
     validateUiSpec({
       version: 1,

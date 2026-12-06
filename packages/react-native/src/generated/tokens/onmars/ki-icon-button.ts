@@ -14,7 +14,7 @@ const data = { base: [{
   "ki-icon-button-outline-hover-border": "#0000008f",
   "ki-icon-button-outline-hover-fg": "#181613",
   "ki-icon-button-outline-rest-bg": "#00000000",
-  "ki-icon-button-outline-rest-border": "#86827b",
+  "ki-icon-button-outline-rest-border": "#0000008f",
   "ki-icon-button-outline-rest-fg": "#181613",
   "ki-icon-button-outline-selected-bg": "#000000",
   "ki-icon-button-outline-selected-border": "#ffffff00",
@@ -37,8 +37,8 @@ const data = { base: [{
   "ki-icon-button-xs-icon-size": 16,
   "ki-icon-button-xs-size": 24,
   "ki-icon-button-xs-spinner-size": 16,
-}, {}], dark: [{"ki-icon-button-ghost-selected-bg":"#dd9781","ki-icon-button-ghost-selected-fg":"#1b1916","ki-icon-button-outline-hover-bg":"#22201d","ki-icon-button-outline-hover-border":"#ffffff8f","ki-icon-button-outline-hover-fg":"#edebe7","ki-icon-button-outline-rest-border":"#7f7c77","ki-icon-button-outline-rest-fg":"#edebe7","ki-icon-button-outline-selected-bg":"#ffffff","ki-icon-button-outline-selected-border":"#00000000","ki-icon-button-outline-selected-fg":"#000000","ki-icon-button-primary-selected-bg":"#edebe7","ki-icon-button-primary-selected-fg":"#1b1916","ki-icon-button-quaternary-selected-bg":"#ffffff","ki-icon-button-quaternary-selected-fg":"#1b1916","ki-icon-button-secondary-selected-bg":"#edebe7","ki-icon-button-secondary-selected-fg":"#1b1916","ki-icon-button-toggle-unselected-hover-overlay":"#ffffff08"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-icon-button-outline-hover-border":"#000000b8","ki-icon-button-outline-rest-border":"#000000a3"},{}],
-  "dark/default/contrast-more": [{"ki-icon-button-outline-hover-border":"#ffffffb8","ki-icon-button-outline-rest-border":"#ffffffa3"},{}],
+}, {}], dark: [{"ki-icon-button-ghost-selected-bg":"#dd9781","ki-icon-button-ghost-selected-fg":"#1b1916","ki-icon-button-outline-hover-bg":"#22201d","ki-icon-button-outline-hover-border":"#ffffff8f","ki-icon-button-outline-hover-fg":"#edebe7","ki-icon-button-outline-rest-border":"#ffffff8f","ki-icon-button-outline-rest-fg":"#edebe7","ki-icon-button-outline-selected-bg":"#ffffff","ki-icon-button-outline-selected-border":"#00000000","ki-icon-button-outline-selected-fg":"#000000","ki-icon-button-primary-selected-bg":"#edebe7","ki-icon-button-primary-selected-fg":"#1b1916","ki-icon-button-quaternary-selected-bg":"#ffffff","ki-icon-button-quaternary-selected-fg":"#1b1916","ki-icon-button-secondary-selected-bg":"#edebe7","ki-icon-button-secondary-selected-fg":"#1b1916","ki-icon-button-toggle-unselected-hover-overlay":"#ffffff08"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-icon-button-outline-hover-border":"#000000b8","ki-icon-button-outline-rest-border":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-icon-button-outline-hover-border":"#ffffffb8","ki-icon-button-outline-rest-border":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-icon-button", data);

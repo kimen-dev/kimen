@@ -84,8 +84,8 @@ it('S1 S2 S3 S4 renders the packed consumer tag and preserves it when a complete
   expect(view.getComputedStyle(ready).display).toBe('block');
   expect(view.getComputedStyle(ready).paddingBlockStart).not.toBe('0px');
 
-  await deliver({ root: { component: 'ki-badge' }, version: 1 });
-  expect(doc.querySelector('ki-badge')).toBeNull();
+  await deliver({ root: { component: 'ki-button' }, version: 1 });
+  expect(doc.querySelector('ki-button')).toBeNull();
   expect(doc.querySelector('example-status')).toBe(ready);
 
   await deliver(spec('Shipped'), {

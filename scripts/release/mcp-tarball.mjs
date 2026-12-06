@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { access, copyFile, cp, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -7,13 +7,24 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 
 import { MCP_BUNDLE_INVENTORY_PREFIX } from '../lib/bundled-package-inventory.mjs';
 import { bundledPackageNoticeTitle, noticeSections } from '../lib/package-notices.mjs';
+import { stageReleasePackage } from './stage-package.mjs';
 
 const execFileAsync = promisify(execFile);
 export const MCP_PACKAGE = '@kimen/mcp-server';
 export const MCP_BINARY = 'dist/kimen-mcp.mjs';
 const bin = 'kimen-mcp';
 const animation = 'dist/animation';
-const files = [MCP_BINARY, animation, 'COMPAT.md', 'NOTICE'];
+const types = 'dist/types/server.d.ts';
+const files = [MCP_BINARY, animation, types, 'COMPAT.md', 'NOTICE'];
+const exports = { '.': { types: `./${types}`, import: `./${MCP_BINARY}` } };
+const peers = {
+  '@kimen/catalog': 'workspace:*',
+  '@modelcontextprotocol/server': '^2.4.0',
+  'playwright-core': '1.65.1',
+};
+const optionalPeers = Object.fromEntries(
+  Object.keys(peers).map((name) => [name, { optional: true }]),
+);
 const protocolVersion = '2025-11-25';
 const toolNames = [
   'check_theme',
@@ -37,10 +48,11 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
   if (
     manifest.license !== 'Apache-2.0' ||
     !isDeepStrictEqual(manifest.bin, { [bin]: `./${MCP_BINARY}` }) ||
+    !isDeepStrictEqual(manifest.exports, exports) ||
     !isDeepStrictEqual(manifest.files, files)
   ) {
     throw new Error(
-      `${MCP_PACKAGE} manifest must declare its executable, shipped files and license`,
+      `${MCP_PACKAGE} manifest must declare its executable, public entry, shipped files and license`,
     );
   }
   for (const field of [
@@ -53,12 +65,13 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
       throw new Error(`${MCP_PACKAGE} cannot declare runtime ${field}`);
     }
   }
+  const expectedPeers = packed ? { ...peers, '@kimen/catalog': manifest.version } : peers;
   if (
-    !isDeepStrictEqual(manifest.peerDependencies, { 'playwright-core': '1.65.1' }) ||
-    !isDeepStrictEqual(manifest.peerDependenciesMeta, { 'playwright-core': { optional: true } })
+    !isDeepStrictEqual(manifest.peerDependencies, expectedPeers) ||
+    !isDeepStrictEqual(manifest.peerDependenciesMeta, optionalPeers)
   ) {
     throw new Error(
-      `${MCP_PACKAGE} peerDependencies may only declare optional playwright-core@1.65.1`,
+      `${MCP_PACKAGE} peerDependencies must match the optional types and browser peers`,
     );
   }
   if (packed && JSON.stringify(manifest).includes('workspace:')) {
@@ -68,21 +81,9 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  // npm pack preserves workspace metadata by default. Keep the staged manifest
-  // focused on what an installed stdio server needs.
-  const published = { ...manifest };
-  delete published.devDependencies;
-  delete published.nx;
-  await mkdir(join(staging, 'dist'), { recursive: true });
-  await Promise.all([
-    writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),
-    cp(join(source, animation), join(staging, animation), { recursive: true }),
-    ...files
-      .filter((file) => file !== animation)
-      .concat('LICENSE', 'README.md')
-      .map((file) => copyFile(join(source, file), join(staging, file))),
-  ]);
-  return staging;
+  const publishable = { ...manifest };
+  delete publishable.nx;
+  return stageReleasePackage(source, staging, publishable, manifest.version);
 }
 
 export function verifyMcpBundleNotices(bundle, notice) {

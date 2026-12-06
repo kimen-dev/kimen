@@ -28,7 +28,7 @@ it('S11 reopening retries the download and updates another calendar without movi
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     const pickerHeading = dialog.getByRole('columnheader').first();
     await button.click();
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await expect.element(pickerHeading).toHaveAccessibleName('Monday');
     await commands.releaseDatePickerSubdivisionChunk();
     await userEvent.keyboard('{Escape}');
@@ -38,7 +38,7 @@ it('S11 reopening retries the download and updates another calendar without movi
     const glyph = button.element().querySelector('ki-icon');
     if (!glyph) throw new Error('The calendar trigger is missing its icon.');
     await userEvent.click(glyph);
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await expect.element(pickerHeading).toHaveAccessibleName('Monday');
     const date = dialog.getByRole('button', { name: '12 November 2026' });
     await expectFocused(date);

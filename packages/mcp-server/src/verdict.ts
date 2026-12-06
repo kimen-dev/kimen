@@ -5,7 +5,9 @@
  * surface will paint it". The report is bounded before it reaches a model.
  */
 import {
+  type PreflightOptions,
   prepareUiSpec,
+  type RenderResult,
   type RenderDiagnostic,
   type UiSpec,
   VALIDATION_MAX_BYTES,
@@ -65,7 +67,12 @@ function toIssue(diagnostic: RenderDiagnostic): SpecIssue {
  * measured against the byte budget and parsed by the catalog itself, any
  * other value crosses its purity wall.
  */
-export function judgeSpec(input: unknown, requireBlockIds = false): SpecVerdict {
+export function judgeSpec(
+  input: unknown,
+  options: PreflightOptions,
+  prepare?: (input: unknown) => ReturnType<typeof prepareUiSpec>,
+  surface?: (input: unknown) => RenderResult,
+): SpecVerdict {
   // S8: JSON text over the byte budget is refused before it is parsed, by
   // the catalog's own string pre-check (the renderer's preparation parses
   // first and measures the parsed payload).
@@ -78,9 +85,11 @@ export function judgeSpec(input: unknown, requireBlockIds = false): SpecVerdict 
             rule: issue.code,
           })),
         }
-      : prepareUiSpec(input, { allowedUrlOrigins: ALLOWED_URL_ORIGINS, requireBlockIds });
-  const { diagnostics } = prepared;
-  if (!prepared.ok) {
+      : (prepare?.(input) ??
+        prepareUiSpec(input, { ...options, allowedUrlOrigins: ALLOWED_URL_ORIGINS }));
+  const checked = prepared.ok ? (surface?.(input) ?? prepared) : prepared;
+  const { diagnostics } = checked;
+  if (!prepared.ok || !checked.ok) {
     return {
       ok: false,
       report: {

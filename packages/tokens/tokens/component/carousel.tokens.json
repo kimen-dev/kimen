@@ -26,11 +26,11 @@
         "$description": "Corner radius of the vertical viewport and its slides."
       },
       "control-bg": {
-        "$value": "{ki.surface.transparent}",
+        "$value": "{ki.icon-button.outline.rest.bg}",
         "$description": "Surface of the carousel navigation and rotation controls."
       },
       "control-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.icon-button.outline.rest.fg}",
         "$description": "Text and glyph ink against the carousel control surface."
       },
       "control-bg-image": {
@@ -50,7 +50,7 @@
         "$description": "Corner radius of the carousel controls."
       },
       "control-border": {
-        "$value": "{ki.outline.control}",
+        "$value": "{ki.icon-button.outline.rest.border}",
         "$description": "Visible control boundary against the surrounding surface."
       },
       "control-size": {
@@ -62,19 +62,19 @@
         "$description": "Glyph size in the carousel navigation controls."
       },
       "control-hover-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.icon-button.outline.hover.bg}",
         "$description": "Surface of a hovered navigation arrow."
       },
       "control-hover-fg": {
-        "$value": "{ki.text.high-em}",
+        "$value": "{ki.icon-button.outline.hover.fg}",
         "$description": "Glyph ink of a hovered navigation arrow."
       },
       "control-hover-border": {
-        "$value": "{ki.outline.control-hover}",
+        "$value": "{ki.icon-button.outline.hover.border}",
         "$description": "Boundary of a hovered navigation arrow."
       },
       "control-active-border": {
-        "$value": "{ki.outline.control}",
+        "$value": "{ki.carousel.control-border}",
         "$description": "Boundary of a navigation arrow pressed under the pointer."
       },
       "control-press-transform": {

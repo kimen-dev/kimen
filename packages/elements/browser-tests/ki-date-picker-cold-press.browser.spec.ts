@@ -35,7 +35,7 @@ it('S1 S8 S11 S29 commits November 20 when the week data arrives during the pres
     await expect.element(heading).toHaveAccessibleName('Monday');
     await expect.element(peerHeading).toHaveAccessibleName('Monday');
     await expect.element(day).toBeVisible();
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
 
     const pressed = day.element();
     await mouse.setMousePressed('#pressed-picker button[data-date="2026-11-20"]');

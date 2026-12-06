@@ -212,3 +212,10 @@ for the format itself.
 - **available** — Neutral runtime component catalog with schema-validated UI specs at the GenUI boundary
 - **available** — Machine-readable Web Components foundation with token-driven theming
 <!-- kimen:capabilities:emitter-readme-status:end -->
+
+## Publish your catalog as Markdown
+
+`formatCatalogMarkdown(catalog)` returns deterministic Markdown for the
+catalog you pass in. Use the effective catalog of your web, MCP Apps or
+native surface to describe its tags, usage, props, slots and events in your
+project's agent documentation.

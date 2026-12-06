@@ -32,7 +32,7 @@ export async function assertCalendarActivationSurvivesRedraw(
     const otherHeading = page.getByTestId('other-calendar').getByRole('columnheader').first();
     await expect.element(heading).toHaveAccessibleName('Monday');
     await expect.element(otherHeading).toHaveAccessibleName('Monday');
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await commands.releaseDatePickerSubdivisionChunk();
     await commands.holdDatePickerSubdivisionChunk(false, true);
     await settleFrames(2);
@@ -44,7 +44,7 @@ export async function assertCalendarActivationSurvivesRedraw(
     (cell.element() as HTMLElement).focus();
     await userEvent.keyboard('{F2}');
     await expectFocused(button);
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
 
     const original = button.element();
     try {

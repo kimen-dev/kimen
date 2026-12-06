@@ -42,6 +42,12 @@ export const GENERATIVE_PACKAGES = Object.freeze([
     dataExports: Object.freeze({}),
   }),
   Object.freeze({
+    name: '@kimen/mcp-server',
+    directory: 'packages/mcp-server',
+    snapshot: 'changes/api/packages/mcp-server.json',
+    dataExports: Object.freeze({}),
+  }),
+  Object.freeze({
     name: '@kimen/adapter-a2ui',
     directory: 'packages/adapter-a2ui',
     snapshot: 'changes/api/packages/adapter-a2ui.json',

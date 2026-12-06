@@ -11,7 +11,7 @@ export default defineConfig({
     name: 'mcp-server-browser',
     // The test drives Chromium via Playwright Core and the packaged server over stdio.
     environment: 'node',
-    include: ['tests/animation-browser.spec.ts'],
+    include: ['tests/animation-browser.spec.ts', 'tests/consumer-view.browser.spec.ts'],
     testTimeout: 30_000,
   },
 });

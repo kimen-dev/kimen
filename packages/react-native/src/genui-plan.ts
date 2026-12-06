@@ -9,6 +9,7 @@ import {
   dialogActionEvent,
   dialogActivation,
   hasToggleActivation,
+  prepareUiSpec,
   PROMPT_INPUT_ACTIVATIONS,
   promptInputActivations,
   toDiagnostic,
@@ -99,6 +100,23 @@ function consumerMappingIssue(
   return undefined;
 }
 
+/** Checks that a registration can offer this tag with the active catalog. */
+export function nativeRegistrationIssue(
+  tag: string,
+  entry: CatalogEntry,
+  registration: GenUiRegistration,
+): string | undefined {
+  const canonical = nativeEntry(tag);
+  if (registration.consumer === undefined) {
+    return canonical && isReactView(registration.component)
+      ? undefined
+      : 'requires a registered native view';
+  }
+  return canonical || tag.startsWith('ki-') || Object.hasOwn(catalogStructure.components, tag)
+    ? 'must use the canonical Kimen mapping'
+    : consumerMappingIssue(tag, entry, registration);
+}
+
 export const controlledFields: Readonly<Record<string, 'value' | 'checked'>> = {
   'ki-checkbox': 'checked',
   'ki-switch': 'checked',
@@ -157,10 +175,7 @@ function nativeNodeGuard(catalog: Catalog, registry: GenUiRegistry, icons: Reado
       return issues;
     }
     if (consumer !== undefined) {
-      const mismatch =
-        canonical || tag.startsWith('ki-') || Object.hasOwn(catalogStructure.components, tag)
-          ? 'must use the canonical Kimen mapping'
-          : consumerMappingIssue(tag, entry, registration);
+      const mismatch = nativeRegistrationIssue(tag, entry, registration);
       if (mismatch) {
         return [
           {
@@ -373,4 +388,24 @@ export function nativeThemeDiagnostics(
         message: `${node.component} requires loaded theme group "${group}"`,
       }));
   });
+}
+
+/** The complete native verdict, shared by discovery and the rendered view. */
+export function prepareNativeSpec(
+  spec: unknown,
+  options: PreflightOptions & {
+    readonly registry: GenUiRegistry;
+    readonly icons?: readonly string[];
+  },
+  groups: NativeThemeGroups | undefined,
+): ReturnType<typeof prepareUiSpec> {
+  const prepared = prepareUiSpec(spec, options, new Set(options.icons));
+  if (!prepared.ok) return prepared;
+  const diagnostics = nativeSpecGuard(options)(prepared.spec);
+  if (diagnostics.length === 0) {
+    diagnostics.push(
+      ...nativeThemeDiagnostics(prepared.spec.root, 'root', options.registry, groups),
+    );
+  }
+  return diagnostics.length ? { ok: false as const, diagnostics } : prepared;
 }

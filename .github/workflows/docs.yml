@@ -15,6 +15,10 @@ on:
       - 'packages/tokens/**'
       - 'packages/elements/**'
       - 'packages/animation/**'
+      - 'packages/adapter-mcp-apps/**'
+      - 'packages/catalog/**'
+      - 'packages/emitter/**'
+      - 'packages/mcp-server/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -86,6 +90,9 @@ jobs:
 
       - name: Execute the MCP Apps consumer guide with packed packages
         run: pnpm --filter @kimen/adapter-mcp-apps test:consumer
+
+      - name: Execute the agent consumer guide with packed packages
+        run: pnpm --filter @kimen/mcp-server test:consumer
 
       - name: Build docs site
         run: pnpm --filter @kimen/docs build

@@ -638,7 +638,7 @@ export function renderThemeStylesheet(theme, declarations, { deprecations } = {}
 // the default sheet (spec 166 D1); the default sheet keeps the single pass.
 export function compactTokenStylesheet(
   css,
-  { declarations, modes, inline, foundationsLast, transitive = false },
+  { declarations, modes, inline, foundationsLast, groupSchemeValues, transitive = false },
 ) {
   const reassigned = new Set(modes.flatMap(({ declarations }) => [...declarations.keys()]));
   const inlinable = ([name]) => inline(name) && !reassigned.has(name);
@@ -674,13 +674,18 @@ export function compactTokenStylesheet(
       return `${indent}${name}:${compactValue(inlined)};`;
     },
   );
-  if (!foundationsLast) return compacted;
+  if (!foundationsLast && !groupSchemeValues) return compacted;
 
-  // Keeping the opt-in theme's restored private values together compresses
-  // better. Declaration order within each rule does not affect the cascade.
+  // Similar expressions compress better beside each other. Each token occurs
+  // once per rule, so grouping the declarations preserves the cascade.
+  const group = foundationsLast
+    ? (line) => Number(line.trimStart().startsWith('--ki-foundation-'))
+    : (line) => {
+        if (!line.includes(':light-dark(')) return 0;
+        return line.includes('var(') ? 2 : 1;
+      };
   return compacted.replaceAll(/(?:^ +--ki-[^\r\n]+\n)+/gmu, (block) => {
     const lines = block.trimEnd().split('\n');
-    const isFoundation = (line) => line.trimStart().startsWith('--ki-foundation-');
-    return `${[...lines.filter((line) => !isFoundation(line)), ...lines.filter(isFoundation)].join('\n')}\n`;
+    return `${lines.sort((left, right) => group(left) - group(right)).join('\n')}\n`;
   });
 }

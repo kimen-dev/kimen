@@ -1,0 +1,374 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/tokens": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-ghost-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-ghost-neutral-hover-fg": {
+      "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
+      "before": "b12ee98ca0c90efc3328ed630163cb0bd6194e35a69e4ab09c32878aae71a147"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-quaternary-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-quaternary-neutral-hover-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-button-quaternary-neutral-rest-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-context-meter-trigger-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-icon-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-ghost-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-ghost-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-ghost-neutral-hover-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-ghost-neutral-rest-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-ghost-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-quaternary-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-quaternary-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-button-quaternary-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-icon-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-ghost-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-ghost-neutral-hover-fg": {
+      "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
+      "before": "b12ee98ca0c90efc3328ed630163cb0bd6194e35a69e4ab09c32878aae71a147"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-outline-rest-border": {
+      "after": "ab9924e757767dc8458f7ba10e99df4f7db8c9938b986b85dbd05c5d4e290d5e",
+      "before": "9841cc5cb3a4d6d0368b666bb32c184c4941f819ed2104b15e26e592d988734e"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-quaternary-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-quaternary-neutral-hover-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "ab9924e757767dc8458f7ba10e99df4f7db8c9938b986b85dbd05c5d4e290d5e"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-button-quaternary-neutral-rest-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "ab9924e757767dc8458f7ba10e99df4f7db8c9938b986b85dbd05c5d4e290d5e"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-context-meter-trigger-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "ab9924e757767dc8458f7ba10e99df4f7db8c9938b986b85dbd05c5d4e290d5e"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-icon-button-outline-rest-border": {
+      "after": "ab9924e757767dc8458f7ba10e99df4f7db8c9938b986b85dbd05c5d4e290d5e",
+      "before": "9841cc5cb3a4d6d0368b666bb32c184c4941f819ed2104b15e26e592d988734e"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-ghost-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-ghost-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-ghost-neutral-hover-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-ghost-neutral-rest-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-ghost-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-outline-rest-border": {
+      "after": "1d03c41d7605c8bf3271add8f564584d6a091aa926f79d5f740015bee3d83695",
+      "before": "a705a81a1d433c31d454b020e59006b6698c059ca8b7bacc8748470c96e4c216"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-quaternary-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-quaternary-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-button-quaternary-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-icon-button-outline-rest-border": {
+      "after": "1d03c41d7605c8bf3271add8f564584d6a091aa926f79d5f740015bee3d83695",
+      "before": "a705a81a1d433c31d454b020e59006b6698c059ca8b7bacc8748470c96e4c216"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-ghost-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-ghost-neutral-hover-fg": {
+      "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
+      "before": "b12ee98ca0c90efc3328ed630163cb0bd6194e35a69e4ab09c32878aae71a147"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-quaternary-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-quaternary-neutral-hover-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-button-quaternary-neutral-rest-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-context-meter-trigger-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-icon-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-ghost-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-ghost-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-ghost-neutral-hover-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-ghost-neutral-rest-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-ghost-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-quaternary-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-quaternary-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-button-quaternary-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-icon-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-ghost-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-ghost-neutral-hover-fg": {
+      "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
+      "before": "b12ee98ca0c90efc3328ed630163cb0bd6194e35a69e4ab09c32878aae71a147"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-quaternary-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-quaternary-neutral-hover-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-button-quaternary-neutral-rest-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-context-meter-trigger-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-icon-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-ghost-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-ghost-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-ghost-neutral-hover-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-ghost-neutral-rest-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-ghost-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-quaternary-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-quaternary-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-button-quaternary-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-icon-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-ghost-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-ghost-neutral-hover-fg": {
+      "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
+      "before": "b12ee98ca0c90efc3328ed630163cb0bd6194e35a69e4ab09c32878aae71a147"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-quaternary-danger-hover-bg": {
+      "after": "a906a86e8a1d28d6a2e764f17c4378407be9cedf745c1bf96b43c1c76a295c39",
+      "before": "f9bd87a26ae09664bf98b90dd1355eba2af36ce5657b15fd0d47570f5398bfe7"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-quaternary-neutral-hover-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-button-quaternary-neutral-rest-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-context-meter-trigger-fg": {
+      "after": "c3b7f2d72242073e4bbd8a51a9944173e3e83cd1a68a4ce1ca9d379aaf680f05",
+      "before": "6f520eddc767a3f0e9c51f567f8457222ae74c18a88826af7f7904362e06a128"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-icon-button-outline-rest-border": {
+      "after": "5368eee86959368bf85ad6f6eddda9f20bc458e65dfa307e0cd930156f664e92",
+      "before": "44335984130c78b3a4b3d18857d68bbc86abae3ea604fb9c1fcae320d4ecb796"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-ghost-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-ghost-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-ghost-neutral-hover-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-ghost-neutral-rest-fg": {
+      "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
+      "before": "350a6e015eeb56e2a97914d6cacf193b0c2d0ba7690b2ddc632e569a1cc44cf2"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-ghost-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-quaternary-danger-hover-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-quaternary-danger-rest-fg": {
+      "after": "3a50e88c39781cc20bbaa87ba00d121d2c6667ec1ef80a6b3fdd13d7f2d487b7",
+      "before": "f13d67a73d8fc185e6b3adffe48f707ad3ee16252a58bd875832749b77918e9b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-button-quaternary-success-hover-fg": {
+      "after": "8c4afeb36e21ece1d0bda4a080fcf9166b9c59420c0b974b4c802850a178c8dc",
+      "before": "2704f2198fa45b479ac88d997e99f3eb2e95c4ce34393e0c0309efed116e4ef0"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-icon-button-outline-rest-border": {
+      "after": "4677aa4c4c3426bcfa8a70a6f984b1d3baada2bf4e4bb5ee84bfdc24654b3b15",
+      "before": "0c3206c592864293d2b5b35619c14daacdde60e3a4304bc0c75d87328e39567f"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Raise onmars button label and outline contrast over s0 through s4 using the existing palette.",
+  "release": "major",
+  "schemaVersion": 3
+}

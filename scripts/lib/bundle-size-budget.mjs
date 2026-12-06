@@ -1268,6 +1268,15 @@ const TRAIN2_SHARED_DELTAS = {
   genuiHost: { raw: 103, gzip: 73, brotli: 84 },
 };
 
+// Measured against bb19d8ae with the same build. The button palette is shared
+// by the embedded documents and the component sheets loaded by this page.
+const BUTTON_SURFACE_CONTRAST_SHARED_DELTAS = {
+  mcpApps: { raw: 493 },
+  mcpAppsForm: { raw: 487 },
+  mcpServer: { raw: 1_588 },
+  tokenSheets: { tenComponentPage: 37 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1399,6 +1408,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     SELECT_NATIVE_ORACLE_SHARED_DELTAS,
     TEXTAREA_TRAIN_MERGE_SHARED_DELTAS,
     TRAIN2_SHARED_DELTAS,
+    BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

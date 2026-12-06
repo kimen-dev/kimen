@@ -79,7 +79,7 @@
       },
       "hover": {
         "bg": {
-          "$value": "{ki.surface.special.light-s2-dark-s3}",
+          "$value": "{ki.button.secondary.neutral.hover.bg}",
           "$description": "Fill when hovered.",
           "$type": "color"
         },

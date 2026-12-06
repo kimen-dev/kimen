@@ -19,6 +19,10 @@
       "types": "./dist/types/react-native/src/genui.d.ts",
       "import": "./dist/genui.js"
     },
+    "./genui-offer": {
+      "types": "./dist/types/react-native/src/genui-offer.d.ts",
+      "import": "./dist/genui-offer.js"
+    },
     "./genui/all": {
       "types": "./dist/types/react-native/src/generated/genui-all.d.ts",
       "import": "./dist/genui/all.js"

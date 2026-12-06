@@ -88,16 +88,16 @@ With per-tag imports, define both `ki-carousel` and `ki-carousel-item`.
 
 ## CSS custom properties
 
-- `--ki-carousel-control-active-border`: Boundary of a navigation arrow pressed under the pointer. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-carousel-control-fg)`.
+- `--ki-carousel-control-active-border`: Boundary of a navigation arrow pressed under the pointer. Default: onmars `var(--ki-carousel-control-border)`, material3 `var(--ki-carousel-control-fg)`.
 - `--ki-carousel-control-backdrop-filter`: Complete optional backdrop filter for the carousel controls. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-carousel-control-bg`: Surface of the carousel navigation and rotation controls. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s1)`.
+- `--ki-carousel-control-bg`: Surface of the carousel navigation and rotation controls. Default: onmars `var(--ki-icon-button-outline-rest-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-carousel-control-bg-image`: Optional image layered over the carousel control background color. Default: `var(--ki-surface-image-none)`.
-- `--ki-carousel-control-border`: Visible control boundary against the surrounding surface. Default: `var(--ki-outline-control)`.
-- `--ki-carousel-control-fg`: Text and glyph ink against the carousel control surface. Default: `var(--ki-text-high-em)`.
+- `--ki-carousel-control-border`: Visible control boundary against the surrounding surface. Default: onmars `var(--ki-icon-button-outline-rest-border)`, material3 `var(--ki-outline-control)`.
+- `--ki-carousel-control-fg`: Text and glyph ink against the carousel control surface. Default: `var(--ki-icon-button-outline-rest-fg)`.
 - `--ki-carousel-control-gap`: Spacing between carousel controls. Default: `var(--ki-space-xs)`.
-- `--ki-carousel-control-hover-bg`: Surface of a hovered navigation arrow. Default: onmars `var(--ki-surface-s1)`, material3 `var(--ki-carousel-control-bg)`.
-- `--ki-carousel-control-hover-border`: Boundary of a hovered navigation arrow. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-carousel-control-fg)`.
-- `--ki-carousel-control-hover-fg`: Glyph ink of a hovered navigation arrow. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-carousel-control-fg)`.
+- `--ki-carousel-control-hover-bg`: Surface of a hovered navigation arrow. Default: onmars `var(--ki-icon-button-outline-hover-bg)`, material3 `var(--ki-carousel-control-bg)`.
+- `--ki-carousel-control-hover-border`: Boundary of a hovered navigation arrow. Default: onmars `var(--ki-icon-button-outline-hover-border)`, material3 `var(--ki-carousel-control-fg)`.
+- `--ki-carousel-control-hover-fg`: Glyph ink of a hovered navigation arrow. Default: onmars `var(--ki-icon-button-outline-hover-fg)`, material3 `var(--ki-carousel-control-fg)`.
 - `--ki-carousel-control-icon-press-transform`: Transform of the glyph in a pressed navigation arrow when motion is allowed. Default: onmars `var(--ki-motion-transform-control-icon-press)`, material3 `var(--ki-motion-transform-none)`.
 - `--ki-carousel-control-icon-size`: Glyph size in the carousel navigation controls. Default: onmars `var(--ki-space-4xl)`, material3 `var(--ki-space-5xl)`.
 - `--ki-carousel-control-press-transform`: Transform of a pressed navigation arrow when motion is allowed. Default: onmars `var(--ki-motion-transform-control-press)`, material3 `var(--ki-motion-transform-none)`.

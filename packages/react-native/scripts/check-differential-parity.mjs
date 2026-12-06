@@ -36,7 +36,6 @@ function run(file, args, cwd, env = process.env) {
 }
 
 function observe(root, destination) {
-  run(process.execPath, [join(root, 'scripts/build.mjs')], workspace);
   mkdirSync(destination);
   const config = require('../jest.config.cjs');
   config.moduleNameMapper['^@kimen/react-native/(.*)$'] = join(root, 'dist/$1.js');
@@ -89,7 +88,11 @@ try {
   }
   run(process.execPath, ['packages/elements/scripts/generate-icons.mjs'], scratch);
 
-  const main = observe(join(scratch, 'packages/react-native'), join(scratch, 'main-observations'));
+  const baseline = join(scratch, 'packages/react-native');
+  run(process.execPath, [join(baseline, 'scripts/build.mjs')], workspace);
+  const main = observe(baseline, join(scratch, 'main-observations'));
+  // The Native test target already has a build. Gallery can be reading its
+  // chunks at the same time, so compare those bytes without rebuilding them.
   const current = observe(nativeRoot, join(scratch, 'branch-observations'));
   const pending = new Map(
     differences.map((change) => [`${change.example}/${change.field}`, change]),

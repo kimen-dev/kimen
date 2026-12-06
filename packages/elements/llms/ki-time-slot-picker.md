@@ -87,7 +87,7 @@ None.
 - `--ki-button-outline-hover-border`: Border of the hovered outline variant. Default: `var(--ki-outline-control-hover)`.
 - `--ki-button-outline-hover-fg`: Ink of the hovered outline variant. Default: `var(--ki-text-high-em)`.
 - `--ki-button-outline-rest-bg`: Background of the outline variant at rest. Default: `var(--ki-surface-transparent)`.
-- `--ki-button-outline-rest-border`: Visible outline of the outline variant at rest. Default: `var(--ki-outline-control)`.
+- `--ki-button-outline-rest-border`: Visible outline of the outline variant at rest. Default: onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-outline-control)`.
 - `--ki-button-outline-rest-fg`: Foreground of the outline variant at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-button-outline-selected-bg`: Background of the selected outline button toggle. Default: `var(--ki-surface-inverse-white)`.
 - `--ki-button-outline-selected-border`: Border of the selected outline toggle. Default: `var(--ki-outline-none)`.
