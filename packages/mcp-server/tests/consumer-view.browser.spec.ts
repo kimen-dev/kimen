@@ -11,12 +11,15 @@ it('S2: the document served by the packed agent server renders both discovered t
   const { document, results } = await verifyPackedAgentExample();
   const browser = await engine.launch({ headless: true });
   try {
-    const page = await browser.newPage({ offline: true });
+    const page = await browser.newPage();
     const origin = 'https://kimen-test.invalid/';
     await page.route(origin, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }),
     );
     await page.goto(origin);
+    // Firefox refuses any navigation while offline, even a fulfilled route.
+    // Cut the network once the host page is up: the View still loads offline.
+    await page.context().setOffline(true);
     await page.evaluate(async (html) => {
       const frame = window.document.createElement('iframe');
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
