@@ -19,6 +19,16 @@ export const guardStencilHydrate = {
       ],
       ['selector.split(",").map((shallowPart)', 'splitScopedSelectors(selector).map((shallowPart)'],
       ['rule.selector.split(",").map((sel)', 'splitScopedSelectors(rule.selector).map((sel)'],
+      ['const parts = m[2].split(",");', 'const parts = splitScopedSelectors(m[2]);'],
+      [
+        'if (char === "}" || char === ",") {',
+        'if (char === "}" || char === "{" || char === ",") {',
+      ],
+      [
+        'const orgSelector = (prefixSelector + slottedSelector).trim();',
+        String.raw`prefixSelector = prefixSelector.replace(/\/\*[\s\S]*?\*\//g, "");
+      const orgSelector = (prefixSelector + slottedSelector).trim();`,
+      ],
       [
         'var computeMode = (elm) =>',
         String.raw`var splitScopedSelectors = (selector) => {
