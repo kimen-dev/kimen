@@ -15,9 +15,11 @@ const main = JSON.parse(
 );
 
 let sizes;
+// measureSizes bundles every native entry with esbuild; under the parallel
+// Nx test run in CI that takes longer than Vitest's 10 s hook default.
 beforeAll(() => {
   ({ sizes } = measureSizes());
-});
+}, 120_000);
 
 it.each(Object.entries(main))('measures %s against the main cap', (entry, cap) => {
   const details = policy[entry];
