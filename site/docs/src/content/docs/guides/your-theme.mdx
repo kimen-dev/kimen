@@ -246,7 +246,9 @@ pnpm exec kimen-tokens check-theme --contrast dist/theme.css
 All paths are relative to the config. The JSON config has version `1` and
 requires all the fields shown. Use empty arrays for layers you leave at their
 defaults. Pick a lowercase, hyphen-separated name for the compiled theme.
-Set `"base": null` to supply all the public tokens yourself.
+Set `"base": null` to supply all the public tokens yourself. The onmars
+seed for the compiler uses a consistent polarity across dark primary
+button tones under the shared policy.
 
 - `sources` applies to both schemes. The `light` and `dark` files override
   that layer for each scheme. Preference files override the corresponding
@@ -259,8 +261,12 @@ Set `"base": null` to supply all the public tokens yourself.
 - Use DTCG JSON groups with `$type`, `$value` and curly-brace aliases.
   A file may declare helper tokens under an app-owned namespace. Kimen
   declarations and aliases use the published DTCG paths. Within one layer,
-  define each path once. The CSS supports the same scheme-dependent
-  colors and composite color parts as Kimen's own stylesheets.
+  define each path once. A preference or density source may affect only
+  that layer’s public tokens, including through chains of aliases. Scheme
+  helpers feed the scheme’s public tokens. Preferences can still reference
+  those public tokens. Give a layer its own helper if a shared helper also
+  feeds another layer. The CSS supports the same scheme-dependent colors
+  and composite color parts as Kimen's own stylesheets.
 
 Import `dist/theme.css` after `@kimen/tokens/css/core` and any per-tag
 sheets you load. The generated sheet supplies the app-wide defaults on the
@@ -277,10 +283,13 @@ For example, the following region pins dark mode and sets compact density.
 The build and `check-theme --contrast` run the same checks. Verification
 requires complete public token coverage and the compiler's rule format.
 It checks both schemes with default preferences, reduced transparency and
-more contrast. It uses 4.5:1 for text, 3:1 for graphical roles and control
-boundaries, and checks that `--ki-surface-base` is opaque independently of
-those ratios. Run the check on the generated CSS before bundling or minifying
-it. For partial or hand-authored CSS, use `check-theme` and your rendered
+more contrast. The policy includes 4.5:1 for text and 3:1 for graphical
+roles, chart series and control boundaries. More contrast raises the
+minimum to 7:1 for neutral text and 4.5:1 for neutral control boundaries.
+The checker verifies `--ki-surface-base` opacity independently. The build
+also checks the stylesheet against the compiled data for every profile
+before writing either output. Run the checker before bundling or minifying
+the CSS. For partial or hand-authored CSS, use `check-theme` and your rendered
 browser checks.
 
 ### Compiled data for platform tooling

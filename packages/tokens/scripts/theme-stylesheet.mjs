@@ -335,7 +335,12 @@ const cssVariable = /var\(--([a-z0-9-]+)\)/gu;
 const tokenAlias = /^\{([^{}]+)\}$/u;
 
 /** Apply mode reassignments before resolving their consumers. */
-export function resolveModeTokens(dictionary, mode, scheme) {
+export function resolveModeTokens(
+  dictionary,
+  mode,
+  scheme,
+  { preferAliasType = false, stringify = ({ value }) => String(value) } = {},
+) {
   const paths = new Map(dictionary.allTokens.map((token) => [token.path.join('.'), token.name]));
   const source = new Map(dictionary.allTokens.map((token) => [token.name, token]));
   const resolved = new Map();
@@ -357,7 +362,11 @@ export function resolveModeTokens(dictionary, mode, scheme) {
     const direct = typeof value === 'string' && tokenAlias.exec(value);
     const aliased = direct ? tokenValue(paths.get(direct[1])) : undefined;
     const result = {
-      type: original.$type ?? token.$type ?? aliased?.type,
+      type:
+        (preferAliasType ? aliased?.type : undefined) ??
+        original.$type ??
+        token.$type ??
+        aliased?.type,
       value: aliased ? aliased.value : expand(value),
     };
     visiting.delete(name);
@@ -375,8 +384,8 @@ export function resolveModeTokens(dictionary, mode, scheme) {
     const direct = tokenAlias.exec(selected);
     if (direct) return tokenValue(paths.get(direct[1])).value;
     return selected
-      .replaceAll(dtcgReference, (_, path) => String(tokenValue(paths.get(path)).value))
-      .replaceAll(cssVariable, (_, name) => String(tokenValue(name).value));
+      .replaceAll(dtcgReference, (_, path) => stringify(tokenValue(paths.get(path))))
+      .replaceAll(cssVariable, (_, name) => stringify(tokenValue(name)));
   }
 
   return { tokenValue, has: (name) => source.has(name) };

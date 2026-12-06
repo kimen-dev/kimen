@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 import StyleDictionary from 'style-dictionary';
+import { tokenize, TokenType as T } from '@csstools/css-tokenizer';
 
 import { expandReferences } from '../scripts/component-sheets.mjs';
 import {
@@ -12,7 +13,7 @@ import {
   MODES,
   resolveModeTokens,
 } from '../scripts/theme-stylesheet.mjs';
-import { cssComposition, resolvedColorMix } from './composition.mjs';
+import { cssComposition, projectCssValue, resolvedColorMix } from './composition.mjs';
 import { assertOpaqueBase } from './contrast-colors.mjs';
 import { consumerThemeData, SCHEMES } from './consumer-data.mjs';
 import { checkConsumerStylesheet, renderConsumerStylesheet } from './consumer-stylesheet.mjs';
@@ -218,6 +219,44 @@ function verifyReferences(tokens) {
   for (const path of tokens.keys()) visit(path);
 }
 
+// Restricted layers may define local helpers. Check the transitive consumers
+// in the assembled graph, including helpers first defined in that layer.
+function verifyLayerAliases(tokens, publicPaths, layers) {
+  const pathsByName = new Map([...tokens.keys()].map((path) => [`--${cssName(path)}`, path]));
+  const consumers = new Map();
+  for (const [path, [value]] of tokens) {
+    for (const text of rawStrings(value)) {
+      const dependencies = [
+        ...[...text.matchAll(reference)].map(([, target]) => target),
+        ...[...text.matchAll(variable)].map(([, name]) => pathsByName.get(name)),
+      ];
+      for (const target of dependencies) {
+        const readers = consumers.get(target) ?? new Set();
+        readers.add(path);
+        consumers.set(target, readers);
+      }
+    }
+  }
+  for (const { entries, accepts, label, stopAtPublic } of layers) {
+    for (const source of entries.keys()) {
+      if (stopAtPublic && publicPaths.has(source)) continue;
+      const reached = new Set([source]);
+      for (const path of reached) {
+        for (const reader of consumers.get(path) ?? []) {
+          if (publicPaths.has(reader)) {
+            if (!accepts(reader)) {
+              throw new Error(`${label}: ${source} also changes ${reader} outside this layer`);
+            }
+            // Preferences can reuse a scheme's public tokens as defaults.
+            if (stopAtPublic) continue;
+          }
+          reached.add(reader);
+        }
+      }
+    }
+  }
+}
+
 async function dictionary(tokens) {
   verifyReferences(tokens);
   return new StyleDictionary({
@@ -251,7 +290,10 @@ function densityDeclarations(all, inherited) {
 function nativeProfiles(result, dictionary, known, scheme, density) {
   for (const mode of modes) {
     const profile = `${scheme}/${density}/${mode}`;
-    const { has, tokenValue } = resolveModeTokens(dictionary, mode, scheme);
+    const { has, tokenValue } = resolveModeTokens(dictionary, mode, scheme, {
+      preferAliasType: true,
+      stringify: ({ type, value }) => projectCssValue(type, value),
+    });
     const base = tokenValue('ki-surface-base').value;
     assertOpaqueBase(typeof base === 'string' ? resolvedColorMix(base) : base, profile);
     const values = {};
@@ -262,6 +304,19 @@ function nativeProfiles(result, dictionary, known, scheme, density) {
     }
     result[profile] = values;
   }
+}
+
+function comparableCss(value) {
+  // The text projection of a composite can retain hex alpha from a DTCG
+  // member that CSS normalized earlier. Use the existing color transform
+  // and leave hashes inside strings or URLs alone.
+  return tokenize({ css: resolvedColorMix(value) })
+    .map(([kind, text]) =>
+      kind === T.Hash && /^#(?:[\da-f]{4}|[\da-f]{8})$/iu.test(text)
+        ? projectCssValue('color', text)
+        : text,
+    )
+    .join('');
 }
 
 /** Build application DTCG files into a validated stylesheet and platform-neutral token data. */
@@ -289,8 +344,9 @@ export async function buildTheme(configFile) {
   const inherited = new Set(data.inherited);
   const isPreference = (path) => MODES.some(({ name }) => path.startsWith(`ki.${name}.`));
   const isDensity = (path) => inherited.has(`--${cssName(path)}`);
+  const isScheme = (path) => !isPreference(path) && !isDensity(path);
   const layer = (files, target) => sourceLayer(files, known, publicPaths, target);
-  const shared = await layer(paths.common, (path) => !isPreference(path) && !isDensity(path));
+  const shared = await layer(paths.common, isScheme);
   const densityLayers = new Map(
     await Promise.all(
       densities.map(async (level) => [level, await layer(paths.density[level], isDensity)]),
@@ -302,17 +358,27 @@ export async function buildTheme(configFile) {
   const base = config.base === null ? new Map() : seedLayer(data.defaults);
   for (const scheme of SCHEMES) {
     const seed = scheme === 'dark' && config.base !== null ? seedLayer(data.dark) : new Map();
-    const input = combineLayers(
-      base,
-      seed,
-      shared,
-      await layer(paths.schemes[scheme], (path) => !isPreference(path) && !isDensity(path)),
-      await layer(paths.reducedTransparency[scheme], (path) =>
-        path.startsWith('ki.reduced-transparency.'),
-      ),
-      await layer(paths.contrast[scheme], (path) => path.startsWith('ki.contrast-more.')),
-      densityLayers.get('default'),
+    const preferences = [
+      { files: paths.reducedTransparency[scheme], mode: 'reduced-transparency' },
+      { files: paths.contrast[scheme], mode: 'contrast-more' },
+    ];
+    const preferenceLayers = await Promise.all(
+      preferences.map(async ({ files, mode }) => {
+        const accepts = (path) => path.startsWith(`ki.${mode}.`);
+        return { entries: await layer(files, accepts), accepts, label: `${scheme}/${mode}` };
+      }),
     );
+    const restricted = [
+      {
+        entries: await layer(paths.schemes[scheme], isScheme),
+        accepts: isScheme,
+        label: scheme,
+        stopAtPublic: true,
+      },
+      ...preferenceLayers,
+      { entries: densityLayers.get('default'), accepts: isDensity, label: 'density default' },
+    ];
+    const input = combineLayers(base, seed, shared, ...restricted.map(({ entries }) => entries));
     const missing = data.publicPaths.filter((path) => !input.has(path));
     if (missing.length) {
       throw new Error(
@@ -324,11 +390,16 @@ export async function buildTheme(configFile) {
         config.base !== null && data.densities[density]
           ? seedLayer(data.densities[density])
           : new Map();
-      const resolved = await dictionary(
+      const entries = densityLayers.get(density);
+      const variant = density === 'default' ? input : combineLayers(input, densitySeed, entries);
+      verifyLayerAliases(
+        variant,
+        publicPaths,
         density === 'default'
-          ? input
-          : combineLayers(input, densitySeed, densityLayers.get(density)),
+          ? restricted
+          : [...restricted, { entries, accepts: isDensity, label: `density ${density}` }],
       );
+      const resolved = await dictionary(variant);
       dictionaries[scheme][density] = resolved;
       const all = compositionDeclarations(resolved);
       const declarations = densityDeclarations(all, inherited);
@@ -354,7 +425,17 @@ export async function buildTheme(configFile) {
       nativeProfiles(profiles, dictionaries[scheme][density], known, scheme, density);
   }
   const css = renderConsumerStylesheet(declarations, levels);
-  const failures = checkConsumerStylesheet(css, paths.css);
+  const failures = checkConsumerStylesheet(css, paths.css, (profile, values) => {
+    for (const [name, actual] of values) {
+      const token = profiles[profile][name.slice(2)];
+      const projected = projectCssValue(token.type, token.value);
+      if (projected !== actual && comparableCss(projected) !== comparableCss(actual)) {
+        throw new Error(
+          `${profile}: ${name} differs between the stylesheet (${actual}) and compiled profile (${projected})`,
+        );
+      }
+    }
+  });
   if (failures.length) {
     throw new Error(
       failures.map(({ token, fix }) => (token ? `${token}: ${fix}` : fix)).join('\n'),

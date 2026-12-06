@@ -5,7 +5,7 @@ Feature: Build and verify an application-owned theme
   Scenario: A valid composition produces CSS and a versioned token result
     Given an application owns theme sources for both schemes, preferences and density
     When the application builds the theme
-    Then it receives a complete stylesheet and resolved token data for every profile
+    Then it receives a complete stylesheet and resolved token data that agree in every profile
 
   # S2
   Scenario: An unresolved or private reference stops the build
@@ -22,7 +22,7 @@ Feature: Build and verify an application-owned theme
 
   # S4
   Scenario: Text and graphical roles meet their own contrast floors
-    Given a complete stylesheet contains a 1:1 text or graphical contrast pair
+    Given a complete stylesheet has text or a graphical role below its contrast floor for the active preference
     When the application checks its contrast
     Then verification identifies the pair, profile and applicable minimum
 
@@ -33,8 +33,8 @@ Feature: Build and verify an application-owned theme
     Then verification identifies the surface base and appearance
 
   # S6
-  Scenario: The build rejects values that the stylesheet checker would reject
-    Given a composition fails contrast, opacity or coverage
+  Scenario: The build rejects a theme that fails validation
+    Given a composition fails contrast, opacity or coverage checks, leaks a layer value or would emit inconsistent outputs
     When the application builds the theme
     Then the build reports the failed check and does not change the outputs
 

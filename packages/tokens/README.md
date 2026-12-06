@@ -530,7 +530,8 @@ The versioned [theme configuration](https://kimen.dev/docs/guides/your-theme/#co
 selects the app's DTCG sources, schemes, preference modes, density and output
 paths. The build emits complete CSS and resolved token data for platform tooling.
 It runs the same checks as `check-theme --contrast`, including public token
-coverage, contrast by role and an opaque surface base. Use the plain checker
+coverage, Kimen’s role and preference-mode thresholds, and an opaque surface
+base. Use the plain checker
 for partial CSS overrides.
 
 ### Turning off shadows

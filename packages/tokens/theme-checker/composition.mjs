@@ -110,3 +110,19 @@ const kimenCssHooks = {
 const cssPlatform = { transformGroup: KIMEN_CSS_GROUP, prefix: '' };
 
 export const cssComposition = { hooks: kimenCssHooks, platforms: { css: cssPlatform } };
+
+const cssValueTransforms = kimenCssHooks.transformGroups[KIMEN_CSS_GROUP]
+  .map((name) => kimenCssHooks.transforms[name] ?? predefined[name])
+  .filter(({ type }) => type === 'value');
+
+/** Project a resolved DTCG value through the same transforms as the CSS build. */
+export function projectCssValue(type, value) {
+  const options = { usesDtcg: true };
+  const token = { $type: type ?? undefined, $value: value };
+  for (const step of cssValueTransforms) {
+    if (!step.filter || step.filter(token, options)) {
+      token.$value = step.transform(token, cssPlatform, options);
+    }
+  }
+  return String(token.$value);
+}

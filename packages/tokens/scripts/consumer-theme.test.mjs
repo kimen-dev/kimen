@@ -226,3 +226,73 @@ for (const { label, file, source, property, expression, diagnostic } of policyCa
     failed(fixture.run('check-theme', '--contrast', fixture.css), diagnostic);
   });
 }
+
+for (const layer of ['compact', 'contrast']) {
+  test(`S1 S6: a ${layer} helper cannot change the default public ink`, async (t) => {
+    const file = 'layer.tokens.json';
+    const fixture = await project(
+      t,
+      {
+        app: { ink: value('#062d25'), 'shared-ink': value('{app.ink}') },
+        ki: { text: { 'high-em': value('{app.shared-ink}') } },
+      },
+      layer === 'compact'
+        ? { dark: ['dark.tokens.json'], density: { default: [], compact: [file], touch: [] } }
+        : { dark: ['dark.tokens.json'], contrast: { light: [file], dark: [] } },
+    );
+    await fixture.write('dark.tokens.json', { app: { ink: value('#f1fff8') } });
+    await fixture.write(file, {});
+    passed(fixture.build());
+    const css = await fixture.read('out/theme.css');
+    const compiled = await fixture.read('out/theme.json');
+    await fixture.write(file, { app: { ink: value(layer === 'compact' ? '#fff' : '#17392f') } });
+    failed(fixture.build(), /app\.ink.*ki\.text\.high-em/u);
+    assert.equal(await fixture.read('out/theme.css'), css);
+    assert.equal(await fixture.read('out/theme.json'), compiled);
+  });
+}
+
+test('S1 S6: a mode-dependent compact value must agree with the serialized stylesheet', async (t) => {
+  const fixture = await project(
+    t,
+    {},
+    { density: { default: [], compact: ['compact.tokens.json'], touch: [] } },
+  );
+  await fixture.write('compact.tokens.json', {
+    ki: { density: { 'control-offset': value('{ki.focus.ring-width}', 'dimension') } },
+  });
+  failed(fixture.build(), /compact\/contrast-more: --ki-density-control-offset differs between/u);
+  await assert.rejects(fixture.read('out/theme.css'), { code: 'ENOENT' });
+  await assert.rejects(fixture.read('out/theme.json'), { code: 'ENOENT' });
+});
+
+test('S1 S6: a preference override cannot change standard ink through a public alias', async (t) => {
+  const fixture = await project(
+    t,
+    { ki: { text: { 'high-em': value('{ki.contrast-more.text.supporting}') } } },
+    { contrast: { light: ['contrast.tokens.json'], dark: [] } },
+  );
+  await fixture.write('contrast.tokens.json', {
+    ki: { 'contrast-more': { text: { supporting: value('#001a14') } } },
+  });
+  failed(
+    fixture.build(),
+    /ki\.contrast-more\.text\.supporting.*ki\.text\.high-em.*outside this layer/u,
+  );
+});
+
+test('S1 S6: a scheme helper cannot directly redefine a preference token', async (t) => {
+  const fixture = await project(
+    t,
+    { app: { ink: value('#062d25') }, ki: { text: { 'high-em': value('{app.ink}') } } },
+    { dark: ['dark.tokens.json'], contrast: { light: [], dark: ['contrast.tokens.json'] } },
+  );
+  await fixture.write('dark.tokens.json', { app: { ink: value('#f1fff8') } });
+  await fixture.write('contrast.tokens.json', {
+    ki: { 'contrast-more': { text: { supporting: value('{app.ink}') } } },
+  });
+  failed(
+    fixture.build(),
+    /dark.*app\.ink.*ki\.contrast-more\.text\.supporting.*outside this layer/u,
+  );
+});
