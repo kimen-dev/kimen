@@ -134,7 +134,7 @@ export function drawDonut(
           class: 'total',
           x: center[0],
           y: center[1] - (caption ? 4 : 0),
-          dy: '.32em',
+          dy: caption ? undefined : '.32em',
           'text-anchor': 'middle',
         },
         total === undefined ? missing : yText(total),
