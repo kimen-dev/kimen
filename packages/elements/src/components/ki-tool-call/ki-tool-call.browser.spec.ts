@@ -649,11 +649,12 @@ it('S3 S4 removes the authored body action from keyboard traversal on collapse',
   );
   const errorAction = page.getByRole('button', { name: 'Inspect error' });
   await expect.element(errorAction).toBeVisible();
+  const authoredAction = errorAction.element();
 
   part(host, 'summary').focus();
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => disclosure().open).toBe(false);
-  await expect.element(errorAction).not.toBeVisible();
+  await expect.element(authoredAction).not.toBeVisible();
   await userEvent.tab();
   expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
 });
