@@ -220,7 +220,9 @@ export class KiCard {
 
   private syncAllRegions(): void {
     const anchor = anchorChild(this.host, 'header');
-    this.authored = anchor !== undefined;
+    // Scoped SSR relocates the link before the final slot sync. Once found,
+    // the authored link still owns the surface for that render.
+    this.authored = anchor !== undefined || (!Build.isBrowser && this.authored);
     this.authoredFocusVisible = Build.isBrowser && (anchor?.matches(':focus-visible') ?? false);
     for (const region of this.slots.keys()) {
       this.syncRegion(region);
