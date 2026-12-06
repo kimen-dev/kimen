@@ -419,12 +419,12 @@ export async function buildTheme(configFile) {
       dark: levelCompositions.dark[level],
     }),
   }));
+  const css = renderConsumerStylesheet(declarations, levels);
   const profiles = {};
   for (const scheme of SCHEMES) {
     for (const density of densities)
       nativeProfiles(profiles, dictionaries[scheme][density], known, scheme, density);
   }
-  const css = renderConsumerStylesheet(declarations, levels);
   const failures = checkConsumerStylesheet(css, paths.css, (profile, values) => {
     for (const [name, actual] of values) {
       const token = profiles[profile][name.slice(2)];

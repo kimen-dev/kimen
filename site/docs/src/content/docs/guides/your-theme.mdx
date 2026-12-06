@@ -283,7 +283,10 @@ For example, the following region pins dark mode and sets compact density.
 The build and `check-theme --contrast` run the same checks. Verification
 requires complete public token coverage and the compiler's rule format.
 It checks both schemes with default preferences, reduced transparency and
-more contrast. The policy includes 4.5:1 for text and 3:1 for graphical
+more contrast. Keep token aliases acyclic across schemes and preferences.
+For example, if one token refers to another in light mode, the second
+token cannot refer back to the first in dark mode. The policy includes
+4.5:1 for text and 3:1 for graphical
 roles, chart series and control boundaries. More contrast raises the
 minimum to 7:1 for neutral text and 4.5:1 for neutral control boundaries.
 The checker verifies `--ki-surface-base` opacity independently. The build

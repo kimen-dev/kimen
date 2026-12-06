@@ -66,6 +66,7 @@
 //     drop them.
 import { createPropertyFormatter, outputReferencesTransformed } from 'style-dictionary/utils';
 
+import { assertAcyclicCustomProperties } from '../theme-checker/css-declarations.mjs';
 import { deprecationComment } from './deprecation.mjs';
 
 const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -399,8 +400,8 @@ const referencesOf = (expression) =>
  * for the mode (`modeValueName`) among `declarations`, re-pointed to it, in
  * declaration order. A mode value of a token that does not exist, of another
  * mode value or of a deprecated token (whose replacement carries the mode
- * instead) fails, and so does a mode value that leads back to its own token:
- * under the mode that would be a cycle, and the token would lose its value.
+ * instead) fails. The entire custom-property graph must be acyclic in the
+ * default cascade and each mode cascade.
  */
 export function modeReassignments(declarations, deprecations = new Map()) {
   const prefixes = MODES.map((mode) => [mode, `--ki-${mode.name}-`]);
@@ -426,6 +427,7 @@ export function modeReassignments(declarations, deprecations = new Map()) {
         .map((name) => [name, `var(${modeValueName(mode, name)})`]),
     ),
   }));
+  assertAcyclicCustomProperties(declarations, 'default');
   for (const { mode } of modes) {
     // A mode's own declaration activates every mode that lists it.
     const active = modes.filter(({ mode: candidate }) =>
@@ -435,20 +437,7 @@ export function modeReassignments(declarations, deprecations = new Map()) {
     for (const { declarations: reassigned } of active) {
       for (const [name, expression] of reassigned) effective.set(name, expression);
     }
-    const done = new Set();
-    const visit = (name, trail) => {
-      if (done.has(name)) return;
-      if (trail.includes(name)) {
-        throw new Error(`under ${mode.name} ${[...trail, name].join(' -> ')} is a cycle`);
-      }
-      for (const reference of referencesOf(effective.get(name) ?? '')) {
-        visit(reference, [...trail, name]);
-      }
-      done.add(name);
-    };
-    for (const { declarations: reassigned } of active) {
-      for (const name of reassigned.keys()) visit(name, []);
-    }
+    assertAcyclicCustomProperties(effective, mode.name);
   }
   return modes;
 }

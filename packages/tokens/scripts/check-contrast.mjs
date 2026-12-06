@@ -9,6 +9,7 @@ import {
   SEPARATOR_RATIO,
 } from '../theme-checker/contrast-policy.mjs';
 import { MIN_RATIO, NON_TEXT_MIN_RATIO } from '../theme-checker/contrast-roles.mjs';
+import { assertAcyclicCustomProperties } from '../theme-checker/css-declarations.mjs';
 import { themeRegistry } from '../style-dictionary.config.mjs';
 import { selectScheme } from './theme-stylesheet.mjs';
 
@@ -68,7 +69,7 @@ function mergeDeclarations(target, declarations) {
 
 function declarationsFromBlock(block) {
   const declarations = new Map();
-  const declarationPattern = /(--ki-[\w-]+)\s*:\s*([^;]+);/gu;
+  const declarationPattern = /(--[\w-]+)\s*:\s*([^;]+);/gu;
 
   for (const match of block.matchAll(declarationPattern)) {
     const value = match[2].trim();
@@ -91,7 +92,7 @@ const MODE_VALUE = /^--ki-(?:contrast-more|reduced-transparency)-/u;
 function foldModeValues(declarations) {
   const folded = new Map();
   for (const [name, value] of declarations) {
-    if (MODE_VALUE.test(name)) continue;
+    if (!name.startsWith('--ki-') || MODE_VALUE.test(name)) continue;
     const reference = /^var\((--ki-[\w-]+)\)$/u.exec(value)?.[1];
     folded.set(
       name,
@@ -148,7 +149,9 @@ export function collectSchemeDeclarations(css, activation = null) {
     }
     mergeDeclarations(merged, declarationsFromBlock(body));
   }
-  const declarations = foldModeValues(new Map([...merged.normal, ...merged.important]));
+  const effective = new Map([...merged.normal, ...merged.important]);
+  assertAcyclicCustomProperties(effective, activation ?? 'default');
+  const declarations = foldModeValues(effective);
 
   const forScheme = (branch) =>
     new Map([...declarations].map(([name, value]) => [name, selectScheme(value, branch)]));
@@ -213,7 +216,8 @@ export function evaluateCss(theme, css) {
 
   for (const context of CONTEXTS) {
     const label = context.activation === null ? theme : `${theme}+${context.name}`;
-    const schemes = collectSchemeDeclarations(css, context.activation);
+    const schemes =
+      context.activation === null ? standard : collectSchemeDeclarations(css, context.activation);
 
     for (const [scheme, declarations] of Object.entries(schemes)) {
       const { requiredSplits, exceptions } = shippedThemePolicy(theme, scheme, declarations);

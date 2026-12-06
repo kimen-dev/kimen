@@ -10,6 +10,13 @@ The app selects the baseline, provides its own sources, and owns both outputs.
 The CSS verifier accepts complete compiler-format stylesheets. The ordinary CSS
 lint continues to accept partial overrides.
 
+Both commands check the custom-property dependency graph in the default,
+reduced-transparency and more-contrast cascades before choosing a scheme.
+References in both branches of a `light-dark()` value count, and a cycle
+diagnostic names the participating tokens. Density values are resolved
+independently. The compiler format permits single-target `var()` references
+and has no `@property` rules.
+
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
@@ -71,7 +78,22 @@ Feature: Build and verify an application-owned theme
     And nested regions retain the selected density
 ```
 
+## Compiled profile contract for X3
+
+X3 consumes the platform-neutral `CompiledConsumerTheme` object returned by
+`buildTheme` or read from the compiled JSON output. Version 1 contains
+`version: 1`, the application theme `name`, and 18 `profiles` keyed as
+`scheme/density/mode`. Schemes are `light` and `dark`. Densities are
+`default`, `compact` and `touch`. Modes are `default`,
+`reduced-transparency` and `contrast-more`. More contrast also applies
+reduced transparency.
+
+Each profile maps all public kebab-cased token names, such as
+`ki-text-high-em`, to resolved DTCG `{ type, value }` entries. Units and
+composite values are preserved for projection. Legacy tokens without a
+DTCG type use `type: null`. The builder verifies that each profile agrees
+with the effective CSS before writing either output.
+
 ## Native applicability
 
-The compiled data is platform-neutral. X3 consumes it for native projection.
 This lot changes no components or component applicability matrices.

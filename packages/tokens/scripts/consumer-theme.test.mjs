@@ -106,6 +106,48 @@ test('S2: reports unresolved values, private references and invalid config versi
   failed(unsupported.build(), /version/u);
 });
 
+test('S1 S4 S6: rejects a success and danger ink cycle across schemes', async (t) => {
+  const fixture = await project(
+    t,
+    {},
+    { light: ['light.tokens.json'], dark: ['dark.tokens.json'] },
+  );
+  await fixture.write('light.tokens.json', {});
+  await fixture.write('dark.tokens.json', {});
+  passed(fixture.build());
+  const css = await fixture.read('out/theme.css');
+  const compiled = await fixture.read('out/theme.json');
+  const inkName = (tone) => `--ki-button-primary-${tone}-rest-fg`;
+  const inkAlias = (from, to) => ({
+    ki: {
+      button: { primary: { [from]: { rest: { fg: value(`{ki.button.primary.${to}.rest.fg}`) } } } },
+    },
+  });
+  const success = `var(${inkName('success')})`;
+  const danger = `var(${inkName('danger')})`;
+  const diagnostic =
+    /under default (?=.*--ki-button-primary-success-rest-fg)(?=.*--ki-button-primary-danger-rest-fg).* is a cycle/u;
+
+  await t.test('build-theme', async () => {
+    await fixture.write('light.tokens.json', inkAlias('success', 'danger'));
+    await fixture.write('dark.tokens.json', inkAlias('danger', 'success'));
+    failed(fixture.build(), diagnostic);
+    assert.equal(await fixture.read('out/theme.css'), css);
+    assert.equal(await fixture.read('out/theme.json'), compiled);
+  });
+
+  await t.test('check-theme --contrast', async () => {
+    const edited = css.replace(
+      /^ {2}--ki-button-primary-(success|danger)-rest-fg: [^\n]+/gmu,
+      (_, tone) =>
+        `  ${inkName(tone)}: ${tone === 'success' ? `light-dark(${danger}, #fff)` : `light-dark(#fff, ${success})`};`,
+    );
+    assert.notEqual(edited, css);
+    await writeFile(fixture.css, edited);
+    failed(fixture.run('check-theme', '--contrast', fixture.css), diagnostic);
+  });
+});
+
 test('S3 S4: verifies complete stylesheets and reports separate text and non-text thresholds', async (t) => {
   const fixture = await project(t);
   passed(fixture.build());

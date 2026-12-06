@@ -35,7 +35,7 @@ function requireCoverage(declarations, expected, label) {
   }
 }
 
-export function renderConsumerStylesheet(declarations, levels) {
+function stylesheetOptions(declarations, levels) {
   const { publicNames, inherited } = contract();
   requireCoverage(declarations, publicNames, 'theme');
   for (const { level, declarations: values } of levels) {
@@ -46,14 +46,18 @@ export function renderConsumerStylesheet(declarations, levels) {
       }
     }
   }
-  return renderBaseStylesheet(declarations, {
+  return {
     inherited,
     densities: densityRules(
       levels.filter(({ level }) => level !== 'default'),
       declarations,
     ),
     modes: modeReassignments(declarations),
-  });
+  };
+}
+
+export function renderConsumerStylesheet(declarations, levels) {
+  return renderBaseStylesheet(declarations, stylesheetOptions(declarations, levels));
 }
 
 function block(css, selector) {
@@ -153,7 +157,8 @@ export function checkConsumerStylesheet(css, file, verifyProfile) {
     level,
     declarations: new Map(block(css, `[data-ki-density='${level}']`)),
   }));
-  const rendered = renderConsumerStylesheet(declarations, levels);
+  const options = stylesheetOptions(declarations, levels);
+  const rendered = renderBaseStylesheet(declarations, options);
   if (rendered.trimEnd() !== css.trimEnd()) {
     throw new Error('Unsupported theme stylesheet format. Check the CSS emitted by build-theme.');
   }
@@ -175,7 +180,7 @@ export function checkConsumerStylesheet(css, file, verifyProfile) {
   const errors = new Map();
   const report = (code, fix) =>
     errors.set(fix, { code, severity: 'error', file, line: 1, column: 1, fix });
-  const modes = modeReassignments(declarations);
+  const { modes } = options;
   const forPolicy = (values) =>
     new Map(
       [...values].filter(
