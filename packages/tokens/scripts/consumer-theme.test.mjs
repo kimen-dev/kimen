@@ -157,3 +157,23 @@ test('S5 S6: rejects a transparent base independently and preserves both validat
   const incomplete = await project(t, {}, { base: null });
   failed(incomplete.build(), /missing.*public token/iu);
 });
+
+test('S4: composite a translucent page once when checking a transparent card', async (t) => {
+  const fixture = await project(t);
+  passed(fixture.build());
+  const css = await fixture.read('out/theme.css');
+  const replacements = new Map([
+    ['surface-base', '#000'],
+    ['surface-s0', 'light-dark(rgba(255, 255, 255, 0.5), #111)'],
+    ['card-bg', 'transparent'],
+    ['card-fg', '#333'],
+  ]);
+  const broken = css.replace(/^ {2}--ki-([a-z0-9-]+): [^\n]+/gmu, (line, name) =>
+    replacements.has(name) ? `  --ki-${name}: ${replacements.get(name)};` : line,
+  );
+  await writeFile(fixture.css, broken);
+  failed(
+    fixture.run('check-theme', '--contrast', fixture.css),
+    /light\/default: --ki-card-fg on --ki-card-bg: 3\.[0-9]+:1 \(min 4\.5:1\)/u,
+  );
+});

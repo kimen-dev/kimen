@@ -209,13 +209,14 @@ function checkProfile(profile, scheme, declarations, pairs, boundaries, report) 
   }
   const base = color(baseSurface);
   const page = compositeOver(color(pageSurface), base);
+  const paintedPage = (name) => (name === pageSurface ? page : compositeOver(color(name), page));
   for (const { text, surface, component, minRatio = MIN_RATIO } of pairs) {
     const fill = color(surface);
     const ink = color(text);
     const backdrops =
       (component === 'link' || component === 'rating') && fill.a < 1 ? pageSurfaces : [pageSurface];
     for (const backdrop of backdrops) {
-      const under = surface === pageSurface ? base : compositeOver(color(backdrop), page);
+      const under = surface === pageSurface ? base : paintedPage(backdrop);
       const backdropFill = compositeOver(fill, under);
       const wash = stateWash(surface);
       const painted = wash === null ? backdropFill : compositeOver(color(wash), backdropFill);
@@ -230,7 +231,7 @@ function checkProfile(profile, scheme, declarations, pairs, boundaries, report) 
     }
   }
   for (const surface of pageSurfaces) {
-    const backdrop = surface === pageSurface ? page : compositeOver(color(surface), page);
+    const backdrop = paintedPage(surface);
     for (const { stem, members } of boundaries) {
       const ratio = Math.max(...members.map((name) => contrastRatio(color(name), backdrop)));
       if (ratio < NON_TEXT_MIN_RATIO) {
