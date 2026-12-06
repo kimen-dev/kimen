@@ -49,7 +49,7 @@ interface IncompleteDetail {
   target: string;
   allowed: boolean;
   trigger?: HTMLButtonElement;
-  label?: SVGTextElement;
+  label?: SVGTextElement | HTMLElement;
   overlap?: HTMLElement;
 }
 
@@ -206,10 +206,18 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
         if (key === 'color-contrast/bgOverlap') {
           const root = node.element?.getRootNode();
           const showMore = root instanceof ShadowRoot && root.host.localName === 'ki-show-more';
+          const caption =
+            root instanceof ShadowRoot &&
+            (root.host.localName.startsWith('ki-scene-') ||
+              root.host.localName === 'ki-explainer') &&
+            node.element instanceof HTMLElement &&
+            node.element.matches('.scene-layers + [part="caption"][aria-live="polite"]')
+              ? node.element
+              : null;
           const label =
             node.element instanceof SVGTextContentElement && isKimenSvgText(node.element)
               ? node.element.closest<SVGTextElement>('text')
-              : null;
+              : caption;
           return {
             key,
             target: String(node.target),

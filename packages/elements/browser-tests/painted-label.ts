@@ -56,11 +56,11 @@ function svgReference(
   return svg;
 }
 
-function buttonReference(button: HTMLButtonElement): HTMLButtonElement {
-  const clone = document.createElement('button');
-  const style = getComputedStyle(button);
+function htmlReference(label: HTMLElement): HTMLElement {
+  const clone = document.createElement(label.localName);
+  const style = getComputedStyle(label);
   for (const name of Array.from(style)) clone.style.setProperty(name, style.getPropertyValue(name));
-  const bounds = button.getBoundingClientRect();
+  const bounds = label.getBoundingClientRect();
   Object.assign(clone.style, {
     position: 'absolute',
     inset: 'auto',
@@ -79,7 +79,7 @@ function buttonReference(button: HTMLButtonElement): HTMLButtonElement {
     webkitTextFillColor: 'black',
     opacity: '1',
   });
-  for (const node of button.childNodes) {
+  for (const node of label.childNodes) {
     if (node instanceof Text) clone.append(node.cloneNode());
     if (node instanceof Element) {
       const slot = document.createElement('span');
@@ -117,10 +117,7 @@ async function pixels(capture: CapturePaint, clip: PaintClip): Promise<ImageData
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-async function suppressInk(
-  label: SVGTextElement | HTMLButtonElement,
-  capture: () => Promise<ImageData>,
-) {
+async function suppressInk(label: SVGTextElement | HTMLElement, capture: () => Promise<ImageData>) {
   const svg = label instanceof SVGTextElement;
   const properties = svg ? ['fill-opacity'] : ['color', '-webkit-text-fill-color'];
   const targets = svg ? [label, ...label.querySelectorAll('tspan')] : [label];
@@ -168,10 +165,7 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
     b: data[index + 2] ?? 0,
     a: 1,
   });
-  const ratio = (index: number) => {
-    const stencil = read(mask, index);
-    const coverage = 1 - (stencil.r + stencil.g + stencil.b) / 765;
-    if (coverage < 0.65) return 1;
+  const ratio = (index: number, coverage: number) => {
     const observed = read(painted, index);
     const ground = read(background, index);
     // The mask tells us how much of the pixel the glyph occupied. Remove
@@ -198,6 +192,8 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
         (data[index + 2] ?? 255) > 48
       )
         continue;
+      const stencil = read(mask, index);
+      const coverage = 1 - (stencil.r + stencil.g + stencil.b) / 765;
       core += 1;
       // Allow one CSS pixel for antialiasing and fractional alignment of the
       // reference. Every interior glyph region still needs visible ink.
@@ -205,7 +201,7 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
       for (let row = Math.max(0, y - 1); row <= Math.min(height - 1, y + 1); row += 1) {
         for (let col = Math.max(0, x - 1); col <= Math.min(width - 1, x + 1); col += 1) {
           const near = 4 * (row * width + col);
-          visible ||= ratio(near) >= required;
+          visible ||= ratio(near, coverage) >= required;
         }
       }
       if (!visible) return false;
@@ -216,25 +212,36 @@ function matchesInk(painted: ImageData, background: ImageData, mask: ImageData, 
 
 /** A paint-only witness for an otherwise undecidable label overlap. */
 export async function verifiesPaintedLabel(
-  label: SVGTextElement | HTMLButtonElement,
+  label: SVGTextElement | HTMLElement,
   capture: CapturePaint,
 ): Promise<boolean> {
   const svg = label instanceof SVGTextElement;
   if (!label.isConnected || (svg && label.querySelector('textPath'))) return false;
   await document.fonts.ready;
-  // Blink returns an SVGMatrix with affine components and no DOMMatrix methods.
-  const screenMatrix = svg ? label.getScreenCTM() : null;
-  const matrix = screenMatrix && DOMMatrix.fromMatrix(screenMatrix);
-  if (svg && !matrix?.is2D) return false;
   const range = document.createRange();
   if (!svg) {
     const text = [...label.childNodes].filter((node) => node instanceof Text && node.data.trim());
     if (text.length !== 1 || !text[0]) return false;
     range.selectNodeContents(text[0]);
   }
-  const bounds = svg ? label.getBoundingClientRect() : range.getBoundingClientRect();
+  const getBounds = () => (svg ? label.getBoundingClientRect() : range.getBoundingClientRect());
+  const bounds = getBounds();
+  // Axe inspects the full gallery, including scrollable labels well outside the
+  // test frame. Capture them where an actual user can scroll to read them.
+  if (
+    bounds.left < 0 ||
+    bounds.top < 0 ||
+    bounds.right > innerWidth ||
+    bounds.bottom > innerHeight
+  ) {
+    label.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
+  // Blink returns an SVGMatrix with affine components and no DOMMatrix methods.
+  const screenMatrix = svg ? label.getScreenCTM() : null;
+  const matrix = screenMatrix && DOMMatrix.fromMatrix(screenMatrix);
+  if (svg && !matrix?.is2D) return false;
   const viewport = (svg ? label.ownerSVGElement : label)?.getBoundingClientRect();
-  const clip = viewport && roundedClip(bounds, viewport);
+  const clip = viewport && roundedClip(getBounds(), viewport);
   if (!clip) return false;
   const captureClip = () => pixels(capture, clip);
   try {
@@ -252,7 +259,7 @@ export async function verifiesPaintedLabel(
       const reference =
         svg && matrix && run instanceof SVGTextContentElement
           ? svgReference(label, matrix, run)
-          : buttonReference(label as HTMLButtonElement);
+          : htmlReference(label as HTMLElement);
       const mask = await referenceMask(reference, captureClip);
       if (!matchesInk(painted, background, mask, required)) return false;
     }
