@@ -24,19 +24,15 @@ export function offlineSurfaceDocument(style: string, script: string, manifestMa
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${csp}">
-<title>Kimen surface</title>
-<style>${style}</style>
-</head>
-<body>
-<div id="kimen-surface"></div>
-${manifestMarkup}<script>${script}</script>
-</body>
-</html>
-`;
+  // The parser supplies the head before its first meta element and the body
+  // before the mount point. The hashed style and script keep their exact bytes.
+  return [
+    '<!doctype html><html lang=en>',
+    '<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">',
+    `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
+    '<title>Kimen surface</title>',
+    `<style>${style}</style></head>`,
+    '<div id="kimen-surface"></div>',
+    `${manifestMarkup}<script>${script}</script>\n</body>\n</html>\n`,
+  ].join('');
 }
