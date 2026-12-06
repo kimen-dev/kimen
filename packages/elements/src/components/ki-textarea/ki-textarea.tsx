@@ -140,7 +140,10 @@ export class KiTextarea {
    * @default 'Shorten the text to fit the character limit.'
    */
   @Prop() get maxlengthErrorText(): string | undefined {
-    return this.authoredMaximumMessage ?? defaultMaxlengthErrorText;
+    // Stencil replays defined property values through their setters before
+    // attaching internals. The fallback is not an authored attribute.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil attaches internals after replaying accessors
+    return this.authoredMaximumMessage ?? (this.internals ? defaultMaxlengthErrorText : undefined);
   }
 
   set maxlengthErrorText(message: string | undefined) {

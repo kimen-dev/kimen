@@ -181,6 +181,17 @@ function px(value: string): number {
 }
 
 describe('ki-textarea in a real browser', () => {
+  it('S5 creates a native editor without reflecting the fallback maximum error', async () => {
+    cleanup();
+    const el = document.createElement('ki-textarea');
+    expect(el).toBeInstanceOf(customElements.get('ki-textarea'));
+    expect(el.hasAttribute('maxlength-error-text')).toBe(false);
+    el.setAttribute('label', 'Delivery notes');
+    document.body.append(el);
+    await expect.element(page.getByRole('textbox', { name: 'Delivery notes' })).toBeVisible();
+    expect(el.hasAttribute('maxlength-error-text')).toBe(false);
+  });
+
   it('S1 typing fills the textarea and the page observes composed input', async () => {
     cleanup();
     const el = await mount();
