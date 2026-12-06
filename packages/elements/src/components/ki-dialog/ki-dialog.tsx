@@ -714,12 +714,6 @@ export class KiDialog {
           // the native focus transition reach the boundary before disarming it.
           setTimeout(() => {
             boundary.tabIndex = -1;
-            if (
-              ownerDocument.activeElement === ownerDocument.body &&
-              topOverlayModal(ownerDocument) === dialog
-            ) {
-              opposite.focus();
-            }
           });
         },
         { once: true },
