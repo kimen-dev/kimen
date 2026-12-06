@@ -907,7 +907,7 @@ test('S6 an audit records independent Elements and Animation browser failures', 
 
 test('S6 MCP export belongs to the Chromium target even when Core inherits an opt-in', async () => {
   const packageRoot = join(repositoryRoot, 'packages/mcp-server');
-  const spec = 'tests/animation-browser.spec.ts';
+  const specs = ['tests/animation-browser.spec.ts', 'tests/consumer-view.browser.spec.ts'];
   const environment = {
     KIMEN_REQUIRE_ANIMATION_BROWSER: '1',
     KIMEN_SKIP_ANIMATION_BROWSER: '0',
@@ -918,14 +918,16 @@ test('S6 MCP export belongs to the Chromium target even when Core inherits an op
     !exclude?.some((pattern) => matchesGlob(file, pattern));
 
   assert.ok(discovers(unit, 'tests/animation-tools.spec.ts'), 'Core keeps browser-free tool tests');
-  assert.equal(discovers(unit, spec), false, 'Core must never collect the real Chromium suite');
+  for (const spec of specs) {
+    assert.equal(discovers(unit, spec), false, `Core must never collect ${spec}`);
+  }
 
   const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   assert.equal(manifest.scripts.test, 'vitest run');
   assert.equal(manifest.scripts['test-browser'], 'vitest run --config vitest.browser.config.ts');
   const browser = inspectVitestConfig(join(packageRoot, 'vitest.browser.config.ts'), environment);
-  assert.deepEqual(browser.include, [spec]);
-  assert.ok(discovers(browser, spec));
+  assert.deepEqual(browser.include, specs);
+  for (const spec of specs) assert.ok(discovers(browser, spec));
 });
 
 test('Message keeps the no-hover assertion registered when hover is available', async () => {
