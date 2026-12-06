@@ -45,6 +45,12 @@
           ],
           "signature": "export declare function catalogPrompt(catalog: Catalog, options?: DerivationOptions): Derivation<string>;"
         },
+        "formatCatalogMarkdown": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function formatCatalogMarkdown(catalog: Catalog): string;"
+        },
         "normalizeEmission": {
           "kinds": [
             "value"

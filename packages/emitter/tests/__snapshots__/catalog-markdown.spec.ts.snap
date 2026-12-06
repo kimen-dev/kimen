@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`S5: formats a stable Markdown contract from the catalog metadata 1`] = `
+"# Kimen component catalog
+
+Catalog contract (catalog schema version 1.12.0).
+
+## \`<example-note>\`
+Shows delivery status.
+- Use when: Show the status of one delivery.
+- Avoid when: Use plain text for static labels.
+- Props:
+  - \`label\` (string, required) — Status label.
+- Slots:
+  - \`"" (default)\` — Additional status information.
+- Events (an action name fires on \`example-confirm\`; {"<event>": "<action>"} fires each listed event's own action):
+  - \`example-confirm\` — Confirms delivery.
+
+## \`<example-status>\`
+Shows delivery status.
+- Use when: Show the status of one delivery.
+- Avoid when: Use plain text for static labels.
+- Props:
+  - \`label\` (string, required) — Status label.
+- Slots:
+  - \`"" (default)\` — Additional status information.
+- Events (an action name fires on \`example-confirm\`; {"<event>": "<action>"} fires each listed event's own action):
+  - \`example-confirm\` — Confirms delivery.
+"
+`;
