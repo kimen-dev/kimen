@@ -140,10 +140,9 @@ export class KiTextarea {
    * @default 'Shorten the text to fit the character limit.'
    */
   @Prop() get maxlengthErrorText(): string | undefined {
-    // Stencil replays defined property values through their setters before
-    // attaching internals. The fallback is not an authored attribute.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Stencil attaches internals after replaying accessors
-    return this.authoredMaximumMessage ?? (this.internals ? defaultMaxlengthErrorText : undefined);
+    // Stencil also replays accessors when connecting the host. A default
+    // returned before that replay would be stored as an authored message.
+    return this.authoredMaximumMessage ?? (this.connected ? defaultMaxlengthErrorText : undefined);
   }
 
   set maxlengthErrorText(message: string | undefined) {
@@ -154,6 +153,7 @@ export class KiTextarea {
   }
 
   private authoredMaximumMessage: string | undefined;
+  private connected = false;
 
   // An authored attribute can match the public default exactly.
   @AttrDeserialize('maxlengthErrorText')
@@ -452,6 +452,7 @@ export class KiTextarea {
   }
 
   private connectedCallback(): void {
+    this.connected = true;
     if (!Build.isBrowser || typeof MutationObserver === 'undefined') return;
     const refresh = (): void => {
       observer.disconnect();
