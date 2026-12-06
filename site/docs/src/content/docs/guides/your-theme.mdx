@@ -197,7 +197,11 @@ Kimen's onmars defaults for the tokens it leaves alone.
         "body": { "$type": "fontFamily", "$value": ["Georgia", "serif"] }
       },
       "size": {
-        "title-1": { "$type": "dimension", "$value": "1.5em" }
+        "title-1": { "$type": "dimension", "$value": "1.5em" },
+        "body-2": { "$type": "dimension", "$value": "20px" }
+      },
+      "line-height": {
+        "title-1": { "$type": "dimension", "$value": "1.25em" }
       }
     },
     "button": {
@@ -353,10 +357,13 @@ group. Import your selector and the groups your views use. Button also needs
 the Spinner group for its loading state.
 
 Native projection uses the guide's 16px document font as the root basis.
-A Button height of `3em` uses that Button size's font size. The Card title
-uses its inherited font when resolving `1.5em`. The build also converts CSS
-absolute lengths and reports the profile and token when it needs a basis it
-cannot determine, such as a viewport dimension or a font metric.
+A Button height of `3em` uses that Button size's font size. The same
+`1.5em` title token gives Card a 24dp title and Markdown a 30dp heading
+when its prose is 20px. The Markdown group carries its own heading sizes.
+
+Use `fit-content`, `auto` or a percentage for Button width. The compiler
+reports the profile and token when it cannot project a value, for example
+a viewport unit, a font metric, or a gradient with length-based stops.
 
 ```tsx title="App.tsx"
 import { KiButton } from '@kimen/react-native/ki-button';

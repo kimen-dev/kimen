@@ -37,10 +37,10 @@ function numeric(value, em, lh, percent) {
 }
 
 function matchingFontSize(name, has) {
-  const suffix = ['-letter-spacing', '-line-height'].find((end) => name.endsWith(end));
-  if (!suffix) return undefined;
-  const prefix = name.slice(0, -suffix.length);
-  return [`${prefix}-font-size`, `${prefix}-size`].find(has);
+  const match = /^(.*?)-(?:letter-spacing|line-height)(-.*)?$/u.exec(name);
+  if (!match) return undefined;
+  const [, prefix, suffix = ''] = match;
+  return [`${prefix}-font-size${suffix}`, `${prefix}-size${suffix}`].find(has);
 }
 
 function consumerLength(profile, name, value, localFont) {
@@ -62,7 +62,7 @@ function consumerLength(profile, name, value, localFont) {
   // Title aliases inherit the empty-state or tooltip heading's own parent.
   const inherited =
     name === buttonFont ||
-    /^(?:ki-typography-size-title-1|ki-empty-state-heading-size(?:-sm)?|ki-tooltip-rich-font-size)$/u.test(
+    /^(?:ki-typography-size-(?:title|heading)-[12]|ki-empty-state-heading-size(?:-sm)?|ki-tooltip-rich-font-size)$/u.test(
       name,
     );
   const richHeading = name === 'ki-tooltip-rich-heading-size';
@@ -79,10 +79,33 @@ function consumerLength(profile, name, value, localFont) {
         ? readLength(fontKey)
         : undefined);
   const percent =
-    localFont !== undefined || inherited || richHeading || name.endsWith('-line-height')
+    localFont !== undefined || inherited || richHeading || /-line-height(?:-|$)/u.test(name)
       ? font / 100
       : undefined;
   return numeric(value, font, undefined, percent);
+}
+
+// Markdown headings inherit the prose font size. Keep this projection in the
+// Markdown group so other components can use the same semantic typography role.
+export function markdownHeadings(tokenValue, typography) {
+  const values = {};
+  for (const role of ['heading-1', 'heading-2', 'title-1', 'title-2']) {
+    const size = `ki-typography-size-${role}`;
+    const line = `ki-typography-line-height-${role}`;
+    const raw = tokenValue(size).value;
+    if (!['em', '%'].includes(numericParts(raw)?.unit)) continue;
+    const body = typography['body-2'].fontSize;
+    const fontSize = numeric(raw, body, undefined, body / 100);
+    const lineHeight = tokenValue(line).value;
+    values[role] = {
+      fontSize,
+      lineHeight:
+        typeof lineHeight === 'number'
+          ? lineHeight * fontSize
+          : numeric(lineHeight, fontSize, undefined, fontSize / 100),
+    };
+  }
+  return values;
 }
 
 function color(value, resolveMix) {
@@ -96,18 +119,35 @@ function color(value, resolveMix) {
   throw new Error(`Unsupported native colour ${JSON.stringify(value)}`);
 }
 
-function shadows(value, resolveMix, length) {
+const nativeColor = /^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|rgba?\([\d.,\s]+\)|transparent)$/iu;
+
+function consumerColor(value, resolveMix) {
+  const resolved = color(value, resolveMix);
+  if (!nativeColor.test(resolved)) {
+    throw new Error(
+      `Unsupported native colour ${JSON.stringify(value)}; use a resolved sRGB colour`,
+    );
+  }
+  return resolved;
+}
+
+function shadows(value, resolveMix, length, consumer) {
   if (value === 'none' || value === '0 0 rgba(0, 0, 0, 0)') return [];
   if (typeof value === 'string') throw new Error(`Unsupported native shadow ${value}`);
-  if (Array.isArray(value)) return value.flatMap((layer) => shadows(layer, resolveMix, length));
+  if (Array.isArray(value))
+    return value.flatMap((layer) => shadows(layer, resolveMix, length, consumer));
   const { color: ink, offsetX, offsetY, blur = 0, spread = 0, inset = false } = value;
+  const blurRadius = length(blur);
+  if (consumer && (typeof inset !== 'boolean' || blurRadius < 0)) {
+    throw new Error('Native shadows require a boolean inset and a nonnegative blur');
+  }
   return [
     {
       offsetX: length(offsetX),
       offsetY: length(offsetY),
-      blurRadius: length(blur),
+      blurRadius,
       spreadDistance: length(spread),
-      color: color(ink, resolveMix),
+      color: consumer ? consumerColor(ink, resolveMix) : color(ink, resolveMix),
       inset,
     },
   ];
@@ -118,13 +158,16 @@ function family(value) {
   return name.trim().replaceAll(/^['"]|['"]$/gu, '');
 }
 
-function fontWeight(value) {
+function fontWeight(value, consumer) {
   const weight = Number({ normal: 400, bold: 700 }[value] ?? value);
+  if (consumer && !(weight >= 100 && weight <= 900 && weight % 100 === 0)) {
+    throw new Error('Native font weight must be normal, bold or a multiple of 100 from 100 to 900');
+  }
   return Math.max(100, Math.min(900, Math.round(weight / 100) * 100));
 }
 
 // Split CSS lists without splitting the commas inside a color function.
-function gradient(value, resolveMix, useCurrentColor) {
+function gradient(value, resolveMix, useCurrentColor, consumer) {
   const match = /^linear-gradient\((.*)\)$/u.exec(value);
   if (!match) return null;
   let depth = 0;
@@ -145,16 +188,34 @@ function gradient(value, resolveMix, useCurrentColor) {
   const angle = degrees ? Number(degrees[1]) : directions[direction];
   if (angle !== undefined) parts.shift();
   if (parts.length < 2) return null;
-  const stops = parts.map((stop, index) => {
+  const stops = parts.map((stop) => {
     const item =
       /^(#[\da-f]+|rgba?\([^()]+\)|transparent|currentColor)(?:\s+(\d+(?:\.\d+)?)%)?$/iu.exec(stop);
     if (!item || (item[1] === 'currentColor' && !useCurrentColor)) return null;
     return {
-      color: color(item[1], resolveMix),
-      offset: item[2] === undefined ? index / (parts.length - 1) : Number(item[2]) / 100,
+      color:
+        consumer && item[1] !== 'currentColor'
+          ? consumerColor(item[1], resolveMix)
+          : color(item[1], resolveMix),
+      offset: item[2] === undefined ? undefined : Number(item[2]) / 100,
     };
   });
-  return stops.includes(null) ? null : { angle: angle ?? 180, stops };
+  if (stops.includes(null) || (consumer && stops.some(({ offset }) => offset > 1))) return null;
+  stops[0].offset ??= 0;
+  stops.at(-1).offset ??= 1;
+  let previous = 0;
+  for (let index = 1; index < stops.length; index += 1) {
+    const stop = stops[index];
+    if (stop.offset === undefined) continue;
+    const start = stops[previous].offset;
+    stop.offset = Math.max(start, stop.offset);
+    for (let between = previous + 1; between < index; between += 1) {
+      stops[between].offset =
+        start + ((stop.offset - start) * (between - previous)) / (index - previous);
+    }
+    previous = index;
+  }
+  return { angle: angle ?? 180, stops };
 }
 
 const visualKeyword =
@@ -188,19 +249,44 @@ function convert(name, type, value, resolveMix, length, consumer) {
   if (name.startsWith('ki-link-') && name.endsWith('-hover-fg') && value === 'inherit')
     return value;
   if (name === 'ki-link-font-weight' || name === 'ki-code-keyword-weight')
-    return value === 'inherit' ? value : fontWeight(value);
+    return value === 'inherit' ? value : fontWeight(value, consumer);
   if (/(?:^|-)transform(?:-|$)/u.test(name) && typeof value === 'string') {
     if (value === 'none') return [];
     const scale = /^scale\(([\d.]+)\)$/u.exec(value);
     if (scale) return [{ scale: Number(scale[1]) }];
     const rotate = /^rotate\((-?[\d.]+)(deg|rad)\)$/u.exec(value);
-    return rotate ? [{ rotate: rotate[1] + rotate[2] }] : null;
+    if (rotate) return [{ rotate: rotate[1] + rotate[2] }];
+    if (consumer) throw new Error('Use a single scale or rotate transform, or none');
+    return null;
   }
-  if (typeof value === 'string' && (type === 'gradient' || value.startsWith('linear-gradient('))) {
-    return gradient(value, resolveMix, name === 'ki-skeleton-shimmer-image');
+  if (consumer) {
+    if (type === 'color') return consumerColor(value, resolveMix);
+    if (type === 'dimension') return length(value);
+    if (type === 'duration') {
+      if (!['s', 'ms'].includes(numericParts(value)?.unit)) {
+        throw new Error('Native duration must be in ms or s');
+      }
+      return length(value);
+    }
+    if (name.endsWith('-image') && value === 'none') return null;
+  }
+  if (
+    type === 'gradient' ||
+    (typeof value === 'string' &&
+      (value.startsWith('linear-gradient(') || (consumer && name.endsWith('-image'))))
+  ) {
+    const paint =
+      typeof value === 'string' &&
+      gradient(value, resolveMix, name === 'ki-skeleton-shimmer-image', consumer);
+    if (consumer && !paint) {
+      throw new Error(
+        'Native gradient requires one linear gradient with plain colour stops and optional 0–100% positions',
+      );
+    }
+    return paint || null;
   }
   if (value === 'fit-content' || value === 'max-content' || value === 'min-content') return 'auto';
-  if (type === 'fontWeight') return fontWeight(value);
+  if (type === 'fontWeight') return fontWeight(value, consumer);
   if (typeof value === 'number') return length(value);
   const isInk = typeof value === 'string' && /^(?:#|rgba?\(|color-mix\()/u.test(value);
   const firstLayer = Array.isArray(value)
@@ -208,10 +294,11 @@ function convert(name, type, value, resolveMix, length, consumer) {
     : value;
   const shadowShape =
     firstLayer !== null && typeof firstLayer === 'object' && 'offsetX' in firstLayer;
-  if (isInk) return color(value, resolveMix);
+  if (isInk && !consumer) return color(value, resolveMix);
   if (name.endsWith('-shadow') || shadowShape || type === 'shadow') {
-    return shadows(value, resolveMix, length);
+    return shadows(value, resolveMix, length, consumer);
   }
+  if (isInk) return consumerColor(value, resolveMix);
   if (type === 'color' && typeof value === 'string' && visualKeyword.test(value))
     return color(value, resolveMix);
   if (
@@ -223,18 +310,21 @@ function convert(name, type, value, resolveMix, length, consumer) {
   )
     return length(value);
   if (type === 'fontFamily' || /(?:^|-)font-family(?:-|$)/u.test(name)) return family(value);
-  if (type === 'border')
+  if (type === 'border') {
+    if (consumer && value.style !== 'solid')
+      throw new Error('Native border requires a solid stroke');
     return {
-      color: color(value.color, resolveMix),
+      color: consumer ? consumerColor(value.color, resolveMix) : color(value.color, resolveMix),
       width: length(value.width),
       style: value.style,
     };
+  }
   if (type === 'typography') {
     const fontSize = length(value.fontSize);
     return {
       fontFamily: family(value.fontFamily),
       fontSize,
-      fontWeight: fontWeight(value.fontWeight),
+      fontWeight: fontWeight(value.fontWeight, consumer),
       lineHeight:
         typeof value.lineHeight === 'number'
           ? value.lineHeight * fontSize
@@ -242,7 +332,13 @@ function convert(name, type, value, resolveMix, length, consumer) {
       letterSpacing: length(value.letterSpacing ?? 0, fontSize),
     };
   }
-  if (type === 'cubicBezier' && (!Array.isArray(value) || value.length !== 4)) {
+  if (
+    type === 'cubicBezier' &&
+    (!Array.isArray(value) ||
+      value.length !== 4 ||
+      (consumer &&
+        (!value.every(Number.isFinite) || [value[0], value[2]].some((x) => x < 0 || x > 1))))
+  ) {
     throw new Error(`Invalid native easing ${name}`);
   }
   if (type === 'cubicBezier' || typeof value === 'boolean') return value;
@@ -259,6 +355,14 @@ export function projectNativeProfile(profile, resolveMix, included, relative) {
       const { type, value } = tokenValue(name);
       const unit = numericParts(value)?.unit;
       if (relative) {
+        if (
+          name === 'ki-button-inline-size' &&
+          value !== 'fit-content' &&
+          value !== 'auto' &&
+          unit !== '%'
+        ) {
+          throw new Error('Native Button width requires fit-content, auto or a percentage');
+        }
         if (relative.ratios.has(name)) {
           if (unit !== 'em') throw new Error('This native token requires an em ratio');
           tokens[name] = { em: numeric(value, 1) };

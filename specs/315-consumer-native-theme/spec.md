@@ -12,7 +12,10 @@ The selector follows the native provider's scheme, density and accessibility
 preferences, including reduced transparency under increased contrast.
 Application theme identities are distinct from built-in names. Separate
 versions of an application theme cannot exchange groups, even with the same
-display name. Incomplete profiles fail before output.
+display name. The identity hook exposes that distinction, while the
+existing theme hook retains the built-in name type. Invalid profiles and
+values that the native projection cannot represent fail before output.
+Relative typography resolves with the font basis of the view that paints it.
 
 ## Derived from
 
@@ -35,9 +38,9 @@ display name. Incomplete profiles fail before output.
 
 ## Native applicability
 
-Button and Card retain their existing applicability matrices. This lot
-exercises their rendering with a new token source and changes no component
-props or behavior.
+Button, Card and Markdown retain their existing applicability matrices.
+S1 and S2 exercise their rendering with a new token source. Their public
+component contracts continue to apply.
 
 ## Gherkin
 
@@ -55,11 +58,11 @@ Feature: Use an application-owned theme in native Kimen
   Scenario: Native values follow every web profile
     Given an application theme with both schemes, three densities and both accessibility modes
     When the app selects each of the eighteen profiles
-    Then native token values, including relative lengths and typography, agree with the corresponding web profile
+    Then native values agree with the web profile using each component’s font context
 
   # S3
   Scenario: Incompatible compiled theme data fails at build time
-    Given compiled theme data with an unknown version or a missing or malformed profile entry
+    Given compiled theme data with an unknown version or an invalid or unsupported profile entry
     When the app creates a native theme
     Then the build identifies the unsupported version or names the affected profile and token
 

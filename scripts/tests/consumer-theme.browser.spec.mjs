@@ -28,8 +28,10 @@ test('S7: the packed consumer paints its compiled theme in both schemes and pref
     stdin: {
       contents: `import { defineCustomElement as defineButton } from '@kimen/elements/ki-button';
 import { defineCustomElement as defineCard } from '@kimen/elements/ki-card';
+import { defineCustomElement as defineMarkdown } from '@kimen/elements/ki-markdown';
 defineButton();
-defineCard();`,
+defineCard();
+defineMarkdown();`,
       resolveDir: cwd,
     },
     bundle: true,
@@ -54,6 +56,7 @@ defineCard();`,
         <h2 slot="header">Field notes</h2>
         Your latest draft
       </ki-card>
+      <ki-markdown heading-offset="0">##### Markdown heading</ki-markdown>
       <div data-ki-theme="field-notes">
         <ki-button id="compact" type="button">Save field notes</ki-button>
         <div data-ki-density="default">
@@ -78,6 +81,7 @@ defineCard();`,
   await page.addScriptTag({ content: outputFiles[0].text, type: 'module' });
   await page.locator('#compact button').waitFor();
   await page.locator('ki-card .title').waitFor();
+  await page.locator('ki-markdown h5').waitFor();
   const main = page.locator('main');
   for (const scheme of ['light', 'dark']) {
     for (const mode of ['default', 'reduced-transparency', 'contrast-more']) {
@@ -101,8 +105,9 @@ defineCard();`,
             const card = node.querySelector('ki-card')?.shadowRoot;
             const title = card?.querySelector('.title');
             const surface = card?.querySelector('[part="card"]');
-            if (!button || !title || !surface)
-              throw new Error('Packed button or card did not render');
+            const heading = node.querySelector('ki-markdown')?.shadowRoot?.querySelector('h5');
+            if (!button || !title || !surface || !heading)
+              throw new Error('Packed Button, Card or Markdown did not render');
             const renderedButton = view.getComputedStyle(button);
             return {
               page: view.getComputedStyle(node).backgroundColor,
@@ -116,6 +121,9 @@ defineCard();`,
               buttonHeight: renderedButton.minHeight,
               cardFill: view.getComputedStyle(surface).backgroundColor,
               cardTitle: view.getComputedStyle(title).fontSize,
+              cardLineHeight: view.getComputedStyle(title).lineHeight,
+              markdownTitle: view.getComputedStyle(heading).fontSize,
+              markdownLineHeight: view.getComputedStyle(heading).lineHeight,
               compact: Number(style('#compact').getPropertyValue('--ki-density-space-scale')),
               standard: Number(style('#standard').getPropertyValue('--ki-density-space-scale')),
             };
@@ -141,6 +149,9 @@ defineCard();`,
           context,
         );
         assert.equal(result.cardTitle, '24px', context);
+        assert.equal(result.cardLineHeight, '30px', context);
+        assert.equal(result.markdownTitle, '30px', context);
+        assert.equal(result.markdownLineHeight, '37.5px', context);
         assert.deepEqual(
           parseColor(result.cardFill),
           parseColor(scheme === 'light' ? '#fbfdfc' : '#22221f'),

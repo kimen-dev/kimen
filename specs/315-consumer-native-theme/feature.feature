@@ -11,11 +11,11 @@ Feature: Use an application-owned theme in native Kimen
   Scenario: Native values follow every web profile
     Given an application theme with both schemes, three densities and both accessibility modes
     When the app selects each of the eighteen profiles
-    Then native token values, including relative lengths and typography, agree with the corresponding web profile
+    Then native values agree with the web profile using each component’s font context
 
   # S3
   Scenario: Incompatible compiled theme data fails at build time
-    Given compiled theme data with an unknown version or a missing or malformed profile entry
+    Given compiled theme data with an unknown version or an invalid or unsupported profile entry
     When the app creates a native theme
     Then the build identifies the unsupported version or names the affected profile and token
 

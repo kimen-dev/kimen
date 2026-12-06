@@ -141,10 +141,17 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
       };
       const offset = cssPixels('--ki-density-control-offset');
       const minimum = cssPixels('--ki-density-target-min');
+      const lineRatio = Number.parseFloat(values.get('--ki-typography-line-height-title-1'));
+      const markdownTitle =
+        cssPixels('--ki-typography-size-body-2') *
+        Number.parseFloat(values.get('--ki-typography-size-title-1'));
       renderProfiles.push({
         ...options,
         height: Math.max(Math.min(minimum, base), base + offset),
         title,
+        lineHeight: lineRatio * title,
+        markdownTitle,
+        markdownLineHeight: lineRatio * markdownTitle,
       });
       const card = emittedGroups.get('ki-card').select(options);
       assert.deepEqual(
@@ -208,6 +215,67 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
       );
     },
   );
+
+  await t.test('S2: the Button rejects absolute width with a token diagnostic', () => {
+    const input = cloneCompiled(compiled);
+    input.profiles['light/default/default']['ki-button-inline-size'].value = '20rem';
+    assert.throws(() => api.createNativeTheme(input), /ki-button-inline-size.*width/u);
+  });
+
+  await t.test('S2: an aliased line height keeps the size suffix of its font context', () => {
+    const input = cloneCompiled(compiled);
+    const profile = input.profiles['light/default/default'];
+    profile['ki-empty-state-heading-size-sm'].value = '18px';
+    profile['ki-empty-state-heading-line-height-sm'].value = '1.25em';
+    const group = api
+      .createNativeTheme(input)
+      .groups.find(({ component }) => component === 'ki-empty-state');
+    assert.equal(group.select({})['ki-empty-state-heading-line-height-sm'], 22.5);
+  });
+
+  await t.test(
+    'S2: implicit gradient stops are distributed between their explicit neighbors',
+    () => {
+      const input = cloneCompiled(compiled);
+      input.profiles['light/default/default']['ki-feature-icon-bg-image'].value =
+        'linear-gradient(180deg, #000000 20%, #444444, #ffffff 60%)';
+      const group = api
+        .createNativeTheme(input)
+        .groups.find(({ component }) => component === 'ki-feature-icon');
+      assert.deepEqual(
+        group.select({})['ki-feature-icon-bg-image'].stops.map(({ offset }) => offset),
+        [0.2, 0.4, 0.6],
+      );
+    },
+  );
+
+  await t.test('S2 S3: unsupported native representations name the profile and token', () => {
+    const input = cloneCompiled(compiled);
+    const id = 'light/default/default';
+    const profile = input.profiles[id];
+    for (const [name, value, reason] of [
+      ['ki-feature-icon-bg-image', 'radial-gradient(red, blue)', /gradient/u],
+      ['ki-feature-icon-bg-image', 'linear-gradient(#000 5px, #fff)', /gradient/u],
+      ['ki-feature-icon-bg-image', 'linear-gradient(#000 -20%, #fff 120%)', /gradient/u],
+      ['ki-typography-weight-body-normal', 450, /weight/u],
+      ['ki-button-md-height', 'calc(3em + 2px)', /numeric/u],
+      ['ki-button-md-height', 'auto', /numeric/u],
+      ['ki-button-md-height', '2px 3px', /numeric/u],
+      ['ki-card-elevated-shadow', '0 1px 5px #000', /shadow/u],
+      ['ki-motion-duration-fast', 'auto', /duration/u],
+      ['ki-motion-transform-control-press', 'translate(2px)', /transform/u],
+      ['ki-motion-easing-standard', [1.5, 0, 0.4, 1], /easing/u],
+    ]) {
+      const original = profile[name].value;
+      profile[name].value = value;
+      assert.throws(
+        () => api.createNativeTheme(input),
+        (error) =>
+          error.message.includes(id) && error.message.includes(name) && reason.test(error.message),
+      );
+      profile[name].value = original;
+    }
+  });
 
   await t.test('S3: an unknown version, absent profile or missing token is rejected', () => {
     const create = api.createNativeTheme;

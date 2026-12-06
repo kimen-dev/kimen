@@ -1,6 +1,7 @@
 import { expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
+import { KiMarkdown } from '@kimen/react-native/ki-markdown';
 import { KiCard } from '@kimen/react-native/ki-card';
 import { KimenThemeProvider, useKimenTheme, useKimenThemeIdentity } from '@kimen/react-native/theme';
 import { selectNativeTheme as builtIn } from '@kimen/react-native/theme/onmars';
@@ -8,6 +9,8 @@ import { tokens as builtInCard } from '@kimen/react-native/theme/onmars/ki-card'
 import { App } from './App';
 import profiles from './expected-profiles.json';
 import { theme } from './dist/native/theme.mjs';
+import { tokens as markdown } from './dist/native/ki-markdown.mjs';
+import { tokens as checkbox } from './dist/native/ki-checkbox.mjs';
 import { tokens as card } from './dist/native/ki-card.mjs';
 import { tokens as differentCard } from './dist/different/ki-card.mjs';
 
@@ -18,7 +21,7 @@ it('S1 paints the guide’s Button and Card with the app’s values', async () =
     button.queryAll((node) => StyleSheet.flatten(node.props.style)?.minHeight === 48),
   ).not.toHaveLength(0);
   expect(screen.getByText('Save field notes')).toHaveStyle({ fontFamily: 'Georgia' });
-  expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: 24 });
+  expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: 24, lineHeight: 30 });
   expect(screen.getByText('Your latest draft')).toBeOnTheScreen();
   expect(
     screen.container.queryAll(
@@ -29,17 +32,25 @@ it('S1 paints the guide’s Button and Card with the app’s values', async () =
 
 it('S1 S2 paints the CSS dimensions in all 18 profiles', async () => {
   expect(profiles).toHaveLength(18);
-  for (const { scheme, density, increasedContrast, reducedTransparency, height, title } of profiles) {
+  for (const profile of profiles) {
+    const { scheme, density, increasedContrast, reducedTransparency } = profile;
+    const { height, title, lineHeight, markdownTitle, markdownLineHeight } = profile;
     const view = await render(
       <KimenThemeProvider
+        groups={[markdown, checkbox]}
         theme={(options) =>
           theme({ ...options, scheme, density, increasedContrast, reducedTransparency })
         }
       >
         <App />
+        <KiMarkdown srcText="##### Markdown heading" headingOffset={0} />
       </KimenThemeProvider>,
     );
-    expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: title });
+    expect(screen.getByText('Field notes')).toHaveStyle({ fontSize: title, lineHeight });
+    expect(screen.getByText('Markdown heading')).toHaveStyle({
+      fontSize: markdownTitle,
+      lineHeight: markdownLineHeight,
+    });
     const button = screen.getByRole('button', { name: 'Save field notes' });
     expect(
       button.queryAll((node) => StyleSheet.flatten(node.props.style)?.minHeight === height),

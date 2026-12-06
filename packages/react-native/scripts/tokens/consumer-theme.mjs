@@ -6,7 +6,7 @@ import { getColor } from '#kimen-build/style-dictionary-color';
 import { cssColorString, resolvedColorMix } from '../../../tokens/theme-checker/color-value.mjs';
 import schema from '../../src/generated/consumer-theme-schema.json' with { type: 'json' };
 import { createGroup, createTheme } from './consumer-theme-runtime.mjs';
-import { projectNativeProfile } from './project-native-profile.mjs';
+import { markdownHeadings, projectNativeProfile } from './project-native-profile.mjs';
 import { splitThemeData } from './profile-data.mjs';
 
 const {
@@ -21,6 +21,7 @@ const {
 } = schema;
 const load = createRequire(import.meta.url);
 const sections = ['semantic', ...components];
+const markdownHeadingKey = 'ki-markdown-heading-context';
 
 function tokenInventory() {
   // Read only projected keys and supported relative representations from
@@ -133,6 +134,7 @@ function compile(compiled) {
       for (const name of required) {
         if (composition.tokens[name] == null) throw new Error(`Token ${name} has no native value`);
       }
+      composition.tokens[markdownHeadingKey] = markdownHeadings(tokenValue, composition.typography);
       variants[id] = composition;
     } catch (error) {
       throw new Error(`Invalid compiled consumer theme profile ${id}: ${error.message}`, {
@@ -140,7 +142,11 @@ function compile(compiled) {
       });
     }
   }
-  const [semantic, ...groups] = splitThemeData(variants, owners, sections);
+  const [semantic, ...groups] = splitThemeData(
+    variants,
+    { ...owners, [markdownHeadingKey]: 'ki-markdown' },
+    sections,
+  );
   // Use projected content so separately generated modules agree on identity.
   const hash = createHash('sha256')
     .update(JSON.stringify([semantic, groups]))
