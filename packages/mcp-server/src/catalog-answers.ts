@@ -5,8 +5,9 @@
  * committed component manifest (embedded at build time), guidance and
  * schema from the emitter's derivations. No component is named here.
  */
-import { type CatalogEntry, catalogData, chartPropSchema } from '@kimen/catalog';
-import { catalogPrompt, uiSpecJsonSchema } from '@kimen/emitter';
+import { type Catalog, type CatalogEntry, chartPropSchema } from '@kimen/catalog';
+import { catalogPrompt, formatCatalogMarkdown } from '@kimen/emitter';
+import { type HostOptions, uiSpecJsonSchema } from '@kimen/emitter/compact';
 
 import {
   COMPONENT_THEMING,
@@ -14,8 +15,6 @@ import {
   type ThemingHook,
   type TokenHook,
 } from './generated/manifest.js';
-
-const components: Readonly<Record<string, CatalogEntry>> = catalogData.components;
 
 /** One catalog component in the list: its tag and usage guidance. */
 interface ComponentSummary {
@@ -27,7 +26,7 @@ interface ComponentSummary {
 
 export interface CatalogListing {
   readonly catalogSchemaVersion: string;
-  readonly elementsVersion: string;
+  readonly elementsVersion?: string;
   readonly components: readonly ComponentSummary[];
 }
 
@@ -42,41 +41,46 @@ export interface ComponentDescription extends ComponentSummary {
   readonly parts: readonly ThemingHook[];
 }
 
-/** The catalog entries in tag order. */
-const ENTRIES: readonly (readonly [string, CatalogEntry])[] = Object.entries(components).sort(
-  ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0),
-);
-
-export function listComponents(): CatalogListing {
+export function listComponents(catalog: Catalog): CatalogListing {
   return {
-    catalogSchemaVersion: catalogData.catalogSchemaVersion,
-    components: ENTRIES.map(([tag, entry]) => {
-      return {
-        description: entry.description,
-        tag,
-        whenNotToUse: entry.whenNotToUse,
-        whenToUse: entry.whenToUse,
-      };
-    }),
-    elementsVersion: catalogData.elementsVersion,
+    catalogSchemaVersion: catalog.catalogSchemaVersion,
+    ...(catalog.elementsVersion === undefined ? {} : { elementsVersion: catalog.elementsVersion }),
+    components: Object.keys(catalog.components)
+      .sort()
+      .map((tag) => {
+        const entry = catalog.components[tag];
+        if (!entry) throw new TypeError(`Missing catalog entry ${tag}`);
+        return {
+          description: entry.description,
+          tag,
+          whenNotToUse: entry.whenNotToUse,
+          whenToUse: entry.whenToUse,
+        };
+      }),
   };
 }
 
 export function listingText(listing: CatalogListing): string {
+  const version =
+    listing.elementsVersion === undefined ? '' : ` (elements ${listing.elementsVersion})`;
   return [
-    `Kimen catalog ${listing.catalogSchemaVersion} (elements ${listing.elementsVersion}): ${String(listing.components.length)} components. Describe one with kimen_describe_component before writing a spec node for it.`,
+    `Kimen catalog ${listing.catalogSchemaVersion}${version}: ${String(listing.components.length)} components. Describe one with kimen_describe_component before writing a spec node for it.`,
     '',
     ...listing.components.map((component) => `- ${component.tag}: ${component.description}`),
   ].join('\n');
 }
 
 /** The entry for `tag`, by own key only: `__proto__` or `constructor` are not components. */
-export function describeComponent(tag: string): ComponentDescription | undefined {
+export function describeComponent(
+  { components }: Catalog,
+  tag: string,
+  web: boolean,
+): ComponentDescription | undefined {
   const entry = Object.hasOwn(components, tag) ? components[tag] : undefined;
   if (entry === undefined) {
     return undefined;
   }
-  const theming = Object.hasOwn(COMPONENT_THEMING, tag) ? COMPONENT_THEMING[tag] : undefined;
+  const theming = web && Object.hasOwn(COMPONENT_THEMING, tag) ? COMPONENT_THEMING[tag] : undefined;
   const structured = Object.entries(entry.props).flatMap(([name, prop]) =>
     prop.structured ? [[name, chartPropSchema(prop.structured)] as const] : [],
   );
@@ -122,9 +126,16 @@ function hookLines(title: string, hooks: readonly (ThemingHook | TokenHook)[]): 
 }
 
 /** The emitter's authoring block for one component, then its theming hooks. */
-export function descriptionText(description: ComponentDescription): string {
-  const block = catalogPrompt(catalogData, { components: [description.tag] });
-  const guide = block.ok ? block.artifact : '';
+export function descriptionText(
+  catalog: Catalog,
+  description: ComponentDescription,
+  stock: boolean,
+): string {
+  const entry = catalog.components[description.tag];
+  if (entry === undefined) throw new TypeError(`Missing catalog entry ${description.tag}`);
+  const guide = stock
+    ? derived(catalogPrompt(catalog, { components: [description.tag] }), 'component guide')
+    : formatCatalogMarkdown({ ...catalog, components: { [description.tag]: entry } });
   return [
     guide,
     ...(description.structuredProps
@@ -161,9 +172,18 @@ function derived<T>(derivation: { readonly ok: boolean; readonly artifact?: T },
   return derivation.artifact;
 }
 
-/** The resources mirroring the catalog (D2), derived once at start-up. */
-export const CATALOG_JSON = JSON.stringify(catalogData);
-export const AUTHORING_GUIDE: string = derived(catalogPrompt(catalogData), 'authoring guide');
-export const SPEC_JSON_SCHEMA = JSON.stringify(
-  derived<Record<string, unknown>>(uiSpecJsonSchema(catalogData), 'UI-spec JSON Schema'),
-);
+/** The resources and authoring options for the offer on this connection. */
+export function catalogResources(
+  catalog: Catalog,
+  options: HostOptions,
+  stock: boolean,
+  format: string,
+): { json: string; guide: string; schema: string } {
+  return {
+    json: JSON.stringify(catalog),
+    guide: stock
+      ? derived(catalogPrompt(catalog), 'authoring guide')
+      : `${format}\n\n${formatCatalogMarkdown(catalog)}`,
+    schema: JSON.stringify(derived(uiSpecJsonSchema(catalog, options), 'UI-spec JSON Schema')),
+  };
+}

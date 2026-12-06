@@ -246,7 +246,7 @@ test('a data export that names no exported value is rejected', async (t) => {
   );
 });
 
-test('the gate covers React Native, Animation and the four generative packages', () => {
+test('the gate covers React Native, Animation, the generative packages and the MCP server', () => {
   assert.deepEqual(
     GENERATIVE_PACKAGES.map(({ name, directory, snapshot }) => ({ name, directory, snapshot })),
     [
@@ -269,6 +269,11 @@ test('the gate covers React Native, Animation and the four generative packages',
         name: '@kimen/emitter',
         directory: 'packages/emitter',
         snapshot: 'changes/api/packages/emitter.json',
+      },
+      {
+        name: '@kimen/mcp-server',
+        directory: 'packages/mcp-server',
+        snapshot: 'changes/api/packages/mcp-server.json',
       },
       {
         name: '@kimen/adapter-a2ui',

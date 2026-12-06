@@ -96,6 +96,21 @@ async function manifestModuleSource() {
       .sort()
       .map((tag) => [tag, theming[tag]]),
   );
+  const defaults = [
+    ...new Set(
+      tokenHooks.flatMap(({ default: value, material3Default }) =>
+        material3Default === undefined ? [value] : [value, material3Default],
+      ),
+    ),
+  ];
+  const serializedTokens = tokenHooks.map(
+    ({ description, name, default: value, material3Default }) => [
+      name,
+      description,
+      defaults.indexOf(value),
+      ...(material3Default === undefined ? [] : [defaults.indexOf(material3Default)]),
+    ],
+  );
   return [
     '// GENERATED FILE (spec 038, Art. I) — never edit by hand.',
     '// Source: packages/elements/generated/custom-elements.json and package.json',
@@ -120,7 +135,13 @@ async function manifestModuleSource() {
     '',
     `export const SERVER_VERSION = ${JSON.stringify(version)};`,
     '',
-    `export const TOKEN_HOOKS: readonly TokenHook[] = ${JSON.stringify(tokenHooks, null, 2)};`,
+    `const defaults: readonly string[] = ${JSON.stringify(defaults)};`,
+    'const tokens: readonly (readonly [string, string, number, number?])[] =',
+    `  ${JSON.stringify(serializedTokens)};`,
+    'export const TOKEN_HOOKS: readonly TokenHook[] = tokens.map(([name, description, value, material3]) => ({',
+    '  name, description, default: defaults[value] ?? "",',
+    '  ...(material3 === undefined ? {} : { material3Default: defaults[material3] ?? "" }),',
+    '}));',
     '',
     `export const COMPONENT_THEMING: Readonly<Record<string, ComponentTheming>> = ${JSON.stringify(sorted, null, 2)};`,
     '',
@@ -149,12 +170,14 @@ async function bundle() {
     // pin it, so the bytes do not depend on where the build runs from.
     absWorkingDir: packageRoot,
     bundle: true,
+    charset: 'utf8',
     stdin: {
       contents: [
         ...stockSurfaceIconModules.map((file) => `import ${JSON.stringify(file)};`),
         // Spec 069 S14: the same spec-facing selection as the document.
         `import ${JSON.stringify(STOCK_SURFACE_ICON_SELECTION)};`,
         `import ${JSON.stringify(resolve(packageRoot, 'src/main.ts'))};`,
+        `export { createKimenServer } from ${JSON.stringify(resolve(packageRoot, 'src/index.ts'))};`,
       ].join('\n'),
       resolveDir: packageRoot,
     },

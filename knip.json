@@ -43,6 +43,8 @@
     },
     "packages/mcp-server": {
       "entry": [
+        "src/index.ts",
+        "src/api/server.ts",
         "src/main.ts",
         "src/animation/page/custom-worker.ts",
         "src/animation/scene-fit.ts",

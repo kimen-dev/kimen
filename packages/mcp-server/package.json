@@ -14,9 +14,16 @@
   "bin": {
     "kimen-mcp": "./dist/kimen-mcp.mjs"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/types/server.d.ts",
+      "import": "./dist/kimen-mcp.mjs"
+    }
+  },
   "files": [
     "dist/kimen-mcp.mjs",
     "dist/animation",
+    "dist/types/server.d.ts",
     "COMPAT.md",
     "NOTICE"
   ],
@@ -24,15 +31,24 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit --pretty false",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.json --pretty false && tsc -p tsconfig.api.json --pretty false",
     "test": "vitest run",
+    "test:consumer": "node scripts/check-consumer-example.mjs",
     "test-browser": "vitest run --config vitest.browser.config.ts",
     "size": "node scripts/size.mjs"
   },
   "peerDependencies": {
+    "@kimen/catalog": "*",
+    "@modelcontextprotocol/server": "2.4.0",
     "playwright-core": "1.65.1"
   },
   "peerDependenciesMeta": {
+    "@kimen/catalog": {
+      "optional": true
+    },
+    "@modelcontextprotocol/server": {
+      "optional": true
+    },
     "playwright-core": {
       "optional": true
     }

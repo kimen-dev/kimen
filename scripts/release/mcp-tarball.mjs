@@ -13,7 +13,17 @@ export const MCP_PACKAGE = '@kimen/mcp-server';
 export const MCP_BINARY = 'dist/kimen-mcp.mjs';
 const bin = 'kimen-mcp';
 const animation = 'dist/animation';
-const files = [MCP_BINARY, animation, 'COMPAT.md', 'NOTICE'];
+const types = 'dist/types/server.d.ts';
+const files = [MCP_BINARY, animation, types, 'COMPAT.md', 'NOTICE'];
+const exports = { '.': { types: `./${types}`, import: `./${MCP_BINARY}` } };
+const peers = {
+  '@kimen/catalog': '*',
+  '@modelcontextprotocol/server': '2.4.0',
+  'playwright-core': '1.65.1',
+};
+const optionalPeers = Object.fromEntries(
+  Object.keys(peers).map((name) => [name, { optional: true }]),
+);
 const protocolVersion = '2025-11-25';
 const toolNames = [
   'check_theme',
@@ -37,10 +47,11 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
   if (
     manifest.license !== 'Apache-2.0' ||
     !isDeepStrictEqual(manifest.bin, { [bin]: `./${MCP_BINARY}` }) ||
+    !isDeepStrictEqual(manifest.exports, exports) ||
     !isDeepStrictEqual(manifest.files, files)
   ) {
     throw new Error(
-      `${MCP_PACKAGE} manifest must declare its executable, shipped files and license`,
+      `${MCP_PACKAGE} manifest must declare its executable, public entry, shipped files and license`,
     );
   }
   for (const field of [
@@ -54,11 +65,11 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
     }
   }
   if (
-    !isDeepStrictEqual(manifest.peerDependencies, { 'playwright-core': '1.65.1' }) ||
-    !isDeepStrictEqual(manifest.peerDependenciesMeta, { 'playwright-core': { optional: true } })
+    !isDeepStrictEqual(manifest.peerDependencies, peers) ||
+    !isDeepStrictEqual(manifest.peerDependenciesMeta, optionalPeers)
   ) {
     throw new Error(
-      `${MCP_PACKAGE} peerDependencies may only declare optional playwright-core@1.65.1`,
+      `${MCP_PACKAGE} peerDependencies must match the optional types and browser peers`,
     );
   }
   if (packed && JSON.stringify(manifest).includes('workspace:')) {
@@ -77,8 +88,11 @@ export async function stageMcpPackage(source, staging, manifest) {
   await Promise.all([
     writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),
     cp(join(source, animation), join(staging, animation), { recursive: true }),
+    mkdir(join(staging, 'dist/types'), { recursive: true }).then(() =>
+      copyFile(join(source, types), join(staging, types)),
+    ),
     ...files
-      .filter((file) => file !== animation)
+      .filter((file) => file !== animation && file !== types)
       .concat('LICENSE', 'README.md')
       .map((file) => copyFile(join(source, file), join(staging, file))),
   ]);
