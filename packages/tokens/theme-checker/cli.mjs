@@ -4,7 +4,10 @@ import { parseArgs } from 'node:util';
 
 import { checkTheme } from './check-theme.mjs';
 
-const usage = 'Usage: kimen-tokens check-theme [--theme onmars] [--json] <file.css…>';
+const usage = [
+  'Usage: kimen-tokens build-theme <config.json>',
+  '       kimen-tokens check-theme [--theme onmars | --contrast] [--json] <file.css…>',
+].join('\n');
 
 async function main([command, ...args]) {
   if (command === '--help') {
@@ -14,15 +17,31 @@ async function main([command, ...args]) {
   const { positionals, values } = parseArgs({
     args,
     allowPositionals: true,
-    options: { json: { type: 'boolean' }, help: { type: 'boolean' }, theme: { type: 'string' } },
+    options: {
+      json: { type: 'boolean' },
+      help: { type: 'boolean' },
+      theme: { type: 'string' },
+      contrast: { type: 'boolean' },
+    },
   });
-  if (command === 'check-theme' && values.help) {
+  if (['check-theme', 'build-theme'].includes(command) && values.help) {
     console.log(usage);
+    return;
+  }
+  if (command === 'build-theme') {
+    if (positionals.length !== 1 || Object.keys(values).length) throw new Error(usage);
+    const { buildTheme } = await import('./build-theme.mjs');
+    await buildTheme(positionals[0]);
     return;
   }
   if (command !== 'check-theme' || positionals.length === 0) throw new Error(usage);
 
-  if (values.theme !== undefined && values.theme !== 'onmars') throw new Error(usage);
+  if (values.theme !== undefined && (values.theme !== 'onmars' || values.contrast)) {
+    throw new Error(usage);
+  }
+  const contrast = values.contrast
+    ? (await import('./consumer-stylesheet.mjs')).checkConsumerStylesheet
+    : undefined;
 
   const findings = [];
   for (const file of positionals) {
@@ -37,7 +56,20 @@ async function main([command, ...args]) {
         fix: 'Provide a readable CSS file.',
       });
     } else {
-      for (const finding of checkTheme(css, { file, theme: values.theme })) findings.push(finding);
+      try {
+        findings.push(
+          ...(contrast ? contrast(css, file) : checkTheme(css, { file, theme: values.theme })),
+        );
+      } catch (error) {
+        findings.push({
+          code: 'theme-stylesheet',
+          severity: 'error',
+          file,
+          line: 1,
+          column: 1,
+          fix: error.message,
+        });
+      }
     }
   }
   if (values.json) console.log(JSON.stringify(findings));

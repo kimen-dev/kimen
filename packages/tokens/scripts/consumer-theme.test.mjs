@@ -1,0 +1,159 @@
+// @spec:313-consumer-theme-build
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../theme-checker/cli.mjs', import.meta.url));
+
+async function project(t, tokens = {}, overrides = {}) {
+  const cwd = await mkdtemp(join(tmpdir(), 'kimen-theme-'));
+  t.after(() => rm(cwd, { force: true, recursive: true }));
+  const config = {
+    version: 1,
+    name: 'field-notes',
+    base: 'onmars',
+    sources: ['common.tokens.json'],
+    light: [],
+    dark: [],
+    contrast: { light: [], dark: [] },
+    reducedTransparency: { light: [], dark: [] },
+    density: { default: [], compact: [], touch: [] },
+    output: { css: 'out/theme.css', compiled: 'out/theme.json' },
+    ...overrides,
+  };
+  const write = (file, value) => writeFile(join(cwd, file), JSON.stringify(value));
+  await write('kimen-theme.json', config);
+  await write('common.tokens.json', tokens);
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+  return {
+    run,
+    write,
+    build: () => run('build-theme', 'kimen-theme.json'),
+    read: (file) => readFile(join(cwd, file), 'utf8'),
+    css: join(cwd, config.output.css),
+  };
+}
+
+const value = ($value, $type = 'color') => ({ $value, $type });
+const passed = (result) => assert.equal(result.status, 0, result.stderr + result.stdout);
+function failed(result, message) {
+  assert.equal(result.status, 1, result.stderr + result.stdout);
+  assert.match(result.stderr + result.stdout, message);
+}
+
+test('S1: resolves application aliases, both schemes, preferences and density into versioned profiles', async (t) => {
+  const fixture = await project(
+    t,
+    {
+      app: { ink: value('#062d25') },
+      ki: { text: { 'high-em': value('{app.ink}') } },
+    },
+    {
+      dark: ['dark.tokens.json'],
+      contrast: { light: ['contrast.tokens.json'], dark: [] },
+      density: { default: [], compact: ['compact.tokens.json'], touch: [] },
+    },
+  );
+  await fixture.write('dark.tokens.json', { app: { ink: value('#f1fff8') } });
+  await fixture.write('contrast.tokens.json', {
+    ki: { 'contrast-more': { text: { supporting: value('#001a14') } } },
+  });
+  await fixture.write('compact.tokens.json', {
+    ki: { density: { 'space-scale': value(0.8, 'number') } },
+  });
+  passed(fixture.build());
+  passed(fixture.run('check-theme', '--contrast', fixture.css));
+  const compiled = JSON.parse(await fixture.read('out/theme.json'));
+  assert.equal(compiled.version, 1);
+  assert.equal(compiled.name, 'field-notes');
+  const { profiles } = compiled;
+  assert.equal(Object.keys(profiles).length, 18);
+  assert.deepEqual(profiles['light/default/default']['ki-text-high-em'], {
+    type: 'color',
+    value: '#062d25',
+  });
+  assert.equal(profiles['dark/default/default']['ki-text-high-em'].value, '#f1fff8');
+  assert.equal(profiles['light/compact/contrast-more']['ki-text-supporting'].value, '#001a14');
+  assert.equal(profiles['light/compact/default']['ki-density-space-scale'].value, 0.8);
+  assert.equal(profiles['light/default/default']['ki-density-space-scale'].value, 1);
+  assert.ok(Object.hasOwn(profiles['light/default/default'], 'ki-calendar-padding'));
+});
+
+test('S2: reports unresolved values, private references and invalid config versions', async (t) => {
+  for (const [invalid, diagnostic] of [
+    ['{app.missing}', /app\.missing/u],
+    ['{ki.foundation.onmars-v2.bg}', /private.*ki\.foundation\.onmars-v2\.bg/u],
+    ['var(--_ki-backdrop-filter-default)', /private.*--_ki-backdrop-filter-default/u],
+    ['var(--app-ink, #123456)', /unresolved.*--app-ink/u],
+    ['{ki.text.high-em}', /cycle|circular/u],
+  ]) {
+    const fixture = await project(t, { ki: { text: { 'high-em': value(invalid) } } });
+    failed(fixture.build(), diagnostic);
+    await assert.rejects(fixture.read('out/theme.css'), { code: 'ENOENT' });
+  }
+  const fixture = await project(t, {}, { version: 2 });
+  failed(fixture.build(), /version/u);
+});
+
+test('S3 S4: verifies complete stylesheets and reports separate text and non-text thresholds', async (t) => {
+  const fixture = await project(t);
+  passed(fixture.build());
+  const css = await fixture.read('out/theme.css');
+  const changes = [
+    [/^ {2}--ki-button-md-height: [^\n]+\n/mu, '', /missing.*--ki-button-md-height/iu],
+    [
+      /^ {2}--ki-text-high-em: [^\n]+/mu,
+      '  --ki-text-high-em: var(--ki-surface-s0);',
+      /--ki-text-high-em on --ki-surface-s0: 1:1.*4\.5:1/u,
+    ],
+    [
+      /^ {2}--ki-mobile-nav-indicator-fg: [^\n]+/mu,
+      '  --ki-mobile-nav-indicator-fg: var(--ki-mobile-nav-bg);',
+      /--ki-mobile-nav-indicator-fg on --ki-mobile-nav-bg: 1:1.*3:1/u,
+    ],
+  ];
+  for (const [pattern, replacement, diagnostic] of changes) {
+    const broken = css.replace(pattern, replacement);
+    assert.notEqual(broken, css);
+    await writeFile(fixture.css, broken);
+    failed(fixture.run('check-theme', '--contrast', fixture.css), diagnostic);
+  }
+  await writeFile(fixture.css, css + '\n:root { --ki-text-high-em: white !important; }\n');
+  failed(fixture.run('check-theme', '--contrast', fixture.css), /stylesheet format/u);
+});
+
+test('S5 S6: rejects a transparent base independently and preserves both validated outputs', async (t) => {
+  const fixture = await project(t);
+  passed(fixture.build());
+  const css = await fixture.read('out/theme.css');
+  const compiled = await fixture.read('out/theme.json');
+  for (const [token, message] of [
+    [{ surface: { base: value('rgba(255, 255, 255, 0.999)') } }, /ki-surface-base must be opaque/u],
+    [
+      { text: { 'high-em': value('{ki.surface.s0}') } },
+      /--ki-text-high-em on --ki-surface-s0: 1:1/u,
+    ],
+  ]) {
+    await fixture.write('common.tokens.json', { ki: token });
+    failed(fixture.build(), message);
+    assert.equal(await fixture.read('out/theme.css'), css);
+    assert.equal(await fixture.read('out/theme.json'), compiled);
+  }
+  const translucent = css.replace(
+    /^ {2}--ki-surface-base: [^\n]+/mu,
+    '  --ki-surface-base: light-dark(#fff, rgba(0, 0, 0, 0.9));',
+  );
+  assert.notEqual(translucent, css);
+  await writeFile(fixture.css, translucent);
+  failed(
+    fixture.run('check-theme', '--contrast', fixture.css),
+    /dark\/default.*ki-surface-base must be opaque/u,
+  );
+
+  const incomplete = await project(t, {}, { base: null });
+  failed(incomplete.build(), /missing.*public token/iu);
+});

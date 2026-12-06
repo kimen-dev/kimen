@@ -1,0 +1,62 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/tokens": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/exports/.~1build-theme": {
+      "after": "ad89527fa8a3b7e7c013e65086c873a22ba60848645b0f6422b1319f723fdbcf",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/declaration": {
+      "after": "65b783bbf89d3afd15631b6b7e7d0d0395b5a5c570693d730e93c74ad7f4f5ee",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/CompiledConsumerTheme": {
+      "after": "b7311e1ce15962e20b6ff5f4ea7e32749ae89f770641863d1b1683820eee3f0e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/CompiledThemeToken": {
+      "after": "e452a41e11843f934fa012ab81b242694270245dd883e8de741ea5c75067645f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/ConsumerThemeDensity": {
+      "after": "56c56a185ecf6118b0e0d359ce964d4ea68330a1450e6fe6e00e9b6686d0f2ef",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/ConsumerThemeMode": {
+      "after": "98b6693992626ab54efd28909c33faf0900341fe131dbbb2cc12c57a9496cd65",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/ConsumerThemeProfile": {
+      "after": "21cb4f6bd6b012fdc5f8eacc3d6e6bfa39d8fb81fa2320f988d79700d0a68b5e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/ConsumerThemeScheme": {
+      "after": "19b2abf3458bafc0e1ca90f3648a75c34e3b2c405dbedd2e78e12bb940742213",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/ConsumerTokenValue": {
+      "after": "6de67087055d5ebc8096a434e05dc703df8255cf772a75e64ac4758c49276405",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/symbols/buildTheme": {
+      "after": "466658936faf240c243e66a0ac5f610acb7559d7219f82c75183e93e306a7beb",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/modules/.~1build-theme/target": {
+      "after": "12908cf6c882877afc2a108b3f90bd5ba24bc9584b79a8b8c4d5f6585d41af7d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Add the app-owned DTCG theme compiler, compiled profiles and contrast CLI",
+  "release": "minor",
+  "schemaVersion": 3
+}

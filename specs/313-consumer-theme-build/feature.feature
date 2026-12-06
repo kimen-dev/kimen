@@ -1,0 +1,46 @@
+Feature: Build and verify an application-owned theme
+  Applications compose their own DTCG values against Kimen's public token contract.
+
+  # S1
+  Scenario: A valid composition produces CSS and a versioned token result
+    Given an application owns theme sources for both schemes, preferences and density
+    When the application builds the theme
+    Then it receives a complete stylesheet and resolved token data for every profile
+
+  # S2
+  Scenario: An unresolved or private reference stops the build
+    Given a source references a missing token or a private Kimen token
+    When the application builds the theme
+    Then it receives a diagnostic identifying the invalid reference
+    And the output files are not changed
+
+  # S3
+  Scenario: An incomplete stylesheet fails public token coverage
+    Given a theme stylesheet omits a public token
+    When the application checks its contrast
+    Then verification reports the missing public token
+
+  # S4
+  Scenario: Text and graphical roles meet their own contrast floors
+    Given a complete stylesheet contains a 1:1 text or graphical contrast pair
+    When the application checks its contrast
+    Then verification identifies the pair, profile and applicable minimum
+
+  # S5
+  Scenario: A translucent base fails independently of contrast
+    Given contrast pairs pass and the surface base is translucent in one appearance
+    When the application checks the theme
+    Then verification identifies the surface base and appearance
+
+  # S6
+  Scenario: The build rejects values that the stylesheet checker would reject
+    Given a composition fails contrast, opacity or coverage
+    When the application builds the theme
+    Then the build reports the failed check and does not change the outputs
+
+  # S7
+  Scenario: The compiled stylesheet paints readable content and controls
+    Given the application loads the checked stylesheet from its own build
+    When the browser renders the theme with the chosen scheme, preference and density
+    Then computed text and graphical contrasts meet their role floors
+    And nested regions retain the selected density

@@ -3996,6 +3996,11 @@
       },
       "@kimen/tokens": {
         "exports": {
+          "./build-theme": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./theme-checker/build-theme.mjs"
+          },
           "./check-theme": {
             "deprecatedSince": null,
             "replacement": null,
@@ -4103,6 +4108,60 @@
           }
         },
         "modules": {
+          "./build-theme": {
+            "declaration": "./theme-checker/build-theme.d.mts",
+            "symbols": {
+              "CompiledConsumerTheme": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CompiledConsumerTheme {\n    readonly version: 1;\n    readonly name: string;\n    readonly profiles: Readonly<Record<ConsumerThemeProfile, Readonly<Record<string, CompiledThemeToken>>>>;\n}"
+              },
+              "CompiledThemeToken": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "interface CompiledThemeToken {\n    readonly type: string | null;\n    readonly value: ConsumerTokenValue;\n}"
+              },
+              "ConsumerThemeDensity": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type ConsumerThemeDensity = 'default' | 'compact' | 'touch';"
+              },
+              "ConsumerThemeMode": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type ConsumerThemeMode = 'default' | 'reduced-transparency' | 'contrast-more';"
+              },
+              "ConsumerThemeProfile": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type ConsumerThemeProfile = `${ConsumerThemeScheme}/${ConsumerThemeDensity}/${ConsumerThemeMode}`;"
+              },
+              "ConsumerThemeScheme": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type ConsumerThemeScheme = 'light' | 'dark';"
+              },
+              "ConsumerTokenValue": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type ConsumerTokenValue = string | number | boolean | null | readonly ConsumerTokenValue[] | {\n    readonly [name: string]: ConsumerTokenValue;\n};"
+              },
+              "buildTheme": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export function buildTheme(configFile: string): Promise<CompiledConsumerTheme>;"
+              }
+            },
+            "target": "./theme-checker/build-theme.mjs"
+          },
           "./check-theme": {
             "declaration": "./theme-checker/check-theme.d.mts",
             "symbols": {
@@ -144091,5 +144150,5 @@
       }
     }
   },
-  "surfaceSha256": "00eb6c5cb21018d330872b764cd98b4bca20d1b771ac95a85bf40d602a1b09a5"
+  "surfaceSha256": "a53feb8536e32b53e71dcdabdc8ef448ada9105901991203246ff742d8d0badc"
 }

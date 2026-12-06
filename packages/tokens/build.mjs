@@ -38,6 +38,7 @@ import {
   unresolvedReferences,
 } from './scripts/component-sheets.mjs';
 import { assertNoDeprecationDue, collectDeprecations } from './scripts/deprecation.mjs';
+import { writeConsumerThemeData } from './scripts/generate-consumer-theme-data.mjs';
 import { writeThemeCheckerData } from './scripts/generate-theme-checker-data.mjs';
 import {
   assertInheritedTokens,
@@ -421,3 +422,5 @@ await writeThemeCheckerData({
   onmars,
   sourceOf,
 });
+
+await writeConsumerThemeData(defaultTheme, { publicNames: declaredNames(fullCss), inherited });
