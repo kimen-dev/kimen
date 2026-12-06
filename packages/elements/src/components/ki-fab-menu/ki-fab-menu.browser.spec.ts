@@ -556,6 +556,7 @@ it.each(['ltr', 'rtl'])(
     host.style.marginBlockStart = '180px';
     host.style.marginInlineStart = '200px';
     await create.click();
+    await expect.element(close).toBeVisible();
     const opener = close.element();
     const item = control(0);
     const logicalEnd = (rect: DOMRect) => (direction === 'rtl' ? rect.left : rect.right);
