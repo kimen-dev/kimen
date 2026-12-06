@@ -1183,7 +1183,10 @@ test('S7 packs the MCP executable without publishing its development workspace d
   assert.deepEqual(packed.exports, mcpFixtureFields.exports);
   assert.deepEqual(packed.repository, repositoryMetadata('mcp-server'));
   assert.equal(packed.dependencies, undefined);
-  assert.deepEqual(packed.peerDependencies, mcpFixtureFields.peerDependencies);
+  assert.deepEqual(packed.peerDependencies, {
+    ...mcpFixtureFields.peerDependencies,
+    '@kimen/catalog': version,
+  });
   assert.deepEqual(packed.peerDependenciesMeta, mcpFixtureFields.peerDependenciesMeta);
   assert.doesNotMatch(JSON.stringify(packed), /workspace:/u);
 });

@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { access, copyFile, cp, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -7,6 +7,7 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 
 import { MCP_BUNDLE_INVENTORY_PREFIX } from '../lib/bundled-package-inventory.mjs';
 import { bundledPackageNoticeTitle, noticeSections } from '../lib/package-notices.mjs';
+import { stageReleasePackage } from './stage-package.mjs';
 
 const execFileAsync = promisify(execFile);
 export const MCP_PACKAGE = '@kimen/mcp-server';
@@ -17,7 +18,7 @@ const types = 'dist/types/server.d.ts';
 const files = [MCP_BINARY, animation, types, 'COMPAT.md', 'NOTICE'];
 const exports = { '.': { types: `./${types}`, import: `./${MCP_BINARY}` } };
 const peers = {
-  '@kimen/catalog': '*',
+  '@kimen/catalog': 'workspace:*',
   '@modelcontextprotocol/server': '2.4.0',
   'playwright-core': '1.65.1',
 };
@@ -64,8 +65,9 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
       throw new Error(`${MCP_PACKAGE} cannot declare runtime ${field}`);
     }
   }
+  const expectedPeers = packed ? { ...peers, '@kimen/catalog': manifest.version } : peers;
   if (
-    !isDeepStrictEqual(manifest.peerDependencies, peers) ||
+    !isDeepStrictEqual(manifest.peerDependencies, expectedPeers) ||
     !isDeepStrictEqual(manifest.peerDependenciesMeta, optionalPeers)
   ) {
     throw new Error(
@@ -79,24 +81,9 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  // npm pack preserves workspace metadata by default. Keep the staged manifest
-  // focused on what an installed stdio server needs.
-  const published = { ...manifest };
-  delete published.devDependencies;
-  delete published.nx;
-  await mkdir(join(staging, 'dist'), { recursive: true });
-  await Promise.all([
-    writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`),
-    cp(join(source, animation), join(staging, animation), { recursive: true }),
-    mkdir(join(staging, 'dist/types'), { recursive: true }).then(() =>
-      copyFile(join(source, types), join(staging, types)),
-    ),
-    ...files
-      .filter((file) => file !== animation && file !== types)
-      .concat('LICENSE', 'README.md')
-      .map((file) => copyFile(join(source, file), join(staging, file))),
-  ]);
-  return staging;
+  const publishable = { ...manifest };
+  delete publishable.nx;
+  return stageReleasePackage(source, staging, publishable, manifest.version);
 }
 
 export function verifyMcpBundleNotices(bundle, notice) {

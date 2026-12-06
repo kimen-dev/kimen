@@ -345,7 +345,7 @@ function validateRepositoryMetadata(manifest, expected) {
   }
 }
 
-function validateSourcePackageManifest(manifest, expected, { mode, version }) {
+function validateSourcePackageManifest(manifest, expected, { mode, version, packed = false }) {
   assertPlainObject(manifest, `${expected.name} package manifest`);
   if (manifest.name !== expected.name) {
     fail(`Candidate package set must be exactly ${PACKAGE_NAMES}; found ${String(manifest.name)}`);
@@ -357,7 +357,7 @@ function validateSourcePackageManifest(manifest, expected, { mode, version }) {
     fail(`Private release package ${expected.name} is forbidden; private must be false`);
   }
   validateRepositoryMetadata(manifest, expected);
-  if (expected.name === MCP_PACKAGE) validateMcpPackage(manifest);
+  if (expected.name === MCP_PACKAGE) validateMcpPackage(manifest, { packed });
   releaseWorkspaceDependencies(manifest);
   const lifecycle = forbiddenLifecycleScripts(manifest);
   if (lifecycle.length > 0) {
@@ -823,10 +823,10 @@ function verifyPackedManifest(bytes, expected, candidateManifest) {
   validateSourcePackageManifest(manifest, expected, {
     mode: candidateManifest.mode,
     version: candidateManifest.version,
+    packed: true,
   });
   verifyPackedDependencies(manifest, expected, candidateManifest.version);
   if (expected.name === MCP_PACKAGE) {
-    validateMcpPackage(manifest, { packed: true });
     const files = entryMap(entries, `${MCP_PACKAGE} tarball`);
     const bundle = files.get(`package/${MCP_BINARY}`);
     if (!bundle?.length) fail(`${MCP_PACKAGE} tarball is missing package/${MCP_BINARY}`);

@@ -57,8 +57,9 @@ describe('release scope', () => {
     expect([...releasePackages]).toEqual([
       ['@kimen/elements', 'packages/elements/package.json'],
       ['@kimen/tokens', 'packages/tokens/package.json'],
-      ['@kimen/mcp-server', 'packages/mcp-server/package.json'],
+      ['@kimen/animation', 'packages/animation/package.json'],
       ['@kimen/catalog', 'packages/catalog/package.json'],
+      ['@kimen/mcp-server', 'packages/mcp-server/package.json'],
       ['@kimen/emitter', 'packages/emitter/package.json'],
       ['@kimen/adapter-a2ui', 'packages/adapter-a2ui/package.json'],
       ['@kimen/adapter-mcp-apps', 'packages/adapter-mcp-apps/package.json'],
@@ -375,7 +376,7 @@ Highlights of this release.
 
     expect(proposal).toEqual({
       title: 'chore(release): v0.2.0',
-      body: 'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/mcp-server`, `@kimen/catalog`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue` and `@kimen/angular` at `0.2.0`. Merging this pull request starts tag creation and candidate validation.\n\n### Added\n\n- Hand-written feature.\n- Add search.\n\n### Fixed\n\n- Correct focus.',
+      body: 'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/animation`, `@kimen/catalog`, `@kimen/mcp-server`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue` and `@kimen/angular` at `0.2.0`. Merging this pull request starts tag creation and candidate validation.\n\n### Added\n\n- Hand-written feature.\n- Add search.\n\n### Fixed\n\n- Correct focus.',
     });
     expect(() => releaseProposal(releasedChangelog, '0.3.0')).toThrow(
       'Changelog entry for 0.3.0 is missing or empty',

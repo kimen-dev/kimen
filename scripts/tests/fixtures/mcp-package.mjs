@@ -8,7 +8,7 @@ export const mcpFixtureFields = {
   exports: { '.': { types: './dist/types/server.d.ts', import: `./${binary}` } },
   files: [binary, 'dist/animation', 'dist/types/server.d.ts', 'COMPAT.md', 'NOTICE'],
   peerDependencies: {
-    '@kimen/catalog': '*',
+    '@kimen/catalog': 'workspace:*',
     '@modelcontextprotocol/server': '2.4.0',
     'playwright-core': '1.65.1',
   },
