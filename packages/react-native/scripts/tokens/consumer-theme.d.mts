@@ -1,7 +1,8 @@
 import type { CompiledConsumerTheme } from '@kimen/tokens/build-theme';
 import type {
   NativeConsumerThemeId,
-  NativeThemeSource,
+  NativeTheme,
+  NativeThemeOptions,
   NativeTokenGroup,
 } from './types/react-native/src/theme.js';
 
@@ -14,9 +15,17 @@ export type {
   NativeTokenGroup,
 } from './types/react-native/src/generated/theme-types.js';
 
+export type NativeConsumerThemeSource = (
+  options?: NativeThemeOptions,
+) => NativeTheme & { readonly identity: NativeConsumerThemeId };
+
+export interface NativeConsumerTokenGroup extends NativeTokenGroup {
+  readonly identity: NativeConsumerThemeId;
+}
+
 export interface NativeConsumerTheme {
-  readonly theme: NativeThemeSource<NativeConsumerThemeId>;
-  readonly groups: readonly NativeTokenGroup<NativeConsumerThemeId>[];
+  readonly theme: NativeConsumerThemeSource;
+  readonly groups: readonly NativeConsumerTokenGroup[];
 }
 
 /** Project version 1 token profiles for native use during the application build. */

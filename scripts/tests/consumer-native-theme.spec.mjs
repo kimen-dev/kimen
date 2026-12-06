@@ -117,7 +117,7 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
       );
       for (const group of projected.groups) {
         const tokens = group.select(options);
-        assert.equal(theme.theme, group.theme);
+        assert.equal(theme.identity, group.identity);
         assert.deepEqual(keys(tokens), keys(group.select({})));
         assert.deepEqual(tokens, emittedGroups.get(group.component).select(options), profile);
       }
@@ -237,12 +237,16 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
         join(cwd, 'identity.mts'),
         `
 import type { CompiledConsumerTheme } from '@kimen/tokens/build-theme';
-import { KimenThemeProvider, useKimenTheme } from '@kimen/react-native/theme';
-import type { KimenThemeProviderProps, NativeComponentTag, NativeConsumerThemeId, NativeThemeName } from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme, useKimenThemeIdentity } from '@kimen/react-native/theme';
+import type { KimenThemeProviderProps, NativeComponentTag, NativeThemeIdentity, NativeConsumerThemeId, NativeThemeName } from '@kimen/react-native/theme';
 import { createNativeTheme } from '@kimen/react-native/build-theme';
+declare const labels: Record<NativeThemeName, string>;
+const label: string = labels[useKimenTheme().theme];
+const identity: NativeThemeIdentity = useKimenThemeIdentity();
+void [label, identity];
 declare const compiled: CompiledConsumerTheme;
 const projected = createNativeTheme(compiled);
-const external: NativeConsumerThemeId = projected.theme().theme;
+const external: NativeConsumerThemeId = projected.theme().identity;
 const builtIn: NativeThemeName = 'onmars';
 // @ts-expect-error Consumer identities are excluded from the built-in name type.
 const invalid: NativeThemeName = external;
@@ -386,7 +390,7 @@ module.exports = (request, options) => resolve(request,
         [nativeRequire.resolve('jest/bin/jest'), '--config', configPath, '--runInBand'],
         { cwd },
       );
-      assert.match(stderr, /5 passed, 5 total/u);
+      assert.match(stderr, /6 passed, 6 total/u);
     },
   );
 });

@@ -209,7 +209,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     },
     entryPoints: {
       'native-theme-builder': 'scripts/tokens/consumer-theme.mjs',
-      'native-theme-runtime': 'src/theme-data.ts',
+      'native-theme-runtime': 'scripts/tokens/consumer-theme-runtime.mjs',
     },
     outdir: dist,
     outExtension: { '.js': '.mjs' },

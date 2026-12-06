@@ -384,6 +384,11 @@ supply groups generated from the theme selected in that region. Register the
 fonts your app uses with React Native or Expo so their family names resolve
 on the device.
 
+Use `useKimenThemeIdentity()` when code needs to distinguish an app theme from
+a built-in theme. App identities distinguish builds with different projected
+values. `useKimenTheme().theme` retains its built-in name type and returns the
+compatibility name `onmars` for app themes.
+
 Custom Node build tooling can import the compiler from
 `@kimen/react-native/build-theme`. The factory returns the same
 `theme` and `groups` accepted by the provider. It checks the input version

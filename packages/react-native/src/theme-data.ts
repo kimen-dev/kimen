@@ -1,7 +1,7 @@
 import type {
   NativeComponentTag,
   NativeSemanticTokens,
-  NativeThemeIdentity,
+  NativeThemeName,
   NativeThemeOptions,
   NativeThemeSource,
   NativeTokenGroup,
@@ -50,10 +50,7 @@ function values(data: ThemeData, options: NativeThemeOptions) {
   };
 }
 
-export function createTheme<Identity extends NativeThemeIdentity>(
-  theme: Identity,
-  data: ThemeData,
-): NativeThemeSource<Identity> {
+export function createTheme(theme: NativeThemeName, data: ThemeData): NativeThemeSource {
   return (options = {}) => {
     const { tokens, typography, ...selection } = values(data, options);
     return {
@@ -68,11 +65,11 @@ export function createTheme<Identity extends NativeThemeIdentity>(
   };
 }
 
-export function createGroup<Identity extends NativeThemeIdentity>(
-  theme: Identity,
+export function createGroup(
+  theme: NativeThemeName,
   component: NativeComponentTag,
   data: ThemeData,
-): NativeTokenGroup<Identity> {
+): NativeTokenGroup {
   return {
     theme,
     component,

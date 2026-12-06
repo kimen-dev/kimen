@@ -1,8 +1,8 @@
 import { expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { KiCard } from '@kimen/react-native/ki-card';
-import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { KimenThemeProvider, useKimenTheme, useKimenThemeIdentity } from '@kimen/react-native/theme';
 import { selectNativeTheme as builtIn } from '@kimen/react-native/theme/onmars';
 import { tokens as builtInCard } from '@kimen/react-native/theme/onmars/ki-card';
 import { App } from './App';
@@ -46,6 +46,26 @@ it('S1 S2 paints the CSS dimensions in all 18 profiles', async () => {
     ).not.toHaveLength(0);
     await view.unmount();
   }
+});
+
+it('S4 the identity hook distinguishes selectors with the same compatibility name', async () => {
+  function Identity() {
+    return (
+      <Text>
+        {useKimenTheme().theme} {useKimenThemeIdentity()}
+      </Text>
+    );
+  }
+  await render(
+    <KimenThemeProvider theme={theme}>
+      <Identity />
+      <KimenThemeProvider theme={builtIn}>
+        <Identity />
+      </KimenThemeProvider>
+    </KimenThemeProvider>,
+  );
+  expect(screen.getByText(/^onmars consumer:field-notes:/u)).toBeOnTheScreen();
+  expect(screen.getByText('onmars onmars')).toBeOnTheScreen();
 });
 
 it('S4 rejects a group from the other theme in either direction', async () => {

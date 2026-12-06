@@ -3,12 +3,11 @@ import type {
   NativeComponentTag,
   NativeComponentTokens,
   NativeTheme,
-  NativeThemeIdentity,
   NativeTokenGroup,
   NativeTokens,
 } from './generated/theme-types.js';
 
-export interface KimenTheme extends NativeTheme<NativeThemeIdentity> {
+export interface KimenTheme extends NativeTheme {
   readonly direction: 'ltr' | 'rtl';
   readonly tokens: NativeTheme['tokens'] & Partial<NativeComponentTokens>;
 }
@@ -30,7 +29,7 @@ export interface DisclosureLabels {
 interface Context {
   readonly value: KimenTheme;
   readonly scope: object;
-  readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup<NativeThemeIdentity>>;
+  readonly groups: ReadonlyMap<NativeComponentTag, NativeTokenGroup>;
   readonly safeAreaInsets?: NativeSafeAreaInsets | undefined;
   readonly disclosureLabels: DisclosureLabels;
   readonly route?: ((href: string) => void) | undefined;

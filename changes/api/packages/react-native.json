@@ -7,13 +7,25 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface NativeConsumerTheme {\n    readonly theme: NativeThemeSource<NativeConsumerThemeId>;\n    readonly groups: readonly NativeTokenGroup<NativeConsumerThemeId>[];\n}"
+          "signature": "interface NativeConsumerTheme {\n    readonly theme: NativeConsumerThemeSource;\n    readonly groups: readonly NativeConsumerTokenGroup[];\n}"
         },
         "NativeConsumerThemeId": {
           "kinds": [
             "type"
           ],
           "signature": "export type NativeConsumerThemeId = `consumer:${string}:${string}`;"
+        },
+        "NativeConsumerThemeSource": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type NativeConsumerThemeSource = (options?: NativeThemeOptions) => NativeTheme & {\n    readonly identity: NativeConsumerThemeId;\n};"
+        },
+        "NativeConsumerTokenGroup": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "interface NativeConsumerTokenGroup extends NativeTokenGroup {\n    readonly identity: NativeConsumerThemeId;\n}"
         },
         "NativeThemeIdentity": {
           "kinds": [
@@ -37,13 +49,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> = (options?: NativeThemeOptions) => NativeTheme<Identity>;"
+          "signature": "export type NativeThemeSource = (options?: NativeThemeOptions) => NativeTheme;"
         },
         "NativeTokenGroup": {
           "kinds": [
             "type"
           ],
-          "signature": "interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {\n    readonly theme: Identity;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
+          "signature": "interface NativeTokenGroup {\n    readonly theme: NativeThemeName;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
         },
         "createNativeTheme": {
           "kinds": [
@@ -3042,7 +3054,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenTheme extends NativeTheme<NativeThemeIdentity> {\n    readonly direction: 'ltr' | 'rtl';\n    readonly tokens: NativeTheme['tokens'] & Partial<NativeComponentTokens>;\n}"
+          "signature": "interface KimenTheme extends NativeTheme {\n    readonly direction: 'ltr' | 'rtl';\n    readonly tokens: NativeTheme['tokens'] & Partial<NativeComponentTokens>;\n}"
         },
         "KimenThemeProvider": {
           "kinds": [
@@ -3054,7 +3066,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource<NativeThemeIdentity>;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup<NativeThemeIdentity>[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly disclosureLabels?: {\n        readonly expand: string;\n        readonly collapse: string;\n        readonly expanded?: string;\n        readonly collapsed?: string;\n    };\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
+          "signature": "interface KimenThemeProviderProps {\n    readonly theme: NativeThemeSource;\n    readonly scheme?: NativeScheme;\n    readonly density?: NativeDensity;\n    readonly tokens?: Partial<NativeTokens>;\n    readonly groups?: readonly NativeTokenGroup[];\n    readonly onNavigate?: (href: string) => void;\n    readonly safeAreaInsets?: NativeSafeAreaInsets;\n    readonly disclosureLabels?: {\n        readonly expand: string;\n        readonly collapse: string;\n        readonly expanded?: string;\n        readonly collapsed?: string;\n    };\n    readonly typography?: Partial<NativeTypography>;\n    readonly children?: ReactNode;\n}"
         },
         "NativeBezier": {
           "kinds": [
@@ -3126,7 +3138,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface NativeTheme<Identity extends NativeThemeIdentity = NativeThemeName> {\n    readonly theme: Identity;\n    readonly scheme: NativeScheme;\n    readonly density: NativeDensity;\n    readonly increasedContrast: boolean;\n    readonly reducedTransparency: boolean;\n    readonly reducedMotion: boolean;\n    readonly boldText: boolean;\n    readonly fontScale: number;\n    readonly tokens: NativeSemanticTokens;\n    readonly typography: NativeTypography;\n}"
+          "signature": "interface NativeTheme {\n    readonly theme: NativeThemeName;\n    readonly scheme: NativeScheme;\n    readonly density: NativeDensity;\n    readonly increasedContrast: boolean;\n    readonly reducedTransparency: boolean;\n    readonly reducedMotion: boolean;\n    readonly boldText: boolean;\n    readonly fontScale: number;\n    readonly tokens: NativeSemanticTokens;\n    readonly typography: NativeTypography;\n}"
         },
         "NativeThemeIdentity": {
           "kinds": [
@@ -3150,13 +3162,13 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> = (options?: NativeThemeOptions) => NativeTheme<Identity>;"
+          "signature": "export type NativeThemeSource = (options?: NativeThemeOptions) => NativeTheme;"
         },
         "NativeTokenGroup": {
           "kinds": [
             "type"
           ],
-          "signature": "interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {\n    readonly theme: Identity;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
+          "signature": "interface NativeTokenGroup {\n    readonly theme: NativeThemeName;\n    readonly component: NativeComponentTag;\n    readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;\n}"
         },
         "NativeTokens": {
           "kinds": [
@@ -3181,6 +3193,12 @@
             "value"
           ],
           "signature": "export declare function useKimenTheme(): KimenTheme;"
+        },
+        "useKimenThemeIdentity": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function useKimenThemeIdentity(): NativeThemeIdentity;"
         }
       },
       "target": "./dist/theme.js"

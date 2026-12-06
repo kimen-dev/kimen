@@ -3045,8 +3045,8 @@ export interface NativeThemeOptions {
   readonly boldText?: boolean;
   readonly fontScale?: number;
 }
-export interface NativeTheme<Identity extends NativeThemeIdentity = NativeThemeName> {
-  readonly theme: Identity;
+export interface NativeTheme {
+  readonly theme: NativeThemeName;
   readonly scheme: NativeScheme;
   readonly density: NativeDensity;
   readonly increasedContrast: boolean;
@@ -3057,10 +3057,9 @@ export interface NativeTheme<Identity extends NativeThemeIdentity = NativeThemeN
   readonly tokens: NativeSemanticTokens;
   readonly typography: NativeTypography;
 }
-export type NativeThemeSource<Identity extends NativeThemeIdentity = NativeThemeName> =
-  (options?: NativeThemeOptions) => NativeTheme<Identity>;
-export interface NativeTokenGroup<Identity extends NativeThemeIdentity = NativeThemeName> {
-  readonly theme: Identity;
+export type NativeThemeSource = (options?: NativeThemeOptions) => NativeTheme;
+export interface NativeTokenGroup {
+  readonly theme: NativeThemeName;
   readonly component: NativeComponentTag;
   readonly select: (options: NativeThemeOptions) => Partial<NativeComponentTokens>;
 }

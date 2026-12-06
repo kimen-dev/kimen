@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { getColor } from '#kimen-build/style-dictionary-color';
 import { cssColorString, resolvedColorMix } from '../../../tokens/theme-checker/color-value.mjs';
 import schema from '../../src/generated/consumer-theme-schema.json' with { type: 'json' };
-import { createGroup, createTheme } from '../../src/theme-data.ts';
+import { createGroup, createTheme } from './consumer-theme-runtime.mjs';
 import { projectNativeProfile } from './project-native-profile.mjs';
 import { splitThemeData } from './profile-data.mjs';
 
@@ -152,12 +152,12 @@ function compile(compiled) {
 export function createNativeTheme(compiled) {
   const { identity, semantic, groups } = compile(compiled);
   return {
-    theme: createTheme(identity, semantic),
-    groups: groups.map(([tag, data]) => createGroup(identity, tag, data)),
+    theme: createTheme(referenceTheme, identity, semantic),
+    groups: groups.map(([tag, data]) => createGroup(referenceTheme, identity, tag, data)),
   };
 }
 
-const declarations = "from '@kimen/react-native/theme';\n";
+const declarations = "from '@kimen/react-native/build-theme';\n";
 
 /** Emit independent provider inputs using the same profile selection as built-in themes. */
 export function nativeThemeModules(compiled) {
@@ -167,20 +167,20 @@ export function nativeThemeModules(compiled) {
     ['runtime.mjs', runtime],
     [
       'theme.mjs',
-      `import { createTheme } from './runtime.mjs';\nexport const theme = createTheme(${JSON.stringify(identity)}, ${JSON.stringify(semantic)});\n`,
+      `import { createTheme } from './runtime.mjs';\nexport const theme = createTheme(${JSON.stringify(referenceTheme)}, ${JSON.stringify(identity)}, ${JSON.stringify(semantic)});\n`,
     ],
     [
       'theme.d.mts',
-      `import type { NativeConsumerThemeId, NativeThemeSource } ${declarations}export const theme: NativeThemeSource<NativeConsumerThemeId>;\n`,
+      `import type { NativeConsumerThemeSource } ${declarations}export const theme: NativeConsumerThemeSource;\n`,
     ],
     ...groups.flatMap(([tag, data]) => [
       [
         `${tag}.mjs`,
-        `import { createGroup } from './runtime.mjs';\nexport const tokens = createGroup(${JSON.stringify(identity)}, ${JSON.stringify(tag)}, ${JSON.stringify(data)});\n`,
+        `import { createGroup } from './runtime.mjs';\nexport const tokens = createGroup(${JSON.stringify(referenceTheme)}, ${JSON.stringify(identity)}, ${JSON.stringify(tag)}, ${JSON.stringify(data)});\n`,
       ],
       [
         `${tag}.d.mts`,
-        `import type { NativeConsumerThemeId, NativeTokenGroup } ${declarations}export const tokens: NativeTokenGroup<NativeConsumerThemeId>;\n`,
+        `import type { NativeConsumerTokenGroup } ${declarations}export const tokens: NativeConsumerTokenGroup;\n`,
       ],
     ]),
   ]);
