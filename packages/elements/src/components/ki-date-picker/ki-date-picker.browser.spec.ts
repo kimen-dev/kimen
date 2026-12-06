@@ -121,11 +121,17 @@ it('S4 discards a draft when the user cancels', async () => {
 });
 
 it('S5 commits a localized typed date', async () => {
-  const { picker, events } = mount('');
+  const { picker, form, events } = mount('');
+  const submitted: FormDataEntryValue[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted.push(...new FormData(form).getAll('departure'));
+  });
   await field().fill('20/11/2026');
   await userEvent.keyboard('{Enter}');
   expect(picker.value).toBe('2026-11-20');
   expect(events).toEqual([{ value: '2026-11-20' }]);
+  expect(submitted).toEqual(['2026-11-20']);
 });
 
 it.each([
@@ -248,9 +254,15 @@ it('S13 blocks a submission with impossible input and exposes its error', async 
 
 it('S14 resets the live value to its authored default', async () => {
   const { picker, form } = mount();
+  const submissions: FormData[] = [];
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submissions.push(new FormData(form));
+  });
   await field().fill('20/11/2026');
   await userEvent.keyboard('{Enter}');
   expect(picker.value).toBe('2026-11-20');
+  expect(submissions.map((data) => data.getAll('departure'))).toEqual([['2026-11-20']]);
   form.reset();
   await expect.poll(() => picker.value).toBe('2026-11-12');
   await expect.element(field()).toHaveValue('12/11/2026');

@@ -26,7 +26,7 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
     const heading = dialog.getByRole('columnheader').first();
-    const activeDay = dialog.getByRole('button', { name: /(?:9 November|November 9),? 2026/u });
+    const activeDay = dialog.getByRole('button', { name: /^(?:9 November|November 9),? 2026$/u });
     const nextField = page.getByRole('textbox', { name: 'Next field' });
     await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
     await expect.element(heading).toHaveAccessibleName('Monday');
