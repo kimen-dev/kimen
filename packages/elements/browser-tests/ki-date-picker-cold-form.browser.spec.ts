@@ -46,7 +46,7 @@ it('S6 S8 S11 S12 S13 uses the live fallback grid and keeps its date after a fai
 
     await page.getByRole('button', { name: /^Change date,/u }).click();
     const dialog = page.getByRole('dialog', { name: 'Choose date' });
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await expect.element(dialog.getByRole('columnheader').first()).toHaveAccessibleName('Sunday');
     await expectFocused(dialog.getByRole('button', { name: '12 November 2026' }));
     await userEvent.keyboard('{Home}');

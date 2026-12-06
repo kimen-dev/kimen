@@ -431,7 +431,7 @@ test('@spec:018-project-integrity-hardening S8 release records its independent p
   assert.equal(occurrenceCount(core, 'run_core_gate packaging pnpm run packaging'), 1);
   assert.match(
     core,
-    /if \[ "\$\{1:-\}" != --built \]; then\n {2}run_core_gate packaging pnpm run packaging\nfi/u,
+    /if \[ "\$BUILT" = false \]; then\n {4}run_core_gate packaging pnpm run packaging\n {2}fi/u,
   );
   assert.equal(occurrenceCount(validateCore, 'pnpm run packaging'), 1);
   assert.match(

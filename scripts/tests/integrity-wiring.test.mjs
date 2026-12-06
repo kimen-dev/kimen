@@ -248,7 +248,10 @@ test('required CI smokes and publishes the core candidate for one packed Chromiu
   assert.ok(upload);
   const retention = /^ {10}retention-days: (\d+)$/mu.exec(upload)?.[1];
   assert.ok(Number(retention) >= 30, 'retain the tarballs for the failed-job rerun window');
-  assert.match(workflow, /^ {4}needs: \[core, browser, packed-consumer\]$/mu);
+  assert.match(
+    workflow,
+    /^ {4}needs: \[core-build, core, core-gates, browser, packed-consumer\]$/mu,
+  );
 });
 
 test('required PR and release consumers have no registry-backed install path', async () => {

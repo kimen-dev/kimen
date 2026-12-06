@@ -86,14 +86,17 @@ async function fixture(t) {
   git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'base');
   return {
     root,
-    async run(environment = {}) {
-      const result = spawnSync('bash', ['scripts/gates/gates-core.sh'], {
+    async run(environment = {}, args = []) {
+      const evidencePath = join(root, 'evidence.tsv');
+      await rm(evidencePath, { force: true });
+      const result = spawnSync('bash', ['scripts/gates/gates-core.sh', ...args], {
         cwd: root,
         encoding: 'utf8',
         env: {
           HOME: home,
           PATH: `${bin}:${process.env.PATH}`,
           KIMEN_TEST_COMMAND_LOG: log,
+          KIMEN_GATE_EVIDENCE_FILE: evidencePath,
           ...environment,
         },
       });
@@ -101,7 +104,8 @@ async function fixture(t) {
       const logged = await readFile(log, 'utf8').catch(() => '');
       const commands = logged.trim() === '' ? [] : logged.trim().split('\n');
       await rm(log, { force: true });
-      return { ...result, commands };
+      const evidence = await readFile(evidencePath, 'utf8').catch(() => '');
+      return { ...result, commands, evidence };
     },
   };
 }
@@ -129,6 +133,78 @@ const repositoryWide = [
 ];
 const consumerFixtures = 'pnpm exec node --test scripts/tests/consumer-contract.test.mjs';
 
+const groups = ['generated-sync', 'static', 'budgets', 'infra', 'test'];
+
+test('every declared core gate runs once in the serial suite and in exactly one group', async (t) => {
+  const core = await fixture(t);
+  const source = await readFile(new URL('../gates/gates-core.sh', import.meta.url), 'utf8');
+  const declared = new Set(
+    [...source.matchAll(/\b(?:run_core_gate|run_affected_gate) ([a-z0-9-]+) /gu)].map(
+      ([, gate]) => gate,
+    ),
+  );
+  const gateIds = (evidence) =>
+    [...evidence.matchAll(/^core\t([^\t]+)\tgreen$/gmu)].map(([, gate]) => gate);
+  const serial = await core.run();
+  assert.equal(serial.status, 0, diagnostic(serial));
+  const grouped = [];
+  for (const group of groups) {
+    const result = await core.run({}, ['--group', group]);
+    assert.equal(result.status, 0, diagnostic(result));
+    const gates = gateIds(result.evidence);
+    assert.ok(gates.length > 0, `${group} is empty`);
+    grouped.push(...gates);
+  }
+  assert.deepEqual(grouped.toSorted(), gateIds(serial.evidence).toSorted());
+  assert.deepEqual(grouped.toSorted(), [...declared].sort());
+  assert.notEqual((await core.run({}, ['--group', 'unknown'])).status, 0);
+});
+
+test('built CI groups retain affected scope and record an explicit empty project gate', async (t) => {
+  const core = await fixture(t);
+  const environment = {
+    KIMEN_GATE_SCOPE: 'affected',
+    KIMEN_AFFECTED_PROJECTS: '@kimen/catalog',
+    KIMEN_AFFECTED_LINT_PATHS: 'packages/catalog',
+  };
+  const affected = await core.run(environment, ['--built', '--group', 'budgets']);
+  assert.equal(affected.status, 0, diagnostic(affected));
+  assert.deepEqual(affected.commands, [
+    'pnpm exec nx run-many -t size --projects=@kimen/catalog --excludeTaskDependencies',
+  ]);
+  assert.equal(affected.evidence, 'core\tbudgets\taffected\n');
+
+  const empty = await core.run({ ...environment, KIMEN_AFFECTED_PROJECTS: '' }, [
+    '--built',
+    '--group',
+    'test',
+  ]);
+  assert.equal(empty.status, 0, diagnostic(empty));
+  assert.deepEqual(empty.commands, []);
+  assert.equal(empty.evidence, 'core\ttest\tskipped\n');
+  assert.match(empty.stdout, /SKIPPED \(nothing affected\)/u);
+});
+
+test('the producer checks native generated sources when Native is affected', async (t) => {
+  const core = await fixture(t);
+  const run = (projects) =>
+    core.run(
+      {
+        KIMEN_GATE_SCOPE: 'affected',
+        KIMEN_AFFECTED_PROJECTS: projects,
+        KIMEN_AFFECTED_LINT_PATHS: '',
+      },
+      ['--group', 'generated-sync'],
+    );
+  const common = ['sync tokens', 'sync surfaces', 'sync catalog', 'sync wrappers'];
+  const native = await run('@kimen/react-native');
+  assert.equal(native.status, 0, diagnostic(native));
+  assert.deepEqual(native.commands, [...common, 'sync native']);
+  const other = await run('@kimen/tokens');
+  assert.equal(other.status, 0, diagnostic(other));
+  assert.deepEqual(other.commands, common);
+});
+
 test('workspace verification runs native Jest once and consumes its traceability report', async (t) => {
   const core = await fixture(t);
   const result = await core.run();
@@ -152,8 +228,7 @@ test('with no scope the core gate is complete', async (t) => {
 
   assert.equal(result.status, 0, diagnostic(result));
   assert.deepEqual(result.commands, [
-    ...repositoryWide,
-    'sync native',
+    ...repositoryWide.toSpliced(repositoryWide.indexOf('sync wrappers') + 1, 0, 'sync native'),
     'native contract',
     'native shared',
     'pnpm run packaging',

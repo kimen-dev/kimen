@@ -28,7 +28,7 @@ it('S6 S11 keeps outside focus and the selected date as the week order changes',
     const heading = dialog.getByRole('columnheader').first();
     const activeDay = dialog.getByRole('button', { name: /^(?:9 November|November 9),? 2026$/u });
     const nextField = page.getByRole('textbox', { name: 'Next field' });
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     await expect.element(heading).toHaveAccessibleName('Monday');
     await userEvent.keyboard('{Home}');
     await expectFocused(activeDay);

@@ -24,7 +24,7 @@ it('S2 S9 focuses the anchor when the resolved week removes the focused event', 
     document.head.append(styles);
     document.body.append(fixture);
 
-    await expect.poll(() => commands.datePickerSubdivisionChunkRequested()).toBe(true);
+    await commands.waitForDatePickerSubdivisionChunk();
     const heading = page.getByRole('columnheader').first();
     await expect.element(heading).toHaveAccessibleName('Monday');
     const cell = page.getByRole('gridcell', { name: /22 November 2026/u });
