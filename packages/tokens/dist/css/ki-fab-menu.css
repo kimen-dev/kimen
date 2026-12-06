@@ -324,13 +324,13 @@
   --ki-fab-fg:var(--ki-text-primary-on-primary-light);
   --ki-fab-primary-bg:var(--ki-surface-primary-med-em);
   --ki-fab-primary-fg:var(--ki-text-primary-on-primary);
-  --ki-fab-primary-hover-bg:var(--ki-surface-primary-med-em-hover);
+  --ki-fab-primary-hover-bg:var(--ki-button-primary-neutral-hover-bg);
   --ki-fab-primary-hover-overlay:var(--ki-button-primary-hover-overlay);
   --ki-fab-primary-active-bg:var(--ki-fab-primary-bg);
   --ki-fab-primary-active-overlay:var(--ki-button-primary-active-overlay);
   --ki-fab-surface-bg:var(--ki-surface-s1);
   --ki-fab-surface-fg:var(--ki-text-primary-high-em);
-  --ki-fab-surface-hover-bg:var(--ki-surface-special-light-s2-dark-s3);
+  --ki-fab-surface-hover-bg:var(--ki-button-secondary-neutral-hover-bg);
   --ki-fab-surface-hover-overlay:var(--ki-button-secondary-hover-overlay);
   --ki-fab-surface-active-bg:var(--ki-fab-surface-bg);
   --ki-fab-surface-active-overlay:var(--ki-button-secondary-active-overlay);

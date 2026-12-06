@@ -13,6 +13,37 @@ const material3 = await readFile(
 );
 
 const name = (token) => `--ki-${token}`;
+
+test('carousel control paint aliases the outline icon button', () => {
+  for (const [control, outline] of Object.entries({
+    bg: 'rest-bg',
+    fg: 'rest-fg',
+    border: 'rest-border',
+    'hover-bg': 'hover-bg',
+    'hover-fg': 'hover-fg',
+    'hover-border': 'hover-border',
+  })) {
+    assert.ok(
+      base.includes(`--ki-carousel-control-${control}:var(--ki-icon-button-outline-${outline});`),
+      `carousel control ${control} follows the outline icon button ${outline}`,
+    );
+  }
+  assert.ok(
+    base.includes('--ki-carousel-control-active-border:var(--ki-carousel-control-border);'),
+  );
+});
+
+test('onmars FABs and the FAB menu borrow their documented button hover fills', () => {
+  assert.ok(base.includes('--ki-fab-primary-hover-bg:var(--ki-button-primary-neutral-hover-bg);'));
+  assert.ok(
+    base.includes('--ki-fab-surface-hover-bg:var(--ki-button-secondary-neutral-hover-bg);'),
+  );
+  assert.ok(base.includes('--ki-fab-menu-trigger-hover-bg:var(--ki-fab-primary-hover-bg);'));
+  assert.ok(
+    base.includes('--ki-fab-menu-item-hover-bg:var(--ki-button-secondary-neutral-hover-bg);'),
+  );
+});
+
 const published = [
   'surface-base',
   'surface-primary-med-em',

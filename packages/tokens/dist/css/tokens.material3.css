@@ -495,6 +495,7 @@
   --ki-carousel-control-bg:var(--ki-surface-s1);
   --ki-carousel-control-shadow:var(--ki-elevation-e2);
   --ki-carousel-control-radius:var(--ki-radius-round);
+  --ki-carousel-control-border:var(--ki-outline-control);
   --ki-carousel-control-icon-size:var(--ki-space-5xl);
   --ki-carousel-control-hover-bg:var(--ki-carousel-control-bg);
   --ki-carousel-control-hover-fg:var(--ki-carousel-control-fg);

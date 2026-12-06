@@ -12881,7 +12881,7 @@
         {
           "name": "--ki-carousel-control-active-border",
           "description": "Boundary of a navigation arrow pressed under the pointer.",
-          "default": "var(--ki-outline-control)",
+          "default": "var(--ki-carousel-control-border)",
           "material3Default": "var(--ki-carousel-control-fg)"
         },
         {
@@ -12892,7 +12892,7 @@
         {
           "name": "--ki-carousel-control-bg",
           "description": "Surface of the carousel navigation and rotation controls.",
-          "default": "var(--ki-surface-transparent)",
+          "default": "var(--ki-icon-button-outline-rest-bg)",
           "material3Default": "var(--ki-surface-s1)"
         },
         {
@@ -12903,12 +12903,13 @@
         {
           "name": "--ki-carousel-control-border",
           "description": "Visible control boundary against the surrounding surface.",
-          "default": "var(--ki-outline-control)"
+          "default": "var(--ki-icon-button-outline-rest-border)",
+          "material3Default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-carousel-control-fg",
           "description": "Text and glyph ink against the carousel control surface.",
-          "default": "var(--ki-text-high-em)"
+          "default": "var(--ki-icon-button-outline-rest-fg)"
         },
         {
           "name": "--ki-carousel-control-gap",
@@ -12918,19 +12919,19 @@
         {
           "name": "--ki-carousel-control-hover-bg",
           "description": "Surface of a hovered navigation arrow.",
-          "default": "var(--ki-surface-s1)",
+          "default": "var(--ki-icon-button-outline-hover-bg)",
           "material3Default": "var(--ki-carousel-control-bg)"
         },
         {
           "name": "--ki-carousel-control-hover-border",
           "description": "Boundary of a hovered navigation arrow.",
-          "default": "var(--ki-outline-control-hover)",
+          "default": "var(--ki-icon-button-outline-hover-border)",
           "material3Default": "var(--ki-carousel-control-fg)"
         },
         {
           "name": "--ki-carousel-control-hover-fg",
           "description": "Glyph ink of a hovered navigation arrow.",
-          "default": "var(--ki-text-high-em)",
+          "default": "var(--ki-icon-button-outline-hover-fg)",
           "material3Default": "var(--ki-carousel-control-fg)"
         },
         {
@@ -35269,7 +35270,7 @@
         {
           "name": "--ki-fab-primary-hover-bg",
           "description": "Fill when hovered.",
-          "default": "var(--ki-surface-primary-med-em-hover)",
+          "default": "var(--ki-button-primary-neutral-hover-bg)",
           "material3Default": "var(--ki-fab-primary-bg)"
         },
         {
@@ -35324,7 +35325,7 @@
         {
           "name": "--ki-fab-surface-hover-bg",
           "description": "Fill when hovered.",
-          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "default": "var(--ki-button-secondary-neutral-hover-bg)",
           "material3Default": "var(--ki-fab-surface-bg)"
         },
         {
@@ -35952,7 +35953,7 @@
         {
           "name": "--ki-fab-primary-hover-bg",
           "description": "Fill when hovered.",
-          "default": "var(--ki-surface-primary-med-em-hover)",
+          "default": "var(--ki-button-primary-neutral-hover-bg)",
           "material3Default": "var(--ki-fab-primary-bg)"
         },
         {
@@ -36007,7 +36008,7 @@
         {
           "name": "--ki-fab-surface-hover-bg",
           "description": "Fill when hovered.",
-          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "default": "var(--ki-button-secondary-neutral-hover-bg)",
           "material3Default": "var(--ki-fab-surface-bg)"
         },
         {
@@ -36386,7 +36387,7 @@
         {
           "name": "--ki-fab-menu-item-hover-bg",
           "description": "Fill when hovered.",
-          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "default": "var(--ki-button-secondary-neutral-hover-bg)",
           "material3Default": "var(--ki-fab-menu-item-bg)"
         },
         {
