@@ -1,44 +1,8 @@
 /**
- * The surface-side bridge (spec 030): the boundary where untrusted MCP Apps
- * protocol traffic meets the guarded renderer. It owns no render path of its
- * own: a full spec is judged by the guarded renderer (`preflightUiSpec`) and
- * painted by a new live surface (`createLiveSurface`, spec 035), and an update
- * is one live batch, which the live surface validates at the same boundary
- * (spec 157).
- *
- * It is the View half of the MCP Apps 2026-01-26 lifecycle
- * (`specification/2026-01-26/apps.mdx`, "Lifecycle", :1272-1383):
- *
- *   idle ──start()──▶ initializing ──host result, supported version──▶ ready
- *                         │                                              │
- *                         └─ error / unsupported version ─▶ refused      └─ ui/resource-teardown ─▶ closed
- *
- * - `start()` sends the `ui/initialize` request (apps.mdx:510-512) — the only
- *   message the surface emits before the host answers.
- * - The host's `McpUiInitializeResult` (apps.mdx:531-620) carries the
- *   negotiated `protocolVersion`; an undeclared one is refused (S8) and the
- *   surface never sends `ui/notifications/initialized`, so a conforming host
- *   never sends it anything else (apps.mdx:485).
- * - Once ready, `ui/notifications/tool-result` (apps.mdx:1145-1155) renders
- *   the `CallToolResult.structuredContent.kimenSurface.spec` through the
- *   guarded renderer; everything before `ready` is ignored and reported.
- *   When the payload also carries an `update` computed on the current page
- *   revision, the live surface applies it instead, so what the person is
- *   typing, focus and scroll survive (spec 157). Policy refusals on a
- *   consumer batch leave the current revision intact (spec 312).
- * - A declared action leaves as a standard `tools/call` (apps.mdx:493-495,
- *   1336-1338, 1490) to the adapter's fixed app-only action tool, naming the
- *   page revision and, when it has one, the bound node's id (spec 157).
- *   Undeclared actions never leave (S6).
- * - The host's `theme` (apps.mdx:544-545) — in the handshake result or a later
- *   `ui/notifications/host-context-changed` — is handed to the document as its
- *   color scheme (S19); any value the protocol does not define is ignored (S20).
- * - Spec 040: when the server's answer to a declared action's `tools/call`
- *   asks for it (`structuredContent.kimenAction = { action, relay: true }`,
- *   the exact action sent) and the host advertised text messages, the action
- *   is relayed to the model as one `ui/message` (apps.mdx:998-1035) whose text
- *   the adapter builds from the dispatched action and data alone (relay.ts).
- *   At most one relay per acknowledgment, never retried, never after teardown.
+ * The View-side MCP Apps bridge. It negotiates the lifecycle (spec 030)
+ * and gives specs and atomic update batches to the guarded live renderer
+ * (specs 035, 157 and 312). Declared actions use tools/call. Acknowledged
+ * relay requests can send one ui/message while the View is ready (spec 040).
  */
 import type {
   ActionData,
