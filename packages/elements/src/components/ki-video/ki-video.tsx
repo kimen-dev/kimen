@@ -13,10 +13,19 @@ import {
  * consumer's value, whichever of the two hears its slot change first.
  */
 const heldMedia = new WeakMap<HTMLVideoElement, { authored: string | null; owner: object }>();
+const serverTabIndex = 'data-ki-ssr-video-tabindex';
 
 function holdOutOfTabOrder(media: HTMLVideoElement, owner: object): void {
   const held = heldMedia.get(media);
-  heldMedia.set(media, { authored: held ? held.authored : media.getAttribute('tabindex'), owner });
+  const saved = media.getAttribute(serverTabIndex);
+  const authored = held
+    ? held.authored
+    : saved === null
+      ? media.getAttribute('tabindex')
+      : saved || null;
+  heldMedia.set(media, { authored, owner });
+  if (Build.isBrowser) media.removeAttribute(serverTabIndex);
+  else media.setAttribute(serverTabIndex, authored ?? '');
   media.setAttribute('tabindex', '-1');
 }
 
@@ -101,6 +110,14 @@ export class KiVideo {
 
   /** The consumer's media element behind the facade: what the slot assigns. */
   private slottedMedia(): HTMLVideoElement | undefined {
+    if (!Build.isBrowser) {
+      // Scoped SSR replaces the slot with a marker and relocates its video.
+      return (
+        this.host.querySelector<HTMLVideoElement>(':scope > video') ??
+        this.frame?.querySelector<HTMLVideoElement>(':scope > video') ??
+        undefined
+      );
+    }
     const slot = this.frame?.querySelector('slot');
     const assigned: readonly Element[] = slot?.assignedElements({ flatten: true }) ?? [];
     return assigned.find((element): element is HTMLVideoElement => element.localName === 'video');
