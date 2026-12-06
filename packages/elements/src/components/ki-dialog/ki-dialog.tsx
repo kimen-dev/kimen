@@ -690,26 +690,24 @@ export class KiDialog {
     }
 
     const active = activeElementThroughShadow(ownerDocument);
-    const edgeIndex = event.shiftKey ? 0 : targets.length - 1;
-    const edge = targets[edgeIndex];
-    const opposite = targets.at(event.shiftKey ? -1 : 0);
-    if (!active || !edge || !opposite) return;
-    const activeIndex = targets.findIndex((target) => target === active);
-    if (activeIndex === -1) {
+    const backward = event.shiftKey;
+    const opposite = targets.at(backward ? -1 : 0);
+    if (!active || !opposite) return;
+    if (!(targets as readonly Element[]).includes(active)) {
       event.preventDefault();
-      (findStopInDirection(active, targets, event.shiftKey) ?? opposite).focus();
+      (findStopInDirection(active, targets, backward) ?? opposite).focus();
       return;
     }
-    if (activeIndex !== edgeIndex) return;
+    if (active !== targets.at(backward ? 0 : -1)) return;
 
-    if (isNativePlayer(edge)) {
+    if (isNativePlayer(active)) {
       // The browser retargets every private media control to the player. Keep
       // its default navigation and catch only the step out of the media scope.
       const boundary = dialog.querySelector<HTMLElement>(
-        `[data-media-wrap="${event.shiftKey ? 'start' : 'end'}"]`,
+        `[data-media-wrap="${backward ? 'start' : 'end'}"]`,
       );
       if (!boundary) return;
-      boundary.tabIndex = event.shiftKey ? 1 : 0;
+      boundary.tabIndex = backward ? 1 : 0;
       requestAnimationFrame(() => {
         boundary.tabIndex = -1;
         // Some native players leave focus on the document when their last

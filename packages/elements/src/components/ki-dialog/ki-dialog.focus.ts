@@ -218,12 +218,12 @@ function hasAutofocus(element: Element): boolean {
 }
 
 function isUnavailable(element: FocusTarget): boolean {
-  return [
-    element.getAttribute('aria-hidden') === 'true',
-    element.hasAttribute('tabindex') && element.tabIndex < 0,
-    element.hasAttribute('disabled'),
-    (element as { disabled?: unknown }).disabled === true,
-  ].some((flag) => flag);
+  return (
+    element.getAttribute('aria-hidden') === 'true' ||
+    (element.hasAttribute('tabindex') && element.tabIndex < 0) ||
+    element.hasAttribute('disabled') ||
+    (element as { disabled?: unknown }).disabled === true
+  );
 }
 
 function isNativeFocusable(element: FocusTarget): boolean {
