@@ -315,7 +315,7 @@ export async function assertSsrMatrix(renderBatch) {
           assert.deepEqual(result.diagnostics, []);
           const output = createFragment(result.html);
           const both = createFragment(input);
-          const violations = checkFirstPaint(output, both);
+          const violations = await checkFirstPaint(output, both);
           if (tags.has('form')) {
             try {
               const document = formWindow.document;

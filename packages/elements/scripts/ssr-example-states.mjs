@@ -4,7 +4,6 @@ import { needsEnhancement } from './ssr-native-actions.mjs';
 // The size test consumes the policy as a build input without a dependency on
 // the React package build, which itself depends on Elements.
 const slotUrlPolicy = new URL('../../react/src/slot-url-policy.ts', import.meta.url);
-const { hasExecutableSlotUrl } = await import(slotUrlPolicy.href);
 
 const documentStart = /^\s*(?:<!doctype\b|<html\b)/iu;
 const authoredReferences = [
@@ -158,7 +157,8 @@ export function firstPaintVisible(node) {
   return Boolean(node);
 }
 
-export function checkFirstPaint(root, authored) {
+export async function checkFirstPaint(root, authored) {
+  const { hasExecutableSlotUrl } = await import(slotUrlPolicy.href);
   const sources = new Map(
     (authored?.querySelectorAll('[data-ssr-source]') ?? []).map((node) => [
       node.getAttribute('data-ssr-source'),

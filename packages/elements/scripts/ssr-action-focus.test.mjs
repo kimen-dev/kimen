@@ -67,7 +67,7 @@ test('S13: disabling scripted controls preserves the documented tree and chart r
   }
 });
 
-test('S19: the invariant reports an unmarked generated action in scoped HTML', () => {
+test('S19: the invariant reports an unmarked generated action in scoped HTML', async () => {
   const input = composeExample('<ki-alert dismissible>Save failed</ki-alert>', false);
   const authored = createFragment(input);
   const output = createFragment(input);
@@ -75,7 +75,7 @@ test('S19: the invariant reports an unmarked generated action in scoped HTML', (
     host.className = 'sc-ki-alert-h hydrated';
     host.innerHTML = '<button class="dismiss sc-ki-alert" type="button">Dismiss</button>';
   }
-  assert.deepEqual(checkFirstPaint(output, authored), ['unavailable button is a tab stop']);
+  assert.deepEqual(await checkFirstPaint(output, authored), ['unavailable button is a tab stop']);
 });
 
 test('S13: a tree row without a tabindex leaves its native link as the tab stop', async () => {
@@ -97,5 +97,5 @@ test('S13: a tree row without a tabindex leaves its native link as the tab stop'
       .hasAttribute('tabindex'),
     false,
   );
-  assert.deepEqual(checkFirstPaint(output, createFragment(input)), []);
+  assert.deepEqual(await checkFirstPaint(output, createFragment(input)), []);
 });

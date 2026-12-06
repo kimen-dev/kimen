@@ -18,7 +18,7 @@ test('SSR fixtures match literal opening tag names with a tag boundary', () => {
   assert.equal(containsOpeningTag('<ki-badge', 'ki-badge'), false);
 });
 
-test('S14: the first-paint checker catches cross-instance references and unusable state', () => {
+test('S14: the first-paint checker catches cross-instance references and unusable state', async () => {
   const fragment = createFragment(`
     <div data-ssr-example="a">
       <label for="other">Label</label><p id="reused"></p>
@@ -30,7 +30,7 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
     </div>
     <div data-ssr-example="b"><input id="other"><p id="reused"></p></div>`);
   assert.deepEqual(
-    checkFirstPaint(fragment).sort(),
+    (await checkFirstPaint(fragment)).sort(),
     [
       'a has an executable URL in href',
       'duplicate id reused',
@@ -43,7 +43,7 @@ test('S14: the first-paint checker catches cross-instance references and unusabl
   assert.equal(firstPaintVisible(fragment.querySelector('a')), false);
 });
 
-test('S14: authored sentinel strings survive only in their actual attribute or text', () => {
+test('S14: authored sentinel strings survive only in their actual attribute or text', async () => {
   const authored = createFragment(
     composeExample(
       '<ki-input label="Filter" value="null" style="--label: undefined"></ki-input><p>Infinity</p>',
@@ -55,10 +55,10 @@ test('S14: authored sentinel strings survive only in their actual attribute or t
     host.innerHTML =
       '<template shadowrootmode="open"><label>Filter</label><input value="null"></template>';
   }
-  assert.deepEqual(checkFirstPaint(output, authored), []);
+  assert.deepEqual(await checkFirstPaint(output, authored), []);
   output.querySelector('p').setAttribute('title', 'null');
   output.querySelector('ki-input').style.setProperty('--shift', 'NaNpx');
-  assert.deepEqual(checkFirstPaint(output, authored).sort(), [
+  assert.deepEqual((await checkFirstPaint(output, authored)).sort(), [
     'ki-input invalid style="--label: undefined; --shift: NaNpx;"',
     'p invalid title="null"',
   ]);
@@ -81,13 +81,15 @@ test('S14: published guide and plugin HTML examples enter the SSR sweep', async 
   );
 });
 
-test('S14: a JSON null authored in an example is valid rendered text', () => {
+test('S14: a JSON null authored in an example is valid rendered text', async () => {
   const source = composeExample('<ki-json-viewer json=\'{"error":null}\'></ki-json-viewer>', false);
   const output = createFragment(source);
   for (const host of output.querySelectorAll('ki-json-viewer')) {
     host.innerHTML = '<template shadowrootmode="open"><bdi>null</bdi><p>undefined</p></template>';
   }
-  assert.deepEqual(checkFirstPaint(output, createFragment(source)), ['p invalid text "undefined"']);
+  assert.deepEqual(await checkFirstPaint(output, createFragment(source)), [
+    'p invalid text "undefined"',
+  ]);
 });
 
 test('S14: every documented example and metadata state passes first-paint invariants', (t) => {
