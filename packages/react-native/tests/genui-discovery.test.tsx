@@ -3,6 +3,8 @@ import { expect, it } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { KiGenUiView } from '@kimen/react-native/genui';
 import { createNativeGenUiOffer } from '@kimen/react-native/genui-offer';
+import '@kimen/react-native/icons/circle-check';
+import { KiEmptyState } from '@kimen/react-native/ki-empty-state';
 import { KiBadge } from '@kimen/react-native/ki-badge';
 import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
 
@@ -75,4 +77,38 @@ it('S6: offers only complete native registrations and shares their renderer verd
     await view.unmount();
   }
   expect(Object.keys(createNativeGenUiOffer(options, []).catalog.components)).toEqual([]);
+});
+
+it('S6: advertises only loaded glyphs and omits the optional glyph prop for an empty set', () => {
+  const options = {
+    catalog: catalogData,
+    registry: {
+      'ki-empty-state': { component: KiEmptyState, themeGroups: [] },
+    },
+  };
+  const groups = ['ki-card', 'ki-empty-state'] as const;
+  const empty = createNativeGenUiOffer(options, groups);
+  const loaded = createNativeGenUiOffer(
+    { ...options, icons: ['circle-check', 'example-unloaded'] },
+    groups,
+  );
+  const prop = 'icon-name';
+  expect(empty.catalog.components['ki-empty-state']?.props).not.toHaveProperty(prop);
+  expect(loaded.catalog.components['ki-empty-state']?.props[prop]).toMatchObject({
+    type: 'enum',
+    values: ['circle-check'],
+  });
+  const spec = (icon: string) => ({
+    version: 1,
+    root: { component: 'ki-empty-state', props: { heading: 'Empty results', [prop]: icon } },
+  });
+  expect(loaded.validate(spec('circle-check')).ok).toBe(true);
+  expect(loaded.validate(spec('example-unloaded')).ok).toBe(false);
+  expect(empty.validate(spec('circle-check')).ok).toBe(false);
+  expect(
+    empty.validate({
+      version: 1,
+      root: { component: 'ki-empty-state', props: { heading: 'Empty results' } },
+    }).ok,
+  ).toBe(true);
 });
