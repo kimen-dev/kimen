@@ -177,9 +177,9 @@ ki-dialog::part(body) {
 }
 
 .keycap,
-ki-kbd::part(key) {
-  background-color: var(--ki-command-palette-key-bg, var(--ki-kbd-cap-bg));
-  color: var(--ki-command-palette-key-fg, var(--ki-kbd-cap-fg));
+[part="footer"] ki-kbd::part(key) {
+  background-color: var(--ki-command-palette-key-bg);
+  color: var(--ki-command-palette-key-fg);
 }
 
 .keycap {

@@ -299,8 +299,6 @@ it.each([
 it('S12: draws every keyboard hint with the same keycap and keeps the localized Escape label', async () => {
   const palette = mount();
   palette.escapeLabel = 'Escape';
-  fixture.style.setProperty('--ki-kbd-cap-bg', '#123456');
-  fixture.style.setProperty('--ki-kbd-cap-fg', '#fedcba');
   palette.style.setProperty('--key-test-radius', '3px');
   const style = document.createElement('style');
   style.textContent = 'ki-command-palette::part(key) { border-radius: var(--key-test-radius); }';
@@ -325,23 +323,30 @@ it('S12: draws every keyboard hint with the same keycap and keeps the localized 
       ),
     )
     .toEqual(['Escape', '↑', '↓', '↵']);
-  for (const key of [
-    ...caps('[part="search"]'),
-    ...caps('[part="footer"]'),
-    ...caps('[part="option"]'),
-  ]) {
+  const commands = caps('[part="option"]');
+  const legend = [...caps('[part="search"]'), ...caps('[part="footer"]')];
+  expect(commands.length).toBeGreaterThan(0);
+  const reference = commands[0];
+  if (!reference) throw new Error('Missing command shortcut');
+  for (const key of [...legend, ...commands]) {
     const computed = getComputedStyle(key);
-    expect(computed.backgroundColor).toBe('rgb(18, 52, 86)');
-    expect(computed.color).toBe('rgb(254, 220, 186)');
+    expect(computed.backgroundColor).toBe(getComputedStyle(reference).backgroundColor);
+    expect(computed.color).toBe(getComputedStyle(reference).color);
     expect(computed.minBlockSize).toBe('18px');
     expect(computed.borderBlockEndWidth).toBe('2px');
     expect(computed.borderStartStartRadius).toBe('3px');
   }
+  fixture.style.setProperty('--ki-kbd-cap-bg', '#123456');
+  fixture.style.setProperty('--ki-kbd-cap-fg', '#fedcba');
   fixture.style.setProperty('--ki-command-palette-key-bg', '#654321');
   fixture.style.setProperty('--ki-command-palette-key-fg', '#abcdef');
-  for (const key of caps('[part="search"]')) {
+  for (const key of legend) {
     expect(getComputedStyle(key).backgroundColor).toBe('rgb(101, 67, 33)');
     expect(getComputedStyle(key).color).toBe('rgb(171, 205, 239)');
+  }
+  for (const key of commands) {
+    expect(getComputedStyle(key).backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(getComputedStyle(key).color).toBe('rgb(254, 220, 186)');
   }
 });
 

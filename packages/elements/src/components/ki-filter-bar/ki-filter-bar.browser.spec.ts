@@ -106,12 +106,12 @@ it('S3 exposes search and a result status the application can update', async () 
   await expectAccessible(fixture);
 });
 
-it('pairs the remove corner with its extra-small target', async () => {
+it('uses the chip corner on the extra-small remove target', async () => {
   mount({ owner: 'ana' });
   const button = remove('Owner: Ana');
   await expect.element(button).toBeVisible();
   expect(button.element().getBoundingClientRect().height).toBe(24);
-  expect(getComputedStyle(button.element()).borderStartStartRadius).toBe('6px');
+  expect(getComputedStyle(button.element()).borderStartStartRadius).toBe('8px');
 });
 
 it('S4 focuses the next remove action after a keyboard removal', async () => {

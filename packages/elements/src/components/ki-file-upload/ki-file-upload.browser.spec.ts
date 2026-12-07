@@ -135,6 +135,19 @@ async function expectFocus(element: Element): Promise<void> {
   await expect.poll(() => root instanceof ShadowRoot && root.activeElement === element).toBe(true);
 }
 
+it('keeps the label transparent when an ancestor sets the row fill', async () => {
+  const { upload } = await mount({ attributes: 'label="Files"' });
+  fixture.style.setProperty('--ki-file-upload-row-bg', '#123456');
+  try {
+    drag(part(upload, 'drop-zone'), 'drop', [new File(['test'], 'notes.txt')]);
+    await expect.element(page.getByText('notes.txt')).toBeVisible();
+    expect(getComputedStyle(part(upload, 'row')).backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(getComputedStyle(part(upload, 'label')).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  } finally {
+    fixture.style.removeProperty('--ki-file-upload-row-bg');
+  }
+});
+
 it('S1 appends dropped files and emits their queued originals once', async () => {
   const { form, upload } = await mount({ attributes: 'multiple accept=".csv,.pdf"' });
   const added = details<{ files: FileRow[] }>(form, 'ki-files-add');

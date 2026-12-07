@@ -429,9 +429,8 @@
           "$description": "Radius at size sm."
         },
         "font-size": {
-          "$type": "other",
-          "$value": "{ki.foundation.keyword.initial}",
-          "$description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript."
+          "$value": "{ki.typography.size.caption-2}",
+          "$description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm)."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",

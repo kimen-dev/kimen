@@ -77,9 +77,9 @@ Feature: ki-command-palette finds and runs app commands
   Scenario: Shortcut hints show a keycap for each key
     Given commands with the "Mod+D" and "⌘+" shortcuts
     When the user opens the command palette
-    Then the command shows "D" and the platform modifier in separate keycaps
+    Then the command shows "D" and the platform modifier in separate keycaps using the shared keycap colours
     And the command with "⌘+" shows the Command and plus keys in separate keycaps
-    And the keyboard legend shows separate up and down arrow keycaps
+    And the keyboard legend shows separate up and down arrow keycaps using the palette key colours
 
   # S13
   Scenario: Command labels align when only some commands have icons

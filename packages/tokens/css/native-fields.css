@@ -55,7 +55,7 @@ div[data-ki-field]:has(
 ) {
   --_ki-native-field-radius: var(--ki-input-sm-radius);
   --_ki-native-field-padding-inline: var(--ki-input-sm-padding-inline);
-  --_ki-native-field-font-size: var(--ki-input-sm-font-size, var(--ki-typography-size-caption-2));
+  --_ki-native-field-font-size: var(--ki-input-sm-font-size);
   --_ki-native-field-line-height: var(--ki-input-sm-line-height);
   --_ki-native-field-label-font-size: var(--ki-input-sm-label-font-size);
   --_ki-native-field-label-line-height: var(--ki-input-sm-label-line-height);

@@ -512,7 +512,6 @@
       },
       {
         "members": [
-          "css:--ki-control-radius-track",
           "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
@@ -1650,7 +1649,6 @@
       },
       {
         "members": [
-          "css:--ki-control-radius-item",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-focus-primary",
@@ -2214,7 +2212,6 @@
       },
       {
         "members": [
-          "css:--ki-control-radius-track",
           "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
@@ -3320,8 +3317,7 @@
           "css:--ki-layout-touch-target",
           "css:--ki-outline-hairline-width",
           "css:--ki-typography-family-body",
-          "css:--ki-typography-size-body-1",
-          "css:--ki-button-xs-radius"
+          "css:--ki-typography-size-body-1"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -9289,7 +9285,6 @@
       },
       {
         "members": [
-          "css:--ki-input-sm-font-size",
           "css:--ki-button-sm-radius",
           "css:--ki-button-xs-font-size",
           "css:--ki-button-xs-height",
@@ -9328,8 +9323,7 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-normal",
-          "css:--ki-typography-weight-body-semibold",
-          "css:--ki-input-font-size"
+          "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       },

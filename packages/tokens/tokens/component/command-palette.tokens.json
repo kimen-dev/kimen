@@ -30,14 +30,12 @@
         "$description": "Active result text."
       },
       "key-bg": {
-        "$type": "other",
-        "$value": "{ki.foundation.keyword.initial}",
-        "$description": "Optional fill override for shortcuts. Defaults to the keycap fill."
+        "$value": "{ki.kbd.cap-bg}",
+        "$description": "Fill of the keyboard legend and Escape keycap."
       },
       "key-fg": {
-        "$type": "other",
-        "$value": "{ki.foundation.keyword.initial}",
-        "$description": "Optional ink override for shortcuts. Defaults to the keycap ink."
+        "$value": "{ki.kbd.cap-fg}",
+        "$description": "Ink of the keyboard legend and Escape keycap."
       }
     }
   }

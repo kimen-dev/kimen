@@ -1408,9 +1408,8 @@
       },
       "toggle": {
         "radius": {
-          "$type": "other",
-          "$value": "{ki.foundation.keyword.initial}",
-          "$description": "Corner override for an unselected text toggle button."
+          "$value": "{ki.radius.component.md}",
+          "$description": "Rounded rectangle shape for an unselected text toggle button."
         },
         "selected-radius": {
           "$value": "{ki.radius.round}",

@@ -115,14 +115,6 @@ it('keeps the file upload label clear over the page surface', async () => {
   fixture.innerHTML = '<ki-file-upload label="Files"></ki-file-upload>';
   const label = await painted('ki-file-upload', '[part="label"]');
   expect(label.backgroundColor).toBe('rgba(0, 0, 0, 0)');
-  const upload = fixture.querySelector('ki-file-upload');
-  if (!upload) throw new Error('Missing file upload');
-  fixture.style.setProperty('--ki-file-upload-row-bg', '#123456');
-  try {
-    expect(label.backgroundColor).toBe('rgb(18, 52, 86)');
-  } finally {
-    fixture.style.removeProperty('--ki-file-upload-row-bg');
-  }
 });
 
 it('paints compact pagination arrows like secondary controls at rest', async () => {

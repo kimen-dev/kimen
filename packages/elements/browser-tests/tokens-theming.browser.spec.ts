@@ -22,15 +22,6 @@ const inheritedDefaults = [
   '--ki-link-neutral-hover-fg',
 ] as const;
 
-// Unset overrides defer to the typography or paint of each part.
-const optionalDefaults = [
-  '--ki-button-toggle-radius',
-  '--ki-input-sm-font-size',
-  '--ki-command-palette-key-bg',
-  '--ki-command-palette-key-fg',
-  '--ki-file-upload-row-bg',
-] as const;
-
 // Material 3 leaves these tokens unset (`initial`). Search keeps the fill,
 // action corners, query type and row size it had before onmars matched the
 // medium input and the menu (spec 099 S27–S32), and ki-sources falls back to
@@ -177,8 +168,6 @@ describe('S1 onmars light default tokens', () => {
     // In Calma the tooltip arrow takes the bubble color through #343's fallback.
     expectEveryTokenResolved(extractTokenNames(onmarsCss), [
       ...inheritedDefaults,
-      ...optionalDefaults,
-      '--ki-chip-radius',
       '--ki-surface-image-tooltip-arrow-start',
       '--ki-surface-image-tooltip-arrow-end',
     ]);
@@ -231,11 +220,7 @@ describe('material3 theme and fallback', () => {
     const contract = extractTokenNames(onmarsCss);
 
     expect(contract.length).toBeGreaterThan(0);
-    expectEveryTokenResolved(contract, [
-      ...inheritedDefaults,
-      ...optionalDefaults,
-      ...material3UnsetDefaults,
-    ]);
+    expectEveryTokenResolved(contract, [...inheritedDefaults, ...material3UnsetDefaults]);
   });
 
   it('S6 reassigns no token name outside the onmars contract', () => {

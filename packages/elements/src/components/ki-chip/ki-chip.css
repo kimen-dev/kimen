@@ -44,7 +44,7 @@
   padding-block: 0;
   padding-inline: calc(var(--_ki-chip-inset) * min(1, var(--ki-density-space-scale)));
   border: var(--ki-chip-border-width) solid var(--ki-chip-border);
-  border-radius: var(--ki-chip-radius, var(--ki-control-radius-item));
+  border-radius: var(--ki-chip-radius);
   background-color: var(--ki-chip-bg);
   background-image: var(--ki-chip-bg-image);
   backdrop-filter: var(--ki-chip-backdrop-filter);
@@ -131,7 +131,7 @@ slot[name="start"]::slotted(ki-icon) {
   block-size: var(--ki-chip-height-sm);
   padding: 0;
   border: 0;
-  border-radius: var(--ki-chip-radius, var(--ki-control-radius-item));
+  border-radius: var(--ki-chip-radius);
   font: inherit;
 }
 

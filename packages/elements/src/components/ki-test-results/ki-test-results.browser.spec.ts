@@ -86,12 +86,12 @@ it('S3: lists the three status names in both the totals and the rows', async () 
   await expectAccessible(fixture);
 });
 
-it('pairs the unselected test filter corner with its small control height', async () => {
+it('keeps the toggle corner on the small test filter', async () => {
   mount();
   const passed = page.getByRole('button', { name: 'Passed', exact: true });
   await expect.element(passed).toBeVisible();
   expect(passed.element().getBoundingClientRect().height).toBe(32);
-  expect(getComputedStyle(passed.element()).borderStartStartRadius).toBe('8px');
+  expect(getComputedStyle(passed.element()).borderStartStartRadius).toBe('10px');
 });
 
 it('S4: filters tests without changing the report totals', async () => {
