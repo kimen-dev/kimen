@@ -105,6 +105,10 @@
           "$description": "Text and check mark of the committed suggestion.",
           "$type": "color"
         }
+      },
+      "trigger-radius": {
+        "$value": "{ki.button.xs.radius}",
+        "$description": "Shape of the extra small clock trigger."
       }
     }
   }

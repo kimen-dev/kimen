@@ -46,6 +46,7 @@
 [part="field"]:has([part="input"]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="input"] {
@@ -97,7 +98,7 @@
   overscroll-behavior-block: contain;
   padding: calc(var(--ki-layout-spacing-xs) * var(--ki-density-space-scale));
   border: var(--ki-outline-hairline-width) solid var(--ki-combobox-listbox-border);
-  border-radius: var(--ki-corner-field-surface);
+  border-radius: var(--ki-combobox-listbox-radius);
   background-color: var(--ki-combobox-listbox-bg);
   background-image: var(--ki-combobox-listbox-bg-image);
   backdrop-filter: var(--ki-combobox-listbox-backdrop-filter);
@@ -116,6 +117,12 @@
   border-radius: var(--ki-corner-field-item);
   cursor: pointer;
   overflow-wrap: anywhere;
+}
+
+[part="option"][aria-selected="true"] {
+  background-color: var(--ki-combobox-option-selected-bg);
+  color: var(--ki-combobox-option-selected-fg);
+  border-inline-start: var(--ki-focus-ring-width) solid currentcolor;
 }
 
 [part="option"][data-active] {
@@ -165,10 +172,6 @@
   position: absolute;
 }
 
-[part="option"][aria-selected="true"] {
-  border-inline-start: var(--ki-focus-ring-width) solid currentcolor;
-}
-
 mark {
   background: none;
   color: var(--ki-combobox-match-fg);
@@ -207,7 +210,8 @@ mark {
 
 [part="remove"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="remove"]:disabled {

@@ -16,6 +16,9 @@
       "border-color": {
         "$value": "{ki.outline.low-em}",
         "$description": "Thin toolbar frame colour."
+      },
+      "radius": {
+        "$value": "{ki.corner.action-frame}"
       }
     }
   }

@@ -18,6 +18,9 @@
           "$value": "{ki.elevation.e2}",
           "$description": "Material 3 level-two menu elevation."
         }
+      },
+      "trigger-radius": {
+        "$value": "{ki.input.radius}"
       }
     }
   }

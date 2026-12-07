@@ -17,12 +17,12 @@ slot:not([name])::slotted(a[href]) {
 
   min-inline-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
   min-block-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
-  border-radius: var(--ki-fab-radius);
+  border-radius: var(--_ki-fab-coarse-radius, var(--ki-fab-radius));
   background-color: var(--_ki-fab-state-bg, var(--_ki-fab-rest-bg));
   background-image: var(--_ki-fab-state-image, var(--ki-fab-bg-image));
   backdrop-filter: var(--ki-fab-backdrop-filter);
   color: var(--_ki-fab-ink);
-  box-shadow: var(--_ki-fab-shadow, var(--ki-fab-shadow));
+  box-shadow: var(--_ki-fab-shadow, var(--ki-fab-shadow)) var(--_ki-fab-focus,);
 }
 
 .authored .icon {
@@ -59,8 +59,14 @@ slot:not([name])::slotted(a[href]) {
 
 @media (pointer: coarse) {
   :host {
+    --_ki-fab-coarse-radius: var(--ki-fab-coarse-radius);
     --_ki-fab-target-min: max(var(--ki-density-target-min), var(--ki-fab-coarse-min-size));
   }
+}
+
+.fab-control:focus-visible,
+slot:not([name])::slotted(a[href]:focus-visible) {
+  --_ki-fab-focus: , var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -110,4 +116,8 @@ slot:not([name])::slotted(a[href]:active) {
     outline: var(--ki-focus-ring-width) solid Highlight;
     outline-offset: var(--ki-focus-ring-offset);
   }
+}
+
+:host([size="xl"]) {
+  --_ki-fab-coarse-radius: var(--ki-fab-radius);
 }

@@ -1,4 +1,8 @@
-import { expectCardSurface, expectFocusRing } from '../../../browser-tests/design-rules';
+import {
+  expectCardSurface,
+  expectFocusRing,
+  expectTextWeight,
+} from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -548,6 +552,8 @@ it('S15 exposes an application error without discarding the original file', asyn
 it('uses a card surface and the standalone Browse focus treatment', async () => {
   const { upload } = await mount();
   expectCardSurface(part(upload, 'drop-zone'));
+  expectTextWeight(part(upload, 'drop-zone'), 'body');
+  expectTextWeight(browse().element(), 'control');
   await userEvent.tab();
   await userEvent.tab();
   expectFocusRing(browse().element());

@@ -492,6 +492,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
           "css:--ki-button-focus-ring-color",
@@ -892,6 +893,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-group-attached-gap",
           "css:--ki-button-group-attached-radius",
           "css:--ki-button-group-backdrop-filter",
@@ -1368,6 +1370,7 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
           "css:--ki-checkbox-border-width",
           "css:--ki-checkbox-checked-active-bg",
           "css:--ki-checkbox-checked-active-border",
@@ -1609,6 +1612,11 @@
       },
       {
         "members": [
+          "css:--ki-button-xs-height",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-focus-primary",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-chip-assist-icon-fg",
           "css:--ki-chip-backdrop-filter",
           "css:--ki-chip-bg",
@@ -1831,6 +1839,10 @@
       },
       {
         "members": [
+          "css:--ki-combobox-listbox-radius",
+          "css:--ki-combobox-option-selected-bg",
+          "css:--ki-combobox-option-selected-fg",
+          "css:--ki-focus-primary",
           "css:--ki-combobox-field-bg",
           "css:--ki-combobox-field-border",
           "css:--ki-combobox-field-fg",
@@ -2159,6 +2171,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
           "css:--ki-button-focus-ring-color",
@@ -2758,6 +2771,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-corner-control",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
@@ -2925,6 +2941,8 @@
       },
       {
         "members": [
+          "css:--ki-fab-coarse-radius",
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
@@ -3021,6 +3039,8 @@
       },
       {
         "members": [
+          "css:--ki-fab-coarse-radius",
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
@@ -3113,6 +3133,7 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-coarse-min-size",
           "css:--ki-fab-forced-colors-border-width",
@@ -4132,6 +4153,9 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
+          "css:--ki-focus-primary",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -4494,6 +4518,10 @@
       },
       {
         "members": [
+          "css:--ki-menu-item-selected-bg",
+          "css:--ki-menu-item-selected-fg",
+          "css:--ki-motion-row-press-scale",
+          "css:--ki-outline-hairline-width",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-menu-focus-color",
@@ -5010,6 +5038,8 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -5046,6 +5076,7 @@
           "css:--ki-number-input-stepper-hover-fg",
           "css:--ki-number-input-stepper-padding-inline",
           "css:--ki-number-input-unit-bg",
+          "css:--ki-number-input-unit-inline-share",
           "css:--ki-number-input-unit-fg",
           "css:--ki-text-danger-high-em",
           "css:--ki-text-high-em",
@@ -5328,6 +5359,7 @@
       },
       {
         "members": [
+          "css:--ki-popover-rich-radius",
           "css:--ki-density-space-scale",
           "css:--ki-popover-arrow-size",
           "css:--ki-popover-backdrop-filter",
@@ -5652,6 +5684,7 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
           "css:--ki-density-target-min",
           "css:--ki-effect-component-primary-default-shadow",
           "css:--ki-motion-duration-fast",
@@ -5808,6 +5841,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
@@ -5939,6 +5975,10 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-motion-action-press-scale",
+          "css:--ki-motion-row-press-scale",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6065,6 +6105,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6454,6 +6497,8 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -7489,6 +7534,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-input-appearance-border-width",
@@ -8256,6 +8302,14 @@
       },
       {
         "members": [
+          "css:--ki-date-picker-field-height",
+          "css:--ki-date-picker-field-min-height",
+          "css:--ki-date-picker-field-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-focus-primary",
+          "css:--ki-input-padding-inline",
+          "css:--ki-motion-action-press-scale",
           "css:--ki-control-border-width",
           "css:--ki-control-radius-track",
           "css:--ki-control-size-sm",
@@ -8338,6 +8392,11 @@
       }
     },
     "standardEvents": {
+      "change": {
+        "type": "{ value: string }",
+        "firesWhen": "After a changed ISO date or range is committed.",
+        "reason": "The native callback carries the canonical date read from the web control."
+      },
       "input": {
         "type": "{ value: string }",
         "firesWhen": "Before reporting a different committed canonical value through the completion callbacks.",
@@ -8363,6 +8422,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-motion-action-press-scale",
+          "css:--ki-time-input-trigger-radius",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",

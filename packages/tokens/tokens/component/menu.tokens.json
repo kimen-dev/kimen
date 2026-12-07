@@ -195,6 +195,14 @@
             "$value": "{ki.text.base-em}",
             "$description": "Muted ink of disabled actions."
           }
+        },
+        "selected-bg": {
+          "$value": "{ki.surface.primary-low-em}",
+          "$description": "Checked menu row bg."
+        },
+        "selected-fg": {
+          "$value": "{ki.text.primary-on-primary-light}",
+          "$description": "Checked menu row fg."
         }
       }
     }

@@ -1,6 +1,15 @@
 /* Tokens only (Art. VI): every visual value resolves from a --ki-* token.
  * Logical properties only (Art. IV): direction-agnostic by construction. */
 :host {
+  --_ki-checkbox-hit-min: max(
+    var(--_ki-checkbox-min-target),
+    var(--_ki-checkbox-touch-target, var(--ki-density-target-min))
+  );
+  --_ki-checkbox-hit-padding: clamp(
+    0px,
+    calc((var(--_ki-checkbox-hit-min) - var(--_ki-checkbox-label-line-height)) / 2),
+    calc(var(--_ki-checkbox-hit-min) - var(--_ki-checkbox-min-target))
+  );
   --_ki-checkbox-bg: var(--ki-checkbox-unchecked-rest-bg);
   --_ki-checkbox-fg: var(--ki-checkbox-unchecked-rest-fg);
   --_ki-checkbox-border: var(--ki-checkbox-unchecked-rest-border);
@@ -156,7 +165,10 @@ label {
 
   /* The labelled row is the target (spec 045): never shorter than the min
      target, whose 24px floor sits above the sm label line (spec 050). */
-  min-block-size: var(--_ki-checkbox-min-target);
+  box-sizing: border-box;
+  min-inline-size: var(--_ki-checkbox-hit-min);
+  min-block-size: var(--_ki-checkbox-hit-min);
+  padding-block-start: var(--_ki-checkbox-hit-padding);
   color: var(--ki-text-high-em);
   font-size: var(--_ki-checkbox-label-font-size);
   font-weight: var(--ki-checkbox-label-font-weight);
@@ -164,11 +176,7 @@ label {
 }
 
 input {
-  --_ki-checkbox-target: max(
-    var(--_ki-checkbox-control-size),
-    var(--_ki-checkbox-min-target),
-    var(--ki-density-target-min)
-  );
+  --_ki-checkbox-target: max(var(--_ki-checkbox-control-size), var(--_ki-checkbox-hit-min));
 
   position: absolute;
 
@@ -179,7 +187,11 @@ input {
      target starts half the difference before the box, so in a tight layout
      it may reach over the content before it (A1's documented edge case).
      Logical, so it holds in both writing directions. */
-  inset-block-start: calc(var(--_ki-checkbox-label-line-height) / 2);
+  inset-block-start: calc(
+    var(--_ki-checkbox-label-line-height) /
+    2 +
+    var(--_ki-checkbox-hit-padding)
+  );
   inset-inline-start: calc((var(--_ki-checkbox-control-size) - var(--_ki-checkbox-target)) / 2);
   z-index: 1;
   box-sizing: border-box;
@@ -345,5 +357,11 @@ input:active:not([disabled], :state(fieldset-disabled)) ~ [part="control"] {
   :host(:state(fieldset-disabled)) [part="label"],
   :host(:state(fieldset-disabled)) [part="label-hint"] {
     color: GrayText;
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-checkbox-touch-target: max(var(--ki-density-target-min), var(--ki-control-size-touch));
   }
 }

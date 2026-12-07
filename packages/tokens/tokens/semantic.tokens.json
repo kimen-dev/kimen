@@ -2164,6 +2164,16 @@
           },
           "$description": "Narrative transition."
         }
+      },
+      "action-press-scale": {
+        "$value": "{ki.press-scale.action}",
+        "$type": "number",
+        "$description": "Pressed action scale for controls using the shared motion treatment."
+      },
+      "row-press-scale": {
+        "$value": "{ki.press-scale.row}",
+        "$type": "number",
+        "$description": "Pressed row scale for controls using the shared motion treatment."
       }
     },
     "activity-size": {

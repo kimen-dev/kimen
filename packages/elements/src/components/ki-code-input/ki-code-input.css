@@ -112,8 +112,11 @@
 
 [part="field"]:focus-within [data-active="true"],
 [part="field"]:focus-within [data-selected="true"] {
+  position: relative;
+  z-index: 1;
   outline: var(--ki-focus-ring-width) solid var(--ki-code-input-active-border);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="field"]:focus-within [data-selected="true"] {

@@ -3,7 +3,7 @@
     "combobox": {
       "field": {
         "bg": {
-          "$value": "{ki.surface.raised}",
+          "$value": "{ki.input.rest.bg}",
           "$description": "Fill for the editable field."
         },
         "fg": {
@@ -62,6 +62,10 @@
         "max-block-size": {
           "$value": "{ki.spacing.floating-surface-max-block}",
           "$description": "Maximum listbox block size before options scroll."
+        },
+        "radius": {
+          "$value": "{ki.menu.radius}",
+          "$description": "Radius of the floating results panel."
         }
       },
       "option-active": {
@@ -88,6 +92,16 @@
         "fg": {
           "$value": "{ki.text.high-em}",
           "$description": "Text on the selected tag."
+        }
+      },
+      "option-selected": {
+        "bg": {
+          "$value": "{ki.surface.primary-low-em}",
+          "$description": "Selected option bg while another option is active."
+        },
+        "fg": {
+          "$value": "{ki.text.primary-on-primary-light}",
+          "$description": "Selected option fg while another option is active."
         }
       }
     }

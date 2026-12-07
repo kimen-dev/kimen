@@ -126,6 +126,9 @@
       },
       "state-easing": {
         "$value": "{ki.motion.easing.out}"
+      },
+      "coarse-radius": {
+        "$value": "{ki.radius.component.2xl}"
       }
     }
   }

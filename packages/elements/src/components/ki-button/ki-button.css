@@ -121,22 +121,49 @@
      target minimum — a floor that stops a shrink but never lifts a size above
      its own height (A1-D4): under touch's 44px minimum an xs button paints
      28px and the shared surface extends its target instead. */
-  min-block-size: max(
-    min(var(--ki-density-target-min), var(--_ki-button-height)),
+  --_ki-button-painted-height: max(
+    min(var(--ki-button-xs-height), var(--_ki-button-height)),
     calc(var(--_ki-button-height) + var(--ki-density-control-offset))
   );
+
+  min-block-size: var(--_ki-button-painted-height);
   min-inline-size: var(--_ki-button-min-target);
 
   /* Subtract the border width from both padding axes so the border fits inside the configured
    * outer size and edge-to-label spacing. */
-  padding-block: calc(var(--ki-button-padding-block) - var(--ki-button-border-width));
-  padding-inline: calc(var(--_ki-button-padding-inline) - var(--ki-button-border-width));
+  padding-block: clamp(
+    0px,
+    calc(
+      (var(--_ki-button-painted-height) - var(--_ki-button-line-height)) /
+      2 -
+      var(--ki-button-border-width)
+    ),
+    calc(
+      (var(--ki-button-padding-block) - var(--ki-button-border-width)) *
+      var(--ki-density-space-scale)
+    )
+  );
+  padding-inline: calc(
+    (var(--_ki-button-padding-inline) - var(--ki-button-border-width)) *
+    min(1, var(--ki-density-space-scale))
+  );
   text-align: var(--ki-button-text-align);
   text-decoration: none;
 }
 
 [part="label"] {
   min-inline-size: 0;
+
+  /* Consume only the line box's outer space when compact leaves less room.
+   * Keep the text's line height and let wrapped labels grow the control. */
+  margin-block: min(
+    0px,
+    calc(
+      (var(--_ki-button-painted-height) - var(--_ki-button-line-height)) /
+      2 -
+      var(--ki-button-border-width)
+    )
+  );
 
   /* The label has 4px inline padding. The flex gap compensates when an icon precedes the label. */
   padding-inline: var(--ki-button-label-padding-inline);

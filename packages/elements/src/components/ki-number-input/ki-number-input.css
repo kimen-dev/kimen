@@ -41,7 +41,7 @@
   );
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(calc(100% * var(--ki-number-input-unit-inline-share)));
   align-items: stretch;
   min-inline-size: 0;
   background-color: var(--ki-number-input-field-bg);
@@ -57,10 +57,11 @@
 }
 
 [part="field"].stepped {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(calc(100% * var(--ki-number-input-unit-inline-share))) auto;
 }
 
 [part="field"]:focus-within {
+  box-shadow: var(--ki-focus-primary);
   background-color: var(--ki-number-input-field-focus-bg);
   color: var(--ki-number-input-field-focus-fg);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
@@ -113,6 +114,7 @@
   grid-column: 2;
   grid-row: 1;
   align-self: center;
+  overflow-wrap: anywhere;
   padding-inline-end: var(--ki-number-input-padding-inline);
   background-color: var(--ki-number-input-unit-bg);
   color: var(--ki-number-input-unit-fg);
@@ -189,5 +191,11 @@
 
   .stepper:disabled {
     color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stepper:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(var(--ki-motion-action-press-scale));
   }
 }

@@ -133,7 +133,8 @@
 
 [part="choice"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: 0;
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -171,5 +172,11 @@
 
   [part="choice"]:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="choice"]:is(:active, [data-ki-pressed]):enabled {
+    transform: scale(var(--ki-motion-action-press-scale));
   }
 }

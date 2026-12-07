@@ -60,6 +60,10 @@
         "$type": "other",
         "$value": "{ki.effect.component.no-backdrop-filter}",
         "$description": "Complete backdrop filter behind an anchored surface."
+      },
+      "rich-radius": {
+        "$value": "{ki.popover.radius}",
+        "$description": "Rich popover corner radius."
       }
     }
   }

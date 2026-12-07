@@ -143,7 +143,7 @@ slot[name="start"]::slotted(*) {
   background-color: transparent;
   color: inherit;
   border: 0;
-  border-radius: var(--ki-input-radius);
+  border-radius: var(--ki-time-input-trigger-radius);
   cursor: pointer;
 }
 
@@ -235,6 +235,7 @@ slot[name="start"]::slotted(*) {
 [part="trigger"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -271,5 +272,11 @@ slot[name="start"]::slotted(*) {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="trigger"]:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(var(--ki-motion-action-press-scale));
   }
 }

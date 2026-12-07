@@ -12,6 +12,14 @@
       "shadow": {
         "$value": "{ki.elevation.e3}",
         "$description": "Material 3 popup elevation."
+      },
+      "item": {
+        "selected-bg": {
+          "$value": "{ki.menu.item.bg}"
+        },
+        "selected-fg": {
+          "$value": "{ki.menu.item.fg}"
+        }
       }
     }
   }
