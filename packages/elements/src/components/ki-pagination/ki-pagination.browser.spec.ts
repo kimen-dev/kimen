@@ -1,4 +1,4 @@
-import { settleAnimations } from '../../../browser-tests/modes';
+import { parseColor, settleAnimations } from '../../../browser-tests/modes';
 import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:100-ki-pagination
@@ -375,8 +375,8 @@ it('S22 shares neutral ink and hover paint between arrows and page numbers', asy
     const button = arrow.element();
     const shadow = button.getRootNode();
     if (!(shadow instanceof ShadowRoot)) throw new Error('Missing arrow shadow root');
-    expect(getComputedStyle(shadow.host).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-    expect(getComputedStyle(button).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(parseColor(getComputedStyle(shadow.host).backgroundColor).a).toBe(0);
+    expect(parseColor(getComputedStyle(button).backgroundColor).a).toBe(0);
   }
   const colors = (node: Element) => {
     const { color, backgroundColor } = getComputedStyle(node);
