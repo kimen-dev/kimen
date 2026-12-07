@@ -158,7 +158,6 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-glyph-size-md`: Medium glyph for body content (20px at the default root size). Default: `var(--ki-space-5xl)`.
 - `--ki-input-height`: Minimum height of the medium input (40px). The field can grow with the text. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
-- `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-lg`: The lg spacing step for a stack or grid gap. Default: `var(--ki-space-lg)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.

@@ -306,10 +306,6 @@
       "after": "f549a216b8054c14dfa4845fc31bc43b6870aa4ae8594e9a01a900f8c3b7479e",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/components/ki-date-picker/cssProperties/--ki-input-padding-inline": {
-      "after": "763cee04ba3dba9546151542df9637340621892e7e926f670d2a67fa6260f49e",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
     "/packages/@kimen~1elements/components/ki-date-picker/events/change": {
       "after": "4f464a5101d00925f7342052e6facd061d734ff3d3d3f461ca81c3d301800104",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"

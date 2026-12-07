@@ -855,7 +855,8 @@ it.each(THEMES)('%s keeps published neutral paint on an unhighlighted ranking', 
   await gallery.prepare?.(scope);
   const ranking = scope.querySelector<HTMLKiChartElement>('ki-chart[data-example="bar-list"]');
   if (!ranking) throw new Error('Missing ranking fixture');
-  ranking.highlight = '';
+  ranking.setAttribute('highlight', ranking.highlight ?? 'Search');
+  ranking.removeAttribute('highlight');
   await expect.poll(() => ranking.shadowRoot?.querySelectorAll('.ranked-fill').length).toBe(3);
   await expect.poll(() => ranking.shadowRoot?.querySelector('.has-highlight')).toBeNull();
   const fills = ranking.shadowRoot?.querySelectorAll('.ranked-fill') ?? [];

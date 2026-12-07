@@ -23838,12 +23838,6 @@
               "material3Default": "var(--ki-space-14xl)"
             },
             {
-              "name": "--ki-input-padding-inline",
-              "description": "dimension used by the input component for padding inline.",
-              "default": "var(--ki-space-lg)",
-              "material3Default": "var(--ki-space-3xl)"
-            },
-            {
               "name": "--ki-layout-spacing-3xl",
               "description": "The 3xl spacing step for a stack or grid gap.",
               "default": "var(--ki-space-3xl)"
