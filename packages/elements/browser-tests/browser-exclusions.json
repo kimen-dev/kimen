@@ -306,6 +306,18 @@
       ]
     }
   },
+  "chromium-composition": {
+    "engines": ["firefox", "webkit"],
+    "reason": "The pinned driver composes native IME text through Chromium CDP.",
+    "proof": "https://playwright.dev/docs/api/class-browsercontext#browser-context-new-cdp-session",
+    "scenarios": {
+      "packages/elements/browser-tests/ki-input-variants.browser.spec.ts": [
+        "S1 forwards the native composing InputEvent and live value in default mode",
+        "S13 S20 keeps the reset default when an active native composition finishes late",
+        "S14 cannot submit an empty form value while the editor holds an unreported IME update"
+      ]
+    }
+  },
   "chromium-contact-autofill": {
     "engines": ["firefox", "webkit"],
     "reason": "The contact autofill probe requires Chromium's DevTools Protocol session.",

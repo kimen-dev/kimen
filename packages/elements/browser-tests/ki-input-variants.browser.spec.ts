@@ -21,6 +21,7 @@ import {
 } from './modes';
 import { expectFocused } from './release-focus';
 import { resolvedColorToken } from './resolved-token';
+import { markBrowserNotApplicable } from './suite-applicability';
 
 type TextField = HTMLElement & {
   reportValidity(): boolean;
@@ -893,198 +894,192 @@ it('S9 preserves a repeated suffix when the browser limits a trusted paste', asy
   expect(new FormData(form).get('draft')).toBe('AABAB');
 });
 
-it.skipIf(server.browser !== 'chromium')(
-  'S14 cannot submit an empty form value while the editor holds an unreported IME update',
-  async () => {
-    const fixture = await mount(`
+it('S14 cannot submit an empty form value while the editor holds an unreported IME update', async (context) => {
+  if (server.browser !== 'chromium') markBrowserNotApplicable(context, 'chromium-composition');
+  const fixture = await mount(`
       <form><ki-textarea required name="draft" label="Draft"
         maxlength="3" maxlength-mode="hard"></ki-textarea></form>
     `);
-    const form = fixture.querySelector('form');
-    const host = fixture.querySelector<TextField>('ki-textarea');
-    if (!form || !host) throw new Error('Missing textarea form');
-    const submit = vi.fn((event: Event) => {
-      event.preventDefault();
-    });
-    form.addEventListener('submit', submit);
-    const textbox = page.getByRole('textbox', { name: 'Draft' });
-    await textbox.click();
-    const control = textbox.element() as HTMLTextAreaElement;
-    const pending = vi.fn();
-    control.addEventListener(
-      'input',
-      (event) => {
-        host.maxlength = 2;
-        pending(event, control.value, new FormData(form).get('draft'), host.validity.valueMissing);
-        form.requestSubmit();
-      },
-      { capture: true, once: true },
-    );
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const submit = vi.fn((event: Event) => {
+    event.preventDefault();
+  });
+  form.addEventListener('submit', submit);
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const pending = vi.fn();
+  control.addEventListener(
+    'input',
+    (event) => {
+      host.maxlength = 2;
+      pending(event, control.value, new FormData(form).get('draft'), host.validity.valueMissing);
+      form.requestSubmit();
+    },
+    { capture: true, once: true },
+  );
 
-    await commands.textareaComposition('k');
+  await commands.textareaComposition('k');
 
-    expect(pending).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ isTrusted: true, isComposing: true }),
-      'k',
-      '',
-      true,
-    );
-    expect(submit).not.toHaveBeenCalled();
+  expect(pending).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ isTrusted: true, isComposing: true }),
+    'k',
+    '',
+    true,
+  );
+  expect(submit).not.toHaveBeenCalled();
 
-    await commands.textareaComposition('か', true);
-    await expect.element(textbox).toHaveValue('か');
-    expect(new FormData(form).get('draft')).toBe('か');
-    form.requestSubmit();
-    expect(submit).toHaveBeenCalledOnce();
-  },
-);
+  await commands.textareaComposition('か', true);
+  await expect.element(textbox).toHaveValue('か');
+  expect(new FormData(form).get('draft')).toBe('か');
+  form.requestSubmit();
+  expect(submit).toHaveBeenCalledOnce();
+});
 
-it.skipIf(server.browser !== 'chromium')(
-  'S1 forwards the native composing InputEvent and live value in default mode',
-  async () => {
-    const fixture = await mount('<ki-textarea label="Draft"></ki-textarea>');
-    const host = fixture.querySelector<TextField>('ki-textarea');
-    if (!host) throw new Error('Missing textarea');
-    const textbox = page.getByRole('textbox', { name: 'Draft' });
-    await textbox.click();
-    const control = textbox.element() as HTMLTextAreaElement;
-    const editorInputs = vi.fn<(event: Event) => void>();
-    const hostInputs = vi.fn<(event: Event, value: string) => void>();
-    control.addEventListener('input', editorInputs);
-    host.addEventListener('input', (event) => {
-      hostInputs(event, host.value);
-    });
+it('S1 forwards the native composing InputEvent and live value in default mode', async (context) => {
+  if (server.browser !== 'chromium') markBrowserNotApplicable(context, 'chromium-composition');
+  const fixture = await mount('<ki-textarea label="Draft"></ki-textarea>');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!host) throw new Error('Missing textarea');
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  const editorInputs = vi.fn<(event: Event) => void>();
+  const hostInputs = vi.fn<(event: Event, value: string) => void>();
+  control.addEventListener('input', editorInputs);
+  host.addEventListener('input', (event) => {
+    hostInputs(event, host.value);
+  });
 
-    await commands.textareaComposition('k');
+  await commands.textareaComposition('k');
 
-    expect(editorInputs).toHaveBeenCalledOnce();
-    const event = editorInputs.mock.calls[0]?.[0];
-    expect(event).toBeInstanceOf(InputEvent);
-    expect(event).toMatchObject({
-      isTrusted: true,
-      isComposing: true,
-      inputType: 'insertCompositionText',
-    });
-    expect(hostInputs).toHaveBeenCalledExactlyOnceWith(event, 'k');
+  expect(editorInputs).toHaveBeenCalledOnce();
+  const event = editorInputs.mock.calls[0]?.[0];
+  expect(event).toBeInstanceOf(InputEvent);
+  expect(event).toMatchObject({
+    isTrusted: true,
+    isComposing: true,
+    inputType: 'insertCompositionText',
+  });
+  expect(hostInputs).toHaveBeenCalledExactlyOnceWith(event, 'k');
 
-    await commands.textareaComposition('か', true);
-    await expect.element(textbox).toHaveValue('か');
-    expect(host.value).toBe('か');
-    expect(hostInputs.mock.calls.map(([input]) => input)).toEqual(
-      editorInputs.mock.calls.map(([input]) => input),
-    );
-  },
-);
+  await commands.textareaComposition('か', true);
+  await expect.element(textbox).toHaveValue('か');
+  expect(host.value).toBe('か');
+  expect(hostInputs.mock.calls.map(([input]) => input)).toEqual(
+    editorInputs.mock.calls.map(([input]) => input),
+  );
+});
 
-it.skipIf(server.browser !== 'chromium')(
-  'S13 S20 keeps the reset default when an active native composition finishes late',
-  async () => {
-    const fixture = await mount(`
+it('S13 S20 keeps the reset default when an active native composition finishes late', async (context) => {
+  if (server.browser !== 'chromium') markBrowserNotApplicable(context, 'chromium-composition');
+  const fixture = await mount(`
       <form><ki-textarea name="draft" label="Draft" value="R" maxlength="3"
         maxlength-mode="hard"></ki-textarea>
         <button type="button">Done</button></form>
       <form><textarea aria-label="Native draft" maxlength="3">R</textarea></form>
     `);
-    const form = fixture.querySelector('form');
-    const host = fixture.querySelector<TextField>('ki-textarea');
-    if (!form || !host) throw new Error('Missing textarea form');
-    const nativeTextbox = page.getByRole('textbox', { name: 'Native draft' });
-    const nativeControl = nativeTextbox.element() as HTMLTextAreaElement;
-    const nativeForm = nativeControl.form;
-    if (!nativeForm) throw new Error('Missing reference textarea form');
-    const compositionEnd = ({ data, isTrusted }: CompositionEvent) => ({ data, isTrusted });
-    const nativeEnded = vi.fn(compositionEnd);
-    nativeControl.value = 'A';
-    await nativeTextbox.click();
-    nativeControl.setSelectionRange(1, 1);
-    nativeControl.addEventListener('compositionend', nativeEnded);
-    await commands.textareaComposition('k');
-    expect(nativeControl.value).toBe('Ak');
-    const nativeReset = vi.fn();
-    nativeControl.addEventListener(
-      'beforeinput',
-      (event) => {
-        if (!event.isComposing || event.data !== 'か') return;
-        nativeForm.reset();
-        nativeReset(event.isTrusted, nativeControl.value);
-      },
-      { once: true },
-    );
-    await commands.textareaComposition('か', true);
-    expect(nativeReset).toHaveBeenCalledExactlyOnceWith(true, 'R');
-    expect(nativeEnded).toHaveBeenCalledOnce();
+  const form = fixture.querySelector('form');
+  const host = fixture.querySelector<TextField>('ki-textarea');
+  if (!form || !host) throw new Error('Missing textarea form');
+  const nativeTextbox = page.getByRole('textbox', { name: 'Native draft' });
+  const nativeControl = nativeTextbox.element() as HTMLTextAreaElement;
+  const nativeForm = nativeControl.form;
+  if (!nativeForm) throw new Error('Missing reference textarea form');
+  const compositionEnd = ({ data, isTrusted }: CompositionEvent) => ({ data, isTrusted });
+  const nativeEnded = vi.fn(compositionEnd);
+  nativeControl.value = 'A';
+  await nativeTextbox.click();
+  nativeControl.setSelectionRange(1, 1);
+  nativeControl.addEventListener('compositionend', nativeEnded);
+  await commands.textareaComposition('k');
+  expect(nativeControl.value).toBe('Ak');
+  const nativeReset = vi.fn();
+  nativeControl.addEventListener(
+    'beforeinput',
+    (event) => {
+      if (!event.isComposing || event.data !== 'か') return;
+      nativeForm.reset();
+      nativeReset(event.isTrusted, nativeControl.value);
+    },
+    { once: true },
+  );
+  await commands.textareaComposition('か', true);
+  expect(nativeReset).toHaveBeenCalledExactlyOnceWith(true, 'R');
+  expect(nativeEnded).toHaveBeenCalledOnce();
 
-    const textbox = page.getByRole('textbox', { name: 'Draft' });
-    await expect.element(textbox).toHaveValue('R');
-    host.value = 'A';
-    await expect.element(textbox).toHaveValue('A');
-    await textbox.click();
-    const control = textbox.element() as HTMLTextAreaElement;
-    control.setSelectionRange(1, 1);
-    const editorInputs = vi.fn<(event: Event) => void>();
-    const editorDrafts: string[] = [];
-    const hostInputs = vi.fn<(event: Event) => void>();
-    const ended = vi.fn(compositionEnd);
-    const committed: string[] = [];
-    control.addEventListener(
-      'input',
-      (event) => {
-        editorInputs(event);
-        editorDrafts.push(control.value);
-      },
-      { capture: true },
-    );
-    control.addEventListener('compositionend', ended);
-    host.addEventListener('input', hostInputs);
-    host.addEventListener('change', () => committed.push(host.value));
+  const textbox = page.getByRole('textbox', { name: 'Draft' });
+  await expect.element(textbox).toHaveValue('R');
+  host.value = 'A';
+  await expect.element(textbox).toHaveValue('A');
+  await textbox.click();
+  const control = textbox.element() as HTMLTextAreaElement;
+  control.setSelectionRange(1, 1);
+  const editorInputs = vi.fn<(event: Event) => void>();
+  const editorDrafts: string[] = [];
+  const hostInputs = vi.fn<(event: Event) => void>();
+  const ended = vi.fn(compositionEnd);
+  const committed: string[] = [];
+  control.addEventListener(
+    'input',
+    (event) => {
+      editorInputs(event);
+      editorDrafts.push(control.value);
+    },
+    { capture: true },
+  );
+  control.addEventListener('compositionend', ended);
+  host.addEventListener('input', hostInputs);
+  host.addEventListener('change', () => committed.push(host.value));
 
-    await commands.textareaComposition('k');
-    await expect.element(textbox).toHaveValue('Ak');
-    expect(editorInputs).toHaveBeenCalledOnce();
-    expect(hostInputs).toHaveBeenCalledOnce();
-    const reset = vi.fn();
-    // Reset after the native commit starts but before its pending input is applied.
-    control.addEventListener(
-      'beforeinput',
-      (event) => {
-        if (!event.isComposing || event.data !== 'か') return;
-        expect(control.value).toBe('Ak');
-        expect(ended).not.toHaveBeenCalled();
-        form.reset();
-        reset(event.isTrusted, control.value, new FormData(form).get('draft'));
-      },
-      { once: true },
-    );
+  await commands.textareaComposition('k');
+  await expect.element(textbox).toHaveValue('Ak');
+  expect(editorInputs).toHaveBeenCalledOnce();
+  expect(hostInputs).toHaveBeenCalledOnce();
+  const reset = vi.fn();
+  // Reset after the native commit starts but before its pending input is applied.
+  control.addEventListener(
+    'beforeinput',
+    (event) => {
+      if (!event.isComposing || event.data !== 'か') return;
+      expect(control.value).toBe('Ak');
+      expect(ended).not.toHaveBeenCalled();
+      form.reset();
+      reset(event.isTrusted, control.value, new FormData(form).get('draft'));
+    },
+    { once: true },
+  );
 
-    await commands.textareaComposition('か', true);
+  await commands.textareaComposition('か', true);
 
-    expect(editorInputs).toHaveBeenCalledTimes(2);
-    expect(editorInputs).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ isTrusted: true, inputType: 'insertCompositionText' }),
-    );
-    expect(editorDrafts[1]).toContain('か');
-    expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
-    // The browser owns the final composition event and its payload after
-    // a synchronous reset. The component must preserve that native event.
-    expect(ended.mock.results).toEqual(nativeEnded.mock.results);
-    await expect.element(textbox).toHaveValue('R');
-    expect(new FormData(form).get('draft')).toBe('R');
-    expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
-    await page.getByRole('button', { name: 'Done' }).click();
-    expect(committed).toEqual([]);
+  expect(editorInputs).toHaveBeenCalledTimes(2);
+  expect(editorInputs).toHaveBeenNthCalledWith(
+    2,
+    expect.objectContaining({ isTrusted: true, inputType: 'insertCompositionText' }),
+  );
+  expect(editorDrafts[1]).toContain('か');
+  expect(reset).toHaveBeenCalledExactlyOnceWith(true, 'R', 'R');
+  // The browser owns the final composition event and its payload after
+  // a synchronous reset. The component must preserve that native event.
+  expect(ended.mock.results).toEqual(nativeEnded.mock.results);
+  await expect.element(textbox).toHaveValue('R');
+  expect(new FormData(form).get('draft')).toBe('R');
+  expect(hostInputs.mock.calls).toEqual(editorInputs.mock.calls);
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(committed).toEqual([]);
 
-    await textbox.click();
-    control.setSelectionRange(1, 1);
-    const inputsBeforeTyping = hostInputs.mock.calls.length;
-    await userEvent.keyboard('Z');
-    await expect.element(textbox).toHaveValue('RZ');
-    expect(new FormData(form).get('draft')).toBe('RZ');
-    expect(hostInputs).toHaveBeenCalledTimes(inputsBeforeTyping + 1);
-    await page.getByRole('button', { name: 'Done' }).click();
-    expect(committed).toEqual(['RZ']);
-  },
-);
+  await textbox.click();
+  control.setSelectionRange(1, 1);
+  const inputsBeforeTyping = hostInputs.mock.calls.length;
+  await userEvent.keyboard('Z');
+  await expect.element(textbox).toHaveValue('RZ');
+  expect(new FormData(form).get('draft')).toBe('RZ');
+  expect(hostInputs).toHaveBeenCalledTimes(inputsBeforeTyping + 1);
+  await page.getByRole('button', { name: 'Done' }).click();
+  expect(committed).toEqual(['RZ']);
+});
 
 it('S9 a script-dispatched paste leaves the value and callbacks unchanged', async () => {
   const fixture = await mount(`

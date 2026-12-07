@@ -1119,6 +1119,14 @@ test('a browser file must finish the scenarios it registered for execution', asy
     verifyBrowserDiscovery([{ ...module, children: { allTests: () => [run, capabilitySkip] } }]),
     undefined,
   );
+  const only = (test) => [{ ...module, children: { allTests: () => [test] } }];
+  assert.match(verifyBrowserDiscovery(only(capabilitySkip)), /project ran zero tests/u);
+  const declaredExclusion = {
+    ...capabilitySkip,
+    options: { mode: 'run' },
+    attempts: () => [{}],
+  };
+  assert.equal(verifyBrowserDiscovery(only(declaredExclusion)), undefined);
 });
 
 test('S18 the Next smoke launches Chromium with the same full executable preflight validates', async () => {
