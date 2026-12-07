@@ -5952,7 +5952,7 @@
           "customElement": true,
           "tagName": "ki-scene-call-stack",
           "description": "Presents a token-themed, narrated scene.",
-          "whenToUse": "To follow nested calls as frames are pushed and return values collect.",
+          "whenToUse": "To follow nested calls as frames are pushed and values collect beneath the Returns heading.",
           "whenNotToUse": "For one function executing (trace) or a static hierarchy (tree).",
           "attributes": [
             {
@@ -6068,7 +6068,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Override the scene's return heading. Uses the authored label when omitted."
+              "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\"."
             },
             {
               "name": "spec",
@@ -6268,7 +6268,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Override the scene's return heading. Uses the authored label when omitted.",
+              "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
               "attribute": "returns-label",
               "reflects": false
             },

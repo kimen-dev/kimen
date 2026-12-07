@@ -100,7 +100,7 @@
       "returns-label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Override the scene's return heading. Uses the authored label when omitted.",
+        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -959,7 +959,7 @@
       "returnsLabel": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Override the scene's return heading. Uses the authored label when omitted.",
+        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

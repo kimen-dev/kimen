@@ -1875,7 +1875,7 @@
           ]
         }
       },
-      "use": "To follow nested calls as frames are pushed and return values collect."
+      "use": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
     },
     "optIn": true,
     "schema": {

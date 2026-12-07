@@ -929,7 +929,7 @@ export namespace Components {
          */
         "previousLabel": string;
         /**
-          * Override the scene's return heading. Uses the authored label when omitted.
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
          */
         "returnsLabel"?: string;
         /**
@@ -7968,7 +7968,7 @@ declare namespace LocalJSX {
          */
         "previousLabel"?: string;
         /**
-          * Override the scene's return heading. Uses the authored label when omitted.
+          * Override the scene's return heading. Falls back to the authored label or "Returns".
          */
         "returnsLabel"?: string;
         /**

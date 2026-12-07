@@ -12,7 +12,7 @@
 - Onmars reading text now uses weight 500 and more panels share the Card surface. Code keeps its regular weight. Themes can keep using the published component tokens to override individual surfaces and controls.
 - Onmars ranked bars and funnels use `--ki-chart-1` when `highlight` is unset. Material 3 ranked bars keep `--ki-chart-neutral` on web and native. When a highlight is set, the other marks use `--ki-chart-neutral`. The neutral defaults are grey, including combined donut categories and neutral sparklines.
 - FileUpload labels are transparent. Set `--ki-file-upload-row-bg` to colour file rows. Forms expose native `input` and `change` events on the host. A change fires once per committed edit, and setting a value from the application stays silent. The `custom-error` attribute can supply the visible validation message.
-- Scatter plots only read a size channel when it names a quantitative field. Existing plots with missing or incompatible size channels keep their default mark size. Omit a CallStack scene's `returnsLabel` to keep the default “Returns” heading, or set it to localize the heading.
+- Scatter plots only read a size channel when it names a quantitative field. Existing plots with missing or incompatible size channels keep their default mark size.
 
 ## Minor
 

@@ -75,7 +75,7 @@ export const entry: CatalogEntry = {
     },
     "returns-label": {
       "type": "string",
-      "description": "Override the scene's return heading. Uses the authored label when omitted."
+      "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\"."
     },
     "spec": {
       "type": "string",
@@ -105,7 +105,7 @@ export const entry: CatalogEntry = {
   "slots": {},
   "tag": "ki-scene-call-stack",
   "whenNotToUse": "For one function executing (trace) or a static hierarchy (tree).",
-  "whenToUse": "To follow nested calls as frames are pushed and return values collect."
+  "whenToUse": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
 };
 export const descriptor: SceneDescriptor = {
   "avoid": "For one function executing (trace) or a static hierarchy (tree).",
@@ -277,7 +277,7 @@ export const descriptor: SceneDescriptor = {
       ]
     }
   },
-  "use": "To follow nested calls as frames are pushed and return values collect."
+  "use": "To follow nested calls as frames are pushed and values collect beneath the Returns heading."
 };
 export const schema: Readonly<Record<string, unknown>> = {
   "$comment": "",
