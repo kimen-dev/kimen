@@ -61,7 +61,11 @@ affected @kimen/elements && SUITES+=(elements)
 if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && { affected @kimen/animation || affected @kimen/tokens; }; then
   SUITES+=(animation)
 fi
-if [ "$SHARD_INDEX" = "$SHARD_COUNT" ] && {
+NEXT_SSR_SHARD="$SHARD_COUNT"
+if [ "${KIMEN_REQUIRE_RELEASE_VISUALS:-}" = 1 ] && [ "$SHARD_COUNT" -gt 1 ]; then
+  NEXT_SSR_SHARD=$((SHARD_COUNT - 1))
+fi
+if [ "$SHARD_INDEX" = "$NEXT_SSR_SHARD" ] && {
   affected @kimen/react || affected @kimen/elements || affected @kimen/next-browser-fixture
 }; then
   SUITES+=(next-ssr)

@@ -189,21 +189,14 @@ jobs:
           overwrite: true
           retention-days: 30
 
-  # The browser gate in every engine, each split in four as ci.yml splits
-  # Chromium: each shard runs a quarter of the Elements files. The last shard
-  # also runs Animation and, on Chromium, the Chromium-only suites.
-  # The four shards of an engine together run its complete gate, every file
-  # once; fail-fast is off, so every engine and shard reports an outcome.
+  # In rehearsal 47825841466 the token sheet sweep alone took 46 min on
+  # WebKit. It now runs in four files. Ten Vitest shards spread the sweep
+  # across jobs, and the penultimate shard takes Next SSR off the final job.
   browser:
-    name: browser (${{ matrix.engine }} ${{ matrix.shard }}/4)
+    name: browser (${{ matrix.engine }} ${{ matrix.shard }}/10)
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    # Firefox shard 3/4 reached the 20 min cap in dry run 44774973149 before
-    # the 55 Animation visual specs were added. PR #727's Linux Chromium
-    # Animation suite took 8m 9s. Earlier Linux Animation visual rechecks
-    # took 127s on Chromium and 162s on Firefox. That puts the full Animation
-    # suite at about 11 min on Firefox. Allow 60 min for uneven shards, cold
-    # installs.
+    # Allow twice the estimated duration of the slowest shard, with cold setup.
     timeout-minutes: 60
     permissions:
       contents: read
@@ -211,7 +204,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -260,12 +253,12 @@ jobs:
         run: pnpm --filter @kimen/elements exec playwright install --with-deps "${{ matrix.engine }}"
 
       - name: Allow sandboxed Chromium for MCP export
-        if: runner.os == 'Linux' && matrix.engine == 'chromium' && matrix.shard == 4
+        if: runner.os == 'Linux' && matrix.engine == 'chromium' && matrix.shard == 10
         run: bash scripts/gates/allow-chromium-userns.sh
 
       - name: Run this shard of the browser gate
         env:
-          KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/4
+          KIMEN_BROWSER_SHARD: ${{ matrix.shard }}/10
           KIMEN_REQUIRE_ANIMATION_BASELINES: 1
           KIMEN_REQUIRE_RELEASE_VISUALS: 1
         run: bash scripts/gates/gates-browser.sh "${{ matrix.engine }}"

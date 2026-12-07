@@ -16,6 +16,7 @@ import { discoverMandatoryEvidenceIds } from '../gates/check-capabilities.mjs';
 
 // The engines the release browser matrix runs (spec 018 S6).
 export const RELEASE_BROWSER_ENGINES = Object.freeze(['chromium', 'firefox', 'webkit']);
+export const RELEASE_BROWSER_SHARD_COUNT = 10;
 
 // The evidence ID gates-suite.sh gives the complete browser gate.
 export const BROWSER_GATE_EVIDENCE_ID = 'test-browser';
@@ -120,10 +121,12 @@ function browserShard(rows, label) {
   }
   if (!last && ssrRows.length > 0) fail(`${label} records Elements SSR outside the final shard`);
   const nextRows = rows.filter(({ id }) => id.startsWith('test-next-browser:'));
-  if (last && (nextRows.length !== 1 || nextRows[0].id !== `test-next-browser:${engine}`)) {
+  const nextShard = Number(index) === Number(count) - 1;
+  if (nextShard && (nextRows.length !== 1 || nextRows[0].id !== `test-next-browser:${engine}`)) {
     fail(`${label} must record one Next SSR suite for ${engine}`);
   }
-  if (!last && nextRows.length > 0) fail(`${label} records Next SSR outside the final shard`);
+  if (!nextShard && nextRows.length > 0)
+    fail(`${label} records Next SSR outside the penultimate shard`);
   const mcpRows = rows.filter(({ id }) => id.startsWith('test-browser-mcp-server:'));
   if (last && engine === 'chromium') {
     if (mcpRows.length !== 1 || mcpRows[0].id !== 'test-browser-mcp-server:chromium')
@@ -218,6 +221,9 @@ export function composeReleaseGateEvidence({ core, browser }) {
     const counts = new Set([...engineShards.values()].map(({ count }) => count));
     if (counts.size !== 1) fail(`${engine} shards disagree on how many shards there are`);
     const [count] = counts;
+    if (count !== RELEASE_BROWSER_SHARD_COUNT) {
+      fail(`${engine} expected ${RELEASE_BROWSER_SHARD_COUNT} shards, got ${count}`);
+    }
     for (let index = 1; index <= count; index += 1) {
       if (!engineShards.has(index)) {
         fail(`${engine} shard ${String(index)}/${String(count)} has no evidence`);

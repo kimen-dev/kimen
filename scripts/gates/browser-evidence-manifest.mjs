@@ -2,7 +2,10 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { RELEASE_BROWSER_ENGINES } from '../release/compose-gate-evidence.mjs';
+import {
+  RELEASE_BROWSER_ENGINES,
+  RELEASE_BROWSER_SHARD_COUNT,
+} from '../release/compose-gate-evidence.mjs';
 import { countExecutedTests } from './check-browser-execution.mjs';
 import releaseInventory from './release-browser-inventory.json' with { type: 'json' };
 
@@ -83,7 +86,7 @@ async function verifyShards(directory, engine, suite, shards, inventory) {
     const index = shard.split('-').at(-1);
     const id =
       suite === 'elements'
-        ? `test-browser-${engine}-${index}-${shards.length}`
+        ? `test-browser-${engine}-${index}-${RELEASE_BROWSER_SHARD_COUNT}`
         : `test-browser-${suite.replaceAll(':', '-')}-${engine}`;
     const result = await verifyBrowserReport(
       join(directory, shard, `current-run.tsv.${id}.json`),
@@ -104,9 +107,22 @@ async function verifyShards(directory, engine, suite, shards, inventory) {
 
 export async function checkReleaseBrowserEvidence(directory, inventory = releaseInventory) {
   const artifacts = await readdir(directory);
-  const runs = RELEASE_BROWSER_ENGINES.flatMap((engine) => {
-    const shards = artifacts.filter((name) => name.startsWith(`gate-evidence-browser-${engine}-`));
-    const last = `gate-evidence-browser-${engine}-${shards.length}`;
+  const shardsByEngine = RELEASE_BROWSER_ENGINES.map((engine) => {
+    const prefix = `gate-evidence-browser-${engine}-`;
+    const shards = Array.from(
+      { length: RELEASE_BROWSER_SHARD_COUNT },
+      (_, index) => `${prefix}${index + 1}`,
+    );
+    const actual = artifacts.filter((name) => name.startsWith(prefix));
+    if (actual.length !== shards.length || shards.some((name) => !actual.includes(name))) {
+      throw new Error(
+        `${engine} expected browser evidence artifacts for shards 1 through ${shards.length}`,
+      );
+    }
+    return { engine, shards };
+  });
+  const runs = shardsByEngine.flatMap(({ engine, shards }) => {
+    const last = shards.at(-1);
     return [
       ['elements', shards],
       ...['ssr', 'animation', ...(engine === 'chromium' ? chromiumSuites : [])].map((suite) => [
@@ -115,7 +131,6 @@ export async function checkReleaseBrowserEvidence(directory, inventory = release
       ]),
     ].map(async ([suite, selectedShards]) => {
       try {
-        if (!selectedShards.length) throw new Error('no browser shards found');
         return await verifyShards(
           directory,
           engine,

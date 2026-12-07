@@ -12,6 +12,7 @@ import { discoverMandatoryEvidenceIds } from '../gates/check-capabilities.mjs';
 import {
   BROWSER_GATE_EVIDENCE_ID,
   RELEASE_BROWSER_ENGINES,
+  RELEASE_BROWSER_SHARD_COUNT,
 } from '../release/compose-gate-evidence.mjs';
 import { recordPublication } from '../release/record-publication.mjs';
 
@@ -180,7 +181,7 @@ function releaseBrowserShards() {
 test('@spec:018-project-integrity-hardening S6 prerelease shards the browser gate as 1..n, each passing <index>/<n>', () => {
   const { count, shards } = releaseBrowserShards();
 
-  assert.ok(count > 1, 'the browser job must pass its shard as <index>/<count>');
+  assert.equal(count, RELEASE_BROWSER_SHARD_COUNT, 'the matrix must match the evidence gate');
   assert.deepEqual(
     shards,
     Array.from({ length: count }, (_, index) => index + 1),
@@ -284,12 +285,16 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
   const plan = (engine, shard) => {
     const result = spawnSync('bash', [gate, engine, '--plan'], {
       encoding: 'utf8',
-      env: { ...environment, KIMEN_BROWSER_SHARD: `${String(shard)}/${String(count)}` },
+      env: {
+        ...environment,
+        KIMEN_BROWSER_SHARD: `${String(shard)}/${String(count)}`,
+        KIMEN_REQUIRE_RELEASE_VISUALS: '1',
+      },
     });
     assert.equal(result.status, 0, result.stderr);
     return /^suites=(.*)$/mu.exec(result.stdout)[1].split(',').filter(Boolean);
   };
-  const commonFinalSuites = ['animation', 'next-ssr'];
+  const commonFinalSuites = ['animation'];
   const chromiumFinalSuites = [
     ...commonFinalSuites,
     'adapter-mcp-apps',
@@ -314,7 +319,7 @@ test('@spec:018-project-integrity-hardening S6 the shards of every engine togeth
       const finalSuites = engine === 'chromium' ? chromiumFinalSuites : commonFinalSuites;
       assert.deepEqual(
         suites.filter((suite) => suite !== 'elements').toSorted(),
-        shard === count ? finalSuites : [],
+        shard === count ? finalSuites : shard === count - 1 ? ['next-ssr'] : [],
         `${engine} shard ${String(shard)} must run its assigned additional suites`,
       );
     }
