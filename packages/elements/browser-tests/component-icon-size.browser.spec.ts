@@ -47,6 +47,12 @@ const cases = [
     count: 1,
   },
   {
+    tag: 'ki-icon-button',
+    token: '--ki-icon-button-sm-display-icon-size',
+    html: `<ki-icon-button size="sm" label="Details">${icon('')}</ki-icon-button>`,
+    count: 1,
+  },
+  {
     tag: 'ki-input',
     token: '--ki-input-icon-size',
     html: `<ki-input label="Email">${icon('start')}${icon('end')}</ki-input>`,
@@ -66,7 +72,7 @@ const cases = [
   },
   {
     tag: 'ki-prompt-input',
-    token: '--ki-icon-button-sm-display-icon-size',
+    token: '--ki-icon-button-sm-icon-size',
     html: '<ki-prompt-input label="Message" accept="image/*"></ki-prompt-input>',
     count: 2,
     internal: true,

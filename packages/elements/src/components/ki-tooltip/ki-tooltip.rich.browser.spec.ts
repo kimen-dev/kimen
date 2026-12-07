@@ -239,7 +239,7 @@ it('S9 describes the shadow button inside a Kimen trigger', async () => {
   await expect.element(page.getByRole('tooltip')).toBeVisible();
 });
 
-it('S11 styles both rich surfaces from the same tokens', async () => {
+it('S11 shares rich surface colors and width with independent corners', async () => {
   const { trigger, tip } = mountTooltip();
   fixture.insertAdjacentHTML(
     'beforeend',
@@ -251,7 +251,7 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   fixture.style.setProperty('--ki-tooltip-rich-bg', 'rgb(240, 246, 252)');
   fixture.style.setProperty('--ki-tooltip-rich-fg', 'rgb(25, 35, 45)');
   fixture.style.setProperty('--ki-tooltip-rich-heading-fg', 'rgb(15, 20, 25)');
-  fixture.style.setProperty('--ki-tooltip-rich-bubble-radius', '12px');
+  fixture.style.setProperty('--ki-tooltip-rich-bubble-radius', '8px');
   fixture.style.setProperty('--ki-popover-rich-radius', '12px');
   fixture.style.setProperty('--ki-tooltip-rich-max-width', '180px');
   await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
@@ -261,11 +261,14 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   const dialog = page.getByRole('dialog', { name: 'About contrast' });
   await expect.element(tip).toBeVisible();
   await expect.element(dialog).toBeVisible();
-  for (const panel of [tip.element(), dialog.element()]) {
+  const tooltipPanel = tip.element();
+  const popoverPanel = dialog.element();
+  expect(getComputedStyle(tooltipPanel).borderStartStartRadius).toBe('8px');
+  expect(getComputedStyle(popoverPanel).borderStartStartRadius).toBe('12px');
+  for (const panel of [tooltipPanel, popoverPanel]) {
     const paint = getComputedStyle(panel);
     expect(paint.backgroundColor).toBe('rgb(240, 246, 252)');
     expect(paint.color).toBe('rgb(25, 35, 45)');
-    expect(paint.borderStartStartRadius).toBe('12px');
     expect(paint.maxInlineSize).toBe('180px');
     const heading = panel.querySelector('strong') ?? fixture.querySelector('ki-popover strong');
     if (!heading) throw new Error('Rich heading missing');
