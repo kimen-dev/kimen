@@ -4,7 +4,6 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-plan-step-danger-fg": "#c21a45",
   "ki-plan-step-detail-fg": "#5e5953",
-  "ki-plan-step-detail-font-size": 13,
   "ki-plan-step-pending-border": "#86827b",
   "ki-plan-step-success-fg": "#2c6a2b",
 }, {}], dark: [{"ki-plan-step-danger-fg":"#f1989f","ki-plan-step-detail-fg":"#bfbcb6","ki-plan-step-pending-border":"#7f7c77","ki-plan-step-success-fg":"#9cda9b"},{}], profiles: {

@@ -5,11 +5,8 @@
         "$value": "{ki.radius.component.md}",
         "$description": "Material 3 medium card corner radius."
       },
-      "card-bg": {
-        "$value": "{ki.stat.bg}"
-      },
-      "card-radius": {
-        "$value": "{ki.stat.radius}"
+      "bg": {
+        "$value": "{ki.surface.s1}"
       }
     }
   }

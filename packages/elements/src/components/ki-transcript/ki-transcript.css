@@ -32,8 +32,6 @@
 }
 
 [part="toolbar"] > ki-input {
-  --ki-input-sm-font-size: var(--ki-transcript-search-font-size);
-
   flex: 0 1 auto;
   min-inline-size: 0;
 }
@@ -149,5 +147,12 @@ button:focus-visible {
 @media (forced-colors: active) {
   li[aria-current="true"] {
     border-inline-start-color: CanvasText;
+  }
+}
+
+/* Keep the small input's shared override. Only increase its stock text size here. */
+@container (not style(--_ki-theme-material3: 1)) and style(--ki-input-sm-font-size: var(--ki-typography-size-caption-2)) {
+  [part="toolbar"] > ki-input {
+    --ki-input-sm-font-size: var(--ki-input-font-size);
   }
 }

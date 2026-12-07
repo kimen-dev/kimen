@@ -380,12 +380,12 @@
 --ki-checkbox-sm-label-line-height:var(--ki-typography-line-height-para);
 --ki-checkbox-lg-control-size:var(--ki-space-7xl);
 --ki-checkbox-lg-min-target:var(--ki-space-9xl);
---ki-confirmation-bg:var(--ki-surface-s1);
+--ki-confirmation-bg:var(--ki-card-bg);
 --ki-confirmation-fg:var(--ki-text-high-em);
 --ki-confirmation-bg-image:var(--ki-surface-image-none);
 --ki-confirmation-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-confirmation-border:var(--ki-outline-med-em);
---ki-confirmation-radius:var(--ki-radius-big-component-xs);
+--ki-confirmation-border:var(--ki-card-border-color);
+--ki-confirmation-radius:var(--ki-card-radius);
 --ki-confirmation-padding:var(--ki-space-3xl);
 --ki-confirmation-heading-font-family:var(--ki-typography-family-heading);
 --ki-confirmation-border-width:var(--ki-size-border-hairline);
@@ -395,9 +395,6 @@
 --ki-confirmation-supporting-fg:var(--ki-text-supporting);
 --ki-confirmation-details-row-gap:var(--ki-layout-spacing-xs);
 --ki-confirmation-details-column-gap:var(--ki-layout-spacing-xl);
---ki-confirmation-group-bg:var(--ki-card-bg);
---ki-confirmation-group-radius:var(--ki-card-radius);
---ki-confirmation-group-border:var(--ki-outline-low-em);
 --ki-markdown-inline-code-bg:var(--ki-surface-s2);
 --ki-markdown-inline-code-bg-image:var(--ki-surface-image-none);
 --ki-markdown-inline-code-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);

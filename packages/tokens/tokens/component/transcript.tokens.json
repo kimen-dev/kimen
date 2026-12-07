@@ -32,11 +32,6 @@
       "current-marker-color": {
         "$description": "Current marker color.",
         "$value": "{ki.list.item.selected-fg}"
-      },
-      "search-font-size": {
-        "$value": "{ki.input.font-size}",
-        "$type": "dimension",
-        "$description": "Typed text size in transcript search."
       }
     }
   }

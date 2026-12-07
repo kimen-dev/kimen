@@ -3,7 +3,7 @@
     "diff": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.code.bg}",
+        "$value": "{ki.card.bg}",
         "$description": "Diff surface."
       },
       "fg": {
@@ -35,16 +35,6 @@
         "$type": "color",
         "$value": "{ki.code.border}",
         "$description": "Split column separator."
-      },
-      "radius": {
-        "$value": "{ki.card.radius}",
-        "$type": "dimension",
-        "$description": "Card corner radius."
-      },
-      "frame-bg": {
-        "$value": "{ki.card.bg}",
-        "$type": "color",
-        "$description": "Default bg for the rendered diff."
       }
     },
     "contrast-more": {

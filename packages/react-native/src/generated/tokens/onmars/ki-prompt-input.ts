@@ -3,13 +3,9 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-prompt-input-action-gap": 6,
-  "ki-prompt-input-attach-active-bg": "#0000000d",
-  "ki-prompt-input-attach-fg": "#5e5953",
   "ki-prompt-input-bg": "#f9f7f4",
   "ki-prompt-input-border": "#86827b",
   "ki-prompt-input-border-width": 1,
-  "ki-prompt-input-editor-font-size": 13,
-  "ki-prompt-input-editor-font-size-touch": 16,
   "ki-prompt-input-editor-padding-block": 4,
   "ki-prompt-input-editor-padding-inline": 8,
   "ki-prompt-input-feedback-bg": "#f9f7f4",
@@ -21,17 +17,13 @@ const data = { base: [{
   "ki-prompt-input-focus-ring-width": 2,
   "ki-prompt-input-max-height": 192,
   "ki-prompt-input-min-height": 48,
-  "ki-prompt-input-option-selected-bg": "#ffebe5",
-  "ki-prompt-input-option-selected-fg": "#181613",
   "ki-prompt-input-padding": 8,
   "ki-prompt-input-placeholder-fg": "#5e5953",
   "ki-prompt-input-radius": 12,
   "ki-prompt-input-token-bg": "#f3f0eb",
   "ki-prompt-input-token-outline": "#86827b",
-}, {}], dark: [{"ki-prompt-input-attach-active-bg":"#ffffff0d","ki-prompt-input-attach-fg":"#ffffffcc","ki-prompt-input-bg":"#22201d","ki-prompt-input-border":"#7f7c77","ki-prompt-input-feedback-bg":"#22201d","ki-prompt-input-feedback-fg":"#f1989f","ki-prompt-input-fg":"#edebe7","ki-prompt-input-focus-ring-color":"#c5735a","ki-prompt-input-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"rgba(188, 76, 38, 0.4)","inset":false}],"ki-prompt-input-option-selected-bg":"#452319","ki-prompt-input-option-selected-fg":"#edebe7","ki-prompt-input-placeholder-fg":"#bfbcb6","ki-prompt-input-token-bg":"#282623","ki-prompt-input-token-outline":"#7f7c77"},{}], profiles: {
-  "light/default/reduced-transparency": [{"ki-prompt-input-attach-active-bg":"#f9f7f4"},{}],
-  "light/default/contrast-more": [{"ki-prompt-input-attach-active-bg":"#f9f7f4","ki-prompt-input-attach-fg":"#000000b8","ki-prompt-input-border":"#000000a3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#000000b8","ki-prompt-input-token-outline":"#000000a3"},{}],
-  "dark/default/reduced-transparency": [{"ki-prompt-input-attach-active-bg":"#22201d"},{}],
-  "dark/default/contrast-more": [{"ki-prompt-input-attach-active-bg":"#22201d","ki-prompt-input-border":"#ffffffa3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#ffffffb8","ki-prompt-input-token-outline":"#ffffffa3"},{}],
+}, {}], dark: [{"ki-prompt-input-bg":"#22201d","ki-prompt-input-border":"#7f7c77","ki-prompt-input-feedback-bg":"#22201d","ki-prompt-input-feedback-fg":"#f1989f","ki-prompt-input-fg":"#edebe7","ki-prompt-input-focus-ring-color":"#c5735a","ki-prompt-input-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"rgba(188, 76, 38, 0.4)","inset":false}],"ki-prompt-input-placeholder-fg":"#bfbcb6","ki-prompt-input-token-bg":"#282623","ki-prompt-input-token-outline":"#7f7c77"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-prompt-input-border":"#000000a3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#000000b8","ki-prompt-input-token-outline":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-prompt-input-border":"#ffffffa3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#ffffffb8","ki-prompt-input-token-outline":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-prompt-input", data);

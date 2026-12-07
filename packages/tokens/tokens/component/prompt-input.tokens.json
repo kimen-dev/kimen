@@ -91,46 +91,6 @@
       "token-outline": {
         "$value": "{ki.outline.control}",
         "$description": "Outline of an inserted command."
-      },
-      "editor-font-size": {
-        "$value": "{ki.input.font-size}",
-        "$type": "dimension",
-        "$description": "Typed text size with a fine pointer."
-      },
-      "editor-font-size-touch": {
-        "$value": "{ki.input.font-size-touch}",
-        "$type": "dimension",
-        "$description": "Typed text size on a touch device."
-      },
-      "attach-fg": {
-        "$value": "{ki.button.quaternary.neutral.rest.fg}",
-        "$type": "color",
-        "$description": "Ink of the attachment tool."
-      },
-      "attach-hover-fg": {
-        "$value": "{ki.button.quaternary.neutral.hover.fg}",
-        "$type": "color",
-        "$description": "Hover ink of the attachment tool."
-      },
-      "attach-hover-bg": {
-        "$value": "{ki.button.quaternary.neutral.hover.bg}",
-        "$type": "color",
-        "$description": "Hover fill of the attachment tool."
-      },
-      "attach-active-bg": {
-        "$value": "{ki.button.quaternary.neutral.active.bg}",
-        "$type": "color",
-        "$description": "Pressed fill of the attachment tool."
-      },
-      "option-selected-bg": {
-        "$value": "{ki.option.selected.bg}",
-        "$type": "color",
-        "$description": "Fill of the highlighted mention option."
-      },
-      "option-selected-fg": {
-        "$value": "{ki.option.selected.fg}",
-        "$type": "color",
-        "$description": "Ink of the highlighted mention option."
       }
     }
   }

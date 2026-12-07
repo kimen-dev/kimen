@@ -32,8 +32,10 @@
     var(--ki-density-space-scale)
   );
   --_ki-summary-padding-inline: var(--ki-details-padding);
+  --_ki-summary-button-padding-inline: var(--ki-details-padding);
   --_ki-summary-weight: var(--ki-typography-weight-body-medium);
   --_ki-summary-hover-bg: var(--ki-details-summary-hover-bg);
+  --_ki-summary-button-padding-block: var(--_ki-summary-padding-block);
 
   display: flex;
   align-items: center;
@@ -104,5 +106,12 @@
 
   .summary[aria-disabled="true"] {
     color: GrayText;
+  }
+}
+
+/* Details padding is also read by the body. Keep that inset when restyling the summary. */
+@container (not style(--_ki-theme-material3: 1)) and style(--ki-details-padding: var(--ki-spacing-standard-inset)) {
+  .summary {
+    --_ki-summary-button-padding-inline: var(--ki-button-sm-padding-inline);
   }
 }

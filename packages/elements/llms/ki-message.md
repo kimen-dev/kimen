@@ -150,7 +150,6 @@ None.
 - `--ki-message-user-fg`: Text ink in a user bubble. Default: `var(--ki-text-high-em)`.
 - `--ki-motion-duration-activity-pulse`: Period of an indeterminate typing pulse. Default: `var(--ki-duration-activity-pulse)`.
 - `--ki-motion-easing-activity-pulse`: Symmetric easing for fluctuations in a typing pulse. Default: `var(--ki-easing-in-out)`.
-- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-outline-low-em`: semantic color for outline low em. Default: onmars `light-dark(rgba(24,22,19,0.1),rgba(255,250,240,0.1))`, material3 `light-dark(#e7e0ec,#36343b)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.

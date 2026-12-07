@@ -136,6 +136,10 @@ None.
 - `--ki-button-primary-neutral-rest-bg`: Resting fill of the neutral primary button. Uses the brand color by default. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-button-primary-neutral-rest-border`: Top and inline border color of the neutral primary button at rest. Transparent in Onmars v2. Default: onmars `var(--ki-outline-primary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-primary-neutral-rest-fg`: color used by the button component for primary neutral rest foreground. Default: `var(--ki-text-primary-on-primary)`.
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
+- `--ki-button-quaternary-neutral-hover-fg`: Neutral quaternary button text color on hover. Default: onmars `light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))`, material3 `var(--ki-text-primary-high-em)`.
+- `--ki-button-quaternary-neutral-rest-fg`: Neutral quaternary button text color at rest. Default: onmars `light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-button-secondary-neutral-active-bg`: Fill of a pressed secondary neutral button. Default: `var(--ki-surface-special-secondary-alpha-base)`.
 - `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
 - `--ki-button-secondary-neutral-hover-fg`: Neutral secondary button text color on hover. Default: `var(--ki-text-high-em)`.
@@ -155,6 +159,8 @@ None.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
+- `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-menu-bg`: Base fill of the popup surface. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
 - `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
@@ -169,20 +175,16 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
+- `--ki-option-selected-bg`: color used by the option component for selected background. Default: `var(--ki-surface-primary-low-em)`.
+- `--ki-option-selected-fg`: color used by the option component for selected foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-popover-max-width`: Maximum inline size of a small anchored surface. Default: `var(--ki-anchored-surface-max-width)`.
 - `--ki-prompt-input-action-gap`: Default spacing between attachments and toolbar controls. Default: `var(--ki-space-sm)`.
-- `--ki-prompt-input-attach-active-bg`: Pressed fill of the attachment tool. Default: onmars `var(--ki-button-quaternary-neutral-active-bg)`, material3 `var(--ki-button-ghost-neutral-active-bg)`.
-- `--ki-prompt-input-attach-fg`: Ink of the attachment tool. Default: onmars `var(--ki-button-quaternary-neutral-rest-fg)`, material3 `var(--ki-button-ghost-neutral-rest-fg)`.
-- `--ki-prompt-input-attach-hover-bg`: Hover fill of the attachment tool. Default: onmars `var(--ki-button-quaternary-neutral-hover-bg)`, material3 `var(--ki-button-ghost-neutral-hover-bg)`.
-- `--ki-prompt-input-attach-hover-fg`: Hover ink of the attachment tool. Default: onmars `var(--ki-button-quaternary-neutral-hover-fg)`, material3 `var(--ki-button-ghost-neutral-hover-fg)`.
 - `--ki-prompt-input-backdrop-filter`: Optional whole backdrop filter behind the composer. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-prompt-input-bg`: Raised surface behind the prompt composer. Default: `var(--ki-surface-s1)`.
 - `--ki-prompt-input-bg-image`: Optional background image painted above the composer surface. Default: `var(--ki-surface-image-none)`.
 - `--ki-prompt-input-border`: Outline around the composer. Default: `var(--ki-outline-control)`.
 - `--ki-prompt-input-border-width`: Outline thickness around the composer. Default: `var(--ki-control-multiline-border-width)`.
-- `--ki-prompt-input-editor-font-size`: Typed text size with a fine pointer. Default: onmars `var(--ki-input-font-size)`, material3 `initial`.
-- `--ki-prompt-input-editor-font-size-touch`: Typed text size on a touch device. Default: onmars `var(--ki-input-font-size-touch)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-prompt-input-editor-padding-block`: Block inset for the native text field and its sizer. Default: `var(--ki-space-xs)`.
 - `--ki-prompt-input-editor-padding-inline`: Inline inset for the native text field and its sizer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-feedback-bg`: Surface immediately behind attachment rejection text. Default: `var(--ki-surface-s1)`.
@@ -194,8 +196,6 @@ None.
 - `--ki-prompt-input-focus-ring-width`: Outline width of the focused composer. Default: `var(--ki-focus-ring-width)`.
 - `--ki-prompt-input-max-height`: Maximum height of the draft before the textarea scrolls. Default: `var(--ki-control-multiline-max-size)`.
 - `--ki-prompt-input-min-height`: Minimum height of the editable draft. Default: `var(--ki-control-multiline-min-size)`.
-- `--ki-prompt-input-option-selected-bg`: Fill of the highlighted mention option. Default: onmars `var(--ki-option-selected-bg)`, material3 `var(--ki-combobox-option-active-bg)`.
-- `--ki-prompt-input-option-selected-fg`: Ink of the highlighted mention option. Default: onmars `var(--ki-option-selected-fg)`, material3 `var(--ki-combobox-option-active-fg)`.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-placeholder-fg`: Placeholder and writing status on the composer surface. Default: `var(--ki-text-supporting)`.
 - `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-corner-panel)`, material3 `var(--ki-radius-big-component-xs)`.
@@ -204,7 +204,13 @@ None.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
 - `--ki-spacing-floating-surface-max-block`: Maximum block size of a compact floating surface before it scrolls. Default: `var(--ki-size-surface-xs)`.
+- `--ki-surface-primary-base-em-alpha`: semantic color for surface primary base em alpha. Default: onmars `light-dark(var(--ki-color-brand-500-alpha-1),var(--ki-color-brand-500-alpha-2))`, material3 `light-dark(var(--ki-color-brand-500-alpha-1),rgba(208,188,255,0.1))`.
+- `--ki-surface-primary-low-em`: semantic color for surface primary low em. Default: onmars `light-dark(#ffebe5,#452319)`, material3 `light-dark(#eaddff,#4f378b)`.
+- `--ki-surface-s2`: semantic color for surface s2. Default: onmars `light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))`, material3 `light-dark(#f3edf7,#211f26)`.
+- `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
 - `--ki-text-med-em`: semantic color for text med em. Default: onmars `light-dark(#5e5953,#bfbcb6)`, material3 `light-dark(#49454f,#cac4d0)`.
+- `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
+- `--ki-text-primary-on-primary-light`: semantic color for text primary on primary light. Default: onmars `light-dark(#9a3715,#dca594)`, material3 `light-dark(var(--ki-color-brand-700),#eaddff)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-2`: semantic dimension for typography line height body 2. Default: `var(--ki-font-line-height-body-2)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.

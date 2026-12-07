@@ -299,22 +299,6 @@
         "required": false,
         "type": null
       },
-      "--ki-diff-frame-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default bg for the rendered diff.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-diff-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Card corner radius.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-diff-removed-danger-bg": {
         "default": null,
         "deprecatedSince": null,

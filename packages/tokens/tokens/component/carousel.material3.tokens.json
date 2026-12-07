@@ -40,9 +40,6 @@
       },
       "control-icon-press-transform": {
         "$value": "{ki.motion.transform.none}"
-      },
-      "navigation-icon-size": {
-        "$value": "{ki.carousel.control-icon-size}"
       }
     }
   }

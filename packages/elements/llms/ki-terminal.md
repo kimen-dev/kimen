@@ -89,16 +89,14 @@ None.
 - `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-code-number`: Syntax ink for numbers. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
 - `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
-- `--ki-terminal-bg`: Transcript surface. Default: `var(--ki-code-bg)`.
+- `--ki-terminal-bg`: Transcript surface. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-code-bg)`.
 - `--ki-terminal-fg`: Transcript text. Default: `var(--ki-code-fg)`.
-- `--ki-terminal-frame-bg`: Default bg for the rendered terminal. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-terminal-bg)`.
-- `--ki-terminal-radius`: Card corner radius. Default: onmars `var(--ki-card-radius)`, material3 `initial`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

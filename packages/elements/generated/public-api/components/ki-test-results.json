@@ -163,6 +163,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-toggle-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rounded rectangle shape for an unselected text toggle button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-body-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -175,6 +183,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "12px gap between card regions. Material 3 uses zero.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-field-surface": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for an editable field and its floating choice surface.",
         "replacement": null,
         "required": false,
         "type": null
@@ -271,14 +287,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Failure danger fg.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-test-results-filter-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of an unselected report filter.",
         "replacement": null,
         "required": false,
         "type": null

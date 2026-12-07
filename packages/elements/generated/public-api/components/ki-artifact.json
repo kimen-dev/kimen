@@ -219,6 +219,14 @@
         "required": false,
         "type": null
       },
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-body-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -307,6 +315,14 @@
         "required": false,
         "type": null
       },
+      "--ki-corner-panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for an outlined content panel.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
@@ -367,6 +383,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.surface.s0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s1.",
         "replacement": null,
         "required": false,
         "type": null

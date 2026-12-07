@@ -219,6 +219,22 @@
         "required": false,
         "type": null
       },
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-code-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -279,6 +295,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius of the figure.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-panel": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for an outlined content panel.",
         "replacement": null,
         "required": false,
         "type": null
@@ -351,6 +375,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Gap above the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s1.",
         "replacement": null,
         "required": false,
         "type": null

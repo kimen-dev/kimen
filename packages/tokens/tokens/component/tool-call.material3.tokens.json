@@ -105,15 +105,6 @@
         "$value": "{ki.motion.easing.standard}",
         "$type": "cubicBezier",
         "$description": "Easing of the disclosure chevron rotation."
-      },
-      "summary-identity-layout": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "disclosure-bg": {
-        "$value": "{ki.tool-call.bg}"
-      },
-      "disclosure-radius": {
-        "$value": "{ki.tool-call.radius}"
       }
     }
   }

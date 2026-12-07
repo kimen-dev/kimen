@@ -1458,7 +1458,7 @@
   --ki-carousel-control-radius:var(--ki-radius-component-sm);
   --ki-carousel-control-border:var(--ki-icon-button-outline-rest-border);
   --ki-carousel-control-size:var(--ki-control-size-sm);
-  --ki-carousel-control-icon-size:var(--ki-space-4xl);
+  --ki-carousel-control-icon-size:var(--ki-icon-button-sm-icon-size);
   --ki-carousel-control-hover-bg:var(--ki-icon-button-outline-hover-bg);
   --ki-carousel-control-hover-fg:var(--ki-icon-button-outline-hover-fg);
   --ki-carousel-control-hover-border:var(--ki-icon-button-outline-hover-border);
@@ -1466,7 +1466,6 @@
   --ki-carousel-control-press-transform:var(--ki-motion-transform-control-press);
   --ki-carousel-control-icon-press-transform:var(--ki-motion-transform-control-icon-press);
   --ki-carousel-control-gap:var(--ki-space-xs);
-  --ki-carousel-navigation-icon-size:var(--ki-icon-button-sm-icon-size);
   --ki-checkbox-group-gap:var(--ki-space-md);
   --ki-checkbox-control-size:var(--ki-space-5xl);
   --ki-checkbox-min-target:var(--ki-space-7xl);
@@ -1572,12 +1571,12 @@
   --ki-chip-line-height:var(--ki-typography-line-height-body-1);
   --ki-chip-line-height-sm:var(--ki-typography-line-height-caption-2);
   --ki-chip-selected-radius:var(--ki-radius-round);
-  --ki-code-bg:var(--ki-surface-s1);
+  --ki-code-bg:var(--ki-card-bg);
   --ki-code-bg-image:var(--ki-surface-image-none);
   --ki-code-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-code-border:var(--ki-outline-low-em);
   --ki-code-border-width:var(--ki-spacing-action-hairline);
-  --ki-code-radius:var(--ki-radius-component-lg);
+  --ki-code-radius:var(--ki-card-radius);
   --ki-code-fg:var(--ki-text-high-em);
   --ki-code-header-fg:var(--ki-text-supporting);
   --ki-code-keyword:var(--ki-text-primary-high-em);
@@ -1597,8 +1596,6 @@
   --ki-code-font-family:var(--ki-typography-family-mono);
   --ki-code-font-size:var(--ki-typography-size-caption-2);
   --ki-code-line-height:var(--ki-typography-line-height-caption-2);
-  --ki-code-figure-bg:var(--ki-card-bg);
-  --ki-code-figure-radius:var(--ki-card-radius);
   --ki-code-input-cell-size:var(--ki-layout-spacing-14xl);
   --ki-code-input-cell-size-sm:var(--ki-control-size-md);
   --ki-code-input-gap:var(--ki-layout-spacing-md);
@@ -1652,12 +1649,12 @@
   --ki-command-palette-option-selected-fg:var(--ki-list-item-selected-fg);
   --ki-command-palette-key-bg:var(--ki-surface-s2);
   --ki-command-palette-key-fg:var(--ki-text-supporting);
-  --ki-confirmation-bg:var(--ki-surface-s1);
+  --ki-confirmation-bg:var(--ki-card-bg);
   --ki-confirmation-fg:var(--ki-text-high-em);
   --ki-confirmation-bg-image:var(--ki-surface-image-none);
   --ki-confirmation-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
-  --ki-confirmation-border:var(--ki-outline-med-em);
-  --ki-confirmation-radius:var(--ki-radius-big-component-xs);
+  --ki-confirmation-border:var(--ki-card-border-color);
+  --ki-confirmation-radius:var(--ki-card-radius);
   --ki-confirmation-padding:var(--ki-space-3xl);
   --ki-confirmation-heading-font-family:var(--ki-typography-family-heading);
   --ki-confirmation-border-width:var(--ki-size-border-hairline);
@@ -1667,9 +1664,6 @@
   --ki-confirmation-supporting-fg:var(--ki-text-supporting);
   --ki-confirmation-details-row-gap:var(--ki-layout-spacing-xs);
   --ki-confirmation-details-column-gap:var(--ki-layout-spacing-xl);
-  --ki-confirmation-group-bg:var(--ki-card-bg);
-  --ki-confirmation-group-radius:var(--ki-card-radius);
-  --ki-confirmation-group-border:var(--ki-outline-low-em);
   --ki-context-meter-trigger-fg:var(--ki-button-quaternary-neutral-rest-fg);
   --ki-context-meter-warning-fg:var(--ki-text-warning-high-em);
   --ki-context-meter-warning-mark:var(--ki-surface-warning-high-em);
@@ -1678,7 +1672,6 @@
   --ki-context-meter-series-1:var(--ki-text-high-em);
   --ki-context-meter-series-2:var(--ki-text-med-em);
   --ki-context-meter-series-3:var(--ki-text-low-em);
-  --ki-context-meter-trigger-font-weight:var(--ki-typography-weight-body-medium);
   --ki-conversation-list-bg:var(--ki-card-bg);
   --ki-conversation-list-fg:var(--ki-text-high-em);
   --ki-conversation-list-border:var(--ki-card-border-color);
@@ -1686,7 +1679,6 @@
   --ki-conversation-list-row-hover-bg:var(--ki-list-item-hover-bg);
   --ki-conversation-list-row-current-bg:var(--ki-sidebar-item-current-bg);
   --ki-conversation-list-row-current-fg:var(--ki-sidebar-item-current-fg);
-  --ki-conversation-list-row-font-weight:var(--ki-typography-weight-body-medium);
   --ki-conversation-max-width:var(--ki-layout-conversation-max-width);
   --ki-conversation-gap:var(--ki-layout-spacing-3xl);
   --ki-conversation-jump-offset:var(--ki-layout-spacing-md);
@@ -1775,7 +1767,7 @@
   --ki-details-border-width:var(--ki-outline-hairline-width);
   --ki-details-radius:var(--ki-corner-panel);
   --ki-details-padding:var(--ki-spacing-standard-inset);
-  --ki-details-summary-padding-block:var(--ki-spacing-compact-inset);
+  --ki-details-summary-padding-block:var(--ki-space-zero);
   --ki-details-body-padding-block-start:var(--ki-layout-spacing-xs);
   --ki-details-summary-hover-bg:var(--ki-surface-s1);
   --ki-details-summary-hover-fg:var(--ki-text-high-em);
@@ -1784,18 +1776,6 @@
   --ki-details-disabled-fg:var(--ki-text-med-em);
   --ki-details-motion-duration:var(--ki-motion-duration-fast);
   --ki-details-motion-easing:var(--ki-motion-easing-standard);
-  --ki-details-button-bg:var(--ki-card-bg);
-  --ki-details-button-border:var(--ki-button-secondary-neutral-rest-border);
-  --ki-details-button-border-width:var(--ki-control-border-width);
-  --ki-details-button-radius:var(--ki-button-sm-radius);
-  --ki-details-button-height:var(--ki-button-sm-height);
-  --ki-details-button-font-size:var(--ki-button-sm-font-size);
-  --ki-details-button-font-weight:var(--ki-button-font-weight);
-  --ki-details-button-padding-inline:var(--ki-button-sm-padding-inline);
-  --ki-details-button-hover-bg:var(--ki-button-secondary-neutral-hover-bg);
-  --ki-details-button-pressed-bg:var(--ki-button-secondary-neutral-active-bg);
-  --ki-details-button-pressed-scale:var(--ki-motion-scale-pressed);
-  --ki-details-button-padding-block:var(--ki-space-zero);
   --ki-diagram-bg:var(--ki-card-bg);
   --ki-diagram-fg:var(--ki-card-fg);
   --ki-diagram-border-color:var(--ki-card-border-color);
@@ -1871,15 +1851,13 @@
   --ki-dialog-focus-ring-offset:var(--ki-focus-ring-offset);
   --ki-dialog-motion-duration:var(--ki-motion-duration-medium-1);
   --ki-dialog-motion-easing:var(--ki-motion-easing-out);
-  --ki-diff-bg:var(--ki-code-bg);
+  --ki-diff-bg:var(--ki-card-bg);
   --ki-diff-fg:var(--ki-code-fg);
   --ki-diff-added-success-bg:var(--ki-surface-success-tint);
   --ki-diff-added-success-fg:var(--ki-text-high-em);
   --ki-diff-removed-danger-bg:var(--ki-surface-danger-tint);
   --ki-diff-removed-danger-fg:var(--ki-text-high-em);
   --ki-diff-divider-color:var(--ki-code-border);
-  --ki-diff-radius:var(--ki-card-radius);
-  --ki-diff-frame-bg:var(--ki-card-bg);
   --ki-divider-thickness:var(--ki-size-border-hairline);
   --ki-divider-color:var(--ki-outline-base-em);
   --ki-divider-radius:var(--ki-radius-round);
@@ -2094,7 +2072,6 @@
   --ki-filter-bar-gap:var(--ki-space-xl);
   --ki-filter-bar-padding-block:var(--ki-space-3xl);
   --ki-filter-bar-padding-inline:var(--ki-space-3xl);
-  --ki-filter-bar-remove-radius:var(--ki-button-xs-radius);
   --ki-form-gap:var(--ki-layout-spacing-3xl);
   --ki-form-field-min:var(--ki-menu-min-inline-size);
   --ki-format-date-font-family:var(--ki-typography-family-body);
@@ -2290,10 +2267,8 @@
   --ki-input-xl-icon-size:var(--ki-space-7xl);
   --ki-input-xl-label-font-size:var(--ki-typography-size-body-2);
   --ki-input-xl-label-line-height:var(--ki-typography-line-height-body-2);
-  --ki-json-viewer-bg:var(--ki-code-bg);
+  --ki-json-viewer-bg:var(--ki-card-bg);
   --ki-json-viewer-fg:var(--ki-code-fg);
-  --ki-json-viewer-radius:var(--ki-card-radius);
-  --ki-json-viewer-frame-bg:var(--ki-card-bg);
   --ki-kbd-cap-bg:var(--ki-surface-s0);
   --ki-kbd-cap-fg:var(--ki-text-supporting);
   --ki-kbd-cap-border:var(--ki-outline-control);
@@ -2609,7 +2584,6 @@
   --ki-plan-step-pending-border:var(--ki-outline-control);
   --ki-plan-step-success-fg:var(--ki-text-success-high-em);
   --ki-plan-step-danger-fg:var(--ki-text-danger-high-em);
-  --ki-plan-step-detail-font-size:var(--ki-typography-size-body-1);
   --ki-plan-bg:var(--ki-card-bg);
   --ki-plan-fg:var(--ki-text-high-em);
   --ki-plan-border:var(--ki-card-border-color);
@@ -2655,14 +2629,6 @@
   --ki-prompt-input-max-height:var(--ki-control-multiline-max-size);
   --ki-prompt-input-token-bg:var(--ki-surface-s2);
   --ki-prompt-input-token-outline:var(--ki-outline-control);
-  --ki-prompt-input-editor-font-size:var(--ki-input-font-size);
-  --ki-prompt-input-editor-font-size-touch:var(--ki-input-font-size-touch);
-  --ki-prompt-input-attach-fg:var(--ki-button-quaternary-neutral-rest-fg);
-  --ki-prompt-input-attach-hover-fg:var(--ki-button-quaternary-neutral-hover-fg);
-  --ki-prompt-input-attach-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
-  --ki-prompt-input-attach-active-bg:var(--ki-button-quaternary-neutral-active-bg);
-  --ki-prompt-input-option-selected-bg:var(--ki-option-selected-bg);
-  --ki-prompt-input-option-selected-fg:var(--ki-option-selected-fg);
   --ki-qr-size:var(--ki-size-qr);
   --ki-qr-color:var(--ki-color-gray-950);
   --ki-qr-background:var(--ki-surface-white);
@@ -3116,12 +3082,10 @@
   --ki-citation-preview-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-citation-preview-border:var(--ki-outline-low-em);
   --ki-citation-preview-border-width:var(--ki-source-reference-hairline);
-  --ki-citation-preview-radius:var(--ki-source-reference-card-radius);
+  --ki-citation-preview-radius:var(--ki-tooltip-radius);
   --ki-citation-preview-padding:var(--ki-source-reference-card-padding);
   --ki-citation-preview-max-inline-size:var(--ki-source-reference-preview-width);
-  --ki-citation-preview-shadow:var(--ki-elevation-e2);
-  --ki-citation-tooltip-radius:var(--ki-tooltip-radius);
-  --ki-citation-tooltip-preview-shadow:var(--ki-elevation-e3);
+  --ki-citation-preview-shadow:var(--ki-tooltip-shadow);
   --ki-source-card-bg:var(--ki-surface-s0);
   --ki-source-card-fg:var(--ki-text-high-em);
   --ki-source-card-hover-bg:var(--ki-surface-s1);
@@ -3174,12 +3138,12 @@
   --ki-stack-trace-frame-fg:var(--ki-text-high-em);
   --ki-stack-trace-internal-fg:var(--ki-text-med-em);
   --ki-stack-trace-mono:var(--ki-typography-family-mono);
-  --ki-stat-bg:var(--ki-surface-s1);
+  --ki-stat-bg:var(--ki-card-bg);
   --ki-stat-bg-image:var(--ki-surface-image-none);
   --ki-stat-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-stat-border:var(--ki-outline-low-em);
   --ki-stat-border-width:var(--ki-size-border-hairline);
-  --ki-stat-radius:var(--ki-radius-component-lg);
+  --ki-stat-radius:var(--ki-card-radius);
   --ki-stat-padding:var(--ki-space-xl);
   --ki-stat-gap:var(--ki-space-xs);
   --ki-stat-trend-gap:var(--ki-space-xxs);
@@ -3198,8 +3162,6 @@
   --ki-stat-delta-success-fg:var(--ki-text-success-high-em);
   --ki-stat-delta-danger-fg:var(--ki-text-danger-high-em);
   --ki-stat-trend-size:var(--ki-glyph-size-sm);
-  --ki-stat-card-bg:var(--ki-card-bg);
-  --ki-stat-card-radius:var(--ki-card-radius);
   --ki-status-size:var(--ki-space-md);
   --ki-status-radius:var(--ki-radius-round);
   --ki-status-shadow:var(--ki-effect-component-primary-default-shadow);
@@ -3452,12 +3414,11 @@
   --ki-table-touch-target-min:var(--ki-layout-spacing-13xl);
   --ki-table-sort-gap:var(--ki-layout-spacing-xs);
   --ki-table-sort-glyph-size:var(--ki-layout-spacing-2xl);
-  --ki-table-focus-radius:var(--ki-corner-inline);
+  --ki-table-focus-radius:var(--ki-button-xs-radius);
   --ki-table-focus-ring-color:var(--ki-focus-ring-color);
   --ki-table-focus-ring-width:var(--ki-focus-ring-width);
   --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);
   --ki-table-caption-font-family:var(--ki-typography-family-heading);
-  --ki-table-sort-radius:var(--ki-button-xs-radius);
   --ki-tabs-gap:var(--ki-space-8xl);
   --ki-tabs-divider-width:var(--ki-space-zero);
   --ki-tabs-divider-color:var(--ki-outline-low-em);
@@ -3469,10 +3430,8 @@
   --ki-tabs-secondary-unselected-rest-bg:var(--ki-transparent-inverse);
   --ki-tabs-secondary-selected-rest-fg:var(--ki-text-high-em);
   --ki-tabs-secondary-selected-rest-bg:var(--ki-transparent-inverse);
-  --ki-terminal-bg:var(--ki-code-bg);
+  --ki-terminal-bg:var(--ki-card-bg);
   --ki-terminal-fg:var(--ki-code-fg);
-  --ki-terminal-radius:var(--ki-card-radius);
-  --ki-terminal-frame-bg:var(--ki-card-bg);
   --ki-test-results-panel-bg:var(--ki-card-bg);
   --ki-test-results-panel-fg:var(--ki-card-fg);
   --ki-test-results-panel-radius:var(--ki-card-radius);
@@ -3481,7 +3440,6 @@
   --ki-test-results-success-mark-color:var(--ki-surface-success-high-em);
   --ki-test-results-danger-mark-color:var(--ki-surface-danger-high-em);
   --ki-test-results-skipped-color:var(--ki-text-med-em);
-  --ki-test-results-filter-radius:var(--ki-button-sm-radius);
   --ki-textarea-padding-inline:var(--ki-space-xl);
   --ki-textarea-padding-block:var(--ki-space-md);
   --ki-textarea-label-gap:var(--ki-space-xs);
@@ -3637,13 +3595,13 @@
   --ki-toc-current-width:var(--ki-focus-ring-width);
   --ki-toc-section-indent:var(--ki-sidebar-item-padding);
   --ki-toc-current-bg:var(--ki-sidebar-item-current-bg);
-  --ki-tool-call-bg:var(--ki-surface-raised);
+  --ki-tool-call-bg:var(--ki-card-bg);
   --ki-tool-call-fg:var(--ki-text-high-em);
   --ki-tool-call-bg-image:var(--ki-surface-image-none);
   --ki-tool-call-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
   --ki-tool-call-border:var(--ki-outline-low-em);
   --ki-tool-call-border-width:var(--ki-spacing-action-hairline);
-  --ki-tool-call-radius:var(--ki-radius-component-lg);
+  --ki-tool-call-radius:var(--ki-card-radius);
   --ki-tool-call-code-bg:var(--ki-surface-s2);
   --ki-tool-call-code-fg:var(--ki-text-high-em);
   --ki-tool-call-code-radius:var(--ki-radius-component-sm);
@@ -3658,9 +3616,6 @@
   --ki-tool-call-icon-size:var(--ki-layout-spacing-lg);
   --ki-tool-call-transition-duration:var(--ki-motion-duration-fast);
   --ki-tool-call-transition-easing:var(--ki-motion-easing-standard);
-  --ki-tool-call-summary-identity-layout:flex;
-  --ki-tool-call-disclosure-bg:var(--ki-card-bg);
-  --ki-tool-call-disclosure-radius:var(--ki-card-radius);
   --ki-toolbar-bg:var(--ki-surface-special-light-s0-dark-s1);
   --ki-toolbar-border:var(--ki-card-border-color);
   --ki-toolbar-fg:var(--ki-text-high-em);
@@ -3773,7 +3728,6 @@
   --ki-transcript-cue-hover-color:var(--ki-list-item-hover-bg);
   --ki-transcript-time-link-color:var(--ki-link-fg);
   --ki-transcript-current-marker-color:var(--ki-list-item-selected-fg);
-  --ki-transcript-search-font-size:var(--ki-input-font-size);
   --ki-tree-bg:var(--ki-surface-s0);
   --ki-tree-fg:var(--ki-text-high-em);
   --ki-tree-bg-image:var(--ki-surface-image-none);
@@ -4088,6 +4042,7 @@
   --ki-button-ghost-danger-hover-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
   --_ki-backdrop-filter-default: blur(var(--ki-effect-component-backdrop-blur));
   --_ki-listbox-backdrop-filter-default: blur(var(--ki-blur-48));
+  --_ki-theme-material3: initial;
 }
 
 :root {

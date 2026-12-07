@@ -1,6 +1,4 @@
 :host {
-  --ki-json-viewer-bg: var(--ki-json-viewer-frame-bg);
-
   display: block;
   min-inline-size: 0;
 }
@@ -17,7 +15,7 @@
 [part="frame"] {
   padding: var(--ki-code-padding);
   border: var(--ki-code-border-width) solid var(--ki-code-border);
-  border-radius: var(--ki-json-viewer-radius, var(--ki-code-radius));
+  border-radius: var(--ki-code-radius);
   background: var(--ki-json-viewer-bg);
   color: var(--ki-json-viewer-fg);
 }
@@ -120,7 +118,7 @@ li > ul {
 
 @media (prefers-reduced-motion: no-preference) {
   .disclosure:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: scale(0.98);
   }
 }
 

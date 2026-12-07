@@ -1,11 +1,8 @@
 {
   "ki": {
     "json-viewer": {
-      "radius": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "frame-bg": {
-        "$value": "{ki.json-viewer.bg}"
+      "bg": {
+        "$value": "{ki.code.bg}"
       }
     }
   }

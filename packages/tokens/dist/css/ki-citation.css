@@ -34,12 +34,10 @@
 --ki-citation-preview-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-citation-preview-border:var(--ki-outline-low-em);
 --ki-citation-preview-border-width:var(--ki-source-reference-hairline);
---ki-citation-preview-radius:var(--ki-source-reference-card-radius);
+--ki-citation-preview-radius:var(--ki-tooltip-radius);
 --ki-citation-preview-padding:var(--ki-source-reference-card-padding);
 --ki-citation-preview-max-inline-size:var(--ki-source-reference-preview-width);
---ki-citation-preview-shadow:var(--ki-elevation-e2);
---ki-citation-tooltip-radius:var(--ki-tooltip-radius);
---ki-citation-tooltip-preview-shadow:var(--ki-elevation-e3);
+--ki-citation-preview-shadow:var(--ki-tooltip-shadow);
 --ki-source-card-bg:var(--ki-surface-s0);
 --ki-source-card-fg:var(--ki-text-high-em);
 --ki-source-card-hover-bg:var(--ki-surface-s1);

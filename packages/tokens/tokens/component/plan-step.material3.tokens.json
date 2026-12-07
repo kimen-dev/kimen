@@ -1,9 +1,0 @@
-{
-  "ki": {
-    "plan-step": {
-      "detail-font-size": {
-        "$value": "{ki.foundation.keyword.initial}"
-      }
-    }
-  }
-}

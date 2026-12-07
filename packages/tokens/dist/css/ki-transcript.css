@@ -592,7 +592,6 @@
 --ki-transcript-cue-hover-color:var(--ki-list-item-hover-bg);
 --ki-transcript-time-link-color:var(--ki-link-fg);
 --ki-transcript-current-marker-color:var(--ki-list-item-selected-fg);
---ki-transcript-search-font-size:var(--ki-input-font-size);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);

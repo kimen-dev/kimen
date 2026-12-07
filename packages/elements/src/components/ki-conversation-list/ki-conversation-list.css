@@ -81,7 +81,7 @@ ul {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: var(--ki-conversation-list-row-font-weight);
+  font-weight: var(--ki-typography-weight-body-medium);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -145,5 +145,11 @@ ul {
 @media (forced-colors: active) {
   [part="row"][data-current] {
     outline: var(--ki-focus-ring-width) solid Highlight;
+  }
+}
+
+@container style(--_ki-theme-material3: 1) {
+  .open {
+    font-weight: var(--ki-typography-weight-body-normal);
   }
 }

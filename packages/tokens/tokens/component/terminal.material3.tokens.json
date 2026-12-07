@@ -1,11 +1,8 @@
 {
   "ki": {
     "terminal": {
-      "radius": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "frame-bg": {
-        "$value": "{ki.terminal.bg}"
+      "bg": {
+        "$value": "{ki.code.bg}"
       }
     }
   }

@@ -140,7 +140,7 @@
         "$description": "Edge width of the citation preview."
       },
       "preview-radius": {
-        "$value": "{ki.source-reference.card-radius}",
+        "$value": "{ki.tooltip.radius}",
         "$description": "Corner radius of the citation preview."
       },
       "preview-padding": {
@@ -152,18 +152,8 @@
         "$description": "Maximum width of the citation preview."
       },
       "preview-shadow": {
-        "$value": "{ki.elevation.e2}",
+        "$value": "{ki.tooltip.shadow}",
         "$description": "Elevation of the citation preview."
-      },
-      "tooltip-radius": {
-        "$value": "{ki.tooltip.radius}",
-        "$type": "dimension",
-        "$description": "Default preview radius for the rendered citation."
-      },
-      "tooltip-preview-shadow": {
-        "$value": "{ki.elevation.e3}",
-        "$type": "shadow",
-        "$description": "Default preview shadow for the rendered citation."
       }
     },
     "source": {

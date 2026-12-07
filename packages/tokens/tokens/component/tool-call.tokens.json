@@ -2,7 +2,7 @@
   "ki": {
     "tool-call": {
       "bg": {
-        "$value": "{ki.surface.raised}",
+        "$value": "{ki.card.bg}",
         "$type": "color",
         "$description": "Solid background of the call disclosure."
       },
@@ -32,7 +32,7 @@
         "$description": "Width of the disclosure frame."
       },
       "radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$type": "dimension",
         "$description": "Corners of the disclosure surface."
       },
@@ -105,21 +105,6 @@
         "$value": "{ki.motion.easing.standard}",
         "$type": "cubicBezier",
         "$description": "Easing of the disclosure chevron rotation."
-      },
-      "summary-identity-layout": {
-        "$value": "{ki.foundation.keyword.flex}",
-        "$type": "other",
-        "$description": "Layout of the title and tool name in a summary."
-      },
-      "disclosure-bg": {
-        "$value": "{ki.card.bg}",
-        "$type": "color",
-        "$description": "Default bg for the rendered tool-call."
-      },
-      "disclosure-radius": {
-        "$value": "{ki.card.radius}",
-        "$type": "dimension",
-        "$description": "Default radius for the rendered tool-call."
       }
     }
   }

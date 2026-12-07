@@ -135,7 +135,7 @@ ki-table
   min-block-size: var(--_ki-table-target-min);
   padding: 0;
   border: 0;
-  border-radius: var(--ki-table-sort-radius, var(--ki-table-focus-radius));
+  border-radius: var(--ki-table-focus-radius);
   color: inherit;
   background: transparent;
   font: inherit;
@@ -245,6 +245,6 @@ ki-table .ki-table-selection-label {
     > tr
     > th[data-sort]
     > button:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: scale(0.98);
   }
 }

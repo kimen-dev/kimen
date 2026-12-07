@@ -3,7 +3,7 @@
     "confirmation": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Solid raised background of the confirmation prompt and summary."
       },
       "fg": {
@@ -23,12 +23,12 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.outline.med-em}",
+        "$value": "{ki.card.border-color}",
         "$description": "Boundary of the confirmation surface."
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.big-component.xs}",
+        "$value": "{ki.card.radius}",
         "$description": "Corner radius of the confirmation surface."
       },
       "padding": {
@@ -77,21 +77,6 @@
         "$type": "dimension",
         "$value": "{ki.layout.spacing.xl}",
         "$description": "Gap between detail labels and values."
-      },
-      "group-bg": {
-        "$value": "{ki.card.bg}",
-        "$type": "color",
-        "$description": "Default bg for the rendered confirmation."
-      },
-      "group-radius": {
-        "$value": "{ki.card.radius}",
-        "$type": "dimension",
-        "$description": "Default radius for the rendered confirmation."
-      },
-      "group-border": {
-        "$value": "{ki.outline.low-em}",
-        "$type": "color",
-        "$description": "Default border for the rendered confirmation."
       }
     }
   }

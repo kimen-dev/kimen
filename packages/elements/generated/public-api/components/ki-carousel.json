@@ -299,14 +299,6 @@
         "required": false,
         "type": null
       },
-      "--ki-carousel-navigation-icon-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default glyph size for the small outline navigation action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-carousel-preview-min-inline-size": {
         "default": null,
         "deprecatedSince": null,

@@ -89,6 +89,7 @@ None.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-layout-rule-width`: The width of a hairline rule separating adjacent content. Default: `var(--ki-size-border-hairline)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
@@ -104,7 +105,6 @@ None.
 - `--ki-transcript-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-transcript-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-transcript-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
-- `--ki-transcript-search-font-size`: Typed text size in transcript search. Default: onmars `var(--ki-input-font-size)`, material3 `var(--ki-input-sm-font-size)`.
 - `--ki-transcript-time-link-color`: Time link color. Default: `var(--ki-link-fg)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.

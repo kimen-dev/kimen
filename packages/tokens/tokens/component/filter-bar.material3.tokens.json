@@ -3,9 +3,6 @@
     "filter-bar": {
       "padding-block": {
         "$value": "{ki.space.xl}"
-      },
-      "remove-radius": {
-        "$value": "{ki.chip.radius}"
       }
     }
   }

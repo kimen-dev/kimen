@@ -133,7 +133,7 @@
       },
       "focus-radius": {
         "$type": "dimension",
-        "$value": "{ki.corner.inline}",
+        "$value": "{ki.button.xs.radius}",
         "$description": "Corner radius of the sort button focus ring."
       },
       "focus-ring-color": {
@@ -155,11 +155,6 @@
         "$type": "fontFamily",
         "$value": "{ki.typography.family.heading}",
         "$description": "Typeface of the native table caption."
-      },
-      "sort-radius": {
-        "$value": "{ki.button.xs.radius}",
-        "$type": "dimension",
-        "$description": "Corner radius of the sort control."
       }
     }
   }

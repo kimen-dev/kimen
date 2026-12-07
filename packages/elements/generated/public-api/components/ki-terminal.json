@@ -275,22 +275,6 @@
         "required": false,
         "type": null
       },
-      "--ki-terminal-frame-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default bg for the rendered terminal.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-terminal-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Card corner radius.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-text-danger-high-em": {
         "default": null,
         "deprecatedSince": null,

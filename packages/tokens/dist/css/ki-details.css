@@ -328,7 +328,7 @@
 --ki-details-border-width:var(--ki-outline-hairline-width);
 --ki-details-radius:var(--ki-corner-panel);
 --ki-details-padding:var(--ki-spacing-standard-inset);
---ki-details-summary-padding-block:var(--ki-spacing-compact-inset);
+--ki-details-summary-padding-block:var(--ki-space-zero);
 --ki-details-body-padding-block-start:var(--ki-layout-spacing-xs);
 --ki-details-summary-hover-bg:var(--ki-surface-s1);
 --ki-details-summary-hover-fg:var(--ki-text-high-em);
@@ -337,18 +337,6 @@
 --ki-details-disabled-fg:var(--ki-text-med-em);
 --ki-details-motion-duration:var(--ki-motion-duration-fast);
 --ki-details-motion-easing:var(--ki-motion-easing-standard);
---ki-details-button-bg:var(--ki-card-bg);
---ki-details-button-border:var(--ki-button-secondary-neutral-rest-border);
---ki-details-button-border-width:var(--ki-control-border-width);
---ki-details-button-radius:var(--ki-button-sm-radius);
---ki-details-button-height:var(--ki-button-sm-height);
---ki-details-button-font-size:var(--ki-button-sm-font-size);
---ki-details-button-font-weight:var(--ki-button-font-weight);
---ki-details-button-padding-inline:var(--ki-button-sm-padding-inline);
---ki-details-button-hover-bg:var(--ki-button-secondary-neutral-hover-bg);
---ki-details-button-pressed-bg:var(--ki-button-secondary-neutral-active-bg);
---ki-details-button-pressed-scale:var(--ki-motion-scale-pressed);
---ki-details-button-padding-block:var(--ki-space-zero);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);

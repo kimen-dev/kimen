@@ -6,8 +6,8 @@
         "$value": "{ki.radius.component.lg}",
         "$description": "Outer frame radius on the Material 3 shape scale."
       },
-      "sort-radius": {
-        "$value": "{ki.foundation.keyword.initial}"
+      "focus-radius": {
+        "$value": "{ki.corner.inline}"
       }
     }
   }

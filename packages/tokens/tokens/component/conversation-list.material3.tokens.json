@@ -1,9 +1,0 @@
-{
-  "ki": {
-    "conversation-list": {
-      "row-font-weight": {
-        "$value": "{ki.typography.weight.body.normal}"
-      }
-    }
-  }
-}

@@ -1,7 +1,4 @@
 :host {
-  --ki-stat-radius: var(--ki-stat-card-radius);
-  --ki-stat-bg: var(--ki-stat-card-bg);
-
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);

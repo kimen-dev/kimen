@@ -37,7 +37,7 @@
         "$description": "Inline inset of the summary and inset of the panel body."
       },
       "summary-padding-block": {
-        "$value": "{ki.spacing.compact-inset}",
+        "$value": "{ki.space.zero}",
         "$description": "Block inset of the summary."
       },
       "body-padding-block-start": {
@@ -76,66 +76,6 @@
       "motion-easing": {
         "$value": "{ki.motion.easing.standard}",
         "$description": "Easing of the chevron rotation."
-      },
-      "button-bg": {
-        "$value": "{ki.card.bg}",
-        "$type": "color",
-        "$description": "Surface of a secondary disclosure summary."
-      },
-      "button-border": {
-        "$value": "{ki.button.secondary.neutral.rest.border}",
-        "$type": "color",
-        "$description": "Hairline colour of a secondary disclosure summary."
-      },
-      "button-border-width": {
-        "$value": "{ki.control.border-width}",
-        "$type": "dimension",
-        "$description": "Hairline width of a secondary disclosure summary."
-      },
-      "button-radius": {
-        "$value": "{ki.button.sm.radius}",
-        "$type": "dimension",
-        "$description": "Corner radius of a secondary disclosure summary."
-      },
-      "button-height": {
-        "$value": "{ki.button.sm.height}",
-        "$type": "dimension",
-        "$description": "Default minimum height of a secondary disclosure summary."
-      },
-      "button-font-size": {
-        "$value": "{ki.button.sm.font-size}",
-        "$type": "dimension",
-        "$description": "Label size of a secondary disclosure summary."
-      },
-      "button-font-weight": {
-        "$value": "{ki.button.font-weight}",
-        "$type": "fontWeight",
-        "$description": "Label weight of a secondary disclosure summary."
-      },
-      "button-padding-inline": {
-        "$value": "{ki.button.sm.padding-inline}",
-        "$type": "dimension",
-        "$description": "Inline padding of a secondary disclosure summary."
-      },
-      "button-hover-bg": {
-        "$value": "{ki.button.secondary.neutral.hover.bg}",
-        "$type": "color",
-        "$description": "Hover fill of a secondary disclosure summary."
-      },
-      "button-pressed-bg": {
-        "$value": "{ki.button.secondary.neutral.active.bg}",
-        "$type": "color",
-        "$description": "Pressed fill of a secondary disclosure summary."
-      },
-      "button-pressed-scale": {
-        "$value": "{ki.motion.scale.pressed}",
-        "$type": "other",
-        "$description": "Pressed scale of a secondary disclosure summary."
-      },
-      "button-padding-block": {
-        "$value": "{ki.space.zero}",
-        "$type": "dimension",
-        "$description": "Block padding of a secondary disclosure summary."
       }
     },
     "contrast-more": {

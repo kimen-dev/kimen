@@ -120,12 +120,6 @@
         "$value": "{ki.typography.line-height.caption-2}",
         "$type": "dimension",
         "$description": "Line box height for caption and source."
-      },
-      "figure-bg": {
-        "$value": "{ki.code.bg}"
-      },
-      "figure-radius": {
-        "$value": "{ki.code.radius}"
       }
     }
   }

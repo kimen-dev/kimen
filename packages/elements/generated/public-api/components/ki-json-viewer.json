@@ -267,22 +267,6 @@
         "required": false,
         "type": null
       },
-      "--ki-json-viewer-frame-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default bg for the rendered json-viewer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-json-viewer-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Card corner radius.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-layout-spacing-xs": {
         "default": null,
         "deprecatedSince": null,
@@ -295,14 +279,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum target dimension for navigation controls on a coarse pointer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-scale-pressed": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null

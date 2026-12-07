@@ -21,10 +21,7 @@
   color: var(--ki-context-meter-trigger-fg);
   font: inherit;
   font-size: var(--ki-button-sm-font-size);
-  font-weight: var(
-    --ki-context-meter-trigger-font-weight,
-    var(--ki-typography-weight-body-semibold)
-  );
+  font-weight: var(--ki-typography-weight-body-medium);
   cursor: pointer;
 }
 
@@ -142,4 +139,10 @@ ki-button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@container style(--_ki-theme-material3: 1) {
+  [part="trigger"] {
+    font-weight: var(--ki-typography-weight-body-semibold);
+  }
 }

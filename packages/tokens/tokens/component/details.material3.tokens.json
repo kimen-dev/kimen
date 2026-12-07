@@ -16,41 +16,8 @@
         "$description": "Material 3 hovered summary surface color.",
         "$type": "color"
       },
-      "button-bg": {
-        "$value": "{ki.surface.transparent}"
-      },
-      "button-border": {
-        "$value": "{ki.surface.transparent}"
-      },
-      "button-border-width": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-radius": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-height": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-font-size": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-font-weight": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-padding-inline": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-hover-bg": {
-        "$value": "{ki.surface.transparent}"
-      },
-      "button-pressed-bg": {
-        "$value": "{ki.surface.transparent}"
-      },
-      "button-pressed-scale": {
-        "$value": "{ki.foundation.keyword.initial}"
-      },
-      "button-padding-block": {
-        "$value": "{ki.foundation.keyword.initial}"
+      "summary-padding-block": {
+        "$value": "{ki.spacing.compact-inset}"
       }
     }
   }

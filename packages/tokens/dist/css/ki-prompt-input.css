@@ -608,14 +608,6 @@
 --ki-prompt-input-max-height:var(--ki-control-multiline-max-size);
 --ki-prompt-input-token-bg:var(--ki-surface-s2);
 --ki-prompt-input-token-outline:var(--ki-outline-control);
---ki-prompt-input-editor-font-size:var(--ki-input-font-size);
---ki-prompt-input-editor-font-size-touch:var(--ki-input-font-size-touch);
---ki-prompt-input-attach-fg:var(--ki-button-quaternary-neutral-rest-fg);
---ki-prompt-input-attach-hover-fg:var(--ki-button-quaternary-neutral-hover-fg);
---ki-prompt-input-attach-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
---ki-prompt-input-attach-active-bg:var(--ki-button-quaternary-neutral-active-bg);
---ki-prompt-input-option-selected-bg:var(--ki-option-selected-bg);
---ki-prompt-input-option-selected-fg:var(--ki-option-selected-fg);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

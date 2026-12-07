@@ -943,6 +943,7 @@
   --ki-reduced-transparency-effect-component-listbox-backdrop-filter:none;
   --_ki-backdrop-filter-default: blur(var(--ki-effect-component-backdrop-blur));
   --_ki-listbox-backdrop-filter-default: blur(var(--ki-blur-48));
+  --_ki-theme-material3: initial;
 }
 
 :root {

@@ -109,14 +109,12 @@ None.
 - `--ki-code-font-size`: Compact text size for caption and source. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-code-line-height`: Line box height for caption and source. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-diff-added-success-bg`: Added line surface. Default: `var(--ki-surface-success-tint)`.
 - `--ki-diff-added-success-fg`: Added line text. Default: `var(--ki-text-high-em)`.
-- `--ki-diff-bg`: Diff surface. Default: `var(--ki-code-bg)`.
+- `--ki-diff-bg`: Diff surface. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-code-bg)`.
 - `--ki-diff-divider-color`: Split column separator. Default: `var(--ki-code-border)`.
 - `--ki-diff-fg`: Diff text. Default: `var(--ki-code-fg)`.
-- `--ki-diff-frame-bg`: Default bg for the rendered diff. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-diff-bg)`.
-- `--ki-diff-radius`: Card corner radius. Default: onmars `var(--ki-card-radius)`, material3 `initial`.
 - `--ki-diff-removed-danger-bg`: Removed line surface. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-diff-removed-danger-fg`: Removed line text. Default: `var(--ki-text-high-em)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.

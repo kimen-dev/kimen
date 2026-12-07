@@ -110,14 +110,12 @@ None.
 ## CSS custom properties
 
 - `--ki-code-backdrop-filter`: Whole backdrop filter for the figure. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-code-bg`: Solid backing for the header and source. Default: `var(--ki-surface-s1)`.
+- `--ki-code-bg`: Solid backing for the header and source. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-code-bg-image`: Optional image layer above the solid backing. Default: `var(--ki-surface-image-none)`.
 - `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
 - `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
 - `--ki-code-fg`: Default source ink. Default: `var(--ki-text-high-em)`.
-- `--ki-code-figure-bg`: Default bg for the rendered code-block. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-code-bg)`.
-- `--ki-code-figure-radius`: Default radius for the rendered code-block. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-code-radius)`.
 - `--ki-code-focus-color`: Keyboard focus ring of the scroll area. Default: `var(--ki-focus-ring-color)`.
 - `--ki-code-focus-width`: Width of the scroll area's focus ring. Default: `var(--ki-focus-ring-width)`.
 - `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
@@ -134,7 +132,7 @@ None.
 - `--ki-code-line-number`: Ink for the decorative line numbers. Default: `var(--ki-text-supporting)`.
 - `--ki-code-number`: Syntax ink for numbers. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.

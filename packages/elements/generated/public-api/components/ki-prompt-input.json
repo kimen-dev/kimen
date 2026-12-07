@@ -323,6 +323,38 @@
         "required": false,
         "type": null
       },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -475,6 +507,22 @@
         "required": false,
         "type": null
       },
+      "--ki-input-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -587,6 +635,22 @@
         "required": false,
         "type": null
       },
+      "--ki-option-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the option component for selected background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the option component for selected foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-outline-hairline-width": {
         "default": null,
         "deprecatedSince": null,
@@ -607,38 +671,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Default spacing between attachments and toolbar controls.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-attach-active-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed fill of the attachment tool.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-attach-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Ink of the attachment tool.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-attach-hover-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hover fill of the attachment tool.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-attach-hover-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hover ink of the attachment tool.",
         "replacement": null,
         "required": false,
         "type": null
@@ -679,22 +711,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline thickness around the composer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-editor-font-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Typed text size with a fine pointer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-editor-font-size-touch": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Typed text size on a touch device.",
         "replacement": null,
         "required": false,
         "type": null
@@ -787,22 +803,6 @@
         "required": false,
         "type": null
       },
-      "--ki-prompt-input-option-selected-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Fill of the highlighted mention option.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-prompt-input-option-selected-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Ink of the highlighted mention option.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-prompt-input-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -867,10 +867,58 @@
         "required": false,
         "type": null
       },
+      "--ki-surface-primary-base-em-alpha": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface primary base em alpha.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-primary-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface primary low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-text-med-em": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-primary-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text primary high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-primary-on-primary-light": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text primary on primary light.",
         "replacement": null,
         "required": false,
         "type": null

@@ -59,6 +59,86 @@
       }
     },
     "cssProperties": {
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed secondary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card background. Keep it distinct from the inset media surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,
@@ -79,102 +159,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Surface of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hairline colour of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hairline width of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-font-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Label size of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-font-weight": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Label weight of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-height": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default minimum height of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-hover-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hover fill of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-padding-block": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Block padding of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-padding-inline": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Inline padding of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-pressed-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed fill of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-pressed-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed scale of a secondary disclosure summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-button-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a secondary disclosure summary.",
         "replacement": null,
         "required": false,
         "type": null
@@ -207,14 +191,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-layout-spacing-zero": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "The zero spacing step for a stack or grid gap.",
         "replacement": null,
         "required": false,
         "type": null

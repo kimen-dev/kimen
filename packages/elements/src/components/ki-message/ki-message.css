@@ -228,6 +228,6 @@ slot[name="avatar"]::slotted(*) {
 
 @media (prefers-reduced-motion: no-preference) {
   .branch-button:not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: scale(0.98);
   }
 }

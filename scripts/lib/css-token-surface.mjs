@@ -104,7 +104,9 @@ function modeSelectors(mode) {
 const SCHEMES = ['light', 'dark'];
 const CUSTOM_PROPERTY = /^--ki-[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 // Private comparison values for the spec 061 compatibility bridge.
-const BACKDROP_DEFAULTS = new Set([
+const THEME_STYLE_MARKER = '--_ki-theme-material3';
+const CSS_DEFAULTS = new Set([
+  THEME_STYLE_MARKER,
   '--_ki-backdrop-filter-default',
   '--_ki-listbox-backdrop-filter-default',
 ]);
@@ -616,11 +618,7 @@ function defaultThemeDeclarations(css, label) {
   if (tokens?.selector !== DEFAULT_THEME_SELECTOR) {
     throw new Error(`${label} must declare its tokens in one ${DEFAULT_THEME_SELECTOR} rule`);
   }
-  const contextual = declarations(
-    tokens.body,
-    `${label} rule ${tokens.prelude}`,
-    BACKDROP_DEFAULTS,
-  );
+  const contextual = declarations(tokens.body, `${label} rule ${tokens.prelude}`, CSS_DEFAULTS);
   let index = SCHEME_CONTRACT.length + 1;
   // Document-inherited tokens (spec 045): one `:root` rule, then each density
   // level and `default`, each reassigning only those tokens.
@@ -760,7 +758,11 @@ function themeDeclarations({ css, theme, label, base }) {
   if (rules.length !== 1 || rules[0].selector !== selector || rules[0].media !== undefined) {
     throw new Error(`${label} must contain exactly the rule ${selector}`);
   }
-  const overrides = declarations(rules[0].body, `${label} rule ${rules[0].prelude}`);
+  const overrides = declarations(
+    rules[0].body,
+    `${label} rule ${rules[0].prelude}`,
+    new Set([THEME_STYLE_MARKER]),
+  );
   for (const name of overrides.keys()) {
     if (!base.base.has(name)) {
       throw new Error(

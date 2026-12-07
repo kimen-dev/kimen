@@ -155,22 +155,6 @@
         "required": false,
         "type": null
       },
-      "--ki-code-figure-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default bg for the rendered code-block.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-code-figure-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default radius for the rendered code-block.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-code-focus-color": {
         "default": null,
         "deprecatedSince": null,

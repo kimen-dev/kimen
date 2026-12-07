@@ -1,7 +1,4 @@
 :host {
-  --ki-tool-call-radius: var(--ki-tool-call-disclosure-radius);
-  --ki-tool-call-bg: var(--ki-tool-call-disclosure-bg);
-
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -49,7 +46,7 @@ summary[part="summary"] {
 }
 
 .identity {
-  display: var(--ki-tool-call-summary-identity-layout, grid);
+  display: flex;
   flex-wrap: wrap;
   column-gap: var(--ki-tool-call-inline-gap);
   min-inline-size: 0;
@@ -165,5 +162,11 @@ details:not([open]) > [part="body"] {
   [part="summary"]:focus-visible,
   [part="retry"]:focus-visible {
     outline-color: CanvasText;
+  }
+}
+
+@container style(--_ki-theme-material3: 1) {
+  .identity {
+    display: grid;
   }
 }

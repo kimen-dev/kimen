@@ -171,22 +171,6 @@
         "required": false,
         "type": null
       },
-      "--ki-citation-tooltip-preview-shadow": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default preview shadow for the rendered citation.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-citation-tooltip-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default preview radius for the rendered citation.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,

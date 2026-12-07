@@ -411,14 +411,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-scale-pressed": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale of a held action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-surface-transparent": {
         "default": null,
         "deprecatedSince": null,
@@ -663,14 +655,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Decorative sort indicator edge.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-table-sort-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of the sort control.",
         "replacement": null,
         "required": false,
         "type": null

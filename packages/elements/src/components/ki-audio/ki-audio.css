@@ -334,6 +334,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :is([part="play"], [part="speed"], [part="mute"]):enabled:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: scale(0.98);
   }
 }

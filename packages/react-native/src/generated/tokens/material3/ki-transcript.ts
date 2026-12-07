@@ -8,7 +8,6 @@ const data = { base: [{
   "ki-transcript-panel-bg": "#f7f2fa",
   "ki-transcript-panel-fg": "#1d1b20",
   "ki-transcript-panel-radius": 12,
-  "ki-transcript-search-font-size": 12,
   "ki-transcript-time-link-color": "#4f378b",
 }, {}], dark: [{"ki-transcript-current-bg":"#4f378b","ki-transcript-current-fg":"#eaddff","ki-transcript-current-marker-color":"#eaddff","ki-transcript-panel-bg":"#1d1b20","ki-transcript-panel-fg":"#e6e0e9","ki-transcript-time-link-color":"#eaddff"},{}], profiles: {
 

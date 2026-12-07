@@ -1,7 +1,4 @@
 :host {
-  --ki-code-radius: var(--ki-code-figure-radius);
-  --ki-code-bg: var(--ki-code-figure-bg);
-
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);

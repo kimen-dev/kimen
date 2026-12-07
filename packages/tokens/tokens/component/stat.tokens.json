@@ -2,7 +2,7 @@
   "ki": {
     "stat": {
       "bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Raised surface of the metric card."
       },
       "bg-image": {
@@ -22,7 +22,7 @@
         "$description": "Width of the metric card outline."
       },
       "radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$description": "Corner radius of the metric card."
       },
       "padding": {
@@ -96,16 +96,6 @@
       "trend-size": {
         "$value": "{ki.glyph.size.sm}",
         "$description": "Size of the rising or falling trend glyph."
-      },
-      "card-bg": {
-        "$value": "{ki.card.bg}",
-        "$type": "color",
-        "$description": "Default bg for the rendered stat."
-      },
-      "card-radius": {
-        "$value": "{ki.card.radius}",
-        "$type": "dimension",
-        "$description": "Default radius for the rendered stat."
       }
     }
   }

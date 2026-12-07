@@ -40,11 +40,6 @@
         "$type": "color",
         "$value": "{ki.text.low-em}",
         "$description": "Third breakdown color."
-      },
-      "trigger-font-weight": {
-        "$value": "{ki.typography.weight.body.medium}",
-        "$type": "fontWeight",
-        "$description": "Weight of the percentage label."
       }
     }
   }

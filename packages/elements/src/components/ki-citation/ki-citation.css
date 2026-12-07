@@ -1,7 +1,4 @@
 :host {
-  --ki-citation-preview-shadow: var(--ki-citation-tooltip-preview-shadow);
-  --ki-citation-preview-radius: var(--ki-citation-tooltip-radius);
-
   display: inline-block;
   font-family: var(--ki-typography-family-body);
 }

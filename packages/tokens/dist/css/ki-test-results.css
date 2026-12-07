@@ -424,7 +424,6 @@
 --ki-test-results-success-mark-color:var(--ki-surface-success-high-em);
 --ki-test-results-danger-mark-color:var(--ki-surface-danger-high-em);
 --ki-test-results-skipped-color:var(--ki-text-med-em);
---ki-test-results-filter-radius:var(--ki-button-sm-radius);
 --ki-contrast-more-alert-border-width:var(--ki-space-xxs);
 --ki-contrast-more-alert-neutral-border:var(--ki-outline-strong);
 --ki-contrast-more-alert-success-border:var(--ki-outline-strong);

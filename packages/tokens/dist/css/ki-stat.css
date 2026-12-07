@@ -31,12 +31,12 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
---ki-stat-bg:var(--ki-surface-s1);
+--ki-stat-bg:var(--ki-card-bg);
 --ki-stat-bg-image:var(--ki-surface-image-none);
 --ki-stat-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-stat-border:var(--ki-outline-low-em);
 --ki-stat-border-width:var(--ki-size-border-hairline);
---ki-stat-radius:var(--ki-radius-component-lg);
+--ki-stat-radius:var(--ki-card-radius);
 --ki-stat-padding:var(--ki-space-xl);
 --ki-stat-gap:var(--ki-space-xs);
 --ki-stat-trend-gap:var(--ki-space-xxs);
@@ -55,8 +55,6 @@
 --ki-stat-delta-success-fg:var(--ki-text-success-high-em);
 --ki-stat-delta-danger-fg:var(--ki-text-danger-high-em);
 --ki-stat-trend-size:var(--ki-glyph-size-sm);
---ki-stat-card-bg:var(--ki-card-bg);
---ki-stat-card-radius:var(--ki-card-radius);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 }

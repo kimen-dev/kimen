@@ -383,12 +383,11 @@
 --ki-table-touch-target-min:var(--ki-layout-spacing-13xl);
 --ki-table-sort-gap:var(--ki-layout-spacing-xs);
 --ki-table-sort-glyph-size:var(--ki-layout-spacing-2xl);
---ki-table-focus-radius:var(--ki-corner-inline);
+--ki-table-focus-radius:var(--ki-button-xs-radius);
 --ki-table-focus-ring-color:var(--ki-focus-ring-color);
 --ki-table-focus-ring-width:var(--ki-focus-ring-width);
 --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);
 --ki-table-caption-font-family:var(--ki-typography-family-heading);
---ki-table-sort-radius:var(--ki-button-xs-radius);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

@@ -155,7 +155,11 @@ const backdropDefaults = [
   ['--_ki-backdrop-filter-default', 'blur(var(--ki-effect-component-backdrop-blur))'],
   ['--_ki-listbox-backdrop-filter-default', 'blur(var(--ki-blur-48))'],
 ];
-const baseWithBackdropDefaults = new Map([...onmars, ...backdropDefaults]);
+// The private marker switches presentation rules in component CSS. It is
+// absent from the token dictionary and from consumer theme inputs.
+const material3Style = ['--_ki-theme-material3', '1'];
+const cssDefaults = [...backdropDefaults, ['--_ki-theme-material3', 'initial']];
+const baseWithCssDefaults = new Map([...onmars, ...cssDefaults]);
 // The full sheet declares no private foundation: every one it read is inlined
 // where it is read, and only the published onmars v1 glass images remain
 // (./scripts/component-sheets.mjs, PUBLISHED_FOUNDATIONS).
@@ -164,7 +168,7 @@ for (const name of PUBLISHED_FOUNDATIONS) {
 }
 const inFullSheet = (name) => !isPrivateFoundationToken(name);
 const fullCss = compactTokenStylesheet(
-  renderBaseStylesheet(pick(baseWithBackdropDefaults, inFullSheet), {
+  renderBaseStylesheet(pick(baseWithCssDefaults, inFullSheet), {
     deprecations,
     modes: pickModes(baseModes, inFullSheet),
     inherited,
@@ -202,6 +206,7 @@ for (const { name, declarations, overrides } of optInThemes) {
     expandReferences(overrides, declarations, isPrivateFoundationToken),
     inFullSheet,
   );
+  if (name === 'material3') published.set(...material3Style);
   const css = compactTokenStylesheet(renderThemeStylesheet(name, published, { deprecations }), {
     declarations,
     modes: baseModes,
@@ -263,7 +268,7 @@ const compactSplit = (css) =>
   compactTokenStylesheet(css, { declarations: onmars, modes: baseModes, inline: isFoundation });
 
 const coreCss = compactSplit(
-  renderBaseStylesheet(pick(baseWithBackdropDefaults, isCoreToken), {
+  renderBaseStylesheet(pick(baseWithCssDefaults, isCoreToken), {
     deprecations,
     modes: pickModes(baseModes, isCoreToken),
     inherited,
@@ -420,7 +425,7 @@ await writeThemeCheckerData({
   sharedTokens,
   usage,
   baseModes,
-  privateDefaults: backdropDefaults,
+  privateDefaults: [...cssDefaults, material3Style],
   sheets: [fullCss, ...themeSheets.values(), pageContractCss],
   onmars,
   sourceOf,

@@ -78,8 +78,10 @@ None.
 
 - `--ki-alert-radius`: 16px corner radius of the card inside the separately styled shell. Default: `var(--ki-radius-component-lg)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-button-toggle-radius`: Rounded rectangle shape for an unselected text toggle button. Default: `var(--ki-radius-component-md)`.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
+- `--ki-corner-field-surface`: Corner radius for an editable field and its floating choice surface. Default: `var(--ki-radius-component-md)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-rule-width`: The width of a hairline rule separating adjacent content. Default: `var(--ki-size-border-hairline)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
@@ -92,7 +94,6 @@ None.
 - `--ki-test-results-danger-mark-color`: Danger mark color. Default: `var(--ki-surface-danger-high-em)`.
 - `--ki-test-results-failure-danger-bg`: Failure danger bg. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-test-results-failure-danger-fg`: Failure danger fg. Default: `var(--ki-text-danger-high-em)`.
-- `--ki-test-results-filter-radius`: Corner radius of an unselected report filter. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-button-toggle-radius)`.
 - `--ki-test-results-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-test-results-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-test-results-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.

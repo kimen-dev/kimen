@@ -58,7 +58,7 @@
         "$description": "Resting carousel control size before applying the density target floor."
       },
       "control-icon-size": {
-        "$value": "{ki.space.4xl}",
+        "$value": "{ki.icon-button.sm.icon-size}",
         "$description": "Glyph size in the carousel navigation controls."
       },
       "control-hover-bg": {
@@ -88,11 +88,6 @@
       "control-gap": {
         "$value": "{ki.space.xs}",
         "$description": "Spacing between carousel controls."
-      },
-      "navigation-icon-size": {
-        "$value": "{ki.icon-button.sm.icon-size}",
-        "$type": "dimension",
-        "$description": "Default glyph size for the small outline navigation action."
       }
     }
   }

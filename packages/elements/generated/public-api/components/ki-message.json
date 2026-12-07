@@ -443,14 +443,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-scale-pressed": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale of a held action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-outline-low-em": {
         "default": null,
         "deprecatedSince": null,

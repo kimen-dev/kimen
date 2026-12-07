@@ -107,14 +107,6 @@
         "required": false,
         "type": null
       },
-      "--ki-plan-step-detail-font-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Size of the step detail.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-plan-step-pending-border": {
         "default": null,
         "deprecatedSince": null,

@@ -115,22 +115,6 @@
         "required": false,
         "type": null
       },
-      "--ki-stat-card-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default bg for the rendered stat.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stat-card-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Default radius for the rendered stat.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-stat-delta-danger-fg": {
         "default": null,
         "deprecatedSince": null,

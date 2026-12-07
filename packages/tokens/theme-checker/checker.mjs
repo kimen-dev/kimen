@@ -64,7 +64,7 @@ function getInventory() {
     modes,
     modeNames: modeData.map(({ name }) => name),
     floatingPanels: new Set(panelNames),
-    privateDefaults: new Map(privateDefaults),
+    privateDefaults: new Set(privateDefaults.map(([token, value]) => `${token}:${value}`)),
     onmars,
     defaults,
   };
@@ -325,7 +325,7 @@ export function checkTheme(css, { file = '<css>', theme } = {}) {
       }
       const add = (code, fix, severity) => report(token, offset, code, fix, severity);
       if (token.startsWith('--_ki-')) {
-        if (important || privateDefaults.get(token) !== tokenText(value)) {
+        if (important || !privateDefaults.has(`${token}:${tokenText(value)}`)) {
           add('private-token', 'Private, not part of the contract. Use a public Kimen token.');
         }
         return;

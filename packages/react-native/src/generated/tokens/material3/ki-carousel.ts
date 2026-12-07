@@ -17,7 +17,6 @@ const data = { base: [{
   "ki-carousel-full-screen-radius": 0,
   "ki-carousel-gap": 12,
   "ki-carousel-intrinsic-inline-size": 384,
-  "ki-carousel-navigation-icon-size": 20,
   "ki-carousel-preview-min-inline-size": 32,
   "ki-carousel-radius": 16,
 }, {}], dark: [{"ki-carousel-control-active-border":"#e6e0e9","ki-carousel-control-bg":"#1d1b20","ki-carousel-control-border":"#938f99","ki-carousel-control-fg":"#e6e0e9"},{}], profiles: {

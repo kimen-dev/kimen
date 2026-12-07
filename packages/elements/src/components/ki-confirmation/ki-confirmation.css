@@ -1,8 +1,4 @@
 :host {
-  --ki-confirmation-border: var(--ki-confirmation-group-border);
-  --ki-confirmation-radius: var(--ki-confirmation-group-radius);
-  --ki-confirmation-bg: var(--ki-confirmation-group-bg);
-
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);

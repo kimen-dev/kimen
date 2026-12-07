@@ -99,6 +99,30 @@
         "required": false,
         "type": null
       },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chip-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corners of an unselected, input or assist chip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-field-item": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for choices and tokens inside an editable field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
@@ -163,14 +187,6 @@
         "required": false,
         "type": null
       },
-      "--ki-filter-bar-remove-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of the remove filter action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-focus-primary": {
         "default": null,
         "deprecatedSince": null,
@@ -183,14 +199,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum target dimension for navigation controls on a coarse pointer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-scale-pressed": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null

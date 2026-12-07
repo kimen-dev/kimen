@@ -251,14 +251,6 @@
         "required": false,
         "type": null
       },
-      "--ki-conversation-list-row-font-weight": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Weight of a conversation control label.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-conversation-list-row-hover-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -399,6 +391,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

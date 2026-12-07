@@ -90,3 +90,16 @@ iframe {
     min-block-size: var(--ki-layout-touch-target);
   }
 }
+
+/* These preview parts retain the original code surface for the stock palette. */
+@container (not style(--_ki-theme-material3: 1)) and style(--ki-code-bg: var(--ki-card-bg)) {
+  .tile {
+    background: var(--ki-surface-s1);
+  }
+}
+
+@container (not style(--_ki-theme-material3: 1)) and style(--ki-code-radius: var(--ki-card-radius)) {
+  iframe {
+    border-radius: var(--ki-corner-panel);
+  }
+}
