@@ -2,18 +2,18 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser paint comparator.
 import { scenePaintRecords } from '../../../scripts/lib/scene-paint-records.mjs';
 import { defineCustomElement } from '../dist/components/ki-scene-process.js';
 import { caption, changed, input, marker, mount, settleFrame } from './fixture.js';
 import { playThrough, playbackTestTimeout, remainingPlaybackDeadline } from './playback.js';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import base from '../../tokens/dist/css/tokens.css?raw';
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture assets.
 import material3 from '../../tokens/dist/css/tokens.material3.css?raw';
 
- 
+// eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser fixture asset.
 import fontUrl from '../../tokens/fonts/InstrumentSansVariable.woff2?url';
 
 beforeAll(() => {
