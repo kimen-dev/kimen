@@ -21,5 +21,6 @@
 ::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary))
+    var(--_ki-material3, var(--ki-elevation-none));
 }

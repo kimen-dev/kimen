@@ -48,7 +48,11 @@
     calc(
       max(
         var(--ki-date-picker-day-size),
-        var(--_ki-onmars, var(--ki-input-height)) var(--_ki-material3, calc(var(--ki-date-picker-day-size) + 2 * var(--ki-control-border-width)))
+        var(--_ki-onmars, var(--ki-input-height))
+          var(
+            --_ki-material3,
+            calc(var(--ki-date-picker-day-size) + 2 * var(--ki-control-border-width))
+          )
       ) +
       var(--ki-density-control-offset)
     )

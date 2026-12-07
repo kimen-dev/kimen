@@ -69,7 +69,8 @@
 
 .controls {
   --_target: var(--ki-density-target-min);
-  --_hover-overlay: var(--_ki-onmars, var(--ki-surface-hover-overlay)) var(--_ki-material3, transparent);
+  --_hover-overlay: var(--_ki-onmars, var(--ki-surface-hover-overlay))
+    var(--_ki-material3, transparent);
   --_icon-target: max(
     var(--_target),
     calc(

@@ -103,7 +103,6 @@ details:not([open]) .details-content {
     outline: var(--ki-timeline-line-width) solid CanvasText;
     outline-offset: calc(-1 * var(--ki-timeline-line-width));
   }
-
 }
 
 .details-chevron {

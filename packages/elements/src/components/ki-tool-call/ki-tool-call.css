@@ -34,7 +34,8 @@
 
 summary[part="summary"] {
   --_ki-disclosure-target: var(--_ki-onmars, var(--ki-density-target-min)) var(--_ki-material3, 0px);
-  --_ki-disclosure-hover-bg: var(--_ki-onmars, var(--ki-button-secondary-neutral-hover-bg)) var(--_ki-material3, transparent);
+  --_ki-disclosure-hover-bg: var(--_ki-onmars, var(--ki-button-secondary-neutral-hover-bg))
+    var(--_ki-material3, transparent);
 
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;

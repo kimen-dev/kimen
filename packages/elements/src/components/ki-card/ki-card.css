@@ -120,7 +120,9 @@ slot[name="header"]::slotted(a[href])::after {
 
 [part="card"]:has([part="trigger"]:focus-visible),
 [part="card"][data-focus-visible] {
-  --_ki-card-focus-elevation: var(--_ki-card-elevation), var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
+  --_ki-card-focus-elevation:
+    var(--_ki-card-elevation),
+    var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
 
   box-shadow: var(--_ki-card-focus-elevation);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
@@ -201,7 +203,8 @@ slot[name="media"]::slotted(video) {
       [data-variant="outlined"],
       [data-clickable]
     ) {
-    box-shadow: var(--_ki-onmars, var(--ki-card-elevation)) var(--_ki-material3, var(--ki-elevation-e2));
+    box-shadow: var(--_ki-onmars, var(--ki-card-elevation))
+      var(--_ki-material3, var(--ki-elevation-e2));
   }
 
   :host(:hover) [part="card"][data-clickable] {
@@ -209,7 +212,12 @@ slot[name="media"]::slotted(video) {
   }
 
   :host(:hover) [part="card"][data-variant="elevated"][data-clickable] {
-    --_ki-card-elevation: var(--_ki-onmars, var(--ki-card-elevated-shadow), var(--ki-card-hover-shadow)) var(--_ki-material3, var(--ki-card-hover-shadow));
+    --_ki-card-elevation: var(
+        --_ki-onmars,
+        var(--ki-card-elevated-shadow),
+        var(--ki-card-hover-shadow)
+      )
+      var(--_ki-material3, var(--ki-card-hover-shadow));
   }
 
   :host(:hover) [part="card"][data-clickable]::before {

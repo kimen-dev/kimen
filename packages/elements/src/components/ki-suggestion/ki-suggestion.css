@@ -47,7 +47,10 @@ button {
     var(--ki-button-xs-height),
     calc(var(--ki-suggestion-height) + min(0px, var(--ki-density-control-offset)))
   );
-  --_ki-suggestion-control-border: var(--_ki-suggestion-button-line-width, var(--ki-suggestion-border-width));
+  --_ki-suggestion-control-border: var(
+    --_ki-suggestion-button-line-width,
+    var(--ki-suggestion-border-width)
+  );
 
   min-block-size: var(--_ki-suggestion-painted-height);
   padding-block: var(--_ki-suggestion-block-inset, 0) 0;

@@ -81,7 +81,8 @@ ul {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-medium)) var(--_ki-material3, var(--ki-typography-weight-body-normal));
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-medium))
+    var(--_ki-material3, var(--ki-typography-weight-body-normal));
   text-align: start;
   text-decoration: none;
   cursor: pointer;

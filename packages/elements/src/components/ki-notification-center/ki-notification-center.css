@@ -2,7 +2,8 @@
   /* Keep the list-row override while using the tighter menu row corner. */
   --_ki-notification-row-radius: calc(
     var(--ki-list-item-interactive-radius) +
-    var(--_ki-onmars, (var(--ki-menu-layout-row-radius) - var(--ki-corner-action-frame))) var(--_ki-material3, 0px)
+    var(--_ki-onmars, (var(--ki-menu-layout-row-radius) - var(--ki-corner-action-frame)))
+      var(--_ki-material3, 0px)
   );
 
   display: inline-block;
@@ -124,7 +125,8 @@ h3 {
   }
 
   .row-action:is(:active, [data-ki-pressed]) {
-    transform: var(--_ki-onmars, scale(0.997)) var(--_ki-material3, scale(var(--ki-motion-scale-pressed)));
+    transform: var(--_ki-onmars, scale(0.997))
+      var(--_ki-material3, scale(var(--ki-motion-scale-pressed)));
   }
 }
 

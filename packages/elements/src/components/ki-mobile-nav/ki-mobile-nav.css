@@ -34,7 +34,8 @@ nav[hidden] {
 
 :host([variant="floating"]) {
   --_mobile-nav-padding-end: 0px;
-  --_mobile-nav-border-inset: var(--_ki-onmars, var(--ki-mobile-nav-border-width)) var(--_ki-material3, 0px);
+  --_mobile-nav-border-inset: var(--_ki-onmars, var(--ki-mobile-nav-border-width))
+    var(--_ki-material3, 0px);
   --_mobile-nav-inset-end: calc(
     var(--ki-mobile-nav-floating-inset) +
     env(safe-area-inset-bottom, 0px)
@@ -57,7 +58,8 @@ nav {
         var(--ki-density-control-offset) *
         var(--_mobile-nav-density-adjustment)
       ) +
-      2 * var(--_mobile-nav-margin-inline)
+      2 *
+      var(--_mobile-nav-margin-inline)
     ),
     1fr
   );

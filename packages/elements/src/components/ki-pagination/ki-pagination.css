@@ -103,16 +103,23 @@ nav {
   --ki-button-ghost-neutral-rest-fg: var(--ki-pagination-arrow-fg);
   --ki-button-ghost-neutral-hover-bg: var(--ki-pagination-arrow-hover-bg);
   --ki-button-ghost-neutral-hover-fg: var(--ki-pagination-arrow-hover-fg);
-  --ki-button-ghost-neutral-active-bg: var(--_ki-onmars, var(--ki-pagination-arrow-hover-bg)) var(--_ki-material3, var(--_ki-pagination-wide-active-bg));
-  --ki-button-ghost-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-arrow-hover-fg)) var(--_ki-material3, var(--_ki-pagination-wide-active-fg));
+  --ki-button-ghost-neutral-active-bg: var(--_ki-onmars, var(--ki-pagination-arrow-hover-bg))
+    var(--_ki-material3, var(--_ki-pagination-wide-active-bg));
+  --ki-button-ghost-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-arrow-hover-fg))
+    var(--_ki-material3, var(--_ki-pagination-wide-active-fg));
 }
 
 .compact ki-icon-button:is([part="previous"], [part="next"]) {
-  --ki-button-secondary-neutral-rest-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-rest-fg));
-  --ki-button-secondary-neutral-hover-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg)) var(--_ki-material3, var(--_ki-pagination-compact-hover-bg));
-  --ki-button-secondary-neutral-hover-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-hover-fg));
-  --ki-button-secondary-neutral-active-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg)) var(--_ki-material3, var(--_ki-pagination-compact-active-bg));
-  --ki-button-secondary-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-active-fg));
+  --ki-button-secondary-neutral-rest-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg))
+    var(--_ki-material3, var(--_ki-pagination-compact-rest-fg));
+  --ki-button-secondary-neutral-hover-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg))
+    var(--_ki-material3, var(--_ki-pagination-compact-hover-bg));
+  --ki-button-secondary-neutral-hover-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg))
+    var(--_ki-material3, var(--_ki-pagination-compact-hover-fg));
+  --ki-button-secondary-neutral-active-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg))
+    var(--_ki-material3, var(--_ki-pagination-compact-active-bg));
+  --ki-button-secondary-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg))
+    var(--_ki-material3, var(--_ki-pagination-compact-active-fg));
 }
 
 a:is([part="previous"], [part="next"]) ki-icon {
@@ -142,7 +149,8 @@ nav:dir(rtl) [part="next"] ki-icon {
 ::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary))
+    var(--_ki-material3, var(--ki-elevation-none));
 }
 
 .more {
