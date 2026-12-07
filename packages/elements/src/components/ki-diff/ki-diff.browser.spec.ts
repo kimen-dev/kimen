@@ -55,19 +55,38 @@ const change = { old: 'start\nold\nend', new: 'start\nnew\nend', filename: 'pale
 
 it('clips a final added row inside the frame when the footer is absent', async () => {
   const element = mount({ old: 'before', new: 'after' });
+  element.style.backgroundColor = 'rgb(0, 255, 0)';
+  element.style.setProperty('--ki-diff-added-success-bg', 'rgb(255, 0, 255)');
   await expect.element(page.getByRole('table')).toBeVisible();
-  const shadow = element.shadowRoot;
-  const frame = shadow?.querySelector('[part="frame"]');
-  if (!shadow || !frame) throw new Error('Missing diff frame');
-  const { left, right, bottom } = frame.getBoundingClientRect();
+  const frame = element.shadowRoot?.querySelector<HTMLElement>('[part="frame"]');
+  if (!frame) throw new Error('Missing diff frame');
+  // WebKit can hit-test the table even where the rounded frame clips its paint.
+  const image = new Image();
+  image.src = `data:image/png;base64,${await page.screenshot({ element: frame, save: false })}`;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Unable to sample diff frame paint');
+  context.drawImage(image, 0, 0);
+  const scale = canvas.width / frame.getBoundingClientRect().width;
   const inset = Number.parseFloat(getComputedStyle(frame).borderBlockEndWidth) + 1;
   for (const [x, sign] of [
-    [left, 1],
-    [right, -1],
+    [0, 1],
+    [canvas.width, -1],
   ] as const) {
-    const sample = (offset: number) => shadow.elementFromPoint(x + sign * offset, bottom - offset);
-    expect(sample(inset + 8)?.closest('tbody')).toBeTruthy();
-    expect(sample(inset)?.closest('tbody')).toBeFalsy();
+    const sample = (offset: number) =>
+      Array.from(
+        context.getImageData(
+          x + sign * Math.round(offset * scale),
+          canvas.height - Math.round(offset * scale),
+          1,
+          1,
+        ).data,
+      );
+    expect(sample(inset + 8)).toEqual([255, 0, 255, 255]);
+    expect(sample(inset)).toEqual([0, 255, 0, 255]);
   }
 });
 
@@ -254,7 +273,9 @@ it.each(['unified', 'split'] as const)(
     });
     expect(wide, measurements).toEqual(narrow);
     wide.forEach((gutter, index) => {
-      expect(gutter - (digitWidths[index] ?? 0), measurements).toBeLessThanOrEqual(1);
+      // The split divider takes one pixel. Table and text range boxes can
+      // independently round to 1/60 or 1/64 of a CSS pixel.
+      expect(gutter - (digitWidths[index] ?? 0), measurements).toBeLessThanOrEqual(1 + 1 / 32);
     });
   },
 );
