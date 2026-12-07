@@ -34,7 +34,7 @@ const data = { base: [{
   "ki-menu-max-inline-size": 320,
   "ki-menu-meta-bg": "#f9f7f4",
   "ki-menu-meta-fg": "#5e5953",
-  "ki-menu-meta-font-size": 11,
+  "ki-menu-meta-font-size": 12,
   "ki-menu-meta-line-height": 16,
   "ki-menu-min-inline-size": 224,
   "ki-menu-padding": 4,

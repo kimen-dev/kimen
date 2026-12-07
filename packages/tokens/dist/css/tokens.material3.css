@@ -685,7 +685,6 @@
   --ki-list-item-primary-font-weight:var(--ki-typography-weight-body-normal);
   --ki-list-item-secondary-font-size:var(--ki-typography-size-caption-1);
   --ki-list-item-secondary-line-height:var(--ki-typography-line-height-caption-1);
-  --ki-menu-meta-font-size:var(--ki-typography-size-caption-2);
   --ki-menu-item-selected-bg:var(--ki-menu-item-bg);
   --ki-menu-item-selected-fg:var(--ki-menu-item-fg);
   --ki-mobile-nav-item-hover-bg:var(--ki-surface-transparent);

@@ -123,14 +123,6 @@
       }
     },
     "cssProperties": {
-      "--ki-button-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-button-ghost-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -175,22 +167,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Neutral secondary button text color on hover.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-button-secondary-neutral-rest-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-button-secondary-neutral-rest-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Top and inline border color of the neutral secondary button at rest.",
         "replacement": null,
         "required": false,
         "type": null

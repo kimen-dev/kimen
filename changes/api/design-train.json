@@ -562,10 +562,6 @@
       "after": "2edb0d4035aea8d2a7ad7ae30b26463012a3cdd9efe8a9bbab356d732e06c30a",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-border-width": {
-      "after": "e49f2c3c15887f52baecaf315f7b1c39e81822dd98a5812c2079d5e9bb880e44",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
     "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-ghost-neutral-active-bg": {
       "after": "c4694e0123f1789a5c001e72bbd8cf5679cf6bf2ea25b65d14cf2335b23431a9",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -588,14 +584,6 @@
     },
     "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-secondary-neutral-hover-fg": {
       "after": "5e4009a727a9f5a39da54862b5a4a9d5cb3fe4ec7637434a0715258063df0ab5",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-secondary-neutral-rest-bg": {
-      "after": "157acea63dce4d77f7d3d7e8594fc7bd6ad33a9a7877be98b8a29e670ceb0cb3",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-secondary-neutral-rest-border": {
-      "after": "31f13196d3f5ac0b6ae8730c0704571bd36deb5358e98858a37a4a4604f94f12",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
     "/packages/@kimen~1elements/components/ki-pagination/cssProperties/--ki-button-secondary-neutral-rest-fg": {
@@ -1086,10 +1074,6 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
-    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
       "before": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d"
@@ -1294,10 +1278,6 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
-    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
       "before": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d"
@@ -1501,10 +1481,6 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -1714,10 +1690,6 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
-    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
       "before": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d"
@@ -1917,10 +1889,6 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2126,10 +2094,6 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
-    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
       "before": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d"
@@ -2329,10 +2293,6 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2538,10 +2498,6 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
-    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
       "before": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d"
@@ -2741,10 +2697,6 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2949,10 +2901,6 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-menu-meta-font-size": {
-      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
-      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",

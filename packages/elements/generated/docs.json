@@ -52149,8 +52149,7 @@
         {
           "name": "--ki-menu-meta-font-size",
           "description": "Size of metadata and group labels.",
-          "default": "var(--ki-typography-size-caption-1)",
-          "material3Default": "var(--ki-typography-size-caption-2)"
+          "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-menu-meta-line-height",
@@ -52595,8 +52594,7 @@
         {
           "name": "--ki-menu-meta-font-size",
           "description": "Size of metadata and group labels.",
-          "default": "var(--ki-typography-size-caption-1)",
-          "material3Default": "var(--ki-typography-size-caption-2)"
+          "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-menu-meta-hover-bg",
@@ -58308,12 +58306,6 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-button-border-width",
-          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "0.0625rem"
-        },
-        {
           "name": "--ki-button-ghost-neutral-active-bg",
           "description": "Fill of a pressed ghost neutral button.",
           "default": "var(--ki-surface-primary-low-em)"
@@ -58343,17 +58335,6 @@
           "name": "--ki-button-secondary-neutral-hover-fg",
           "description": "Neutral secondary button text color on hover.",
           "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-bg",
-          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-border",
-          "description": "Top and inline border color of the neutral secondary button at rest.",
-          "default": "var(--ki-outline-secondary-button-top)",
-          "material3Default": "var(--ki-outline-none)"
         },
         {
           "name": "--ki-button-secondary-neutral-rest-fg",

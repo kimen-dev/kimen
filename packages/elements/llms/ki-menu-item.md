@@ -84,7 +84,7 @@ None.
 - `--ki-menu-item-selected-fg`: Checked menu row fg. Default: onmars `var(--ki-list-item-selected-fg)`, material3 `var(--ki-menu-item-fg)`.
 - `--ki-menu-meta-bg`: Background behind shortcut hints and the filter placeholder. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-meta-fg`: Foreground for shortcut hints and the filter placeholder. Default: `var(--ki-text-supporting)`.
-- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: onmars `var(--ki-typography-size-caption-1)`, material3 `var(--ki-typography-size-caption-2)`.
+- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-menu-meta-hover-bg`: Background behind shortcut hints on a hovered or focused action. Default: `var(--ki-surface-s3)`.
 - `--ki-menu-meta-hover-fg`: Foreground for shortcut hints on a hovered or focused action. Default: `var(--ki-text-supporting)`.
 - `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.

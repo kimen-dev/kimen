@@ -5587,7 +5587,7 @@
       ["menu-filter-icon-size","var(--ki-glyph-size-md)"],
       ["menu-focus-width","var(--ki-focus-ring-width)"],
       ["menu-touch-target","var(--ki-menu-layout-touch-row-min)"],
-      ["menu-meta-font-size","var(--ki-typography-size-caption-1)"],
+      ["menu-meta-font-size","var(--ki-typography-size-caption-2)"],
       ["menu-meta-line-height","var(--ki-typography-line-height-caption-2)"],
       ["menu-group-label-padding-block-start","var(--ki-space-md)"],
       ["menu-group-label-padding-block-end","var(--ki-space-xs)"],
