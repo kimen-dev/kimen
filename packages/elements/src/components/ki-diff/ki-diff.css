@@ -13,6 +13,7 @@
   color: var(--ki-diff-fg);
   border: var(--ki-code-border-width) solid var(--ki-code-border);
   border-radius: var(--ki-code-radius);
+  overflow: clip;
   font: var(--ki-code-font-size) / var(--ki-code-line-height) var(--ki-code-font-family);
 }
 

@@ -52,6 +52,24 @@ it('S4 restyles the frame through an authored token', async () => {
 
 const change = { old: 'start\nold\nend', new: 'start\nnew\nend', filename: 'palette.ts' };
 
+it('clips a final added row inside the frame when the footer is absent', async () => {
+  const element = mount({ old: 'before', new: 'after' });
+  await expect.element(page.getByRole('table')).toBeVisible();
+  const shadow = element.shadowRoot;
+  const frame = shadow?.querySelector('[part="frame"]');
+  if (!shadow || !frame) throw new Error('Missing diff frame');
+  const { left, right, bottom } = frame.getBoundingClientRect();
+  const inset = Number.parseFloat(getComputedStyle(frame).borderBlockEndWidth) + 1;
+  for (const [x, sign] of [
+    [left, 1],
+    [right, -1],
+  ] as const) {
+    const sample = (offset: number) => shadow.elementFromPoint(x + sign * offset, bottom - offset);
+    expect(sample(inset + 8)?.closest('tbody')).toBeTruthy();
+    expect(sample(inset)?.closest('tbody')).toBeFalsy();
+  }
+});
+
 it('S1 gives both replacement rows signs and old or new line numbers', async () => {
   mount(change);
   const body = page.getByRole('table').getByRole('rowgroup').last();

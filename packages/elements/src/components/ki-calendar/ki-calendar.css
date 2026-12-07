@@ -43,6 +43,8 @@ h2 {
 [part="grid"] {
   --_ki-calendar-columns: 7;
   --_ki-calendar-cell-padding: var(--ki-layout-spacing-xs);
+
+  overflow: clip;
 }
 
 [part="grid"]:is([data-view="month"], [data-view="week"]) {

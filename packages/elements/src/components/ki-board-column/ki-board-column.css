@@ -48,7 +48,7 @@ ki-icon-button {
 :host([data-board-drop="end"]) [part="lane"]::before {
   position: absolute;
   inset-block-end: 0;
-  inset-inline: 0;
+  inset-inline: var(--ki-board-column-padding);
   border-block-start: var(--ki-focus-ring-width) solid var(--ki-board-drop-color);
   content: "";
   pointer-events: none;
