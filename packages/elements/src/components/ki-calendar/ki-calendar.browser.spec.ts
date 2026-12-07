@@ -287,7 +287,7 @@ it.each(['month', 'week', 'day'] as const)(
   async (view) => {
     const element = calendar(`view="${view}"`) as HTMLKiCalendarElement;
     const title = 'Release review with the distributed engineering team';
-    element.style.inlineSize = '320px';
+    element.style.inlineSize = view === 'month' ? '720px' : '320px';
     element.events = [{ id: 'release', title, start: '2026-11-18T14:30', calendar: 'Engineering' }];
     const visible = view === 'month' ? `14:30 ${title}` : `${title}, 14:30, Engineering`;
     const details = view === 'month' ? ', Engineering' : '';
@@ -308,3 +308,20 @@ it.each(['month', 'week', 'day'] as const)(
     }
   },
 );
+
+it('S15 shows dots and a compact count at 320px with complete accessible names', async () => {
+  const element = calendar('style="inline-size: 320px"');
+  const event = page.getByRole('button', { name: /14:30 Release review/ });
+  await expect.element(event).toBeVisible();
+  expect(event.element().querySelector('.dot')?.checkVisibility()).toBe(true);
+  expect(event.element().querySelector('.compact-label')?.checkVisibility()).toBe(false);
+  const more = page.getByRole('button', { name: '+1 more' });
+  await expect.element(more).toBeVisible();
+  expect(more.element().querySelector('.more-count')?.checkVisibility()).toBe(true);
+  await more.click();
+  await expect.element(page.getByRole('button', { name: /Retro.*16:00/ })).toBeVisible();
+  element.style.inlineSize = '1000px';
+  await expect
+    .poll(() => event.element().querySelector('.compact-label')?.checkVisibility())
+    .toBe(true);
+});

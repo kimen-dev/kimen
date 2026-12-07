@@ -299,6 +299,38 @@
         "required": false,
         "type": null
       },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-spacing-md": {
         "default": null,
         "deprecatedSince": null,
@@ -307,10 +339,26 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-max-block-size": {
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null

@@ -99,6 +99,22 @@
         "required": false,
         "type": null
       },
+      "--ki-chip-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corners of an unselected, input or assist chip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-filter-bar-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -151,6 +167,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Surface corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null

@@ -772,3 +772,24 @@ it('uses a flat inline toolbar and gives zoom controls visible labels on hover',
   await expect.element(page.getByText('Zoom in', { exact: true })).toBeVisible();
   expect(view(element).querySelector('[part="view-controls"]')).toBe(bar.element());
 });
+
+it('S17 mirrors automatic step placement with the ports as direction changes', async () => {
+  fixture.innerHTML = `
+    <ki-workflow label="Urgent tickets" edges='[{"from":"ticket","to":"classify"}]'>
+      <ki-workflow-node id="ticket" type="Trigger">New ticket</ki-workflow-node>
+      <ki-workflow-node id="classify" type="Agent">Classify ticket</ki-workflow-node>
+    </ki-workflow>`;
+  const element = fixture.querySelector('ki-workflow');
+  if (!element) throw new Error('Missing workflow');
+  const gap = () =>
+    centre(port(element, 'classify', 'input')).x - centre(port(element, 'ticket', 'output')).x;
+  await expect.poll(gap).toBeGreaterThan(0);
+  fixture.dir = 'rtl';
+  try {
+    await expect.poll(gap).toBeLessThan(0);
+    await expect.poll(() => separation(element, false)).toBeLessThan(1);
+    await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  } finally {
+    fixture.removeAttribute('dir');
+  }
+});

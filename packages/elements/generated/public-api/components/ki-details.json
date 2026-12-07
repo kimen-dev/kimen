@@ -43,6 +43,30 @@
         "required": false,
         "type": null
       },
+      "--ki-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font weight used by the button component for font weight.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed secondary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-rest-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -59,10 +83,26 @@
         "required": false,
         "type": null
       },
+      "--ki-button-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-sm-height": {
         "default": null,
         "deprecatedSince": null,
         "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
         "replacement": null,
         "required": false,
         "type": null
@@ -231,14 +271,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Block inset of the summary.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-elevation-none": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Flat surfaces carry no resting shadow.",
         "replacement": null,
         "required": false,
         "type": null

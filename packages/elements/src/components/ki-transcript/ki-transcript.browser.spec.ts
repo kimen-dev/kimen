@@ -254,3 +254,10 @@ it('shows a visible inline-start marker only on the current cue across theme mod
     await emulation.emulateReducedMotion(null);
   }
 });
+
+it('uses the 13px input text size in transcript search', async () => {
+  mount();
+  const search = page.getByRole('searchbox');
+  await search.fill('Ready');
+  expect(getComputedStyle(search.element()).fontSize).toBe('13px');
+});

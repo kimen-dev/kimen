@@ -101,8 +101,6 @@
 @media (hover: hover) {
   [part="play"]:hover .control {
     --_ki-video-hover-shadow: var(--ki-effect-component-primary-hover-shadow);
-
-    transform: scale(1.02);
   }
 }
 
@@ -113,7 +111,6 @@
   --_ki-video-hover-shadow: none;
 
   box-shadow: var(--ki-effect-component-primary-default-shadow);
-  transform: scale(0.97);
 }
 
 .glyph {
@@ -130,6 +127,7 @@
 [part="play"]:focus-visible {
   outline: var(--ki-video-focus-ring-width) solid var(--ki-video-focus-ring-color);
   outline-offset: var(--ki-video-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 /* Dismissed facade (FR-002): input passes to the native player immediately;
@@ -182,6 +180,16 @@
 
   .control::before {
     transition: box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+  }
+
+  @media (hover: hover) {
+    [part="play"]:hover .control {
+      transform: scale(1.02);
+    }
+  }
+
+  [part="play"]:is(:active, [data-ki-pressed]) .control {
+    transform: scale(0.97);
   }
 
   /* Soft press exits on the accelerate curve. */

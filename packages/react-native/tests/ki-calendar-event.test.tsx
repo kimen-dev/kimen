@@ -6,7 +6,7 @@ import { KiCalendarEvent } from '@kimen/react-native/ki-calendar-event';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { dataView, renderData } from './data-support.js';
-import { state } from './support.js';
+import { first, hosts, state } from './support.js';
 
 const date = '2026-11-18';
 const event = (
@@ -108,4 +108,17 @@ it('S10 renders a declared month event as compact text with its localized date i
     }),
   ).toBeOnTheScreen();
   expect(screen.getByText('14:30 Release review').props.numberOfLines).toBe(1);
+});
+
+it('S15 retains the accessible event name when the narrow month displays only a mark', async () => {
+  await renderData(
+    <KiCalendar date={date} locale="en-GB">
+      {event}
+    </KiCalendar>,
+    groups,
+  );
+  const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
+  await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.queryByText('14:30 Release review')).toBeNull();
+  expect(screen.getByRole('button', { name: /14:30 Release review/ })).toBeOnTheScreen();
 });

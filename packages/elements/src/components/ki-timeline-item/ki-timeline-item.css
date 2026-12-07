@@ -64,6 +64,8 @@
 }
 
 .event-summary {
+  display: inline-flex;
+  gap: var(--ki-layout-spacing-xs);
   margin-block: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-xxs);
 }
 
@@ -83,13 +85,8 @@ summary {
   min-inline-size: var(--ki-density-target-min);
   max-inline-size: 100%;
   min-block-size: var(--ki-density-target-min);
-  align-content: center;
+  align-items: center;
   cursor: pointer;
-}
-
-summary:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
 }
 
 details:not([open]) .details-content {
@@ -110,4 +107,13 @@ details:not([open]) .details-content {
   summary:focus-visible {
     outline-color: CanvasText;
   }
+}
+
+.details-chevron {
+  flex: none;
+  font-size: var(--ki-button-sm-icon-size);
+}
+
+details[open] .details-chevron {
+  rotate: 180deg;
 }

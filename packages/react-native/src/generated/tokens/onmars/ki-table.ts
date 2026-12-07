@@ -9,7 +9,7 @@ const data = { base: [{
   "ki-table-caption-font-family": "Instrument Sans",
   "ki-table-cell-padding-inline": 12,
   "ki-table-fg": "#181613",
-  "ki-table-focus-radius": 2,
+  "ki-table-focus-radius": 6,
   "ki-table-focus-ring-color": "#bb4e2a",
   "ki-table-focus-ring-offset": 2,
   "ki-table-focus-ring-width": 2,

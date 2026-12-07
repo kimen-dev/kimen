@@ -81,6 +81,7 @@ ul {
   background: transparent;
   color: inherit;
   font: inherit;
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-medium)) var(--_ki-material3, var(--ki-typography-weight-body-normal));
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -115,13 +116,13 @@ ul {
   min-inline-size: 0;
 }
 
+.title {
+  overflow-wrap: anywhere;
+}
+
 .metadata {
   color: var(--ki-text-med-em);
   font-size: var(--ki-typography-size-caption-2);
-}
-
-.title,
-.metadata {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

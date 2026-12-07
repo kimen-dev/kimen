@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "terminal": {
+      "bg": {
+        "$value": "{ki.code.bg}"
+      }
+    }
+  }
+}

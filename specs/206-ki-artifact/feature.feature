@@ -65,3 +65,15 @@ Feature: ki-artifact inspect an artifact and its versions
     Given a focused revision button that reaches an endpoint
     When the host commits that revision
     Then focus is on the other revision control
+
+  # S12
+  Scenario: Revision arrows follow the reading direction
+    Given a middle revision is displayed in a right-to-left artifact
+    When the person reads the revision controls
+    Then Previous points right and Next points left
+
+  # S13
+  Scenario: Neighbouring revision actions have distinct touch targets
+    Given a middle revision is displayed in a narrow touch layout
+    When the person taps near the inside edge of Previous
+    Then the artifact requests the earlier revision

@@ -2,7 +2,7 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-stat-bg": "#f9f7f4",
+  "ki-stat-bg": "#ffffff",
   "ki-stat-border": "rgba(24, 22, 19, 0.1)",
   "ki-stat-border-width": 1,
   "ki-stat-delta-danger-fg": "#c21a45",
@@ -16,7 +16,7 @@ const data = { base: [{
   "ki-stat-label-line-height": 24,
   "ki-stat-label-size": 13,
   "ki-stat-padding": 12,
-  "ki-stat-radius": 12,
+  "ki-stat-radius": 14,
   "ki-stat-trend-gap": 2,
   "ki-stat-trend-size": 16,
   "ki-stat-value-fg": "#181613",

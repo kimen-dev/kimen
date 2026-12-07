@@ -5,6 +5,12 @@
         "$type": "dimension",
         "$value": "{ki.radius.big-component.xs}",
         "$description": "Confirmation shape on the Material 3 radius scale."
+      },
+      "bg": {
+        "$value": "{ki.surface.s1}"
+      },
+      "border": {
+        "$value": "{ki.outline.med-em}"
       }
     }
   }

@@ -240,3 +240,23 @@ it('S9: the open writing suggestions menu has a valid accessible name', async ()
   await expect.element(page.getByRole('menu', { name: 'Writing assistant' })).toBeVisible();
   await expectAccessible(fixture);
 });
+
+it('S10 opens the accepted rewrite provenance using the authored labels', async () => {
+  const { assistant } = mount();
+  assistant.aiLabel = 'Generated';
+  assistant.aiTriggerLabel = 'Generated: about the rewrite';
+  assistant.aiPopoverLabel = 'Rewrite provenance';
+  await expect
+    .element(page.getByRole('textbox', { name: 'Release summary' }))
+    .toHaveValue('Original text');
+  assistant.suggestion = 'Revised text';
+  await page.getByRole('button', { name: 'Accept suggestion' }).click();
+  const generated = page.getByRole('button', { name: 'Generated: about the rewrite' });
+  await generated.click();
+  const panel = page.getByRole('dialog', { name: 'Rewrite provenance' });
+  await expect.element(panel).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(generated).toHaveAttribute('aria-expanded', 'false');
+  await expect.element(panel).not.toBeInTheDocument();
+  await expect.poll(() => generated.element().matches(':focus')).toBe(true);
+});

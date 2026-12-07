@@ -1,3 +1,4 @@
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 // @spec:204-ki-diff
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -257,3 +258,13 @@ it.each(['unified', 'split'] as const)(
     });
   },
 );
+
+it('paints a flat onmars card surface', async () => {
+  mount();
+  const surface = () =>
+    fixture.querySelector('ki-diff')?.shadowRoot?.querySelector('[part="frame"]');
+  await expect.poll(surface).toBeTruthy();
+  const part = surface();
+  if (!part) throw new Error('Missing card surface');
+  expectCardSurface(part);
+});

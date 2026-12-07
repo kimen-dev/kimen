@@ -26,7 +26,7 @@ export interface KiDetailsToggleDetail {
  */
 @Component({
   tag: 'ki-details',
-  styleUrl: 'ki-details.css',
+  styleUrls: ['../../utils/disclosure-button.css', 'ki-details.css'],
   shadow: true,
 })
 export class KiDetails {

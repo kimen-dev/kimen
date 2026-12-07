@@ -436,7 +436,7 @@
 --ki-table-touch-target-min:var(--ki-layout-spacing-13xl);
 --ki-table-sort-gap:var(--ki-layout-spacing-xs);
 --ki-table-sort-glyph-size:var(--ki-layout-spacing-2xl);
---ki-table-focus-radius:var(--ki-corner-inline);
+--ki-table-focus-radius:var(--ki-button-xs-radius);
 --ki-table-focus-ring-color:var(--ki-focus-ring-color);
 --ki-table-focus-ring-width:var(--ki-focus-ring-width);
 --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);

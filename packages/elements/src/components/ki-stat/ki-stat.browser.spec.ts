@@ -1,3 +1,4 @@
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:088-ki-stat
 import tokensCss from '@kimen/tokens/css?raw';
@@ -268,4 +269,14 @@ it('S11 puts the trend at inline start in an RTL card', async () => {
       );
     })
     .toBe(true);
+});
+
+it('paints a flat onmars card surface', async () => {
+  mount();
+  const surface = () =>
+    fixture.querySelector('ki-stat')?.shadowRoot?.querySelector('[part="card"]');
+  await expect.poll(surface).toBeTruthy();
+  const part = surface();
+  if (!part) throw new Error('Missing card surface');
+  expectCardSurface(part);
 });

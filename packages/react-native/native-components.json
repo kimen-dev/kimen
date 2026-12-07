@@ -967,6 +967,7 @@
           "css:--ki-button-sm-font-size",
           "css:--ki-button-sm-height",
           "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-font-size",
           "css:--ki-button-xs-height",
           "css:--ki-button-xs-radius",
           "css:--ki-calendar-bg",
@@ -1178,8 +1179,10 @@
           "css:--ki-carousel-preview-min-inline-size",
           "css:--ki-carousel-radius",
           "css:--ki-control-border-width",
+          "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -1798,6 +1801,7 @@
           "css:--ki-code-radius",
           "css:--ki-code-string",
           "css:--ki-density-target-min",
+          "css:--ki-layout-touch-target",
           "css:--ki-typography-family-body"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -1975,6 +1979,7 @@
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -1993,7 +1998,8 @@
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-body-2",
           "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-visually-hidden-size"
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
@@ -2058,6 +2064,7 @@
           "css:--ki-typography-family-body",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -2152,6 +2159,8 @@
           "css:--ki-typography-letter-spacing-spaced-out",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "The native theme resolves these tokens."
@@ -2562,9 +2571,14 @@
       {
         "members": [
           "css:--ki-button-border-width",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-hover-bg",
           "css:--ki-button-secondary-neutral-rest-bg",
           "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-font-size",
           "css:--ki-button-sm-height",
+          "css:--ki-button-sm-padding-inline",
           "css:--ki-button-sm-radius",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
@@ -2586,7 +2600,6 @@
           "css:--ki-details-summary-hover-bg",
           "css:--ki-details-summary-hover-fg",
           "css:--ki-details-summary-padding-block",
-          "css:--ki-elevation-none",
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -3276,6 +3289,8 @@
       {
         "members": [
           "css:--ki-button-md-height",
+          "css:--ki-chip-radius",
+          "css:--ki-density-target-min",
           "css:--ki-filter-bar-bg",
           "css:--ki-filter-bar-divider-color",
           "css:--ki-filter-bar-fg",
@@ -3283,6 +3298,8 @@
           "css:--ki-filter-bar-padding-block",
           "css:--ki-filter-bar-padding-inline",
           "css:--ki-filter-bar-radius",
+          "css:--ki-focus-primary",
+          "css:--ki-layout-touch-target",
           "css:--ki-outline-hairline-width",
           "css:--ki-typography-family-body",
           "css:--ki-typography-size-body-1"
@@ -4604,6 +4621,7 @@
       },
       {
         "members": [
+          "css:--ki-button-ghost-neutral-active-bg",
           "css:--ki-button-ghost-neutral-disabled-bg",
           "css:--ki-button-ghost-neutral-disabled-border",
           "css:--ki-button-ghost-neutral-disabled-fg",
@@ -4616,6 +4634,7 @@
           "css:--ki-button-xs-radius",
           "css:--ki-control-border-width",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -4651,7 +4670,8 @@
           "css:--ki-typography-line-height-body-2",
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-2",
-          "css:--ki-typography-size-caption-2"
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "The native theme resolves these tokens."
       }
@@ -5400,6 +5420,7 @@
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-1",
           "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -5622,6 +5643,8 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-icon-button-sm-icon-size",
+          "css:--ki-input-font-size",
+          "css:--ki-input-font-size-touch",
           "css:--ki-menu-bg",
           "css:--ki-menu-border",
           "css:--ki-menu-border-width",
@@ -5961,10 +5984,24 @@
       },
       {
         "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-touch-target",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-standard",
           "css:--ki-reasoning-backdrop-filter",
@@ -6674,8 +6711,10 @@
       },
       {
         "members": [
+          "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -7074,7 +7113,11 @@
       },
       {
         "members": [
+          "css:--ki-button-xs-height",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -7455,8 +7498,11 @@
     "exclusions": [
       {
         "members": [
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-surface-transparent",
           "css:--ki-table-backdrop-filter",
           "css:--ki-table-bg",
@@ -7823,13 +7869,30 @@
       },
       {
         "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-icon-size",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-layout-spacing-md",
           "css:--ki-layout-spacing-xs",
           "css:--ki-layout-spacing-xxs",
+          "css:--ki-layout-touch-target",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
           "css:--ki-timeline-dot-backdrop-filter",
           "css:--ki-timeline-dot-bg",
           "css:--ki-timeline-dot-bg-image",
@@ -8034,9 +8097,26 @@
       {
         "members": [
           "css:--ki-badge-sm-height",
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-touch-target",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
           "css:--ki-tool-call-backdrop-filter",
           "css:--ki-tool-call-bg",
           "css:--ki-tool-call-bg-image",
@@ -8058,7 +8138,8 @@
           "css:--ki-tool-call-radius",
           "css:--ki-tool-call-transition-duration",
           "css:--ki-tool-call-transition-easing",
-          "css:--ki-typography-family-body"
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-line-height-caption-2"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
@@ -8916,6 +8997,7 @@
           "css:--ki-ai-label-sm-icon-size",
           "css:--ki-ai-label-sm-padding-inline",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -9134,6 +9216,7 @@
           "css:--ki-typography-size-title-1",
           "css:--ki-typography-size-title-2",
           "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views resolve tokens through the theme provider."

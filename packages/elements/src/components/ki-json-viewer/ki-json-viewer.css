@@ -76,6 +76,7 @@ li > ul {
 .disclosure:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 .disclosure ki-icon {
@@ -113,4 +114,22 @@ li > ul {
 .clipboard {
   display: inline-flex;
   margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure:is(:active, [data-ki-pressed]) {
+    transform: scale(0.98);
+  }
+}
+
+ki-copy-button::part(button) {
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+}
+
+@media (pointer: coarse) {
+  ki-copy-button::part(button) {
+    min-inline-size: var(--ki-layout-touch-target);
+    min-block-size: var(--ki-layout-touch-target);
+  }
 }

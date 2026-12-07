@@ -48,6 +48,9 @@
       "preview-shadow": {
         "$value": "{ki.elevation.e1}",
         "$description": "Subtle elevation of the citation preview in Material 3."
+      },
+      "preview-radius": {
+        "$value": "{ki.source-reference.card-radius}"
       }
     }
   }

@@ -137,6 +137,15 @@
   outline-offset: var(--ki-focus-ring-offset);
 }
 
+[part="trigger"]:focus-visible,
+[part="revert"]:focus-visible {
+  box-shadow: var(--ki-focus-primary);
+}
+
+[part="popover"]:focus-visible {
+  box-shadow: var(--ki-ai-label-popover-shadow), var(--ki-focus-primary);
+}
+
 [part="explanation"],
 [part="metadata"] {
   margin: 0;

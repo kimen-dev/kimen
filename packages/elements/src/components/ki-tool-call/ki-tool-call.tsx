@@ -35,7 +35,11 @@ type KiToolCallStatus = KiToolCall['status'];
  * @part error - Error section for failed calls.
  * @part retry - Opt-in action button for failed calls.
  */
-@Component({ tag: 'ki-tool-call', styleUrl: 'ki-tool-call.css', shadow: true })
+@Component({
+  tag: 'ki-tool-call',
+  styleUrls: ['../../utils/disclosure-button.css', 'ki-tool-call.css'],
+  shadow: true,
+})
 export class KiToolCall {
   @Element() private host!: HTMLElement;
 

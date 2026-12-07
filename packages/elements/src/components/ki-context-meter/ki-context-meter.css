@@ -21,7 +21,7 @@
   color: var(--ki-context-meter-trigger-fg);
   font: inherit;
   font-size: var(--ki-button-sm-font-size);
-  font-weight: var(--ki-typography-weight-body-semibold);
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-medium)) var(--_ki-material3, var(--ki-typography-weight-body-semibold));
   cursor: pointer;
 }
 

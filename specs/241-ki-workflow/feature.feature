@@ -105,3 +105,10 @@ Feature: Inspect and edit a workflow
     When the workflow opens
     Then both steps are visible in reading order
     And the user can switch to the canvas
+
+  # S17
+  Scenario: Automatic positions and ports follow the reading direction
+    Given two connected steps are declared without coordinates
+    When their container changes to right-to-left
+    Then the first step moves to the right of the second
+    And the connection joins their facing ports

@@ -163,6 +163,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-toggle-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rounded rectangle shape for an unselected text toggle button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-body-padding": {
         "default": null,
         "deprecatedSince": null,

@@ -94,6 +94,10 @@ h2 {
   padding: var(--_ki-calendar-cell-padding);
 }
 
+[data-view="month"] .cell {
+  container-type: inline-size;
+}
+
 .cell + .cell {
   border-inline-start: var(--ki-control-border-width) solid var(--ki-calendar-line-color);
 }
@@ -196,9 +200,31 @@ h2 {
 }
 
 .more {
-  display: block;
+  display: grid;
+  place-items: center;
   color: var(--ki-text-supporting);
-  overflow-wrap: anywhere;
+}
+
+.more-count {
+  display: none;
+}
+
+/* Once a cell cannot show the time next to its dot, keep the mark and count. */
+@container (inline-size < 3.5rem) {
+  .action:has(> .compact-label) {
+    justify-content: center;
+  }
+
+  .action > .compact-label,
+  .more > .more-label {
+    display: none;
+  }
+
+  .more > .more-count {
+    display: block;
+    font-size: var(--ki-button-xs-font-size);
+    white-space: nowrap;
+  }
 }
 
 .overflow {

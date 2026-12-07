@@ -3,7 +3,7 @@
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { KiCalendar } from '@kimen/react-native/ki-calendar';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { first, hosts, state, styles } from './support.js';
@@ -181,4 +181,16 @@ it('S10 shows one compact localized line with the complete spoken name', async (
   ).toBeOnTheScreen();
   const line = screen.getByText('14:30 Release review');
   expect(line.props).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' });
+});
+
+it('S15 shows dots and a compact count in a narrow month with complete accessible names', async () => {
+  await renderData(<KiCalendar date={date} locale="en-GB" events={eventData} />, groups);
+  const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
+  await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.queryByText('14:30 Release review')).toBeNull();
+  expect(screen.getByRole('button', { name: /14:30 Release review/ })).toBeOnTheScreen();
+  const more = screen.getByRole('button', { name: '+1 more' });
+  expect(within(more).getByText('1')).toBeOnTheScreen();
+  await fireEvent.press(more);
+  expect(screen.getByRole('button', { name: /Planning, 16:00/ })).toBeOnTheScreen();
 });

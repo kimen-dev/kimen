@@ -33,7 +33,7 @@ The card's objects stay typed JavaScript data. Edges additionally accept JSON fo
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S4, S6–S12, S15, S16 | |
+| Core behavior | S1, S2, S4, S6–S12, S15, S16, S17 | |
 | Keyboard path | S2–S5, S7, S10–S12 | |
 | Assistive-tech outcome | S4, S5, S10, S13 | |
 | Form participation | N/A | A graph is application state. |
@@ -149,4 +149,11 @@ Feature: Inspect and edit a workflow
     When the workflow opens
     Then both steps are visible in reading order
     And the user can switch to the canvas
+
+  # S17
+  Scenario: Automatic positions and ports follow the reading direction
+    Given two connected steps are declared without coordinates
+    When their container changes to right-to-left
+    Then the first step moves to the right of the second
+    And the connection joins their facing ports
 ```

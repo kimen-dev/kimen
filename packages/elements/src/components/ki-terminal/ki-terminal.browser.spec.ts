@@ -1,3 +1,4 @@
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 // @spec:205-ki-terminal
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, type Mock, vi } from 'vitest';
@@ -111,4 +112,14 @@ it('S6 paints ANSI text and displays markup literally', async () => {
     getComputedStyle(page.getByRole('region', { name: 'Output' }).element()).color,
   );
   expect(terminal.shadowRoot?.querySelector('img')).toBeNull();
+});
+
+it('paints a flat onmars card surface', async () => {
+  mount();
+  const surface = () =>
+    fixture.querySelector('ki-terminal')?.shadowRoot?.querySelector('[part="frame"]');
+  await expect.poll(surface).toBeTruthy();
+  const part = surface();
+  if (!part) throw new Error('Missing card surface');
+  expectCardSurface(part);
 });
