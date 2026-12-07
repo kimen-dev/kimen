@@ -79,6 +79,7 @@ function exampleValue(constraint: CatalogPropConstraint): boolean | number | str
     case 'chart-scale-measure':
     case 'chart-measure':
     case 'chart-quantity':
+    case 'chart-size':
       return '{"field":"value","type":"quantitative"}';
     case 'chart-color':
     case 'chart-field':

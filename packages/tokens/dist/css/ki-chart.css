@@ -64,6 +64,9 @@
 --ki-chart-description-gap:var(--ki-space-xxs);
 --ki-chart-ranked-radius:var(--ki-button-sm-radius);
 --ki-chart-ranked-row-size:var(--ki-button-sm-height);
+--ki-chart-ranked-default:var(--ki-chart-1);
+--ki-chart-horizontal-grid:var(--ki-surface-transparent);
+--ki-chart-disclosure-style-scale:var(--ki-scale-unit);
 --ki-data-graphic-stroke:var(--ki-chart-metric-stroke);
 --ki-data-graphic-sparkline-stroke:var(--ki-chart-metric-sparkline-stroke);
 --ki-data-graphic-dot:var(--ki-chart-metric-dot);

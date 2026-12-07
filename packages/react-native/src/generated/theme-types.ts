@@ -1123,6 +1123,7 @@ export interface NativeComponentTokens {
   readonly "ki-chart-border-color": string;
   readonly "ki-chart-border-width": number;
   readonly "ki-chart-description-gap": number;
+  readonly "ki-chart-disclosure-style-scale": number;
   readonly "ki-chart-div-above": string;
   readonly "ki-chart-div-below": string;
   readonly "ki-chart-div-mid": string;
@@ -1130,6 +1131,7 @@ export interface NativeComponentTokens {
   readonly "ki-chart-fg": string;
   readonly "ki-chart-gap": number;
   readonly "ki-chart-grid": string;
+  readonly "ki-chart-horizontal-grid": string;
   readonly "ki-chart-label": string;
   readonly "ki-chart-label-gap": number;
   readonly "ki-chart-line-width": number;
@@ -1143,6 +1145,7 @@ export interface NativeComponentTokens {
   readonly "ki-chart-neutral": string;
   readonly "ki-chart-padding": number;
   readonly "ki-chart-radius": number;
+  readonly "ki-chart-ranked-default": string;
   readonly "ki-chart-ranked-radius": number;
   readonly "ki-chart-ranked-row-size": number;
   readonly "ki-chart-section-gap": number;

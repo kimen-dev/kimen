@@ -221,6 +221,7 @@ function usableValue(name: string, profile: ChartPlotProfile): unknown {
     'chart-statuses': { ok: { label: 'On track', tone: 'success' } },
     'chart-color': { field: 'group' },
     'chart-field': { field: 'status' },
+    'chart-size': quantity,
     'chart-axes': axes,
     'chart-domain': [0, 10],
     'chart-line': { field: 'other', label: 'Comparison' },

@@ -1565,7 +1565,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly size: {
           readonly type: "string";
-          readonly structured: "chart-field";
+          readonly structured: "chart-size";
           readonly description: "Scatter field for dot area. Omit for fixed-size dots.";
         };
         readonly "source-label": {

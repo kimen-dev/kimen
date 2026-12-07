@@ -291,6 +291,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-label-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "4px inline padding within the label. The layout compensates for it to preserve the configured icon gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-padding-block": {
         "default": null,
         "deprecatedSince": null,
@@ -307,10 +315,34 @@
         "required": false,
         "type": null
       },
+      "--ki-button-quaternary-neutral-active-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Edge of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-quaternary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border color of the quaternary neutral button on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -451,6 +483,14 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-disclosure-style-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale for the disclosure geometry and motion adjustments.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-dot-size": {
         "default": null,
         "deprecatedSince": null,
@@ -479,6 +519,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Grid ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-chart-horizontal-grid": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Vertical value guides for horizontal bars.",
         "replacement": null,
         "required": false,
         "type": null
@@ -531,6 +579,14 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-ranked-default": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Undifferentiated ranking fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-ranked-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -575,6 +631,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Tooltip width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
         "replacement": null,
         "required": false,
         "type": null
@@ -639,6 +711,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Underline thickness under a hover-capable pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -839,6 +935,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

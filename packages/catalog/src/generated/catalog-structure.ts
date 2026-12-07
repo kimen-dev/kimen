@@ -644,7 +644,7 @@ export const catalogStructure: Catalog = {
         "range-label": {"type":"string","description":"","default":"Range"},
         "reference-label": {"type":"string","description":"","default":"Reference value"},
         "share-label": {"type":"string","description":"","default":"Share"},
-        "size": {"type":"string","structured":"chart-field","description":""},
+        "size": {"type":"string","structured":"chart-size","description":""},
         "source-label": {"type":"string","description":"","default":"Source"},
         "stacked": {"type":"boolean","description":"","default":false},
         "statuses": {"type":"string","structured":"chart-statuses","description":""},

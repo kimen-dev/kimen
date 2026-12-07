@@ -16,6 +16,7 @@ const data = { base: [{
   "ki-chart-border-color": "#e7e0ec",
   "ki-chart-border-width": 1,
   "ki-chart-description-gap": 2,
+  "ki-chart-disclosure-style-scale": 0,
   "ki-chart-div-above": "#bc4c26",
   "ki-chart-div-below": "#1a9a8a",
   "ki-chart-div-mid": "#767676",
@@ -23,6 +24,7 @@ const data = { base: [{
   "ki-chart-fg": "#1d1b20",
   "ki-chart-gap": 8,
   "ki-chart-grid": "#e7e0ec",
+  "ki-chart-horizontal-grid": "#e7e0ec",
   "ki-chart-label": "#49454f",
   "ki-chart-label-gap": 6,
   "ki-chart-line-width": 2,
@@ -36,6 +38,7 @@ const data = { base: [{
   "ki-chart-neutral": "#8a847c",
   "ki-chart-padding": 20,
   "ki-chart-radius": 12,
+  "ki-chart-ranked-default": "#8a847c",
   "ki-chart-ranked-radius": 9999,
   "ki-chart-ranked-row-size": 32,
   "ki-chart-section-gap": 12,
@@ -50,8 +53,8 @@ const data = { base: [{
   "ki-chart-tooltip-width": 288,
   "ki-contrast-more-chart-axis": "#79747e",
   "ki-contrast-more-chart-grid": "#79747e",
-}, {}], dark: [{"ki-chart-1":"#dd6f48","ki-chart-2":"#33b3a1","ki-chart-3":"#7088de","ki-chart-4":"#d46d92","ki-chart-5":"#bf8c2c","ki-chart-6":"#3d95c8","ki-chart-7":"#4caa6a","ki-chart-8":"#9b74c6","ki-chart-axis":"#49454f","ki-chart-bg":"#1d1b20","ki-chart-border-color":"#36343b","ki-chart-div-above":"#dd6f48","ki-chart-div-below":"#33b3a1","ki-chart-div-mid":"#808080","ki-chart-fg":"#e6e0e9","ki-chart-grid":"#36343b","ki-chart-label":"#cac4d0","ki-chart-neutral":"#7d776f","ki-chart-seq-1":"#3a221a","ki-chart-seq-2":"#5c2f20","ki-chart-seq-3":"#8a3d24","ki-chart-seq-4":"#b9522f","ki-chart-seq-5":"#dd6f48","ki-chart-seq-6":"#f0a184","ki-contrast-more-chart-axis":"#938f99","ki-contrast-more-chart-grid":"#938f99"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-chart-axis":"#79747e","ki-chart-grid":"#79747e"},{}],
-  "dark/default/contrast-more": [{"ki-chart-axis":"#938f99","ki-chart-grid":"#938f99"},{}],
+}, {}], dark: [{"ki-chart-1":"#dd6f48","ki-chart-2":"#33b3a1","ki-chart-3":"#7088de","ki-chart-4":"#d46d92","ki-chart-5":"#bf8c2c","ki-chart-6":"#3d95c8","ki-chart-7":"#4caa6a","ki-chart-8":"#9b74c6","ki-chart-axis":"#49454f","ki-chart-bg":"#1d1b20","ki-chart-border-color":"#36343b","ki-chart-div-above":"#dd6f48","ki-chart-div-below":"#33b3a1","ki-chart-div-mid":"#808080","ki-chart-fg":"#e6e0e9","ki-chart-grid":"#36343b","ki-chart-horizontal-grid":"#36343b","ki-chart-label":"#cac4d0","ki-chart-neutral":"#7d776f","ki-chart-ranked-default":"#7d776f","ki-chart-seq-1":"#3a221a","ki-chart-seq-2":"#5c2f20","ki-chart-seq-3":"#8a3d24","ki-chart-seq-4":"#b9522f","ki-chart-seq-5":"#dd6f48","ki-chart-seq-6":"#f0a184","ki-contrast-more-chart-axis":"#938f99","ki-contrast-more-chart-grid":"#938f99"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-chart-axis":"#79747e","ki-chart-grid":"#79747e","ki-chart-horizontal-grid":"#79747e"},{}],
+  "dark/default/contrast-more": [{"ki-chart-axis":"#938f99","ki-chart-grid":"#938f99","ki-chart-horizontal-grid":"#938f99"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-chart", data);

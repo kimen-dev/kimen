@@ -100,7 +100,7 @@
       "returns-label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
+        "description": "Override the scene's return heading. Uses the authored label when omitted.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -183,6 +183,46 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene connector.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-control-density-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale applied to the density offset for playback controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-control-glyph-press": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Playback control glyph press transform.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-control-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Playback control hover fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-control-press-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Playback control press fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-control-press-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Playback control press scale.",
         "replacement": null,
         "required": false,
         "type": null
@@ -959,7 +999,7 @@
       "returnsLabel": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Override the scene's return heading. Falls back to the authored label or \"Returns\".",
+        "description": "Override the scene's return heading. Uses the authored label when omitted.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
