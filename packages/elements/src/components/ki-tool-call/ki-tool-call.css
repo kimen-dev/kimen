@@ -33,7 +33,6 @@
 }
 
 summary[part="summary"] {
-  --_ki-summary-radius: inherit;
   --_ki-summary-padding-block: var(--ki-tool-call-gap);
   --_ki-summary-padding-inline: var(--ki-tool-call-padding);
 
@@ -41,6 +40,7 @@ summary[part="summary"] {
   -webkit-user-select: none;
   user-select: none;
   grid-template-columns: auto minmax(0, 1fr) fit-content(50%) auto;
+  border-radius: var(--_ki-onmars, var(--ki-button-sm-radius)) var(--_ki-material3, inherit);
   list-style: none;
   cursor: pointer;
 }

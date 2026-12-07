@@ -440,3 +440,22 @@ it('S38 uses the scene return heading in a Spanish explainer', async () => {
     'Retornos',
   );
 });
+
+it('uses the inherited glyph transform during a playback control press', async () => {
+  const scope = document.createElement('section');
+  const sheet = document.createElement('style');
+  sheet.textContent = base;
+  scope.append(sheet);
+  scope.style.setProperty('--ki-motion-transform-control-icon-press', 'scale(0.75)');
+  document.body.append(scope);
+  const host = await mount(create(), scope);
+  const control = host.shadowRoot?.querySelector('.controls > button:enabled');
+  const glyph = control?.querySelector('svg');
+  if (!control || !glyph) throw new Error('Expected an enabled playback control with a glyph');
+  control.setAttribute('data-ki-pressed', '');
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    expect(getComputedStyle(glyph).transform).toBe('matrix(0.75, 0, 0, 0.75, 0, 0)');
+  } else {
+    expect(getComputedStyle(glyph).transform).toBe('none');
+  }
+});

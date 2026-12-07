@@ -69,7 +69,7 @@
 
 .controls {
   --_target: var(--ki-density-target-min);
-  --_hover: var(--_ki-onmars, var(--ki-button-quaternary-neutral-hover-bg)) var(--_ki-material3, var(--ki-icon-button-outline-hover-bg));
+  --_hover-overlay: var(--_ki-onmars, var(--ki-surface-hover-overlay)) var(--_ki-material3, transparent);
   --_icon-target: max(
     var(--_target),
     calc(
@@ -161,13 +161,13 @@
 }
 
 @media (hover: hover) {
-  .steps button:hover {
-    background-color: var(--_hover);
+  .controls button:enabled:hover:not(:active, [data-ki-pressed]) {
+    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+    background-image: linear-gradient(var(--_hover-overlay), var(--_hover-overlay));
   }
 
   .controls > button:enabled:hover:not(:active, [data-ki-pressed]) {
     border-color: var(--ki-icon-button-outline-hover-border, var(--ki-outline-control-hover));
-    background-color: var(--_hover);
     color: var(--ki-icon-button-outline-hover-fg, var(--ki-text-high-em));
   }
 }
@@ -179,7 +179,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .controls button {
     transition:
-      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
       border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
       transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
@@ -190,7 +190,7 @@
 
   .controls button:enabled:is(:active, [data-ki-pressed]) svg,
   .steps button:enabled:is(:active, [data-ki-pressed])::before {
-    transform: var(--_ki-onmars, none) var(--_ki-material3, scale(0.92));
+    transform: var(--ki-motion-transform-control-icon-press);
   }
 }
 

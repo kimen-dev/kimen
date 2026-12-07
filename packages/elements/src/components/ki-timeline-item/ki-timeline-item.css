@@ -64,8 +64,6 @@
 }
 
 .event-summary {
-  display: inline-flex;
-  gap: var(--ki-layout-spacing-xs);
   margin-block: var(--ki-layout-spacing-xs) var(--ki-layout-spacing-xxs);
 }
 
@@ -77,6 +75,8 @@ time {
 }
 
 summary {
+  display: inline-flex;
+  gap: var(--ki-layout-spacing-xs);
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
