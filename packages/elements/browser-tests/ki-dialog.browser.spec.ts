@@ -5,7 +5,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // what is asserted), never internals (Art. III). mock-doc has no showModal,
 // top layer, inertness, Escape close requests, or ::backdrop.
 import tokensCss from '@kimen/tokens/css?raw';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiAlert } from '../dist/components/ki-alert.js';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
@@ -195,84 +195,87 @@ describe('S6 S14 focus and contrast during modal entry', () => {
     ),
   );
 
+  afterAll(async () => {
+    await browserCommands.emulateReducedMotion(null);
+    cleanup();
+  });
+
   it.each(cases)(
     '$theme $scheme, reduced motion $reduced, fullscreen $fullscreen',
     async ({ theme, scheme, reduced, fullscreen }) => {
-      cleanup();
+      // Keep the previous closed shadow root connected while changing the
+      // preference. WebKit otherwise retains the old shadow media styles.
       await browserCommands.emulateReducedMotion(reduced ? 'reduce' : null);
-      try {
-        ensureMaterial3Tokens();
-        document.documentElement.dataset.kiTheme = theme;
-        document.documentElement.dataset.kiColorScheme = scheme;
-        const opener = document.createElement('button');
-        opener.textContent = 'Review';
-        document.body.append(opener);
-        const el = await mountDialog(
-          { fullscreen },
-          document.body,
-          '<p>Review the decision.</p><ki-button slot="footer" variant="quaternary" autofocus>Cancel</ki-button>',
-        );
-        const dialog = internalDialog(el);
-        const button = requireEl(el, 'ki-button');
-        await waitFor(() => Boolean(button.shadowRoot?.querySelector('button')), 'action rendered');
-        const shadow = button.shadowRoot;
-        if (!shadow) throw new Error('Cancel action did not render');
-        const action = requireEl(shadow, 'button');
-        let opacityAtFocus: string | undefined;
-        action.addEventListener(
-          'focus',
+      await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(reduced);
+      cleanup();
+      ensureMaterial3Tokens();
+      document.documentElement.dataset.kiTheme = theme;
+      document.documentElement.dataset.kiColorScheme = scheme;
+      const opener = document.createElement('button');
+      opener.textContent = 'Review';
+      document.body.append(opener);
+      const el = await mountDialog(
+        { fullscreen },
+        document.body,
+        '<p>Review the decision.</p><ki-button slot="footer" variant="quaternary" autofocus>Cancel</ki-button>',
+      );
+      const dialog = internalDialog(el);
+      const button = requireEl(el, 'ki-button');
+      await waitFor(() => Boolean(button.shadowRoot?.querySelector('button')), 'action rendered');
+      const shadow = button.shadowRoot;
+      if (!shadow) throw new Error('Cancel action did not render');
+      const action = requireEl(shadow, 'button');
+      let opacityAtFocus: string | undefined;
+      action.addEventListener(
+        'focus',
+        () => {
+          opacityAtFocus = getComputedStyle(dialog).opacity;
+        },
+        { once: true },
+      );
+
+      const frames = new Promise<Animation[]>((resolve) => {
+        opener.addEventListener(
+          'click',
           () => {
-            opacityAtFocus = getComputedStyle(dialog).opacity;
+            void el.show();
+            requestAnimationFrame(() => {
+              const animations = dialog.getAnimations();
+              for (const animation of animations) animation.pause();
+              resolve(animations);
+            });
           },
           { once: true },
         );
+      });
+      opener.focus();
+      await userEvent.keyboard('{Enter}');
+      const animations = await frames;
 
-        const frames = new Promise<Animation[]>((resolve) => {
-          opener.addEventListener(
-            'click',
-            () => {
-              void el.show();
-              requestAnimationFrame(() => {
-                const animations = dialog.getAnimations();
-                for (const animation of animations) animation.pause();
-                resolve(animations);
-              });
-            },
-            { once: true },
-          );
-        });
-        opener.focus();
-        await userEvent.keyboard('{Enter}');
-        const animations = await frames;
-
-        expect(opacityAtFocus, 'opacity when the action first receives focus').toBe('1');
-        for (const progress of [0, 0.5]) {
-          for (const animation of animations) {
-            animation.currentTime = Number(animation.effect?.getTiming().duration) * progress;
-          }
-          expect(activeElementDeep(), 'focused action').toBe(action);
-          expect(getComputedStyle(dialog).opacity, 'panel opacity').toBe('1');
-          expect(textRatio(action), 'action text contrast').toBeGreaterThanOrEqual(4.5);
-          const outline = getComputedStyle(action);
-          expect(outline.outlineStyle).toBe('solid');
-          expect(parseFloat(outline.outlineWidth)).toBeGreaterThan(0);
-          const surface = surfaceOf(dialog);
-          expect(
-            contrast(over(parseColor(outline.outlineColor), surface), surface),
-          ).toBeGreaterThanOrEqual(3);
-          expect(getComputedStyle(dialog).translate === 'none').toBe(reduced);
-          expect(getComputedStyle(dialog).scale === 'none').toBe(reduced);
+      expect(opacityAtFocus, 'opacity when the action first receives focus').toBe('1');
+      for (const progress of [0, 0.5]) {
+        for (const animation of animations) {
+          animation.currentTime = Number(animation.effect?.getTiming().duration) * progress;
         }
-
-        for (const animation of animations) animation.finish();
-        const closed = nextClose(el);
-        await userEvent.keyboard('{Escape}');
-        await closed;
-        await expect.poll(() => document.activeElement).toBe(opener);
-      } finally {
-        cleanup();
-        await browserCommands.emulateReducedMotion(null);
+        expect(activeElementDeep(), 'focused action').toBe(action);
+        expect(getComputedStyle(dialog).opacity, 'panel opacity').toBe('1');
+        expect(textRatio(action), 'action text contrast').toBeGreaterThanOrEqual(4.5);
+        const outline = getComputedStyle(action);
+        expect(outline.outlineStyle).toBe('solid');
+        expect(parseFloat(outline.outlineWidth)).toBeGreaterThan(0);
+        const surface = surfaceOf(dialog);
+        expect(
+          contrast(over(parseColor(outline.outlineColor), surface), surface),
+        ).toBeGreaterThanOrEqual(3);
+        expect(getComputedStyle(dialog).translate === 'none').toBe(reduced);
+        expect(getComputedStyle(dialog).scale === 'none').toBe(reduced);
       }
+
+      for (const animation of animations) animation.finish();
+      const closed = nextClose(el);
+      await userEvent.keyboard('{Escape}');
+      await closed;
+      await expect.poll(() => document.activeElement).toBe(opener);
     },
   );
 });
@@ -1417,7 +1420,7 @@ describe('ki-dialog in a real browser', () => {
 
   async function withNativeDialog<T>(
     host: HTMLElement,
-    observe: (after: HTMLElement) => Promise<T>,
+    observe: (after: HTMLElement) => T | Promise<T>,
   ): Promise<T> {
     const native = document.createElement('dialog');
     const content = [...host.childNodes];
@@ -1599,7 +1602,7 @@ describe('ki-dialog in a real browser', () => {
     const el = await mountDialog(
       {},
       document.body,
-      '<div id="group" tabindex="0"><button>Continue</button></div>',
+      '<div id="group" tabindex="0"><button tabindex="0">Continue</button></div>',
     );
     await openDialog(el);
     const group = requireEl(el, '#group');
@@ -1704,7 +1707,37 @@ describe('ki-dialog in a real browser', () => {
     await tabTo(last, true);
   });
 
-  async function traverseMediaControls(player: HTMLMediaElement, backward: boolean): Promise<void> {
+  async function nativePlayerHasInternalStops(player: HTMLMediaElement): Promise<boolean> {
+    const holder = document.createElement('div');
+    const before = document.createElement('input');
+    const after = document.createElement('input');
+    const reference = player.cloneNode() as HTMLMediaElement;
+    reference.tabIndex = 0;
+    holder.append(before, reference, after);
+    return withNativeDialog(holder, async () => {
+      await waitFor(
+        () => reference.readyState >= HTMLMediaElement.HAVE_METADATA,
+        'native reference',
+      );
+      const internalStops = [];
+      for (const [start, backward] of [
+        [before, false],
+        [after, true],
+      ] as const) {
+        start.focus();
+        await tabTo(reference, backward);
+        await userEvent.tab({ shift: backward });
+        internalStops.push(activeElementDeep() === reference);
+      }
+      return internalStops.some(Boolean);
+    });
+  }
+
+  async function traverseMediaControls(
+    player: HTMLMediaElement,
+    backward: boolean,
+    hasInternalStops: boolean,
+  ): Promise<void> {
     const focusedControl = (nodes: Awaited<ReturnType<typeof browserCommands.accessibilityTree>>) =>
       nodes?.find(({ focused, role }) => focused && /^(button|slider|toggleButton)$/u.test(role));
     const tree = await browserCommands.accessibilityTree();
@@ -1729,7 +1762,11 @@ describe('ki-dialog in a real browser', () => {
       }
       await userEvent.tab({ shift: backward });
     }
-    expect(visitedControl, 'Tab reaches an operable native media control').toBe(true);
+    // Some native players expose only their host stop. Compare with the
+    // same player outside the Kimen modal before requiring an internal stop.
+    if (tree || hasInternalStops) {
+      expect(visitedControl, 'Tab reaches an operable native media control').toBe(true);
+    }
   }
 
   it.each(['audio', 'video'] as const)(
@@ -1764,6 +1801,7 @@ describe('ki-dialog in a real browser', () => {
           }
           return entries;
         });
+        const hasInternalStops = await nativePlayerHasInternalStops(player);
         await openDialog(el);
 
         for (const [direction, backward] of [false, true].entries()) {
@@ -1777,7 +1815,7 @@ describe('ki-dialog in a real browser', () => {
           action.addEventListener('keydown', observeTab);
           await tabTo(player, backward);
           expect(defaultTab).toBe(nativeEntries[direction]);
-          await traverseMediaControls(player, backward);
+          await traverseMediaControls(player, backward, hasInternalStops);
           expect(activeElementDeep()).toBe(action);
         }
         await el.close();
@@ -1799,6 +1837,7 @@ describe('ki-dialog in a real browser', () => {
     if (!player) throw new Error('Missing native player');
     const details = requireEl(el, '#details');
     const next = requireEl(el, '#continue');
+    const hasInternalStops = await nativePlayerHasInternalStops(player);
     await openDialog(el);
     await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
 
@@ -1815,12 +1854,12 @@ describe('ki-dialog in a real browser', () => {
     details.focus();
     try {
       await tabTo(player);
-      await traverseMediaControls(player, false);
+      await traverseMediaControls(player, false, hasInternalStops);
       expect(activeElementDeep()).toBe(next);
       await tabTo(details);
       await tabTo(next, true);
       await tabTo(player, true);
-      await traverseMediaControls(player, true);
+      await traverseMediaControls(player, true, hasInternalStops);
       expect(activeElementDeep()).toBe(details);
       expect(temporaryStops).toEqual([]);
     } finally {
@@ -1846,11 +1885,12 @@ describe('ki-dialog in a real browser', () => {
       const player = el.querySelector('audio');
       if (!player) throw new Error('Missing native player');
       const action = requireEl(el, 'button');
+      const hasInternalStops = await nativePlayerHasInternalStops(player);
       await openDialog(el);
       await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
       action.focus();
       await tabTo(player, backward);
-      await traverseMediaControls(player, backward);
+      await traverseMediaControls(player, backward, hasInternalStops);
       await expect.poll(() => activeElementDeep()).toBe(action);
     },
   );
@@ -1879,6 +1919,7 @@ describe('ki-dialog in a real browser', () => {
     await el.querySelector('img')?.decode();
     await waitFor(() => player.readyState >= HTMLMediaElement.HAVE_METADATA, 'player has loaded');
     const order = await nativeTabOrder(el, start, [player, area, end]);
+    const hasInternalStops = await nativePlayerHasInternalStops(player);
     await openDialog(el);
 
     for (const backward of [false, true]) {
@@ -1886,7 +1927,7 @@ describe('ki-dialog in a real browser', () => {
       const targets = backward ? [...order].reverse() : order;
       for (const target of [...targets, start]) {
         if (activeElementDeep() === player) {
-          await traverseMediaControls(player, backward);
+          await traverseMediaControls(player, backward, hasInternalStops);
           expect(activeElementDeep()).toBe(target);
         } else {
           await tabTo(target, backward);
@@ -1924,19 +1965,27 @@ describe('ki-dialog in a real browser', () => {
       const area = requireEl(root, 'area');
       const button = requireEl(el, 'button');
       const details = requireEl(root, 'button');
-      // Blink does not associate an image map inside a shadow root. The light
-      // DOM fixture must reach its area in every engine.
-      const order = await nativeTabOrder(
-        el,
-        button,
-        [area, details],
-        tree === 'shadow' ? area : undefined,
-      );
+      // Check whether the native map can take focus in its own tree. Use a
+      // light DOM reference for order because native traversal can stall at
+      // a mapped image that is inside nested shadow roots.
+      const takesFocus = await withNativeDialog(el, () => {
+        area.focus();
+        return activeElementDeep() === area;
+      });
+      const reference = document.createElement('div');
+      const children = [...root.childNodes];
+      container.replaceWith(reference);
+      reference.append(...children);
+      const order = await nativeTabOrder(el, button, [area, details]);
+      root.append(...children);
+      reference.replaceWith(container);
+      if (tree === 'light') expect(takesFocus).toBe(true);
       await openDialog(el);
       button.focus();
-      for (const target of order) await tabTo(target);
+      const available = order.filter((target) => takesFocus || target !== area);
+      for (const target of available) await tabTo(target);
       await tabTo(button);
-      for (const target of [...order].reverse()) await tabTo(target, true);
+      for (const target of [...available].reverse()) await tabTo(target, true);
       await tabTo(button, true);
     },
   );

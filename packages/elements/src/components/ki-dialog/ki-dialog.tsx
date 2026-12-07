@@ -29,6 +29,7 @@ import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shad
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
   findStopInDirection,
+  hasImageMapLayoutBox,
   isNativePlayer,
   resolveDialogFocusTarget,
   resolveEntryFocusTarget,
@@ -697,9 +698,26 @@ export class KiDialog {
       (findStopInDirection(active, targets, backward) ?? opposite).focus();
       return;
     }
-    if (activeIndex !== (backward ? 0 : targets.length - 1)) return;
+    const player = isNativePlayer(active);
+    const adjacent = targets[activeIndex + (backward ? -1 : 1)];
+    if (adjacent) {
+      // Native navigation can stall at the image-map frame across slots and
+      // shadow roots. The area itself remains programmatically focusable.
+      if (!hasImageMapLayoutBox(active) && !hasImageMapLayoutBox(adjacent)) return;
+      if (!player) {
+        event.preventDefault();
+        adjacent.focus();
+      } else if (backward && active.matches(':focus-visible')) {
+        // Let Tab visit the player's controls first. When native traversal
+        // stalls on the visibly focused player itself, the area is next.
+        setTimeout(() => {
+          if (active.matches(':focus-visible')) adjacent.focus();
+        });
+      }
+      return;
+    }
 
-    if (isNativePlayer(active)) {
+    if (player) {
       // The browser retargets every private media control to the player. Keep
       // its default navigation and catch only the step out of the media scope.
       const boundary = dialog.querySelector<HTMLElement>(
@@ -732,11 +750,16 @@ export class KiDialog {
   };
 
   private readonly handleMediaWrap = (event: FocusEvent): void => {
-    const boundary = event.currentTarget as HTMLElement;
-    if (boundary.tabIndex < 0 && boundary.dataset.kiEdge === 'end') return;
-    boundary.tabIndex = -1;
     const dialog = this.dialog;
     if (!dialog?.open) return;
+    // Native reverse traversal can land on the modal itself before reaching
+    // its armed start stop. Treat that landing as the same wrap.
+    const boundary =
+      event.target === dialog
+        ? dialog.querySelector<HTMLElement>('[data-ki-edge][tabindex="1"]')
+        : (event.currentTarget as HTMLElement);
+    if (!boundary || (boundary.tabIndex < 0 && boundary.dataset.kiEdge === 'end')) return;
+    boundary.tabIndex = -1;
     const opposite = resolveFocusableTargets(dialog).at(
       boundary.dataset.kiEdge === 'start' ? -1 : 0,
     );
@@ -1060,6 +1083,7 @@ export class KiDialog {
         onBeforeToggle={this.handleBeforeToggle}
         onCancel={this.handleCancel}
         onClose={this.handleNativeClose}
+        onFocus={this.handleMediaWrap}
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
       >

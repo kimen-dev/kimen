@@ -53,9 +53,7 @@ function composedPosition(active: Element, target: Element): number {
   // Compare rendered branches first, even if both endpoints share a light DOM tree.
   const activePath = orderPath(active);
   const targetPath = orderPath(
-    target instanceof HTMLAreaElement && traversesAreasAtTheImage(target)
-      ? (imageForArea(target) ?? target)
-      : target,
+    hasImageMapLayoutBox(target) ? (imageForArea(target) ?? target) : target,
   );
   while (activePath.length && activePath.at(-1) === targetPath.at(-1)) {
     activePath.pop();
@@ -75,19 +73,17 @@ function orderPath(start: Element): Element[] {
   return path;
 }
 
-function traversesAreasAtTheImage(element: Element): boolean {
-  // Gecko traverses map areas from the image's layout frame. Blink and
-  // WebKit visit the area at its position in DOM focus order.
-  return /\bGecko\//u.test(element.ownerDocument.defaultView?.navigator.userAgent ?? '');
+export function hasImageMapLayoutBox(element: Element | undefined): boolean {
+  // An area with its own layout rect is traversed from the image's frame.
+  return element instanceof HTMLAreaElement && element.getClientRects().length > 0;
 }
 
 function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarget[] {
-  const areasAtImage = traversesAreasAtTheImage(dialog);
   const entries: { priority: number; targets: FocusTarget[] }[] = [];
   function visit(element: Node, fromImage = false): void {
     if (!(element instanceof Element) || element.hasAttribute('inert')) return;
     if (element === dialog || element.matches(':modal, [data-ki-edge]')) return;
-    if (element instanceof HTMLAreaElement && areasAtImage !== fromImage) return;
+    if (element instanceof HTMLAreaElement && hasImageMapLayoutBox(element) !== fromImage) return;
     const shadow = element.shadowRoot;
     const slot = element instanceof HTMLSlotElement ? element : undefined;
     const ownsScope = shadow ?? slot;
@@ -120,7 +116,7 @@ function focusScope(nodes: Iterable<Node>, dialog: HTMLDialogElement): FocusTarg
         targets,
       });
     }
-    if (areasAtImage && element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
+    if (element instanceof HTMLImageElement && element.useMap.startsWith('#')) {
       const name = element.useMap.slice(1);
       const tree = element.getRootNode() as Document | ShadowRoot;
       const map = tree.querySelector<HTMLMapElement>(`map[name="${CSS.escape(name)}"]`);
