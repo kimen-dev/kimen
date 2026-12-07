@@ -41,7 +41,9 @@
   );
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(calc(100% * var(--ki-number-input-unit-inline-share)));
+  grid-template-columns: minmax(0, 1fr) fit-content(
+      calc(100% * var(--ki-number-input-unit-inline-share))
+    );
   align-items: stretch;
   min-inline-size: 0;
   background-color: var(--ki-number-input-field-bg);
@@ -57,7 +59,9 @@
 }
 
 [part="field"].stepped {
-  grid-template-columns: auto minmax(0, 1fr) fit-content(calc(100% * var(--ki-number-input-unit-inline-share))) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(
+      calc(100% * var(--ki-number-input-unit-inline-share))
+    ) auto;
 }
 
 [part="field"]:focus-within {
