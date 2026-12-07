@@ -2326,7 +2326,7 @@
       "--ki-button-toggle-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Rounded rectangle shape for an unselected text toggle button.",
+        "description": "Corner override for an unselected text toggle button.",
         "replacement": null,
         "required": false,
         "type": null
@@ -2503,6 +2503,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-radius-track": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a track containing adjacent controls.",
         "replacement": null,
         "required": false,
         "type": null

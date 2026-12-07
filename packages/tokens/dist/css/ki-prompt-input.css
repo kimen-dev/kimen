@@ -38,7 +38,7 @@
 --ki-chip-inset-action:var(--ki-control-compact-pill-inset-action);
 --ki-chip-grip-inset:var(--ki-control-compact-pill-inset-action);
 --ki-chip-gap:var(--ki-control-compact-pill-gap);
---ki-chip-radius:var(--ki-radius-component-sm);
+--ki-chip-radius:initial;
 --ki-chip-border-width:var(--ki-control-compact-pill-border-width);
 --ki-chip-bg-image:var(--ki-control-compact-pill-bg-image);
 --ki-chip-backdrop-filter:var(--ki-control-compact-pill-backdrop-filter);

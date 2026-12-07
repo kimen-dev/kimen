@@ -204,7 +204,7 @@ None.
 - `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
 - `--ki-input-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-sm-filled-radius`: Block-start radius of a sm filled field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-filled-radius)`.
-- `--ki-input-sm-font-size`: dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-input-sm-font-size`: Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript. Default: `initial`.
 - `--ki-input-sm-height`: dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). Default: `var(--ki-space-10xl)`.
 - `--ki-input-sm-icon-size`: dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). Default: `var(--ki-space-3xl)`.
 - `--ki-input-sm-label-font-size`: dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.

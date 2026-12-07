@@ -7538,8 +7538,8 @@
             },
             {
               "name": "--ki-button-toggle-radius",
-              "description": "Rounded rectangle shape for an unselected text toggle button.",
-              "default": "var(--ki-radius-component-md)"
+              "description": "Corner override for an unselected text toggle button.",
+              "default": "initial"
             },
             {
               "name": "--ki-button-toggle-selected-radius",
@@ -7652,6 +7652,11 @@
               "name": "--ki-button-xs-spinner-size",
               "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
               "default": "var(--ki-space-2xl)"
+            },
+            {
+              "name": "--ki-control-radius-track",
+              "description": "Corner radius of a track containing adjacent controls.",
+              "default": "var(--ki-radius-component-md)"
             },
             {
               "name": "--ki-density-control-offset",
@@ -14027,8 +14032,8 @@
             },
             {
               "name": "--ki-chip-radius",
-              "description": "Corners of an unselected, input or assist chip.",
-              "default": "var(--ki-radius-component-sm)",
+              "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
+              "default": "initial",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
@@ -14074,6 +14079,11 @@
               "description": "Corners of a selected filter chip.",
               "default": "var(--ki-radius-round)",
               "material3Default": "var(--ki-chip-radius)"
+            },
+            {
+              "name": "--ki-control-radius-item",
+              "description": "Corner radius of an individual control inside a track.",
+              "default": "var(--ki-radius-component-sm)"
             },
             {
               "name": "--ki-density-control-offset",
@@ -21377,8 +21387,8 @@
             },
             {
               "name": "--ki-button-toggle-radius",
-              "description": "Rounded rectangle shape for an unselected text toggle button.",
-              "default": "var(--ki-radius-component-md)"
+              "description": "Corner override for an unselected text toggle button.",
+              "default": "initial"
             },
             {
               "name": "--ki-button-toggle-selected-radius",
@@ -21481,6 +21491,11 @@
               "name": "--ki-button-xs-spinner-size",
               "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
               "default": "var(--ki-space-2xl)"
+            },
+            {
+              "name": "--ki-control-radius-track",
+              "description": "Corner radius of a track containing adjacent controls.",
+              "default": "var(--ki-radius-component-md)"
             },
             {
               "name": "--ki-copy-button-error-bg",
@@ -31456,8 +31471,8 @@
             },
             {
               "name": "--ki-chip-radius",
-              "description": "Corners of an unselected, input or assist chip.",
-              "default": "var(--ki-radius-component-sm)",
+              "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
+              "default": "initial",
               "material3Default": "var(--ki-control-compact-pill-radius)"
             },
             {
@@ -36951,8 +36966,8 @@
             },
             {
               "name": "--ki-input-sm-font-size",
-              "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
-              "default": "var(--ki-typography-size-caption-2)"
+              "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
+              "default": "initial"
             },
             {
               "name": "--ki-input-sm-height",
@@ -63378,8 +63393,8 @@
             },
             {
               "name": "--ki-button-toggle-radius",
-              "description": "Rounded rectangle shape for an unselected text toggle button.",
-              "default": "var(--ki-radius-component-md)"
+              "description": "Corner override for an unselected text toggle button.",
+              "default": "initial"
             },
             {
               "name": "--ki-card-body-padding",
@@ -63391,6 +63406,11 @@
               "description": "12px gap between card regions. Material 3 uses zero.",
               "default": "var(--ki-space-xl)",
               "material3Default": "var(--ki-space-zero)"
+            },
+            {
+              "name": "--ki-control-radius-track",
+              "description": "Corner radius of a track containing adjacent controls.",
+              "default": "var(--ki-radius-component-md)"
             },
             {
               "name": "--ki-focus-ring-width",
@@ -70700,6 +70720,11 @@
               "name": "--ki-input-font-size",
               "description": "dimension used by the input component for font size.",
               "default": "var(--ki-typography-size-body-1)"
+            },
+            {
+              "name": "--ki-input-sm-font-size",
+              "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
+              "default": "initial"
             },
             {
               "name": "--ki-layout-rule-width",

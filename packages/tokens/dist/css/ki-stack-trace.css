@@ -224,7 +224,7 @@
 --ki-button-ghost-disabled-shadow:none;
 --ki-button-ghost-selected-bg:var(--ki-text-primary-high-em);
 --ki-button-ghost-selected-fg:var(--ki-text-primary-on-primary);
---ki-button-toggle-radius:var(--ki-radius-component-md);
+--ki-button-toggle-radius:initial;
 --ki-button-toggle-selected-radius:var(--ki-radius-round);
 --ki-button-toggle-unselected-hover-overlay:var(--ki-surface-hover-overlay-inverse);
 --ki-button-inline-size:var(--ki-size-layout-fit-content);

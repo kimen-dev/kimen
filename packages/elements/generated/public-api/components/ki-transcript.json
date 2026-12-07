@@ -235,6 +235,14 @@
         "required": false,
         "type": null
       },
+      "--ki-input-sm-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-rule-width": {
         "default": null,
         "deprecatedSince": null,

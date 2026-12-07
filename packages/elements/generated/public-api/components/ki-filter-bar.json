@@ -110,7 +110,7 @@
       "--ki-chip-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corners of an unselected, input or assist chip.",
+        "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
         "replacement": null,
         "required": false,
         "type": null
