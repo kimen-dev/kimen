@@ -338,3 +338,9 @@ Feature: Toast
     Given a dismissible toast beside a quaternary icon button
     When the person compares the controls at rest and while hovering each one
     Then both controls use the same fill, border and shadow at each state, and the dismiss glyph keeps the toast's dismiss ink.
+
+  # S49
+  Scenario: The toast message uses the body text weight
+    Given an onmars toast with a message
+    When the toast appears
+    Then its message uses the onmars body text weight

@@ -1,3 +1,5 @@
+import { required } from './display-structure';
+import { expectTextWeight } from './design-rules';
 import { markBrowserNotApplicable } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:011-ki-alert
@@ -1374,4 +1376,10 @@ describe('ki-alert default tone glyph', () => {
     await expect.poll(() => defaultGlyph(el)?.name).toBe('octagon-alert');
     expect(box(part(el, 'icon')).width).toBeCloseTo(24, 0);
   });
+});
+
+it('S40 uses the onmars body text weight', async () => {
+  const host = await mount();
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="message"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="message"]')), 'body');
 });

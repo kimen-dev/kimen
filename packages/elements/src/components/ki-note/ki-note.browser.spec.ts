@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:073-ki-note
 import tokensCss from '@kimen/tokens/css?raw';
@@ -210,4 +212,11 @@ it('S11: the note is visible and stays still with reduced motion', async () => {
   } finally {
     await browser.emulateReducedMotion('no-preference');
   }
+});
+
+it('S13 uses the onmars body text weight', async () => {
+  await mount(`<ki-note size="md">${message}</ki-note>`);
+  const host = fixture.querySelector('ki-note');
+  await expect.poll(() => host?.shadowRoot?.querySelector('[part="message"]')).toBeTruthy();
+  expectTextWeight(required(host?.shadowRoot?.querySelector('[part="message"]')), 'body');
 });

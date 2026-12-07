@@ -1,3 +1,5 @@
+import { required } from './display-structure';
+import { expectTextWeight } from './design-rules';
 import { markBrowserNotApplicable } from './suite-applicability';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:049-ki-toast
@@ -887,4 +889,10 @@ describe('ki-toast theming', () => {
     expect(missesAcross(undoButton, TOUCH_TARGET_MIN)).toEqual([]);
     expect(box(undoButton).right).toBeLessThanOrEqual(box(dismiss).left);
   });
+});
+
+it('S49 uses the onmars body text weight', async () => {
+  const host = await mountToast({ message: 'Saved' });
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="message"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="message"]')), 'body');
 });

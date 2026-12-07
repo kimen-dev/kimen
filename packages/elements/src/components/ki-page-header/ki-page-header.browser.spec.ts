@@ -1,3 +1,4 @@
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:191-ki-page-header
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -105,4 +106,10 @@ it('keeps the site banner as the only banner beside an embedded header', async (
   } finally {
     wrapper.remove();
   }
+});
+
+it('S5 uses the onmars body text weight', async () => {
+  const host = mount(header);
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="description"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="description"]')), 'body');
 });

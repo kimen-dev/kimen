@@ -111,3 +111,9 @@ Feature: ki-empty-state explains an empty view
     When the empty state registers
     Then the localized region and neighboring button keep their initial boxes in either reading direction
     And the identifier wraps within the region as the message grows
+
+  # S16
+  Scenario: The description uses the body text weight
+    Given an onmars empty search result with supporting text
+    When the empty state appears
+    Then its description uses the onmars body text weight

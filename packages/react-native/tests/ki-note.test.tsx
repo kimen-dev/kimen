@@ -11,12 +11,13 @@ import { selectNativeTheme as material } from '@kimen/react-native/theme/materia
 import { KiNote } from '@kimen/react-native/ki-note';
 import { first, hosts, renderThemed, styles, themed } from './support.js';
 
-it('S1 S5 S6 S7 uses a passive callout and falls back on unknown tone and size', async () => {
+it('S1 S5 S6 S7 S13 uses a passive callout and falls back on unknown tone and size', async () => {
   const view = await renderThemed(<KiNote tone="warning">Deadline tomorrow</KiNote>, {
     groups: [tokens],
   });
   const warning = styles(first(hosts('View')));
   expect(screen.getByText('Deadline tomorrow')).toBeOnTheScreen();
+  expect(styles(screen.getByText('Deadline tomorrow')).fontWeight).toBe(500);
   expect(first(hosts('View')).props.focusable).toBe(false);
   expect(hosts('RNSVGPath')).toHaveLength(1);
   expect(screen.queryByRole('image')).toBeNull();

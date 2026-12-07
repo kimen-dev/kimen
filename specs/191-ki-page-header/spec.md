@@ -48,4 +48,10 @@ Feature: Identify and act on the current page with ki-page-header
     Given a header with its title ink overridden
     When the reader views the page
     Then the title uses the reassigned ink
+
+  # S5
+  Scenario: The description uses the body text weight
+    Given an onmars page header with a supporting description
+    When the header appears
+    Then the description uses the onmars body text weight
 ```

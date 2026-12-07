@@ -44,6 +44,7 @@
 }
 
 [part="description"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   margin: 0;
   margin-block-start: var(--ki-layout-spacing-xxs);
 }
