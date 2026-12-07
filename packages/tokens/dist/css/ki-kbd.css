@@ -35,7 +35,7 @@
 --ki-badge-xs-radius:var(--ki-radius-component-xs);
 --ki-badge-xs-font-size:var(--ki-typography-size-caption-2);
 --ki-badge-xs-line-height:var(--ki-typography-line-height-caption-2);
---ki-kbd-cap-bg:var(--ki-surface-s0);
+--ki-kbd-cap-bg:var(--ki-surface-raised);
 --ki-kbd-cap-fg:var(--ki-text-supporting);
 --ki-kbd-cap-border:var(--ki-outline-control);
 --ki-kbd-cap-radius:var(--ki-badge-xs-radius);

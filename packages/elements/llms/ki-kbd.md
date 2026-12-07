@@ -61,7 +61,7 @@ None.
 
 - `--ki-badge-font-family`: font family used by the badge component for font family. Default: `var(--ki-typography-family-body)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-kbd-cap-bg`: Keycap surface. Default: `var(--ki-surface-s0)`.
+- `--ki-kbd-cap-bg`: Keycap surface. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s0)`.
 - `--ki-kbd-cap-border`: Keycap outline. Default: `var(--ki-outline-control)`.
 - `--ki-kbd-cap-fg`: Keycap ink. Default: `var(--ki-text-supporting)`.
 - `--ki-kbd-cap-min-size`: Medium keycap minimum size. Default: `var(--ki-layout-spacing-6xl)`.

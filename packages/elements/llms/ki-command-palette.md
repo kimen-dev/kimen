@@ -80,7 +80,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-command-palette-key-bg`: Keycap fill. Default: `var(--ki-surface-s2)`.
+- `--ki-command-palette-key-bg`: Keycap fill. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s2)`.
 - `--ki-command-palette-key-fg`: Keycap text. Default: `var(--ki-text-supporting)`.
 - `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.

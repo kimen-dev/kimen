@@ -22736,7 +22736,8 @@
         {
           "name": "--ki-command-palette-key-bg",
           "description": "Keycap fill.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-surface-raised)",
+          "material3Default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-command-palette-key-fg",
@@ -48837,7 +48838,8 @@
         {
           "name": "--ki-kbd-cap-bg",
           "description": "Keycap surface.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-surface-raised)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-kbd-cap-border",
@@ -52211,7 +52213,8 @@
         {
           "name": "--ki-menu-meta-font-size",
           "description": "Size of metadata and group labels.",
-          "default": "var(--ki-typography-size-caption-2)"
+          "default": "var(--ki-typography-size-caption-1)",
+          "material3Default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-menu-meta-line-height",
@@ -52671,7 +52674,8 @@
         {
           "name": "--ki-menu-meta-font-size",
           "description": "Size of metadata and group labels.",
-          "default": "var(--ki-typography-size-caption-2)"
+          "default": "var(--ki-typography-size-caption-1)",
+          "material3Default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-menu-meta-hover-bg",
@@ -52698,6 +52702,11 @@
           "name": "--ki-outline-hairline-width",
           "description": "Width of a hairline component surface edge.",
           "default": "var(--ki-size-border-hairline)"
+        },
+        {
+          "name": "--ki-typography-weight-body-semibold",
+          "description": "semantic font weight for typography weight body semibold.",
+          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },

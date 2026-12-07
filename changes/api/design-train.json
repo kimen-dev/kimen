@@ -522,6 +522,10 @@
       "after": "27f538d64cbd1127e64644d965c7325177f0b1f4eff8c75d828540b2d4e6ab3c",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1elements/components/ki-menu-item/cssProperties/--ki-typography-weight-body-semibold": {
+      "after": "4f7eea0cdb22c722ca6a358493c332566c47b31ac980538d8b2f95761a57c21e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
     "/packages/@kimen~1elements/components/ki-message/cssProperties/--ki-button-ghost-neutral-active-bg": {
       "after": "c4694e0123f1789a5c001e72bbd8cf5679cf6bf2ea25b65d14cf2335b23431a9",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -1130,6 +1134,10 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-command-palette-key-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "451a0322355952a9be011a77a543ddf45b50d00a382a9c1c53c5345d4e241309"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-confirmation-border": {
       "after": "1e17b98295a81dc9c36ca5ec138d7143c940af5c44d2e99f579615e7520a4943",
       "before": "0acdb598d5dd919d8172b139ea32089a987049195f434109171512b97547aad2"
@@ -1174,6 +1182,10 @@
       "after": "1cf1fd7c3a8816e1b7cdf262ea10ce6e3b1982f10a37eab8cadcbceeaa69af1a",
       "before": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-kbd-cap-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-list-bg": {
       "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
@@ -1185,6 +1197,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -1322,6 +1338,10 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-command-palette-key-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "fab91ba7dee2310a7ec4159d5c587d6a8df16642356b6d63757fd01f6ead5e00"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-confirmation-bg": {
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
@@ -1374,6 +1394,10 @@
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-kbd-cap-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-menu-item-selected-bg": {
       "after": "c28c7b0a9a62961201f89a75bbe58b4a781aad928ed71d0857d4d2d6c529af41",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -1381,6 +1405,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -1522,6 +1550,10 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-command-palette-key-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "451a0322355952a9be011a77a543ddf45b50d00a382a9c1c53c5345d4e241309"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-confirmation-border": {
       "after": "f46e36484cd60b877c0963080a99597a58e7d3a1c4a8b3b731e8476be9d908b3",
       "before": "0acdb598d5dd919d8172b139ea32089a987049195f434109171512b97547aad2"
@@ -1566,6 +1598,10 @@
       "after": "1cf1fd7c3a8816e1b7cdf262ea10ce6e3b1982f10a37eab8cadcbceeaa69af1a",
       "before": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-kbd-cap-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-list-bg": {
       "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
@@ -1577,6 +1613,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -1718,6 +1758,10 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-command-palette-key-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "fab91ba7dee2310a7ec4159d5c587d6a8df16642356b6d63757fd01f6ead5e00"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-confirmation-bg": {
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
@@ -1770,6 +1814,10 @@
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-kbd-cap-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-menu-item-selected-bg": {
       "after": "c28c7b0a9a62961201f89a75bbe58b4a781aad928ed71d0857d4d2d6c529af41",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -1777,6 +1825,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -1914,6 +1966,10 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-command-palette-key-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "451a0322355952a9be011a77a543ddf45b50d00a382a9c1c53c5345d4e241309"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-confirmation-border": {
       "after": "1e17b98295a81dc9c36ca5ec138d7143c940af5c44d2e99f579615e7520a4943",
       "before": "0acdb598d5dd919d8172b139ea32089a987049195f434109171512b97547aad2"
@@ -1958,6 +2014,10 @@
       "after": "1cf1fd7c3a8816e1b7cdf262ea10ce6e3b1982f10a37eab8cadcbceeaa69af1a",
       "before": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-kbd-cap-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-list-bg": {
       "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
@@ -1969,6 +2029,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2106,6 +2170,10 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-command-palette-key-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "fab91ba7dee2310a7ec4159d5c587d6a8df16642356b6d63757fd01f6ead5e00"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-confirmation-bg": {
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
@@ -2158,6 +2226,10 @@
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-kbd-cap-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-menu-item-selected-bg": {
       "after": "c28c7b0a9a62961201f89a75bbe58b4a781aad928ed71d0857d4d2d6c529af41",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -2165,6 +2237,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2302,6 +2378,10 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-command-palette-key-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "451a0322355952a9be011a77a543ddf45b50d00a382a9c1c53c5345d4e241309"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-confirmation-border": {
       "after": "1e17b98295a81dc9c36ca5ec138d7143c940af5c44d2e99f579615e7520a4943",
       "before": "0acdb598d5dd919d8172b139ea32089a987049195f434109171512b97547aad2"
@@ -2346,6 +2426,10 @@
       "after": "1cf1fd7c3a8816e1b7cdf262ea10ce6e3b1982f10a37eab8cadcbceeaa69af1a",
       "before": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-kbd-cap-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-list-bg": {
       "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
@@ -2357,6 +2441,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2494,6 +2582,10 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-command-palette-key-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "fab91ba7dee2310a7ec4159d5c587d6a8df16642356b6d63757fd01f6ead5e00"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-confirmation-bg": {
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
@@ -2546,6 +2638,10 @@
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-kbd-cap-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-menu-item-selected-bg": {
       "after": "c28c7b0a9a62961201f89a75bbe58b4a781aad928ed71d0857d4d2d6c529af41",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -2553,6 +2649,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2690,6 +2790,10 @@
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-command-palette-key-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "451a0322355952a9be011a77a543ddf45b50d00a382a9c1c53c5345d4e241309"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-confirmation-border": {
       "after": "1e17b98295a81dc9c36ca5ec138d7143c940af5c44d2e99f579615e7520a4943",
       "before": "0acdb598d5dd919d8172b139ea32089a987049195f434109171512b97547aad2"
@@ -2734,6 +2838,10 @@
       "after": "1cf1fd7c3a8816e1b7cdf262ea10ce6e3b1982f10a37eab8cadcbceeaa69af1a",
       "before": "65672693524cb62505f01faddc14d74d4a90780dcda389142224c88f7667ade7"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-kbd-cap-bg": {
+      "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-list-bg": {
       "after": "7c345a54bc5317ed69c188ec012c54627929a064b4e2ec39f09b48ecbd1239d4",
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
@@ -2745,6 +2853,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-menu-item-selected-fg": {
       "after": "c0bdd070fbcf37828a7dc7bd51b3dc3257ac61e2295cdf4c5c0ee7d523e32c29",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",
@@ -2882,6 +2994,10 @@
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-command-palette-key-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "fab91ba7dee2310a7ec4159d5c587d6a8df16642356b6d63757fd01f6ead5e00"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-confirmation-bg": {
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
@@ -2934,6 +3050,10 @@
       "after": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769",
       "before": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095"
     },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-kbd-cap-bg": {
+      "after": "6858fe487996c5c3c9f3c57c60aa99e2db5e2e6ff9a97c1a5692792af6721095",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-menu-item-selected-bg": {
       "after": "c28c7b0a9a62961201f89a75bbe58b4a781aad928ed71d0857d4d2d6c529af41",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -2941,6 +3061,10 @@
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-menu-item-selected-fg": {
       "after": "34a35fca9bbf5fbf59c42d848cb974ff54b74dc4ed2cc7e591e64bf023603a5b",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-menu-meta-font-size": {
+      "after": "a6d3d04927ae4369f8dde6d5ff30620dae0ee570ab24dedc430ccf558be828a6",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-mobile-nav-indicator-block-size": {
       "after": "4ad4df080d030eff1a52f10ae38e3310be17a0cd6ee0381ad281a708296ada87",

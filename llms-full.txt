@@ -4157,7 +4157,7 @@ CSS custom properties:
 - `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-command-palette-key-bg`: Keycap fill. Default: `var(--ki-surface-s2)`.
+- `--ki-command-palette-key-bg`: Keycap fill. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s2)`.
 - `--ki-command-palette-key-fg`: Keycap text. Default: `var(--ki-text-supporting)`.
 - `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.
@@ -8577,7 +8577,7 @@ Methods: none
 CSS custom properties:
 - `--ki-badge-font-family`: font family used by the badge component for font family. Default: `var(--ki-typography-family-body)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
-- `--ki-kbd-cap-bg`: Keycap surface. Default: `var(--ki-surface-s0)`.
+- `--ki-kbd-cap-bg`: Keycap surface. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s0)`.
 - `--ki-kbd-cap-border`: Keycap outline. Default: `var(--ki-outline-control)`.
 - `--ki-kbd-cap-fg`: Keycap ink. Default: `var(--ki-text-supporting)`.
 - `--ki-kbd-cap-min-size`: Medium keycap minimum size. Default: `var(--ki-layout-spacing-6xl)`.
@@ -9417,7 +9417,7 @@ CSS custom properties:
 - `--ki-menu-inline-padding`: Start and end inset of an action, group label, or filter. Default: `var(--ki-menu-layout-inline-space)`.
 - `--ki-menu-item-height`: Default action row minimum height. Default: `var(--ki-menu-layout-row-min)`.
 - `--ki-menu-line-height`: Line height for action labels and the filter. Default: `var(--ki-typography-line-height-body-1)`.
-- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: onmars `var(--ki-typography-size-caption-1)`, material3 `var(--ki-typography-size-caption-2)`.
 - `--ki-menu-meta-line-height`: Line height of metadata and group labels. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-menu-padding`: Space inside the popup. Default: `var(--ki-menu-layout-surface-padding)`.
 - `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.
@@ -9491,12 +9491,13 @@ CSS custom properties:
 - `--ki-menu-item-selected-fg`: Checked menu row fg. Default: onmars `var(--ki-list-item-selected-fg)`, material3 `var(--ki-menu-item-fg)`.
 - `--ki-menu-meta-bg`: Background behind shortcut hints and the filter placeholder. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-meta-fg`: Foreground for shortcut hints and the filter placeholder. Default: `var(--ki-text-supporting)`.
-- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: onmars `var(--ki-typography-size-caption-1)`, material3 `var(--ki-typography-size-caption-2)`.
 - `--ki-menu-meta-hover-bg`: Background behind shortcut hints on a hovered or focused action. Default: `var(--ki-surface-s3)`.
 - `--ki-menu-meta-hover-fg`: Foreground for shortcut hints on a hovered or focused action. Default: `var(--ki-text-supporting)`.
 - `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.
 - `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.
 
 ### ki-message
 
