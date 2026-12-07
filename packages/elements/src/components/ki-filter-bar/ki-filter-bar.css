@@ -70,7 +70,7 @@ ki-chip {
 }
 
 ki-chip::part(remove) {
-  border-radius: var(--ki-chip-radius);
+  border-radius: var(--_ki-onmars, var(--ki-button-xs-radius)) var(--_ki-material3, var(--ki-chip-radius));
   min-inline-size: var(--ki-density-target-min);
   min-block-size: var(--ki-density-target-min);
 }

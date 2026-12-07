@@ -248,6 +248,28 @@ describe('045 compact density', () => {
     expect(heightOf(controlOf(outsideField))).toBe(40);
   });
 
+  it.each([
+    ['ki-chip', '<ki-chip>Open</ki-chip>', 'chip'],
+    [
+      'ki-sources',
+      '<ki-sources><ki-source id="guide" title="Guide" href="https://example.org/docs"></ki-source></ki-sources>',
+      'summary',
+    ],
+    [
+      'ki-suggestion',
+      '<ki-suggestions label="Next"><ki-suggestion>Draft a reply</ki-suggestion></ki-suggestions>',
+      'button',
+    ],
+  ])('S1: %s shortens a 32px control to 24px', async (tag, markup, part) => {
+    const compactMarkup = markup.replaceAll('id="guide"', 'id="compact-guide"');
+    const fixture = await mount(
+      `${markup}<section data-ki-density="compact">${compactMarkup}</section>`,
+    );
+    const [regular, compact] = pair(fixture, tag);
+    expect(heightOf(findDeep(regular, byPart(part)))).toBe(32);
+    expect(heightOf(findDeep(compact, byPart(part)))).toBe(24);
+  });
+
   it('S1: a small action and its containing field fit in a compact form', async () => {
     const fixture = await mount(`
       <section data-ki-density="compact">

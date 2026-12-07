@@ -237,7 +237,7 @@ slot[name="end"]::slotted(ki-switch) {
 
 .row-link:focus-visible,
 .native-link.native-focus-visible,
-:host(:focus-visible) .option {
+:host([role="option"]:focus-visible) [part="item"] {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }
@@ -319,7 +319,7 @@ slot[name="end"]::slotted(ki-switch) {
 
   .row-link:focus-visible,
   .native-link.native-focus-visible,
-  :host(:focus-visible) .option {
+  :host([role="option"]:focus-visible) [part="item"] {
     outline-color: Highlight;
   }
 

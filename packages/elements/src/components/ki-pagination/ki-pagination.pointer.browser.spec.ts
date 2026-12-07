@@ -33,7 +33,7 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S10 increases page buttons to 44px under touch density on a coarse pointer', async (context) => {
+it('S10 gives numbered pages a 44px target on a coarse pointer', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
@@ -45,10 +45,9 @@ it('S10 increases page buttons to 44px under touch density on a coarse pointer',
   fixture.innerHTML = '<ki-pagination page="5" pages="12"></ki-pagination>';
   const current = page.getByRole('button', { name: 'Page 5', exact: true });
   await expect.element(current).toBeVisible();
-  expect(current.element().getBoundingClientRect().height).toBeLessThan(44);
-
-  fixture.dataset.kiDensity = 'touch';
-  const box = current.element().getBoundingClientRect();
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  for (const button of page.getByRole('button', { name: /^Page \d+$/u }).elements()) {
+    const box = button.getBoundingClientRect();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
 });

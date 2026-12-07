@@ -36,6 +36,12 @@
   min-inline-size: 0;
 }
 
+@media (pointer: fine) {
+  [part="toolbar"] > ki-input::part(input) {
+    font-size: var(--ki-input-font-size);
+  }
+}
+
 .status:empty {
   block-size: 0;
   margin-block-end: calc(-1 * var(--ki-card-gap));

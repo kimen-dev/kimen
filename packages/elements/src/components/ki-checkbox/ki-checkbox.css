@@ -175,6 +175,11 @@ label {
   line-height: var(--_ki-checkbox-label-line-height);
 }
 
+/* The native input supplies the full hit area beside an unlabelled mark. */
+label:has(> [part="label"][hidden]) {
+  min-inline-size: var(--_ki-checkbox-control-size);
+}
+
 input {
   --_ki-checkbox-target: max(var(--_ki-checkbox-control-size), var(--_ki-checkbox-hit-min));
 

@@ -652,6 +652,7 @@ const APPROVED_LANDING = {
   // The wall frame, then its specimen cells from the wall's own top.
   // The list's inset rows (container padding and row gap, 2026-11-29) make
   // the row holding the List specimen 5px taller than the reference's.
+  // Its 1px card edge on each block side adds another 2px.
   wall: { x: 57.6, width: 1324.8, column: 330.95, columns: 4 },
   wallCells: [
     [58.6, 1, 661.9, 208],
@@ -664,9 +665,9 @@ const APPROVED_LANDING = {
     [389.5, 417, 331, 208],
     [720.5, 417, 331, 208],
     [1051.5, 417, 331, 208],
-    [58.6, 625, 661.9, 213],
-    [720.5, 625, 331, 213],
-    [1051.5, 625, 331, 213],
+    [58.6, 625, 661.9, 215],
+    [720.5, 625, 331, 215],
+    [1051.5, 625, 331, 215],
   ],
   // From the top of #agents.
   llms: [752, 129.6, 630.4, 362.1],
@@ -690,19 +691,20 @@ const APPROVED_PLAYGROUND = {
   title: [32, 77.5, 169.2, 28],
   reset: [1316, 73.5, 92, 36],
   // The list's inset rows (container padding and row gap, 2026-11-29) make
-  // the relay grid, and everything that holds it, 11px taller.
-  main: [0, 60, 1440, 1137],
-  canvas: [0, 124, 1440, 715],
-  relay: [208, 172, 1024, 619],
+  // the relay grid, and everything that holds it, 11px taller. The List
+  // card edge adds 2px to the grid and its enclosing blocks.
+  main: [0, 60, 1440, 1139],
+  canvas: [0, 124, 1440, 717],
+  relay: [208, 172, 1024, 621],
   relayHead: [233, 197, 974, 73],
-  relayGrid: [233, 294, 974, 472],
+  relayGrid: [233, 294, 974, 474],
   // The token drawer docks to the bottom of the 1000px viewport.
   drawer: [0, 642, 1440, 358],
   drawerHead: [0, 643, 1440, 53],
   tableWrap: [0, 696, 1440, 304],
   tokenRow: { y: 736.5, height: 38 },
-  footer: [0, 1197, 1440, 89],
-  documentHeight: 1286,
+  footer: [0, 1199, 1440, 89],
+  documentHeight: 1288,
 } as const;
 
 describe('Kimen public site experience in a real browser', () => {
@@ -929,7 +931,7 @@ describe('Kimen public site experience in a real browser', () => {
     expect(hiddenContentSections()).toEqual([]);
   });
 
-  it('keeps the desktop landing geometry and content density of the approved design', async () => {
+  it('S11 keeps the desktop landing geometry and content density of the approved design', async () => {
     await browserCommands.emulateReducedMotion('reduce');
     await page.viewport(1440, 1000);
     await mountPage('landing');
@@ -1086,6 +1088,8 @@ describe('Kimen public site experience in a real browser', () => {
     // further manifest component (issue #499: no hard-coded count), so the
     // wall frame and its specimen cells are measured from the wall's top.
     const wall = element('.wall');
+    const listSurface = wall.querySelector('ki-list')?.shadowRoot?.querySelector('[part="list"]');
+    expect(listSurface && getComputedStyle(listSurface).borderBlockWidth).toBe('1px');
     const [wallX, , wallWidth] = boxOf(wall);
     expect(Math.abs(wallX - approved.wall.x)).toBeLessThanOrEqual(1.5);
     expect(Math.abs(wallWidth - approved.wall.width)).toBeLessThanOrEqual(1.5);
@@ -1163,7 +1167,7 @@ describe('Kimen public site experience in a real browser', () => {
     ]);
   });
 
-  it('keeps the desktop playground geometry and full semantic inspector of the approved design', async () => {
+  it('S11 keeps the desktop playground geometry and full semantic inspector of the approved design', async () => {
     await browserCommands.emulateReducedMotion('reduce');
     // The approved reference is dark; with nothing saved the page follows the system.
     await browserCommands.emulateColorScheme('dark');
@@ -1186,6 +1190,8 @@ describe('Kimen public site experience in a real browser', () => {
     expectBox('toolbar', boxOf(element('.pg-toolbar')), approved.toolbar);
     expectBox('title', boxOf(element('#playground-title')), approved.title);
     expectBox('reset', boxOf(element('.pg-reset')), approved.reset);
+    const listSurface = element('.checks-card ki-list').shadowRoot?.querySelector('[part="list"]');
+    expect(listSurface && getComputedStyle(listSurface).borderBlockWidth).toBe('1px');
     expectBox('main', boxOf(element('main.pg')), approved.main);
     expectBox('canvas', boxOf(element('.pg-canvas')), approved.canvas);
     expectBox('relay console', boxOf(element('.relay')), approved.relay);

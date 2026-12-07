@@ -67,9 +67,9 @@ Feature: ki-pagination navigates paged results
     Then the current page shows the new background
 
   # S10
-  Scenario: Touch density increases the page target size
-    Given numbered pagination on a coarse pointer device
-    When the page switches to touch density
+  Scenario: A coarse pointer receives touch-sized numbered page targets
+    Given numbered pagination on a coarse pointer device with default density
+    When the visitor views the numbered pages
     Then each page button is at least 44 by 44 pixels
 
   # S11

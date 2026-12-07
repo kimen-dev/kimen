@@ -118,7 +118,7 @@ function partIn(fixture: HTMLElement, tag: string, part: string): HTMLElement {
   return control;
 }
 
-function paint(element: HTMLElement, outline = getComputedStyle(element)): string[] {
+function paint(element: HTMLElement, focus = getComputedStyle(element)): string[] {
   const style = getComputedStyle(element);
   return [
     style.backgroundColor,
@@ -127,9 +127,9 @@ function paint(element: HTMLElement, outline = getComputedStyle(element)): strin
     style.borderBlockStartColor,
     style.borderBlockStartWidth,
     style.borderStartStartRadius,
-    style.boxShadow,
-    outline.outlineWidth,
-    outline.outlineStyle,
+    focus.boxShadow,
+    focus.outlineWidth,
+    focus.outlineStyle,
   ];
 }
 

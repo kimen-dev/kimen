@@ -85,6 +85,11 @@ label {
   cursor: default;
 }
 
+/* The native input supplies the full hit area beside an unlabelled mark. */
+label:has(> [part="label"][hidden]) {
+  min-inline-size: var(--_ki-radio-control-size);
+}
+
 input {
   --_ki-radio-target: max(var(--_ki-radio-control-size), var(--_ki-radio-hit-min));
 

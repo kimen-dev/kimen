@@ -175,7 +175,7 @@ const transparent = 'rgba(0, 0, 0, 0)';
  */
 function expectDestinationAnatomy(root: HTMLElement): void {
   const caption = probe(root, {
-    fontSize: 'var(--ki-button-lg-font-size)',
+    fontSize: 'var(--ki-typography-size-caption-1)',
     fontWeight: 'var(--ki-typography-weight-body-medium)',
     lineHeight: 'var(--ki-typography-line-height-caption-1)',
   });
@@ -290,10 +290,12 @@ it('S9 gives an onmars destination sidebar hover and press colours with optional
     const link = search.element();
     if (!(link instanceof HTMLAnchorElement)) throw new Error('Missing destination link');
     const rest = colorsOf(link);
-    expect(getComputedStyle(link).transitionProperty).toBe('background-color, color');
+    expect(getComputedStyle(link).transitionProperty).toBe(
+      'background-color, color, box-shadow, transform',
+    );
     expect(Number.parseFloat(fast.transitionDuration)).toBeGreaterThan(0);
     expect(getComputedStyle(link).transitionDuration).toBe(
-      `${fast.transitionDuration}, ${fast.transitionDuration}`,
+      Array(4).fill(fast.transitionDuration).join(', '),
     );
 
     await sidebarSearch.hover();

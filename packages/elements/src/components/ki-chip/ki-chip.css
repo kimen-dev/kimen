@@ -34,10 +34,13 @@
   justify-content: center;
   gap: var(--ki-chip-gap);
   min-inline-size: 0;
-  min-block-size: max(
+
+  --_ki-chip-painted-height: max(
     min(var(--ki-density-target-min), var(--_ki-chip-height)),
     calc(var(--_ki-chip-height) + min(0px, var(--ki-density-control-offset)))
   );
+
+  min-block-size: var(--_ki-chip-painted-height);
   padding-block: 0;
   padding-inline: calc(var(--_ki-chip-inset) * min(1, var(--ki-density-space-scale)));
   border: var(--ki-chip-border-width) solid var(--ki-chip-border);
@@ -49,7 +52,10 @@
   font-family: inherit;
   font-size: var(--_ki-chip-font-size);
   font-weight: var(--ki-chip-font-weight);
-  line-height: var(--_ki-chip-line-height);
+  line-height: min(
+    var(--_ki-chip-line-height),
+    calc(var(--_ki-chip-painted-height) - 2 * var(--ki-chip-border-width))
+  );
   text-align: start;
 }
 

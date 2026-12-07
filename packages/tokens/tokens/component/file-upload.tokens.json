@@ -55,9 +55,9 @@
       },
       "row": {
         "bg": {
-          "$type": "color",
-          "$value": "{ki.surface.s0}",
-          "$description": "Background of a file row and the field label."
+          "$type": "other",
+          "$value": "{ki.foundation.keyword.initial}",
+          "$description": "Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent."
         },
         "fg": {
           "$type": "color",

@@ -42,14 +42,18 @@ button {
 button {
   display: grid;
   position: var(--_ki-suggestion-button-position, relative);
-  min-block-size: max(
+
+  --_ki-suggestion-painted-height: max(
     var(--ki-button-xs-height),
     calc(var(--ki-suggestion-height) + min(0px, var(--ki-density-control-offset)))
   );
+  --_ki-suggestion-control-border: var(--_ki-suggestion-button-line-width, var(--ki-suggestion-border-width));
+
+  min-block-size: var(--_ki-suggestion-painted-height);
   padding-block: var(--_ki-suggestion-block-inset, 0) 0;
   padding-inline: calc(var(--ki-suggestion-inset) * var(--ki-density-space-scale));
   margin: 0;
-  border-width: var(--_ki-suggestion-button-line-width, var(--ki-suggestion-border-width));
+  border-width: var(--_ki-suggestion-control-border);
   appearance: none;
   background-color: var(
     --_ki-suggestion-button-bg,
@@ -66,7 +70,10 @@ button {
   font-family: inherit;
   font-size: var(--ki-suggestion-font-size);
   font-weight: var(--_ki-suggestion-weight, var(--ki-suggestion-weight));
-  line-height: var(--ki-suggestion-line-height);
+  line-height: min(
+    var(--ki-suggestion-line-height),
+    calc(var(--_ki-suggestion-painted-height) - 2 * var(--_ki-suggestion-control-border))
+  );
   overflow-wrap: anywhere;
   text-align: start;
   cursor: pointer;

@@ -3317,7 +3317,8 @@
           "css:--ki-layout-touch-target",
           "css:--ki-outline-hairline-width",
           "css:--ki-typography-family-body",
-          "css:--ki-typography-size-body-1"
+          "css:--ki-typography-size-body-1",
+          "css:--ki-button-xs-radius"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -6687,7 +6688,8 @@
           "css:--ki-focus-ring-width",
           "css:--ki-source-card-border-width",
           "css:--ki-source-card-radius",
-          "css:--ki-typography-family-body"
+          "css:--ki-typography-family-body",
+          "css:--ki-focus-primary"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
@@ -7025,6 +7027,8 @@
       {
         "members": [
           "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -9320,7 +9324,8 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-normal",
-          "css:--ki-typography-weight-body-semibold"
+          "css:--ki-typography-weight-body-semibold",
+          "css:--ki-input-font-size"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       },

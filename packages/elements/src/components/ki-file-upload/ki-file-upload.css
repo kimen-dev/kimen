@@ -19,7 +19,7 @@
 
 [part="label"] {
   justify-self: start;
-  background-color: var(--ki-file-upload-row-bg);
+  background-color: var(--ki-file-upload-row-bg, transparent);
   color: var(--ki-file-upload-row-fg);
   font-weight: var(--ki-typography-weight-body-medium);
   overflow-wrap: anywhere;
@@ -120,7 +120,7 @@
   padding: calc(var(--ki-layout-spacing-md) * var(--ki-density-space-scale));
   border: var(--ki-file-upload-border-width) solid var(--ki-file-upload-row-border);
   border-radius: var(--ki-file-upload-row-radius);
-  background-color: var(--ki-file-upload-row-bg);
+  background-color: var(--ki-file-upload-row-bg, var(--ki-surface-s0));
   background-image: var(--ki-file-upload-row-bg-image);
   backdrop-filter: var(--ki-file-upload-row-backdrop-filter);
   color: var(--ki-file-upload-row-fg);
@@ -169,7 +169,7 @@
 }
 
 .announcement {
-  background-color: var(--ki-file-upload-row-bg);
+  background-color: var(--ki-file-upload-row-bg, var(--ki-surface-s0));
   color: var(--ki-file-upload-row-fg);
 }
 

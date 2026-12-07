@@ -258,7 +258,8 @@ Feature: Sources
   Scenario: The authored link matches the themed link treatment
     Given an expanded source list with a direct link named "Study" in a source
     When the link is displayed in onmars or Material 3
-    Then the source card uses the same surface and focus appearance as a generated source link
+    Then the source card uses the same surface as a generated source link
+    And the keyboard focus outline and glow surround the whole source card
 
   # S26
   Scenario: The authored destination is available before registration

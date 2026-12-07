@@ -23,10 +23,13 @@ slot:not([name]) {
   gap: var(--ki-sources-summary-gap);
   box-sizing: border-box;
   inline-size: fit-content;
-  min-block-size: max(
+
+  --_ki-sources-summary-painted-height: max(
     var(--ki-density-target-min),
     calc(var(--ki-sources-summary-height) + var(--ki-density-control-offset))
   );
+
+  min-block-size: var(--_ki-sources-summary-painted-height);
   min-inline-size: var(--ki-density-target-min);
 
   /* As on ki-button, the inset contains the edge and the count keeps a
@@ -43,7 +46,10 @@ slot:not([name]) {
   color: var(--ki-sources-summary-fg);
   font-size: var(--ki-sources-summary-font-size);
   font-weight: var(--ki-sources-summary-font-weight, inherit);
-  line-height: var(--ki-typography-line-height-body-1);
+  line-height: min(
+    var(--ki-typography-line-height-body-1),
+    calc(var(--_ki-sources-summary-painted-height) - 2 * var(--ki-sources-summary-border-width))
+  );
   list-style: var(--ki-sources-summary-marker, revert);
   cursor: pointer;
   overflow-wrap: anywhere;
