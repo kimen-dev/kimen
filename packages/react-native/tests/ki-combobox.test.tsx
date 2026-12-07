@@ -558,3 +558,22 @@ it('[095 S14] gives only the focused choice a visible outline in increased contr
   await fireEvent(rome, 'blur');
   expect(styles(rome).outlineColor).toBeUndefined();
 });
+
+it('[095 S24] keeps the selected tint while another native option has focus', async () => {
+  await renderThemed(
+    <KiCombobox label="Cities" value={['ro']} multiple>
+      {options}
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  const selected = screen.getByRole('option', { name: 'Rome', selected: true });
+  const other = screen.getByRole('option', { name: 'Paris' });
+  await fireEvent(other, 'focus');
+  const tint = styles(selected).backgroundColor;
+  const expected = tokens.select({ scheme: 'light', density: 'default' })[
+    'ki-combobox-option-selected-bg'
+  ];
+  expect(tint).toBe(expected);
+  expect(tint).not.toBe(styles(other).backgroundColor);
+});
