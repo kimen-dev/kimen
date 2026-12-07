@@ -6,13 +6,10 @@
           "$value": "{ki.elevation.e2}",
           "$type": "shadow",
           "$description": "Material 3 menu elevation."
-        },
-        "radius": {
-          "$value": "{ki.corner.field-surface}"
         }
       },
       "field": {
-        "resting-bg": {
+        "bg": {
           "$value": "{ki.surface.raised}"
         }
       },

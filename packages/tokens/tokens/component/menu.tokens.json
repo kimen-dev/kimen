@@ -197,11 +197,11 @@
           }
         },
         "selected-bg": {
-          "$value": "{ki.surface.primary-low-em}",
+          "$value": "{ki.list.item.selected-bg}",
           "$description": "Checked menu row bg."
         },
         "selected-fg": {
-          "$value": "{ki.text.primary-on-primary-light}",
+          "$value": "{ki.list.item.selected-fg}",
           "$description": "Checked menu row fg."
         }
       }

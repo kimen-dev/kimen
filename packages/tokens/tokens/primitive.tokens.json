@@ -622,10 +622,6 @@
     },
     "scale": {
       "$type": "number",
-      "third": {
-        "$value": 0.3333333333,
-        "$description": "One third of an available layout span."
-      },
       "unit": {
         "$value": 1,
         "$description": "Identity multiplier: spacing at its authored size."
@@ -1132,34 +1128,7 @@
           "$type": "strokeStyle",
           "$value": "solid",
           "$description": "The solid line style, for a composed border outside the primitive layer."
-        },
-        "dashed": {
-          "$type": "strokeStyle",
-          "$value": "dashed",
-          "$description": "Dashed line style for a drop target boundary."
         }
-      }
-    },
-    "date-picker-size": {
-      "material3-field": {
-        "$type": "dimension",
-        "$value": "2.625rem",
-        "$description": "Outer height of the Material 3 date entry including its two borders."
-      }
-    },
-    "press-scale": {
-      "$type": "number",
-      "action": {
-        "$value": 0.98,
-        "$description": "Paint scale for a pressed standalone action."
-      },
-      "row": {
-        "$value": 0.997,
-        "$description": "Paint scale for a pressed list row."
-      },
-      "none": {
-        "$value": 1,
-        "$description": "Unchanged paint scale."
       }
     },
     "foundation": {
@@ -1767,6 +1736,12 @@
         }
       },
       "material3": {
+        "date-picker": {
+          "field-height": { "$type": "dimension", "$value": "2.625rem" }
+        },
+        "file-upload": {
+          "border-style": { "$type": "strokeStyle", "$value": "dashed" }
+        },
         "palette": {
           "$type": "color",
           "$description": "Material 3 baseline reference tonal palettes (md.ref.palette.*), standard tones 0-100. The primary palette already ships as the material3 brand ramp.",

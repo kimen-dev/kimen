@@ -339,12 +339,12 @@ export function KiTooltip(props: KiTooltipProps) {
             backgroundColor: bg,
             borderColor: tokens[rich ? 'ki-tooltip-rich-border-color' : 'ki-tooltip-border-color'],
             borderWidth: tokens[rich ? 'ki-tooltip-rich-border-width' : 'ki-tooltip-border-width'],
-            borderRadius: tokens[rich ? 'ki-tooltip-rich-bubble-radius' : 'ki-tooltip-radius'],
+            borderRadius: tokens[rich ? 'ki-tooltip-rich-radius' : 'ki-tooltip-radius'],
             paddingHorizontal:
               tokens[rich ? 'ki-tooltip-rich-padding-inline' : 'ki-tooltip-padding-inline'],
             paddingVertical:
               tokens[rich ? 'ki-tooltip-rich-padding-block' : 'ki-tooltip-padding-block'],
-            boxShadow: [...tokens[rich ? 'ki-tooltip-rich-elevation-shadow' : 'ki-tooltip-shadow']],
+            boxShadow: [...tokens[rich ? 'ki-tooltip-rich-shadow' : 'ki-tooltip-shadow']],
             gap: rich ? tokens['ki-tooltip-rich-heading-gap'] : undefined,
           }}
         >

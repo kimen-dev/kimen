@@ -389,10 +389,10 @@ mark {
 
 @media (prefers-reduced-motion: no-preference) {
   .icon-action:is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 
   button.row:is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(var(--ki-motion-row-press-scale));
+    transform: scale(0.997);
   }
 }

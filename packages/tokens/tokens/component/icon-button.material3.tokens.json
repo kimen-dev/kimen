@@ -15,16 +15,6 @@
             "$value": "{ki.surface.s2}"
           }
         }
-      },
-      "sm": {
-        "display-icon-size": {
-          "$value": "{ki.space.4xl}",
-          "$description": "Material 3 small icon action glyph box."
-        },
-        "display-spinner-size": {
-          "$value": "{ki.space.4xl}",
-          "$description": "Material 3 small icon action glyph box."
-        }
       }
     }
   }

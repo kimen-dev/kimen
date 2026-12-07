@@ -14,18 +14,13 @@
         }
       },
       "border-style": {
-        "$value": "{ki.border.style.dashed}"
+        "$value": "{ki.foundation.material3.file-upload.border-style}"
       },
-      "drop-zone-bg": {
+      "bg": {
         "$value": "{ki.surface.s1}"
       },
-      "drop-zone-border": {
+      "border": {
         "$value": "{ki.outline.control}"
-      },
-      "drop-zone-radius": {
-        "$type": "dimension",
-        "$value": "{ki.radius.component.lg}",
-        "$description": "Drop zone corner radius on the Material 3 shape scale."
       }
     }
   }

@@ -1,6 +1,6 @@
 import '../icons/circle-check.js';
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import { defineAllComponents } from './all-components';
 
@@ -15,6 +15,10 @@ beforeAll(() => {
   styles.textContent = tokensCss;
   document.head.append(styles);
   document.body.append(fixture);
+});
+
+afterEach(() => {
+  fixture.removeAttribute('style');
 });
 
 afterAll(() => {
@@ -48,7 +52,7 @@ const cases = [
   },
   {
     tag: 'ki-icon-button',
-    token: '--ki-icon-button-sm-display-icon-size',
+    token: '--ki-icon-button-sm-icon-size',
     html: `<ki-icon-button size="sm" label="Details">${icon('')}</ki-icon-button>`,
     count: 1,
   },
@@ -138,7 +142,7 @@ describe.each(cases)('$tag glyphs sized by $token', ({ tag, token, html, count, 
       await expect
         .poll(() => svgSizes(internal ? host.shadowRoot : host).filter(Boolean))
         .toHaveLength(count);
-      host.style.setProperty(token, '19.5px');
+      fixture.style.setProperty(token, '19.5px');
       await expect
         .poll(() => svgSizes(internal ? host.shadowRoot : host))
         .toEqual(Array.from({ length: count }, () => ({ width: 19.5, height: 19.5 })));
@@ -154,4 +158,12 @@ it('uses the slot token when the slotted ki-icon declares an explicit size', asy
     segment.replace('name="circle-check"', 'name="circle-check" size="lg"'),
   );
   await expect.poll(() => svgSizes(host)).toEqual([defaultSize('--ki-segment-icon-size')]);
+});
+
+it('keeps the 18 px small icon-button glyph', async () => {
+  const host = mount(
+    'ki-icon-button',
+    `<ki-icon-button size="sm" label="Details">${icon('')}</ki-icon-button>`,
+  );
+  await expect.poll(() => svgSizes(host)).toEqual([{ width: 18, height: 18 }]);
 });

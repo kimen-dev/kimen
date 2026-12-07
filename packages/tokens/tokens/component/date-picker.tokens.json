@@ -26,7 +26,7 @@
         "$description": "Calendar popup elevation."
       },
       "radius": {
-        "$value": "{ki.corner.calendar-surface}",
+        "$value": "{ki.popover.radius}",
         "$description": "Calendar popup corner radius."
       },
       "day-size": {
@@ -90,7 +90,7 @@
         "$description": "Family of the calendar month heading."
       },
       "field-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.input.rest.bg}",
         "$description": "Fill of the text field."
       },
       "field-fg": {
@@ -100,22 +100,6 @@
       "field-height": {
         "$value": "{ki.input.height}",
         "$description": "Resting outer height of the date field."
-      },
-      "field-radius": {
-        "$value": "{ki.input.radius}",
-        "$description": "Shape of the date field."
-      },
-      "field-min-height": {
-        "$value": "{ki.size.target-min}",
-        "$description": "Minimum outer height of the date input in this theme."
-      },
-      "field-rest-bg": {
-        "$value": "{ki.input.rest.bg}",
-        "$description": "Fill of the text field."
-      },
-      "popup-radius": {
-        "$value": "{ki.popover.radius}",
-        "$description": "Calendar popup corner radius."
       }
     }
   }

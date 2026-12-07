@@ -106,6 +106,6 @@ slot[name="end"]::slotted(ki-icon) {
 @media (prefers-reduced-motion: no-preference) {
   :host([underline="hover"]) a[href]:is(:active, [data-ki-pressed]),
   :host([underline="hover"]) ::slotted(a[href]:is(:active, [data-ki-pressed])) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

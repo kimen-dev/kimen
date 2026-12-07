@@ -148,6 +148,6 @@ button[aria-checked="true"]:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   button:is(:active, [data-ki-pressed]):not(:disabled, [aria-disabled="true"]) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

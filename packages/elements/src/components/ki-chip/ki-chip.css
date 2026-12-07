@@ -287,6 +287,6 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
     :active,
     [data-ki-pressed]
   ) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

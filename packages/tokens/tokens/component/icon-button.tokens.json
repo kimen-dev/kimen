@@ -27,14 +27,6 @@
         "spinner-size": {
           "$value": "{ki.space.4xl}",
           "$description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon)."
-        },
-        "display-icon-size": {
-          "$value": "{ki.space.3xl}",
-          "$description": "16px glyph box for a small icon action."
-        },
-        "display-spinner-size": {
-          "$value": "{ki.space.3xl}",
-          "$description": "16px glyph box for a small icon action."
         }
       },
       "md": {

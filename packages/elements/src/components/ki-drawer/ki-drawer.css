@@ -236,6 +236,6 @@ slot {
 
 @media (prefers-reduced-motion: no-preference) {
   [part="close"]:is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

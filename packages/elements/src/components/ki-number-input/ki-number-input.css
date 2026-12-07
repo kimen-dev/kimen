@@ -41,9 +41,7 @@
   );
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(
-      calc(100% * var(--ki-number-input-unit-inline-share))
-    );
+  grid-template-columns: minmax(0, 1fr) fit-content(calc(100% / 3));
   align-items: stretch;
   min-inline-size: 0;
   background-color: var(--ki-number-input-field-bg);
@@ -59,9 +57,7 @@
 }
 
 [part="field"].stepped {
-  grid-template-columns: auto minmax(0, 1fr) fit-content(
-      calc(100% * var(--ki-number-input-unit-inline-share))
-    ) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(calc(100% / 3)) auto;
 }
 
 [part="field"]:focus-within {
@@ -200,6 +196,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .stepper:is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

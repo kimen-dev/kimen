@@ -5,23 +5,12 @@
         "$value": "{ki.menu-layout.surface-radius}",
         "$description": "Material 3 anchored surface corner radius."
       },
-      "field-radius": {
-        "$value": "{ki.control.radius.track}"
-      },
-      "field-min-height": {
-        "$value": "{ki.date-picker-size.material3-field}",
-        "$description": "Minimum outer height of the date input in this theme."
-      },
       "field-height": {
-        "$value": "{ki.date-picker.day-size}",
+        "$value": "{ki.foundation.material3.date-picker.field-height}",
         "$description": "Material 3 date entry height before applying the outer minimum."
       },
-      "field-rest-bg": {
+      "field-bg": {
         "$value": "{ki.surface.s2}"
-      },
-      "popup-radius": {
-        "$value": "{ki.menu-layout.surface-radius}",
-        "$description": "Material 3 anchored surface corner radius."
       }
     }
   }

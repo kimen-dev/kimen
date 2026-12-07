@@ -15,9 +15,9 @@ slot:not([name])::slotted(a[href]) {
   --_ki-fab-state-image:
     linear-gradient(var(--_ki-fab-overlay), var(--_ki-fab-overlay)), var(--ki-fab-bg-image);
 
-  min-inline-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
-  min-block-size: max(var(--ki-fab-size), var(--_ki-fab-target-min));
-  border-radius: var(--_ki-fab-coarse-radius, var(--ki-fab-radius));
+  min-inline-size: max(var(--_ki-fab-size, var(--ki-fab-size)), var(--_ki-fab-target-min));
+  min-block-size: max(var(--_ki-fab-size, var(--ki-fab-size)), var(--_ki-fab-target-min));
+  border-radius: var(--_ki-fab-coarse-radius, var(--_ki-fab-radius, var(--ki-fab-radius)));
   background-color: var(--_ki-fab-state-bg, var(--_ki-fab-rest-bg));
   background-image: var(--_ki-fab-state-image, var(--ki-fab-bg-image));
   backdrop-filter: var(--ki-fab-backdrop-filter);
@@ -59,7 +59,11 @@ slot:not([name])::slotted(a[href]) {
 
 @media (pointer: coarse) {
   :host {
-    --_ki-fab-coarse-radius: var(--ki-fab-coarse-radius);
+    --_ki-fab-coarse-radius: calc(
+      var(--_ki-fab-radius, var(--ki-fab-radius)) +
+      var(--ki-button-xl-radius) -
+      var(--ki-button-lg-radius)
+    );
     --_ki-fab-target-min: max(var(--ki-density-target-min), var(--ki-fab-coarse-min-size));
   }
 }
@@ -119,5 +123,5 @@ slot:not([name])::slotted(a[href]:active) {
 }
 
 :host([size="xl"]) {
-  --_ki-fab-coarse-radius: var(--ki-fab-radius);
+  --_ki-fab-coarse-radius: var(--_ki-fab-radius, var(--ki-fab-radius));
 }

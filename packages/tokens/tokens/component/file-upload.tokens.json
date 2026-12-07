@@ -3,7 +3,7 @@
     "file-upload": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Drop zone background at rest."
       },
       "fg": {
@@ -12,19 +12,19 @@
         "$description": "Main drop zone text at rest."
       },
       "bg-image": {
-        "$type": "strokeStyle",
+        "$type": "other",
         "$value": "{ki.surface-image.none}",
         "$description": "Optional image over the drop zone background."
       },
       "backdrop-filter": {
-        "$type": "strokeStyle",
+        "$type": "other",
         "$value": "{ki.effect.no-backdrop-filter}",
         "$description": "Complete backdrop filter applied behind the drop zone."
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.outline.control}",
-        "$description": "Dashed boundary of the drop zone."
+        "$value": "{ki.card.border-color}",
+        "$description": "Outline colour of the drop zone."
       },
       "border-width": {
         "$type": "dimension",
@@ -33,7 +33,7 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$description": "Drop zone corner radius."
       },
       "active": {
@@ -65,12 +65,12 @@
           "$description": "File names, row action icons and the field label."
         },
         "bg-image": {
-          "$type": "strokeStyle",
+          "$type": "other",
           "$value": "{ki.surface-image.none}",
           "$description": "Optional image over the file row background."
         },
         "backdrop-filter": {
-          "$type": "strokeStyle",
+          "$type": "other",
           "$value": "{ki.effect.no-backdrop-filter}",
           "$description": "Complete backdrop filter applied behind a file row."
         },
@@ -106,21 +106,6 @@
         "$value": "{ki.border.style.solid}",
         "$type": "strokeStyle",
         "$description": "Outline style of the drop zone."
-      },
-      "drop-zone-bg": {
-        "$type": "color",
-        "$value": "{ki.card.bg}",
-        "$description": "Drop zone background at rest."
-      },
-      "drop-zone-border": {
-        "$type": "color",
-        "$value": "{ki.card.border-color}",
-        "$description": "Dashed boundary of the drop zone."
-      },
-      "drop-zone-radius": {
-        "$type": "dimension",
-        "$value": "{ki.card.radius}",
-        "$description": "Drop zone corner radius."
       }
     }
   }

@@ -121,10 +121,6 @@
         "$value": "{ki.text.low-em}",
         "$description": "Stepper icon ink when disabled."
       },
-      "unit-inline-share": {
-        "$value": "{ki.scale.third}",
-        "$description": "Maximum share of the row a unit label can occupy."
-      },
       "unit-bg": {
         "$value": "{ki.surface.transparent}",
         "$description": "Backing of the unit suffix within the field."

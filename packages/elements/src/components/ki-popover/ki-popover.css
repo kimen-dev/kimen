@@ -1,6 +1,4 @@
 :host {
-  --ki-tooltip-rich-shadow: var(--ki-tooltip-rich-elevation-shadow);
-
   font-family: var(--ki-typography-family-body);
 }
 
@@ -44,7 +42,7 @@
   --_ki-popover-bg: var(--ki-tooltip-rich-bg);
   --_ki-popover-border-width: var(--ki-tooltip-rich-border-width);
   --_ki-popover-border-color: var(--ki-tooltip-rich-border-color);
-  --_ki-popover-radius: var(--ki-popover-rich-radius, var(--ki-tooltip-rich-radius));
+  --_ki-popover-radius: var(--ki-tooltip-rich-radius);
 
   max-inline-size: min(var(--ki-tooltip-rich-max-width), 100dvi);
   background-image: var(--ki-tooltip-rich-bg-image);

@@ -1,8 +1,4 @@
 :host {
-  --ki-file-upload-bg: var(--ki-file-upload-drop-zone-bg);
-  --ki-file-upload-border: var(--ki-file-upload-drop-zone-border);
-  --ki-file-upload-radius: var(--ki-file-upload-drop-zone-radius);
-
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -217,6 +213,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :is([part="browse"], [part="action"]):is(:active, [data-ki-pressed]):not(:disabled) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

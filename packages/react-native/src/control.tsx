@@ -157,13 +157,8 @@ export function Control({
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
     : shape;
-  const smallIcon = iconOnly && size === 'sm';
-  const iconSize = smallIcon
-    ? tokens['ki-icon-button-sm-display-icon-size']
-    : tokens[`${prefix}-${size}-icon-size`];
-  const spinnerSize = smallIcon
-    ? tokens['ki-icon-button-sm-display-spinner-size']
-    : tokens[`${prefix}-${size}-spinner-size`];
+  const iconSize = tokens[`${prefix}-${size}-icon-size`];
+  const spinnerSize = tokens[`${prefix}-${size}-spinner-size`];
   const logicalSize = iconOnly
     ? tokens[`ki-icon-button-${size}-size`]
     : tokens[`ki-button-${size}-height`];

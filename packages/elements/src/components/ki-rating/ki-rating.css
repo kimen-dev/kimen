@@ -177,6 +177,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [part="choice"]:is(:active, [data-ki-pressed]):enabled {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

@@ -1,7 +1,4 @@
 :host {
-  --ki-date-picker-field-bg: var(--ki-date-picker-field-rest-bg);
-  --ki-date-picker-radius: var(--ki-date-picker-popup-radius);
-
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ki-layout-spacing-xs);
@@ -48,15 +45,17 @@
   box-sizing: border-box;
   min-block-size: max(
     var(--_control-size),
-    var(--ki-date-picker-field-min-height),
-    calc(var(--ki-date-picker-field-height) + var(--ki-density-control-offset))
+    calc(
+      max(var(--ki-date-picker-day-size), var(--ki-date-picker-field-height)) +
+      var(--ki-density-control-offset)
+    )
   );
   anchor-name: --ki-date-picker-field;
   padding-inline-start: calc(var(--ki-input-padding-inline) * var(--ki-density-space-scale));
   background-color: var(--ki-date-picker-field-bg);
   color: var(--ki-date-picker-field-fg);
   border: var(--ki-control-border-width) solid var(--ki-outline-control);
-  border-radius: var(--ki-date-picker-field-radius, var(--ki-control-radius-track));
+  border-radius: var(--ki-control-radius-track);
 }
 
 [part="field"]:has([aria-invalid="true"]) {
@@ -323,6 +322,6 @@ th {
 
 @media (prefers-reduced-motion: no-preference) {
   button:is(:active, [data-ki-pressed]):not(:disabled, [aria-disabled="true"]) {
-    transform: scale(var(--ki-motion-action-press-scale));
+    transform: scale(0.98);
   }
 }

@@ -3,7 +3,7 @@
     "combobox": {
       "field": {
         "bg": {
-          "$value": "{ki.surface.raised}",
+          "$value": "{ki.input.rest.bg}",
           "$description": "Fill for the editable field."
         },
         "fg": {
@@ -17,10 +17,6 @@
         "height": {
           "$value": "{ki.layout.spacing.12xl}",
           "$description": "Resting minimum block size of the field."
-        },
-        "resting-bg": {
-          "$value": "{ki.input.rest.bg}",
-          "$description": "Fill for the editable field."
         }
       },
       "input-basis": {
@@ -66,10 +62,6 @@
         "max-block-size": {
           "$value": "{ki.spacing.floating-surface-max-block}",
           "$description": "Maximum listbox block size before options scroll."
-        },
-        "radius": {
-          "$value": "{ki.menu.radius}",
-          "$description": "Radius of the floating results panel."
         }
       },
       "option-active": {
@@ -100,11 +92,11 @@
       },
       "option-selected": {
         "bg": {
-          "$value": "{ki.surface.primary-low-em}",
+          "$value": "{ki.list.item.selected-bg}",
           "$description": "Selected option bg while another option is active."
         },
         "fg": {
-          "$value": "{ki.text.primary-on-primary-light}",
+          "$value": "{ki.list.item.selected-fg}",
           "$description": "Selected option fg while another option is active."
         }
       }

@@ -1,6 +1,4 @@
 :host {
-  --ki-combobox-field-bg: var(--ki-combobox-field-resting-bg);
-
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ki-layout-spacing-xs);
@@ -100,7 +98,11 @@
   overscroll-behavior-block: contain;
   padding: calc(var(--ki-layout-spacing-xs) * var(--ki-density-space-scale));
   border: var(--ki-outline-hairline-width) solid var(--ki-combobox-listbox-border);
-  border-radius: var(--ki-combobox-listbox-radius);
+  border-radius: calc(
+    var(--ki-corner-field-surface) +
+    var(--ki-card-radius) -
+    var(--ki-menu-radius)
+  );
   background-color: var(--ki-combobox-listbox-bg);
   background-image: var(--ki-combobox-listbox-bg-image);
   backdrop-filter: var(--ki-combobox-listbox-backdrop-filter);

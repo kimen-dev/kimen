@@ -157,7 +157,7 @@ it('S1 S2 S6 S7 S8 S11 S12 S13 S18 both buttons retain geometry, block activatio
 it('S2 renders the loading-ring diameter for every button size', async () => {
   const cases = [
     ['xs', 14, 16],
-    ['sm', 16, 16],
+    ['sm', 16, 18],
     ['md', 18, 20],
     ['lg', 20, 24],
     ['xl', 24, 28],

@@ -88,7 +88,7 @@ Feature: Rich tooltip and toggletip
     Given a theme with custom rich surface tokens
     When the rich tooltip and rich toggletip are shown
     Then both surfaces use the configured fill, ink and width
-    And each uses its configured corner radius
+    And both use the rich corner radius inherited from the theme
 
   # S12
   Scenario: A rich tooltip honors forced colours and reduced motion

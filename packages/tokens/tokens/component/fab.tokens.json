@@ -250,10 +250,6 @@
       "state-easing": {
         "$value": "{ki.motion.easing.standard}",
         "$description": "Easing for hover and press transitions."
-      },
-      "coarse-radius": {
-        "$value": "{ki.button.xl.radius}",
-        "$description": "Corner when a coarse pointer raises the floating action to the XL size."
       }
     }
   }

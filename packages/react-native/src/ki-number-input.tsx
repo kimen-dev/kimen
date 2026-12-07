@@ -323,7 +323,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
             style={{
               ...theme.typography['body-1'],
               flexShrink: 1,
-              maxWidth: `${String(tokens['ki-number-input-unit-inline-share'] * 100)}%`,
+              maxWidth: `${String(100 / 3)}%`,
               backgroundColor: tokens['ki-number-input-unit-bg'],
               color: tokens['ki-number-input-unit-fg'],
             }}

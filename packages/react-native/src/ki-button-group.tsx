@@ -56,10 +56,10 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
         flexWrap: attached ? 'nowrap' : 'wrap',
         alignItems: attached ? 'stretch' : 'center',
         ...(toolbar && {
-          backgroundColor: tokens['ki-button-group-toolbar-bg'],
-          borderColor: tokens['ki-button-group-toolbar-border-color'],
+          backgroundColor: tokens['ki-button-group-bg'],
+          borderColor: tokens['ki-button-group-border-color'],
           borderWidth: tokens['ki-button-group-border-width'],
-          borderRadius: tokens['ki-button-group-toolbar-radius'],
+          borderRadius: tokens['ki-button-group-radius'],
           padding: tokens['ki-button-group-padding'],
         }),
       }}

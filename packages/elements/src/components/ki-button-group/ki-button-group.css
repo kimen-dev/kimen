@@ -1,8 +1,4 @@
 :host {
-  --ki-button-group-bg: var(--ki-button-group-toolbar-bg);
-  --ki-button-group-border-color: var(--ki-button-group-toolbar-border-color);
-  --ki-button-group-radius: var(--ki-button-group-toolbar-radius);
-
   display: inline-flex;
   font-family: var(--ki-typography-family-body);
   max-inline-size: 100%;
