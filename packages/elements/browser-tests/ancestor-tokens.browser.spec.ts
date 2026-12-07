@@ -148,7 +148,7 @@ function inheritedPaint(
   const paint = path.at(-1);
   if (!paint) return undefined;
   probe.style.cssText =
-    'all:initial;position:fixed;display:block;border-style:solid;transition-duration:1ms;';
+    'all:initial;position:fixed;display:block;border-style:solid;transition:none;animation:none;';
   const property = resolveExpression ? '--_token-paint-probe' : paint.property;
   const current = () => getComputedStyle(probe).getPropertyValue(property);
   const fallback = current();
@@ -176,7 +176,9 @@ beforeAll(() => {
   styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
 });
-afterAll(() => { styles.remove(); });
+afterAll(() => {
+  styles.remove();
+});
 
 it.each(families)('inherits the published style inputs read by %s', async (family) => {
   const gallery = fixtureFor(family).gallery;

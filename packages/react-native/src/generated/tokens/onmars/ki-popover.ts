@@ -11,7 +11,6 @@ const data = { base: [{
   "ki-popover-max-width": 320,
   "ki-popover-padding": 12,
   "ki-popover-radius": 12,
-  "ki-popover-rich-radius": 12,
   "ki-popover-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.05)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.09)","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"transparent","inset":false}],
 }, {}], dark: [{"ki-popover-bg":"#22201d","ki-popover-border":"rgba(255, 250, 240, 0.10)","ki-popover-fg":"#edebe7","ki-popover-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}]},{}], profiles: {
 

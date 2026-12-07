@@ -14,11 +14,8 @@ const data = { base: [{
   "ki-button-group-padding": 4,
   "ki-button-group-radius": 8,
   "ki-button-group-seam-overlap": 1,
-  "ki-button-group-toolbar-bg": "#f7f2fa",
-  "ki-button-group-toolbar-border-color": "#e7e0ec",
   "ki-button-group-toolbar-gap": 2,
-  "ki-button-group-toolbar-radius": 8,
-}, {}], dark: [{"ki-button-group-bg":"#1d1b20","ki-button-group-border-color":"#36343b","ki-button-group-divider":"#36343b","ki-button-group-fg":"#e6e0e9","ki-button-group-toolbar-bg":"#1d1b20","ki-button-group-toolbar-border-color":"#36343b"},{}], profiles: {
+}, {}], dark: [{"ki-button-group-bg":"#1d1b20","ki-button-group-border-color":"#36343b","ki-button-group-divider":"#36343b","ki-button-group-fg":"#e6e0e9"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-button-group", data);

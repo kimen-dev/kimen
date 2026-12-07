@@ -2,11 +2,10 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-combobox-field-bg": "#f9f7f4",
+  "ki-combobox-field-bg": "#ffffff",
   "ki-combobox-field-border": "#86827b",
   "ki-combobox-field-fg": "#181613",
   "ki-combobox-field-height": 40,
-  "ki-combobox-field-resting-bg": "#ffffff",
   "ki-combobox-icon-size": 16,
   "ki-combobox-input-basis": 56,
   "ki-combobox-input-touch-font-size": 16,
@@ -14,7 +13,6 @@ const data = { base: [{
   "ki-combobox-listbox-border": "rgba(24, 22, 19, 0.1)",
   "ki-combobox-listbox-fg": "#181613",
   "ki-combobox-listbox-max-block-size": 320,
-  "ki-combobox-listbox-radius": 12,
   "ki-combobox-listbox-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.05)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.09)","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"transparent","inset":false}],
   "ki-combobox-match-fg": "#181613",
   "ki-combobox-option-active-bg": "#f3f0eb",
@@ -23,7 +21,7 @@ const data = { base: [{
   "ki-combobox-option-selected-fg": "#9a3715",
   "ki-combobox-tag-bg": "#f3f0eb",
   "ki-combobox-tag-fg": "#181613",
-}, {}], dark: [{"ki-combobox-field-bg":"#22201d","ki-combobox-field-border":"#7f7c77","ki-combobox-field-fg":"#edebe7","ki-combobox-field-resting-bg":"#22201d","ki-combobox-listbox-bg":"#22201d","ki-combobox-listbox-border":"rgba(255, 250, 240, 0.10)","ki-combobox-listbox-fg":"#edebe7","ki-combobox-listbox-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}],"ki-combobox-match-fg":"#edebe7","ki-combobox-option-active-bg":"#282623","ki-combobox-option-active-fg":"#edebe7","ki-combobox-option-selected-bg":"#452319","ki-combobox-option-selected-fg":"#dca594","ki-combobox-tag-bg":"#282623","ki-combobox-tag-fg":"#edebe7"},{}], profiles: {
+}, {}], dark: [{"ki-combobox-field-bg":"#22201d","ki-combobox-field-border":"#7f7c77","ki-combobox-field-fg":"#edebe7","ki-combobox-listbox-bg":"#22201d","ki-combobox-listbox-border":"rgba(255, 250, 240, 0.10)","ki-combobox-listbox-fg":"#edebe7","ki-combobox-listbox-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}],"ki-combobox-match-fg":"#edebe7","ki-combobox-option-active-bg":"#282623","ki-combobox-option-active-fg":"#edebe7","ki-combobox-option-selected-bg":"#452319","ki-combobox-option-selected-fg":"#dca594","ki-combobox-tag-bg":"#282623","ki-combobox-tag-fg":"#edebe7"},{}], profiles: {
   "light/default/contrast-more": [{"ki-combobox-field-border":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-combobox-field-border":"#ffffffa3"},{}],
 } } as const;

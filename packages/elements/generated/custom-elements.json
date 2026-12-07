@@ -8568,7 +8568,8 @@
             {
               "name": "--ki-button-group-bg",
               "description": "Toolbar surface colour.",
-              "default": "var(--ki-surface-raised)"
+              "default": "var(--ki-card-bg)",
+              "material3Default": "var(--ki-surface-raised)"
             },
             {
               "name": "--ki-button-group-bg-image",
@@ -8578,7 +8579,8 @@
             {
               "name": "--ki-button-group-border-color",
               "description": "Thin toolbar frame colour.",
-              "default": "var(--ki-outline-low-em)"
+              "default": "var(--ki-card-border-color)",
+              "material3Default": "var(--ki-outline-low-em)"
             },
             {
               "name": "--ki-button-group-border-width",
@@ -8613,7 +8615,8 @@
             {
               "name": "--ki-button-group-radius",
               "description": "Logical outside radius of the toolbar frame.",
-              "default": "var(--ki-corner-action-frame)"
+              "default": "var(--ki-card-radius)",
+              "material3Default": "var(--ki-corner-action-frame)"
             },
             {
               "name": "--ki-button-group-seam-overlap",
@@ -8621,27 +8624,9 @@
               "default": "var(--ki-spacing-action-hairline)"
             },
             {
-              "name": "--ki-button-group-toolbar-bg",
-              "description": "Toolbar surface colour.",
-              "default": "var(--ki-card-bg)",
-              "material3Default": "var(--ki-surface-raised)"
-            },
-            {
-              "name": "--ki-button-group-toolbar-border-color",
-              "description": "Thin toolbar frame colour.",
-              "default": "var(--ki-card-border-color)",
-              "material3Default": "var(--ki-outline-low-em)"
-            },
-            {
               "name": "--ki-button-group-toolbar-gap",
               "description": "Gap between toolbar actions.",
               "default": "var(--ki-spacing-action-compact-gap)"
-            },
-            {
-              "name": "--ki-button-group-toolbar-radius",
-              "description": "Logical outside radius of the toolbar frame.",
-              "default": "var(--ki-card-radius)",
-              "material3Default": "var(--ki-corner-action-frame)"
             },
             {
               "name": "--ki-density-space-scale",
@@ -13937,12 +13922,6 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-motion-duration-fast",
               "description": "Fast interaction transition duration.",
               "default": "var(--ki-duration-fast)",
@@ -16680,9 +16659,16 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-card-radius",
+              "description": "16px card corner radius. Increase it for larger cards.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-component-lg)"
+            },
+            {
               "name": "--ki-combobox-field-bg",
               "description": "Fill for the editable field.",
-              "default": "var(--ki-surface-raised)"
+              "default": "var(--ki-input-rest-bg)",
+              "material3Default": "var(--ki-surface-raised)"
             },
             {
               "name": "--ki-combobox-field-border",
@@ -16698,12 +16684,6 @@
               "name": "--ki-combobox-field-height",
               "description": "Resting minimum block size of the field.",
               "default": "var(--ki-layout-spacing-12xl)"
-            },
-            {
-              "name": "--ki-combobox-field-resting-bg",
-              "description": "Fill for the editable field.",
-              "default": "var(--ki-input-rest-bg)",
-              "material3Default": "var(--ki-surface-raised)"
             },
             {
               "name": "--ki-combobox-icon-size",
@@ -16751,12 +16731,6 @@
               "default": "var(--ki-spacing-floating-surface-max-block)"
             },
             {
-              "name": "--ki-combobox-listbox-radius",
-              "description": "Radius of the floating results panel.",
-              "default": "var(--ki-menu-radius)",
-              "material3Default": "var(--ki-corner-field-surface)"
-            },
-            {
               "name": "--ki-combobox-listbox-shadow",
               "description": "Elevation of the floating listbox.",
               "default": "var(--ki-elevation-e3)",
@@ -16780,13 +16754,13 @@
             {
               "name": "--ki-combobox-option-selected-bg",
               "description": "Selected option bg while another option is active.",
-              "default": "var(--ki-surface-primary-low-em)",
+              "default": "var(--ki-list-item-selected-bg)",
               "material3Default": "var(--ki-surface-transparent)"
             },
             {
               "name": "--ki-combobox-option-selected-fg",
               "description": "Selected option fg while another option is active.",
-              "default": "var(--ki-text-primary-on-primary-light)",
+              "default": "var(--ki-list-item-selected-fg)",
               "material3Default": "var(--ki-text-high-em)"
             },
             {
@@ -16859,6 +16833,11 @@
               "name": "--ki-layout-spacing-xxs",
               "description": "The xxs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-menu-radius",
+              "description": "Popup corner radius.",
+              "default": "var(--ki-menu-layout-surface-radius)"
             },
             {
               "name": "--ki-outline-danger-high-em",
@@ -23491,7 +23470,8 @@
             {
               "name": "--ki-date-picker-field-bg",
               "description": "Fill of the text field.",
-              "default": "var(--ki-surface-s2)"
+              "default": "var(--ki-input-rest-bg)",
+              "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-date-picker-field-fg",
@@ -23502,25 +23482,7 @@
               "name": "--ki-date-picker-field-height",
               "description": "Resting outer height of the date field.",
               "default": "var(--ki-input-height)",
-              "material3Default": "var(--ki-date-picker-day-size)"
-            },
-            {
-              "name": "--ki-date-picker-field-min-height",
-              "description": "Minimum outer height of the date input in this theme.",
-              "default": "var(--ki-size-target-min)",
-              "material3Default": "var(--ki-date-picker-size-material3-field)"
-            },
-            {
-              "name": "--ki-date-picker-field-radius",
-              "description": "Shape of the date field.",
-              "default": "var(--ki-input-radius)",
-              "material3Default": "var(--ki-control-radius-track)"
-            },
-            {
-              "name": "--ki-date-picker-field-rest-bg",
-              "description": "Fill of the text field.",
-              "default": "var(--ki-input-rest-bg)",
-              "material3Default": "var(--ki-surface-s2)"
+              "material3Default": "2.625rem"
             },
             {
               "name": "--ki-date-picker-heading-family",
@@ -23543,15 +23505,9 @@
               "default": "var(--ki-text-supporting)"
             },
             {
-              "name": "--ki-date-picker-popup-radius",
-              "description": "Calendar popup corner radius.",
-              "default": "var(--ki-popover-radius)",
-              "material3Default": "var(--ki-menu-layout-surface-radius)"
-            },
-            {
               "name": "--ki-date-picker-radius",
               "description": "Calendar popup corner radius.",
-              "default": "var(--ki-corner-calendar-surface)",
+              "default": "var(--ki-popover-radius)",
               "material3Default": "var(--ki-menu-layout-surface-radius)"
             },
             {
@@ -23665,12 +23621,6 @@
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
             },
             {
               "name": "--ki-outline-control",
@@ -26731,12 +26681,6 @@
               "default": "var(--ki-space-xl)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-motion-duration-fast",
               "description": "Fast interaction transition duration.",
               "default": "var(--ki-duration-fast)",
@@ -27484,6 +27428,18 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-lg-radius",
+              "description": "Corner radius for lg buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-lg)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xl-radius",
+              "description": "Corner radius for xl buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
               "name": "--ki-density-target-min",
               "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
               "default": "var(--ki-size-target-min)"
@@ -27517,12 +27473,6 @@
               "name": "--ki-fab-coarse-min-size",
               "description": "Minimum FAB and action target with a coarse pointer.",
               "default": "var(--ki-layout-floating-action-md)"
-            },
-            {
-              "name": "--ki-fab-coarse-radius",
-              "description": "Corner when a coarse pointer raises the floating action to the XL size.",
-              "default": "var(--ki-button-xl-radius)",
-              "material3Default": "var(--ki-radius-component-2xl)"
             },
             {
               "name": "--ki-fab-collapse-duration",
@@ -28110,6 +28060,18 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-lg-radius",
+              "description": "Corner radius for lg buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-lg)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xl-radius",
+              "description": "Corner radius for xl buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xl)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
               "name": "--ki-density-target-min",
               "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
               "default": "var(--ki-size-target-min)"
@@ -28143,12 +28105,6 @@
               "name": "--ki-fab-coarse-min-size",
               "description": "Minimum FAB and action target with a coarse pointer.",
               "default": "var(--ki-layout-floating-action-md)"
-            },
-            {
-              "name": "--ki-fab-coarse-radius",
-              "description": "Corner when a coarse pointer raises the floating action to the XL size.",
-              "default": "var(--ki-button-xl-radius)",
-              "material3Default": "var(--ki-radius-component-2xl)"
             },
             {
               "name": "--ki-fab-fg",
@@ -30665,7 +30621,8 @@
             {
               "name": "--ki-file-upload-bg",
               "description": "Drop zone background at rest.",
-              "default": "var(--ki-surface-s1)"
+              "default": "var(--ki-card-bg)",
+              "material3Default": "var(--ki-surface-s1)"
             },
             {
               "name": "--ki-file-upload-bg-image",
@@ -30674,37 +30631,20 @@
             },
             {
               "name": "--ki-file-upload-border",
-              "description": "Dashed boundary of the drop zone.",
-              "default": "var(--ki-outline-control)"
+              "description": "Outline colour of the drop zone.",
+              "default": "var(--ki-card-border-color)",
+              "material3Default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-file-upload-border-style",
               "description": "Outline style of the drop zone.",
               "default": "var(--ki-border-style-solid)",
-              "material3Default": "var(--ki-border-style-dashed)"
+              "material3Default": "dashed"
             },
             {
               "name": "--ki-file-upload-border-width",
               "description": "Outline stroke width for the drop zone and file rows.",
               "default": "var(--ki-outline-hairline-width)"
-            },
-            {
-              "name": "--ki-file-upload-drop-zone-bg",
-              "description": "Drop zone background at rest.",
-              "default": "var(--ki-card-bg)",
-              "material3Default": "var(--ki-surface-s1)"
-            },
-            {
-              "name": "--ki-file-upload-drop-zone-border",
-              "description": "Dashed boundary of the drop zone.",
-              "default": "var(--ki-card-border-color)",
-              "material3Default": "var(--ki-outline-control)"
-            },
-            {
-              "name": "--ki-file-upload-drop-zone-radius",
-              "description": "Drop zone corner radius.",
-              "default": "var(--ki-card-radius)",
-              "material3Default": "var(--ki-radius-component-lg)"
             },
             {
               "name": "--ki-file-upload-error-bg",
@@ -30729,7 +30669,8 @@
             {
               "name": "--ki-file-upload-radius",
               "description": "Drop zone corner radius.",
-              "default": "var(--ki-radius-component-lg)"
+              "default": "var(--ki-card-radius)",
+              "material3Default": "var(--ki-radius-component-lg)"
             },
             {
               "name": "--ki-file-upload-row-backdrop-filter",
@@ -30796,12 +30737,6 @@
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
             },
             {
               "name": "--ki-text-primary-high-em",
@@ -34113,18 +34048,6 @@
               "name": "--ki-icon-button-secondary-selected-fg",
               "description": "Foreground of the selected secondary icon button toggle.",
               "default": "var(--ki-text-primary-on-secondary)"
-            },
-            {
-              "name": "--ki-icon-button-sm-display-icon-size",
-              "description": "16px glyph box for a small icon action.",
-              "default": "var(--ki-space-3xl)",
-              "material3Default": "var(--ki-space-4xl)"
-            },
-            {
-              "name": "--ki-icon-button-sm-display-spinner-size",
-              "description": "16px glyph box for a small icon action.",
-              "default": "var(--ki-space-3xl)",
-              "material3Default": "var(--ki-space-4xl)"
             },
             {
               "name": "--ki-icon-button-sm-icon-size",
@@ -38718,12 +38641,6 @@
               "default": "var(--ki-typography-underline-thickness-hover)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-typography-visually-hidden-size",
               "description": "Nonzero edge for clipped text available to assistive technology.",
               "default": "var(--ki-size-border-hairline)"
@@ -40685,13 +40602,13 @@
             {
               "name": "--ki-menu-item-selected-bg",
               "description": "Checked menu row bg.",
-              "default": "var(--ki-surface-primary-low-em)",
+              "default": "var(--ki-list-item-selected-bg)",
               "material3Default": "var(--ki-menu-item-bg)"
             },
             {
               "name": "--ki-menu-item-selected-fg",
               "description": "Checked menu row fg.",
-              "default": "var(--ki-text-primary-on-primary-light)",
+              "default": "var(--ki-list-item-selected-fg)",
               "material3Default": "var(--ki-menu-item-fg)"
             },
             {
@@ -40723,12 +40640,6 @@
               "name": "--ki-menu-touch-target",
               "description": "Minimum action and filter height for coarse pointers.",
               "default": "var(--ki-menu-layout-touch-row-min)"
-            },
-            {
-              "name": "--ki-motion-row-press-scale",
-              "description": "Pressed row scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-row)",
-              "material3Default": "var(--ki-press-scale-none)"
             },
             {
               "name": "--ki-outline-hairline-width",
@@ -44050,12 +43961,6 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-number-input-border-block-end-width",
               "description": "Field border width at block end.",
               "default": "var(--ki-size-border-hairline)",
@@ -44228,11 +44133,6 @@
               "name": "--ki-number-input-unit-fg",
               "description": "Unit suffix ink. Medium emphasis in the standard contrast setting.",
               "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-number-input-unit-inline-share",
-              "description": "Maximum share of the row a unit label can occupy.",
-              "default": "var(--ki-scale-third)"
             },
             {
               "name": "--ki-text-danger-high-em",
@@ -46141,12 +46041,6 @@
               "default": "var(--ki-anchored-surface-radius)"
             },
             {
-              "name": "--ki-popover-rich-radius",
-              "description": "Rich popover corner radius.",
-              "default": "var(--ki-popover-radius)",
-              "material3Default": "var(--ki-tooltip-rich-radius)"
-            },
-            {
               "name": "--ki-popover-shadow",
               "description": "Popover elevation.",
               "default": "var(--ki-elevation-e3)"
@@ -46175,12 +46069,6 @@
               "name": "--ki-tooltip-rich-border-width",
               "description": "Outline thickness of the rich surface.",
               "default": "var(--ki-anchored-surface-border-width)"
-            },
-            {
-              "name": "--ki-tooltip-rich-elevation-shadow",
-              "description": "Raised elevation of the rich surface.",
-              "default": "var(--ki-elevation-e3)",
-              "material3Default": "var(--ki-elevation-e2)"
             },
             {
               "name": "--ki-tooltip-rich-fg",
@@ -46245,12 +46133,14 @@
             {
               "name": "--ki-tooltip-rich-radius",
               "description": "Corner radius of the rich surface.",
-              "default": "var(--ki-anchored-surface-radius)"
+              "default": "var(--ki-tooltip-radius)",
+              "material3Default": "var(--ki-anchored-surface-radius)"
             },
             {
               "name": "--ki-tooltip-rich-shadow",
               "description": "Raised elevation of the rich surface.",
-              "default": "var(--ki-elevation-e2)"
+              "default": "var(--ki-elevation-e3)",
+              "material3Default": "var(--ki-elevation-e2)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -49050,12 +48940,6 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-rating-disabled-fg",
               "description": "Glyph ink while the rating is unavailable.",
               "default": "var(--ki-text-low-em)",
@@ -51674,18 +51558,6 @@
               "default": "var(--ki-space-xs)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
-              "name": "--ki-motion-row-press-scale",
-              "description": "Pressed row scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-row)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-search-bar-backdrop-filter",
               "description": "Complete backdrop filter for the bar.",
               "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -52303,12 +52175,6 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
             },
             {
               "name": "--ki-segment-font-size",
@@ -55604,12 +55470,6 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
-            },
-            {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
             },
             {
               "name": "--ki-outline-control",
@@ -64544,6 +64404,18 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-button-md-radius",
+              "description": "Corner radius for md buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-md)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-button-xs-radius",
+              "description": "Corner radius for xs buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-xs)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
               "name": "--ki-density-control-offset",
               "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
               "default": "var(--ki-space-zero)"
@@ -64812,12 +64684,6 @@
               "default": "var(--ki-text-supporting)"
             },
             {
-              "name": "--ki-motion-action-press-scale",
-              "description": "Pressed action scale for controls using the shared motion treatment.",
-              "default": "var(--ki-press-scale-action)",
-              "material3Default": "var(--ki-press-scale-none)"
-            },
-            {
               "name": "--ki-motion-duration-fast",
               "description": "Fast interaction transition duration.",
               "default": "var(--ki-duration-fast)",
@@ -64938,11 +64804,6 @@
               "name": "--ki-time-input-selected-fg",
               "description": "Text and check mark of the committed suggestion.",
               "default": "var(--ki-text-primary-on-primary-light)"
-            },
-            {
-              "name": "--ki-time-input-trigger-radius",
-              "description": "Shape of the extra small clock trigger.",
-              "default": "var(--ki-radius-component-xs)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -68148,18 +68009,6 @@
               "default": "var(--ki-anchored-surface-border-width)"
             },
             {
-              "name": "--ki-tooltip-rich-bubble-radius",
-              "description": "Corner radius of the rich surface.",
-              "default": "var(--ki-tooltip-radius)",
-              "material3Default": "var(--ki-anchored-surface-radius)"
-            },
-            {
-              "name": "--ki-tooltip-rich-elevation-shadow",
-              "description": "Raised elevation of the rich surface.",
-              "default": "var(--ki-elevation-e3)",
-              "material3Default": "var(--ki-elevation-e2)"
-            },
-            {
               "name": "--ki-tooltip-rich-fg",
               "description": "Ink of the rich surface body text.",
               "default": "var(--ki-text-supporting)"
@@ -68222,12 +68071,14 @@
             {
               "name": "--ki-tooltip-rich-radius",
               "description": "Corner radius of the rich surface.",
-              "default": "var(--ki-anchored-surface-radius)"
+              "default": "var(--ki-tooltip-radius)",
+              "material3Default": "var(--ki-anchored-surface-radius)"
             },
             {
               "name": "--ki-tooltip-rich-shadow",
               "description": "Raised elevation of the rich surface.",
-              "default": "var(--ki-elevation-e2)"
+              "default": "var(--ki-elevation-e3)",
+              "material3Default": "var(--ki-elevation-e2)"
             },
             {
               "name": "--ki-tooltip-shadow",

@@ -11,7 +11,6 @@ const data = { base: [{
   "ki-popover-max-width": 320,
   "ki-popover-padding": 12,
   "ki-popover-radius": 12,
-  "ki-popover-rich-radius": 12,
   "ki-popover-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":8,"spreadDistance":3,"color":"#00000026","inset":false}],
 }, {}], dark: [{"ki-popover-bg":"#1d1b20","ki-popover-border":"#36343b","ki-popover-fg":"#e6e0e9"},{}], profiles: {
 

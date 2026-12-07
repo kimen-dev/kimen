@@ -59,6 +59,22 @@
       }
     },
     "cssProperties": {
+      "--ki-button-lg-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for lg buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xl-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xl buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
@@ -111,14 +127,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum FAB and action target with a coarse pointer.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-fab-coarse-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner when a coarse pointer raises the floating action to the XL size.",
         "replacement": null,
         "required": false,
         "type": null

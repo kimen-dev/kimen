@@ -117,8 +117,6 @@ None.
 - `--ki-tooltip-rich-bg-image`: Optional image layer over the rich surface fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-tooltip-rich-border-color`: Outline ink of the rich surface. Default: `var(--ki-outline-low-em)`.
 - `--ki-tooltip-rich-border-width`: Outline thickness of the rich surface. Default: `var(--ki-anchored-surface-border-width)`.
-- `--ki-tooltip-rich-bubble-radius`: Corner radius of the rich surface. Default: onmars `var(--ki-tooltip-radius)`, material3 `var(--ki-anchored-surface-radius)`.
-- `--ki-tooltip-rich-elevation-shadow`: Raised elevation of the rich surface. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-tooltip-rich-fg`: Ink of the rich surface body text. Default: `var(--ki-text-supporting)`.
 - `--ki-tooltip-rich-font-size`: Body text size of the rich surface. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-tooltip-rich-font-weight`: Body text weight of the rich surface. Default: `var(--ki-typography-weight-body-normal)`.
@@ -131,8 +129,8 @@ None.
 - `--ki-tooltip-rich-max-width`: Maximum inline size of the rich surface. Default: `var(--ki-anchored-surface-rich-max-width)`.
 - `--ki-tooltip-rich-padding-block`: Block-axis inset of the rich surface, before density scaling. Default: `var(--ki-anchored-surface-padding)`.
 - `--ki-tooltip-rich-padding-inline`: Inline-axis inset of the rich surface, before density scaling. Default: `var(--ki-layout-spacing-3xl)`.
-- `--ki-tooltip-rich-radius`: Corner radius of the rich surface. Default: `var(--ki-anchored-surface-radius)`.
-- `--ki-tooltip-rich-shadow`: Raised elevation of the rich surface. Default: `var(--ki-elevation-e2)`.
+- `--ki-tooltip-rich-radius`: Corner radius of the rich surface. Default: onmars `var(--ki-tooltip-radius)`, material3 `var(--ki-anchored-surface-radius)`.
+- `--ki-tooltip-rich-shadow`: Raised elevation of the rich surface. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-tooltip-shadow`: Shadow that lifts the tooltip above nearby content. Default: onmars `var(--ki-elevation-e3)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
 - `--ki-tooltip-show-delay`: duration used by the tooltip component for tooltip show delay. Default: `500ms`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

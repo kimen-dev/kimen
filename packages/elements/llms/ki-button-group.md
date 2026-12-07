@@ -120,20 +120,17 @@ None.
 - `--ki-button-group-attached-gap`: Gap between joined actions. Default: `var(--ki-spacing-action-joined-gap)`.
 - `--ki-button-group-attached-radius`: Radius of the logical corners along a shared button edge. Default: `var(--ki-corner-action-seam)`.
 - `--ki-button-group-backdrop-filter`: Complete optional backdrop filter for the toolbar surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-button-group-bg`: Toolbar surface colour. Default: `var(--ki-surface-raised)`.
+- `--ki-button-group-bg`: Toolbar surface colour. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-button-group-bg-image`: Optional decorative image over the toolbar surface. Default: `var(--ki-surface-image-none)`.
-- `--ki-button-group-border-color`: Thin toolbar frame colour. Default: `var(--ki-outline-low-em)`.
+- `--ki-button-group-border-color`: Thin toolbar frame colour. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-low-em)`.
 - `--ki-button-group-border-width`: Thickness of the toolbar frame and divider. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-button-group-divider`: Decorative toolbar separator ink. Default: `var(--ki-outline-low-em)`.
 - `--ki-button-group-divider-size`: Block size of a vertical toolbar separator. Default: `var(--ki-glyph-size-md)`.
 - `--ki-button-group-fg`: Default toolbar foreground on its raised surface. Default: `var(--ki-text-high-em)`.
 - `--ki-button-group-gap`: Gap between actions in a spaced group. Default: `var(--ki-spacing-action-gap)`.
 - `--ki-button-group-padding`: Toolbar frame inset and divider margin. Default: `var(--ki-spacing-action-inset)`.
-- `--ki-button-group-radius`: Logical outside radius of the toolbar frame. Default: `var(--ki-corner-action-frame)`.
+- `--ki-button-group-radius`: Logical outside radius of the toolbar frame. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-action-frame)`.
 - `--ki-button-group-seam-overlap`: Shared-edge overlap between adjacent attached actions. Default: `var(--ki-spacing-action-hairline)`.
-- `--ki-button-group-toolbar-bg`: Toolbar surface colour. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-raised)`.
-- `--ki-button-group-toolbar-border-color`: Thin toolbar frame colour. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-low-em)`.
 - `--ki-button-group-toolbar-gap`: Gap between toolbar actions. Default: `var(--ki-spacing-action-compact-gap)`.
-- `--ki-button-group-toolbar-radius`: Logical outside radius of the toolbar frame. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-action-frame)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

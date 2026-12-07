@@ -155,6 +155,14 @@
       }
     },
     "cssProperties": {
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-combobox-field-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -183,14 +191,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Resting minimum block size of the field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-combobox-field-resting-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Fill for the editable field.",
         "replacement": null,
         "required": false,
         "type": null
@@ -263,14 +263,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum listbox block size before options scroll.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-combobox-listbox-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Radius of the floating results panel.",
         "replacement": null,
         "required": false,
         "type": null
@@ -431,6 +423,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup corner radius.",
         "replacement": null,
         "required": false,
         "type": null

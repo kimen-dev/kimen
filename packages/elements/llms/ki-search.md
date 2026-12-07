@@ -111,8 +111,6 @@ None.
 - `--ki-layout-spacing-sm`: The sm spacing step for a stack or grid gap. Default: `var(--ki-space-sm)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-motion-action-press-scale`: Pressed action scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-action)`, material3 `var(--ki-press-scale-none)`.
-- `--ki-motion-row-press-scale`: Pressed row scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-row)`, material3 `var(--ki-press-scale-none)`.
 - `--ki-search-bar-backdrop-filter`: Complete backdrop filter for the bar. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-search-bar-bg`: Fill of the collapsed and docked bar. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s2)`.
 - `--ki-search-bar-bg-image`: Optional image painted over the bar fill. Default: `var(--ki-surface-image-none)`.

@@ -179,16 +179,13 @@ None.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-file-upload-backdrop-filter`: Complete backdrop filter applied behind the drop zone. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-file-upload-bg`: Drop zone background at rest. Default: `var(--ki-surface-s1)`.
+- `--ki-file-upload-bg`: Drop zone background at rest. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-file-upload-bg-image`: Optional image over the drop zone background. Default: `var(--ki-surface-image-none)`.
-- `--ki-file-upload-border`: Dashed boundary of the drop zone. Default: `var(--ki-outline-control)`.
-- `--ki-file-upload-border-style`: Outline style of the drop zone. Default: onmars `var(--ki-border-style-solid)`, material3 `var(--ki-border-style-dashed)`.
+- `--ki-file-upload-border`: Outline colour of the drop zone. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-file-upload-border-style`: Outline style of the drop zone. Default: onmars `var(--ki-border-style-solid)`, material3 `dashed`.
 - `--ki-file-upload-border-width`: Outline stroke width for the drop zone and file rows. Default: `var(--ki-outline-hairline-width)`.
-- `--ki-file-upload-drop-zone-bg`: Drop zone background at rest. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
-- `--ki-file-upload-drop-zone-border`: Dashed boundary of the drop zone. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-control)`.
-- `--ki-file-upload-drop-zone-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
-- `--ki-file-upload-radius`: Drop zone corner radius. Default: `var(--ki-radius-component-lg)`.
+- `--ki-file-upload-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-row-backdrop-filter`: Complete backdrop filter applied behind a file row. Default: `var(--ki-effect-no-backdrop-filter)`.
 - `--ki-file-upload-row-bg`: Background of a file row and the field label. Default: `var(--ki-surface-s0)`.
 - `--ki-file-upload-row-bg-image`: Optional image over the file row background. Default: `var(--ki-surface-image-none)`.
@@ -202,7 +199,6 @@ None.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-motion-action-press-scale`: Pressed action scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-action)`, material3 `var(--ki-press-scale-none)`.
 - `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
 - `--ki-text-supporting`: Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted). Default: `var(--ki-text-med-em)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

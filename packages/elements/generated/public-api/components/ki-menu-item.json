@@ -275,14 +275,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-row-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed row scale for controls using the shared motion treatment.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-outline-hairline-width": {
         "default": null,
         "deprecatedSince": null,

@@ -286,7 +286,7 @@
       "--ki-file-upload-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Dashed boundary of the drop zone.",
+        "description": "Outline colour of the drop zone.",
         "replacement": null,
         "required": false,
         "type": null
@@ -303,30 +303,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline stroke width for the drop zone and file rows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-file-upload-drop-zone-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Drop zone background at rest.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-file-upload-drop-zone-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Dashed boundary of the drop zone.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-file-upload-drop-zone-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Drop zone corner radius.",
         "replacement": null,
         "required": false,
         "type": null
@@ -471,14 +447,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-action-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed action scale for controls using the shared motion treatment.",
         "replacement": null,
         "required": false,
         "type": null

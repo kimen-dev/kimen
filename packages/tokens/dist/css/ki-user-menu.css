@@ -341,6 +341,67 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-list-bg:var(--ki-surface-s0);
+--ki-list-padding:var(--ki-space-xs);
+--ki-list-gap:var(--ki-space-xxs);
+--ki-list-radius:var(--ki-radius-component-lg);
+--ki-list-item-min-height:var(--ki-space-12xl);
+--ki-list-item-min-height-multiline:var(--ki-space-16xl);
+--ki-list-item-padding-inline:var(--ki-space-md);
+--ki-list-item-padding-block:var(--ki-space-lg);
+--ki-list-item-gap:var(--ki-space-xl);
+--ki-list-item-radius:var(--ki-radius-0);
+--ki-list-item-divider-width:var(--ki-space-zero);
+--ki-list-item-divider-color:var(--ki-outline-base-em);
+--ki-list-item-primary-font-size:var(--ki-typography-size-body-1);
+--ki-list-item-primary-line-height:var(--ki-typography-line-height-para);
+--ki-list-item-primary-font-weight:var(--ki-typography-weight-body-medium);
+--ki-list-item-primary-fg:var(--ki-text-high-em);
+--ki-list-item-secondary-font-size:var(--ki-typography-size-caption-2);
+--ki-list-item-secondary-line-height:var(--ki-typography-line-height-caption-2);
+--ki-list-item-secondary-font-weight:var(--ki-typography-weight-body-normal);
+--ki-list-item-secondary-fg:var(--ki-text-supporting);
+--ki-list-item-sm-min-height:var(--ki-space-10xl);
+--ki-list-item-sm-min-height-multiline:var(--ki-space-14xl);
+--ki-list-item-sm-padding-inline:var(--ki-space-md);
+--ki-list-item-sm-padding-block:var(--ki-space-sm);
+--ki-list-item-sm-gap:var(--ki-space-lg);
+--ki-list-item-sm-primary-font-size:var(--ki-typography-size-body-1);
+--ki-list-item-sm-primary-line-height:var(--ki-typography-line-height-para);
+--ki-list-item-sm-secondary-font-size:var(--ki-typography-size-caption-2);
+--ki-list-item-sm-secondary-line-height:var(--ki-typography-line-height-caption-2);
+--ki-list-item-lg-min-height:var(--ki-space-14xl);
+--ki-list-item-lg-min-height-multiline:var(--ki-space-18xl);
+--ki-list-item-lg-padding-inline:var(--ki-space-md);
+--ki-list-item-lg-padding-block:var(--ki-space-xl);
+--ki-list-item-lg-gap:var(--ki-space-xl);
+--ki-list-item-lg-primary-font-size:var(--ki-typography-size-body-2);
+--ki-list-item-lg-primary-line-height:var(--ki-typography-line-height-body-2);
+--ki-list-item-lg-secondary-font-size:var(--ki-typography-size-caption-2);
+--ki-list-item-lg-secondary-line-height:var(--ki-typography-line-height-caption-2);
+--ki-list-item-xl-min-height:var(--ki-space-15xl);
+--ki-list-item-xl-min-height-multiline:var(--ki-space-19xl);
+--ki-list-item-xl-padding-inline:var(--ki-space-xl);
+--ki-list-item-xl-padding-block:var(--ki-space-2xl);
+--ki-list-item-xl-gap:var(--ki-space-3xl);
+--ki-list-item-xl-primary-font-size:var(--ki-typography-size-title-2);
+--ki-list-item-xl-primary-line-height:var(--ki-typography-line-height-title-2);
+--ki-list-item-xl-secondary-font-size:var(--ki-typography-size-body-1);
+--ki-list-item-xl-secondary-line-height:var(--ki-typography-line-height-para);
+--ki-list-item-hover-bg:var(--ki-surface-s2);
+--ki-list-item-hover-fg:var(--ki-text-high-em);
+--ki-list-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-list-item-selected-fg:var(--ki-text-primary-on-primary-light);
+--ki-list-item-interactive-bg:var(--ki-surface-transparent);
+--ki-list-item-interactive-bg-image:var(--ki-surface-image-none);
+--ki-list-item-interactive-backdrop-filter:var(--ki-effect-no-backdrop-filter);
+--ki-list-item-interactive-radius:var(--ki-radius-component-md);
+--ki-list-item-indicator-size:var(--ki-typography-inline-icon-size);
+--ki-list-item-indicator-border-width:var(--ki-layout-spacing-xxs);
+--ki-list-item-checkbox-selected-bg:var(--ki-surface-primary-med-em);
+--ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
+--ki-list-item-checkbox-radius:var(--ki-corner-inline);
+--ki-list-item-radio-radius:var(--ki-corner-activity-mark);
 --ki-menu-bg:var(--ki-surface-raised);
 --ki-menu-fg:var(--ki-text-high-em);
 --ki-menu-bg-image:var(--ki-surface-image-menu);
@@ -386,8 +447,8 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
---ki-menu-item-selected-bg:var(--ki-surface-primary-low-em);
---ki-menu-item-selected-fg:var(--ki-text-primary-on-primary-light);
+--ki-menu-item-selected-bg:var(--ki-list-item-selected-bg);
+--ki-menu-item-selected-fg:var(--ki-list-item-selected-fg);
 --ki-popover-bg:var(--ki-surface-raised);
 --ki-popover-fg:var(--ki-text-high-em);
 --ki-popover-border:var(--ki-outline-low-em);
@@ -400,7 +461,6 @@
 --ki-popover-max-width:var(--ki-anchored-surface-max-width);
 --ki-popover-bg-image:var(--ki-surface-image-none);
 --ki-popover-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-popover-rich-radius:var(--ki-popover-radius);
 --ki-radio-control-size:var(--ki-space-5xl);
 --ki-radio-dot-size:var(--ki-space-md);
 --ki-radio-dot-shadow:var(--ki-effect-small-dark-shadow);
@@ -456,53 +516,10 @@
 --ki-status-danger-color:var(--ki-surface-danger-med-em);
 --ki-status-info-color:var(--ki-surface-info-high-em);
 --ki-status-warning-color:var(--ki-text-warning-high-em);
---ki-tooltip-radius:var(--ki-radius-component-sm);
---ki-tooltip-padding-inline:var(--ki-space-lg);
---ki-tooltip-padding-block:var(--ki-space-sm);
---ki-tooltip-max-inline-size:var(--ki-size-surface-xxs);
---ki-tooltip-offset:var(--ki-space-md);
---ki-tooltip-arrow-size:var(--ki-space-md);
---ki-tooltip-arrow-radius:var(--ki-radius-xxs);
---ki-tooltip-bg:var(--ki-surface-tooltip-inverse);
---ki-tooltip-border-width:var(--ki-size-border-hairline);
---ki-tooltip-border-color:var(--ki-outline-none);
---ki-tooltip-bg-image:var(--ki-surface-image-tooltip);
---ki-tooltip-bg-start:var(--ki-surface-tooltip-inverse); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-bg-image */
---ki-tooltip-bg-end:var(--ki-surface-tooltip-inverse); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-bg-image */
---ki-tooltip-backdrop-blur:var(--ki-effect-component-backdrop-blur); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-backdrop-filter */
---ki-tooltip-backdrop-filter:var(--ki-effect-component-backdrop-filter);
---ki-tooltip-fg:var(--ki-text-tooltip-inverse);
---ki-tooltip-font-size:var(--ki-typography-size-caption-2);
---ki-tooltip-font-weight:var(--ki-font-weight-body-medium);
---ki-tooltip-line-height:var(--ki-font-line-height-para);
---ki-tooltip-shadow:var(--ki-elevation-e3);
---ki-tooltip-show-delay:500ms;
---ki-tooltip-hide-delay:100ms;
---ki-tooltip-rich-bg:var(--ki-surface-raised);
---ki-tooltip-rich-bg-image:var(--ki-surface-image-none);
---ki-tooltip-rich-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-tooltip-rich-fg:var(--ki-text-supporting);
---ki-tooltip-rich-heading-fg:var(--ki-text-high-em);
---ki-tooltip-rich-radius:var(--ki-anchored-surface-radius);
---ki-tooltip-rich-shadow:var(--ki-elevation-e2);
---ki-tooltip-rich-max-width:var(--ki-anchored-surface-rich-max-width);
---ki-tooltip-rich-border-width:var(--ki-anchored-surface-border-width);
---ki-tooltip-rich-border-color:var(--ki-outline-low-em);
---ki-tooltip-rich-padding-block:var(--ki-anchored-surface-padding);
---ki-tooltip-rich-padding-inline:var(--ki-layout-spacing-3xl);
---ki-tooltip-rich-font-size:var(--ki-typography-size-body-1);
---ki-tooltip-rich-font-weight:var(--ki-typography-weight-body-normal);
---ki-tooltip-rich-line-height:var(--ki-typography-line-height-para);
---ki-tooltip-rich-heading-family:var(--ki-typography-family-heading);
---ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
---ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
---ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
---ki-tooltip-rich-bubble-radius:var(--ki-tooltip-radius);
---ki-tooltip-rich-elevation-shadow:var(--ki-elevation-e3);
 --ki-user-menu-panel-bg:var(--ki-menu-bg);
 --ki-user-menu-panel-fg:var(--ki-menu-fg);
 --ki-user-menu-panel-width:var(--ki-menu-max-inline-size);
---ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
+--ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 
@@ -522,12 +539,12 @@
 @media (prefers-contrast: more) {
   :root,
   :where([data-ki-theme]) {
---ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
+--ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
   }
 }
 
 :root:where([data-ki-contrast='more']),
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
---ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
+--ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
 }

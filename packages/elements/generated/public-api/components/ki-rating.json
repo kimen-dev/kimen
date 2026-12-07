@@ -171,14 +171,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-action-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed action scale for controls using the shared motion treatment.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-rating-disabled-fg": {
         "default": null,
         "deprecatedSince": null,

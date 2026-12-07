@@ -9,15 +9,11 @@ const data = { base: [{
   "ki-date-picker-fg": "#1d1b20",
   "ki-date-picker-field-bg": "#f3edf7",
   "ki-date-picker-field-fg": "#1d1b20",
-  "ki-date-picker-field-height": 40,
-  "ki-date-picker-field-min-height": 42,
-  "ki-date-picker-field-radius": 8,
-  "ki-date-picker-field-rest-bg": "#f3edf7",
+  "ki-date-picker-field-height": 42,
   "ki-date-picker-heading-family": "Roboto",
   "ki-date-picker-nav-disabled-fg": "#49454f",
   "ki-date-picker-outside-bg": "#f7f2fa",
   "ki-date-picker-outside-fg": "#49454f",
-  "ki-date-picker-popup-radius": 12,
   "ki-date-picker-radius": 12,
   "ki-date-picker-range-bg": "#eaddff",
   "ki-date-picker-range-fg": "#4f378b",
@@ -27,7 +23,7 @@ const data = { base: [{
   "ki-date-picker-today-border": "#6750a4",
   "ki-date-picker-weekday-bg": "#f7f2fa",
   "ki-date-picker-weekday-fg": "#49454f",
-}, {}], dark: [{"ki-date-picker-bg":"#1d1b20","ki-date-picker-border":"#36343b","ki-date-picker-fg":"#e6e0e9","ki-date-picker-field-bg":"#211f26","ki-date-picker-field-fg":"#e6e0e9","ki-date-picker-field-rest-bg":"#211f26","ki-date-picker-nav-disabled-fg":"#cac4d0","ki-date-picker-outside-bg":"#1d1b20","ki-date-picker-outside-fg":"#cac4d0","ki-date-picker-range-bg":"#4f378b","ki-date-picker-range-fg":"#eaddff","ki-date-picker-selected-bg":"#d0bcff","ki-date-picker-selected-fg":"#381e72","ki-date-picker-today-border":"#d0bcff","ki-date-picker-weekday-bg":"#1d1b20","ki-date-picker-weekday-fg":"#cac4d0"},{}], profiles: {
+}, {}], dark: [{"ki-date-picker-bg":"#1d1b20","ki-date-picker-border":"#36343b","ki-date-picker-fg":"#e6e0e9","ki-date-picker-field-bg":"#211f26","ki-date-picker-field-fg":"#e6e0e9","ki-date-picker-nav-disabled-fg":"#cac4d0","ki-date-picker-outside-bg":"#1d1b20","ki-date-picker-outside-fg":"#cac4d0","ki-date-picker-range-bg":"#4f378b","ki-date-picker-range-fg":"#eaddff","ki-date-picker-selected-bg":"#d0bcff","ki-date-picker-selected-fg":"#381e72","ki-date-picker-today-border":"#d0bcff","ki-date-picker-weekday-bg":"#1d1b20","ki-date-picker-weekday-fg":"#cac4d0"},{}], profiles: {
   "light/default/contrast-more": [{"ki-date-picker-outside-fg":"#000000b8","ki-date-picker-weekday-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-date-picker-outside-fg":"#ffffffb8","ki-date-picker-weekday-fg":"#ffffffb8"},{}],
 } } as const;

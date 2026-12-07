@@ -30,7 +30,6 @@ const data = { base: [{
   "ki-number-input-stepper-padding-inline": 2,
   "ki-number-input-unit-bg": "#00000000",
   "ki-number-input-unit-fg": "#5e5953",
-  "ki-number-input-unit-inline-share": 0.3333333333,
 }, {}], dark: [{"ki-number-input-field-bg":"#22201d","ki-number-input-field-border":"#7f7c77","ki-number-input-field-disabled-bg":"#ffffff14","ki-number-input-field-disabled-border":"rgba(255, 250, 240, 0.10)","ki-number-input-field-disabled-fg":"#ffffff52","ki-number-input-field-fg":"#edebe7","ki-number-input-field-focus-bg":"#1b1916","ki-number-input-field-focus-fg":"#edebe7","ki-number-input-field-invalid-border":"#f1989f","ki-number-input-stepper-disabled-fg":"#9e9b96","ki-number-input-stepper-fg":"#edebe7","ki-number-input-unit-fg":"#bfbcb6"},{}], profiles: {
   "light/default/contrast-more": [{"ki-number-input-field-border":"#000000a3","ki-number-input-unit-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-number-input-field-border":"#ffffffa3","ki-number-input-unit-fg":"#ffffffb8"},{}],

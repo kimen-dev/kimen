@@ -299,30 +299,6 @@
         "required": false,
         "type": null
       },
-      "--ki-date-picker-field-min-height": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Minimum outer height of the date input in this theme.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-date-picker-field-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Shape of the date field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-date-picker-field-rest-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Fill of the text field.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-date-picker-heading-family": {
         "default": null,
         "deprecatedSince": null,
@@ -351,14 +327,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Ink of dates in neighboring months.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-date-picker-popup-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Calendar popup corner radius.",
         "replacement": null,
         "required": false,
         "type": null
@@ -543,14 +511,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-action-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed action scale for controls using the shared motion treatment.",
         "replacement": null,
         "required": false,
         "type": null

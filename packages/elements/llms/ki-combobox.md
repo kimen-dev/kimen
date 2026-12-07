@@ -120,11 +120,11 @@ None.
 
 ## CSS custom properties
 
-- `--ki-combobox-field-bg`: Fill for the editable field. Default: `var(--ki-surface-raised)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-combobox-field-bg`: Fill for the editable field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-combobox-field-border`: Outline around the editable field. Default: `var(--ki-outline-control)`.
 - `--ki-combobox-field-fg`: Text on the editable field. Default: `var(--ki-text-high-em)`.
 - `--ki-combobox-field-height`: Resting minimum block size of the field. Default: `var(--ki-layout-spacing-12xl)`.
-- `--ki-combobox-field-resting-bg`: Fill for the editable field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-combobox-icon-size`: Size of search, selection and remove glyphs. Default: `var(--ki-glyph-size-sm)`.
 - `--ki-combobox-input-basis`: Preferred text-entry width before a row of tags wraps. Default: `var(--ki-layout-spacing-16xl)`.
 - `--ki-combobox-input-touch-font-size`: Minimum editable text size for coarse-pointer input. Default: `var(--ki-layout-spacing-3xl)`.
@@ -134,13 +134,12 @@ None.
 - `--ki-combobox-listbox-border`: Outline around the floating listbox. Default: `var(--ki-outline-low-em)`.
 - `--ki-combobox-listbox-fg`: Text on the floating listbox. Default: `var(--ki-text-high-em)`.
 - `--ki-combobox-listbox-max-block-size`: Maximum listbox block size before options scroll. Default: `var(--ki-spacing-floating-surface-max-block)`.
-- `--ki-combobox-listbox-radius`: Radius of the floating results panel. Default: onmars `var(--ki-menu-radius)`, material3 `var(--ki-corner-field-surface)`.
 - `--ki-combobox-listbox-shadow`: Elevation of the floating listbox. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-combobox-match-fg`: Foreground of the first bolded query match. Default: `var(--ki-text-high-em)`.
 - `--ki-combobox-option-active-bg`: Fill for the active option. Default: `var(--ki-surface-s2)`.
 - `--ki-combobox-option-active-fg`: Text on the active option. Default: `var(--ki-text-high-em)`.
-- `--ki-combobox-option-selected-bg`: Selected option bg while another option is active. Default: onmars `var(--ki-surface-primary-low-em)`, material3 `var(--ki-surface-transparent)`.
-- `--ki-combobox-option-selected-fg`: Selected option fg while another option is active. Default: onmars `var(--ki-text-primary-on-primary-light)`, material3 `var(--ki-text-high-em)`.
+- `--ki-combobox-option-selected-bg`: Selected option bg while another option is active. Default: onmars `var(--ki-list-item-selected-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-combobox-option-selected-fg`: Selected option fg while another option is active. Default: onmars `var(--ki-list-item-selected-fg)`, material3 `var(--ki-text-high-em)`.
 - `--ki-combobox-tag-bg`: Fill for the selected tag. Default: `var(--ki-surface-s2)`.
 - `--ki-combobox-tag-fg`: Text on the selected tag. Default: `var(--ki-text-high-em)`.
 - `--ki-corner-field-item`: Corner radius for choices and tokens inside an editable field. Default: `var(--ki-radius-component-sm)`.
@@ -155,6 +154,7 @@ None.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
+- `--ki-menu-radius`: Popup corner radius. Default: `var(--ki-menu-layout-surface-radius)`.
 - `--ki-outline-danger-high-em`: semantic color for outline danger high em. Default: onmars `light-dark(var(--ki-color-danger-500),var(--ki-color-danger-300))`, material3 `light-dark(#b3261e,#f2b8b5)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.

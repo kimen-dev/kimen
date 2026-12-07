@@ -27,13 +27,13 @@
 --ki-card-hover-shadow:var(--ki-elevation-e2);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-file-upload-bg:var(--ki-surface-s1);
+--ki-file-upload-bg:var(--ki-card-bg);
 --ki-file-upload-fg:var(--ki-text-high-em);
 --ki-file-upload-bg-image:var(--ki-surface-image-none);
 --ki-file-upload-backdrop-filter:var(--ki-effect-no-backdrop-filter);
---ki-file-upload-border:var(--ki-outline-control);
+--ki-file-upload-border:var(--ki-card-border-color);
 --ki-file-upload-border-width:var(--ki-outline-hairline-width);
---ki-file-upload-radius:var(--ki-radius-component-lg);
+--ki-file-upload-radius:var(--ki-card-radius);
 --ki-file-upload-active-bg:var(--ki-surface-primary-tint);
 --ki-file-upload-active-fg:var(--ki-text-high-em);
 --ki-file-upload-active-border:var(--ki-focus-ring-color);
@@ -47,9 +47,6 @@
 --ki-file-upload-error-fg:var(--ki-text-danger-high-em);
 --ki-file-upload-error-border:var(--ki-outline-danger-med-em);
 --ki-file-upload-border-style:var(--ki-border-style-solid);
---ki-file-upload-drop-zone-bg:var(--ki-card-bg);
---ki-file-upload-drop-zone-border:var(--ki-card-border-color);
---ki-file-upload-drop-zone-radius:var(--ki-card-radius);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);

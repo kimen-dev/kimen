@@ -2123,22 +2123,6 @@
         "required": false,
         "type": null
       },
-      "--ki-icon-button-sm-display-icon-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "16px glyph box for a small icon action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-icon-button-sm-display-spinner-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "16px glyph box for a small icon action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-icon-button-sm-icon-size": {
         "default": null,
         "deprecatedSince": null,

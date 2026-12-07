@@ -134,18 +134,14 @@ None.
 - `--ki-date-picker-day-radius`: Radius of a day and the ends of a range. Default: `var(--ki-control-radius-item)`.
 - `--ki-date-picker-day-size`: Default size of a day target. Default: `var(--ki-control-size-md)`.
 - `--ki-date-picker-fg`: Default calendar text. Default: `var(--ki-text-high-em)`.
-- `--ki-date-picker-field-bg`: Fill of the text field. Default: `var(--ki-surface-s2)`.
+- `--ki-date-picker-field-bg`: Fill of the text field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-date-picker-field-fg`: Text, icon and caret of the field. Default: `var(--ki-text-high-em)`.
-- `--ki-date-picker-field-height`: Resting outer height of the date field. Default: onmars `var(--ki-input-height)`, material3 `var(--ki-date-picker-day-size)`.
-- `--ki-date-picker-field-min-height`: Minimum outer height of the date input in this theme. Default: onmars `var(--ki-size-target-min)`, material3 `var(--ki-date-picker-size-material3-field)`.
-- `--ki-date-picker-field-radius`: Shape of the date field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-control-radius-track)`.
-- `--ki-date-picker-field-rest-bg`: Fill of the text field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-s2)`.
+- `--ki-date-picker-field-height`: Resting outer height of the date field. Default: onmars `var(--ki-input-height)`, material3 `2.625rem`.
 - `--ki-date-picker-heading-family`: Family of the calendar month heading. Default: `var(--ki-typography-family-heading)`.
 - `--ki-date-picker-nav-disabled-fg`: Ink of unavailable month arrows. Default: `var(--ki-text-muted)`.
 - `--ki-date-picker-outside-bg`: Fill behind dates in neighboring months. Default: `var(--ki-surface-raised)`.
 - `--ki-date-picker-outside-fg`: Ink of dates in neighboring months. Default: `var(--ki-text-supporting)`.
-- `--ki-date-picker-popup-radius`: Calendar popup corner radius. Default: onmars `var(--ki-popover-radius)`, material3 `var(--ki-menu-layout-surface-radius)`.
-- `--ki-date-picker-radius`: Calendar popup corner radius. Default: onmars `var(--ki-corner-calendar-surface)`, material3 `var(--ki-menu-layout-surface-radius)`.
+- `--ki-date-picker-radius`: Calendar popup corner radius. Default: onmars `var(--ki-popover-radius)`, material3 `var(--ki-menu-layout-surface-radius)`.
 - `--ki-date-picker-range-bg`: Fill of the span between selected endpoints. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-date-picker-range-fg`: Text of dates within the span. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-date-picker-selected-bg`: Fill of a chosen day or range endpoint. Default: `var(--ki-surface-primary-med-em)`.
@@ -168,7 +164,6 @@ None.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
-- `--ki-motion-action-press-scale`: Pressed action scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-action)`, material3 `var(--ki-press-scale-none)`.
 - `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-outline-danger-high-em`: semantic color for outline danger high em. Default: onmars `light-dark(var(--ki-color-danger-500),var(--ki-color-danger-300))`, material3 `light-dark(#b3261e,#f2b8b5)`.
 - `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.

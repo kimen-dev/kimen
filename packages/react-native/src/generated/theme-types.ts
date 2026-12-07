@@ -218,7 +218,6 @@ export interface NativeSemanticTokens {
   readonly "ki-menu-layout-surface-padding": number;
   readonly "ki-menu-layout-surface-radius": number;
   readonly "ki-menu-layout-touch-row-min": number;
-  readonly "ki-motion-action-press-scale": number;
   readonly "ki-motion-distance-md": number;
   readonly "ki-motion-distance-sm": number;
   readonly "ki-motion-distance-xs": number;
@@ -251,7 +250,6 @@ export interface NativeSemanticTokens {
   readonly "ki-motion-easing-standard": NativeBezier;
   readonly "ki-motion-easing-standard-accelerate": NativeBezier;
   readonly "ki-motion-easing-standard-decelerate": NativeBezier;
-  readonly "ki-motion-row-press-scale": number;
   readonly "ki-motion-scale-activity-pulse-min": number;
   readonly "ki-motion-scale-pressed": number;
   readonly "ki-motion-transform-control-icon-press": readonly NativeTransform[];
@@ -811,10 +809,7 @@ export interface NativeComponentTokens {
   readonly "ki-button-group-padding": number;
   readonly "ki-button-group-radius": number;
   readonly "ki-button-group-seam-overlap": number;
-  readonly "ki-button-group-toolbar-bg": string;
-  readonly "ki-button-group-toolbar-border-color": string;
   readonly "ki-button-group-toolbar-gap": number;
-  readonly "ki-button-group-toolbar-radius": number;
   readonly "ki-button-inline-size": string;
   readonly "ki-button-justify-content": string;
   readonly "ki-button-label-padding-inline": number;
@@ -1292,7 +1287,6 @@ export interface NativeComponentTokens {
   readonly "ki-combobox-field-border": string;
   readonly "ki-combobox-field-fg": string;
   readonly "ki-combobox-field-height": number;
-  readonly "ki-combobox-field-resting-bg": string;
   readonly "ki-combobox-icon-size": number;
   readonly "ki-combobox-input-basis": number;
   readonly "ki-combobox-input-touch-font-size": number;
@@ -1300,7 +1294,6 @@ export interface NativeComponentTokens {
   readonly "ki-combobox-listbox-border": string;
   readonly "ki-combobox-listbox-fg": string;
   readonly "ki-combobox-listbox-max-block-size": number;
-  readonly "ki-combobox-listbox-radius": number;
   readonly "ki-combobox-listbox-shadow": readonly NativeBoxShadow[];
   readonly "ki-combobox-match-fg": string;
   readonly "ki-combobox-option-active-bg": string;
@@ -1395,14 +1388,10 @@ export interface NativeComponentTokens {
   readonly "ki-date-picker-field-bg": string;
   readonly "ki-date-picker-field-fg": string;
   readonly "ki-date-picker-field-height": number;
-  readonly "ki-date-picker-field-min-height": number;
-  readonly "ki-date-picker-field-radius": number;
-  readonly "ki-date-picker-field-rest-bg": string;
   readonly "ki-date-picker-heading-family": string;
   readonly "ki-date-picker-nav-disabled-fg": string;
   readonly "ki-date-picker-outside-bg": string;
   readonly "ki-date-picker-outside-fg": string;
-  readonly "ki-date-picker-popup-radius": number;
   readonly "ki-date-picker-radius": number;
   readonly "ki-date-picker-range-bg": string;
   readonly "ki-date-picker-range-fg": string;
@@ -1524,7 +1513,6 @@ export interface NativeComponentTokens {
   readonly "ki-fab-active-overlay": string;
   readonly "ki-fab-bg": string;
   readonly "ki-fab-coarse-min-size": number;
-  readonly "ki-fab-coarse-radius": number;
   readonly "ki-fab-collapse-duration": number;
   readonly "ki-fab-collapse-easing": NativeBezier;
   readonly "ki-fab-fg": string;
@@ -1680,8 +1668,6 @@ export interface NativeComponentTokens {
   readonly "ki-icon-button-quaternary-selected-fg": string;
   readonly "ki-icon-button-secondary-selected-bg": string;
   readonly "ki-icon-button-secondary-selected-fg": string;
-  readonly "ki-icon-button-sm-display-icon-size": number;
-  readonly "ki-icon-button-sm-display-spinner-size": number;
   readonly "ki-icon-button-sm-icon-size": number;
   readonly "ki-icon-button-sm-size": number;
   readonly "ki-icon-button-sm-spinner-size": number;
@@ -2083,7 +2069,6 @@ export interface NativeComponentTokens {
   readonly "ki-number-input-stepper-padding-inline": number;
   readonly "ki-number-input-unit-bg": string;
   readonly "ki-number-input-unit-fg": string;
-  readonly "ki-number-input-unit-inline-share": number;
   readonly "ki-option-disabled-bg": string;
   readonly "ki-option-disabled-fg": string;
   readonly "ki-option-font-size": number;
@@ -2133,7 +2118,6 @@ export interface NativeComponentTokens {
   readonly "ki-popover-max-width": number;
   readonly "ki-popover-padding": number;
   readonly "ki-popover-radius": number;
-  readonly "ki-popover-rich-radius": number;
   readonly "ki-popover-shadow": readonly NativeBoxShadow[];
   readonly "ki-progress-circular-size": number;
   readonly "ki-progress-circular-track-width": number;
@@ -2859,7 +2843,6 @@ export interface NativeComponentTokens {
   readonly "ki-time-input-option-radius": number;
   readonly "ki-time-input-selected-bg": string;
   readonly "ki-time-input-selected-fg": string;
-  readonly "ki-time-input-trigger-radius": number;
   readonly "ki-time-slot-picker-gap": number;
   readonly "ki-time-slot-picker-slot-width": number;
   readonly "ki-timeline-dot-bg": string;
@@ -2958,8 +2941,6 @@ export interface NativeComponentTokens {
   readonly "ki-tooltip-rich-bg": string;
   readonly "ki-tooltip-rich-border-color": string;
   readonly "ki-tooltip-rich-border-width": number;
-  readonly "ki-tooltip-rich-bubble-radius": number;
-  readonly "ki-tooltip-rich-elevation-shadow": readonly NativeBoxShadow[];
   readonly "ki-tooltip-rich-fg": string;
   readonly "ki-tooltip-rich-font-size": number;
   readonly "ki-tooltip-rich-font-weight": NativeFontWeight;

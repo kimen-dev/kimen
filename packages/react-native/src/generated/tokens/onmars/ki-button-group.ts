@@ -4,7 +4,7 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-button-group-attached-gap": 0,
   "ki-button-group-attached-radius": 0,
-  "ki-button-group-bg": "#f9f7f4",
+  "ki-button-group-bg": "#ffffff",
   "ki-button-group-border-color": "rgba(24, 22, 19, 0.1)",
   "ki-button-group-border-width": 1,
   "ki-button-group-divider": "rgba(24, 22, 19, 0.1)",
@@ -12,14 +12,11 @@ const data = { base: [{
   "ki-button-group-fg": "#181613",
   "ki-button-group-gap": 8,
   "ki-button-group-padding": 4,
-  "ki-button-group-radius": 10,
+  "ki-button-group-radius": 14,
   "ki-button-group-seam-overlap": 1,
-  "ki-button-group-toolbar-bg": "#ffffff",
-  "ki-button-group-toolbar-border-color": "rgba(24, 22, 19, 0.1)",
   "ki-button-group-toolbar-gap": 2,
-  "ki-button-group-toolbar-radius": 14,
-}, {}], dark: [{"ki-button-group-bg":"#22201d","ki-button-group-border-color":"rgba(255, 250, 240, 0.10)","ki-button-group-divider":"rgba(255, 250, 240, 0.10)","ki-button-group-fg":"#edebe7","ki-button-group-toolbar-bg":"#22201d","ki-button-group-toolbar-border-color":"rgba(255, 250, 240, 0.10)"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-button-group-toolbar-border-color":"#0000007a"},{}],
-  "dark/default/contrast-more": [{"ki-button-group-toolbar-border-color":"#ffffff7a"},{}],
+}, {}], dark: [{"ki-button-group-bg":"#22201d","ki-button-group-border-color":"rgba(255, 250, 240, 0.10)","ki-button-group-divider":"rgba(255, 250, 240, 0.10)","ki-button-group-fg":"#edebe7"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-button-group-border-color":"#0000007a"},{}],
+  "dark/default/contrast-more": [{"ki-button-group-border-color":"#ffffff7a"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-button-group", data);

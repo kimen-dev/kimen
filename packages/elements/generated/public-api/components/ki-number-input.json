@@ -203,14 +203,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-action-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed action scale for controls using the shared motion treatment.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-number-input-border-block-end-width": {
         "default": null,
         "deprecatedSince": null,
@@ -463,14 +455,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Unit suffix ink. Medium emphasis in the standard contrast setting.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-number-input-unit-inline-share": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Maximum share of the row a unit label can occupy.",
         "replacement": null,
         "required": false,
         "type": null

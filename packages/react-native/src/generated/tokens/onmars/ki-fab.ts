@@ -6,7 +6,6 @@ const data = { base: [{
   "ki-fab-active-overlay": "#0000000d",
   "ki-fab-bg": "#ffebe5",
   "ki-fab-coarse-min-size": 56,
-  "ki-fab-coarse-radius": 14,
   "ki-fab-collapse-duration": 150,
   "ki-fab-collapse-easing": [0.25,0.1,0.25,1],
   "ki-fab-fg": "#9a3715",

@@ -283,22 +283,6 @@
         "required": false,
         "type": null
       },
-      "--ki-tooltip-rich-bubble-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of the rich surface.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-tooltip-rich-elevation-shadow": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Raised elevation of the rich surface.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-tooltip-rich-fg": {
         "default": null,
         "deprecatedSince": null,

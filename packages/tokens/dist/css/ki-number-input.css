@@ -34,7 +34,6 @@
 --ki-number-input-stepper-hover-bg:var(--ki-surface-s2);
 --ki-number-input-stepper-hover-fg:var(--ki-text-high-em);
 --ki-number-input-stepper-disabled-fg:var(--ki-text-low-em);
---ki-number-input-unit-inline-share:var(--ki-scale-third);
 --ki-number-input-unit-bg:var(--ki-surface-transparent);
 --ki-number-input-unit-fg:var(--ki-text-supporting);
 }

@@ -123,6 +123,22 @@
       }
     },
     "cssProperties": {
+      "--ki-button-md-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for md buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,
@@ -515,14 +531,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-action-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed action scale for controls using the shared motion treatment.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
@@ -703,14 +711,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Text and check mark of the committed suggestion.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-time-input-trigger-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Shape of the extra small clock trigger.",
         "replacement": null,
         "required": false,
         "type": null

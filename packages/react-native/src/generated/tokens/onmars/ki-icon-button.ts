@@ -25,8 +25,6 @@ const data = { base: [{
   "ki-icon-button-quaternary-selected-fg": "#ffffff",
   "ki-icon-button-secondary-selected-bg": "#1d1a16",
   "ki-icon-button-secondary-selected-fg": "#ffffff",
-  "ki-icon-button-sm-display-icon-size": 16,
-  "ki-icon-button-sm-display-spinner-size": 16,
   "ki-icon-button-sm-icon-size": 18,
   "ki-icon-button-sm-size": 32,
   "ki-icon-button-sm-spinner-size": 18,
