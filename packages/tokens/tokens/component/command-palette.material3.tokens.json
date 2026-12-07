@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "command-palette": {
+      "key-bg": {
+        "$value": "{ki.surface.s2}"
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@
         "$description": "Active result text."
       },
       "key-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.surface.raised}",
         "$description": "Keycap fill."
       },
       "key-fg": {

@@ -876,3 +876,20 @@ it('uses the inherited target minimum as the floor of a compact Button', async (
     '37px',
   );
 });
+
+it('matches the onmars rest paint of a small keycap and a menu shortcut', async () => {
+  themeDocument('onmars', 'light');
+  const scope = await mount(
+    '<ki-kbd keys="Esc" size="sm"></ki-kbd><ki-menu-item shortcut="Esc">Close</ki-menu-item>',
+  );
+  const keycap = getComputedStyle(findDeep(scope, byPart('key')));
+  const shortcut = getComputedStyle(findDeep(scope, byPart('shortcut')));
+  for (const property of [
+    'background-color',
+    'font-size',
+    'font-weight',
+    'border-start-start-radius',
+  ]) {
+    expect(shortcut.getPropertyValue(property), property).toBe(keycap.getPropertyValue(property));
+  }
+});

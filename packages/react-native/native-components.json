@@ -4628,7 +4628,8 @@
           "css:--ki-menu-meta-hover-fg",
           "css:--ki-menu-touch-target",
           "css:--ki-outline-control",
-          "css:--ki-outline-hairline-width"
+          "css:--ki-outline-hairline-width",
+          "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }

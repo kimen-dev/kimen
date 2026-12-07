@@ -13,6 +13,11 @@
         "$value": "{ki.elevation.e3}",
         "$description": "Material 3 popup elevation."
       },
+      "meta": {
+        "font-size": {
+          "$value": "{ki.typography.size.caption-2}"
+        }
+      },
       "item": {
         "selected-bg": {
           "$value": "{ki.menu.item.bg}"

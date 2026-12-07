@@ -69,6 +69,7 @@ slot[name="start"]::slotted(ki-icon) {
   color: var(--_ki-menu-meta-fg);
   font-family: inherit;
   font-size: var(--ki-menu-meta-font-size);
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-semibold)) var(--_ki-material3, inherit);
 }
 
 [part="check"] {

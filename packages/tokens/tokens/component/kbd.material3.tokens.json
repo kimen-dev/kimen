@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "kbd": {
+      "cap-bg": {
+        "$value": "{ki.surface.s0}"
+      }
+    }
+  }
+}

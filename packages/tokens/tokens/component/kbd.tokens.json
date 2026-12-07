@@ -3,7 +3,7 @@
     "kbd": {
       "cap-bg": {
         "$type": "color",
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.surface.raised}",
         "$description": "Keycap surface."
       },
       "cap-fg": {
