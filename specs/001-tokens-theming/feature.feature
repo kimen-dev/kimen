@@ -10,7 +10,7 @@ Feature: Tokens and theming with onmars as the default theme
     When the document renders with no theme or scheme declaration
     Then the brand token resolves to the onmars terracotta "#bc4c26"
     And the base surface token resolves to paper ivory "#f9f7f4"
-    And unset shortcut and file-upload overrides use the fallback for each part
+    And unset overrides use the typography or paint fallback for each part
 
   # S2
   Scenario: dark appearance follows the system preference automatically

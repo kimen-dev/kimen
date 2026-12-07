@@ -48,7 +48,7 @@
   --_ki-input-padding-inline: var(--ki-input-sm-padding-inline);
   --_ki-input-text-padding-inline: var(--ki-input-sm-text-padding-inline);
   --_ki-input-radius: var(--ki-input-sm-radius);
-  --_ki-input-font-size: var(--ki-input-sm-font-size);
+  --_ki-input-font-size: var(--ki-input-sm-font-size, var(--ki-typography-size-caption-2));
   --_ki-input-line-height: var(--ki-input-sm-line-height);
   --_ki-input-icon-size: var(--ki-input-sm-icon-size);
   --_ki-input-label-font-size: var(--ki-input-sm-label-font-size);

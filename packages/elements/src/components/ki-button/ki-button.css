@@ -6,7 +6,7 @@
 :host {
   --_ki-button-selected-bg: var(--ki-button-secondary-selected-bg);
   --_ki-button-selected-fg: var(--ki-button-secondary-selected-fg);
-  --_ki-button-toggle-radius: var(--ki-button-toggle-radius);
+  --_ki-button-toggle-radius: var(--ki-button-toggle-radius, var(--ki-control-radius-track));
   --_ki-button-selected-radius: var(--ki-button-toggle-selected-radius);
   --_ki-button-toggle-hover-overlay: var(--ki-button-toggle-unselected-hover-overlay);
   --_ki-button-height: var(--ki-button-md-height);

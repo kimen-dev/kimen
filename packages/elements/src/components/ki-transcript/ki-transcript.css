@@ -38,7 +38,7 @@
 
 @media (pointer: fine) {
   [part="toolbar"] > ki-input::part(input) {
-    font-size: var(--ki-input-font-size);
+    font-size: var(--ki-input-sm-font-size, var(--ki-input-font-size));
   }
 }
 

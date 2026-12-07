@@ -347,6 +347,14 @@ function convert(name, type, value, resolveMix, length, consumer) {
   return typeof value === 'string' && visualKeyword.test(value) ? value : null;
 }
 
+// Shared web tokens with context-dependent defaults keep their standalone
+// control defaults in the native theme and accept a concrete consumer override.
+const NATIVE_DEFAULTS = new Map([
+  ['ki-button-toggle-radius', 'ki-control-radius-track'],
+  ['ki-chip-radius', 'ki-control-radius-item'],
+  ['ki-input-sm-font-size', 'ki-typography-size-caption-2'],
+]);
+
 export function projectNativeProfile(profile, resolveMix, included, relative) {
   const { tokenValue, has } = profile;
   const entries = [...included].sort();
@@ -354,7 +362,9 @@ export function projectNativeProfile(profile, resolveMix, included, relative) {
   const failures = [];
   for (const name of entries) {
     try {
-      const { type, value } = tokenValue(name);
+      const authored = tokenValue(name);
+      const fallback = authored.value === 'initial' && NATIVE_DEFAULTS.get(name);
+      const { type, value } = fallback ? tokenValue(fallback) : authored;
       const unit = numericParts(value)?.unit;
       if (relative) {
         if (

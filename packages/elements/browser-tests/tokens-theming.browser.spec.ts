@@ -22,8 +22,10 @@ const inheritedDefaults = [
   '--ki-link-neutral-hover-fg',
 ] as const;
 
-// Unset overrides defer to the keycap colours or the individual upload surfaces.
+// Unset overrides defer to the typography or paint of each part.
 const optionalDefaults = [
+  '--ki-button-toggle-radius',
+  '--ki-input-sm-font-size',
   '--ki-command-palette-key-bg',
   '--ki-command-palette-key-fg',
   '--ki-file-upload-row-bg',
@@ -176,6 +178,7 @@ describe('S1 onmars light default tokens', () => {
     expectEveryTokenResolved(extractTokenNames(onmarsCss), [
       ...inheritedDefaults,
       ...optionalDefaults,
+      '--ki-chip-radius',
       '--ki-surface-image-tooltip-arrow-start',
       '--ki-surface-image-tooltip-arrow-end',
     ]);

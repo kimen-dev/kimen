@@ -38,7 +38,7 @@ label[data-ki-chip="filter"]:where(:not([hidden])) {
   padding-inline: var(--_ki-native-chip-inset);
   overflow-wrap: anywhere;
   border: var(--ki-chip-border-width) solid var(--ki-chip-border);
-  border-radius: var(--ki-chip-radius);
+  border-radius: var(--ki-chip-radius, var(--ki-control-radius-item));
   background-color: var(--ki-chip-bg);
   background-image: var(--ki-chip-bg-image);
   backdrop-filter: var(--ki-chip-backdrop-filter);

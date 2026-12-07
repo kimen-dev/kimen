@@ -34,8 +34,9 @@
         "$description": "Gap between content in a compact pill."
       },
       "radius": {
-        "$value": "{ki.radius.component.sm}",
-        "$description": "Corners of an unselected, input or assist chip."
+        "$type": "other",
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Corner override for a chip and its actions. Onmars uses each control's size when unset."
       },
       "border-width": {
         "$value": "{ki.control.compact-pill.border-width}",

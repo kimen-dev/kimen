@@ -140,5 +140,7 @@ ins {
 }
 
 .filters ki-button:not([selected])::part(button) {
-  border-radius: var(--_ki-onmars, var(--ki-button-sm-radius)) var(--_ki-material3, var(--ki-button-toggle-radius));
+  --_ki-test-results-toggle-radius: var(--_ki-onmars, var(--ki-button-sm-radius)) var(--_ki-material3, var(--ki-control-radius-track));
+
+  border-radius: var(--ki-button-toggle-radius, var(--_ki-test-results-toggle-radius));
 }

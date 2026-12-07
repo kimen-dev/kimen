@@ -50,17 +50,18 @@ function resolveCustomProperty(name, declarations, seen = new Set()) {
   return resolveCustomProperty(reference[1], declarations, new Set([...seen, name]));
 }
 
-// CommandPalette keeps its own overrides and inherits the Kbd paint when
-// those optional custom properties take their CSS-wide initial value.
-const KEYCAP_FALLBACKS = new Map([
+// Optional colours use the same fallbacks as the painted controls.
+// A transparent FileUpload label sits on the base surface by default.
+const COLOUR_FALLBACKS = new Map([
   ['--ki-command-palette-key-bg', '--ki-kbd-cap-bg'],
   ['--ki-command-palette-key-fg', '--ki-kbd-cap-fg'],
+  ['--ki-file-upload-row-bg', '--ki-surface-s0'],
 ]);
 
 /** The colour a token resolves to in one context's declarations. */
 export function resolveColour(name, declarations) {
   const value = resolveCustomProperty(name, declarations);
-  const fallback = value === 'initial' && KEYCAP_FALLBACKS.get(name);
+  const fallback = value === 'initial' && COLOUR_FALLBACKS.get(name);
   return parseColor(fallback ? resolveCustomProperty(fallback, declarations) : value);
 }
 
