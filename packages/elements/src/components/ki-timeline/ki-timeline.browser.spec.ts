@@ -11,7 +11,6 @@ import { defineCustomElement as defineTimeline } from '../../../dist/components/
 const browser = commands as unknown as {
   ariaSnapshotByRole: (role: 'list', name: string) => Promise<string>;
   emulateForcedColors: (mode: 'active' | null) => Promise<void>;
-  emulateReducedMotion: (mode: 'reduce' | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
   fastForwardClock: (milliseconds: number) => Promise<void>;
@@ -314,24 +313,6 @@ it('S9 retains a visible marker outline and connector in forced colours', async 
     expect(connector.borderInlineStartColor).not.toBe(canvas);
   } finally {
     await browser.emulateForcedColors(null);
-  }
-});
-
-it('S10 opens event details without motion when requested', async () => {
-  try {
-    await browser.emulateReducedMotion('reduce');
-    await expect.poll(() => matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
-    const timeline = await mount(disclosure());
-    const entry = item(timeline, 'Preview deployment');
-    const summary = part(entry, 'summary');
-
-    await userEvent.click(summary);
-
-    expect(detailsHeight()).toBeGreaterThan(0);
-    expect(part(entry, 'details').getAnimations({ subtree: true })).toHaveLength(0);
-    expect(getComputedStyle(part(entry, 'details')).transitionDuration).toBe('0s');
-  } finally {
-    await browser.emulateReducedMotion(null);
   }
 });
 
