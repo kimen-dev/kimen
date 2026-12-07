@@ -41,7 +41,8 @@ export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
     fontSize: tokens['ki-empty-state-description-size'],
     lineHeight: tokens['ki-empty-state-description-line-height'],
     textAlign: 'center' as const,
-    fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
+    fontWeight:
+      tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
   };
 
   useFeedbackAnnouncement(

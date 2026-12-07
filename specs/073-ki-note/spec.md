@@ -123,4 +123,10 @@ Feature: Note
     Given a small note on a page with a coarse pointer
     When the page renders
     Then the note keeps its small metrics and offers no pointer target
+
+  # S13
+  Scenario: A medium note uses the body text weight
+    Given an onmars medium note about a changed slug
+    When the note appears
+    Then its message uses the onmars body text weight
 ```

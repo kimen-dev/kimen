@@ -342,7 +342,7 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
 --ki-copy-button-success-bg:var(--ki-surface-success-low-em);
@@ -513,7 +513,7 @@
 --ki-link-font-weight:inherit;
 --ki-link-icon-size:var(--ki-typography-inline-icon-size);
 --ki-link-icon-gap:var(--ki-typography-inline-icon-gap);
---ki-list-bg:var(--ki-surface-s0);
+--ki-list-bg:var(--ki-card-bg);
 --ki-list-padding:var(--ki-space-xs);
 --ki-list-gap:var(--ki-space-xxs);
 --ki-list-radius:var(--ki-radius-component-lg);

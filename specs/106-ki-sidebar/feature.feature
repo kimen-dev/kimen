@@ -142,3 +142,9 @@ Feature: Sidebar navigation for grouped application sections
     Given a sidebar with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S21
+  Scenario: The in-flow surface follows the card
+    Given an onmars sidebar showing Workspace navigation
+    When the component appears
+    Then its frame draws the flat card surface and hairline

@@ -97,6 +97,25 @@ test('the private backdrop defaults are excluded from the public stylesheet surf
     () => build(withPrivateDefaults.replace('--_ki-backdrop-filter-default', '--_ki-unknown')),
     /unsupported declaration --_ki-unknown/u,
   );
+  assert.throws(
+    () => build(withPrivateDefaults.replace('blur(var(--ki-zero));', ';')),
+    /unsupported declaration --_ki-backdrop-filter-default/u,
+  );
+});
+
+test('the private shadow-root theme switches never enter the public stylesheet surface', () => {
+  const base = `${stylesheet}
+:where(:root, [data-ki-theme]) {
+  --_ki-onmars: initial;
+  --_ki-material3: ;
+}`;
+  const theme = material3.replace('}', '--_ki-onmars: ; --_ki-material3: initial; }');
+
+  assert.deepEqual(buildThemed({ base, theme }), buildThemed());
+  assert.throws(
+    () => buildThemed({ base, theme: theme.replace('--_ki-onmars: ;', '--_ki-onmars: 1;') }),
+    /invalid private theme switch/u,
+  );
 });
 
 test('[S10] stylesheet surface resolves light-dark() inside a composite and across aliases', () => {

@@ -50,7 +50,7 @@ it('S2 S3 S8 honors host state changes and keeps a disabled summary out of hardw
   expect(toggle).not.toHaveBeenCalled();
 });
 
-it('S9 S11 S12 S13 S15 S19 S20 exposes the rich summary and theme under RTL and reduced motion', async () => {
+it('S9 S11 S12 S13 S15 S19 S20 S22 exposes the rich summary and theme under RTL and reduced motion', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   await renderNavigation(
@@ -76,7 +76,10 @@ it('S9 S11 S12 S13 S15 S19 S20 exposes the rich summary and theme under RTL and 
   expect(styles(rich)).toMatchObject({ direction: 'rtl', flexDirection: 'row' });
   expect(styles(rich).minHeight).toBeGreaterThanOrEqual(44);
   expect(styles(plain).minHeight).toBe(styles(rich).minHeight);
-  expect(styles(first(hosts('View')))).toMatchObject({ backgroundColor: '#ababab' });
+  expect(styles(first(hosts('View')))).toMatchObject({
+    backgroundColor: '#ababab',
+    borderRadius: 14,
+  });
   await fireEvent.press(rich);
   expect(screen.getByText('Guests can read')).toBeOnTheScreen();
   expect(hosts('View').some((node) => styles(node).paddingBlockStart === 26)).toBe(true);

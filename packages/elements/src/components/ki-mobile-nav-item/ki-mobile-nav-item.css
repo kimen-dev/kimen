@@ -1,4 +1,22 @@
 :host {
+  --_mobile-nav-density-adjustment: var(--_ki-onmars, 1) var(--_ki-material3, 0);
+  --_mobile-nav-delta: calc(
+    var(--ki-density-control-offset) *
+    var(--_mobile-nav-density-adjustment)
+  );
+  --_mobile-nav-item-target: max(
+    var(
+      --_mobile-nav-target-floor,
+      var(--ki-density-target-min) *
+      var(--_mobile-nav-density-adjustment)
+    ),
+    calc(var(--ki-mobile-nav-item-target-min) + var(--_mobile-nav-delta))
+  );
+  --_mobile-nav-gap: calc(
+    var(--ki-mobile-nav-item-gap) *
+    (1 - (1 - var(--ki-density-space-scale)) * var(--_mobile-nav-density-adjustment))
+  );
+
   display: grid;
   min-inline-size: 0;
   color: var(--ki-mobile-nav-item-fg);
@@ -20,14 +38,28 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--ki-mobile-nav-item-gap);
+  gap: var(--_mobile-nav-gap);
   align-items: center;
   justify-content: center;
-  min-inline-size: var(--ki-mobile-nav-item-target-min);
-  min-block-size: var(--ki-mobile-nav-item-target-min);
-  margin-block: var(--ki-mobile-nav-item-margin-block);
-  margin-inline: var(--ki-mobile-nav-item-margin-inline);
-  padding-block: var(--ki-mobile-nav-item-gap);
+  min-inline-size: var(--_mobile-nav-item-target);
+  min-block-size: var(--_mobile-nav-item-target);
+  margin-block: max(
+    0px,
+    calc(var(--ki-mobile-nav-item-margin-block) - var(--_mobile-nav-border-inset, 0px))
+  );
+  margin-inline: clamp(
+    0px,
+    (100% - var(--_mobile-nav-item-target)) /
+    2,
+    var(--_mobile-nav-margin-inline, var(--ki-mobile-nav-item-margin-inline))
+  );
+  padding-block: max(
+    0px,
+    calc(
+      var(--ki-mobile-nav-item-gap) -
+      var(--_ki-onmars, var(--ki-navigation-bar-destination-gap)) var(--_ki-material3, 0px)
+    )
+  );
   box-sizing: border-box;
   border-radius: var(--ki-mobile-nav-item-radius);
   color: inherit;
@@ -43,7 +75,8 @@
 .native-link.native-focus-visible {
   border-radius: var(--ki-mobile-nav-item-focus-radius);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
 }
 
 [part="link"][aria-current="page"],
@@ -60,8 +93,8 @@
   }
 }
 
-a:not([aria-current]):active,
-.native-link:not(.native-current):active {
+a:not([aria-current]):is(:active, [data-ki-pressed]),
+.native-link:not(.native-current):is(:active, [data-ki-pressed]) {
   background-color: var(--ki-mobile-nav-item-active-bg);
   color: var(--_mobile-nav-hover-fg, var(--ki-mobile-nav-item-hover-fg));
 }
@@ -70,7 +103,13 @@ a:not([aria-current]):active,
   [part="link"] {
     transition:
       background-color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard),
-      color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard);
+      color var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard),
+      transform var(--ki-mobile-nav-item-motion-duration) var(--ki-motion-easing-standard);
+  }
+
+  [part="link"]:is(:active, [data-ki-pressed]) {
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, none);
   }
 }
 
@@ -94,9 +133,13 @@ a:not([aria-current]):active,
   flex: none;
   place-items: center;
   inline-size: min(100%, var(--ki-mobile-nav-indicator-inline-size));
-  block-size: var(--ki-mobile-nav-indicator-block-size);
+  block-size: calc(
+    var(--ki-mobile-nav-indicator-block-size) +
+    min(0px, var(--_mobile-nav-delta)) /
+    2
+  );
   border-radius: var(--ki-mobile-nav-indicator-radius);
-  font-size: var(--ki-mobile-nav-item-icon-size);
+  font-size: calc(var(--ki-mobile-nav-item-icon-size) + min(0px, var(--_mobile-nav-delta)) / 2);
 }
 
 [part="link"][aria-current="page"] [part="indicator"],
@@ -116,6 +159,16 @@ ki-counter {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_mobile-nav-item-target: max(
+      var(--ki-layout-touch-target),
+      var(--ki-density-target-min),
+      calc(var(--ki-mobile-nav-item-target-min) + var(--_mobile-nav-delta))
+    );
+  }
 }
 
 @media (forced-colors: active) {

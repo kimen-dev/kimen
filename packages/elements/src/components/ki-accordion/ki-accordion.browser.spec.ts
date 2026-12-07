@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 // @spec:085-ki-details
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -236,4 +238,14 @@ it('S21 uses the same summary sizing and body inset for every accordion panel', 
       4,
     );
   }
+});
+
+it('uses the flat card frame for grouped disclosures in onmars', async () => {
+  await mount(
+    '<ki-accordion><ki-details summary="Invitations" open>Members only.</ki-details></ki-accordion>',
+  );
+  const group = required(
+    fixture.querySelector('ki-accordion')?.shadowRoot?.querySelector('[part="group"]'),
+  );
+  expectCardSurface(group);
 });

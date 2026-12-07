@@ -141,4 +141,10 @@ Feature: ki-spinner shows indeterminate inline activity
     When a ring spinner and a typing spinner appear
     Then the ring track and moving segment remain distinguishable
     And all three dots remain visible
+
+  # S12
+  Scenario: A visible status uses the body text weight
+    Given an onmars spinner labeled Saving changes
+    When the spinner displays its label
+    Then the label uses the onmars body text weight
 ```

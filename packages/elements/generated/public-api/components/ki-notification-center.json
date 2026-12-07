@@ -251,6 +251,14 @@
         "required": false,
         "type": null
       },
+      "--ki-corner-action-frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outside corner of an action surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-corner-activity-mark": {
         "default": null,
         "deprecatedSince": null,
@@ -343,6 +351,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius of link and option rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-layout-row-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rounding of action rows within a menu.",
         "replacement": null,
         "required": false,
         "type": null

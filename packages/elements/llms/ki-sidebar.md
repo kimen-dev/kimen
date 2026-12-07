@@ -106,11 +106,15 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-sidebar-backdrop-filter`: Complete backdrop filter for the panel. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-sidebar-bg`: Navigation panel background. Default: `var(--ki-surface-s1)`.
+- `--ki-sidebar-bg`: Navigation panel background. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-sidebar-bg-image`: Optional image over the panel background. Default: `var(--ki-surface-image-none)`.
 - `--ki-sidebar-border`: Navigation panel outline. Default: `var(--ki-outline-low-em)`.
 - `--ki-sidebar-border-width`: Width of the panel outline. Default: `var(--ki-typography-underline-thickness)`.
@@ -132,6 +136,6 @@ None.
 - `--ki-sidebar-item-radius`: Corner of a row or toggle. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-corner-navigation-row)`.
 - `--ki-sidebar-line-height`: Line height of navigation labels. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-sidebar-padding`: Inset between the panel border and its content. Default: `var(--ki-space-md)`.
-- `--ki-sidebar-radius`: Navigation panel corner. Default: `var(--ki-corner-navigation-panel)`.
+- `--ki-sidebar-radius`: Navigation panel corner. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-navigation-panel)`.
 - `--ki-sidebar-width`: Expanded navigation panel inline size. Default: `var(--ki-side-navigation-width)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.

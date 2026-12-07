@@ -53,6 +53,7 @@
 }
 
 [part="label"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   min-inline-size: 0;
   background-color: var(--ki-spinner-label-bg);
   color: var(--ki-spinner-label-fg);

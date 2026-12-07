@@ -13,7 +13,7 @@ const data = { base: [{
   "ki-mobile-nav-font-family": "Instrument Sans",
   "ki-mobile-nav-height": 56,
   "ki-mobile-nav-indicator-bg": "#00000000",
-  "ki-mobile-nav-indicator-block-size": 24,
+  "ki-mobile-nav-indicator-block-size": 20,
   "ki-mobile-nav-indicator-fg": "#9a3715",
   "ki-mobile-nav-indicator-inline-size": 56,
   "ki-mobile-nav-indicator-outline-width": 0,

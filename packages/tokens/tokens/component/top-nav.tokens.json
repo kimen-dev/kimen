@@ -11,7 +11,7 @@
       },
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Application header fill."
       },
       "fg": {
@@ -118,7 +118,7 @@
       },
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Resting app-bar fill."
       },
       "fg": {

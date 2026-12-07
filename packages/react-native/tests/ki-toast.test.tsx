@@ -185,9 +185,10 @@ it('S27 S28 S29 queues only polite text and announces danger immediately', async
   expect(announce).toHaveBeenCalledWith(`${title} ${content}`);
 });
 
-it('S1 S2 S13 S35 S36 S40 S41 changes only the glyph by tone and follows the accessible theme', async () => {
+it('S1 S2 S13 S35 S36 S40 S41 S49 changes only the glyph by tone and follows the accessible theme', async () => {
   const animation = jest.spyOn(Animated, 'timing');
   const view = await renderOverlay(toast());
+  expect(styles(screen.getByText(content)).fontWeight).toBe(500);
   const bg = styles(surface()).backgroundColor;
   const neutral = hosts('RNSVGPath')[0]?.props.fill;
   await view.rerender(overlayTheme(toast({ tone: 'success' })));

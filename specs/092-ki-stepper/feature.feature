@@ -109,3 +109,9 @@ Feature: Stepper shows progress through named steps
     Given a stepper with a direct link named "Account" in a step
     When the page loads without JavaScript
     Then the link is readable and available to follow
+
+  # S18
+  Scenario: The collapsed disclosure has visible focus
+    Given an onmars stepper in a phone-width column
+    When the user tabs to its disclosure
+    Then the extra-small control shows a ring and glow

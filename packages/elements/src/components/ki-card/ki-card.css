@@ -118,12 +118,11 @@ slot[name="header"]::slotted(a[href])::after {
   outline: none;
 }
 
-[part="card"]:has([part="trigger"]:focus-visible) {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-}
-
+[part="card"]:has([part="trigger"]:focus-visible),
 [part="card"][data-focus-visible] {
+  --_ki-card-focus-elevation: var(--_ki-card-elevation), var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
+
+  box-shadow: var(--_ki-card-focus-elevation);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -168,7 +167,14 @@ slot[name="media"]::slotted(video) {
   }
 
   [part="card"] {
-    transition: box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+    transition:
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="card"][data-clickable]:active,
+  [part="card"]:has([part="trigger"][data-ki-pressed]) {
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, none);
   }
 
   slot[name="media"]::slotted(img),
@@ -186,8 +192,7 @@ slot[name="media"]::slotted(video) {
   }
 }
 
-/* Hover lifts the card from elevation e1 to e2. The lift still applies instantly under reduced
- * motion on hover-capable pointers. */
+/* Hover paint still applies instantly under reduced motion. */
 @media (hover: hover) {
   :host(:hover)
     [part="card"]:not(
@@ -196,11 +201,15 @@ slot[name="media"]::slotted(video) {
       [data-variant="outlined"],
       [data-clickable]
     ) {
-    box-shadow: var(--ki-elevation-e2);
+    box-shadow: var(--_ki-onmars, var(--ki-card-elevation)) var(--_ki-material3, var(--ki-elevation-e2));
   }
 
   :host(:hover) [part="card"][data-clickable] {
-    box-shadow: var(--ki-card-hover-shadow);
+    --_ki-card-elevation: var(--ki-card-hover-shadow);
+  }
+
+  :host(:hover) [part="card"][data-variant="elevated"][data-clickable] {
+    --_ki-card-elevation: var(--_ki-onmars, var(--ki-card-elevated-shadow), var(--ki-card-hover-shadow)) var(--_ki-material3, var(--ki-card-hover-shadow));
   }
 
   :host(:hover) [part="card"][data-clickable]::before {

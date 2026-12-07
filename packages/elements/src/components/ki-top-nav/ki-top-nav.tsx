@@ -1,3 +1,8 @@
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import '../../../icons/ellipsis.js';
 import '../../../icons/menu.js';
 
@@ -390,6 +395,7 @@ export class KiTopNav {
   };
 
   private readonly onTriggerKey = (event: KeyboardEvent): void => {
+    startKeyboardPress(event);
     if (!this.appBar || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
     event.preventDefault();
     this.openMenu(event.key === 'ArrowUp');
@@ -480,6 +486,8 @@ export class KiTopNav {
         }}
         onClick={this.toggleMenu}
         onKeyDown={this.onTriggerKey}
+        onKeyUp={releaseKeyboardPress}
+        onBlur={endKeyboardPress}
         onPointerDown={(event: PointerEvent) => {
           // Keep focus in an open action menu until the trigger's click closes it.
           if (overflow && this.open) event.preventDefault();

@@ -1235,8 +1235,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-breadcrumb-menu-fg` | `#181613` | Text of overflow menu entries. |
 | `--ki-breadcrumb-menu-max-block-size` | `9rem` | Maximum block size of the scrollable overflow menu. |
 | `--ki-breadcrumb-menu-padding` | `0.25rem` | Inset around the overflow menu entries. |
-| `--ki-breadcrumb-menu-radius` | `2px` | Outer radius of the overflow menu. |
-| `--ki-breadcrumb-menu-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of the overflow menu above the page. |
+| `--ki-breadcrumb-menu-radius` | `12px` | Outer radius of the overflow menu. |
+| `--ki-breadcrumb-menu-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the overflow menu above the page. |
 | `--ki-breadcrumb-padding-block` | `0.125rem` | Block inset of a level label. |
 | `--ki-breadcrumb-padding-inline` | `0.25rem` | Inline inset of a level label. |
 | `--ki-breadcrumb-radius` | `2px` | Radius of the overflow trigger and level focus outlines. |
@@ -1603,7 +1603,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-gap` | `0.75rem` | 12px gap between card regions. Material 3 uses zero. |
 | `--ki-card-header-padding` | `1rem` | dimension used by the card component for header padding. |
 | `--ki-card-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Pointer hover state layer on a primary-action card. |
-| `--ki-card-hover-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Hover shadow of a primary-action card. |
+| `--ki-card-hover-shadow` | `0 0 #0000` | Hover shadow of a primary-action card. |
 | `--ki-card-media-padding` | `0.5rem` | 8px inline inset for card media. Material 3 places media flush with the card edge. |
 | `--ki-card-media-radius` | `20px` | 20px radius for the corners of slotted media. |
 | `--ki-card-outlined-bg` | `#ffffff` | Page-coloured background for an outlined card. |
@@ -2094,10 +2094,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-motion-duration` | `150ms` | Duration of the chevron rotation. |
 | `--ki-details-motion-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the chevron rotation. |
 | `--ki-details-padding` | `0.75rem` | Inline inset of the summary and inset of the panel body. |
-| `--ki-details-radius` | `12px` | Corners of a standalone disclosure or the accordion frame. |
-| `--ki-details-summary-hover-bg` | `#f9f7f4` | Surface color of a hovered summary. |
+| `--ki-details-radius` | `14px` | Corners of a standalone disclosure or the accordion frame. |
+| `--ki-details-summary-hover-bg` | `#f3f0eb` | Surface color of a hovered summary. |
 | `--ki-details-summary-hover-fg` | `#181613` | Text and icon color of a hovered summary. |
-| `--ki-details-summary-padding-block` | `0.625rem` | Block inset of the summary. |
+| `--ki-details-summary-padding-block` | `0rem` | Block inset of the summary. |
 
 ### `ki-diagram`
 
@@ -2933,7 +2933,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for the bar and its destination labels. |
 | `--ki-mobile-nav-height` | `3.5rem` | Minimum height before the safe area and border are added. |
 | `--ki-mobile-nav-indicator-bg` | `rgba(0, 0, 0, 0)` | Fill behind the current destination icon. |
-| `--ki-mobile-nav-indicator-block-size` | `1.5rem` | Current icon pill height. |
+| `--ki-mobile-nav-indicator-block-size` | `1.25rem` | Current icon pill height. |
 | `--ki-mobile-nav-indicator-fg` | `#9a3715` | Ink of the current destination icon. |
 | `--ki-mobile-nav-indicator-inline-size` | `3.5rem` | Current icon pill width. |
 | `--ki-mobile-nav-indicator-outline-width` | `0rem` | Outline width of the current icon indicator. |
@@ -2947,8 +2947,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-current-bg` | `#ffebe5` | Current destination background. |
 | `--ki-mobile-nav-item-current-fg` | `#9a3715` | Current destination ink. |
 | `--ki-mobile-nav-item-fg` | `#5e5953` | Foreground ink of an inactive destination on the fixed or floating bar. |
-| `--ki-mobile-nav-item-focus-radius` | `10px` | Corner radius of the keyboard focus indication. |
-| `--ki-mobile-nav-item-font-size` | `0.6875rem` | Destination label font size. |
+| `--ki-mobile-nav-item-focus-radius` | `12px` | Corner radius of the keyboard focus indication. |
+| `--ki-mobile-nav-item-font-size` | `0.9375rem` | Destination label font size. |
 | `--ki-mobile-nav-item-font-weight` | `600` | Destination label font weight. |
 | `--ki-mobile-nav-item-gap` | `0.125rem` | Gap between the glyph and its label. |
 | `--ki-mobile-nav-item-hover-bg` | `#ebe7e1` | Hovered destination background. |
@@ -2958,8 +2958,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-margin-block` | `0.25rem` | Inset above and below a destination. |
 | `--ki-mobile-nav-item-margin-inline` | `0.125rem` | Inset beside a destination. |
 | `--ki-mobile-nav-item-motion-duration` | `150ms` | Duration of destination colour transitions. |
-| `--ki-mobile-nav-item-radius` | `10px` | Destination corner radius. |
-| `--ki-mobile-nav-item-target-min` | `48px` | Minimum block and inline link target size. |
+| `--ki-mobile-nav-item-radius` | `12px` | Destination corner radius. |
+| `--ki-mobile-nav-item-target-min` | `3rem` | Minimum block and inline link target size. |
 
 ### `ki-note`
 
@@ -3359,8 +3359,8 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-scroller-focus-ring-color` | `#bb4e2a` | color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. |
-| `--ki-scroller-focus-ring-offset` | `0.125rem` | dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent). |
-| `--ki-scroller-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
+| `--ki-scroller-focus-ring-offset` | `-2px` | Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. |
+| `--ki-scroller-focus-ring-shadow` | `0 0 #0000` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-scroller-focus-ring-width` | `0.125rem` | dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). |
 | `--ki-scroller-gutter` | `0.125rem` | dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). |
 | `--ki-scroller-surface` | `rgba(255, 255, 255, 0)` | color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007). |
@@ -3581,7 +3581,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-sidebar-backdrop-filter` | `none` | Complete backdrop filter for the panel. |
-| `--ki-sidebar-bg` | `#f9f7f4` | Navigation panel background. |
+| `--ki-sidebar-bg` | `#ffffff` | Navigation panel background. |
 | `--ki-sidebar-bg-image` | `none` | Optional image over the panel background. |
 | `--ki-sidebar-border` | `rgba(24, 22, 19, 0.1)` | Navigation panel outline. |
 | `--ki-sidebar-border-width` | `1px` | Width of the panel outline. |
@@ -3624,7 +3624,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-item-weight` | `600` | Weight of the navigation label. |
 | `--ki-sidebar-line-height` | `1.5rem` | Line height of navigation labels. |
 | `--ki-sidebar-padding` | `0.5rem` | Inset between the panel border and its content. |
-| `--ki-sidebar-radius` | `12px` | Navigation panel corner. |
+| `--ki-sidebar-radius` | `14px` | Navigation panel corner. |
 | `--ki-sidebar-width` | `15rem` | Expanded navigation panel inline size. |
 
 ### `ki-skeleton`
@@ -4040,22 +4040,22 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tab-primary-indicator-height` | `3px` | Height of the content-width indicator on a primary icon tab. |
 | `--ki-tab-radius` | `6px` | dimension used by the tab component for radius. |
 | `--ki-tab-secondary-indicator-height` | `2px` | Height of the full-width indicator on a secondary tab. |
-| `--ki-tab-selected-active-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab while pressed. Transparent by default. |
+| `--ki-tab-selected-active-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a selected tab while pressed. Transparent by default. |
 | `--ki-tab-selected-active-fg` | `#181613` | Label color of the selected tab while pressed. Defaults to high-emphasis neutral text. |
 | `--ki-tab-selected-disabled-bg` | `rgba(255, 255, 255, 0)` | color used by the tab component for selected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill). |
 | `--ki-tab-selected-disabled-fg` | `#b5b0a9` | Muted label color of a disabled, selected tab. |
-| `--ki-tab-selected-hover-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab on hover. Transparent by default. |
+| `--ki-tab-selected-hover-bg` | `rgba(0, 0, 0, 0.03)` | Neutral fill of a hovered selected tab. |
 | `--ki-tab-selected-hover-fg` | `#181613` | Label color of the selected tab on hover. Defaults to high-emphasis neutral text. |
 | `--ki-tab-selected-rest-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab at rest. Transparent by default. |
 | `--ki-tab-selected-rest-fg` | `#181613` | Label color of the selected tab at rest. Defaults to high-emphasis neutral text. |
 | `--ki-tab-sm-font-size` | `0.8125rem` | Font size at size sm. |
 | `--ki-tab-sm-line-height` | `1.25rem` | Line height at size sm. |
 | `--ki-tab-sm-min-block-size` | `2rem` | dimension used by the tab component for sm min block size (Tab-nav-item 10048:1068 sm: 32px). |
-| `--ki-tab-unselected-active-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab while pressed. Transparent by default. |
+| `--ki-tab-unselected-active-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a unselected tab while pressed. Transparent by default. |
 | `--ki-tab-unselected-active-fg` | `#181613` | Label color of an unselected tab while pressed. The default matches hover. |
 | `--ki-tab-unselected-disabled-bg` | `rgba(255, 255, 255, 0)` | color used by the tab component for unselected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill). |
 | `--ki-tab-unselected-disabled-fg` | `#b5b0a9` | Muted label color of a disabled, unselected tab. |
-| `--ki-tab-unselected-hover-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab on hover. Transparent by default. |
+| `--ki-tab-unselected-hover-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a unselected tab on hover. Transparent by default. |
 | `--ki-tab-unselected-hover-fg` | `#181613` | Hovered label color of an unselected tab. Increase emphasis relative to rest. |
 | `--ki-tab-unselected-rest-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab at rest. Transparent by default. |
 | `--ki-tab-unselected-rest-fg` | `#5e5953` | Resting label color of an unselected tab. Keep 4.5:1 contrast with the background. |
@@ -4534,7 +4534,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-item-radius` | `8px` | Rounding of a highlighted item row. |
 | `--ki-tree-item-target` | `24px` | Minimum inline target of a disclosure or checkbox. |
 | `--ki-tree-padding` | `0.25rem` | Interior padding of the hierarchy surface. |
-| `--ki-tree-radius` | `12px` | Rounding of the hierarchy surface. |
+| `--ki-tree-radius` | `14px` | Rounding of the hierarchy surface. |
 | `--ki-tree-row-gap` | `0.125rem` | Space between adjacent visible tree rows. |
 | `--ki-tree-row-height` | `2rem` | Minimum block size before density adjustment. |
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |

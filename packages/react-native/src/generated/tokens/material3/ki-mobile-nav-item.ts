@@ -15,7 +15,7 @@ const data = { base: [{
   "ki-mobile-nav-item-margin-block": 0,
   "ki-mobile-nav-item-margin-inline": 0,
   "ki-mobile-nav-item-motion-duration": 0,
-  "ki-mobile-nav-item-radius": 0,
+  "ki-mobile-nav-item-radius": 8,
   "ki-mobile-nav-item-target-min": 48,
 }, {}], dark: [{"ki-mobile-nav-item-current-fg":"#eaddff","ki-mobile-nav-item-fg":"#cac4d0"},{}], profiles: {
   "light/default/contrast-more": [{"ki-mobile-nav-item-fg":"#000000b8"},{}],

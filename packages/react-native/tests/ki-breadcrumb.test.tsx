@@ -161,3 +161,8 @@ it('S13 preserves the explicit name independently of localized current-page stat
   expect(row).toHaveAccessibleName('Account settings');
   expect(row).toHaveAccessibilityValue({ text: 'Página actual' });
 });
+
+it('S15 keeps the overflow trigger corner on the extra-small step', async () => {
+  await renderNavigation(<KiBreadcrumb maxItems={4}>{items(names)}</KiBreadcrumb>, [trail]);
+  expect(styles(action('Show 3 more levels')).borderRadius).toBe(6);
+});

@@ -446,6 +446,18 @@ Feature: TopNav
       | theme      |
       | onmars     |
       | Material 3 |
+
+  # S43
+  Scenario: A phone-width app bar shows a long heading
+    Given an onmars app bar with Back and Share on a 320 pixel screen
+    When the user opens Manage workspace notifications
+    Then the full title fits alongside the available actions without being truncated
+
+  # S44
+  Scenario: The header surface and trigger use visible edges
+    Given an onmars header with collapsed primary navigation
+    When the user tabs to the navigation trigger
+    Then the trigger shows an outer ring and glow on the card surface
 ```
 
 ## Founder amendment (2026-11-29, X9)
@@ -470,3 +482,7 @@ wrapped row offsets the links' inline inset by up to the bar padding, so
 leading link text aligns with the brand at the default padding and trailing
 link text aligns with the content edge when the theme selects `flex-end`.
 The linked logo and name sit at the block center of a single-row header.
+
+## Design derivation
+
+The in-flow onmars bar takes Card fill, edge and corner. The trigger uses Button press and focus feedback. A single-row app bar can grow when its title wraps.

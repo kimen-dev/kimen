@@ -148,7 +148,7 @@ None.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-card-header-padding`: dimension used by the card component for header padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-hover-overlay`: Pointer hover state layer on a primary-action card. Default: `var(--ki-surface-hover-overlay)`.
-- `--ki-card-hover-shadow`: Hover shadow of a primary-action card. Default: `var(--ki-elevation-e2)`.
+- `--ki-card-hover-shadow`: Hover shadow of a primary-action card. Default: onmars `var(--ki-card-elevation)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-card-media-padding`: 8px inline inset for card media. Material 3 places media flush with the card edge. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
 - `--ki-card-media-radius`: 20px radius for the corners of slotted media. Default: `var(--ki-radius-big-component-sm)`.
 - `--ki-card-outlined-bg`: Page-coloured background for an outlined card. Default: `var(--ki-surface-s0)`.
@@ -162,6 +162,7 @@ None.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e2`: Elevation e2 shadow for raised controls and cards. Default: onmars `0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 4px 10px 0 light-dark(rgba(24,22,19,0.06),transparent),0 3px 8px 0 light-dark(transparent,rgba(0,0,0,0.35))`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 2px 6px 2px rgba(0,0,0,0.15)`.
 - `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

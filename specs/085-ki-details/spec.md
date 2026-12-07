@@ -220,4 +220,20 @@ Feature: Details and accordion
     When the panels are displayed
     Then both headers have the same height
     And each answer has the disclosure body inset below the header
+
+  # S22
+  Scenario: The in-flow surface follows the card
+    Given an onmars details showing Workspace settings
+    When the component appears
+    Then its frame draws the flat card surface and hairline
+
+  # S23
+  Scenario: A disclosure uses the small secondary control
+    Given a standalone onmars disclosure
+    When the user tabs to its summary
+    Then a small secondary control shows an outer focus ring with a glow
 ```
+
+## Design derivation
+
+Standalone disclosure frames and accordion groups use Card surfaces. Each summary takes the small secondary Button geometry and state paint. The clipped accordion uses an inset ring around its summary.

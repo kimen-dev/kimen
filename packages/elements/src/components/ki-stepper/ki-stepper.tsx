@@ -1,3 +1,8 @@
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import '../../../icons/check.js';
 import '../../../icons/chevron-down.js';
 import '../../../icons/circle-alert.js';
@@ -272,6 +277,9 @@ export class KiStepper {
           aria-label={this.label ? `${summary}, ${this.label}` : undefined}
           aria-expanded={this.expanded || this.listFocused ? 'true' : 'false'}
           onClick={this.toggleList}
+          onKeyDown={startKeyboardPress}
+          onKeyUp={releaseKeyboardPress}
+          onBlur={endKeyboardPress}
         >
           {summary}
           <ki-icon name="chevron-down" aria-hidden="true" />

@@ -62,12 +62,18 @@ None.
 
 ## CSS custom properties
 
+- `--ki-button-border-width`: Border width (1px when enabled), drawn inside the padding so the label stays in place. Default: onmars `var(--ki-size-border-hairline)`, material3 `0.0625rem`.
+- `--ki-button-secondary-neutral-rest-bg`: Resting fill of the neutral secondary button. Onmars v2 uses white. Default: `var(--ki-surface-special-secondary-alpha-base)`.
+- `--ki-button-secondary-neutral-rest-border`: Top and inline border color of the neutral secondary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
+- `--ki-button-sm-height`: dimension used by the button component for sm height. Default: `var(--ki-space-10xl)`.
+- `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-details-backdrop-filter`: Complete filter for the backdrop behind the disclosure surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-details-bg`: Color of the disclosure surface. Default: `var(--ki-surface-s0)`.
+- `--ki-details-bg`: Color of the disclosure surface. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-details-bg-image`: Optional image painted over the disclosure surface. Default: `var(--ki-surface-image-none)`.
-- `--ki-details-body-bg`: Surface color of the disclosure body. Default: `var(--ki-surface-s0)`.
+- `--ki-details-body-bg`: Surface color of the disclosure body. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-details-body-fg`: Supporting text color of the disclosure body. Default: `var(--ki-text-supporting)`.
 - `--ki-details-body-padding-block-start`: Space between the summary and body content. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-details-border`: Color of the disclosure frame and accordion separators. Default: `var(--ki-outline-low-em)`.
@@ -77,14 +83,22 @@ None.
 - `--ki-details-motion-duration`: Duration of the chevron rotation. Default: `var(--ki-motion-duration-fast)`.
 - `--ki-details-motion-easing`: Easing of the chevron rotation. Default: `var(--ki-motion-easing-standard)`.
 - `--ki-details-padding`: Inline inset of the summary and inset of the panel body. Default: `var(--ki-spacing-standard-inset)`.
-- `--ki-details-radius`: Corners of a standalone disclosure or the accordion frame. Default: `var(--ki-corner-panel)`.
-- `--ki-details-summary-hover-bg`: Surface color of a hovered summary. Default: `var(--ki-surface-s1)`.
+- `--ki-details-radius`: Corners of a standalone disclosure or the accordion frame. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-panel)`.
+- `--ki-details-summary-hover-bg`: Surface color of a hovered summary. Default: onmars `var(--ki-button-secondary-neutral-hover-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-details-summary-hover-fg`: Text and icon color of a hovered summary. Default: `var(--ki-text-high-em)`.
-- `--ki-details-summary-padding-block`: Block inset of the summary. Default: `var(--ki-spacing-compact-inset)`.
+- `--ki-details-summary-padding-block`: Block inset of the summary. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-spacing-compact-inset)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

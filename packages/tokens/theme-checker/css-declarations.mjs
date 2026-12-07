@@ -258,6 +258,7 @@ export function visitDeclarations(css, modes, visit, onSyntaxError) {
         contexts.push({
           ...context,
           selector: selectorModes(head, modes.attributes, css, context.selector),
+          selectorText: head.map((part) => part[1]).join(''),
         });
       }
       start = index + 1;

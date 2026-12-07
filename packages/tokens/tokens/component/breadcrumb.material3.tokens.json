@@ -3,7 +3,7 @@
     "breadcrumb": {
       "menu-bg": {
         "$value": "{ki.surface.s2}",
-        "$description": "Material 3 raised surface behind overflow menu entries."
+        "$description": "Surface behind the overflow menu entries."
       },
       "hover-bg": {
         "$value": "{ki.surface.s3}",
@@ -12,6 +12,14 @@
       "separator": {
         "$value": "{ki.outline.strong}",
         "$description": "Material 3 keeps this mark on the M3 outline role (outline.strong), apart from the darker low-em text ink."
+      },
+      "menu-radius": {
+        "$value": "{ki.corner.inline}",
+        "$description": "Outer radius of the overflow menu."
+      },
+      "menu-shadow": {
+        "$value": "{ki.elevation.e2}",
+        "$description": "Elevation of the overflow menu above the page."
       }
     }
   }

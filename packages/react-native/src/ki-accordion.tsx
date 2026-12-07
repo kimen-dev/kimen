@@ -14,7 +14,7 @@ export type { KiAccordionProps } from './generated/ki-accordion.js';
 
 export function KiAccordion(props: KiAccordionProps): ReactElement {
   const { children, exclusive } = resolveKiAccordionProps(props);
-  const { direction, tokens } = useComponentTheme('ki-accordion', 'ki-details');
+  const { direction, theme, tokens } = useComponentTheme('ki-accordion', 'ki-details');
   const [members] = useState(() => new Map<string, DisclosureState>());
   const previousExclusive = useRef<boolean | undefined>(undefined);
   const reconciling = exclusive && previousExclusive.current !== true;
@@ -41,6 +41,7 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
         borderWidth: tokens['ki-details-border-width'],
         minWidth: tokens['ki-layout-touch-target'] + tokens['ki-details-border-width'] * 2,
         borderRadius: tokens['ki-details-radius'],
+        backgroundColor: tokens[theme === 'material3' ? 'ki-surface-transparent' : 'ki-details-bg'],
       }}
     >
       {Children.map(items, (child) => {

@@ -99,6 +99,10 @@
   overflow-wrap: anywhere;
 }
 
+:host(:not([size="sm"])) [part="message"] {
+  font-weight: var(--ki-typography-weight-body-normal);
+}
+
 @media (forced-colors: active) {
   [part="note"] {
     border: thin solid CanvasText;

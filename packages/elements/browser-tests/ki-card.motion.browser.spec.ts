@@ -69,6 +69,6 @@ describe('ki-card with reduced motion', () => {
     const resting = getComputedStyle(card).boxShadow;
     await userEvent.hover(el);
     expect(getComputedStyle(card).boxShadow).not.toBe('none');
-    expect(getComputedStyle(card).boxShadow).not.toBe(resting);
+    expect(getComputedStyle(card).boxShadow).toBe(resting);
   });
 });

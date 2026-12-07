@@ -1,3 +1,6 @@
+import { resolvedShadowToken } from './resolved-token';
+import { expectFocusRing } from './design-rules';
+import { settleAnimations } from './modes';
 import material3Css from '@kimen/tokens/css/material3?raw';
 // @spec:023-ki-scroller
 // Real-browser tests consume the BUILT custom-elements output (what ships is
@@ -266,11 +269,11 @@ describe('ki-scroller', () => {
     expect(document.activeElement).toBe(el);
     expect(el.shadowRoot?.activeElement).toBe(viewport);
 
-    // Keyboard focus shows the MarsUI Focus/primary pair: the opaque outline
-    // PLUS the 3px alpha halo (box-shadow fades in through the gated
-    // transition, hence the poll).
-    expect(getComputedStyle(viewport).outlineStyle).toBe('solid');
-    await expect.poll(() => getComputedStyle(viewport).boxShadow).not.toBe('none');
+    await settleAnimations();
+    expectFocusRing(viewport, { inset: true });
+    expect(getComputedStyle(viewport).boxShadow).toBe(
+      resolvedShadowToken(viewport, '--ki-elevation-none'),
+    );
   });
 
   it('S7 Arrow Down scrolls the focused scroller natively toward the end', async () => {
@@ -495,3 +498,28 @@ describe('ki-scroller', () => {
     );
   });
 });
+
+it.each(['vertical', 'horizontal'] as const)(
+  'S15 keeps the cross axis stationary on Tab in a %s scroller',
+  async (orientation) => {
+    const box = document.createElement('div');
+    box.style.cssText = 'inline-size:260px;block-size:135px';
+    const content = document.createElement('div');
+    content.style.cssText = 'inline-size:600px;block-size:380px';
+    const link = document.createElement('a');
+    link.href = '#end';
+    link.textContent = 'End of the record';
+    link.style.display = 'inline-block';
+    link.style[orientation === 'vertical' ? 'marginInlineStart' : 'marginBlockStart'] = '320px';
+    content.append(link);
+    landmark().append(box);
+    const host = await mount(box, { label: 'Records', orientation }, [content]);
+    host.style.blockSize = '100%';
+    const region = viewportOf(host);
+    await expect.poll(() => region.tabIndex).toBe(0);
+    region.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(link);
+    expect(orientation === 'vertical' ? region.scrollLeft : region.scrollTop).toBe(0);
+  },
+);

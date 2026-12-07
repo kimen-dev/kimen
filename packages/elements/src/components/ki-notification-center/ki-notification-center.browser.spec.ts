@@ -1,3 +1,4 @@
+import { required } from '../../../browser-tests/display-structure';
 // @spec:198-ki-notification-center
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -302,4 +303,11 @@ it('S11 S12: an application open uses the bell in its new container and focuses 
   expect(bell.getAttribute('aria-expanded')).toBe('true');
   await expect.element(previousBell).not.toHaveAttribute('aria-expanded');
   expect(entry).toHaveBeenCalledOnce();
+});
+
+it('S14 uses the inner menu radius for feed rows', async () => {
+  const center = mount();
+  await open();
+  const row = required(center.shadowRoot?.querySelector('[part="row-action"]'));
+  expect(getComputedStyle(row).borderTopLeftRadius).toBe('8px');
 });

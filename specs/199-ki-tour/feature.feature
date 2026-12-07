@@ -110,3 +110,9 @@ Feature: ki-tour walks through features in place
     When the application moves the tour to another parent
     Then a target appearing before the deadline opens its step without moving page focus
     And an unavailable target at the original deadline ends the tour once
+
+  # S19
+  Scenario: Step instructions use the body text weight
+    Given an onmars tour with written instructions
+    When the user opens the tour
+    Then the instructions use the onmars body text weight

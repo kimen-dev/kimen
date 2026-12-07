@@ -150,7 +150,9 @@ export class KiScroller {
         {...focusability}
         ref={this.setViewportRef}
       >
-        <slot onSlotchange={this.handleSlotChange}></slot>
+        <div class="content">
+          <slot onSlotchange={this.handleSlotChange}></slot>
+        </div>
       </div>
     );
   }

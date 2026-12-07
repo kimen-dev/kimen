@@ -1,3 +1,8 @@
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import '../../../icons/panel-left.js';
 import { Component, Element, Event, Prop, h } from '@stencil/core';
 
@@ -105,6 +110,9 @@ export class KiSidebar {
               aria-expanded={String(!this.collapsed)}
               aria-controls="sidebar-list"
               onClick={this.toggle}
+              onKeyDown={startKeyboardPress}
+              onKeyUp={releaseKeyboardPress}
+              onBlur={endKeyboardPress}
             >
               <ki-icon name="panel-left" />
             </button>

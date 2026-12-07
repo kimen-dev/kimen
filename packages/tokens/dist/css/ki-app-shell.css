@@ -359,7 +359,7 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
 --ki-counter-size:var(--ki-notification-marker-count-size);
@@ -456,7 +456,7 @@
 --ki-link-icon-gap:var(--ki-typography-inline-icon-gap);
 --ki-top-nav-height:var(--ki-layout-spacing-16xl);
 --ki-top-nav-height-compact:var(--ki-layout-spacing-14xl);
---ki-top-nav-bg:var(--ki-surface-s0);
+--ki-top-nav-bg:var(--ki-card-bg);
 --ki-top-nav-fg:var(--ki-text-high-em);
 --ki-top-nav-bg-image:var(--ki-surface-image-none);
 --ki-top-nav-backdrop-filter:var(--ki-effect-no-backdrop-filter);
@@ -479,7 +479,7 @@
 --ki-app-bar-height:var(--ki-layout-spacing-16xl);
 --ki-app-bar-lg-height:var(--ki-app-bar-height);
 --ki-app-bar-xl-height:var(--ki-app-bar-height);
---ki-app-bar-bg:var(--ki-surface-s0);
+--ki-app-bar-bg:var(--ki-card-bg);
 --ki-app-bar-fg:var(--ki-text-high-em);
 --ki-app-bar-scrolled-bg:var(--ki-surface-s2);
 --ki-app-bar-scrolled-fg:var(--ki-text-high-em);

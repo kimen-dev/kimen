@@ -91,3 +91,9 @@ Feature: List
     Given an onmars list with a badge, metadata text and a switch without a visible label in separate trailing slots
     When the list is displayed
     Then those three visible elements have the same inset from the inline end of their rows
+
+  # S14
+  Scenario: The in-flow surface follows the card
+    Given an onmars list showing Reviewers
+    When the component appears
+    Then its frame draws the flat card surface and hairline

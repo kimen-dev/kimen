@@ -2086,6 +2086,8 @@ export interface NativeComponentTokens {
   readonly "ki-page-header-section-gap": number;
   readonly "ki-page-header-stack-breakpoint": number;
   readonly "ki-pagination-arrow-fg": string;
+  readonly "ki-pagination-arrow-hover-bg": string;
+  readonly "ki-pagination-arrow-hover-fg": string;
   readonly "ki-pagination-compact-gap": number;
   readonly "ki-pagination-current-bg": string;
   readonly "ki-pagination-current-fg": string;

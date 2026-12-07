@@ -19,6 +19,14 @@
         "required": false,
         "type": null
       },
+      "--ki-details-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Color of the disclosure surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-details-border": {
         "default": null,
         "deprecatedSince": null,

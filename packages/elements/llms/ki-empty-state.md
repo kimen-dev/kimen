@@ -136,3 +136,4 @@ None.
 - `--ki-empty-state-tile-warning-bg`: Background of the warning decorative tile. Default: `var(--ki-surface-warning-tint)`.
 - `--ki-empty-state-tile-warning-fg`: Glyph ink on the warning decorative tile. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

@@ -1,3 +1,5 @@
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:100-ki-pagination
 import tokensCss from '@kimen/tokens/css?raw';
@@ -358,4 +360,27 @@ it('S21 returns generated navigation when the last authored link is removed', as
   authored.remove();
   await expect.element(page.getByRole('button', { name: 'Previous page' })).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Next page' })).toBeVisible();
+});
+
+it('S22 shares resting and hovered neutral colours between arrows and page numbers', async () => {
+  mount();
+  const pageFour = numbered(4);
+  const previous = page.getByRole('button', { name: 'Previous page' });
+  await expect.element(pageFour).toBeVisible();
+  await expect.element(previous).toBeVisible();
+  const colors = (node: Element) => {
+    const { color, backgroundColor } = getComputedStyle(node);
+    return [color, backgroundColor];
+  };
+  expect(colors(previous.element())).toEqual(colors(pageFour.element()));
+  await userEvent.hover(pageFour);
+  const hovered = colors(pageFour.element());
+  await userEvent.hover(previous);
+  await expect.poll(() => colors(previous.element())).toEqual(hovered);
+  await userEvent.tab();
+  for (let index = 0; index < 4 && !pageFour.element().matches(':focus-visible'); index += 1) {
+    await userEvent.tab();
+  }
+  await settleAnimations();
+  expectFocusRing(pageFour.element());
 });

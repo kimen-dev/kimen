@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:199-ki-tour
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -573,4 +575,11 @@ it('S12 S13: synchronous removal during entry focus releases every target observ
     vi.unstubAllGlobals();
     releases.mockRestore();
   }
+});
+
+it('S19 uses the onmars body text weight', async () => {
+  const host = mount();
+  host.open = true;
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="body"]')), 'body');
 });

@@ -236,3 +236,12 @@ it('S5 S14 recognizes the icon marker through memo and forwardRef', () => {
   expect(isAccessibilityIcon(memo(forwardRef(renderIcon)))).toBe(true);
   expect(isAccessibilityIcon(memo(forwardRef(() => null)))).toBe(false);
 });
+
+it('S16 applies mobile destination density within the native touch minimum', async () => {
+  const subject = <KiMobileNav variant="floating">{destinations()}</KiMobileNav>;
+  const view = await renderNavigation(subject, [bar, item], { density: 'compact' });
+  const targets = () => screen.getAllByRole('tab').map((tab) => styles(tab).minHeight);
+  expect(targets()).toEqual([44, 44, 44, 44, 44]);
+  await view.rerender(navigationThemed(subject, [bar, item], { density: 'touch' }));
+  expect(targets()).toEqual([52, 52, 52, 52, 52]);
+});

@@ -79,3 +79,9 @@ Feature: ki-command-palette finds and runs app commands
     Given a command list with an icon for Find file and no icon for Open file
     When both commands are displayed
     Then their labels start at the same inline position
+
+  # S14
+  Scenario: The search control has an outer focus ring
+    Given an onmars command palette
+    When the user opens the palette
+    Then the search control shows a complete outer ring and glow

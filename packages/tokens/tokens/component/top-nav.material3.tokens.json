@@ -21,6 +21,11 @@
         "$type": "dimension",
         "$value": "{ki.layout.spacing.zero}",
         "$description": "Start inset that balances the sticky bar border."
+      },
+      "bg": {
+        "$value": "{ki.surface.s0}",
+        "$description": "Application header fill.",
+        "$type": "color"
       }
     },
     "app-bar": {
@@ -52,6 +57,11 @@
       "xl-title-line-height": {
         "$value": "{ki.typography.line-height.heading-2}",
         "$description": "Material 3 keeps the large title line height."
+      },
+      "bg": {
+        "$value": "{ki.surface.s0}",
+        "$description": "Resting app-bar fill.",
+        "$type": "color"
       }
     }
   }

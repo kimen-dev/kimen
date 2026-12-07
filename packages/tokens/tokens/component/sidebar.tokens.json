@@ -11,7 +11,7 @@
       },
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Navigation panel background."
       },
       "fg": {
@@ -39,7 +39,7 @@
         "$description": "Width of the panel outline."
       },
       "radius": {
-        "$value": "{ki.corner.navigation-panel}",
+        "$value": "{ki.card.radius}",
         "$description": "Navigation panel corner."
       },
       "padding": {

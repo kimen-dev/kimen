@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:196-ki-command-palette
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -355,4 +357,12 @@ it('S13: starts every label at the list padding when the commands have no icons'
   const start = row.getBoundingClientRect().left;
   const padding = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
   expect(overview.element().getBoundingClientRect().left).toBeCloseTo(start + padding, 0);
+});
+
+it('S14 paints a complete outer ring when the search receives keyboard focus', async () => {
+  const palette = mount();
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(combobox());
+  expectFocusRing(required(palette.shadowRoot?.querySelector('[part="search"]')));
 });

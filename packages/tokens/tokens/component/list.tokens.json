@@ -2,7 +2,7 @@
   "ki": {
     "list": {
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "color used by the list component for background."
       },
       "padding": {

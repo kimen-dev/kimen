@@ -100,3 +100,9 @@ Feature: Scroller
     When enough content is added to overflow the bounds
     Then a vertical scroll indicator is shown
     And the scroller becomes reachable via Tab
+
+  # S15
+  Scenario: Tab keeps the other axis clipped
+    Given a bounded scroller with a link beyond the edge on its cross axis
+    When the user tabs to the link
+    Then focus reaches the link without scrolling the cross axis

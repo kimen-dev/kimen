@@ -61,7 +61,7 @@
         "$description": "Foreground for the active overflow trigger and highlighted overflow links."
       },
       "menu-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.menu.bg}",
         "$description": "Surface behind the overflow menu entries."
       },
       "menu-fg": {
@@ -81,11 +81,11 @@
         "$description": "Inset around the overflow menu entries."
       },
       "menu-radius": {
-        "$value": "{ki.corner.inline}",
+        "$value": "{ki.menu.radius}",
         "$description": "Outer radius of the overflow menu."
       },
       "menu-shadow": {
-        "$value": "{ki.elevation.e2}",
+        "$value": "{ki.menu.shadow}",
         "$description": "Elevation of the overflow menu above the page."
       },
       "menu-max-block-size": {

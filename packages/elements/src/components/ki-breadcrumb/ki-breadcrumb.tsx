@@ -1,3 +1,8 @@
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import '../../../icons/more-horizontal.js';
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
 
@@ -212,6 +217,7 @@ export class KiBreadcrumb {
   };
 
   private readonly handleTriggerKeyDown = (event: KeyboardEvent): void => {
+    startKeyboardPress(event);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       this.openMenu(event.key === 'ArrowDown' ? 'first' : 'last');
@@ -305,6 +311,8 @@ export class KiBreadcrumb {
           aria-expanded={this.open ? 'true' : 'false'}
           onClick={this.handleTriggerClick}
           onKeyDown={this.handleTriggerKeyDown}
+          onKeyUp={releaseKeyboardPress}
+          onBlur={endKeyboardPress}
         >
           <ki-icon name="more-horizontal" aria-hidden="true" />
         </button>

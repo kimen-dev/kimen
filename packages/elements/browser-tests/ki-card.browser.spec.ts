@@ -12,7 +12,6 @@ import { defineCustomElement } from '../dist/components/ki-card.js';
 import { expectAccessible, parkPointer } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { moveToNewParent } from './reconnect';
-import { resolvedShadowToken } from './resolved-token';
 
 const STYLE_ID = 'ki-card-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-card-browser-material3-token-style';
@@ -685,7 +684,7 @@ describe('ki-card in a real browser', () => {
     );
   });
 
-  it('lifts the flat resting surface to e2 while hovered', async () => {
+  it('keeps the passive onmars surface flat while hovered', async () => {
     cleanup();
     const el = await mount('<ki-card>Storage is almost full</ki-card>');
     // Pointer position persists across spec files in this page: park it
@@ -704,10 +703,7 @@ describe('ki-card in a real browser', () => {
     await settleMotion();
     const card = cardPart(el);
     const lifted = getComputedStyle(card).boxShadow;
-    // A neutral probe serializes the token without native button appearance,
-    // which reports no box shadow in WebKit.
-    expect(lifted).toBe(resolvedShadowToken(card, '--ki-elevation-e2'));
-    expect(lifted, 'hover must lift the card off its resting elevation').not.toBe(resting);
+    expect(lifted).toBe(resting);
 
     await userEvent.hover(parkingTarget);
     await expect.poll(() => getComputedStyle(card).boxShadow).toBe(resting);

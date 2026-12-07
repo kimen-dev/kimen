@@ -101,7 +101,7 @@
         "$description": "Hairline width for an outlined card."
       },
       "hover-shadow": {
-        "$value": "{ki.elevation.e2}",
+        "$value": "{ki.card.elevation}",
         "$description": "Hover shadow of a primary-action card.",
         "$type": "shadow"
       },

@@ -1,3 +1,8 @@
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import '../../../icons/chevron-down.js';
 
 import { Build, Component, Element, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
@@ -118,6 +123,9 @@ export class KiDetails {
           aria-disabled={this.disabled ? 'true' : undefined}
           tabIndex={this.disabled ? -1 : 0}
           onClick={this.handleSummaryClick}
+          onKeyDown={startKeyboardPress}
+          onKeyUp={releaseKeyboardPress}
+          onBlur={endKeyboardPress}
         >
           <slot name="summary">
             <span>{this.summary}</span>

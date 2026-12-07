@@ -262,7 +262,7 @@
       "--ki-tab-selected-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Fill of a selected tab on hover. Transparent by default.",
+        "description": "Neutral fill of a hovered selected tab.",
         "replacement": null,
         "required": false,
         "type": null

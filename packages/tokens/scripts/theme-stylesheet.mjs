@@ -70,6 +70,10 @@ import { assertAcyclicCustomProperties } from '../theme-checker/css-declarations
 import { deprecationComment } from './deprecation.mjs';
 
 const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+export const DEFAULT_THEME_SWITCHES = Object.freeze([
+  ['--_ki-onmars', 'initial'],
+  ['--_ki-material3', ''],
+]);
 export function assertThemeName(theme) {
   if (!THEME_NAME.test(theme)) throw new Error(`unsupported theme name ${JSON.stringify(theme)}`);
 }
@@ -572,6 +576,9 @@ export function renderBaseStylesheet(
       rule([`[data-ki-density='${level}']`], [...levelDeclarations], deprecations),
     ),
     ...modeRules(modes, deprecations),
+    // Inside shadow roots, the nearest theme controls CSS-only differences.
+    // The enabled branch uses its var() fallback. The other contributes no value.
+    rule([':where(:root, [data-ki-theme])'], DEFAULT_THEME_SWITCHES),
   ]
     .filter((block) => block !== '')
     .join('\n');
@@ -637,9 +644,16 @@ export function renderThemeStylesheet(theme, declarations, { deprecations } = {}
   if (declarations.size === 0) {
     throw new Error(`theme ${theme} does not differ from the base theme`);
   }
+  const switches =
+    theme === 'material3'
+      ? [
+          ['--_ki-onmars', ''],
+          ['--_ki-material3', 'initial'],
+        ]
+      : [];
   return rule(
     [`:root[data-ki-theme='${theme}']`, `[data-ki-theme='${theme}']`],
-    [...declarations],
+    [...declarations, ...switches],
     deprecations,
   );
 }

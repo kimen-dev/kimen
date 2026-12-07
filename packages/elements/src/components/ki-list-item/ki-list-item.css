@@ -231,6 +231,10 @@ slot[name="end"]::slotted(ki-switch) {
   transform: none;
 }
 
+:host([role="option"]:focus-visible) {
+  outline: none;
+}
+
 .row-link:focus-visible,
 .native-link.native-focus-visible,
 :host(:focus-visible) .option {

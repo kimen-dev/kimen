@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 // @spec:106-ki-sidebar
 import tokens from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -226,4 +228,10 @@ it('starts the demo footer button name with its visible initials', async () => {
   const label = fixture.querySelector('ki-button[slot="footer"]')?.textContent.trim();
   expect(label).toBe('AG');
   await expect.element(page.getByRole('button', { name: /^AG\b/u })).toBeVisible();
+});
+
+it('S21 uses the onmars card surface', async () => {
+  const host = mount();
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="nav"]')).toBeTruthy();
+  expectCardSurface(required(host.shadowRoot?.querySelector('[part="nav"]')));
 });
