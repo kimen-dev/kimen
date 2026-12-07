@@ -60,25 +60,34 @@ interface Declaration {
   value: string;
 }
 
+function styleDeclarations(style: CSSStyleDeclaration): Declaration[] {
+  // CSSOM expands shorthands in the property list and omits unresolved var()
+  // values from their longhands. Its serialization retains the authored shorthand.
+  return [...style.cssText.matchAll(/(?:^|;)\s*([\w-]+):\s*([^;]+)/gu)].map(
+    ([, property = '', value = '']) => ({
+      property,
+      value: value.replace(/\s*!important$/u, ''),
+    }),
+  );
+}
+
 function declarations(rules: CSSRuleList): Declaration[] {
   return [...rules].flatMap((rule) => {
     if (rule instanceof CSSGroupingRule) return declarations(rule.cssRules);
     if (!(rule instanceof CSSStyleRule || rule instanceof CSSKeyframeRule)) return [];
-    // CSSOM expands shorthands in the property list and omits unresolved var()
-    // values from their longhands. Its serialization retains the authored shorthand.
-    return [...rule.style.cssText.matchAll(/(?:^|;)\s*([\w-]+):\s*([^;]+)/gu)].map(
-      ([, property = '', value = '']) => ({
-        property,
-        value: value.replace(/\s*!important$/u, ''),
-      }),
-    );
+    return styleDeclarations(rule.style);
   });
 }
 
 function stylesOf(shadow: ShadowRoot): Declaration[] {
-  return [...shadow.adoptedStyleSheets, ...shadow.styleSheets].flatMap((sheet) =>
-    declarations(sheet.cssRules),
-  );
+  return [
+    ...[...shadow.adoptedStyleSheets, ...shadow.styleSheets].flatMap((sheet) =>
+      declarations(sheet.cssRules),
+    ),
+    ...[...shadow.querySelectorAll<HTMLElement | SVGElement>('[style]')].flatMap((element) =>
+      styleDeclarations(element.style),
+    ),
+  ];
 }
 
 function readsOf(available: Declaration[]): Map<string, Declaration[]> {
