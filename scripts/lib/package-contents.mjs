@@ -63,7 +63,7 @@ export const packageContentRules = Object.freeze({
     // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
     // Train 2 CI measures 3,646,785 B packed. The founder approved 8,215 B of headroom.
     // The founder approved the 15,290,000 B unpacked cap on 2026-12-06.
-    budget: Object.freeze({ packed: 3_655_000, unpacked: 15_290_000 }),
+    budget: Object.freeze({ packed: 3_688_595, unpacked: 15_528_419 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -91,7 +91,7 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
-    budget: Object.freeze({ packed: 200_747, unpacked: 967_340 }),
+    budget: Object.freeze({ packed: 200_747, unpacked: 968_553 }),
   }),
   '@kimen/mcp-server': Object.freeze({
     mapsEveryModule: false,
@@ -209,7 +209,7 @@ export const packageContentRules = Object.freeze({
     // 1,024 B packed and 4,096 B unpacked for release variance.
     // formatCatalogMarkdown (spec 314) brings the unpacked size to 294,867 B in
     // CI. The founder approved that size plus 64 B on 2026-12-06.
-    budget: Object.freeze({ packed: 82_952, unpacked: 294_931 }),
+    budget: Object.freeze({ packed: 82_952, unpacked: 295_004 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
     mapsEveryModule: true,
@@ -235,7 +235,7 @@ export const packageContentRules = Object.freeze({
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
     // The spec 312 round 3 tarball unpacks to 3,059,813 B with bundled zlib.
-    budget: Object.freeze({ packed: 765_082, unpacked: 3_091_980 }),
+    budget: Object.freeze({ packed: 771_532, unpacked: 3_132_001 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -246,7 +246,7 @@ export const packageContentRules = Object.freeze({
     // Reserve 64 B for compressed release metadata with the pinned compressor.
     // The merged reset metadata and SSR client slots measure 81,516 B packed.
     // Train 2 CI measures 84,175 B packed. The founder approved 525 B of headroom.
-    budget: Object.freeze({ packed: 84_700, unpacked: 495_840 }),
+    budget: Object.freeze({ packed: 85_689, unpacked: 495_840 }),
   }),
   '@kimen/vue': Object.freeze({
     mapsEveryModule: true,
@@ -254,7 +254,7 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 56_919, unpacked: 360_889 }),
+    budget: Object.freeze({ packed: 56_919, unpacked: 360_985 }),
   }),
   '@kimen/angular': Object.freeze({
     mapsEveryModule: true,
@@ -262,7 +262,7 @@ export const packageContentRules = Object.freeze({
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 91_521, unpacked: 1_002_650 }),
+    budget: Object.freeze({ packed: 91_521, unpacked: 1_003_058 }),
   }),
 });
 

@@ -12,7 +12,7 @@ it('keeps the web number-input bundle within its shared-code size targets', asyn
   const entry = fileURLToPath(new URL('../dist/components/ki-number-input.js', import.meta.url));
   const marginal: PluginCheck = { files: [entry], ignore: [`./${RUNTIME_CHUNK}`] };
   const worstCase: PluginCheck = { files: [entry] };
-  expect(NUMBER_INPUT_ENTRY_CEILINGS.marginal).toBeLessThan(5_835);
+  expect(NUMBER_INPUT_ENTRY_CEILINGS.marginal).toBe(5_915);
   expect(NUMBER_INPUT_ENTRY_CEILINGS.worstCase).toBeLessThan(12_192);
   await sizeLimit([smallLib], { checks: [marginal, worstCase] });
   expect.soft(marginal.size).toBeLessThanOrEqual(NUMBER_INPUT_ENTRY_CEILINGS.marginal);

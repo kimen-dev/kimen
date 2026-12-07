@@ -1277,6 +1277,19 @@ const BUTTON_SURFACE_CONTRAST_SHARED_DELTAS = {
   tokenSheets: { tenComponentPage: 37 },
 };
 
+// Founder-approved increases for the exceeded measurements in the design train.
+const DESIGN_TRAIN_SHARED_DELTAS = {
+  tokenStylesheets: { onmars: 136, material3: 340 },
+  tokenSheets: { tenComponentPage: 215 },
+  pages: { tenComponents: 350 },
+  fullSheetPages: { button: 146, tenComponents: 436 },
+  mcpApps: { raw: 40_242, gzip: 6_554, brotli: 3_681 },
+  mcpAppsData: { raw: 1_563, gzip: 181 },
+  mcpAppsForm: { gzip: 400, brotli: 394 },
+  mcpServer: { gzip: 7_328, brotli: 2_715 },
+  genuiHost: { raw: 237 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1409,6 +1422,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TEXTAREA_TRAIN_MERGE_SHARED_DELTAS,
     TRAIN2_SHARED_DELTAS,
     BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
+    DESIGN_TRAIN_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
