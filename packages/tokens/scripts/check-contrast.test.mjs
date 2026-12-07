@@ -1161,16 +1161,13 @@ test('the editor quote rule clears 3:1 against the field in every theme and mode
   }
 });
 
-test('the palette contrast sweep follows each inherited keycap fallback independently', () => {
+test('palette key colours resolve to Kbd defaults and honor an explicit palette override', () => {
   const { light } = collectSchemeDeclarations(built('tokens.css'));
-  light.set('--ki-command-palette-key-bg', 'initial');
   light.set('--ki-kbd-cap-bg', '#123456');
+  light.set('--ki-kbd-cap-fg', '#abcdef');
+  assert.deepEqual(resolveColour('--ki-command-palette-key-bg', light), parseColor('#123456'));
+  assert.deepEqual(resolveColour('--ki-command-palette-key-fg', light), parseColor('#abcdef'));
   light.set('--ki-command-palette-key-fg', '#ffffff');
   assert.deepEqual(resolveColour('--ki-command-palette-key-bg', light), parseColor('#123456'));
   assert.deepEqual(resolveColour('--ki-command-palette-key-fg', light), parseColor('#ffffff'));
-  light.set('--ki-command-palette-key-fg', 'initial');
-  assert.deepEqual(
-    resolveColour('--ki-command-palette-key-fg', light),
-    resolveColour('--ki-kbd-cap-fg', light),
-  );
 });
