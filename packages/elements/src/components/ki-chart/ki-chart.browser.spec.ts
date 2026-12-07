@@ -1312,6 +1312,8 @@ it.each([
     fixture.setAttribute('data-ki-color-scheme', scheme);
     const ranked = mount('bar-list');
     const funnel = mount('funnel');
+    ranked.setAttribute('highlight', chartExamples['bar-list'].highlight);
+    funnel.setAttribute('highlight', chartExamples.funnel.highlight);
     const donut = mount('donut', {
       data: {
         rows: Array.from({ length: 10 }, (_, index) => ({
@@ -1369,8 +1371,8 @@ it.each([
       ),
     ).toBeGreaterThanOrEqual(3);
 
-    ranked.highlight = undefined;
-    funnel.highlight = undefined;
+    ranked.removeAttribute('highlight');
+    funnel.removeAttribute('highlight');
     await expect
       .poll(() => fills(ranked, '.ranked-fill', 'backgroundColor'))
       .toEqual(Array(3).fill(rgb(primary)));

@@ -93,6 +93,7 @@ export function drawPlot(
   minTargetSize?: number,
 ): ChartPlot | undefined {
   const grid = model?.grid;
+  const highlight = options.highlight ?? undefined;
   const continuous = x.type === 'quantitative' || x.type === 'temporal';
   const zero = y.type === 'quantitative' && y.zero !== false;
   switch (options.type) {
@@ -119,7 +120,7 @@ export function drawPlot(
         active,
         options.orientation === 'horizontal',
         options.stacked === true,
-        options.highlight,
+        highlight,
         [],
         minTargetSize,
       );
@@ -147,7 +148,7 @@ export function drawPlot(
       return drawFunnel(
         context,
         active,
-        options.highlight,
+        highlight,
         (value) => percent.format(value),
         options.shareLabel ?? chartLabels.shareLabel,
         options.conversionLabel ?? chartLabels.conversionLabel,
@@ -181,7 +182,7 @@ export function drawPlot(
     case 'radar':
       return model?.radarMax === undefined ? undefined : drawRadar(context, model.radarMax, active);
     case 'sankey':
-      return model?.sankey && drawSankey(context, model.sankey, active, options.highlight);
+      return model?.sankey && drawSankey(context, model.sankey, active, highlight);
     case 'donut':
       return donut?.parts.length
         ? drawDonut(
