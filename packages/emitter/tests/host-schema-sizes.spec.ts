@@ -9,6 +9,7 @@ import {
   uiSpecJsonSchema,
 } from '../src/compact.js';
 import type { Derivation } from '../src/index.js';
+import { withFixtureElementsVersion } from './elements-version-fixture.js';
 
 const components = [
   'caption',
@@ -62,16 +63,16 @@ it('S3 S4 measures compact UTF-8 bytes against one filtered 22-component catalog
   const closed = artifact(uiSpecCompactJsonSchema(catalog, { closedTree: true }));
   const detail = artifact(uiSpecComponentJsonSchema(catalog, 'ki-chart'));
   const series = {
-    full,
-    fullChartBranch: chartBranch(full),
-    openAnnouncement: open,
-    closedAnnouncement: closed,
-    chartContract: detail,
-    contractChartBranch: chartBranch(detail),
+    full: withFixtureElementsVersion(JSON.stringify(full), ')'),
+    fullChartBranch: JSON.stringify(chartBranch(full)),
+    openAnnouncement: withFixtureElementsVersion(JSON.stringify(open), ')'),
+    closedAnnouncement: withFixtureElementsVersion(JSON.stringify(closed), ')'),
+    chartContract: withFixtureElementsVersion(JSON.stringify(detail), ')'),
+    contractChartBranch: JSON.stringify(chartBranch(detail)),
   };
   const sizes = Object.fromEntries(
-    Object.entries(series).map(([name, schema]) => {
-      const bytes = Buffer.byteLength(JSON.stringify(schema));
+    Object.entries(series).map(([name, json]) => {
+      const bytes = Buffer.byteLength(json);
       return [name, { bytes, approximateTokens: Math.round(bytes / 4) }];
     }),
   );

@@ -1290,6 +1290,12 @@ const DESIGN_TRAIN_SHARED_DELTAS = {
   genuiHost: { raw: 237 },
 };
 
+// With the release version embedded, 0.10.0 startup measures 782,700 B
+// Brotli under Node 26.5.0. Raise only that cap and keep 64 B of headroom.
+const RELEASE_VERSION_SHARED_DELTAS = {
+  mcpServer: { brotli: 154 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1423,6 +1429,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TRAIN2_SHARED_DELTAS,
     BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
     DESIGN_TRAIN_SHARED_DELTAS,
+    RELEASE_VERSION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

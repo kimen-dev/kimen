@@ -10,6 +10,7 @@ import {
   uiSpecJsonSchema as hostSchema,
 } from '../src/compact.js';
 import { catalogPrompt as hostPrompt } from '../src/prop-aware-prompt.js';
+import { withFixtureElementsVersion } from './elements-version-fixture.js';
 
 const options = { components: ['ki-badge', 'ki-card', 'ki-chart'] };
 
@@ -202,7 +203,7 @@ describe('compact UI spec schemas', () => {
     ] as const) {
       expect(
         createHash('sha256')
-          .update(JSON.stringify(artifact(result)))
+          .update(withFixtureElementsVersion(JSON.stringify(artifact(result)), ')'))
           .digest('hex'),
       ).toBe(hash);
     }
