@@ -283,7 +283,9 @@ function declarations(body, label, privateNames = new Set(), { important = false
       throw new Error(`${label} declares ${name}${important ? ' without' : ' with'} !important`);
     }
     const value = declared.replace(IMPORTANT, '');
-    if (!privateNames.has(name) && (!CUSTOM_PROPERTY.test(name) || value === '')) {
+    const privateName = privateNames.has(name);
+    const themeSwitch = privateName && THEME_SWITCH_NAMES.includes(name);
+    if ((!privateName && !CUSTOM_PROPERTY.test(name)) || (value === '' && !themeSwitch)) {
       throw new Error(`${label} contains unsupported declaration ${name || '<empty>'}`);
     }
     if (result.has(name)) throw new Error(`${label} declares ${name} more than once`);
