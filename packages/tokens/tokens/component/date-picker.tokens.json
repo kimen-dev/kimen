@@ -106,7 +106,7 @@
         "$description": "Shape of the date field."
       },
       "field-min-height": {
-        "$value": "{ki.space.zero}",
+        "$value": "{ki.size.target-min}",
         "$description": "Minimum outer height of the date input in this theme."
       },
       "field-rest-bg": {
