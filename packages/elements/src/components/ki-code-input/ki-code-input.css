@@ -110,21 +110,20 @@
   border-color: var(--ki-code-input-error-border);
 }
 
-[part="field"]:focus-within [data-active="true"],
-[part="field"]:focus-within [data-selected="true"] {
-  position: relative;
-  z-index: 1;
+[part="field"]:focus-within :is([data-active], [data-selected]) {
+  z-index: var(--_ki-onmars, 1);
   outline: var(--ki-focus-ring-width) solid var(--ki-code-input-active-border);
-  outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--ki-focus-primary);
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset))
+    var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary));
 }
 
-[part="field"]:focus-within [data-selected="true"] {
+[part="field"]:focus-within [data-selected] {
   background-color: var(--ki-code-input-selection-bg);
   color: var(--ki-code-input-selection-fg);
 }
 
-[part="field"]:focus-within [data-active="true"]:empty::after {
+[part="field"]:focus-within [data-active]:empty::after {
   content: "";
   inline-size: var(--ki-focus-ring-width);
   block-size: var(--ki-typography-line-height-body-1);
@@ -132,7 +131,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [part="field"]:focus-within [data-active="true"]:empty::after {
+  [part="field"]:focus-within [data-active]:empty::after {
     animation: code-input-blink var(--ki-code-input-blink-duration) steps(1) 4;
   }
 }
@@ -153,7 +152,7 @@
     color: CanvasText;
   }
 
-  [part="field"]:focus-within [data-active="true"]:empty::after {
+  [part="field"]:focus-within [data-active]:empty::after {
     background-color: CanvasText;
     animation: none;
   }
@@ -168,12 +167,11 @@
     border-style: dashed;
   }
 
-  [part="field"]:focus-within [data-active="true"],
-  [part="field"]:focus-within [data-selected="true"] {
+  [part="field"]:focus-within :is([data-active], [data-selected]) {
     outline-color: Highlight;
   }
 
-  [part="field"]:focus-within [data-selected="true"] {
+  [part="field"]:focus-within [data-selected] {
     background-color: Highlight;
     color: HighlightText;
   }

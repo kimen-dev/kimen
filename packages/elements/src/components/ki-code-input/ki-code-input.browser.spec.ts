@@ -2,6 +2,7 @@ import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
@@ -23,7 +24,7 @@ const browserCommands = commands as unknown as {
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -32,6 +33,8 @@ afterEach(async () => {
   fixture.replaceChildren();
   fixture.removeAttribute('style');
   fixture.removeAttribute('dir');
+  fixture.removeAttribute('data-ki-theme');
+  fixture.removeAttribute('data-ki-color-scheme');
   document.documentElement.style.removeProperty('--ki-surface-s0');
   await parkPointer();
 });
@@ -468,11 +471,36 @@ it('S15 reports live edits and a composed change on commit only once', async () 
   expect(inputs).toHaveLength(4);
 });
 
-it('shows the full focus ring around the active code cell', async () => {
-  const host = await mount('length="8"');
-  inputOf(host).focus();
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])('paints active and selected cells in %s %s', async (theme, scheme) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  const host = await mount('value="1234"');
+  const input = inputOf(host);
+  input.focus();
   await expectFocused(textbox());
-  expectFocusRing(cellAt(host, 0));
+
+  const assertFocusPaint = (cell: HTMLElement) => {
+    const inset = theme === 'material3';
+    const style = getComputedStyle(cell);
+    expectFocusRing(cell, { inset });
+    expect(style.zIndex).toBe(inset ? 'auto' : '1');
+    if (inset) {
+      expect(style.position).toBe('static');
+      expect(style.outlineOffset).toBe('-2px');
+      expect(style.boxShadow).toBe('none');
+    }
+  };
+
+  await expect.poll(() => cellAt(host, 0).dataset.active).toBe('true');
+  assertFocusPaint(cellAt(host, 0));
+  input.setSelectionRange(1, 3);
+  await expect.poll(() => cellAt(host, 2).dataset.selected).toBe('true');
+  assertFocusPaint(cellAt(host, 2));
 });
 
 it('S16 lets the native blur reach the application while committing one change', async () => {
