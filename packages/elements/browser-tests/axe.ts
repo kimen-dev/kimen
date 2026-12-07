@@ -214,10 +214,19 @@ function detailsOf(results: axe.AxeResults): IncompleteDetail[] {
             node.element.matches('.scene-layers + [part="caption"][aria-live="polite"]')
               ? node.element
               : null;
+          // Meter labels use ordinary HTML ink. Measure the label itself if
+          // the surrounding gauge or track makes axe's hit test ambiguous.
+          const meterLabel =
+            root instanceof ShadowRoot &&
+            root.host.localName === 'ki-meter' &&
+            node.element instanceof HTMLElement &&
+            node.element.matches('.reading > [part="label"]')
+              ? node.element
+              : null;
           const label =
             node.element instanceof SVGTextContentElement && isKimenSvgText(node.element)
               ? node.element.closest<SVGTextElement>('text')
-              : caption;
+              : (caption ?? meterLabel);
           return {
             key,
             target: String(node.target),
