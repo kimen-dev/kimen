@@ -215,6 +215,31 @@
         "$type": "duration",
         "$value": "{ki.motion.narrative.transition}",
         "$description": "Scene transition."
+      },
+      "control-hover-bg": {
+        "$type": "color",
+        "$value": "{ki.button.quaternary.neutral.hover.bg}",
+        "$description": "Playback control hover fill."
+      },
+      "control-press-scale": {
+        "$type": "number",
+        "$value": "{ki.scale.pressed}",
+        "$description": "Playback control press scale."
+      },
+      "control-glyph-press": {
+        "$type": "other",
+        "$value": "{ki.foundation.keyword.none}",
+        "$description": "Playback control glyph press transform."
+      },
+      "control-density-scale": {
+        "$type": "number",
+        "$value": "{ki.scale.unit}",
+        "$description": "Scale applied to the density offset for playback controls."
+      },
+      "control-press-bg": {
+        "$type": "color",
+        "$value": "{ki.button.quaternary.neutral.active.bg}",
+        "$description": "Playback control press fill."
       }
     },
     "contrast-more": {

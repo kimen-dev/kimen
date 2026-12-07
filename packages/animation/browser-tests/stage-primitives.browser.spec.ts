@@ -271,3 +271,48 @@ it('fits anchored values and draws a dashed lifeline from a hidden start', () =>
     svg.remove();
   }
 });
+
+it.each(['ltr', 'rtl'] as const)(
+  'S25 reveals and covers text from the %s line start',
+  (direction) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    document.body.append(svg);
+    try {
+      const stage = new Stage(
+        svg,
+        {
+          schedule: () => ({ duration: 4, steps: [[0, 'Reveal']] }),
+          build(writer) {
+            writer.text({ id: 'phrase', x: 320, y: 120, text: 'مرحبا بكم', size: 20 });
+            writer.reveal(0, 'phrase', { duration: 2 });
+            writer.unreveal(2, 'phrase', { duration: 2 });
+          },
+        },
+        null,
+        {
+          direction,
+          locale: 'ar',
+          fontScale: 1,
+          radiusScale: 1,
+          rise: 0,
+          ease: (progress) => progress,
+          measureText: (text) => ({ width: text.length * 12, lineHeight: 24 }),
+        },
+      );
+      const clip = svg.querySelector<SVGRectElement>('clipPath rect');
+      if (!clip) throw new Error('Missing reveal clip');
+      const start = () =>
+        clip.x.baseVal.value + (direction === 'rtl' ? clip.width.baseVal.value : 0);
+      stage.render(2);
+      const edge = start();
+      const width = clip.width.baseVal.value;
+      for (const time of [1, 3]) {
+        stage.render(time);
+        expect(start()).toBeCloseTo(edge);
+        expect(clip.width.baseVal.value).toBeCloseTo(width / 2);
+      }
+    } finally {
+      svg.remove();
+    }
+  },
+);

@@ -5,7 +5,7 @@ function sceneFacadeVariables(id) {
       playerData: 'Parameters<typeof definition.build>[1]',
       customProps: `
 
-  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  /** Override the scene's return heading. Uses the authored label when omitted. */
   @Prop() returnsLabel?: string;
 
   @Watch('returnsLabel')

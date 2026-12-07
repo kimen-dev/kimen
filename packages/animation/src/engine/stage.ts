@@ -251,7 +251,7 @@ export class Stage<Data = unknown> {
   readonly #painters = new Map<string, Painter>();
   readonly #paths = new Map<string, SVGPathElement>();
   readonly #elements = new Map<string, SVGGraphicsElement>();
-  readonly #clips = new Map<string, { rect: SVGRectElement; width: number }>();
+  readonly #clips = new Map<string, { rect: SVGRectElement; x: number; width: number }>();
   readonly #words = new Map<string, Map<number, SVGTSpanElement[]>>();
   readonly #prepareWrite = new Map<string, () => void>();
   readonly #operations: Operation<FrameState>[] = [];
@@ -1614,7 +1614,7 @@ export class Stage<Data = unknown> {
     });
     element.setAttribute('clip-path', `url(#${clipId})`);
     state.reveal = reveal;
-    this.#clips.set(id, { rect, width: width + 8 });
+    this.#clips.set(id, { rect, x: x - 4, width: width + 8 });
   }
 
   /** Pan and zoom the world around the viewBox center. */
@@ -1699,7 +1699,10 @@ export class Stage<Data = unknown> {
       element.style.opacity = String(frame.opacity * dim);
       const clip = this.#clips.get(options.id);
       if (clip) {
-        clip.rect.setAttribute('width', String(clip.width * frame.reveal));
+        const visible = clip.width * frame.reveal;
+        clip.rect.setAttribute('width', String(visible));
+        if (this.direction === 'rtl')
+          clip.rect.setAttribute('x', String(clip.x + clip.width - visible));
         if (frame.reveal === 0) element.setAttribute('aria-hidden', 'true');
         else element.removeAttribute('aria-hidden');
       }

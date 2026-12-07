@@ -21,7 +21,7 @@ export class KiSceneCallStack {
   private container: HTMLElement | undefined;
   private player?: ScenePlayer<Parameters<typeof definition.build>[1]>;
 
-  /** Override the scene's return heading. Falls back to the authored label or "Returns". */
+  /** Override the scene's return heading. Uses the authored label when omitted. */
   @Prop() returnsLabel?: string;
 
   @Watch('returnsLabel')

@@ -67,7 +67,7 @@ runCodeAiSceneTests({
   ],
 });
 
-it('S37 labels delivered returns by default and updates the heading in place', async () => {
+it('S37 uses author-supplied copy and updates the heading in place', async () => {
   const host = document.createElement('ki-scene-call-stack') as InstanceType<
     typeof KiSceneCallStack
   >;
@@ -80,8 +80,7 @@ it('S37 labels delivered returns by default and updates the heading in place', a
     await changed(() => !!host.shadowRoot?.querySelector('[part="r0"]'));
     await host.seek(5.7);
     await settleFrame(host);
-    expect(title()?.textContent).toBe('Returns');
-    expect(getComputedStyle(title()?.parentElement ?? host).opacity).toBe('1');
+    expect(title()?.textContent ?? '').toBe('');
     const before = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value;
     host.spec = JSON.stringify({ ...example, data: { ...example.data, returnsLabel: 'Retornos' } });
     await changed(() => title()?.textContent === 'Retornos');

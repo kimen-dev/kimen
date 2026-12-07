@@ -10,8 +10,6 @@ interface CallStackData {
   readonly result: string;
 }
 
-const defaultReturnsLabel = 'Returns';
-
 const text = { kind: 'text', required: true, nonblank: true, max: 60 } as const;
 const lines = { kind: 'list', min: 2, max: 6, required: true, item: text } as const;
 
@@ -21,7 +19,7 @@ export const definition: SceneDefinition<CallStackData> = {
     name: 'Call stack',
     family: 'code-and-ai',
     question: 'Who calls whom, and how does it unwind?',
-    use: 'To follow nested calls as frames are pushed and values collect beneath the Returns heading.',
+    use: 'To follow nested calls as frames are pushed and return values collect.',
     avoid: 'For one function executing (trace) or a static hierarchy (tree).',
     fields: {
       code: { ...lines, item: { ...text, target: { pattern: 'c{i}', slot: 'text' } } },
@@ -152,7 +150,7 @@ export const definition: SceneDefinition<CallStackData> = {
     const pop = top <= 3 ? 0.4 : 0.24;
     stage.text({
       id: 'returns-heading',
-      text: data.returnsLabel ?? defaultReturnsLabel,
+      text: data.returnsLabel ?? '',
       x: 36,
       y: 242,
       width: 268,
