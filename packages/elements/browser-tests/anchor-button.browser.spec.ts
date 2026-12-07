@@ -562,6 +562,49 @@ it.each(contexts)(
   },
 );
 
+it.each([
+  ['light', 'ghost', 'neutral', 'rgb(173, 65, 28)', null],
+  ['light', 'ghost', 'danger', 'rgb(194, 26, 69)', null],
+  ['light', 'quaternary', 'danger', 'rgb(194, 26, 69)', null],
+  ['dark', 'quaternary', 'neutral', 'rgb(191, 188, 182)', null],
+  ['light', 'outline', 'neutral', null, 'rgb(134, 130, 123)'],
+  ['dark', 'outline', 'neutral', null, 'rgb(127, 124, 119)'],
+] as const)(
+  'S5 S6 restores the %s resting %s/%s palette',
+  async (scheme, variant, tone, ink, edge) => {
+    await parkPointer();
+    const { native, control } = await mount(region('onmars', scheme), variant, 'md', tone);
+    for (const action of [native, control]) {
+      const style = getComputedStyle(action);
+      if (ink) expect(style.color).toBe(ink);
+      if (edge) expect(style.borderInlineStartColor).toBe(edge);
+    }
+  },
+);
+
+it.each(['light', 'dark'])(
+  'S5 S6 keeps the pressed outline readable on s4 in %s',
+  async (scheme) => {
+    const container = region('onmars', scheme);
+    container.style.backgroundColor = 'var(--ki-surface-s4)';
+    const { native, control } = await mount(container, 'outline');
+    const backdrop = parseColor(getComputedStyle(container).backgroundColor);
+    for (const [selector, action] of [
+      ['#native-cta', native],
+      ['#reference-cta [part="button"]', control],
+    ] as const) {
+      await whilePressed(selector, () => {
+        const style = getComputedStyle(action);
+        const surface = over(parseColor(style.backgroundColor), backdrop);
+        const edge = over(parseColor(style.borderInlineStartColor), surface);
+        expect(
+          Math.min(contrastRatio(edge, backdrop), contrastRatio(edge, surface)),
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
+  },
+);
+
 it
   .skipIf(!matchMedia('(hover: hover)').matches)
   .each(contexts.filter(({ theme }) => theme === 'onmars'))(

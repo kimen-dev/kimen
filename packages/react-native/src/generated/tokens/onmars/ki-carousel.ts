@@ -2,9 +2,9 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-carousel-control-active-border": "#0000008f",
+  "ki-carousel-control-active-border": "#86827b",
   "ki-carousel-control-bg": "#00000000",
-  "ki-carousel-control-border": "#0000008f",
+  "ki-carousel-control-border": "#86827b",
   "ki-carousel-control-fg": "#181613",
   "ki-carousel-control-gap": 4,
   "ki-carousel-control-icon-press-transform": [{"scale":0.92}],
@@ -19,8 +19,8 @@ const data = { base: [{
   "ki-carousel-intrinsic-inline-size": 384,
   "ki-carousel-preview-min-inline-size": 32,
   "ki-carousel-radius": 14,
-}, {}], dark: [{"ki-carousel-control-active-border":"#ffffff8f","ki-carousel-control-border":"#ffffff8f","ki-carousel-control-fg":"#edebe7"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-carousel-control-active-border":"#000000b8","ki-carousel-control-border":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-carousel-control-active-border":"#ffffffb8","ki-carousel-control-border":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-carousel-control-active-border":"#7f7c77","ki-carousel-control-border":"#7f7c77","ki-carousel-control-fg":"#edebe7"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-carousel-control-active-border":"#000000a3","ki-carousel-control-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-carousel-control-active-border":"#ffffffa3","ki-carousel-control-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-carousel", data);

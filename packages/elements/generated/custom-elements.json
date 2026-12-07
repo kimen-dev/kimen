@@ -2938,7 +2938,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -6080,8 +6080,7 @@
             {
               "name": "--ki-button-ghost-danger-rest-fg",
               "description": "color used by the button component for ghost danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-ghost-disabled-shadow",
@@ -6152,8 +6151,7 @@
             {
               "name": "--ki-button-ghost-neutral-rest-fg",
               "description": "color used by the button component for ghost neutral rest foreground.",
-              "default": "light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))",
-              "material3Default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-button-ghost-rest-shadow",
@@ -6363,8 +6361,7 @@
             {
               "name": "--ki-button-outline-rest-border",
               "description": "Visible outline of the outline variant at rest.",
-              "default": "var(--ki-outline-control-hover)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-button-outline-rest-fg",
@@ -6697,8 +6694,7 @@
             {
               "name": "--ki-button-quaternary-danger-rest-fg",
               "description": "color used by the button component for quaternary danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-quaternary-disabled-shadow",
@@ -6777,7 +6773,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -11543,7 +11539,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -19963,8 +19959,7 @@
             {
               "name": "--ki-button-ghost-danger-rest-fg",
               "description": "color used by the button component for ghost danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-ghost-disabled-shadow",
@@ -20035,8 +20030,7 @@
             {
               "name": "--ki-button-ghost-neutral-rest-fg",
               "description": "color used by the button component for ghost neutral rest foreground.",
-              "default": "light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))",
-              "material3Default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-button-ghost-rest-shadow",
@@ -20216,8 +20210,7 @@
             {
               "name": "--ki-button-outline-rest-border",
               "description": "Visible outline of the outline variant at rest.",
-              "default": "var(--ki-outline-control-hover)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-button-outline-rest-fg",
@@ -20456,8 +20449,7 @@
             {
               "name": "--ki-button-quaternary-danger-rest-fg",
               "description": "color used by the button component for quaternary danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-quaternary-disabled-shadow",
@@ -20536,7 +20528,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -32518,8 +32510,7 @@
             {
               "name": "--ki-button-ghost-danger-rest-fg",
               "description": "color used by the button component for ghost danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-ghost-disabled-shadow",
@@ -32590,8 +32581,7 @@
             {
               "name": "--ki-button-ghost-neutral-rest-fg",
               "description": "color used by the button component for ghost neutral rest foreground.",
-              "default": "light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))",
-              "material3Default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-button-ghost-rest-shadow",
@@ -32967,8 +32957,7 @@
             {
               "name": "--ki-button-quaternary-danger-rest-fg",
               "description": "color used by the button component for quaternary danger rest foreground.",
-              "default": "light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em))",
-              "material3Default": "var(--ki-text-danger-high-em)"
+              "default": "var(--ki-text-danger-high-em)"
             },
             {
               "name": "--ki-button-quaternary-disabled-shadow",
@@ -33047,7 +33036,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -33717,8 +33706,7 @@
             {
               "name": "--ki-icon-button-outline-rest-border",
               "description": "Visible outline of the outline variant at rest.",
-              "default": "var(--ki-outline-control-hover)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-icon-button-outline-rest-fg",
@@ -40707,8 +40695,7 @@
             {
               "name": "--ki-button-ghost-neutral-rest-fg",
               "description": "color used by the button component for ghost neutral rest foreground.",
-              "default": "light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))",
-              "material3Default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-button-xs-radius",
@@ -42933,7 +42920,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -46761,8 +46748,7 @@
             {
               "name": "--ki-button-ghost-neutral-rest-fg",
               "description": "color used by the button component for ghost neutral rest foreground.",
-              "default": "light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em))",
-              "material3Default": "var(--ki-text-primary-high-em)"
+              "default": "var(--ki-text-primary-high-em)"
             },
             {
               "name": "--ki-button-primary-neutral-active-bg",
@@ -50088,7 +50074,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -53444,7 +53430,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -56833,7 +56819,7 @@
             {
               "name": "--ki-button-quaternary-neutral-rest-fg",
               "description": "Neutral quaternary button text color at rest.",
-              "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+              "default": "var(--ki-text-supporting)",
               "material3Default": "var(--ki-text-primary-high-em)"
             },
             {
@@ -64921,8 +64907,7 @@
             {
               "name": "--ki-button-outline-rest-border",
               "description": "Visible outline of the outline variant at rest.",
-              "default": "var(--ki-outline-control-hover)",
-              "material3Default": "var(--ki-outline-control)"
+              "default": "var(--ki-outline-control)"
             },
             {
               "name": "--ki-button-outline-rest-fg",
