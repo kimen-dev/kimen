@@ -39,7 +39,11 @@ interface DisplayedRevision extends KiArtifactAction {
  * @part header - Type, title, version and controls.
  * @part body - The preview or code pane.
  */
-@Component({ tag: 'ki-artifact', styleUrl: 'ki-artifact.css', shadow: true })
+@Component({
+  tag: 'ki-artifact',
+  styleUrls: ['../../utils/preview-toggle.css', 'ki-artifact.css'],
+  shadow: true,
+})
 export class KiArtifact {
   /**
    * Artifact title displayed in the header and used to name the region.

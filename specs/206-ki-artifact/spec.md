@@ -16,7 +16,7 @@ The outer frame derives from `ki-card` and the type tile from `ki-icon-button`. 
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7, S8, S9, S10 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8, S9, S10, S12, S13 | Inspection and component actions. |
 | Keyboard path | S2, S11 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -90,4 +90,16 @@ Feature: ki-artifact inspect an artifact and its versions
     Given a focused revision button that reaches an endpoint
     When the host commits that revision
     Then focus is on the other revision control
+
+  # S12
+  Scenario: Revision arrows follow the reading direction
+    Given a middle revision is displayed in a right-to-left artifact
+    When the person reads the revision controls
+    Then Previous points right and Next points left
+
+  # S13
+  Scenario: Neighbouring revision actions have distinct touch targets
+    Given a middle revision is displayed in a narrow touch layout
+    When the person taps near the inside edge of Previous
+    Then the artifact requests the earlier revision
 ```
