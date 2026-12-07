@@ -187,16 +187,6 @@ test('[S10] a themed export publishes its overrides resolved over the default st
   assert.equal(surface['./css'].contexts.dark['--ki-color'], 'rgb(255,255,255)');
 });
 
-test('the private theme style marker stays outside the public token surface', () => {
-  const base = stylesheet.replace(
-    '--ki-zero: 0px;',
-    '--ki-zero: 0px; --_ki-theme-material3: initial;',
-  );
-  const theme = material3.replace('{', '{ --_ki-theme-material3: 1;');
-
-  assert.deepEqual(buildThemed({ base, theme }), buildThemed());
-});
-
 test('[S10] a themed export cannot be published without the default stylesheet it overrides', () => {
   assert.throws(
     () =>

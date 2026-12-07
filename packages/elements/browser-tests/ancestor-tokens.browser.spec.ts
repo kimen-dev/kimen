@@ -286,7 +286,9 @@ it.each(families)('inherits the published style inputs read by %s', async (famil
   const gallery = fixtureFor(family).gallery;
   const scope = document.createElement('section');
   scope.setAttribute('data-ki-theme', 'onmars');
-  scope.innerHTML = gallery.html;
+  const content = document.createElement('div');
+  content.innerHTML = gallery.html;
+  scope.append(content);
   document.body.append(scope);
   try {
     await whenRendered(scope);
@@ -294,10 +296,15 @@ it.each(families)('inherits the published style inputs read by %s', async (famil
     await whenRendered(scope);
     const elements = deepElements(scope);
     const host = elements.find((element) => element.localName === family);
-    const shadow = host?.shadowRoot;
-    const ancestor = host?.parentElement ?? scope;
-    if (!shadow) throw new Error(`Missing ${family} shadow fixture`);
-    const ownStyles = stylesOf(shadow);
+    if (!host) throw new Error(`Missing ${family} fixture`);
+    const shadow = host.shadowRoot;
+    const ancestor = host.parentElement ?? content;
+    const ownStyles = shadow
+      ? stylesOf(shadow)
+      : document.adoptedStyleSheets
+          .filter((sheet) => sheet.cssRules[0]?.cssText.includes(family))
+          .flatMap((sheet) => declarations(sheet.cssRules));
+    expect(ownStyles.length, `Missing ${family} styles`).toBeGreaterThan(0);
     const authoredReads = readsOf(ownStyles);
     const tokenKeys = [...authoredReads.keys()].filter((name) => publicProperties.has(name));
     const scopedOverrides = ownStyles.filter(({ property }) => tokenKeys.includes(property));
@@ -317,9 +324,9 @@ it.each(families)('inherits the published style inputs read by %s', async (famil
           .map(({ property }) => property),
       ).toEqual([]);
     const seen = new Set(elements.flatMap((element) => element.shadowRoot ?? []));
-    const reads = readsOf([...seen].flatMap(stylesOf));
+    const reads = readsOf([...ownStyles, ...[...seen].flatMap(stylesOf)]);
     const probe = document.createElement('span');
-    shadow.append(probe);
+    (shadow ?? host).append(probe);
     const ignored: string[] = [];
     for (const token of tokenKeys) {
       let witness: ReturnType<typeof inheritedPaint>;
@@ -833,3 +840,17 @@ it.each(THEMES)(
     expectPaint(scope, row, 'combobox-option-active-fg', 'color', COLOR);
   },
 );
+
+it.each(THEMES)('%s keeps published neutral paint on an unhighlighted ranking', async (theme) => {
+  themeDocument(theme, 'light');
+  const gallery = fixtureFor('ki-chart').gallery;
+  const scope = await mount(gallery.html);
+  await gallery.prepare?.(scope);
+  const ranking = scope.querySelector('ki-chart[data-example="bar-list"]');
+  if (!ranking) throw new Error('Missing ranking fixture');
+  ranking.highlight = '';
+  await expect.poll(() => ranking.shadowRoot?.querySelectorAll('.ranked-fill').length).toBe(3);
+  const fills = ranking.shadowRoot?.querySelectorAll('.ranked-fill') ?? [];
+  scope.style.setProperty('--ki-chart-neutral', COLOR);
+  for (const fill of fills) expect(getComputedStyle(fill).backgroundColor).toBe(COLOR);
+});
