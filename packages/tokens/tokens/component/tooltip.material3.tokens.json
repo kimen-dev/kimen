@@ -152,6 +152,14 @@
         "heading-gap": {
           "$value": "{ki.layout.spacing.xxs}",
           "$description": "Distance between the rich heading and its body."
+        },
+        "bubble-radius": {
+          "$value": "{ki.anchored-surface.radius}",
+          "$description": "Corner radius of the rich surface."
+        },
+        "elevation-shadow": {
+          "$value": "{ki.elevation.e2}",
+          "$description": "Raised elevation of the rich surface."
         }
       }
     }

@@ -1,4 +1,6 @@
 :host {
+  --ki-tooltip-rich-shadow: var(--ki-tooltip-rich-elevation-shadow);
+
   font-family: var(--ki-typography-family-body);
 }
 

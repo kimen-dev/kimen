@@ -269,7 +269,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           borderColor: error
             ? tokens['ki-text-danger-high-em']
             : tokens['ki-combobox-field-border'],
-          backgroundColor: tokens['ki-combobox-field-bg'],
+          backgroundColor: tokens['ki-combobox-field-resting-bg'],
           color: tokens['ki-combobox-field-fg'],
           borderWidth: tokens['ki-control-border-width'],
           borderRadius: tokens['ki-control-radius-item'],

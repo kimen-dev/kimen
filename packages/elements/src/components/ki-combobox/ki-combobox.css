@@ -1,4 +1,6 @@
 :host {
+  --ki-combobox-field-bg: var(--ki-combobox-field-resting-bg);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ki-layout-spacing-xs);

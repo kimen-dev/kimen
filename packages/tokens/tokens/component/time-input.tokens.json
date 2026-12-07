@@ -107,7 +107,7 @@
         }
       },
       "trigger-radius": {
-        "$value": "{ki.button.xs.radius}",
+        "$value": "{ki.radius.component.xs}",
         "$description": "Shape of the extra small clock trigger."
       }
     }

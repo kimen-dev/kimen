@@ -147,6 +147,9 @@ token (S23). Kimen's default floor, 24px, is the AA minimum of WCAG 2.5.8.
   target minimum lifts them instead: rows in block size, as it does today,
   and tabs in both axes. Text fields reach 44px through the step; a field's
   target is its field box.
+- **2026-12-07 target separation.** Labelled checkbox and radio rows reserve
+  the full hit area in touch density and with a coarse pointer. Their painted
+  marks keep their size. Adjacent rows each receive their own target (S24).
 - **A1-D4 The floor stops a shrink, it never forces a growth.** D4 floors a
   scaled dimension at the target minimum. For the controls of A1-D3 that
   floor is capped at the control's own standard size:

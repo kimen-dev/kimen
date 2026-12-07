@@ -141,11 +141,11 @@
           "$description": "Ink of the rich surface heading over the shared fill."
         },
         "radius": {
-          "$value": "{ki.tooltip.radius}",
+          "$value": "{ki.anchored-surface.radius}",
           "$description": "Corner radius of the rich surface."
         },
         "shadow": {
-          "$value": "{ki.elevation.e3}",
+          "$value": "{ki.elevation.e2}",
           "$description": "Raised elevation of the rich surface."
         },
         "max-width": {
@@ -195,6 +195,14 @@
         "heading-gap": {
           "$value": "{ki.layout.spacing.xxs}",
           "$description": "Distance between the rich heading and its body."
+        },
+        "bubble-radius": {
+          "$value": "{ki.tooltip.radius}",
+          "$description": "Corner radius of the rich surface."
+        },
+        "elevation-shadow": {
+          "$value": "{ki.elevation.e3}",
+          "$description": "Raised elevation of the rich surface."
         }
       }
     },

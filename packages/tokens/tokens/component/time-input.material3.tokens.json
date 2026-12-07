@@ -20,7 +20,7 @@
         }
       },
       "trigger-radius": {
-        "$value": "{ki.input.radius}"
+        "$value": "{ki.radius.component.xs}"
       }
     }
   }

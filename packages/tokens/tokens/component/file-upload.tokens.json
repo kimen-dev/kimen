@@ -3,7 +3,7 @@
     "file-upload": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.card.bg}",
+        "$value": "{ki.surface.s1}",
         "$description": "Drop zone background at rest."
       },
       "fg": {
@@ -23,7 +23,7 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.card.border-color}",
+        "$value": "{ki.outline.control}",
         "$description": "Dashed boundary of the drop zone."
       },
       "border-width": {
@@ -33,7 +33,7 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.card.radius}",
+        "$value": "{ki.radius.component.lg}",
         "$description": "Drop zone corner radius."
       },
       "active": {
@@ -106,6 +106,21 @@
         "$value": "{ki.border.style.solid}",
         "$type": "strokeStyle",
         "$description": "Outline style of the drop zone."
+      },
+      "drop-zone-bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "Drop zone background at rest."
+      },
+      "drop-zone-border": {
+        "$type": "color",
+        "$value": "{ki.card.border-color}",
+        "$description": "Dashed boundary of the drop zone."
+      },
+      "drop-zone-radius": {
+        "$type": "dimension",
+        "$value": "{ki.card.radius}",
+        "$description": "Drop zone corner radius."
       }
     }
   }

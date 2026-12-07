@@ -66,7 +66,7 @@ const cases = [
   },
   {
     tag: 'ki-prompt-input',
-    token: '--ki-icon-button-sm-icon-size',
+    token: '--ki-icon-button-sm-display-icon-size',
     html: '<ki-prompt-input label="Message" accept="image/*"></ki-prompt-input>',
     count: 2,
     internal: true,

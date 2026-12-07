@@ -25,6 +25,8 @@
 }
 
 :host([size="sm"]) {
+  --ki-icon-button-sm-icon-size: var(--ki-icon-button-sm-display-icon-size);
+  --ki-icon-button-sm-spinner-size: var(--ki-icon-button-sm-display-spinner-size);
   --_ki-icon-button-size: var(--ki-icon-button-sm-size);
   --_ki-icon-button-icon-size: var(--ki-icon-button-sm-icon-size);
   --_ki-button-spinner-size: var(--ki-icon-button-sm-spinner-size);

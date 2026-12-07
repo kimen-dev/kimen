@@ -251,7 +251,7 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   fixture.style.setProperty('--ki-tooltip-rich-bg', 'rgb(240, 246, 252)');
   fixture.style.setProperty('--ki-tooltip-rich-fg', 'rgb(25, 35, 45)');
   fixture.style.setProperty('--ki-tooltip-rich-heading-fg', 'rgb(15, 20, 25)');
-  fixture.style.setProperty('--ki-tooltip-rich-radius', '12px');
+  fixture.style.setProperty('--ki-tooltip-rich-bubble-radius', '12px');
   fixture.style.setProperty('--ki-popover-rich-radius', '12px');
   fixture.style.setProperty('--ki-tooltip-rich-max-width', '180px');
   await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);

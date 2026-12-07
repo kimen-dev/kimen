@@ -13,14 +13,19 @@
           "$description": "File row corner radius on the Material 3 shape scale."
         }
       },
-      "bg": {
-        "$value": "{ki.surface.s1}"
-      },
-      "border": {
-        "$value": "{ki.outline.control}"
-      },
       "border-style": {
         "$value": "{ki.border.style.dashed}"
+      },
+      "drop-zone-bg": {
+        "$value": "{ki.surface.s1}"
+      },
+      "drop-zone-border": {
+        "$value": "{ki.outline.control}"
+      },
+      "drop-zone-radius": {
+        "$type": "dimension",
+        "$value": "{ki.radius.component.lg}",
+        "$description": "Drop zone corner radius on the Material 3 shape scale."
       }
     }
   }

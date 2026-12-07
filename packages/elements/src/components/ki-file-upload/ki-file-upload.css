@@ -1,4 +1,8 @@
 :host {
+  --ki-file-upload-bg: var(--ki-file-upload-drop-zone-bg);
+  --ki-file-upload-border: var(--ki-file-upload-drop-zone-border);
+  --ki-file-upload-radius: var(--ki-file-upload-drop-zone-radius);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);

@@ -1,4 +1,7 @@
 :host {
+  --ki-date-picker-field-bg: var(--ki-date-picker-field-rest-bg);
+  --ki-date-picker-radius: var(--ki-date-picker-popup-radius);
+
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ki-layout-spacing-xs);

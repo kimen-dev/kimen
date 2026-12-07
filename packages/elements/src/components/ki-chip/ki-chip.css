@@ -35,7 +35,7 @@
   gap: var(--ki-chip-gap);
   min-inline-size: 0;
   min-block-size: max(
-    min(var(--ki-button-xs-height), var(--_ki-chip-height)),
+    min(var(--ki-density-target-min), var(--_ki-chip-height)),
     calc(var(--_ki-chip-height) + min(0px, var(--ki-density-control-offset)))
   );
   padding-block: 0;

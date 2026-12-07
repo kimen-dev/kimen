@@ -3,7 +3,7 @@
     "combobox": {
       "field": {
         "bg": {
-          "$value": "{ki.input.rest.bg}",
+          "$value": "{ki.surface.raised}",
           "$description": "Fill for the editable field."
         },
         "fg": {
@@ -17,6 +17,10 @@
         "height": {
           "$value": "{ki.layout.spacing.12xl}",
           "$description": "Resting minimum block size of the field."
+        },
+        "resting-bg": {
+          "$value": "{ki.input.rest.bg}",
+          "$description": "Fill for the editable field."
         }
       },
       "input-basis": {
