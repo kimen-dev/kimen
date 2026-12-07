@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { contrast, over, parseColor, surfaceOf } from '../../../browser-tests/modes';
+import { paintedPixels } from '../../../browser-tests/painted-pixels';
 import { defineCustomElement } from '../../../dist/components/ki-diff.js';
 
 const styles = document.createElement('style');
@@ -60,31 +61,14 @@ it('clips a final added row inside the frame when the footer is absent', async (
   await expect.element(page.getByRole('table')).toBeVisible();
   const frame = element.shadowRoot?.querySelector<HTMLElement>('[part="frame"]');
   if (!frame) throw new Error('Missing diff frame');
-  // WebKit can hit-test the table even where the rounded frame clips its paint.
-  const image = new Image();
-  image.src = `data:image/png;base64,${await page.screenshot({ element: frame, save: false })}`;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Unable to sample diff frame paint');
-  context.drawImage(image, 0, 0);
-  const scale = canvas.width / frame.getBoundingClientRect().width;
+  const pixel = await paintedPixels(frame);
+  const { width, height } = frame.getBoundingClientRect();
   const inset = Number.parseFloat(getComputedStyle(frame).borderBlockEndWidth) + 1;
   for (const [x, sign] of [
     [0, 1],
-    [canvas.width, -1],
+    [width, -1],
   ] as const) {
-    const sample = (offset: number) =>
-      Array.from(
-        context.getImageData(
-          x + sign * Math.round(offset * scale),
-          canvas.height - Math.round(offset * scale),
-          1,
-          1,
-        ).data,
-      );
+    const sample = (offset: number) => pixel(x + sign * offset, height - offset);
     expect(sample(inset + 8)).toEqual([255, 0, 255, 255]);
     expect(sample(inset)).toEqual([0, 255, 0, 255]);
   }

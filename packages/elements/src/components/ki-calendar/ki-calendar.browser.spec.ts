@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { paintedPixels } from '../../../browser-tests/painted-pixels';
 import { expectFocused } from '../../../browser-tests/release-focus';
 
 const fixture = document.createElement('main');
@@ -38,27 +39,28 @@ it.each(['month', 'week', 'day'].flatMap((view) => ['ltr', 'rtl'].map((dir) => (
     const element = calendar(`view="${view}" dir="${dir}"`);
     const gridLocator = page.getByRole('grid');
     await expect.element(gridLocator).toBeVisible();
-    const grid = gridLocator.element();
-    const shadow = element.shadowRoot;
-    if (!shadow) throw new Error('Missing calendar shadow root');
+    const grid = gridLocator.element() as HTMLElement;
+    element.style.setProperty('--ki-calendar-bg', 'rgb(0, 255, 0)');
     const rows = [...grid.querySelectorAll('[role="row"]')];
-    for (const [row, blockSign] of [
-      [rows[0], 1],
-      [rows.at(-1), -1],
+    for (const row of [rows[0], rows.at(-1)]) {
+      for (const cell of row?.children ?? []) {
+        (cell as HTMLElement).style.setProperty('background', 'rgb(255, 0, 255)', 'important');
+      }
+    }
+    const pixel = await paintedPixels(grid);
+    const { width, height } = grid.getBoundingClientRect();
+    const inset = Number.parseFloat(getComputedStyle(grid).borderBlockStartWidth) + 1;
+    for (const [y, blockSign] of [
+      [0, 1],
+      [height, -1],
     ] as const) {
-      const { left, right, top, bottom } = grid.getBoundingClientRect();
-      const style = getComputedStyle(grid);
-      const inset = Number.parseFloat(style.borderBlockStartWidth) + 1;
       for (const [x, inlineSign] of [
-        [left, 1],
-        [right, -1],
+        [0, 1],
+        [width, -1],
       ] as const) {
-        const y = blockSign === 1 ? top : bottom;
-        const sample = (offset: number) =>
-          shadow.elementFromPoint(x + inlineSign * offset, y + blockSign * offset);
-        const cell = sample(inset + 8)?.closest('[role="columnheader"], [role="gridcell"]');
-        expect(cell?.parentElement).toBe(row);
-        expect(sample(inset)?.closest('[role="columnheader"], [role="gridcell"]')).toBeFalsy();
+        const sample = (offset: number) => pixel(x + inlineSign * offset, y + blockSign * offset);
+        expect(sample(inset + 8)).toEqual([255, 0, 255, 255]);
+        expect(sample(inset)).not.toEqual([255, 0, 255, 255]);
       }
     }
   },

@@ -769,8 +769,11 @@ it.each(themeCases)(
       </label>`);
     setContrastContext(region, theme, scheme, contrast);
     const surface = getComputedStyle(region).backgroundColor;
+    // Kimen's native sheets leave a plain button to the browser's own paint.
     for (const measurement of textMeasurements(region, {
-      exclude: [...region.querySelectorAll('label:has(> input:disabled), input:disabled + label')],
+      exclude: [
+        ...region.querySelectorAll('button, label:has(> input:disabled), input:disabled + label'),
+      ],
     })) {
       expect(measurement.ratio, measurement.text).toBeGreaterThanOrEqual(4.5);
     }

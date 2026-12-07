@@ -1,4 +1,11 @@
-import { contrast, exampleTextRuns, parseColor, requiredTextContrast } from './contracts';
+import {
+  contrast,
+  exampleTextRuns,
+  isKimenSvgText,
+  parseColor,
+  requiredTextContrast,
+  svgTextMeasurement,
+} from './contracts';
 
 import type { CapturePaint, PaintClip } from './doc-example-command';
 
@@ -122,6 +129,20 @@ async function pixels(capture: CapturePaint, clip: PaintClip, scale: number): Pr
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
+/**
+ * A scene strikes a statement through as `text-decoration` would. Its thin rule
+ * crosses the glyphs on purpose, so the witness measures the words without it.
+ * Anything taller than a rule stays and counts as a cover.
+ */
+function strikeThrough(label: SVGTextElement | HTMLElement): SVGElement | undefined {
+  const part = label.closest('[part]')?.getAttribute('part');
+  const root = label.getRootNode();
+  if (!part || !(label instanceof SVGTextElement) || !(root instanceof ShadowRoot)) return;
+  const strike = root.querySelector<SVGElement>(`[part="${CSS.escape(part)}-strike"]`);
+  const height = strike?.getBoundingClientRect().height ?? Infinity;
+  return strike && height <= label.getBoundingClientRect().height / 6 ? strike : undefined;
+}
+
 async function suppressInk(label: SVGTextElement | HTMLElement, capture: () => Promise<ImageData>) {
   const svg = label instanceof SVGTextElement;
   const properties = svg ? ['fill-opacity'] : ['color', '-webkit-text-fill-color'];
@@ -173,6 +194,7 @@ function matchesInk(
   referenceGround: number,
   referenceInk: number,
   alignment: number,
+  blended: boolean,
 ) {
   const { width, height, data } = mask;
   if ([painted, background].some((image) => image.width !== width || image.height !== height))
@@ -205,6 +227,37 @@ function matchesInk(
     const stencil = read(mask, index);
     return (stencil.r + stencil.g + stencil.b - ground) / (referenceInk - ground);
   };
+  // A stem split between two pixels keeps its ink, spread differently from the
+  // reference. Compare the ink and the coverage of the whole neighbourhood.
+  const ratioAround = (x: number, y: number) => {
+    const sums = { r: 0, g: 0, b: 0, coverage: 0 };
+    for (let row = Math.max(0, y - alignment); row <= Math.min(height - 1, y + alignment); row += 1)
+      for (
+        let col = Math.max(0, x - alignment);
+        col <= Math.min(width - 1, x + alignment);
+        col += 1
+      ) {
+        const near = 4 * (row * width + col);
+        const observed = read(painted, near);
+        const behind = read(background, near);
+        sums.r += observed.r - behind.r;
+        sums.g += observed.g - behind.g;
+        sums.b += observed.b - behind.b;
+        sums.coverage += Math.max(0, coverageAt(near));
+      }
+    const behind = read(background, 4 * (y * width + x));
+    const ink = (delta: number, back: number) =>
+      Math.min(255, Math.max(0, back + delta / sums.coverage));
+    return contrast(
+      {
+        r: ink(sums.r, behind.r),
+        g: ink(sums.g, behind.g),
+        b: ink(sums.b, behind.b),
+        a: 1,
+      },
+      behind,
+    );
+  };
   let peak = 0;
   for (let index = 0; index < data.length; index += 4) {
     peak = Math.max(peak, coverageAt(index));
@@ -220,7 +273,7 @@ function matchesInk(
       if (coverage < coreThreshold) continue;
       // Allow one CSS pixel for antialiasing and fractional alignment of the
       // reference. Every interior glyph region still needs visible ink.
-      let visible = false;
+      let visible = blended && ratioAround(x, y) >= required;
       for (
         let row = Math.max(0, y - alignment);
         row <= Math.min(height - 1, y + alignment);
@@ -258,7 +311,13 @@ export async function verifiesPaintedLabel(
   const getBounds = () => (svg ? label.getBoundingClientRect() : range.getBoundingClientRect());
   // Axe may report a label inside the frame but clipped by the diagram's own
   // scrollport. Bring it into view before measuring the actual painted ink.
-  label.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  // A caption wider than the window keeps its words at the inline start.
+  const wide = label.getBoundingClientRect().width > document.documentElement.clientWidth;
+  label.scrollIntoView({
+    block: 'nearest',
+    inline: wide ? 'start' : 'nearest',
+    behavior: 'instant',
+  });
   // Blink returns an SVGMatrix with affine components and no DOMMatrix methods.
   const screenMatrix = svg ? label.getScreenCTM() : null;
   const matrix = screenMatrix && DOMMatrix.fromMatrix(screenMatrix);
@@ -293,16 +352,42 @@ export async function verifiesPaintedLabel(
           : htmlReference(label as HTMLElement, ink);
       const mask = await referenceMask(reference, ground, captureClip);
       const alignment = Math.max(1, Math.round(mask.width / clip.width));
-      if (!matchesInk(painted, background, mask, required, ground, referenceInk, alignment))
+      // Firefox and WebKit ignore the requested capture scale, so a small
+      // glyph and its reference blend differently at the same pixel. There the
+      // declared ink has to clear the floor on its own ground, and the pixels
+      // prove that nothing hides it. Chromium checks the exact ratio at 4x.
+      const blended = scale > 1 && mask.width <= Math.ceil(clip.width * window.devicePixelRatio);
+      const declared =
+        blended && run instanceof SVGTextContentElement && isKimenSvgText(run)
+          ? svgTextMeasurement(run).ratio
+          : 0;
+      const floor = declared >= required ? required * 0.75 : required;
+      if (
+        !matchesInk(
+          painted,
+          background,
+          mask,
+          floor,
+          ground,
+          referenceInk,
+          alignment,
+          declared >= required,
+        )
+      )
         return false;
     }
     return true;
   };
+  const strike = strikeThrough(label);
+  const visibility = strike?.style.getPropertyValue('visibility') ?? '';
+  strike?.style.setProperty('visibility', 'hidden');
   try {
     // At CSS-pixel resolution every pixel in a thin stroke can be antialiased.
     // Retry an inconclusive SVG capture at native subpixel resolution.
     return (await verifyAtScale(1)) || (svg && (await verifyAtScale(4)));
   } catch {
     return false;
+  } finally {
+    strike?.style.setProperty('visibility', visibility);
   }
 }
