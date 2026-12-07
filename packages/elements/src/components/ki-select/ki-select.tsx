@@ -1077,36 +1077,38 @@ export class KiSelect {
           {this.label}
           {h(LabelHint, { hint: fieldText(this.labelHint) })}
         </label>
-        <select
-          key="donor"
-          ref={this.setDonorRef}
-          {...(nativeOptions && { id: nativeId })}
-          class={Build.isBrowser ? 'validity-donor' : 'native-fallback'}
-          {...(Build.isBrowser && { tabIndex: -1 })}
-          aria-hidden={Build.isBrowser ? 'true' : undefined}
-          aria-describedby={!Build.isBrowser ? fieldDescribedBy(messages) : undefined}
-          aria-invalid={!Build.isBrowser ? fieldInvalid(messages) : undefined}
-          disabled={!Build.isBrowser && this.effectiveDisabled}
-          required={Build.isBrowser || this.required}
-        >
-          {nativeOptions && (
-            <option key="empty" value="" selected={!selected}>
-              {this.placeholder}
-            </option>
-          )}
-          {nativeOptions &&
-            this.roster.map((option) => (
-              <option
-                key={option.id}
-                value={option.value}
-                disabled={option.disabled}
-                selected={option === selected}
-                {...option.language}
-              >
-                {option.label}
+        <div key="donor-frame" class={Build.isBrowser ? 'validity-donor' : 'native-fallback-frame'}>
+          <select
+            key="donor"
+            ref={this.setDonorRef}
+            {...(nativeOptions && { id: nativeId })}
+            class={Build.isBrowser ? 'validity-donor' : 'native-fallback'}
+            {...(Build.isBrowser && { tabIndex: -1 })}
+            aria-hidden={Build.isBrowser ? 'true' : undefined}
+            aria-describedby={!Build.isBrowser ? fieldDescribedBy(messages) : undefined}
+            aria-invalid={!Build.isBrowser ? fieldInvalid(messages) : undefined}
+            disabled={!Build.isBrowser && this.effectiveDisabled}
+            required={Build.isBrowser || this.required}
+          >
+            {nativeOptions && (
+              <option key="empty" value="" selected={!selected}>
+                {this.placeholder}
               </option>
-            ))}
-        </select>
+            )}
+            {nativeOptions &&
+              this.roster.map((option) => (
+                <option
+                  key={option.id}
+                  value={option.value}
+                  disabled={option.disabled}
+                  selected={option === selected}
+                  {...option.language}
+                >
+                  {option.label}
+                </option>
+              ))}
+          </select>
+        </div>
         {Build.isBrowser && (
           <button
             key="trigger"
