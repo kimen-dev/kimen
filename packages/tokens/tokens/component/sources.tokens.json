@@ -160,7 +160,7 @@
         "$type": "dimension",
         "$description": "Default preview radius for the rendered citation."
       },
-      "preview-tooltip-shadow": {
+      "tooltip-preview-shadow": {
         "$value": "{ki.elevation.e3}",
         "$type": "shadow",
         "$description": "Default preview shadow for the rendered citation."

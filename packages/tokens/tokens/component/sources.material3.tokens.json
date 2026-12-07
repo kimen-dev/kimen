@@ -52,7 +52,7 @@
       "tooltip-radius": {
         "$value": "{ki.citation.preview-radius}"
       },
-      "preview-tooltip-shadow": {
+      "tooltip-preview-shadow": {
         "$value": "{ki.citation.preview-shadow}"
       }
     }
