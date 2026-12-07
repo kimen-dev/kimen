@@ -3,7 +3,7 @@ import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicabi
 import tokens from '@kimen/tokens/css?raw';
 import material3 from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { commands, page, userEvent } from 'vitest/browser';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { contrast, over, parseColor } from '../../../browser-tests/modes';
 import {
   expectCardSurface,
@@ -12,7 +12,7 @@ import {
 } from '../../../browser-tests/design-rules';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
-import { exampleSvgTextMeasurements } from '../../../browser-tests/contracts';
+import { exampleSvgTextMeasurements, svgCharacterBoxes } from '../../../browser-tests/contracts';
 import { verifiesPaintedLabel } from '../../../browser-tests/painted-label';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { defineCustomElement as defineSparkline } from '../../../dist/components/ki-sparkline.js';
@@ -20,6 +20,14 @@ import { chartExamples, chartExampleType } from './chart-example';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
+
+function tabThroughChart(shift = false): Promise<void> {
+  // The macOS Safari default uses Option-Tab to include native buttons.
+  if (server.browser !== 'webkit' || server.platform !== 'darwin') {
+    return userEvent.tab({ shift });
+  }
+  return userEvent.keyboard(shift ? '{Alt>}{Shift>}{Tab}{/Shift}{/Alt}' : '{Alt>}{Tab}{/Alt}');
+}
 
 function mount(example: keyof typeof chartExamples, props: Partial<HTMLKiChartElement> = {}) {
   const chart = document.createElement('ki-chart');
@@ -226,7 +234,7 @@ it('S6 toggles a labelled compact data table and passes axe in the open state', 
   const target = button?.getAttribute('aria-controls') ?? '';
   expect(chart.shadowRoot?.getElementById(target)?.hidden).toBe(true);
   part(chart, 'plot').focus();
-  await userEvent.tab();
+  await tabThroughChart();
   expect(chart.shadowRoot?.activeElement).toBe(button);
   await userEvent.keyboard(' ');
   await expect.element(host.getByRole('table', { name: 'Agent runs' })).toBeVisible();
@@ -538,13 +546,13 @@ it('S16 inspects a heatmap in two dimensions through one focus stop', async () =
   await count(chart, 'rect.cell').toBe(12);
   await count(chart, '.scroller.overflowing').toBe(1);
   before.focus();
-  await userEvent.tab();
+  await tabThroughChart();
   expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot').querySelector('.scroller'));
   await userEvent.keyboard('{Home}{ArrowRight}{ArrowDown}');
   await announcement(chart).toBe('Research · Tue: 800');
   await userEvent.keyboard('{Escape}');
   await count(chart, '[part="tooltip"]').toBe(0);
-  await userEvent.tab();
+  await tabThroughChart();
   await expectFocused(page.elementLocator(chart).getByRole('button', { name: 'View data' }));
 });
 
@@ -582,11 +590,11 @@ it('S18 follows a ranked destination from the single plot Tab stop', async () =>
   const initialUrl = location.href;
   try {
     before.focus();
-    await userEvent.tab();
+    await tabThroughChart();
     expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot'));
-    await userEvent.tab();
+    await tabThroughChart();
     await expectFocused(host.getByRole('button', { name: 'View data' }));
-    await userEvent.tab({ shift: true });
+    await tabThroughChart(true);
     await userEvent.keyboard('{Home}{Enter}');
     await expect.poll(() => location.hash).toBe('#examples');
     expect(followed).toHaveBeenCalledOnce();
@@ -898,7 +906,7 @@ it('announces an isolated Sankey node and accounts for new inflow downstream', a
   await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Joined', 'Resolved', '200', '100%']);
   before.focus();
-  await userEvent.tab();
+  await tabThroughChart();
   expect(chart.shadowRoot?.activeElement).toBe(part(chart, 'plot').querySelector('.scroller'));
   await userEvent.keyboard('{End}');
   await announcement(chart).toBe('Isolated: 0');
@@ -1143,8 +1151,17 @@ it.each(['funnel', 'sankey', 'scatter'] as const)(
     const fits = () => {
       const { left, right } = svg.getBoundingClientRect();
       return [...svg.querySelectorAll('text')].every((label) => {
-        const box = label.getBoundingClientRect();
-        return box.left >= left - 1 && box.right <= right + 1;
+        const matrix = label.getScreenCTM();
+        if (!matrix) return false;
+        // The text box can include extra font padding at the viewport edge.
+        // Check the actual character extents with the same pixel tolerance.
+        for (const box of svgCharacterBoxes(label)) {
+          for (const x of [box.x, box.x + box.width]) {
+            const edge = new DOMPoint(x, box.y).matrixTransform(matrix).x;
+            if (edge < left - 1 || edge > right + 1) return false;
+          }
+        }
+        return true;
       });
     };
     const x = () => svg.querySelector('text')?.getAttribute('x');
@@ -1179,7 +1196,7 @@ it.each(['heatmap', 'funnel', 'histogram', 'sankey', 'tracker'] as const)(
     await count(chart, '.scroller.overflowing').toBe(1);
     const group = page.elementLocator(chart).getByRole('group', { name: chart.heading });
     before.focus();
-    await userEvent.tab();
+    await tabThroughChart();
     expect(chart.shadowRoot?.activeElement).toBe(group.element());
     expectFocusRing(group.element(), { inset: true });
     await userEvent.keyboard('{End}');
@@ -1212,7 +1229,7 @@ it('S6 paints the chart card, text and disclosure from the design tokens', async
   expect(disclosure.element().getBoundingClientRect().height).toBe(24);
   expect(getComputedStyle(disclosure.element()).borderRadius).toBe('6px');
   part(chart, 'plot').focus();
-  await userEvent.tab();
+  await tabThroughChart();
   await expect
     .poll(() => {
       expectFocusRing(disclosure.element());

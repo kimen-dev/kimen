@@ -30,6 +30,7 @@ function svgReference(
   matrix: DOMMatrix,
   visible: SVGTextContentElement,
   ink: string,
+  ground: string,
 ): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, 'svg');
   svg.setAttribute('width', String(window.innerWidth));
@@ -45,7 +46,11 @@ function svgReference(
     for (const name of typography) copy.style.setProperty(name, style.getPropertyValue(name));
     copy.style.setProperty('fill', ink, 'important');
     copy.style.setProperty('fill-opacity', run === visible ? '1' : '0', 'important');
-    copy.style.setProperty('stroke', 'none', 'important');
+    // Keep stroked text on the same rasterization path. A stroke in the
+    // mask's background colour preserves coverage without contributing ink.
+    copy.style.setProperty('stroke', style.stroke === 'none' ? 'none' : ground, 'important');
+    copy.style.setProperty('stroke-width', style.strokeWidth, 'important');
+    copy.style.setProperty('paint-order', style.paintOrder, 'important');
   }
   cloned.removeAttribute('transform');
   cloned.style.removeProperty('transform');
@@ -284,7 +289,7 @@ export async function verifiesPaintedLabel(
       const ground = referenceInk < 382.5 ? 255 : 0;
       const reference =
         svg && matrix && run instanceof SVGTextContentElement
-          ? svgReference(label, matrix, run, ink)
+          ? svgReference(label, matrix, run, ink, ground ? 'white' : 'black')
           : htmlReference(label as HTMLElement, ink);
       const mask = await referenceMask(reference, ground, captureClip);
       const alignment = Math.max(1, Math.round(mask.width / clip.width));

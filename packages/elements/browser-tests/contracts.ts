@@ -708,7 +708,7 @@ function sampleSvgText(
   return [ground, foreground, paintedText];
 }
 
-function* svgCharacterBoxes(element: SVGTextContentElement): Iterable<DOMRect> {
+export function* svgCharacterBoxes(element: SVGTextContentElement): Iterable<DOMRect> {
   const chars = element.getNumberOfChars();
   for (let index = 0; index < chars; index += 1) yield element.getExtentOfChar(index);
 }
