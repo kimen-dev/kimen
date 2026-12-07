@@ -703,15 +703,13 @@ export class KiDialog {
     const player = isNativePlayer(active);
     const adjacent = targets[activeIndex + (backward ? -1 : 1)];
     if (adjacent) {
-      // Native navigation can stall at the image-map frame across slots and
-      // shadow roots. The area itself remains programmatically focusable.
+      // Native Tab can stall at image-map boundaries across slots and shadow roots.
       if (!hasImageMapLayoutBox(active) && !hasImageMapLayoutBox(adjacent)) return;
       if (!player) {
         event.preventDefault();
         adjacent.focus();
       } else if (backward && active.matches(':focus-visible')) {
-        // Let Tab visit the player's controls first. When native traversal
-        // stalls on the visibly focused player itself, the area is next.
+        // Let native Tab visit the player's controls before recovering a stall.
         setTimeout(() => {
           if (active.matches(':focus-visible')) adjacent.focus();
         });
@@ -744,7 +742,12 @@ export class KiDialog {
     if (backward && opposite.tabIndex === 0 && isNativePlayer(opposite)) {
       // Start the native reverse traversal after the player. A direct focus()
       // enters at the first internal control.
-      dialog.querySelector<HTMLElement>('[data-ki-edge="end"]')?.focus();
+      const end = dialog.querySelector<HTMLElement>('[data-ki-edge="end"]');
+      if (end) {
+        // Still armed, it would wrap forward instead.
+        end.tabIndex = -1;
+        end.focus();
+      }
       return;
     }
     event.preventDefault();

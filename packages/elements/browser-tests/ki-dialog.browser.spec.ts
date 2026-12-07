@@ -1757,7 +1757,15 @@ describe('ki-dialog in a real browser', () => {
         player.currentTime = 0;
         await userEvent.keyboard('{ArrowRight}');
         if (player.currentTime === 0) await userEvent.keyboard(' ');
-        visitedControl = !player.paused || player.currentTime > 0;
+        // Backwards, the first control of a WebKit video is full screen, which
+        // takes everything else out of the Tab order until it is left.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const enteredFullscreen = document.fullscreenElement === player;
+        if (enteredFullscreen) {
+          await document.exitFullscreen();
+          await expect.poll(() => document.fullscreenElement).toBeNull();
+        }
+        visitedControl = enteredFullscreen || !player.paused || player.currentTime > 0;
         player.pause();
       }
       await userEvent.tab({ shift: backward });
