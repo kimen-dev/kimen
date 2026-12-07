@@ -5,6 +5,7 @@ import { catalogData, createCatalog } from '@kimen/catalog';
 import { describe, expect, it } from 'vitest';
 import { catalogPrompt } from '../src/index.js';
 import { catalogPrompt as propAwarePrompt, restrictCatalog } from '../src/prop-aware-prompt.js';
+import { withFixtureElementsVersion } from './elements-version-fixture.js';
 
 function filteredCard(): Catalog {
   const catalog = structuredClone(catalogData);
@@ -163,7 +164,12 @@ describe('host guidance', () => {
         'fcb94033e8d33b950917f7ec2cee264bbc7b393024c3d417ced30d8330345bed',
       ],
     ] as const) {
-      expect(result.ok && createHash('sha256').update(result.artifact).digest('hex')).toBe(hash);
+      expect(
+        result.ok &&
+          createHash('sha256')
+            .update(withFixtureElementsVersion(result.artifact, '.\n'))
+            .digest('hex'),
+      ).toBe(hash);
     }
   });
 });
