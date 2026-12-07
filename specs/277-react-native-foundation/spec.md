@@ -129,6 +129,7 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S9 | Adapted | In RTL the graphic sits to the right of the label in logical reading order. |
 | S10 | Adapted | Touch density retains a 16 dp small ring. |
 | S11 | Adapted | In increased contrast both ring segments and all three dots remain visible and distinguishable. |
+| S12 | Applies | The visible status uses the active theme body weight. |
 
 ### ki-button
 

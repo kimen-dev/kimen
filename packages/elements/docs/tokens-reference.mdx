@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3026
+The value tables list 615 semantic and 3030
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -147,7 +147,7 @@ every component at once.
 | `--ki-chart-div-above` | `light-dark(#bc4c26, #dd6f48)` | Above the midpoint. |
 | `--ki-chart-div-below` | `light-dark(#1a9a8a, #33b3a1)` | Below the midpoint. |
 | `--ki-chart-div-mid` | `light-dark(#767676, #808080)` | Neutral midpoint. |
-| `--ki-chart-neutral` | `light-dark(#8a847c, #7d776f)` | Neutral series. |
+| `--ki-chart-neutral` | `light-dark(#8a847c, #7d776f)` | Neutral chart marks and combined categories. |
 | `--ki-chart-seq-1` | `light-dark(#fde1d8, #3a221a)` | Lowest magnitude. |
 | `--ki-chart-seq-2` | `light-dark(#f1b8a6, #5c2f20)` | Sequential step 2. |
 | `--ki-chart-seq-3` | `light-dark(#e59279, #8a3d24)` | Sequential step 3. |
@@ -1235,8 +1235,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-breadcrumb-menu-fg` | `#181613` | Text of overflow menu entries. |
 | `--ki-breadcrumb-menu-max-block-size` | `9rem` | Maximum block size of the scrollable overflow menu. |
 | `--ki-breadcrumb-menu-padding` | `0.25rem` | Inset around the overflow menu entries. |
-| `--ki-breadcrumb-menu-radius` | `2px` | Outer radius of the overflow menu. |
-| `--ki-breadcrumb-menu-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of the overflow menu above the page. |
+| `--ki-breadcrumb-menu-radius` | `12px` | Outer radius of the overflow menu. |
+| `--ki-breadcrumb-menu-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the overflow menu above the page. |
 | `--ki-breadcrumb-padding-block` | `0.125rem` | Block inset of a level label. |
 | `--ki-breadcrumb-padding-inline` | `0.25rem` | Inline inset of a level label. |
 | `--ki-breadcrumb-radius` | `2px` | Radius of the overflow trigger and level focus outlines. |
@@ -1269,7 +1269,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-ghost-danger-hover-fg` | `#9f1637` | color used by the button component for ghost danger hover foreground. |
 | `--ki-button-ghost-danger-rest-bg` | `rgba(255, 255, 255, 0)` | color used by the button component for ghost danger rest background. |
 | `--ki-button-ghost-danger-rest-border` | `rgba(255, 255, 255, 0)` | color used by the button component for ghost danger rest border. |
-| `--ki-button-ghost-danger-rest-fg` | `#9f1637` | color used by the button component for ghost danger rest foreground. |
+| `--ki-button-ghost-danger-rest-fg` | `#c21a45` | color used by the button component for ghost danger rest foreground. |
 | `--ki-button-ghost-disabled-shadow` | `none` | value used by the button component for ghost disabled shadow. |
 | `--ki-button-ghost-hover-shadow` | `none` | value used by the button component for ghost hover shadow. |
 | `--ki-button-ghost-neutral-active-bg` | `#ffebe5` | Fill of a pressed ghost neutral button. |
@@ -1283,7 +1283,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-ghost-neutral-hover-fg` | `#9a3715` | color used by the button component for ghost neutral hover foreground. |
 | `--ki-button-ghost-neutral-rest-bg` | `rgba(255, 255, 255, 0)` | color used by the button component for ghost neutral rest background. |
 | `--ki-button-ghost-neutral-rest-border` | `rgba(255, 255, 255, 0)` | color used by the button component for ghost neutral rest border. |
-| `--ki-button-ghost-neutral-rest-fg` | `#9a3715` | color used by the button component for ghost neutral rest foreground. |
+| `--ki-button-ghost-neutral-rest-fg` | `#ad411c` | color used by the button component for ghost neutral rest foreground. |
 | `--ki-button-ghost-rest-shadow` | `none` | value used by the button component for ghost rest shadow. |
 | `--ki-button-ghost-selected-bg` | `#ad411c` | Background of the selected ghost button toggle. |
 | `--ki-button-ghost-selected-fg` | `#ffffff` | Foreground of the selected ghost button toggle. |
@@ -1324,7 +1324,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-outline-hover-border` | `rgba(0, 0, 0, 0.56)` | Border of the hovered outline variant. |
 | `--ki-button-outline-hover-fg` | `#181613` | Ink of the hovered outline variant. |
 | `--ki-button-outline-rest-bg` | `rgba(0, 0, 0, 0)` | Background of the outline variant at rest. |
-| `--ki-button-outline-rest-border` | `rgba(0, 0, 0, 0.56)` | Visible outline of the outline variant at rest. |
+| `--ki-button-outline-rest-border` | `#86827b` | Visible outline of the outline variant at rest. |
 | `--ki-button-outline-rest-fg` | `#181613` | Foreground of the outline variant at rest. |
 | `--ki-button-outline-selected-bg` | `#000000` | Background of the selected outline button toggle. |
 | `--ki-button-outline-selected-border` | `rgba(255, 255, 255, 0)` | Border of the selected outline toggle. |
@@ -1387,7 +1387,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-quaternary-danger-hover-fg` | `#9f1637` | color used by the button component for quaternary danger hover foreground. |
 | `--ki-button-quaternary-danger-rest-bg` | `rgba(255, 255, 255, 0)` | color used by the button component for quaternary danger rest background. |
 | `--ki-button-quaternary-danger-rest-border` | `rgba(255, 255, 255, 0)` | Border color of the quaternary danger button at rest. Transparent by default. |
-| `--ki-button-quaternary-danger-rest-fg` | `#9f1637` | color used by the button component for quaternary danger rest foreground. |
+| `--ki-button-quaternary-danger-rest-fg` | `#c21a45` | color used by the button component for quaternary danger rest foreground. |
 | `--ki-button-quaternary-disabled-shadow` | `none` | value used by the button component for quaternary disabled shadow. |
 | `--ki-button-quaternary-hover-shadow` | `none` | value used by the button component for quaternary hover shadow. |
 | `--ki-button-quaternary-neutral-active-bg` | `rgba(0, 0, 0, 0.05)` | Fill of a pressed quaternary neutral button. |
@@ -1550,7 +1550,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-group-attached-gap` | `0rem` | Gap between joined actions. |
 | `--ki-button-group-attached-radius` | `0px` | Radius of the logical corners along a shared button edge. |
 | `--ki-button-group-backdrop-filter` | `none` | Complete optional backdrop filter for the toolbar surface. |
-| `--ki-button-group-bg` | `#f9f7f4` | Toolbar surface colour. |
+| `--ki-button-group-bg` | `#ffffff` | Toolbar surface colour. |
 | `--ki-button-group-bg-image` | `none` | Optional decorative image over the toolbar surface. |
 | `--ki-button-group-border-color` | `rgba(24, 22, 19, 0.1)` | Thin toolbar frame colour. |
 | `--ki-button-group-border-width` | `1px` | Thickness of the toolbar frame and divider. |
@@ -1559,7 +1559,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-group-fg` | `#181613` | Default toolbar foreground on its raised surface. |
 | `--ki-button-group-gap` | `0.5rem` | Gap between actions in a spaced group. |
 | `--ki-button-group-padding` | `0.25rem` | Toolbar frame inset and divider margin. |
-| `--ki-button-group-radius` | `10px` | Logical outside radius of the toolbar frame. |
+| `--ki-button-group-radius` | `14px` | Logical outside radius of the toolbar frame. |
 | `--ki-button-group-seam-overlap` | `1px` | Shared-edge overlap between adjacent attached actions. |
 | `--ki-button-group-toolbar-gap` | `0.125rem` | Gap between toolbar actions. |
 
@@ -1603,7 +1603,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-gap` | `0.75rem` | 12px gap between card regions. Material 3 uses zero. |
 | `--ki-card-header-padding` | `1rem` | dimension used by the card component for header padding. |
 | `--ki-card-hover-overlay` | `rgba(255, 255, 255, 0.05)` | Pointer hover state layer on a primary-action card. |
-| `--ki-card-hover-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Hover shadow of a primary-action card. |
+| `--ki-card-hover-shadow` | `0 0 #0000` | Hover shadow of a primary-action card. |
 | `--ki-card-media-padding` | `0.5rem` | 8px inline inset for card media. Material 3 places media flush with the card edge. |
 | `--ki-card-media-radius` | `20px` | 20px radius for the corners of slotted media. |
 | `--ki-card-outlined-bg` | `#ffffff` | Page-coloured background for an outlined card. |
@@ -1620,11 +1620,11 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-carousel-control-active-border` | `rgba(0, 0, 0, 0.56)` | Boundary of a navigation arrow pressed under the pointer. |
+| `--ki-carousel-control-active-border` | `#86827b` | Boundary of a navigation arrow pressed under the pointer. |
 | `--ki-carousel-control-backdrop-filter` | `none` | Complete optional backdrop filter for the carousel controls. |
 | `--ki-carousel-control-bg` | `rgba(0, 0, 0, 0)` | Surface of the carousel navigation and rotation controls. |
 | `--ki-carousel-control-bg-image` | `none` | Optional image layered over the carousel control background color. |
-| `--ki-carousel-control-border` | `rgba(0, 0, 0, 0.56)` | Visible control boundary against the surrounding surface. |
+| `--ki-carousel-control-border` | `#86827b` | Visible control boundary against the surrounding surface. |
 | `--ki-carousel-control-fg` | `#181613` | Text and glyph ink against the carousel control surface. |
 | `--ki-carousel-control-gap` | `0.25rem` | Spacing between carousel controls. |
 | `--ki-carousel-control-hover-bg` | `#f9f7f4` | Surface of a hovered navigation arrow. |
@@ -1817,7 +1817,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-code-backdrop-filter` | `none` | Whole backdrop filter for the figure. |
-| `--ki-code-bg` | `#f9f7f4` | Solid backing for the header and source. |
+| `--ki-code-bg` | `#ffffff` | Solid backing for the header and source. |
 | `--ki-code-bg-image` | `none` | Optional image layer above the solid backing. |
 | `--ki-code-border` | `rgba(24, 22, 19, 0.1)` | Frame and header divider. |
 | `--ki-code-border-width` | `1px` | Width of the frame and header divider. |
@@ -1839,7 +1839,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-code-line-number` | `#5e5953` | Ink for the decorative line numbers. |
 | `--ki-code-number` | `#945b05` | Syntax ink for numbers. |
 | `--ki-code-padding` | `0.75rem` | Inset of the source and leading caption edge. |
-| `--ki-code-radius` | `12px` | Corner radius of the figure. |
+| `--ki-code-radius` | `14px` | Corner radius of the figure. |
 | `--ki-code-string` | `#2c6a2b` | Syntax ink for strings. |
 
 ### `ki-code-input`
@@ -1881,7 +1881,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-combobox-field-bg` | `#f9f7f4` | Fill for the editable field. |
+| `--ki-combobox-field-bg` | `#ffffff` | Fill for the editable field. |
 | `--ki-combobox-field-border` | `#86827b` | Outline around the editable field. |
 | `--ki-combobox-field-fg` | `#181613` | Text on the editable field. |
 | `--ki-combobox-field-height` | `2.5rem` | Resting minimum block size of the field. |
@@ -1898,6 +1898,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-combobox-match-fg` | `#181613` | Foreground of the first bolded query match. |
 | `--ki-combobox-option-active-bg` | `#f3f0eb` | Fill for the active option. |
 | `--ki-combobox-option-active-fg` | `#181613` | Text on the active option. |
+| `--ki-combobox-option-selected-bg` | `#ffebe5` | Selected option bg while another option is active. |
+| `--ki-combobox-option-selected-fg` | `#9a3715` | Selected option fg while another option is active. |
 | `--ki-combobox-tag-bg` | `#f3f0eb` | Fill for the selected tag. |
 | `--ki-combobox-tag-fg` | `#181613` | Text on the selected tag. |
 
@@ -1905,8 +1907,8 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-command-palette-key-bg` | `#f3f0eb` | Keycap fill. |
-| `--ki-command-palette-key-fg` | `#5e5953` | Keycap text. |
+| `--ki-command-palette-key-bg` | `#f9f7f4` | Fill of the keyboard legend and Escape keycap. |
+| `--ki-command-palette-key-fg` | `#5e5953` | Ink of the keyboard legend and Escape keycap. |
 | `--ki-command-palette-option-selected-bg` | `#ffebe5` | Active result fill. |
 | `--ki-command-palette-option-selected-fg` | `#9a3715` | Active result text. |
 | `--ki-command-palette-panel-bg` | `#f9f7f4` | Modal surface. |
@@ -1920,9 +1922,9 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-confirmation-backdrop-filter` | `none` | Complete backdrop effect behind the confirmation. |
-| `--ki-confirmation-bg` | `#f9f7f4` | Solid raised background of the confirmation prompt and summary. |
+| `--ki-confirmation-bg` | `#ffffff` | Solid raised background of the confirmation prompt and summary. |
 | `--ki-confirmation-bg-image` | `none` | Optional image painted over the solid confirmation background. |
-| `--ki-confirmation-border` | `rgba(24, 22, 19, 0.16)` | Boundary of the confirmation surface. |
+| `--ki-confirmation-border` | `rgba(24, 22, 19, 0.1)` | Boundary of the confirmation surface. |
 | `--ki-confirmation-border-width` | `1px` | Stroke width of the confirmation boundary. |
 | `--ki-confirmation-details-column-gap` | `0.75rem` | Gap between detail labels and values. |
 | `--ki-confirmation-details-row-gap` | `0.25rem` | Gap between rows of request details. |
@@ -1932,7 +1934,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-confirmation-heading-gap` | `0.25rem` | Gap between the question and tool identifier. |
 | `--ki-confirmation-inline-gap` | `0.5rem` | Space between text and controls in a row. |
 | `--ki-confirmation-padding` | `1rem` | Space between the prompt's edge and its content. |
-| `--ki-confirmation-radius` | `16px` | Corner radius of the confirmation surface. |
+| `--ki-confirmation-radius` | `14px` | Corner radius of the confirmation surface. |
 | `--ki-confirmation-supporting-fg` | `#5e5953` | Ink of the tool identifier and detail labels. |
 
 ### `ki-context-meter`
@@ -2041,13 +2043,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-date-picker-day-radius` | `8px` | Radius of a day and the ends of a range. |
 | `--ki-date-picker-day-size` | `2.5rem` | Default size of a day target. |
 | `--ki-date-picker-fg` | `#181613` | Default calendar text. |
-| `--ki-date-picker-field-bg` | `#f3f0eb` | Fill of the text field. |
+| `--ki-date-picker-field-bg` | `#ffffff` | Fill of the text field. |
 | `--ki-date-picker-field-fg` | `#181613` | Text, icon and caret of the field. |
 | `--ki-date-picker-heading-family` | `'Instrument Sans', system-ui, sans-serif` | Family of the calendar month heading. |
 | `--ki-date-picker-nav-disabled-fg` | `#5e5953` | Ink of unavailable month arrows. |
 | `--ki-date-picker-outside-bg` | `#f9f7f4` | Fill behind dates in neighboring months. |
 | `--ki-date-picker-outside-fg` | `#5e5953` | Ink of dates in neighboring months. |
-| `--ki-date-picker-radius` | `16px` | Calendar popup corner radius. |
+| `--ki-date-picker-radius` | `12px` | Calendar popup corner radius. |
 | `--ki-date-picker-range-bg` | `#ffebe5` | Fill of the span between selected endpoints. |
 | `--ki-date-picker-range-fg` | `#9a3715` | Text of dates within the span. |
 | `--ki-date-picker-selected-bg` | `#1d1a16` | Fill of a chosen day or range endpoint. |
@@ -2094,8 +2096,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-motion-duration` | `150ms` | Duration of the chevron rotation. |
 | `--ki-details-motion-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the chevron rotation. |
 | `--ki-details-padding` | `0.75rem` | Inline inset of the summary and inset of the panel body. |
-| `--ki-details-radius` | `12px` | Corners of a standalone disclosure or the accordion frame. |
-| `--ki-details-summary-hover-bg` | `#f9f7f4` | Surface color of a hovered summary. |
+| `--ki-details-radius` | `14px` | Corners of a standalone disclosure or the accordion frame. |
+| `--ki-details-summary-hover-bg` | `#f3f0eb` | Surface color of a hovered summary. |
 | `--ki-details-summary-hover-fg` | `#181613` | Text and icon color of a hovered summary. |
 | `--ki-details-summary-padding-block` | `0.625rem` | Block inset of the summary. |
 
@@ -2193,7 +2195,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-contrast-more-diff-divider-color` | `rgba(0, 0, 0, 0.48)` | Split separator under more contrast. |
 | `--ki-diff-added-success-bg` | `#e4f4ea` | Added line surface. |
 | `--ki-diff-added-success-fg` | `#181613` | Added line text. |
-| `--ki-diff-bg` | `#f9f7f4` | Diff surface. |
+| `--ki-diff-bg` | `#ffffff` | Diff surface. |
 | `--ki-diff-divider-color` | `rgba(24, 22, 19, 0.1)` | Split column separator. |
 | `--ki-diff-fg` | `#181613` | Diff text. |
 | `--ki-diff-removed-danger-bg` | `#ffebeb` | Removed line surface. |
@@ -2441,17 +2443,17 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-active-border` | `#bb4e2a` | Drop zone boundary while files are dragged over it. |
 | `--ki-file-upload-active-fg` | `#181613` | Main drop zone text while files are dragged over it. |
 | `--ki-file-upload-backdrop-filter` | `none` | Complete backdrop filter applied behind the drop zone. |
-| `--ki-file-upload-bg` | `#f9f7f4` | Drop zone background at rest. |
+| `--ki-file-upload-bg` | `#ffffff` | Drop zone background at rest. |
 | `--ki-file-upload-bg-image` | `none` | Optional image over the drop zone background. |
-| `--ki-file-upload-border` | `#86827b` | Dashed boundary of the drop zone. |
+| `--ki-file-upload-border` | `#86827b` | Outline colour of the drop zone. |
 | `--ki-file-upload-border-width` | `1px` | Outline stroke width for the drop zone and file rows. |
 | `--ki-file-upload-error-bg` | `#ffffff` | Background of a file row with an error. |
 | `--ki-file-upload-error-border` | `#f1989f` | Boundary of a file row with an error. |
 | `--ki-file-upload-error-fg` | `#c21a45` | Text of a file error or field error. |
 | `--ki-file-upload-fg` | `#181613` | Main drop zone text at rest. |
-| `--ki-file-upload-radius` | `12px` | Drop zone corner radius. |
+| `--ki-file-upload-radius` | `14px` | Drop zone corner radius. |
 | `--ki-file-upload-row-backdrop-filter` | `none` | Complete backdrop filter applied behind a file row. |
-| `--ki-file-upload-row-bg` | `#ffffff` | Background of a file row and the field label. |
+| `--ki-file-upload-row-bg` | `#ffffff` | Background of a file row. |
 | `--ki-file-upload-row-bg-image` | `none` | Optional image over the file row background. |
 | `--ki-file-upload-row-border` | `rgba(24, 22, 19, 0.1)` | Boundary of a file row without an error. |
 | `--ki-file-upload-row-fg` | `#181613` | File names, row action icons and the field label. |
@@ -2510,7 +2512,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-icon-button-outline-hover-border` | `rgba(0, 0, 0, 0.56)` | Border of the hovered outline variant. |
 | `--ki-icon-button-outline-hover-fg` | `#181613` | Ink of the hovered outline variant. |
 | `--ki-icon-button-outline-rest-bg` | `rgba(0, 0, 0, 0)` | Background of the outline variant at rest. |
-| `--ki-icon-button-outline-rest-border` | `rgba(0, 0, 0, 0.56)` | Visible outline of the outline variant at rest. |
+| `--ki-icon-button-outline-rest-border` | `#86827b` | Visible outline of the outline variant at rest. |
 | `--ki-icon-button-outline-rest-fg` | `#181613` | Foreground of the outline variant at rest. |
 | `--ki-icon-button-outline-selected-bg` | `#000000` | Background of the selected outline icon button toggle. |
 | `--ki-icon-button-outline-selected-border` | `rgba(255, 255, 255, 0)` | Border of the selected outline toggle. |
@@ -2706,14 +2708,14 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-json-viewer-bg` | `#f9f7f4` | Viewer surface. |
+| `--ki-json-viewer-bg` | `#ffffff` | Viewer surface. |
 | `--ki-json-viewer-fg` | `#181613` | Viewer text. |
 
 ### `ki-kbd`
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-kbd-cap-bg` | `#ffffff` | Keycap surface. |
+| `--ki-kbd-cap-bg` | `#f9f7f4` | Keycap surface. |
 | `--ki-kbd-cap-border` | `#86827b` | Keycap outline. |
 | `--ki-kbd-cap-fg` | `#5e5953` | Keycap ink. |
 | `--ki-kbd-cap-min-size` | `1.375rem` | Medium keycap minimum size. |
@@ -2881,6 +2883,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-item-icon-size` | `1rem` | Size of an action glyph and the check indicator. |
 | `--ki-menu-item-padding` | `0.125rem` | Vertical inset used when an action wraps. |
 | `--ki-menu-item-radius` | `8px` | Action row corner radius. |
+| `--ki-menu-item-selected-bg` | `#ffebe5` | Checked menu row bg. |
+| `--ki-menu-item-selected-fg` | `#9a3715` | Checked menu row fg. |
 | `--ki-menu-line-height` | `1.5rem` | Line height for action labels and the filter. |
 | `--ki-menu-max-block-size` | `40rem` | Maximum popup height, bounded by the viewport. |
 | `--ki-menu-max-inline-size` | `20rem` | Maximum popup width, bounded by the viewport. |
@@ -2933,7 +2937,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface for the bar and its destination labels. |
 | `--ki-mobile-nav-height` | `3.5rem` | Minimum height before the safe area and border are added. |
 | `--ki-mobile-nav-indicator-bg` | `rgba(0, 0, 0, 0)` | Fill behind the current destination icon. |
-| `--ki-mobile-nav-indicator-block-size` | `1.5rem` | Current icon pill height. |
+| `--ki-mobile-nav-indicator-block-size` | `1.25rem` | Current icon pill height. |
 | `--ki-mobile-nav-indicator-fg` | `#9a3715` | Ink of the current destination icon. |
 | `--ki-mobile-nav-indicator-inline-size` | `3.5rem` | Current icon pill width. |
 | `--ki-mobile-nav-indicator-outline-width` | `0rem` | Outline width of the current icon indicator. |
@@ -2947,7 +2951,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-current-bg` | `#ffebe5` | Current destination background. |
 | `--ki-mobile-nav-item-current-fg` | `#9a3715` | Current destination ink. |
 | `--ki-mobile-nav-item-fg` | `#5e5953` | Foreground ink of an inactive destination on the fixed or floating bar. |
-| `--ki-mobile-nav-item-focus-radius` | `10px` | Corner radius of the keyboard focus indication. |
+| `--ki-mobile-nav-item-focus-radius` | `12px` | Corner radius of the keyboard focus indication. |
 | `--ki-mobile-nav-item-font-size` | `0.6875rem` | Destination label font size. |
 | `--ki-mobile-nav-item-font-weight` | `600` | Destination label font weight. |
 | `--ki-mobile-nav-item-gap` | `0.125rem` | Gap between the glyph and its label. |
@@ -2958,8 +2962,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-margin-block` | `0.25rem` | Inset above and below a destination. |
 | `--ki-mobile-nav-item-margin-inline` | `0.125rem` | Inset beside a destination. |
 | `--ki-mobile-nav-item-motion-duration` | `150ms` | Duration of destination colour transitions. |
-| `--ki-mobile-nav-item-radius` | `10px` | Destination corner radius. |
-| `--ki-mobile-nav-item-target-min` | `48px` | Minimum block and inline link target size. |
+| `--ki-mobile-nav-item-radius` | `12px` | Destination corner radius. |
+| `--ki-mobile-nav-item-target-min` | `3rem` | Minimum block and inline link target size. |
 
 ### `ki-note`
 
@@ -3359,8 +3363,8 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-scroller-focus-ring-color` | `#bb4e2a` | color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. |
-| `--ki-scroller-focus-ring-offset` | `0.125rem` | dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent). |
-| `--ki-scroller-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
+| `--ki-scroller-focus-ring-offset` | `-2px` | Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. |
+| `--ki-scroller-focus-ring-shadow` | `0 0 #0000` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-scroller-focus-ring-width` | `0.125rem` | dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). |
 | `--ki-scroller-gutter` | `0.125rem` | dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). |
 | `--ki-scroller-surface` | `rgba(255, 255, 255, 0)` | color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007). |
@@ -3581,7 +3585,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-sidebar-backdrop-filter` | `none` | Complete backdrop filter for the panel. |
-| `--ki-sidebar-bg` | `#f9f7f4` | Navigation panel background. |
+| `--ki-sidebar-bg` | `#ffffff` | Navigation panel background. |
 | `--ki-sidebar-bg-image` | `none` | Optional image over the panel background. |
 | `--ki-sidebar-border` | `rgba(24, 22, 19, 0.1)` | Navigation panel outline. |
 | `--ki-sidebar-border-width` | `1px` | Width of the panel outline. |
@@ -3592,7 +3596,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-font-size` | `0.8125rem` | Font size of navigation labels. |
 | `--ki-sidebar-gap` | `0.5rem` | Space between panel regions and between row contents. |
 | `--ki-sidebar-group-backdrop-filter` | `none` | Complete backdrop filter behind the group heading. |
-| `--ki-sidebar-group-bg` | `#f9f7f4` | Group heading background. |
+| `--ki-sidebar-group-bg` | `rgba(0, 0, 0, 0)` | Group heading background. |
 | `--ki-sidebar-group-bg-image` | `none` | Optional image over the heading background. |
 | `--ki-sidebar-group-fg` | `#5e5953` | Group heading ink, with contrast-more support. |
 | `--ki-sidebar-group-font-family` | `'Instrument Sans', system-ui, sans-serif` | Group heading typeface. |
@@ -3603,7 +3607,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-group-line-height` | `1rem` | Group heading line height. |
 | `--ki-sidebar-icon-size` | `1.25rem` | Leading and toggle icon edge. |
 | `--ki-sidebar-item-backdrop-filter` | `none` | Complete backdrop filter for the row or toggle. |
-| `--ki-sidebar-item-bg` | `#f9f7f4` | Resting row background. |
+| `--ki-sidebar-item-bg` | `rgba(0, 0, 0, 0)` | Resting row background. |
 | `--ki-sidebar-item-bg-image` | `none` | Optional image over navigation row and toggle backgrounds. |
 | `--ki-sidebar-item-count-backdrop-filter` | `none` | Complete backdrop filter behind the count. |
 | `--ki-sidebar-item-count-bg` | `#ebe7e1` | Expanded count pill background. |
@@ -3624,7 +3628,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-item-weight` | `600` | Weight of the navigation label. |
 | `--ki-sidebar-line-height` | `1.5rem` | Line height of navigation labels. |
 | `--ki-sidebar-padding` | `0.5rem` | Inset between the panel border and its content. |
-| `--ki-sidebar-radius` | `12px` | Navigation panel corner. |
+| `--ki-sidebar-radius` | `14px` | Navigation panel corner. |
 | `--ki-sidebar-width` | `15rem` | Expanded navigation panel inline size. |
 
 ### `ki-skeleton`
@@ -3697,8 +3701,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-citation-preview-fg` | `#181613` | Text on the citation preview. |
 | `--ki-citation-preview-max-inline-size` | `18rem` | Maximum width of the citation preview. |
 | `--ki-citation-preview-padding` | `0.5rem` | Inset around the preview content. |
-| `--ki-citation-preview-radius` | `10px` | Corner radius of the citation preview. |
-| `--ki-citation-preview-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of the citation preview. |
+| `--ki-citation-preview-radius` | `8px` | Corner radius of the citation preview. |
+| `--ki-citation-preview-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the citation preview. |
 | `--ki-citation-radius` | `6px` | Corner radius of a citation marker. |
 | `--ki-citation-size` | `1.125rem` | Minimum painted edge of a citation marker. |
 | `--ki-source-card-backdrop-filter` | `none` | Complete backdrop filter for a source card. |
@@ -3798,7 +3802,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-stat-backdrop-filter` | `none` | Complete optional filter behind the metric surface. |
-| `--ki-stat-bg` | `#f9f7f4` | Raised surface of the metric card. |
+| `--ki-stat-bg` | `#ffffff` | Raised surface of the metric card. |
 | `--ki-stat-bg-image` | `none` | Optional image layered over the metric surface. |
 | `--ki-stat-border` | `rgba(24, 22, 19, 0.1)` | Subtle metric card outline. |
 | `--ki-stat-border-width` | `1px` | Width of the metric card outline. |
@@ -3813,7 +3817,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-stat-label-line-height` | `1.5rem` | Line height of the metric label. |
 | `--ki-stat-label-size` | `0.8125rem` | Text size of the metric label. |
 | `--ki-stat-padding` | `0.75rem` | Insets around the metric and chart. |
-| `--ki-stat-radius` | `12px` | Corner radius of the metric card. |
+| `--ki-stat-radius` | `14px` | Corner radius of the metric card. |
 | `--ki-stat-trend-gap` | `0.125rem` | Space between the trend glyph and comparison magnitude. |
 | `--ki-stat-trend-size` | `1rem` | Size of the rising or falling trend glyph. |
 | `--ki-stat-value-fg` | `#181613` | Ink of the main reading. |
@@ -4040,22 +4044,22 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tab-primary-indicator-height` | `3px` | Height of the content-width indicator on a primary icon tab. |
 | `--ki-tab-radius` | `6px` | dimension used by the tab component for radius. |
 | `--ki-tab-secondary-indicator-height` | `2px` | Height of the full-width indicator on a secondary tab. |
-| `--ki-tab-selected-active-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab while pressed. Transparent by default. |
+| `--ki-tab-selected-active-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a selected tab while pressed. Transparent by default. |
 | `--ki-tab-selected-active-fg` | `#181613` | Label color of the selected tab while pressed. Defaults to high-emphasis neutral text. |
 | `--ki-tab-selected-disabled-bg` | `rgba(255, 255, 255, 0)` | color used by the tab component for selected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill). |
 | `--ki-tab-selected-disabled-fg` | `#b5b0a9` | Muted label color of a disabled, selected tab. |
-| `--ki-tab-selected-hover-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab on hover. Transparent by default. |
+| `--ki-tab-selected-hover-bg` | `rgba(0, 0, 0, 0.03)` | Neutral fill of a hovered selected tab. |
 | `--ki-tab-selected-hover-fg` | `#181613` | Label color of the selected tab on hover. Defaults to high-emphasis neutral text. |
 | `--ki-tab-selected-rest-bg` | `rgba(255, 255, 255, 0)` | Fill of a selected tab at rest. Transparent by default. |
 | `--ki-tab-selected-rest-fg` | `#181613` | Label color of the selected tab at rest. Defaults to high-emphasis neutral text. |
 | `--ki-tab-sm-font-size` | `0.8125rem` | Font size at size sm. |
 | `--ki-tab-sm-line-height` | `1.25rem` | Line height at size sm. |
 | `--ki-tab-sm-min-block-size` | `2rem` | dimension used by the tab component for sm min block size (Tab-nav-item 10048:1068 sm: 32px). |
-| `--ki-tab-unselected-active-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab while pressed. Transparent by default. |
+| `--ki-tab-unselected-active-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a unselected tab while pressed. Transparent by default. |
 | `--ki-tab-unselected-active-fg` | `#181613` | Label color of an unselected tab while pressed. The default matches hover. |
 | `--ki-tab-unselected-disabled-bg` | `rgba(255, 255, 255, 0)` | color used by the tab component for unselected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill). |
 | `--ki-tab-unselected-disabled-fg` | `#b5b0a9` | Muted label color of a disabled, unselected tab. |
-| `--ki-tab-unselected-hover-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab on hover. Transparent by default. |
+| `--ki-tab-unselected-hover-bg` | `rgba(0, 0, 0, 0.03)` | Fill of a unselected tab on hover. Transparent by default. |
 | `--ki-tab-unselected-hover-fg` | `#181613` | Hovered label color of an unselected tab. Increase emphasis relative to rest. |
 | `--ki-tab-unselected-rest-bg` | `rgba(255, 255, 255, 0)` | Fill of a unselected tab at rest. Transparent by default. |
 | `--ki-tab-unselected-rest-fg` | `#5e5953` | Resting label color of an unselected tab. Keep 4.5:1 contrast with the background. |
@@ -4090,7 +4094,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-table-caption-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface of the native table caption. |
 | `--ki-table-cell-padding-inline` | `0.75rem` | Horizontal space inside cells. |
 | `--ki-table-fg` | `#181613` | Primary record and caption ink. |
-| `--ki-table-focus-radius` | `2px` | Corner radius of the sort button focus ring. |
+| `--ki-table-focus-radius` | `6px` | Corner radius of the sort button focus ring. |
 | `--ki-table-focus-ring-color` | `#bb4e2a` | Keyboard focus outline ink. |
 | `--ki-table-focus-ring-offset` | `0.125rem` | Space between a focus outline and its control. |
 | `--ki-table-focus-ring-width` | `0.125rem` | Keyboard focus outline stroke. |
@@ -4135,7 +4139,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-terminal-bg` | `#f9f7f4` | Transcript surface. |
+| `--ki-terminal-bg` | `#ffffff` | Transcript surface. |
 | `--ki-terminal-fg` | `#181613` | Transcript text. |
 
 ### `ki-test-results`
@@ -4349,7 +4353,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-tool-call-backdrop-filter` | `none` | Whole filter behind the call. |
-| `--ki-tool-call-bg` | `#f9f7f4` | Solid background of the call disclosure. |
+| `--ki-tool-call-bg` | `#ffffff` | Solid background of the call disclosure. |
 | `--ki-tool-call-bg-image` | `none` | Optional image over the solid background. |
 | `--ki-tool-call-border` | `rgba(24, 22, 19, 0.1)` | Border ink around the call. |
 | `--ki-tool-call-border-width` | `1px` | Width of the disclosure frame. |
@@ -4366,7 +4370,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tool-call-line-height` | `1.5rem` | Body text line height. |
 | `--ki-tool-call-mono-family` | `'JetBrains Mono', ui-monospace, monospace` | Typeface of the tool identifier. |
 | `--ki-tool-call-padding` | `0.75rem` | Horizontal inset and space after the body. |
-| `--ki-tool-call-radius` | `12px` | Corners of the disclosure surface. |
+| `--ki-tool-call-radius` | `14px` | Corners of the disclosure surface. |
 | `--ki-tool-call-transition-duration` | `150ms` | Duration of the disclosure chevron rotation. |
 | `--ki-tool-call-transition-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the disclosure chevron rotation. |
 
@@ -4435,8 +4439,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tooltip-rich-max-width` | `19rem` | Maximum inline size of the rich surface. |
 | `--ki-tooltip-rich-padding-block` | `0.75rem` | Block-axis inset of the rich surface, before density scaling. |
 | `--ki-tooltip-rich-padding-inline` | `1rem` | Inline-axis inset of the rich surface, before density scaling. |
-| `--ki-tooltip-rich-radius` | `12px` | Corner radius of the rich surface. |
-| `--ki-tooltip-rich-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Raised elevation of the rich surface. |
+| `--ki-tooltip-rich-radius` | `8px` | Corner radius of the rich surface. |
+| `--ki-tooltip-rich-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Raised elevation of the rich surface. |
 | `--ki-tooltip-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Shadow that lifts the tooltip above nearby content. |
 | `--ki-tooltip-show-delay` | `500ms` | duration used by the tooltip component for tooltip show delay. |
 
@@ -4453,9 +4457,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-lg-title-size` | `1.5625rem` | Expanded two-row app-bar title size. |
 | `--ki-app-bar-scrolled-bg` | `#f3f0eb` | App-bar fill when its container scrolls. |
 | `--ki-app-bar-scrolled-fg` | `#181613` | App-bar title and control ink when its container scrolls. |
-| `--ki-app-bar-scrolled-subtitle-bg` | `#f3f0eb` | Scrolled surface behind the app-bar subtitle. |
+| `--ki-app-bar-scrolled-subtitle-bg` | `rgba(0, 0, 0, 0)` | Scrolled surface behind the app-bar subtitle. |
 | `--ki-app-bar-scrolled-subtitle-fg` | `#5e5953` | App-bar subtitle ink when its container scrolls. |
-| `--ki-app-bar-subtitle-bg` | `#ffffff` | Resting surface behind the app-bar subtitle. |
+| `--ki-app-bar-subtitle-bg` | `rgba(0, 0, 0, 0)` | Resting surface behind the app-bar subtitle. |
 | `--ki-app-bar-subtitle-fg` | `#5e5953` | Resting app-bar subtitle ink. |
 | `--ki-app-bar-title-fit` | `1` | Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights. |
 | `--ki-app-bar-title-font-family` | `'Instrument Sans', system-ui, sans-serif` | Screen heading typeface. |
@@ -4534,7 +4538,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-item-radius` | `8px` | Rounding of a highlighted item row. |
 | `--ki-tree-item-target` | `24px` | Minimum inline target of a disclosure or checkbox. |
 | `--ki-tree-padding` | `0.25rem` | Interior padding of the hierarchy surface. |
-| `--ki-tree-radius` | `12px` | Rounding of the hierarchy surface. |
+| `--ki-tree-radius` | `14px` | Rounding of the hierarchy surface. |
 | `--ki-tree-row-gap` | `0.125rem` | Space between adjacent visible tree rows. |
 | `--ki-tree-row-height` | `2rem` | Minimum block size before density adjustment. |
 | `--ki-tree-selected-bg` | `#ffebe5` | Fill of a selected or checked row. |

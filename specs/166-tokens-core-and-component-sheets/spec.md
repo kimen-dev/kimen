@@ -162,7 +162,7 @@ exactly the sheets (c) publishes; the founder left that out of scope (Q5).
 ## Design decisions (approved)
 
 - **D1 · Foundations.** The core and the tag sheets declare no
-  `--ki-foundation-*`. material3 inlines the 97 foundation values it reads,
+  private `--ki-foundation-*`. material3 inlines the 97 foundation values it reads,
   as the build already does for its type scale, motion and shape
   foundations, so it works over the core: +19 B br, and every material3
   token keeps its value. The full sheet keeps all 268 foundations
@@ -175,14 +175,14 @@ exactly the sheets (c) publishes; the founder left that out of scope (Q5).
   material3 drops its private overrides and inlines the two foundation
   shadow expressions it still reads, preserving the resolved theme values.
   This supersedes spec 060's instruction to keep the private declarations.
-- **D2 · One self-contained sheet per tag.** `css/ki-pagination` carries
-  every component source `ki-pagination` needs: its own, and the button,
-  icon-button, icon and counter sources of the components it renders.
-  Two sheets that share a source declare it twice with identical selectors
-  and values, which is cascade-neutral: about +0.1 KB br on the ten-component
-  page. In exchange, a component's internal composition never leaks into
-  the page's imports. If a later release makes `ki-alert` render `ki-badge`,
-  pages that import `css/ki-alert` keep working.
+- **D2 · One self-contained sheet per tag.** A tag's sheet carries the complete
+  sources of that tag and of the tags it renders, transitively. From a borrowed
+  source it carries only the tokens the tag or its rendered children read, and
+  the aliases those tokens need in every theme, colour scheme and preference
+  mode. Two sheets can carry the same declaration with the same selectors and
+  values. A component's internal composition never leaks into the page's imports.
+  Every public token is available in the core or a tag sheet. The four published
+  legacy images from D1 travel with their owning Dialog or Tooltip sheet.
 - **D3 · Names.** `@kimen/tokens/css/core`, and `@kimen/tokens/css/ki-<tag>`
   through one `./css/ki-*` export pattern, mirroring `@kimen/elements/ki-*`.
   The `ki-` prefix keeps tag sheets apart from theme names.
@@ -394,6 +394,13 @@ Feature: A page loads only the token CSS its components need
       When the page renders a ki-pagination with 12 pages
       Then its buttons and icons look as they do with the full token sheet
 
+    # S13
+    Scenario: A borrowed control token travels without unrelated tokens from its source
+      Given a page that loads the core and the ki-time-input sheet
+      When the page renders a ki-time-input
+      Then the sheet contains the Button corner tokens TimeInput reads and their aliases
+      And it contains no Button size tokens that TimeInput does not read
+
   Rule: Themes, preference modes and overrides restyle a split page as they restyle a full one
 
     # S4
@@ -421,6 +428,12 @@ Feature: A page loads only the token CSS its components need
       Given a page that loads the core and the ki-card sheet
       When the person prefers more contrast
       Then the card's border takes its more-contrast colour and width, as with the full token sheet
+
+    # S14
+    Scenario: A borrowed token override paints the same way with full and split sheets
+      Given a page that sets a borrowed Button corner on an ancestor of ki-time-input
+      When it renders in each theme and scheme
+      Then the corner and the rest of TimeInput paint as they do with the full sheet
 
   Rule: Every existing import keeps working
 
@@ -490,11 +503,11 @@ the components the split sheets paint.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S8, S9, S10, S11, S12 | |
+| Core behavior | S1, S2, S3, S8, S9, S10, S11, S12, S13 | |
 | Keyboard path | | N/A — token sheets add no interaction; every component keeps its own keyboard contract |
 | Assistive-tech outcome | | N/A — token sheets expose nothing to the accessibility tree; the more-contrast preference is S7 |
 | Form participation | | N/A — no form-associated behaviour changes |
-| Theming | S4, S5, S6, S7 | |
+| Theming | S4, S5, S6, S7, S14 | |
 
 ## Requirements *(mandatory)*
 
@@ -522,12 +535,11 @@ the components the split sheets paint.
   D1 = F1 it MUST NOT declare `--ki-foundation-*`. It MUST NOT reference a
   token it does not declare.
 - **FR-003 (tag sheets)**: for every tag `@kimen/elements` registers,
-  `@kimen/tokens/css/ki-<tag>` MUST declare every token of every component
-  source the tag needs, which means:
-  - the sources its compiled shadow styles read, shared field styles
-    included;
-  - followed through token aliases (`fab-menu` reads `fab`);
-  - and through the tags it renders in its own shadow tree, transitively.
+  `@kimen/tokens/css/ki-<tag>` MUST declare the complete sources of the tag
+  and of the tags it renders in its own shadow tree, transitively. For any
+  other source it MUST declare only the tokens those components read and the
+  transitive aliases they require in every theme, scheme and preference mode.
+  The core and tag sheets together MUST declare every public token.
 
   The tokens MUST be declared on `:where(:root), :where([data-ki-theme])`.
   The sheet MUST also carry those tokens' preference-mode rules exactly as

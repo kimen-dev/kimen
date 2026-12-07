@@ -100,3 +100,4 @@ None.
 - `--ki-spinner-stroke-lg`: Stroke width of the large ring. Default: `var(--ki-activity-size-stroke-lg)`.
 - `--ki-spinner-track`: Ink of the ring track. Default: `var(--ki-outline-strong)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

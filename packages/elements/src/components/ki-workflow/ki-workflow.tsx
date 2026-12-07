@@ -84,7 +84,7 @@ function touchSpan(touches: Iterable<Point>) {
   };
 }
 
-function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
+function stepChildren(host: HTMLElement, rtl: boolean): KiWorkflowNodeData[] {
   return [...host.children]
     .filter((child) => child.localName === 'ki-workflow-node' && !child.slot)
     .map((child, index) => {
@@ -102,7 +102,7 @@ function stepChildren(host: HTMLElement): KiWorkflowNodeData[] {
         ...(status ? { status } : {}),
         ...(statusText ? { statusText } : {}),
         ...(icon ? { icon } : {}),
-        x: x === null ? index * NODE_INTERVAL : Number(x),
+        x: x === null ? index * NODE_INTERVAL * (rtl ? -1 : 1) : Number(x),
         y: y === null ? 0 : Number(y),
       };
     });
@@ -266,6 +266,7 @@ export class KiWorkflow {
   private titles = new Map<string, string>();
   private graphDirty = true;
   private layoutDirty = true;
+  private autoLayoutRtl = false;
   private revision = 0;
   private committedGraph = '';
   private pending = new Map<string, PendingEdit>();
@@ -314,7 +315,8 @@ export class KiWorkflow {
   @Watch('nodes')
   @Watch('edges')
   private syncGraph() {
-    const nodes = validNodes(this.nodes ?? stepChildren(this.host));
+    this.autoLayoutRtl = this.rtl;
+    const nodes = validNodes(this.nodes ?? stepChildren(this.host, this.autoLayoutRtl));
     const edges = validEdges(this.edges, nodes);
     const previous = this.graph;
     const activeId = this.host.shadowRoot?.activeElement?.getAttribute('data-step');
@@ -480,6 +482,10 @@ export class KiWorkflow {
 
   private layout = () => {
     if (this.layoutDirty || !this.viewport?.clientWidth || !this.world || this.listView) return;
+    if (this.nodes === undefined && this.autoLayoutRtl !== this.rtl) {
+      this.syncGraph();
+      return;
+    }
     const rect = this.world.getBoundingClientRect();
     const transform = { x: rect.x, y: rect.y, scale: this.renderedView.scale };
     const portCentre = ({ x, y, width, height }: DOMRect): Point =>

@@ -114,8 +114,8 @@ None.
 - `--ki-tooltip-rich-max-width`: Maximum inline size of the rich surface. Default: `var(--ki-anchored-surface-rich-max-width)`.
 - `--ki-tooltip-rich-padding-block`: Block-axis inset of the rich surface, before density scaling. Default: `var(--ki-anchored-surface-padding)`.
 - `--ki-tooltip-rich-padding-inline`: Inline-axis inset of the rich surface, before density scaling. Default: `var(--ki-layout-spacing-3xl)`.
-- `--ki-tooltip-rich-radius`: Corner radius of the rich surface. Default: `var(--ki-anchored-surface-radius)`.
-- `--ki-tooltip-rich-shadow`: Raised elevation of the rich surface. Default: `var(--ki-elevation-e2)`.
+- `--ki-tooltip-rich-radius`: Corner radius of the rich surface. Default: onmars `var(--ki-tooltip-radius)`, material3 `var(--ki-anchored-surface-radius)`.
+- `--ki-tooltip-rich-shadow`: Raised elevation of the rich surface. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-para`: semantic dimension for typography line height para. Default: `var(--ki-font-line-height-para)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.

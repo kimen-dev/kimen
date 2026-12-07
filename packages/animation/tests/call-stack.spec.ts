@@ -85,11 +85,24 @@ it('S13 sends each distinct return to the next frame before popping its caller',
   }
 });
 
-it('S37 identifies the register when the first value arrives', () => {
-  const { stage, part } = paintScene(definition, example.data);
+it('S37 shows only author-supplied return copy', () => {
+  const { stage, part } = paintScene(definition, { ...example.data, returnsLabel: 'Retornos' });
   stage.render(5.499);
   expect(part('returns-heading').style['opacity']).toBe('0');
   stage.render(5.5);
   expect(part('returns-heading').style['opacity']).toBe('1');
-  expect(part('returns-heading').children[0]?.textContent).toBe('Returns');
+  expect(part('returns-heading').children[0]?.textContent).toBe('Retornos');
+});
+
+it('S37 preserves the default Returns heading and honors an explicit blank label', () => {
+  const { stage, part } = paintScene(definition, {
+    ...example.data,
+    result: 'Resultado',
+    returnsLabel: '',
+  });
+  stage.render(8.95);
+  expect(part('returns-heading').textContent).toBe('');
+  const unlabelled = paintScene(definition, { ...example.data, result: 'Resultado' });
+  unlabelled.stage.render(8.95);
+  expect(unlabelled.part('returns-heading').textContent).toBe('Returns');
 });

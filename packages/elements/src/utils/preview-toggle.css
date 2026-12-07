@@ -1,0 +1,10 @@
+ki-segment::part(button):focus-visible {
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ki-segment::part(button):not(:disabled):active {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}

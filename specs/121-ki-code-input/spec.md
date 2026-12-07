@@ -99,6 +99,12 @@ Feature: ki-code-input collects a fixed-length verification code
     Given a small verification field in a touch-density region
     When the user interacts using a coarse pointer
     Then the field uses the touch density and its entry text is at least 16 pixels
+
+  # S15
+  Scenario: Leaving an edited code commits it once
+    Given a verification code field with no code
+    When the user leaves the field after entering 0142
+    Then the form receives four input events and one change event with the committed code
 ```
 
 ## Scenario family coverage
@@ -108,7 +114,7 @@ Feature: ki-code-input collects a fixed-length verification code
 | Core behavior | S1, S2 | |
 | Keyboard path | S3, S4 | |
 | Assistive-tech outcome | S5, S6 | |
-| Form participation | S6, S7, S8, S9 | |
+| Form participation | S6, S7, S8, S9, S15 | |
 | Theming | S10, S11, S12, S13, S14 | |
 
 ## Requirements

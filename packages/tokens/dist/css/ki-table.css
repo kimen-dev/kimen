@@ -1,5 +1,8 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-button-xs-radius:var(--ki-radius-component-xs);
+--ki-button-quaternary-neutral-hover-bg:var(--ki-surface-hover-overlay-inverse);
+--ki-button-quaternary-neutral-active-bg:var(--ki-surface-pressed-overlay-inverse);
 --ki-checkbox-control-size:var(--ki-space-5xl);
 --ki-checkbox-min-target:var(--ki-space-7xl);
 --ki-checkbox-gap:var(--ki-space-xl);
@@ -90,9 +93,23 @@
 --ki-table-touch-target-min:var(--ki-layout-spacing-13xl);
 --ki-table-sort-gap:var(--ki-layout-spacing-xs);
 --ki-table-sort-glyph-size:var(--ki-layout-spacing-2xl);
---ki-table-focus-radius:var(--ki-corner-inline);
+--ki-table-focus-radius:var(--ki-button-xs-radius);
 --ki-table-focus-ring-color:var(--ki-focus-ring-color);
 --ki-table-focus-ring-width:var(--ki-focus-ring-width);
 --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);
 --ki-table-caption-font-family:var(--ki-typography-family-heading);
+--ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-button-quaternary-neutral-active-bg:var(--ki-reduced-transparency-button-quaternary-neutral-active-bg) !important;
+  }
+}
+
+:root:where([data-ki-transparency='reduce'], [data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-transparency='reduce'], [data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-transparency='reduce'], [data-ki-contrast='more']) [data-ki-theme]) {
+--ki-button-quaternary-neutral-active-bg:var(--ki-reduced-transparency-button-quaternary-neutral-active-bg) !important;
 }

@@ -112,11 +112,13 @@ None.
 ## CSS custom properties
 
 - `--ki-badge-sm-height`: dimension used by the badge component for sm height. Default: `var(--ki-space-7xl)`.
+- `--ki-button-secondary-neutral-hover-bg`: Fill of the neutral secondary button on hover. The overlay supplies the visible hover change. Default: onmars `var(--ki-surface-special-light-s2-dark-s3)`, material3 `var(--ki-surface-special-secondary-alpha-base)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-tool-call-backdrop-filter`: Whole filter behind the call. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-tool-call-bg`: Solid background of the call disclosure. Default: `var(--ki-surface-raised)`.
+- `--ki-tool-call-bg`: Solid background of the call disclosure. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-tool-call-bg-image`: Optional image over the solid background. Default: `var(--ki-surface-image-none)`.
 - `--ki-tool-call-border`: Border ink around the call. Default: `var(--ki-outline-low-em)`.
 - `--ki-tool-call-border-width`: Width of the disclosure frame. Default: `var(--ki-spacing-action-hairline)`.
@@ -133,7 +135,7 @@ None.
 - `--ki-tool-call-line-height`: Body text line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-tool-call-mono-family`: Typeface of the tool identifier. Default: `var(--ki-typography-family-mono)`.
 - `--ki-tool-call-padding`: Horizontal inset and space after the body. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-tool-call-radius`: Corners of the disclosure surface. Default: `var(--ki-radius-component-lg)`.
+- `--ki-tool-call-radius`: Corners of the disclosure surface. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-tool-call-transition-duration`: Duration of the disclosure chevron rotation. Default: `var(--ki-motion-duration-fast)`.
 - `--ki-tool-call-transition-easing`: Easing of the disclosure chevron rotation. Default: `var(--ki-motion-easing-standard)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

@@ -7,6 +7,19 @@
           "$type": "shadow",
           "$description": "Material 3 menu elevation."
         }
+      },
+      "field": {
+        "bg": {
+          "$value": "{ki.surface.raised}"
+        }
+      },
+      "option-selected": {
+        "bg": {
+          "$value": "{ki.surface.transparent}"
+        },
+        "fg": {
+          "$value": "{ki.text.high-em}"
+        }
       }
     }
   }

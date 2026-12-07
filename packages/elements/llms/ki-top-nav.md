@@ -140,7 +140,7 @@ None.
 ## CSS custom properties
 
 - `--ki-app-bar-backdrop-filter`: Filter applied to the entire app-bar backdrop. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-app-bar-bg`: Resting app-bar fill. Default: `var(--ki-surface-s0)`.
+- `--ki-app-bar-bg`: Resting app-bar fill. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-app-bar-bg-image`: Optional image above the app-bar fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-app-bar-fg`: Resting app-bar title and control ink. Default: `var(--ki-text-high-em)`.
 - `--ki-app-bar-height`: Height of a normal or collapsed app bar. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
@@ -148,9 +148,9 @@ None.
 - `--ki-app-bar-lg-title-size`: Expanded two-row app-bar title size. Default: `var(--ki-typography-size-heading-2)`.
 - `--ki-app-bar-scrolled-bg`: App-bar fill when its container scrolls. Default: `var(--ki-surface-s2)`.
 - `--ki-app-bar-scrolled-fg`: App-bar title and control ink when its container scrolls. Default: `var(--ki-text-high-em)`.
-- `--ki-app-bar-scrolled-subtitle-bg`: Scrolled surface behind the app-bar subtitle. Default: `var(--ki-surface-s2)`.
+- `--ki-app-bar-scrolled-subtitle-bg`: Scrolled surface behind the app-bar subtitle. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s2)`.
 - `--ki-app-bar-scrolled-subtitle-fg`: App-bar subtitle ink when its container scrolls. Default: `var(--ki-text-supporting)`.
-- `--ki-app-bar-subtitle-bg`: Resting surface behind the app-bar subtitle. Default: `var(--ki-surface-s0)`.
+- `--ki-app-bar-subtitle-bg`: Resting surface behind the app-bar subtitle. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s0)`.
 - `--ki-app-bar-subtitle-fg`: Resting app-bar subtitle ink. Default: `var(--ki-text-supporting)`.
 - `--ki-app-bar-title-fit`: Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights. Default: onmars `var(--ki-layout-app-bar-title-fit)`, material3 `var(--ki-layout-app-bar-fixed-title-fit)`.
 - `--ki-app-bar-title-font-family`: Screen heading typeface. Default: `var(--ki-typography-family-heading)`.
@@ -161,6 +161,8 @@ None.
 - `--ki-app-bar-xl-title-size`: Expanded extra-large app-bar title size. Default: onmars `var(--ki-typography-size-heading-3)`, material3 `var(--ki-typography-size-heading-2)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e3`: Elevation e3 shadow for floating surfaces such as menus. Default: onmars `0 2px 6px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 12px 28px 0 light-dark(rgba(24,22,19,0.09),transparent),0 10px 24px 0 light-dark(transparent,rgba(0,0,0,0.45))`, material3 `0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -174,9 +176,10 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-text-low-em`: semantic color for text low em. Not an ink for body text: under 4.5:1 on the light surfaces (s0-s2). Use it for large text (24px, or 18.66px bold), icons and decoration; body text takes the high-em ink of the tone. Default: onmars `light-dark(#6b665f,#9e9b96)`, material3 `light-dark(#6e6973,#938f99)`.
 - `--ki-top-nav-backdrop-filter`: Filter applied to the entire header backdrop. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-top-nav-bg`: Application header fill. Default: `var(--ki-surface-s0)`.
+- `--ki-top-nav-bg`: Application header fill. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-top-nav-bg-image`: Optional image above the header fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-top-nav-border`: Edge color for sticky bars and menus. Default: `var(--ki-outline-low-em)`.
 - `--ki-top-nav-fg`: Application header brand and control ink. Default: `var(--ki-text-high-em)`.

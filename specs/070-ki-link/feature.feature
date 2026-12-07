@@ -57,7 +57,7 @@ Feature: ki-link provides native navigation in Kimen interfaces
     Given a standalone link is configured to underline on hover
     When the reader views it on a touch-only device
     Then the link is underlined
-    And the target meets the coarse-pointer density minimum
+    And its target is at least 44 pixels in both axes at every density
 
   # S10
   Scenario: A guarded link uses the surface URL policy

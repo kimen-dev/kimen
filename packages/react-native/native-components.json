@@ -9,6 +9,7 @@
       {
         "members": [
           "css:--ki-accordion-divider-width",
+          "css:--ki-details-bg",
           "css:--ki-details-border",
           "css:--ki-details-border-width",
           "css:--ki-details-radius",
@@ -126,6 +127,10 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["css:--ki-typography-weight-body-normal"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -407,6 +412,21 @@
           "css:--ki-typography-weight-body-medium"
         ],
         "reason": "The native theme resolves these tokens."
+      },
+      {
+        "members": [
+          "css:--ki-button-xs-radius",
+          "css:--ki-corner-inline",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
+          "css:--ki-layout-touch-target",
+          "css:--ki-menu-border",
+          "css:--ki-menu-border-width",
+          "css:--ki-menu-item-radius",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "guidance": {
@@ -492,6 +512,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
           "css:--ki-button-focus-ring-color",
@@ -862,7 +883,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -870,7 +891,7 @@
         "reason": "Use native toggle semantics and public props."
       },
       "prop:href": {
-        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider\u2019s `onNavigate` receives relative paths, queries and fragments.",
+        "text": "Nonblank destinations expose link semantics. `href` takes precedence over `toggle`. Activating the link leaves `selected` unchanged and does not emit `onKiChange`. Absolute HTTP(S) opens through React Native Linking. The theme provider’s `onNavigate` receives relative paths, queries and fragments.",
         "reason": "Describe both valid navigation paths for native links."
       },
       "prop:current": {
@@ -892,12 +913,15 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-group-attached-gap",
           "css:--ki-button-group-attached-radius",
           "css:--ki-button-group-backdrop-filter",
           "css:--ki-button-group-bg",
+
           "css:--ki-button-group-bg-image",
           "css:--ki-button-group-border-color",
+
           "css:--ki-button-group-border-width",
           "css:--ki-button-group-divider",
           "css:--ki-button-group-divider-size",
@@ -905,6 +929,7 @@
           "css:--ki-button-group-gap",
           "css:--ki-button-group-padding",
           "css:--ki-button-group-radius",
+
           "css:--ki-button-group-seam-overlap",
           "css:--ki-button-group-toolbar-gap",
           "css:--ki-typography-family-body"
@@ -947,6 +972,7 @@
           "css:--ki-button-sm-font-size",
           "css:--ki-button-sm-height",
           "css:--ki-button-sm-radius",
+          "css:--ki-button-xs-font-size",
           "css:--ki-button-xs-height",
           "css:--ki-button-xs-radius",
           "css:--ki-calendar-bg",
@@ -996,7 +1022,7 @@
     ],
     "memberGuidance": {
       "prop:moreLabel": {
-        "text": "Localized template for a day\u2019s inline overflow toggle. Supply {count}.",
+        "text": "Localized template for a day’s inline overflow toggle. Supply {count}.",
         "reason": "The native grid expands overflow in place."
       },
       "slot:(default)": {
@@ -1091,6 +1117,10 @@
           "css:--ki-typography-size-title-1"
         ],
         "reason": "Native views consume generated theme values through the provider."
+      },
+      {
+        "members": ["css:--ki-focus-primary"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -1154,8 +1184,10 @@
           "css:--ki-carousel-preview-min-inline-size",
           "css:--ki-carousel-radius",
           "css:--ki-control-border-width",
+          "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -1261,8 +1293,10 @@
           "css:--ki-button-border-width",
           "css:--ki-button-font-family",
           "css:--ki-button-font-weight",
+          "css:--ki-button-label-padding-inline",
           "css:--ki-button-padding-block",
           "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-active-fg",
           "css:--ki-button-quaternary-neutral-hover-bg",
           "css:--ki-button-quaternary-neutral-hover-fg",
           "css:--ki-button-quaternary-neutral-rest-bg",
@@ -1297,6 +1331,7 @@
           "css:--ki-chart-swatch-radius",
           "css:--ki-chart-swatch-size",
           "css:--ki-chart-tooltip-width",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-elevation-e3",
           "css:--ki-focus-primary",
@@ -1305,6 +1340,9 @@
           "css:--ki-focus-ring-width",
           "css:--ki-link-fg",
           "css:--ki-link-underline-thickness-hover",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-surface-tooltip-inverse",
           "css:--ki-table-bg",
           "css:--ki-table-border",
@@ -1329,7 +1367,8 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-size-heading-1",
           "css:--ki-typography-size-title-1",
-          "css:--ki-typography-weight-body-medium"
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       },
@@ -1368,6 +1407,7 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
           "css:--ki-checkbox-border-width",
           "css:--ki-checkbox-checked-active-bg",
           "css:--ki-checkbox-checked-active-border",
@@ -1542,7 +1582,7 @@
     ],
     "memberGuidance": {
       "prop:value": {
-        "text": "Selected option values. Omit to use the children\u2019s initial checked states. Pass an empty array to clear the selection.",
+        "text": "Selected option values. Omit to use the children’s initial checked states. Pass an empty array to clear the selection.",
         "reason": "Distinguish omitted and explicitly empty values on native."
       }
     }
@@ -1609,6 +1649,10 @@
       },
       {
         "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-focus-primary",
+
           "css:--ki-chip-assist-icon-fg",
           "css:--ki-chip-backdrop-filter",
           "css:--ki-chip-bg",
@@ -1774,6 +1818,7 @@
           "css:--ki-code-radius",
           "css:--ki-code-string",
           "css:--ki-density-target-min",
+          "css:--ki-layout-touch-target",
           "css:--ki-typography-family-body"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -1831,6 +1876,9 @@
       },
       {
         "members": [
+          "css:--ki-combobox-option-selected-bg",
+          "css:--ki-combobox-option-selected-fg",
+          "css:--ki-focus-primary",
           "css:--ki-combobox-field-bg",
           "css:--ki-combobox-field-border",
           "css:--ki-combobox-field-fg",
@@ -1951,6 +1999,7 @@
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-effect-component-primary-default-shadow",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -1969,7 +2018,8 @@
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-body-2",
           "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-visually-hidden-size"
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
@@ -2034,6 +2084,7 @@
           "css:--ki-typography-family-body",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -2128,6 +2179,8 @@
           "css:--ki-typography-letter-spacing-spaced-out",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "The native theme resolves these tokens."
@@ -2159,6 +2212,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-button-backdrop-filter",
           "css:--ki-button-border-width",
           "css:--ki-button-focus-ring-color",
@@ -2558,11 +2612,13 @@
           "css:--ki-details-summary-padding-block",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-touch-target",
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-body-1",
           "css:--ki-typography-line-height-para",
           "css:--ki-typography-size-body-1",
-          "css:--ki-typography-weight-body-medium"
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -2758,6 +2814,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+
           "css:--ki-corner-control",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
@@ -2900,6 +2959,10 @@
       {
         "members": ["prop:headingLevel"],
         "reason": "Native header semantics have no document outline or numbered heading level."
+      },
+      {
+        "members": ["css:--ki-typography-weight-body-normal"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -2925,6 +2988,9 @@
       },
       {
         "members": [
+          "css:--ki-button-lg-radius",
+          "css:--ki-button-xl-radius",
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
@@ -3021,6 +3087,9 @@
       },
       {
         "members": [
+          "css:--ki-button-lg-radius",
+          "css:--ki-button-xl-radius",
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
@@ -3113,6 +3182,7 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
           "css:--ki-density-target-min",
           "css:--ki-fab-coarse-min-size",
           "css:--ki-fab-forced-colors-border-width",
@@ -3234,6 +3304,8 @@
       {
         "members": [
           "css:--ki-button-md-height",
+          "css:--ki-chip-radius",
+          "css:--ki-density-target-min",
           "css:--ki-filter-bar-bg",
           "css:--ki-filter-bar-divider-color",
           "css:--ki-filter-bar-fg",
@@ -3241,6 +3313,8 @@
           "css:--ki-filter-bar-padding-block",
           "css:--ki-filter-bar-padding-inline",
           "css:--ki-filter-bar-radius",
+          "css:--ki-focus-primary",
+          "css:--ki-layout-touch-target",
           "css:--ki-outline-hairline-width",
           "css:--ki-typography-family-body",
           "css:--ki-typography-size-body-1"
@@ -3699,8 +3773,10 @@
           "css:--ki-icon-button-secondary-selected-bg",
           "css:--ki-icon-button-secondary-selected-fg",
           "css:--ki-icon-button-sm-icon-size",
+
           "css:--ki-icon-button-sm-size",
           "css:--ki-icon-button-sm-spinner-size",
+
           "css:--ki-icon-button-toggle-radius",
           "css:--ki-icon-button-toggle-selected-radius",
           "css:--ki-icon-button-toggle-unselected-hover-overlay",
@@ -3770,7 +3846,7 @@
         "reason": "Describe native busy state, focus and announcement behavior."
       },
       "prop:loadingLabel": {
-        "text": "Localized status announced when loading begins. Name the work in progress, such as \u201cSaving changes\u201d.",
+        "text": "Localized status announced when loading begins. Name the work in progress, such as “Saving changes”.",
         "reason": "Describe the native announcement string."
       },
       "prop:toggle": {
@@ -3782,7 +3858,7 @@
         "reason": "Document the supported native accessibility state."
       },
       "prop:label": {
-        "text": "Required accessible name of the action, such as \u201cClose\u201d or \u201cPlay\u201d. Use `KiButton` when a visible label fits.",
+        "text": "Required accessible name of the action, such as “Close” or “Play”. Use `KiButton` when a visible label fits.",
         "reason": "Use the native accessible name contract."
       },
       "prop:pressed": {
@@ -4099,7 +4175,7 @@
     ],
     "memberGuidance": {
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "slot:action": {
@@ -4132,6 +4208,9 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
+          "css:--ki-focus-primary",
+
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -4197,7 +4276,7 @@
     },
     "memberGuidance": {
       "prop:href": {
-        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider\u2019s onNavigate.",
+        "text": "Destination. The shared URL scheme policy gates system Linking. Relative destinations go to the theme provider’s onNavigate.",
         "reason": "Document native navigation ownership."
       },
       "prop:external": {
@@ -4245,6 +4324,10 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."
+      },
+      {
+        "members": ["css:--ki-card-border-color", "css:--ki-card-border-width"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -4514,12 +4597,15 @@
           "css:--ki-menu-item-icon-size",
           "css:--ki-menu-item-padding",
           "css:--ki-menu-item-radius",
+          "css:--ki-menu-item-selected-bg",
+          "css:--ki-menu-item-selected-fg",
           "css:--ki-menu-meta-bg",
           "css:--ki-menu-meta-fg",
           "css:--ki-menu-meta-font-size",
           "css:--ki-menu-meta-hover-bg",
           "css:--ki-menu-meta-hover-fg",
-          "css:--ki-menu-touch-target"
+          "css:--ki-menu-touch-target",
+          "css:--ki-outline-hairline-width"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -4554,6 +4640,7 @@
       },
       {
         "members": [
+          "css:--ki-button-ghost-neutral-active-bg",
           "css:--ki-button-ghost-neutral-disabled-bg",
           "css:--ki-button-ghost-neutral-disabled-border",
           "css:--ki-button-ghost-neutral-disabled-fg",
@@ -4566,6 +4653,7 @@
           "css:--ki-button-xs-radius",
           "css:--ki-control-border-width",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -4601,7 +4689,8 @@
           "css:--ki-typography-line-height-body-2",
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-2",
-          "css:--ki-typography-size-caption-2"
+          "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "The native theme resolves these tokens."
       }
@@ -4724,6 +4813,14 @@
           "css:--ki-mobile-nav-item-target-min"
         ],
         "reason": "The native theme resolves these tokens."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-target-min",
+          "css:--ki-layout-touch-target"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "guidance": {
@@ -4784,6 +4881,19 @@
           "css:--ki-typography-visually-hidden-size"
         ],
         "reason": "The native theme resolves these tokens."
+      },
+      {
+        "members": [
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
+          "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-layout-touch-target",
+          "css:--ki-navigation-bar-destination-gap"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "guidance": {
@@ -4862,6 +4972,10 @@
           "css:--ki-note-warning-icon"
         ],
         "reason": "Native views consume generated theme values through the provider."
+      },
+      {
+        "members": ["css:--ki-typography-weight-body-normal"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -4955,6 +5069,10 @@
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["css:--ki-corner-action-frame", "css:--ki-menu-layout-row-radius"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -5010,6 +5128,8 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -5046,6 +5166,7 @@
           "css:--ki-number-input-stepper-hover-fg",
           "css:--ki-number-input-stepper-padding-inline",
           "css:--ki-number-input-unit-bg",
+
           "css:--ki-number-input-unit-fg",
           "css:--ki-text-danger-high-em",
           "css:--ki-text-high-em",
@@ -5129,7 +5250,8 @@
           "css:--ki-page-header-section-gap",
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-body-1",
-          "css:--ki-typography-size-body-1"
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -5201,6 +5323,24 @@
           "css:--ki-typography-weight-body-medium"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": [
+          "css:--ki-button-ghost-neutral-active-bg",
+          "css:--ki-button-ghost-neutral-active-fg",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-active-fg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-hover-fg",
+          "css:--ki-button-secondary-neutral-rest-fg",
+          "css:--ki-density-control-offset",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
+          "css:--ki-layout-touch-target",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard"
+        ],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -5300,6 +5440,7 @@
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-1",
           "css:--ki-typography-visually-hidden-size",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
@@ -5360,6 +5501,7 @@
           "css:--ki-tooltip-rich-padding-inline",
           "css:--ki-tooltip-rich-radius",
           "css:--ki-tooltip-rich-shadow",
+
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-para",
           "css:--ki-typography-size-body-1"
@@ -5489,11 +5631,6 @@
       },
       {
         "members": [
-          "css:--ki-button-ghost-neutral-active-bg",
-          "css:--ki-button-ghost-neutral-hover-bg",
-          "css:--ki-button-ghost-neutral-hover-fg",
-          "css:--ki-button-ghost-neutral-rest-bg",
-          "css:--ki-button-ghost-neutral-rest-fg",
           "css:--ki-button-primary-neutral-active-bg",
           "css:--ki-button-primary-neutral-disabled-bg",
           "css:--ki-button-primary-neutral-disabled-border",
@@ -5522,6 +5659,8 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-icon-button-sm-icon-size",
+          "css:--ki-input-font-size",
+          "css:--ki-input-font-size-touch",
           "css:--ki-menu-bg",
           "css:--ki-menu-border",
           "css:--ki-menu-border-width",
@@ -5571,7 +5710,19 @@
           "css:--ki-typography-size-body-2",
           "css:--ki-typography-size-caption-1",
           "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-visually-hidden-size"
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-button-ghost-neutral-active-bg",
+          "css:--ki-button-ghost-neutral-hover-bg",
+          "css:--ki-button-ghost-neutral-hover-fg",
+          "css:--ki-button-ghost-neutral-rest-bg",
+          "css:--ki-button-ghost-neutral-rest-fg",
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-active-fg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-quaternary-neutral-hover-fg",
+          "css:--ki-button-quaternary-neutral-rest-bg",
+          "css:--ki-button-quaternary-neutral-rest-border",
+          "css:--ki-button-quaternary-neutral-rest-fg"
         ],
         "reason": "The native theme resolves these tokens."
       },
@@ -5652,6 +5803,7 @@
       },
       {
         "members": [
+          "css:--ki-control-size-touch",
           "css:--ki-density-target-min",
           "css:--ki-effect-component-primary-default-shadow",
           "css:--ki-motion-duration-fast",
@@ -5790,7 +5942,7 @@
         "reason": "Describe native traversal and host-owned selection."
       },
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       }
     },
@@ -5808,6 +5960,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
@@ -5862,9 +6017,11 @@
       {
         "members": [
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-touch-target",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-standard",
           "css:--ki-reasoning-backdrop-filter",
@@ -5883,7 +6040,10 @@
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-para",
           "css:--ki-typography-size-body-1",
-          "css:--ki-typography-visually-hidden-size"
+          "css:--ki-typography-visually-hidden-size",
+          "css:--ki-button-quaternary-neutral-hover-bg",
+          "css:--ki-button-xs-radius",
+          "css:--ki-motion-scale-pressed"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
@@ -5939,6 +6099,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6065,6 +6228,9 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+          "css:--ki-focus-ring-offset",
+
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6454,6 +6620,8 @@
       },
       {
         "members": [
+          "css:--ki-focus-primary",
+
           "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6519,7 +6687,8 @@
           "css:--ki-focus-ring-width",
           "css:--ki-source-card-border-width",
           "css:--ki-source-card-radius",
-          "css:--ki-typography-family-body"
+          "css:--ki-typography-family-body",
+          "css:--ki-focus-primary"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
@@ -6531,7 +6700,7 @@
       },
       "whenNotToUse": {
         "text": "Do not use as an unrelated navigation control.",
-        "reason": "A source belongs to an answer\u2019s evidence list."
+        "reason": "A source belongs to an answer’s evidence list."
       }
     },
     "memberGuidance": {
@@ -6574,8 +6743,10 @@
       },
       {
         "members": [
+          "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -6700,6 +6871,10 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
+      },
+      {
+        "members": ["css:--ki-typography-weight-body-normal"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -6851,6 +7026,8 @@
       {
         "members": [
           "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -6891,8 +7068,17 @@
       },
       {
         "members": [
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
           "css:--ki-corner-activity-mark",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -6902,6 +7088,9 @@
           "css:--ki-layout-spacing-xl",
           "css:--ki-layout-spacing-xs",
           "css:--ki-layout-spacing-xxs",
+          "css:--ki-layout-touch-target",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
           "css:--ki-step-description-bg",
           "css:--ki-step-description-fg",
           "css:--ki-stepper-connector",
@@ -6929,6 +7118,7 @@
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views resolve tokens through the theme provider."
@@ -6957,7 +7147,11 @@
       },
       {
         "members": [
+          "css:--ki-button-xs-height",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -7338,8 +7532,11 @@
     "exclusions": [
       {
         "members": [
+          "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-hover-bg",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-surface-transparent",
           "css:--ki-table-backdrop-filter",
           "css:--ki-table-bg",
@@ -7489,6 +7686,7 @@
       },
       {
         "members": [
+          "css:--ki-density-space-scale",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-input-appearance-border-width",
@@ -7652,7 +7850,7 @@
         "reason": "Describe validation on the native platform."
       },
       "prop:required": {
-        "text": "Adds the localized labelHint to the accessible name. The English fallback is \u201c(required)\u201d.",
+        "text": "Adds the localized labelHint to the accessible name. The English fallback is “(required)”.",
         "reason": "Describe the native required instruction without a platform-specific trait."
       },
       "prop:value": {
@@ -7706,13 +7904,30 @@
       },
       {
         "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-font-weight",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-font-size",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-icon-size",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-layout-spacing-md",
           "css:--ki-layout-spacing-xs",
           "css:--ki-layout-spacing-xxs",
+          "css:--ki-layout-touch-target",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
           "css:--ki-timeline-dot-backdrop-filter",
           "css:--ki-timeline-dot-bg",
           "css:--ki-timeline-dot-bg-image",
@@ -7801,6 +8016,10 @@
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
+      },
+      {
+        "members": ["css:--ki-typography-weight-body-normal"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -7913,9 +8132,11 @@
       {
         "members": [
           "css:--ki-badge-sm-height",
+          "css:--ki-button-secondary-neutral-hover-bg",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-touch-target",
           "css:--ki-tool-call-backdrop-filter",
           "css:--ki-tool-call-bg",
           "css:--ki-tool-call-bg-image",
@@ -8066,7 +8287,9 @@
           "css:--ki-tooltip-rich-padding-block",
           "css:--ki-tooltip-rich-padding-inline",
           "css:--ki-tooltip-rich-radius",
+
           "css:--ki-tooltip-rich-shadow",
+
           "css:--ki-tooltip-shadow",
           "css:--ki-tooltip-show-delay",
           "css:--ki-typography-family-body"
@@ -8185,11 +8408,15 @@
           "css:--ki-typography-weight-body-medium"
         ],
         "reason": "The native theme resolves these tokens."
+      },
+      {
+        "members": ["css:--ki-motion-duration-fast", "css:--ki-motion-easing-standard"],
+        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "guidance": {
       "whenToUse": {
-        "text": "Nest KiTreeItem children after the row\u2019s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
+        "text": "Nest KiTreeItem children after the row’s visible label. Give the row an itemKey unique in the full tree. The same key is used by selection, expansion and load events.",
         "reason": "Describe native composition and host responsibilities."
       },
       "description": {
@@ -8208,7 +8435,7 @@
       "copyAction": "Pass a separate KiCopyButton with the visible tree item label as its value.",
       "itemKey": "Required persistent tree-wide id. Use a host id or complete path. React sibling keys are not used in event details.",
       "accessibilityLabel": "An explicit name can replace a label supplied by custom native content.",
-      "levelLabel": "Use {level} to describe this row\u2019s depth.",
+      "levelLabel": "Use {level} to describe this row’s depth.",
       "expandLabel": "Localized name of the expand action.",
       "collapseLabel": "Localized name of the collapse action.",
       "selectLabel": "Localized name of the selection action."
@@ -8284,11 +8511,15 @@
           "css:--ki-date-picker-today-border",
           "css:--ki-date-picker-weekday-bg",
           "css:--ki-date-picker-weekday-fg",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-glyph-size-md",
+          "css:--ki-input-height",
           "css:--ki-layout-spacing-3xl",
           "css:--ki-layout-spacing-lg",
           "css:--ki-layout-spacing-md",
@@ -8338,6 +8569,11 @@
       }
     },
     "standardEvents": {
+      "change": {
+        "type": "{ value: string }",
+        "firesWhen": "After a changed ISO date or range is committed.",
+        "reason": "The native callback carries the canonical date read from the web control."
+      },
       "input": {
         "type": "{ value: string }",
         "firesWhen": "Before reporting a different committed canonical value through the completion callbacks.",
@@ -8363,6 +8599,10 @@
       },
       {
         "members": [
+          "css:--ki-button-md-radius",
+          "css:--ki-button-xs-radius",
+          "css:--ki-focus-primary",
+
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
@@ -8791,6 +9031,7 @@
           "css:--ki-ai-label-sm-icon-size",
           "css:--ki-ai-label-sm-padding-inline",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -9009,6 +9250,7 @@
           "css:--ki-typography-size-title-1",
           "css:--ki-typography-size-title-2",
           "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views resolve tokens through the theme provider."

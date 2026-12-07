@@ -111,3 +111,4 @@ None.
 - `--ki-note-warning-bg`: Background of a warning note. Default: `var(--ki-surface-warning-tint)`.
 - `--ki-note-warning-fg`: Text ink of a warning note. Default: `var(--ki-text-high-em)`.
 - `--ki-note-warning-icon`: Decorative icon ink of a warning note. Default: `var(--ki-text-warning-high-em)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

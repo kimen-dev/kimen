@@ -28,6 +28,7 @@ export const KiColorPicker: StencilVueComponent<JSX.KiColorPicker> = /*@__PURE__
   'swatchesLabel',
   'invalidLabel',
   'requiredLabel',
+  'customError',
   'ki-change'
 ], [
   'ki-change'

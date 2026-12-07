@@ -17,7 +17,7 @@ import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const theme = { groups: [tokens, card] };
 
-it('S1 S2 S4 S6 S9 S11 renders a passive heading, description and independent action', async () => {
+it('S1 S2 S4 S6 S9 S11 S16 renders a passive heading, description and independent action', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const activate = jest.fn();
   const action = (
@@ -36,6 +36,7 @@ it('S1 S2 S4 S6 S9 S11 renders a passive heading, description and independent ac
     accessible: false,
   });
   expect(screen.getByText('Create one to start.')).toBeOnTheScreen();
+  expect(styles(screen.getByText('Create one to start.')).fontWeight).toBe(500);
   expect(hosts('RNSVGSvgView')).toHaveLength(1);
   expect(screen.queryByRole('image')).toBeNull();
   await userEvent.setup().press(screen.getByRole('button', { name: 'Create a project' }));

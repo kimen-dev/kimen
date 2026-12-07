@@ -72,7 +72,14 @@ export function CarouselControl({
           borderRadius: tokens['ki-carousel-control-radius'],
           borderColor: border,
           borderWidth: tokens['ki-layout-border-width'],
-          boxShadow: [...tokens['ki-carousel-control-shadow']],
+          boxShadow: [
+            ...tokens['ki-carousel-control-shadow'],
+            ...(focused ? tokens['ki-focus-primary'] : []),
+          ],
+          transform:
+            pressed && !reducedMotion
+              ? [...tokens['ki-carousel-control-press-transform']]
+              : undefined,
           outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
           outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
           outlineOffset: focused || pressed ? tokens['ki-focus-ring-offset'] : undefined,

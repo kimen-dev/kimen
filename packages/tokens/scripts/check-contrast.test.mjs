@@ -847,22 +847,44 @@ test('a composited ghost hover can pass on the page and fail on raised surfaces'
   }
 });
 
-test('the button focus ring and outline border are checked against s4', () => {
+test('resting outline edges stop at s2 while hover edges, pressed ink and focus cover s4', () => {
   const failures = evaluateCss(
     'onmars',
     `${built('tokens.css')}\n:root {
       --ki-button-focus-ring-color: var(--ki-surface-s4);
       --ki-button-outline-rest-border: var(--ki-surface-s4);
+      --ki-button-outline-hover-border: var(--ki-surface-s4);
+      --ki-button-outline-rest-fg: var(--ki-surface-s4);
+      --ki-button-ghost-neutral-rest-fg: var(--ki-surface-s4);
     }`,
   );
   assert.ok(
     failures.includes('onmars/light --ki-button-focus-ring-color over --ki-surface-s4: 1 (min 3)'),
   );
   assert.ok(
-    failures.includes(
-      'onmars/light --ki-button-outline-rest-border on --ki-button-outline-rest-bg over --ki-surface-s4: 1 (min 3)',
+    failures.some((failure) =>
+      /onmars\/light --ki-button-outline-hover-border .* over --ki-surface-s4:/u.test(failure),
     ),
   );
+  assert.ok(
+    failures.includes(
+      'onmars/light --ki-button-outline-rest-fg on --ki-button-outline-rest-bg while pressed over --ki-surface-s4: 1 (min 4.5)',
+    ),
+  );
+  for (const pair of ['--ki-button-outline-rest-border', '--ki-button-ghost-neutral-rest-fg']) {
+    assert.ok(
+      failures.some(
+        (failure) =>
+          failure.startsWith(`onmars/light ${pair}`) && failure.includes('over --ki-surface-s2:'),
+      ),
+    );
+    assert.ok(
+      !failures.some(
+        (failure) =>
+          failure.startsWith(`onmars/light ${pair}`) && / over --ki-surface-s[34]:/u.test(failure),
+      ),
+    );
+  }
 });
 
 test('reduced transparency requires an opaque fill even for a pressed button wash', () => {
@@ -1137,4 +1159,15 @@ test('the editor quote rule clears 3:1 against the field in every theme and mode
       }
     }
   }
+});
+
+test('palette key colours resolve to Kbd defaults and honor an explicit palette override', () => {
+  const { light } = collectSchemeDeclarations(built('tokens.css'));
+  light.set('--ki-kbd-cap-bg', '#123456');
+  light.set('--ki-kbd-cap-fg', '#abcdef');
+  assert.deepEqual(resolveColour('--ki-command-palette-key-bg', light), parseColor('#123456'));
+  assert.deepEqual(resolveColour('--ki-command-palette-key-fg', light), parseColor('#abcdef'));
+  light.set('--ki-command-palette-key-fg', '#ffffff');
+  assert.deepEqual(resolveColour('--ki-command-palette-key-bg', light), parseColor('#123456'));
+  assert.deepEqual(resolveColour('--ki-command-palette-key-fg', light), parseColor('#ffffff'));
 });

@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:125-ki-audio
 import tokensCss from '@kimen/tokens/css?raw';
@@ -584,4 +585,15 @@ it('settles a queued seek when its replacement source is removed', async () => {
   await queued;
   expect(await audio.getCurrentTime()).toBe(0);
   await expect.element(seek()).toBeDisabled();
+});
+
+it('reduces the play height in compact density and keeps a keyboard focus glow', async () => {
+  const { host } = await mountRecording();
+  const control = part(host, 'play');
+  expect(control.getBoundingClientRect().height).toBe(40);
+  host.setAttribute('data-ki-density', 'compact');
+  expect(control.getBoundingClientRect().height).toBe(32);
+  await userEvent.keyboard('{Tab}');
+  control.focus();
+  expectFocusRing(control);
 });

@@ -344,16 +344,23 @@ export class KiTooltip {
       return;
     }
 
-    const description = (this.richDescription ??= createTooltipDescription(this.host));
-    if (description.parentNode !== this.host) this.host.append(description);
-    const text = [this.richHeading, this.richText].filter(Boolean).join(' ');
-    if (description.textContent !== text) description.textContent = text;
-
     const target = shadowFocusTarget(trigger) ?? trigger;
     if (target !== this.descriptionTarget) {
-      this.releaseDescription?.();
+      this.clearRichDescription();
+      const root = target.getRootNode() as Document | ShadowRoot;
+      const description = createTooltipDescription(root);
+      // A hidden element referenced by ID in the control's tree is exposed
+      // even in engines that omit descriptions reflected across shadow roots.
+      (root instanceof ShadowRoot && root !== this.host.getRootNode() ? root : this.host).append(
+        description,
+      );
+      this.richDescription = description;
       this.descriptionTarget = target;
       this.releaseDescription = attachTooltipDescription(target, description);
+    }
+    const text = [this.richHeading, this.richText].filter(Boolean).join(' ');
+    if (this.richDescription && this.richDescription.textContent !== text) {
+      this.richDescription.textContent = text;
     }
   }
 

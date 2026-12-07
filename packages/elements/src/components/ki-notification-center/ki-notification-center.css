@@ -1,4 +1,11 @@
 :host {
+  /* Keep the list-row override while using the tighter menu row corner. */
+  --_ki-notification-row-radius: calc(
+    var(--ki-list-item-interactive-radius) +
+    var(--_ki-onmars, (var(--ki-menu-layout-row-radius) - var(--ki-corner-action-frame)))
+      var(--_ki-material3, 0px)
+  );
+
   display: inline-block;
   font-family: var(--ki-typography-family-body);
 }
@@ -72,7 +79,7 @@ h3 {
 }
 
 [part="item"] {
-  border-radius: var(--ki-list-item-interactive-radius);
+  border-radius: var(--_ki-notification-row-radius);
 }
 
 .row-action {
@@ -84,7 +91,7 @@ h3 {
   inline-size: 100%;
   padding: var(--ki-layout-spacing-md) var(--ki-layout-spacing-xl);
   border: 0;
-  border-radius: var(--ki-list-item-interactive-radius);
+  border-radius: var(--_ki-notification-row-radius);
   background: transparent;
   color: var(--ki-text-med-em);
   font: inherit;
@@ -96,7 +103,6 @@ h3 {
 [part="panel"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
-  box-shadow: var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -119,7 +125,8 @@ h3 {
   }
 
   .row-action:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: var(--_ki-onmars, scale(0.997))
+      var(--_ki-material3, scale(var(--ki-motion-scale-pressed)));
   }
 }
 

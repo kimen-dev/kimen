@@ -3,7 +3,7 @@
     "json-viewer": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.code.bg}",
+        "$value": "{ki.card.bg}",
         "$description": "Viewer surface."
       },
       "fg": {

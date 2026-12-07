@@ -67,9 +67,9 @@ Feature: ki-pagination navigates paged results
     Then the current page shows the new background
 
   # S10
-  Scenario: Touch density increases the page target size
-    Given numbered pagination on a coarse pointer device
-    When the page switches to touch density
+  Scenario: A coarse pointer receives touch-sized numbered page targets
+    Given numbered pagination on a coarse pointer device with default density
+    When the visitor views the numbered pages
     Then each page button is at least 44 by 44 pixels
 
   # S11
@@ -144,3 +144,9 @@ Feature: ki-pagination navigates paged results
     Given a pagination showing an authored Next results link
     When the app removes the authored link
     Then the generated Previous page and Next page controls are available
+
+  # S22
+  Scenario: Arrows and page numbers use the same neutral feedback
+    Given an onmars pagination on page five with twelve pages
+    When the user hovers a page arrow or a nearby page number
+    Then the controls use the same neutral hover fill and ink

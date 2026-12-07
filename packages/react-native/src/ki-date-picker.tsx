@@ -15,6 +15,7 @@ import {
 } from '#kimen-shared/ki-date-picker-selection';
 import { useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
+import { useWindowDimensions } from 'react-native';
 import type { ScrollView } from 'react-native';
 import { DatePickerCalendar } from './date-picker-calendar.js';
 import { fieldHint } from './field-ui.js';
@@ -69,7 +70,18 @@ const {
 /** Collects a date or range with localized entry and a native calendar. */
 export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const options = resolveKiDatePickerProps(props);
-  useComponentTheme('ki-date-picker', 'ki-input');
+  const { tokens } = useComponentTheme('ki-date-picker', 'ki-input');
+  const { width } = useWindowDimensions();
+  const daySize = Math.max(tokens['ki-control-size-touch'], tokens['ki-date-picker-day-size']);
+  const defaultPadding = tokens['ki-layout-spacing-sm'];
+  const defaultMargin = tokens['ki-layout-spacing-md'];
+  const remaining = Math.max(0, width - 7 * daySize);
+  const padding = Math.min(defaultPadding, remaining / 2);
+  const margin = Math.min(defaultMargin, remaining / 2 - padding);
+  const columnGap = Math.min(
+    tokens['ki-layout-spacing-xs'],
+    (remaining - 2 * (margin + padding)) / 6,
+  );
   const opener = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const grid = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -109,14 +121,13 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
     : options.chooseLabel;
 
   function dismiss() {
-    if (!presentation.active()) return;
+    if (!presentation.active()) return false;
     presentation.retire();
     setSession(undefined);
+    return true;
   }
   function apply(value: string) {
-    if (!presentation.active()) return;
-    dismiss();
-    field.commit(value);
+    if (dismiss()) field.commit(value);
   }
   function select(date: string) {
     if (!session || !presentation.active()) return;
@@ -155,6 +166,12 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         label={options.chooseLabel}
         closeLabel={options.cancelLabel}
         opener={opener}
+        panelStyle={{
+          marginStart: margin,
+          marginEnd: margin,
+          paddingStart: padding,
+          paddingEnd: padding,
+        }}
         initialFocus={initial}
         focusInitial={(target, list) => {
           const isCurrent = () => initial.current === target;
@@ -184,6 +201,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
             <DatePickerCalendar
               initialFocus={initial}
               gridRef={grid}
+              columnGap={columnGap}
               locale={locale}
               localeSource={supported ? (options.locale ?? supported) : locale}
               firstDayOfWeek={options.firstDayOfWeek}

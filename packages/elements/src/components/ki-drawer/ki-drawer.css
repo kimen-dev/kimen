@@ -159,7 +159,6 @@ slot {
   cursor: pointer;
 }
 
-[part="close"]:focus-visible,
 [part="body"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
@@ -226,5 +225,17 @@ slot {
   [part="handle"]::before {
     background-color: CanvasText;
     forced-color-adjust: none;
+  }
+}
+
+[part="close"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="close"]:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(0.98);
   }
 }

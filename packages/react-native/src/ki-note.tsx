@@ -70,7 +70,11 @@ export function KiNote(props: KiNoteProps): ReactElement {
             fontFamily: tokens['ki-note-font-family'],
             fontSize: tokens[`ki-note-${step}font-size`],
             lineHeight: tokens[`ki-note-${step}line-height`],
-            fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : size === 'sm'
+                ? undefined
+                : tokens['ki-typography-weight-body-normal'],
           }}
         >
           {children}

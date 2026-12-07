@@ -30,6 +30,7 @@ it('S15 provides a 44px summary without hover paint under coarse touch density',
     styles.textContent = tokensCss;
     document.head.append(styles);
     fixture.setAttribute('data-ki-density', 'touch');
+    fixture.style.setProperty('--ki-density-target-min', '56px');
     fixture.innerHTML = '<ki-details summary="Permissions">Invite users.</ki-details>';
     document.body.append(fixture);
 
@@ -38,7 +39,7 @@ it('S15 provides a 44px summary without hover paint under coarse touch density',
     await expect.poll(findSummary).not.toBeNull();
     const summary = findSummary();
     if (!summary) throw new Error('Missing summary');
-    expect(summary.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(summary.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
     const background = getComputedStyle(summary).backgroundColor;
     await userEvent.hover(summary);
     expect(summary.matches(':hover')).toBe(true);

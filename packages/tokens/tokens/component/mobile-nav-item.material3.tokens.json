@@ -21,7 +21,8 @@
         "$value": "{ki.surface.transparent}"
       },
       "radius": {
-        "$value": "{ki.space.zero}"
+        "$value": "{ki.space.zero}",
+        "$description": "Destination corner radius."
       },
       "margin-block": {
         "$value": "{ki.space.zero}"
@@ -34,6 +35,18 @@
       },
       "focus-radius": {
         "$value": "{ki.corner.control}"
+      },
+      "target-min": {
+        "$value": "{ki.navigation-bar.destination-target}",
+        "$description": "Minimum block and inline link target size."
+      },
+      "font-size": {
+        "$value": "{ki.typography.size.caption-1}",
+        "$description": "Destination label font size."
+      },
+      "icon-size": {
+        "$value": "{ki.glyph.size.md}",
+        "$description": "Destination glyph size."
       }
     }
   }

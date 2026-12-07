@@ -22,6 +22,11 @@ details {
 }
 
 summary {
+  --_ki-disclosure-focus-offset: var(--ki-focus-ring-offset);
+  --_ki-disclosure-focus-shadow: var(--_ki-onmars, var(--ki-focus-primary))
+    var(--_ki-material3, none);
+  --_ki-disclosure-hover-bg: var(--_ki-onmars, var(--ki-button-quaternary-neutral-hover-bg))
+    var(--_ki-material3, transparent);
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
@@ -32,17 +37,13 @@ summary {
   min-block-size: var(--ki-density-target-min);
   align-items: center;
   gap: var(--ki-reasoning-summary-gap);
-  cursor: pointer;
-  list-style: none;
+  border-radius: var(--_ki-onmars, var(--ki-button-xs-radius)) var(--_ki-material3, 0);
 }
 
-summary::-webkit-details-marker {
-  display: none;
-}
-
-summary:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
+@media (prefers-reduced-motion: no-preference) {
+  summary:is(:active, [data-ki-pressed]) {
+    transform: var(--_ki-onmars, scale(var(--ki-motion-scale-pressed))) var(--_ki-material3, none);
+  }
 }
 
 ki-icon {

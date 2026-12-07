@@ -29,6 +29,7 @@ a:focus-visible,
 ::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 /* Inline links flow with the paragraph. Standalone navigation has room
@@ -37,8 +38,8 @@ a:focus-visible,
 :host([underline="hover"]) ::slotted(a[href]) {
   display: inline-flex;
   align-items: center;
-  min-inline-size: var(--ki-density-target-min);
-  min-block-size: var(--ki-density-target-min);
+  min-inline-size: var(--_ki-link-target, var(--ki-density-target-min));
+  min-block-size: var(--_ki-link-target, var(--ki-density-target-min));
 }
 
 @media (hover: hover) {
@@ -93,5 +94,18 @@ slot[name="end"]::slotted(ki-icon) {
   a:focus-visible,
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-link-target: max(var(--ki-density-target-min), var(--ki-control-size-touch));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host([underline="hover"]) a[href]:is(:active, [data-ki-pressed]),
+  :host([underline="hover"]) ::slotted(a[href]:is(:active, [data-ki-pressed])) {
+    transform: scale(0.98);
   }
 }

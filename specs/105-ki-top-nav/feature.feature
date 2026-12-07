@@ -319,3 +319,15 @@ Feature: TopNav
       | theme      |
       | onmars     |
       | Material 3 |
+
+  # S43
+  Scenario: A phone-width app bar shows a long heading
+    Given an onmars app bar with Back and Share on a 320 pixel screen
+    When the user opens Manage workspace notifications
+    Then the full title fits alongside the available actions without being truncated
+
+  # S44
+  Scenario: The header surface and trigger use visible edges
+    Given an onmars header with collapsed primary navigation
+    When the user tabs to the navigation trigger
+    Then the trigger shows an outer ring and glow on the card surface

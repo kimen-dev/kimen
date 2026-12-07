@@ -3,7 +3,7 @@
     "file-upload": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Drop zone background at rest."
       },
       "fg": {
@@ -24,7 +24,7 @@
       "border": {
         "$type": "color",
         "$value": "{ki.outline.control}",
-        "$description": "Dashed boundary of the drop zone."
+        "$description": "Outline colour of the drop zone."
       },
       "border-width": {
         "$type": "dimension",
@@ -33,7 +33,7 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$description": "Drop zone corner radius."
       },
       "active": {
@@ -57,7 +57,7 @@
         "bg": {
           "$type": "color",
           "$value": "{ki.surface.s0}",
-          "$description": "Background of a file row and the field label."
+          "$description": "Background of a file row."
         },
         "fg": {
           "$type": "color",

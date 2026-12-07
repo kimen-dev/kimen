@@ -156,7 +156,7 @@ it('S8 announces the completed count and disables further loading on the same in
   expect(load).toHaveBeenCalledTimes(1);
 });
 
-it('S9 S10 S14 uses current-page ink, consistent action treatment and scaled targets', async () => {
+it('S9 S10 S14 S22 uses current-page ink, consistent action treatment and scaled targets', async () => {
   const size = Dimensions.get('window');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...size, fontScale: 2 });
   await renderData(<KiPagination {...page} />, groups, {
@@ -170,6 +170,7 @@ it('S9 S10 S14 uses current-page ink, consistent action treatment and scaled tar
   expect(hosts('View').map(styles)).toContainEqual(
     expect.objectContaining({ backgroundColor: '#674421' }),
   );
+  expect(styles(next()).backgroundColor).toBe(styles(findPage(6)).backgroundColor);
   expect(styles(first(next().queryAll((node) => node.type.startsWith('View')))).minHeight).toBe(
     styles(first(findPage(6).queryAll((node) => node.type.startsWith('View')))).minHeight,
   );

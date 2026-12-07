@@ -570,11 +570,6 @@
           }
         },
         "danger": {
-          "rest": {
-            "fg": {
-              "$value": "{ki.color.danger.800}"
-            }
-          },
           "hover": {
             "fg": {
               "$value": "{ki.color.danger.800}"
@@ -584,11 +579,6 @@
       },
       "ghost": {
         "neutral": {
-          "rest": {
-            "fg": {
-              "$value": "{ki.text.primary-on-primary-light}"
-            }
-          },
           "hover": {
             "fg": {
               "$value": "{ki.text.primary-on-primary-light}"
@@ -603,31 +593,10 @@
           }
         },
         "danger": {
-          "rest": {
-            "fg": {
-              "$value": "{ki.color.danger.800}"
-            }
-          },
           "hover": {
             "fg": {
               "$value": "{ki.color.danger.800}"
             }
-          }
-        }
-      },
-      "outline": {
-        "rest": {
-          "border": {
-            "$value": "{ki.outline.control-hover}"
-          }
-        }
-      }
-    },
-    "icon-button": {
-      "outline": {
-        "rest": {
-          "border": {
-            "$value": "{ki.outline.control-hover}"
           }
         }
       }

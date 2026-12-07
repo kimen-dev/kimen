@@ -171,6 +171,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-xs-height": {
         "default": null,
         "deprecatedSince": null,

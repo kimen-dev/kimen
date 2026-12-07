@@ -324,6 +324,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Not applicable | The notification center owns programmatic entry. |
 | S12 | Not applicable | The notification center owns the bell and the modal. |
 | S13 | Not applicable | The notification center owns the feed filters. |
+| S14 | Not applicable | The native notification feed owns the action and its nested surface. |
 
 ### ki-notification-center
 
@@ -342,6 +343,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Adapted | When the modal is ready it requests screen-reader focus on its named entry once. Stock React Native owns keyboard focus for generic controls. |
 | S12 | Not applicable | Moving to another React parent remounts the center. Replacing the bell on the same instance is covered by S9. |
 | S13 | Adapted | Native filter buttons keep their selected state and the platform owns hardware focus. On show, the modal leaves screen-reader focus alone if a filter already received focus or activation in that opening. |
+| S14 | Applies | The feed uses a smaller actionable-row corner within its native sheet. |
 
 ### ki-show-more
 

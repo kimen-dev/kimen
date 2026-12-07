@@ -4,6 +4,9 @@
       "radius": {
         "$value": "{ki.menu-layout.surface-radius}",
         "$description": "Material 3 anchored surface corner radius."
+      },
+      "field-bg": {
+        "$value": "{ki.surface.s2}"
       }
     }
   }

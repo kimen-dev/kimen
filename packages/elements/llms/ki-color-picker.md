@@ -42,6 +42,7 @@ and returns focus to the trigger.
 - `area-value-label` (string, default 'Saturation {saturation}%, brightness {brightness}%'): Accessible description template for the saturation and brightness group.
 - `brightness-label` (string, default 'Brightness'): Visible and accessible label of the brightness slider.
 - `choose-label` (string, default 'Choose a colour'): Placeholder until a colour is selected.
+- `custom-error` (string | undefined): Application validation message. A new user choice or form reset clears the error.
 - `disabled` (boolean, default false): Disable keyboard and pointer interaction.
 - `format` ("hex" | "hsl" | "oklch" | "rgb", default 'hex'): Representation used for changes and native form data.
 - `hue-label` (string, default 'Hue'): Visible and accessible label of the hue slider.
@@ -70,6 +71,8 @@ None.
 ## Events
 
 - `ki-change` (CustomEvent<{ value: string }>): A user committed a new colour.
+- `input` (Event): Composed input when the user commits a changed colour.
+- `change` (Event): Composed change after that commit.
 
 ## Methods
 
@@ -85,6 +88,7 @@ None.
 - `--ki-color-picker-thumb-radius`: Hue grip corners. Default: `var(--ki-switch-thumb-radius)`.
 - `--ki-color-picker-trigger-border`: Colour field outline. Default: `var(--ki-select-rest-border)`.
 - `--ki-color-picker-white`: Opaque white for the colour area. Default: `var(--ki-surface-white)`.
+- `--ki-control-size-touch`: Touch target size for controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-corner-control`: Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md. Default: `var(--ki-radius-md)`.
 - `--ki-corner-feature-tile-xs`: Corner radius of an extra-small square feature tile. Default: `var(--ki-radius-component-xs)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.

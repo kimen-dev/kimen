@@ -171,9 +171,9 @@ element if another request for the same tool replaces a pending one.
 - `--ki-checkbox-unchecked-rest-bg`: color used by the checkbox component for unchecked rest background. Default: `var(--ki-surface-s0)`.
 - `--ki-checkbox-unchecked-rest-border`: color used by the checkbox component for unchecked rest border. Default: `var(--ki-outline-control)`.
 - `--ki-confirmation-backdrop-filter`: Complete backdrop effect behind the confirmation. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-confirmation-bg`: Solid raised background of the confirmation prompt and summary. Default: `var(--ki-surface-s1)`.
+- `--ki-confirmation-bg`: Solid raised background of the confirmation prompt and summary. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-confirmation-bg-image`: Optional image painted over the solid confirmation background. Default: `var(--ki-surface-image-none)`.
-- `--ki-confirmation-border`: Boundary of the confirmation surface. Default: `var(--ki-outline-med-em)`.
+- `--ki-confirmation-border`: Boundary of the confirmation surface. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-confirmation-border-width`: Stroke width of the confirmation boundary. Default: `var(--ki-size-border-hairline)`.
 - `--ki-confirmation-fg`: Text on the confirmation surface. Default: `var(--ki-text-high-em)`.
 - `--ki-confirmation-gap`: Block separation between confirmation rows. Default: `var(--ki-space-xl)`.
@@ -181,12 +181,13 @@ element if another request for the same tool replaces a pending one.
 - `--ki-confirmation-heading-gap`: Gap between the question and tool identifier. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-confirmation-inline-gap`: Space between text and controls in a row. Default: `var(--ki-space-md)`.
 - `--ki-confirmation-padding`: Space between the prompt's edge and its content. Default: `var(--ki-space-3xl)`.
-- `--ki-confirmation-radius`: Corner radius of the confirmation surface. Default: `var(--ki-radius-big-component-xs)`.
+- `--ki-confirmation-radius`: Corner radius of the confirmation surface. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-big-component-xs)`.
 - `--ki-confirmation-supporting-fg`: Ink of the tool identifier and detail labels. Default: `var(--ki-text-supporting)`.
 - `--ki-corner-inline`: Small radius for an outline around inline content. Default: `var(--ki-radius-xxs)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-effect-component-primary-default-shadow`: Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -206,3 +207,4 @@ element if another request for the same tool replaces a pending one.
 - `--ki-typography-size-body-2`: semantic dimension for typography size body 2. Default: `var(--ki-font-size-body-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

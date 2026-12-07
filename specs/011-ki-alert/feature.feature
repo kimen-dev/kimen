@@ -300,3 +300,9 @@ Feature: Alert
     Then the icon is centred on the message's first line
     And "Retry" appears below the message in the text column
     And the message leaves room for the dismiss control at the top inline end
+
+  # S40
+  Scenario: The alert message uses the body text weight
+    Given an onmars alert with a message
+    When the alert appears
+    Then its message uses the onmars body text weight

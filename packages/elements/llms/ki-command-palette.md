@@ -76,12 +76,13 @@ The search matches characters in order, even when letters are omitted. Up and Do
 
 ## CSS custom properties
 
+- `--ki-badge-font-family`: font family used by the badge component for font family. Default: `var(--ki-typography-family-body)`.
 - `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
 - `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-command-palette-key-bg`: Keycap fill. Default: `var(--ki-surface-s2)`.
-- `--ki-command-palette-key-fg`: Keycap text. Default: `var(--ki-text-supporting)`.
+- `--ki-command-palette-key-bg`: Fill of the keyboard legend and Escape keycap. Default: `var(--ki-kbd-cap-bg)`.
+- `--ki-command-palette-key-fg`: Ink of the keyboard legend and Escape keycap. Default: `var(--ki-kbd-cap-fg)`.
 - `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-command-palette-panel-bg`: Modal surface. Default: `var(--ki-surface-raised)`.
@@ -90,6 +91,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-command-palette-results-max-size`: Results height limit. Default: `var(--ki-size-surface-xs)`.
 - `--ki-command-palette-search-height`: Search row height. Default: `var(--ki-button-xl-height)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-dialog-radius`: Dialog corner radius (20px). Increase it for larger dialogs. Default: onmars `var(--ki-radius-component-3xl)`, material3 `var(--ki-radius-big-component-lg)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
@@ -97,6 +99,9 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-rest-bg`: Resting field fill. It separates the input area from the page. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
+- `--ki-kbd-cap-border`: Keycap outline. Default: `var(--ki-outline-control)`.
+- `--ki-kbd-cap-radius`: Keycap corner. Default: `var(--ki-badge-xs-radius)`.
+- `--ki-kbd-cap-sm-min-size`: Small keycap minimum size. Default: `var(--ki-layout-spacing-4xl)`.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-5xl`: The 5xl spacing step for a stack or grid gap. Default: `var(--ki-space-5xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.

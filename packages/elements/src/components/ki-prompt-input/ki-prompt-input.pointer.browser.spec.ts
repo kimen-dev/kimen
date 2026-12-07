@@ -67,3 +67,18 @@ it('S18 enlarges attach and send targets when touch density is requested', async
     await media.emulateHoverCapability(null);
   }
 });
+
+it('uses 16px for typed drafts with a coarse pointer', async (context) => {
+  if (!(await media.emulateHoverCapability('none'))) {
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
+    return;
+  }
+  try {
+    fixture.innerHTML = '<ki-prompt-input label="Message"></ki-prompt-input>';
+    const draft = page.getByRole('textbox', { name: 'Message' });
+    await draft.fill('Ready');
+    expect(getComputedStyle(draft.element()).fontSize).toBe('16px');
+  } finally {
+    await media.emulateHoverCapability(null);
+  }
+});

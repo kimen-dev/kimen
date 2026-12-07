@@ -134,7 +134,10 @@ function sweepPlaceholders(profile, declarations, minRatio = MIN_RATIO) {
 const CONTROL_PAGE_SURFACES = ['--ki-surface-s0', '--ki-surface-s1', '--ki-surface-s2'];
 const BUTTON_PAGE_SURFACES = [...CONTROL_PAGE_SURFACES, '--ki-surface-s3', '--ki-surface-s4'];
 const BUTTON_SURFACE = /^--ki-(?:(?:icon-)?button-|fab-)/u;
+const BUTTON_REST_BG =
+  /(?:-rest-bg$|^--ki-fab(?:-menu-trigger|-menu-item)?(?:-primary|-surface)?-bg$)/u;
 const BUTTON_OUTLINE_BG = /^--ki-(?:icon-)?button-outline-(?:rest|hover)-bg$/u;
+const BUTTON_OUTLINE_REST_BG = /^--ki-(?:icon-)?button-outline-rest-bg$/u;
 
 // The assertion a bar-shaped readout actually needs: its filled part must be
 // readable against its unfilled part, because the boundary between them IS the
@@ -640,7 +643,7 @@ const BUTTON_TOGGLE_HOVER_PAIRS = ['button', 'icon-button'].flatMap((kind) =>
   [
     { surface: '--ki-button-toggle-unselected-bg', text: '--ki-button-toggle-unselected-fg' },
     { surface: '--ki-button-toggle-quiet-bg', text: '--ki-button-toggle-quiet-fg' },
-    { surface: '--ki-button-toggle-quiet-bg', text: '--ki-button-quaternary-neutral-rest-fg' },
+    { surface: '--ki-button-toggle-quiet-bg', text: '--ki-button-quaternary-neutral-hover-fg' },
   ].map((pair) => ({
     ...pair,
     wash: `--ki-${kind}-toggle-unselected-hover-overlay`,
@@ -648,9 +651,19 @@ const BUTTON_TOGGLE_HOVER_PAIRS = ['button', 'icon-button'].flatMap((kind) =>
   })),
 );
 
+function pressedOutlinePairs(pairs) {
+  return pairs
+    .filter(({ surface }) => BUTTON_OUTLINE_REST_BG.test(surface))
+    .map((pair) => ({ ...pair, pressed: true }));
+}
+
 function pairBackdrops(pair, fill) {
   if (fill.a < 1) {
-    if (BUTTON_SURFACE.test(pair.surface)) return BUTTON_PAGE_SURFACES;
+    if (BUTTON_SURFACE.test(pair.surface)) {
+      return !pair.pressed && BUTTON_REST_BG.test(pair.surface)
+        ? CONTROL_PAGE_SURFACES
+        : BUTTON_PAGE_SURFACES;
+    }
     if (pair.component === 'link' || pair.component === 'rating') return CONTROL_PAGE_SURFACES;
   }
   return ['--ki-surface-s0'];
@@ -672,8 +685,14 @@ function* paintedTextPairs(pairs, declarations) {
             : fill;
       const surface = wash === null ? base : compositeOver(wash, base);
       const washLabel = pair.wash === undefined ? '' : ` with ${pair.wash}`;
+      const state = pair.pressed ? ' while pressed' : '';
       const suffix = backdrops.length > 1 ? ` over ${backdrop}` : '';
-      yield { pair, text, surface, label: `${pair.text} on ${pair.surface}${washLabel}${suffix}` };
+      yield {
+        pair,
+        text,
+        surface,
+        label: `${pair.text} on ${pair.surface}${washLabel}${state}${suffix}`,
+      };
     }
   }
 }
@@ -695,8 +714,12 @@ function sweepButtonEdges(profile, declarations, pairs) {
     }
     // Outline makes the border part of the control's visible shape. Other
     // button hairlines and bevels are decorative; the text or glyph carries
-    // the action. Outline uses its rest paint while pressed.
+    // the action. Pressed outlines reuse the entire resting paint, so this
+    // edge check covers both states. The pressed label still covers s0–s4.
     for (const { surface } of outlines) {
+      if (BUTTON_REST_BG.test(surface) && !CONTROL_PAGE_SURFACES.includes(backdrop)) {
+        continue;
+      }
       const border = surface.replace(/-bg$/u, '-border');
       const fill = compositeOver(resolveColour(surface, declarations), page);
       const edge = compositeOver(resolveColour(border, declarations), fill);
@@ -730,7 +753,7 @@ function lengthInPx(value) {
 function sweepOpaqueSurfaces(profile, declarations) {
   const failures = [];
   for (const pair of componentPairs(declarations)) {
-    const alpha = parseColor(resolveCustomProperty(pair.surface, declarations)).a;
+    const alpha = resolveColour(pair.surface, declarations).a;
     if (
       STATE_WASH.test(pair.surface) &&
       alpha <= WASH_MAX_ALPHA &&
@@ -760,11 +783,12 @@ function sweepEnhancedContrast(profile, declarations) {
   // The semantic pairs this mode strengthens: high-emphasis text and enabled
   // supporting text. The med-em emphasis step itself is not one of them: the
   // disabled ink draws from it and stays as it is.
+  const pairs = componentPairs(declarations);
   const textPairs = [
     ...ENHANCED_TEXT_PAIRS,
     ...MOBILE_NAV_TEXT_PAIRS,
     ...DIAGRAM_TEXT_PAIRS,
-    ...componentPairs(declarations).filter((pair) => pair.minRatio === MIN_RATIO),
+    ...[...pairs, ...pressedOutlinePairs(pairs)].filter((pair) => pair.minRatio === MIN_RATIO),
     ...BUTTON_TOGGLE_HOVER_PAIRS.filter((pair) => pair.minRatio === MIN_RATIO),
   ];
   for (const { text, surface, label } of paintedTextPairs(textPairs, declarations)) {
@@ -949,6 +973,7 @@ function evaluateContext(profile, declarations, scheme, mode, exceptions) {
     ...MOBILE_NAV_STATE_PAIRS,
     ...DIAGRAM_MARK_PAIRS,
     ...swept,
+    ...pressedOutlinePairs(swept),
     ...BUTTON_TOGGLE_HOVER_PAIRS,
     ...icons,
     ...marks,

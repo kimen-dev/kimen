@@ -261,7 +261,7 @@ Feature: Card
     Given a user whose system prefers reduced motion
     When a card with media enters the page
     Then the card renders fully opaque in place without an entrance animation
-    And its hover elevation and media emphasis apply without transitions
+    And in onmars its passive surface stays flat when hovered
 
   # S10
   Scenario: The authored link owns navigation
@@ -502,3 +502,7 @@ Feature: Card
   so `prefers-reduced-motion` is not applicable.
 - An empty `<ki-card>` renders an empty surface; it is treated as an
   authoring mistake in catalog guidance, not an error state to handle.
+
+## Design derivation
+
+Card surfaces keep the Card elevation tokens. The primary action uses Button press feedback and adds its focus glow to the card shadow.

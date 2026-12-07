@@ -3,7 +3,7 @@
     "combobox": {
       "field": {
         "bg": {
-          "$value": "{ki.surface.raised}",
+          "$value": "{ki.input.rest.bg}",
           "$description": "Fill for the editable field."
         },
         "fg": {
@@ -88,6 +88,16 @@
         "fg": {
           "$value": "{ki.text.high-em}",
           "$description": "Text on the selected tag."
+        }
+      },
+      "option-selected": {
+        "bg": {
+          "$value": "{ki.list.item.selected-bg}",
+          "$description": "Selected option bg while another option is active."
+        },
+        "fg": {
+          "$value": "{ki.list.item.selected-fg}",
+          "$description": "Selected option fg while another option is active."
         }
       }
     }

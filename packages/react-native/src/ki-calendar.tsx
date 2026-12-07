@@ -136,6 +136,8 @@ interface DayProps {
   today: boolean;
   selected: boolean;
   month: boolean;
+  narrow: boolean;
+  minimumWidth: number;
   events: ParsedEvent[];
   formats: FormattedDates;
   time: Intl.DateTimeFormat;
@@ -153,6 +155,8 @@ function CalendarDay({
   today,
   selected,
   month,
+  narrow,
+  minimumWidth,
   events,
   formats,
   time,
@@ -194,7 +198,8 @@ function CalendarDay({
   const activate = () => {
     select(day);
   };
-  const more = calendar.moreLabel.replaceAll('{count}', number.format(moreCount));
+  const count = number.format(moreCount);
+  const more = calendar.moreLabel.replaceAll('{count}', count);
   const minimumDaySize = tokens['ki-calendar-cell-min-block'];
   const renderEvent = (event: ParsedEvent, compact: boolean) => {
     const timing = calendarEventTiming(event, day, time, calendar);
@@ -222,17 +227,19 @@ function CalendarDay({
               fill={eventFill}
               contrastInk={contrastInk}
             />
-            <Text
-              numberOfLines={compact ? 1 : undefined}
-              ellipsizeMode={compact ? 'tail' : undefined}
-              style={{
-                ...text,
-                color,
-                flexShrink: 1,
-              }}
-            >
-              {visible}
-            </Text>
+            {!(compact && narrow) && (
+              <Text
+                numberOfLines={compact ? 1 : undefined}
+                ellipsizeMode={compact ? 'tail' : undefined}
+                style={{
+                  ...text,
+                  color,
+                  flexShrink: 1,
+                }}
+              >
+                {visible}
+              </Text>
+            )}
           </>
         )}
       </Control>
@@ -243,8 +250,8 @@ function CalendarDay({
       role="cell"
       style={{
         flexGrow: 1,
-        flexBasis: minimumDaySize,
-        minWidth: minimumDaySize,
+        flexBasis: minimumWidth,
+        minWidth: minimumWidth,
         minHeight: minimumDaySize,
         borderWidth: hairline,
         borderColor,
@@ -361,7 +368,7 @@ function CalendarDay({
                   flexShrink: 1,
                 }}
               >
-                {more}
+                {narrow ? count : more}
               </Text>
             )}
           </Control>
@@ -387,6 +394,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     dateDeclared: Object.hasOwn(props, 'date'),
     viewDeclared: Object.hasOwn(props, 'view'),
   };
+  const [measuredGridWidth, setMeasuredGridWidth] = useState<number>();
   const [period, setPeriod] = useState(() => ({ ...input, date, view }));
   const sameDate = date === period.fromDate && input.dateDeclared === period.dateDeclared;
   const sameView = view === period.fromView && input.viewDeclared === period.viewDeclared;
@@ -431,9 +439,18 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     setPeriod({ ...input, date: day, view });
   };
   const gap = tokens['ki-layout-spacing-xs'];
-  const dayWidth = tokens['ki-calendar-cell-min-block'];
   const borderWidth = tokens['ki-control-border-width'];
-  const gridWidth = (mode === 'day' ? 1 : 7) * dayWidth;
+  const dayInset = borderWidth + tokens['ki-focus-ring-width'] + tokens['ki-focus-ring-offset'];
+  const dayWidth =
+    mode === 'month'
+      ? tokens['ki-layout-touch-target'] + 2 * dayInset
+      : tokens['ki-calendar-cell-min-block'];
+  const columns = mode === 'day' ? 1 : 7;
+  const gridWidth = columns * dayWidth;
+  const narrowMonth =
+    mode === 'month' &&
+    measuredGridWidth !== undefined &&
+    measuredGridWidth / columns < tokens['ki-calendar-cell-min-block'];
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
@@ -565,6 +582,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         <View
           accessibilityRole="grid"
           accessibilityLabel={title}
+          onLayout={(event) => {
+            setMeasuredGridWidth(event.nativeEvent.layout.width);
+          }}
           style={{ direction, minWidth: gridWidth, flexGrow: 1 }}
         >
           {mode !== 'day' && (
@@ -596,6 +616,8 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     today={day === today}
                     selected={day === anchor}
                     month={mode === 'month'}
+                    narrow={narrowMonth}
+                    minimumWidth={dayWidth}
                     events={eventsInDay(parsed, day)}
                     formats={formats}
                     time={time}

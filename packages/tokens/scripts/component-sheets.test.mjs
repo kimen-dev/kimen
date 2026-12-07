@@ -16,7 +16,7 @@ import {
   pick,
   pickModes,
   PUBLISHED_FOUNDATIONS,
-  tagSources,
+  tagTokens,
   unresolvedReferences,
 } from './component-sheets.mjs';
 import { compactTokenStylesheet, MODES, renderComponentStylesheet } from './theme-stylesheet.mjs';
@@ -110,12 +110,12 @@ test('S1 a tag sheet carries the sources of the tokens the tag reads, and no oth
     ['--ki-button-md-height', 'button'],
     ['--ki-alert-shell-bg', 'alert'],
   ]);
-  const sources = tagSources({
+  const sources = tagTokens({
     usage: usageOf({ 'ki-button': { tokens: ['--ki-button-md-height', '--ki-surface-s0'] } }),
     sourceOf,
     expressions: [],
   });
-  assert.deepEqual(sources.get('ki-button'), ['button']);
+  assert.deepEqual([...sources.get('ki-button')], ['--ki-button-md-height']);
 });
 
 test('S3 a tag sheet carries the sources of every tag it renders, transitively', () => {
@@ -125,7 +125,7 @@ test('S3 a tag sheet carries the sources of every tag it renders, transitively',
     ['--ki-button-md-height', 'button'],
     ['--ki-icon-size-md', 'icon'],
   ]);
-  const sources = tagSources({
+  const sources = tagTokens({
     usage: usageOf({
       'ki-pagination': { tokens: ['--ki-pagination-gap'], renders: ['ki-icon-button'] },
       'ki-icon-button': {
@@ -137,25 +137,31 @@ test('S3 a tag sheet carries the sources of every tag it renders, transitively',
     sourceOf,
     expressions: [],
   });
-  assert.deepEqual(sources.get('ki-pagination'), ['button', 'icon', 'icon-button', 'pagination']);
-  assert.deepEqual(sources.get('ki-icon'), ['icon']);
+  assert.deepEqual([...sources.get('ki-pagination')].sort(), [...sourceOf.keys()].sort());
+  assert.deepEqual([...sources.get('ki-icon')], ['--ki-icon-size-md']);
 });
 
 test('a source another source aliases, in any theme, travels with it', () => {
   const sourceOf = new Map([
     ['--ki-fab-menu-bg', 'fab-menu'],
     ['--ki-fab-bg', 'fab'],
+    ['--ki-fab-hover', 'fab'],
+    ['--ki-fab-mode-bg', 'fab'],
     ['--ki-card-bg', 'card'],
   ]);
-  const sources = tagSources({
+  const sources = tagTokens({
     usage: usageOf({ 'ki-fab-menu': { tokens: ['--ki-fab-menu-bg'] } }),
     sourceOf,
     expressions: [
       new Map([['--ki-fab-menu-bg', 'var(--ki-surface-s0)']]),
       new Map([['--ki-fab-menu-bg', 'var(--ki-fab-bg)']]),
+      new Map([['--ki-fab-bg', 'var(--ki-fab-mode-bg, transparent)']]),
     ],
   });
-  assert.deepEqual(sources.get('ki-fab-menu'), ['fab', 'fab-menu']);
+  assert.deepEqual(
+    [...sources.get('ki-fab-menu')],
+    ['--ki-fab-menu-bg', '--ki-fab-bg', '--ki-fab-mode-bg'],
+  );
 });
 
 test('a name cut by a template literal stands for every token with that prefix', () => {
@@ -163,12 +169,12 @@ test('a name cut by a template literal stands for every token with that prefix',
     ['--ki-layout-spacing-md', 'layout'],
     ['--ki-stack-gap', 'stack'],
   ]);
-  const sources = tagSources({
+  const sources = tagTokens({
     usage: usageOf({ 'ki-grid': { tokens: ['--ki-layout-spacing-'] } }),
     sourceOf,
     expressions: [],
   });
-  assert.deepEqual(sources.get('ki-grid'), ['layout']);
+  assert.deepEqual([...sources.get('ki-grid')], ['--ki-layout-spacing-md']);
 });
 
 test('a render cycle ends, and every tag in it gets the whole cycle', () => {
@@ -176,7 +182,7 @@ test('a render cycle ends, and every tag in it gets the whole cycle', () => {
     ['--ki-tree-gap', 'tree'],
     ['--ki-tree-item-gap', 'tree-item'],
   ]);
-  const sources = tagSources({
+  const sources = tagTokens({
     usage: usageOf({
       'ki-tree': { tokens: ['--ki-tree-gap'], renders: ['ki-tree-item'] },
       'ki-tree-item': { tokens: ['--ki-tree-item-gap'], renders: ['ki-tree'] },
@@ -184,14 +190,14 @@ test('a render cycle ends, and every tag in it gets the whole cycle', () => {
     sourceOf,
     expressions: [],
   });
-  assert.deepEqual(sources.get('ki-tree'), ['tree', 'tree-item']);
-  assert.deepEqual(sources.get('ki-tree-item'), ['tree', 'tree-item']);
+  assert.deepEqual([...sources.get('ki-tree')], ['--ki-tree-gap', '--ki-tree-item-gap']);
+  assert.deepEqual([...sources.get('ki-tree-item')], ['--ki-tree-item-gap', '--ki-tree-gap']);
 });
 
 test('rendering a tag that is not a component fails', () => {
   assert.throws(
     () =>
-      tagSources({
+      tagTokens({
         usage: usageOf({ 'ki-a': { renders: ['ki-missing'] } }),
         sourceOf: new Map(),
         expressions: [],

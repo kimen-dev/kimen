@@ -219,6 +219,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S19 | Adapted | Authored native Kimen controls inherit the pagination theme treatment. A current link uses the current-page fill and ink. |
 | S20 | Not applicable | Native rendering requires JavaScript. |
 | S21 | Adapted | Fragments contribute each of their children independently. A supplied child stays present until removed or hidden with `usePaginationSlotPresence(false)`. Generated controls return when no child remains present. The web uses its DOM slot contract. |
+| S22 | Adapted | Native arrows and numbers use common quaternary control paint. |
 
 ### ki-calendar
 
@@ -240,6 +241,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
 | S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
+| S15 | Adapted | Narrow native month columns show dots and the overflow count. Full action names are available and overflow opens inline. |
 
 ### ki-calendar-event
 
@@ -261,6 +263,8 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
 | S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
+| S15 | Applies | The calendar represents visible event declarations by their marks in narrow month columns. |
+
 
 ### ki-pagination landmarks
 

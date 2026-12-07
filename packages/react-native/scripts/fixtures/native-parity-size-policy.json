@@ -2,17 +2,17 @@
   "./genui/all": {
     "main": 200379,
     "train": {
-      "mergedCap": 235345,
-      "bundled": 227478,
-      "pinned": 235990
+      "mergedCap": 236054,
+      "bundled": 228523,
+      "pinned": 237053
     }
   },
   "genui:ten-tag-app": {
     "main": 119152,
     "train": {
-      "mergedCap": 121244,
-      "bundled": 124594,
-      "pinned": 128436
+      "mergedCap": 128500,
+      "bundled": 124702,
+      "pinned": 128576
     }
   },
   "./ki-badge": {
@@ -237,7 +237,12 @@
     }
   },
   "./ki-mobile-nav-item": {
-    "main": 2912
+    "main": 2912,
+    "train": {
+      "mergedCap": 2912,
+      "bundled": 2905,
+      "pinned": 2947
+    }
   },
   "./ki-message": {
     "main": 5843
@@ -797,9 +802,9 @@
   "./ki-calendar": {
     "main": 11493,
     "train": {
-      "mergedCap": 12014,
-      "bundled": 12413,
-      "pinned": 12593
+      "mergedCap": 12657,
+      "bundled": 12530,
+      "pinned": 12743
     }
   },
   "./ki-format-number": {
@@ -837,9 +842,9 @@
   "./ki-date-picker": {
     "main": 13996,
     "train": {
-      "mergedCap": 14816,
-      "bundled": 14510,
-      "pinned": 14899
+      "mergedCap": 14963,
+      "bundled": 14645,
+      "pinned": 15062
     }
   },
   "./ki-time-input": {

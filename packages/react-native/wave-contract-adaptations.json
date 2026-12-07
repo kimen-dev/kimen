@@ -23,6 +23,11 @@
         "firesWhen": "After the user commits a different option or selection.",
         "reason": "The native callback carries the value that listeners read from the web control.",
         "type": "{ value: string | string[] }"
+      },
+      "input": {
+        "firesWhen": "Immediately before onChange for a committed option or selection.",
+        "reason": "The native callback carries the selection that listeners read from the web control.",
+        "type": "{ value: string | string[] }"
       }
     }
   },

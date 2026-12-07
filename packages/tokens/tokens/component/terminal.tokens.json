@@ -3,7 +3,7 @@
     "terminal": {
       "bg": {
         "$type": "color",
-        "$value": "{ki.code.bg}",
+        "$value": "{ki.card.bg}",
         "$description": "Transcript surface."
       },
       "fg": {

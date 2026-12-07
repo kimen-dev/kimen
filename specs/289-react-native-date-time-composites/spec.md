@@ -87,6 +87,7 @@ Feature: Native date and time composites
 | S27 | Applies | Both disabled month actions use the increased-contrast disabled-ink token. |
 | S28 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S29 | Not applicable | Native applies registered subdivision data locally without a deferred browser redraw during a press. |
+| S30 | Adapted | The native input and change callbacks receive the ISO date once per commit. |
 
 ### ki-time-input
 
@@ -118,3 +119,4 @@ Feature: Native date and time composites
 | S5 | Adapted | The generated gap token sets the grid spacing. |
 | S6 | Applies | Changing zone regroups dates across midnight. |
 | S7 | Applies | Confirm reports the selected appointment's original start. |
+| S8 | Adapted | The user activates a day and can find all booked times as disabled options. |

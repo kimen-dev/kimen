@@ -2,8 +2,8 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-confirmation-bg": "#f9f7f4",
-  "ki-confirmation-border": "rgba(24, 22, 19, 0.16)",
+  "ki-confirmation-bg": "#ffffff",
+  "ki-confirmation-border": "rgba(24, 22, 19, 0.1)",
   "ki-confirmation-border-width": 1,
   "ki-confirmation-details-column-gap": 12,
   "ki-confirmation-details-row-gap": 4,
@@ -13,10 +13,10 @@ const data = { base: [{
   "ki-confirmation-heading-gap": 4,
   "ki-confirmation-inline-gap": 8,
   "ki-confirmation-padding": 16,
-  "ki-confirmation-radius": 16,
+  "ki-confirmation-radius": 14,
   "ki-confirmation-supporting-fg": "#5e5953",
-}, {}], dark: [{"ki-confirmation-bg":"#22201d","ki-confirmation-border":"rgba(255, 250, 240, 0.16)","ki-confirmation-fg":"#edebe7","ki-confirmation-supporting-fg":"#bfbcb6"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-confirmation-supporting-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-confirmation-supporting-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-confirmation-bg":"#22201d","ki-confirmation-border":"rgba(255, 250, 240, 0.10)","ki-confirmation-fg":"#edebe7","ki-confirmation-supporting-fg":"#bfbcb6"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-confirmation-border":"#0000007a","ki-confirmation-supporting-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-confirmation-border":"#ffffff7a","ki-confirmation-supporting-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-confirmation", data);

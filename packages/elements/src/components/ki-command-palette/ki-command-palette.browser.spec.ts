@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:196-ki-command-palette
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -294,6 +296,60 @@ it.each([
   }
 });
 
+it('S12: draws every keyboard hint with the same keycap and keeps the localized Escape label', async () => {
+  const palette = mount();
+  palette.escapeLabel = 'Escape';
+  palette.style.setProperty('--key-test-radius', '3px');
+  const style = document.createElement('style');
+  style.textContent = 'ki-command-palette::part(key) { border-radius: var(--key-test-radius); }';
+  fixture.prepend(style);
+  palette.open = true;
+  await expect.element(page.getByRole('button', { name: 'Close, Escape' })).toBeVisible();
+  const root = palette.shadowRoot;
+  if (!root) throw new Error('Missing palette shadow root');
+  const caps = (selector: string) => [
+    ...root.querySelectorAll(`${selector} kbd[part="key"]`),
+    ...[...root.querySelectorAll(`${selector} ki-kbd`)].flatMap((shortcut) => [
+      ...(shortcut.shadowRoot?.querySelectorAll('kbd[part="key"]') ?? []),
+    ]),
+  ];
+  await expect
+    .poll(() => caps('[part="search"]').map((key) => key.textContent))
+    .toEqual(['Escape']);
+  await expect
+    .poll(() =>
+      caps('[part="footer"]').map(
+        (key) => key.querySelector('[aria-hidden="true"]')?.textContent ?? key.textContent,
+      ),
+    )
+    .toEqual(['Escape', '↑', '↓', '↵']);
+  const commands = caps('[part="option"]');
+  const legend = [...caps('[part="search"]'), ...caps('[part="footer"]')];
+  expect(commands.length).toBeGreaterThan(0);
+  const reference = commands[0];
+  if (!reference) throw new Error('Missing command shortcut');
+  for (const key of [...legend, ...commands]) {
+    const computed = getComputedStyle(key);
+    expect(computed.backgroundColor).toBe(getComputedStyle(reference).backgroundColor);
+    expect(computed.color).toBe(getComputedStyle(reference).color);
+    expect(computed.minBlockSize).toBe('18px');
+    expect(computed.borderBlockEndWidth).toBe('2px');
+    expect(computed.borderStartStartRadius).toBe('3px');
+  }
+  fixture.style.setProperty('--ki-kbd-cap-bg', '#123456');
+  fixture.style.setProperty('--ki-kbd-cap-fg', '#fedcba');
+  fixture.style.setProperty('--ki-command-palette-key-bg', '#654321');
+  fixture.style.setProperty('--ki-command-palette-key-fg', '#abcdef');
+  for (const key of legend) {
+    expect(getComputedStyle(key).backgroundColor).toBe('rgb(101, 67, 33)');
+    expect(getComputedStyle(key).color).toBe('rgb(171, 205, 239)');
+  }
+  for (const key of commands) {
+    expect(getComputedStyle(key).backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(getComputedStyle(key).color).toBe('rgb(254, 220, 186)');
+  }
+});
+
 it('S13: aligns labels across commands with and without icons', async () => {
   const palette = mount();
   palette.commands = [
@@ -320,4 +376,14 @@ it('S13: starts every label at the list padding when the commands have no icons'
   const start = row.getBoundingClientRect().left;
   const padding = Number.parseFloat(getComputedStyle(row).paddingInlineStart);
   expect(overview.element().getBoundingClientRect().left).toBeCloseTo(start + padding, 0);
+});
+
+it('S14 paints a complete outer ring when the search receives keyboard focus', async () => {
+  const palette = mount();
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(combobox());
+  const search = required(palette.shadowRoot?.querySelector('[part="search"]'));
+  expectFocusRing(search);
+  expect(Number.parseFloat(getComputedStyle(search).borderStartStartRadius)).toBeGreaterThan(0);
 });

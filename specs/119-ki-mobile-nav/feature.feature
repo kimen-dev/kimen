@@ -54,8 +54,8 @@ Feature: Mobile navigation keeps the main destinations visible
   Scenario: The onmars bar shares the sidebar's current destination treatment
     Given the onmars theme and Home current in both mobile navigation and the sidebar
     When the fixed or floating bar is displayed
-    Then the whole Home link has the same background, ink and corner radius as the current sidebar row
-    And the icon has no separate fill or outline
+    Then the whole Home link has the same background and ink as the current sidebar row
+    And the unfilled and unoutlined icon sits above an 11 CSS pixel label
     And the floating bar uses the card corner radius and level-three elevation
 
   # S9
@@ -63,7 +63,7 @@ Feature: Mobile navigation keeps the main destinations visible
     Given the onmars theme and an available destination other than the current page
     When the reader hovers over or presses that destination
     Then the whole destination uses the sidebar's hover background and ink
-    And the change uses a fast transition unless reduced motion is preferred
+    And colour, shadow and scale use a fast transition unless reduced motion is preferred
 
   # S10
   Scenario: Material 3 retains the current icon pill and floating bar shape
@@ -107,3 +107,9 @@ Feature: Mobile navigation keeps the main destinations visible
     Given a mobile navigation bar with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S16
+  Scenario: Floating destinations respond to density
+    Given an onmars floating navigation bar
+    When the user sets compact density
+    Then the destinations shrink by eight pixels and keep their targets separate

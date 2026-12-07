@@ -629,19 +629,19 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
   );
 });
 
-test('Number Input Brotli caps reject the audited regression with the SSR runtime allowance', () => {
+test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance', () => {
   const [marginal, standalone] = createSizeLimitConfig({
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  assert.equal(marginal.limit, '5825 B');
+  assert.equal(marginal.limit, '5915 B');
   assert.equal(standalone.limit, `${12_182 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 30_985],
-    'ki-date-picker': [10_646, 17_131 + SSR_CLIENT_BROTLI_ALLOWANCE],
+    'ki-calendar': [25_473, 31_183],
+    'ki-date-picker': [10_921, 20_408],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };

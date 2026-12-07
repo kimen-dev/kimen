@@ -99,7 +99,7 @@ describe('renderUiSpec — bound actions fire on the declared activation event',
 
   it('routes only a Combobox commit and reports the current multiple selection', () => {
     const entry = builtIn.components['ki-combobox'];
-    expect(Object.keys(entry?.events ?? {})).toEqual(['change', 'ki-input']);
+    expect(Object.keys(entry?.events ?? {})).toEqual(['change', 'input', 'ki-input']);
     expect(entry?.activationEvent).toBe('change');
     const extended = createCatalog(
       {

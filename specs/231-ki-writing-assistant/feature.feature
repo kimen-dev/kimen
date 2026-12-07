@@ -54,3 +54,9 @@ Feature: Review suggestions and keep writing history
     When the user opens the writing assistant
     Then assistive technology announces the suggestions as the "Writing assistant" menu
     And the editor has no prohibited naming attributes
+
+  # S10
+  Scenario: An accepted rewrite discloses its provenance
+    Given the assistant has applied an accepted rewrite
+    When the writer opens Generated
+    Then the named provenance popover explains the source of the text

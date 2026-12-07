@@ -26,7 +26,7 @@
         "$description": "Calendar popup elevation."
       },
       "radius": {
-        "$value": "{ki.corner.calendar-surface}",
+        "$value": "{ki.popover.radius}",
         "$description": "Calendar popup corner radius."
       },
       "day-size": {
@@ -90,7 +90,7 @@
         "$description": "Family of the calendar month heading."
       },
       "field-bg": {
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.input.rest.bg}",
         "$description": "Fill of the text field."
       },
       "field-fg": {

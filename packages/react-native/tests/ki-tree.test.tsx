@@ -12,7 +12,7 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
-import { state, styles } from './support.js';
+import { hosts, state, styles } from './support.js';
 
 const actOn = async (label: string, actionName: string) => {
   await fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
@@ -288,4 +288,14 @@ it('[122 S20] two activations of the branch label close it and leave its label n
   expect(screen.queryByText('README')).toBeNull();
   expect(state(branch()).expanded).toBe(false);
   expect(label().props.selectable).not.toBe(true);
+});
+
+it('[122 S29] paints the native tree on the onmars card surface', async () => {
+  await renderNavigation(
+    <KiTree>
+      <KiTreeItem itemKey="source">Source</KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  expect(hosts('View').map(styles)).toContainEqual(expect.objectContaining({ borderRadius: 14 }));
 });

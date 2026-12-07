@@ -1,9 +1,10 @@
 let nextDescriptionId = 0;
 
 /** ARIA ID references stay in their own tree, so mirror the bubble's text in light DOM. */
-export function createTooltipDescription(host: HTMLElement): HTMLSpanElement {
-  const root = host.getRootNode() as Document | ShadowRoot;
-  const description = host.ownerDocument.createElement('span');
+export function createTooltipDescription(root: Document | ShadowRoot): HTMLSpanElement {
+  const description = (root instanceof ShadowRoot ? root.ownerDocument : root).createElement(
+    'span',
+  );
   do {
     description.id = `ki-tooltip-description-${String(++nextDescriptionId)}`;
   } while (root.getElementById(description.id));

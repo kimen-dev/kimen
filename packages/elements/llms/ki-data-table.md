@@ -166,6 +166,8 @@ None.
 
 ## CSS custom properties
 
+- `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.
+- `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-data-table-bulk-bg`: Bulk actions surface. Default: `var(--ki-table-row-selected-bg)`.
 - `--ki-data-table-bulk-fg`: Bulk actions ink. Default: `var(--ki-table-row-selected-fg)`.
 - `--ki-data-table-bulk-radius`: Bulk actions corner. Default: `var(--ki-radius-component-md)`.
@@ -177,6 +179,8 @@ None.
 - `--ki-data-table-trend-inline-size`: Width of a trend cell's line. Default: `var(--ki-layout-spacing-19xl)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.
 - `--ki-table-backdrop-filter`: Complete filter applied behind the frame. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-table-bg`: Table frame and caption surface. Default: `var(--ki-surface-s0)`.
@@ -186,7 +190,7 @@ None.
 - `--ki-table-caption-font-family`: Typeface of the native table caption. Default: `var(--ki-typography-family-heading)`.
 - `--ki-table-cell-padding-inline`: Horizontal space inside cells. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-table-fg`: Primary record and caption ink. Default: `var(--ki-text-high-em)`.
-- `--ki-table-focus-radius`: Corner radius of the sort button focus ring. Default: `var(--ki-corner-inline)`.
+- `--ki-table-focus-radius`: Corner radius of the sort button focus ring. Default: onmars `var(--ki-button-xs-radius)`, material3 `var(--ki-corner-inline)`.
 - `--ki-table-focus-ring-color`: Keyboard focus outline ink. Default: `var(--ki-focus-ring-color)`.
 - `--ki-table-focus-ring-offset`: Space between a focus outline and its control. Default: `var(--ki-focus-ring-offset)`.
 - `--ki-table-focus-ring-width`: Keyboard focus outline stroke. Default: `var(--ki-focus-ring-width)`.

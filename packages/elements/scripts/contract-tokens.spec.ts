@@ -89,7 +89,10 @@ describe('component contract token tables', () => {
     const document = await readFile(new URL('llms/ki-button.md', packageRoot), 'utf8');
     expect(document).toContain('## CSS custom properties by variant and state');
     expect(document).toContain(
-      '| outline | — | rest | `--ki-button-outline-rest-border` | onmars `var(--ki-outline-control-hover)`, material3 `var(--ki-outline-control)` |',
+      '| outline | — | rest | `--ki-button-outline-rest-border` | `var(--ki-outline-control)` |',
+    );
+    expect(document).toContain(
+      '| outline | — | hover | `--ki-button-outline-hover-border` | `var(--ki-outline-control-hover)` |',
     );
     expect(document).toContain(
       '| outline | — | selected | `--ki-button-outline-selected-bg` | `var(--ki-surface-inverse-white)` |',

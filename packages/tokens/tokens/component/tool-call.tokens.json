@@ -2,7 +2,7 @@
   "ki": {
     "tool-call": {
       "bg": {
-        "$value": "{ki.surface.raised}",
+        "$value": "{ki.card.bg}",
         "$type": "color",
         "$description": "Solid background of the call disclosure."
       },
@@ -32,7 +32,7 @@
         "$description": "Width of the disclosure frame."
       },
       "radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$type": "dimension",
         "$description": "Corners of the disclosure surface."
       },

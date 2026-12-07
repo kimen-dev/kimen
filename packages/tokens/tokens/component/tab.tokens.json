@@ -50,8 +50,8 @@
             "$description": "Label color of the selected tab on hover. Defaults to high-emphasis neutral text."
           },
           "bg": {
-            "$value": "{ki.transparent-inverse}",
-            "$description": "Fill of a selected tab on hover. Transparent by default."
+            "$value": "{ki.button.quaternary.neutral.hover.bg}",
+            "$description": "Neutral fill of a hovered selected tab."
           }
         },
         "active": {
@@ -60,7 +60,7 @@
             "$description": "Label color of the selected tab while pressed. Defaults to high-emphasis neutral text."
           },
           "bg": {
-            "$value": "{ki.transparent-inverse}",
+            "$value": "{ki.button.quaternary.neutral.hover.bg}",
             "$description": "Fill of a selected tab while pressed. Transparent by default."
           }
         },
@@ -92,7 +92,7 @@
             "$description": "Hovered label color of an unselected tab. Increase emphasis relative to rest."
           },
           "bg": {
-            "$value": "{ki.transparent-inverse}",
+            "$value": "{ki.button.quaternary.neutral.hover.bg}",
             "$description": "Fill of a unselected tab on hover. Transparent by default."
           }
         },
@@ -102,7 +102,7 @@
             "$description": "Label color of an unselected tab while pressed. The default matches hover."
           },
           "bg": {
-            "$value": "{ki.transparent-inverse}",
+            "$value": "{ki.button.quaternary.neutral.hover.bg}",
             "$description": "Fill of a unselected tab while pressed. Transparent by default."
           }
         },

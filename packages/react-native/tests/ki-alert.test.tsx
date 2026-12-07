@@ -17,7 +17,7 @@ const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-ale
 const message = 'Storage is almost full.';
 const card = () => first(hosts('View').filter((node) => styles(node).boxShadow !== undefined));
 
-it('S1 S2 S5 S20 S26 exposes the heading and message with token-backed card and tone fallbacks', async () => {
+it('S1 S2 S5 S20 S26 S40 exposes the heading and message with token-backed card and tone fallbacks', async () => {
   const view = await renderOverlay(
     <KiAlert heading="Storage" tone="warning">
       {message}
@@ -25,6 +25,7 @@ it('S1 S2 S5 S20 S26 exposes the heading and message with token-backed card and 
   );
   expect(screen.getByText('Storage')).toBeOnTheScreen();
   expect(screen.getByText(message)).toBeOnTheScreen();
+  expect(styles(screen.getByText(message)).fontWeight).toBe(500);
   const colors = [styles(card()).backgroundColor];
   for (const tone of ['info', 'success', 'danger', 'neutral', 'unknown']) {
     await view.rerender(overlayTheme(<KiAlert tone={tone}>{message}</KiAlert>));

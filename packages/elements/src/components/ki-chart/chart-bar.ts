@@ -2,6 +2,7 @@ import type { ChartPlot } from './chart-plot';
 import { svg } from './chart-svg';
 import { plotFrame, XTicks, YGrid } from './chart-axes';
 import { chartColor } from './chart-data';
+import { wrapLabel } from './chart-label';
 import { numericAxis, type PlotContext, type PlotTarget } from './chart-layout';
 import { extent, magnitudeOf, stackSegments } from './chart-math';
 
@@ -18,8 +19,9 @@ export function drawBar(
   stacked: boolean,
   highlight?: string,
   additionalMeasures: readonly number[] = [],
+  minTargetSize = 24,
 ): ChartPlot & { measureAt: (value: number) => number } {
-  const { bands, series, rtl, height, xText, yText, yTick } = context;
+  const { bands, series, rtl, xText, yText, yTick } = context;
   const measures = bands.flatMap((band) => band.values.map(({ value }) => value));
   const exceedsRange =
     stacked &&
@@ -58,19 +60,31 @@ export function drawBar(
     ],
     true,
   );
-  const initialFrame = plotFrame({ ...context, yTick: tick }, domain);
-  const minPlotWidth = bands.length * 24;
+  const labels = bands.map(({ category }) => xText(category));
+  const labelUnit = 11;
+  const labelSpace = Math.min(
+    context.width * 0.38,
+    labels.reduce((max, label) => Math.max(max, label.length * labelUnit + 12), 24),
+  );
+  // SVG 1.1 cannot wrap text. Reuse the static ranking's grapheme-aware splitter.
+  const limit = Math.max(1, Math.floor((labelSpace - 12) / labelUnit));
+  const segmenter =
+    horizontal && typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter(context.locale)
+      : undefined;
+  const wrapped = horizontal ? labels.map((label) => wrapLabel(label, limit, segmenter)) : [];
+  const row = Math.max(28, minTargetSize, ...wrapped.map((lines) => lines.length * 14 + 4));
+  const height = horizontal ? Math.max(context.height, 39 + bands.length * row) : context.height;
+  const initialFrame = plotFrame({ ...context, height, yTick: tick }, domain);
+  const minPlotWidth = bands.length * minTargetSize;
   const width =
     !horizontal && Math.abs(initialFrame.end - initialFrame.start) < minPlotWidth
       ? minPlotWidth + initialFrame.labelSpace + 12
       : context.width;
   const frame =
-    width === context.width ? initialFrame : plotFrame({ ...context, width, yTick: tick }, domain);
-  const labels = bands.map(({ category }) => xText(category));
-  const labelSpace = Math.min(
-    width * 0.38,
-    labels.reduce((max, label) => Math.max(max, label.length * 7 + 9), 24),
-  );
+    width === context.width
+      ? initialFrame
+      : plotFrame({ ...context, width, height, yTick: tick }, domain);
   const horizontalAxis = numericAxis(
     domain,
     rtl ? [width - labelSpace, 12] : [labelSpace, width - 12],
@@ -173,7 +187,7 @@ export function drawBar(
             'g',
             { key: value },
             svg('line', {
-              class: value === 0 ? 'axis' : 'grid',
+              class: value === 0 ? 'axis' : 'grid horizontal-value-grid',
               x1: measure(value),
               x2: measure(value),
               y1: frame.top,
@@ -186,18 +200,20 @@ export function drawBar(
             ),
           ),
         ),
-        labels.map((label, index) =>
-          svg(
-            'text',
-            {
-              key: index,
-              class: 'tick',
-              x: rtl ? width - labelSpace + 8 : labelSpace - 8,
-              y: bandCenter(index),
-              dy: '.32em',
-              'text-anchor': 'end',
-            },
-            label,
+        wrapped.map((lines, index) =>
+          lines.map((line, ordinal) =>
+            svg(
+              'text',
+              {
+                key: `${String(index)}:${String(ordinal)}`,
+                class: 'tick',
+                x: rtl ? width - labelSpace + 8 : labelSpace - 8,
+                y: bandCenter(index) + (ordinal - (lines.length - 1) / 2) * 14,
+                dy: '.32em',
+                'text-anchor': 'end',
+              },
+              line,
+            ),
           ),
         ),
       )
@@ -210,5 +226,5 @@ export function drawBar(
           y: height - 6,
         }),
       );
-  return { marks, targets, grid, width, measureAt: (value) => measure(value / divisor) };
+  return { marks, targets, grid, width, height, measureAt: (value) => measure(value / divisor) };
 }

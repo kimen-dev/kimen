@@ -32,6 +32,38 @@ function calendar(attributes = '') {
   return fixture.firstElementChild as HTMLElement;
 }
 
+it.each(['month', 'week', 'day'].flatMap((view) => ['ltr', 'rtl'].map((dir) => ({ view, dir }))))(
+  'clips filled $dir $view cells inside all four grid corners',
+  async ({ view, dir }) => {
+    const element = calendar(`view="${view}" dir="${dir}"`);
+    const gridLocator = page.getByRole('grid');
+    await expect.element(gridLocator).toBeVisible();
+    const grid = gridLocator.element();
+    const shadow = element.shadowRoot;
+    if (!shadow) throw new Error('Missing calendar shadow root');
+    const rows = [...grid.querySelectorAll('[role="row"]')];
+    for (const [row, blockSign] of [
+      [rows[0], 1],
+      [rows.at(-1), -1],
+    ] as const) {
+      const { left, right, top, bottom } = grid.getBoundingClientRect();
+      const style = getComputedStyle(grid);
+      const inset = Number.parseFloat(style.borderBlockStartWidth) + 1;
+      for (const [x, inlineSign] of [
+        [left, 1],
+        [right, -1],
+      ] as const) {
+        const y = blockSign === 1 ? top : bottom;
+        const sample = (offset: number) =>
+          shadow.elementFromPoint(x + inlineSign * offset, y + blockSign * offset);
+        const cell = sample(inset + 8)?.closest('[role="columnheader"], [role="gridcell"]');
+        expect(cell?.parentElement).toBe(row);
+        expect(sample(inset)?.closest('[role="columnheader"], [role="gridcell"]')).toBeFalsy();
+      }
+    }
+  },
+);
+
 it('S1: Next requests the next visible month', async () => {
   const element = calendar();
   const requested = vi.fn<(event: Event) => void>();
@@ -255,7 +287,7 @@ it.each(['month', 'week', 'day'] as const)(
   async (view) => {
     const element = calendar(`view="${view}"`) as HTMLKiCalendarElement;
     const title = 'Release review with the distributed engineering team';
-    element.style.inlineSize = '320px';
+    element.style.inlineSize = view === 'month' ? '720px' : '320px';
     element.events = [{ id: 'release', title, start: '2026-11-18T14:30', calendar: 'Engineering' }];
     const visible = view === 'month' ? `14:30 ${title}` : `${title}, 14:30, Engineering`;
     const details = view === 'month' ? ', Engineering' : '';
@@ -276,3 +308,20 @@ it.each(['month', 'week', 'day'] as const)(
     }
   },
 );
+
+it('S15 shows dots and a compact count at 320px with complete accessible names', async () => {
+  const element = calendar('style="inline-size: 320px"');
+  const event = page.getByRole('button', { name: /14:30 Release review/ });
+  await expect.element(event).toBeVisible();
+  expect(event.element().querySelector('.dot')?.checkVisibility()).toBe(true);
+  expect(event.element().querySelector('.compact-label')?.checkVisibility()).toBe(false);
+  const more = page.getByRole('button', { name: '+1 more' });
+  await expect.element(more).toBeVisible();
+  expect(more.element().querySelector('.more-count')?.checkVisibility()).toBe(true);
+  await more.click();
+  await expect.element(page.getByRole('button', { name: /Retro.*16:00/ })).toBeVisible();
+  element.style.inlineSize = '1000px';
+  await expect
+    .poll(() => event.element().querySelector('.compact-label')?.checkVisibility())
+    .toBe(true);
+});

@@ -405,15 +405,32 @@ button[data-ki-button]:where(:not([hidden])) {
   inline-size: var(--ki-button-inline-size);
   isolation: isolate;
   justify-content: var(--ki-button-justify-content);
-  line-height: var(--_ki-anchor-button-line-height);
-  min-block-size: max(
+
+  /* Authored text sits in an anonymous flex item, so fit its line box
+     within the painted height when compact leaves less space. */
+  line-height: min(
+    var(--_ki-anchor-button-line-height),
+    calc(var(--_ki-anchor-button-painted-height) - 2 * var(--ki-button-border-width))
+  );
+
+  --_ki-anchor-button-painted-height: max(
     min(var(--ki-density-target-min), var(--_ki-anchor-button-height)),
     calc(var(--_ki-anchor-button-height) + var(--ki-density-control-offset))
   );
+
+  min-block-size: var(--_ki-anchor-button-painted-height);
   min-inline-size: var(--_ki-anchor-button-min-target);
 
   /* Edge-to-content padding includes the border and, with plain text, the label inset. */
-  padding-block: calc(var(--ki-button-padding-block) - var(--ki-button-border-width));
+  padding-block: clamp(
+    0px,
+    calc(
+      (var(--_ki-anchor-button-painted-height) - var(--_ki-anchor-button-line-height)) /
+      2 -
+      var(--ki-button-border-width)
+    ),
+    calc(var(--ki-button-padding-block) - var(--ki-button-border-width))
+  );
   padding-inline: calc(
     var(--_ki-anchor-button-padding-inline) -
     var(--ki-button-border-width) +

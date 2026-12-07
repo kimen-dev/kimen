@@ -110,7 +110,7 @@ None.
 ## CSS custom properties
 
 - `--ki-code-backdrop-filter`: Whole backdrop filter for the figure. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-code-bg`: Solid backing for the header and source. Default: `var(--ki-surface-s1)`.
+- `--ki-code-bg`: Solid backing for the header and source. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-code-bg-image`: Optional image layer above the solid backing. Default: `var(--ki-surface-image-none)`.
 - `--ki-code-border`: Frame and header divider. Default: `var(--ki-outline-low-em)`.
 - `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
@@ -132,7 +132,8 @@ None.
 - `--ki-code-line-number`: Ink for the decorative line numbers. Default: `var(--ki-text-supporting)`.
 - `--ki-code-number`: Syntax ink for numbers. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-code-padding`: Inset of the source and leading caption edge. Default: `var(--ki-layout-spacing-xl)`.
-- `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
+- `--ki-code-radius`: Corner radius of the figure. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

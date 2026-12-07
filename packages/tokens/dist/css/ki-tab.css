@@ -1,5 +1,6 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-button-quaternary-neutral-hover-bg:var(--ki-surface-hover-overlay-inverse);
 --ki-tab-min-block-size:var(--ki-space-12xl);
 --ki-tab-padding-block-end:var(--ki-space-md);
 --ki-tab-padding-inline:var(--ki-space-zero);
@@ -11,17 +12,17 @@
 --ki-tab-selected-rest-fg:var(--ki-text-high-em);
 --ki-tab-selected-rest-bg:var(--ki-transparent-inverse);
 --ki-tab-selected-hover-fg:var(--ki-text-high-em);
---ki-tab-selected-hover-bg:var(--ki-transparent-inverse);
+--ki-tab-selected-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
 --ki-tab-selected-active-fg:var(--ki-text-high-em);
---ki-tab-selected-active-bg:var(--ki-transparent-inverse);
+--ki-tab-selected-active-bg:var(--ki-button-quaternary-neutral-hover-bg);
 --ki-tab-selected-disabled-fg:var(--ki-surface-disabled-high-em);
 --ki-tab-selected-disabled-bg:var(--ki-transparent-inverse);
 --ki-tab-unselected-rest-fg:var(--ki-text-supporting);
 --ki-tab-unselected-rest-bg:var(--ki-transparent-inverse);
 --ki-tab-unselected-hover-fg:var(--ki-text-high-em);
---ki-tab-unselected-hover-bg:var(--ki-transparent-inverse);
+--ki-tab-unselected-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
 --ki-tab-unselected-active-fg:var(--ki-text-high-em);
---ki-tab-unselected-active-bg:var(--ki-transparent-inverse);
+--ki-tab-unselected-active-bg:var(--ki-button-quaternary-neutral-hover-bg);
 --ki-tab-unselected-disabled-fg:var(--ki-surface-disabled-high-em);
 --ki-tab-unselected-disabled-bg:var(--ki-transparent-inverse);
 --ki-tab-indicator-size:var(--ki-space-xxs);

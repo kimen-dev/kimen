@@ -1,6 +1,7 @@
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:116-ki-prompt-input
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
@@ -20,7 +21,7 @@ const media = commands as unknown as {
 
 beforeAll(() => {
   defineAllComponents();
-  tokens.textContent = tokensCss;
+  tokens.textContent = tokensCss + material3Css;
   document.head.append(tokens);
 });
 
@@ -889,3 +890,37 @@ describe('prompt mentions', () => {
     expect(new FormData(requiredElement('form')).get('message')).toBe('@q3-runs.csv');
   });
 });
+
+it('uses 13px for typed drafts and matches the neutral toolbar tool ink', async () => {
+  document.body.innerHTML = `<ki-prompt-input label="Message" accept=".csv">
+    <ki-icon-button slot="tools" label="Add context" variant="quaternary" size="sm">
+      <ki-icon name="plus"></ki-icon>
+    </ki-icon-button>
+  </ki-prompt-input>`;
+  const draft = page.getByRole('textbox', { name: 'Message' });
+  await draft.fill('Ready');
+  expect(getComputedStyle(draft.element()).fontSize).toBe('13px');
+  const attach = page.getByRole('button', { name: 'Attach files' });
+  const tool = page.getByRole('button', { name: 'Add context' });
+  await expect.element(tool).toBeVisible();
+  expect(getComputedStyle(attach.element()).color).toBe(getComputedStyle(tool.element()).color);
+});
+
+it('S7 follows quaternary Button overrides on an ancestor for the attachment action', async () => {
+  const host = await mount(
+    'accept=".txt"',
+    '<main style="--ki-button-quaternary-neutral-rest-fg: rgb(18, 52, 86)">CONTENT</main>',
+  );
+  expect(getComputedStyle(part(host, 'attach')).color).toBe('rgb(18, 52, 86)');
+});
+
+it.each(['light', 'dark'] as const)(
+  'S7 keeps the Material 3 attachment action unoutlined in %s',
+  async (scheme) => {
+    const host = await mount(
+      'accept=".txt"',
+      `<main data-ki-theme="material3" data-ki-color-scheme="${scheme}">CONTENT</main>`,
+    );
+    expect(getComputedStyle(part(host, 'attach')).borderBlockStartColor).toBe('rgba(0, 0, 0, 0)');
+  },
+);

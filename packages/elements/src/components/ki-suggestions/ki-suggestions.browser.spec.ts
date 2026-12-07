@@ -144,6 +144,22 @@ it.each(['light', 'dark'])('S14 styles the chip and card in %s onmars', async (s
   }
 });
 
+it.each(['light', 'dark'])('preserves Material 3 card geometry in %s', async (scheme) => {
+  const theme = document.createElement('style');
+  theme.textContent = material3Css;
+  document.head.append(theme);
+  try {
+    fixture.innerHTML = `<section data-ki-theme="material3" data-ki-color-scheme="${scheme}">${group('variant="cards"')}</section>`;
+    const card = button(secondText);
+    await expect.element(card).toBeVisible();
+    expect(getComputedStyle(card.element()).lineHeight).toBe('20px');
+    expect(card.element().getBoundingClientRect().height).toBe(32);
+    expect(paintedSurface(card.element(), 'cards').getBoundingClientRect().height).toBe(64);
+  } finally {
+    theme.remove();
+  }
+});
+
 it.each([
   ['chips', 'onmars', null, '0.98'],
   ['cards', 'onmars', null, '0.98'],

@@ -98,7 +98,7 @@ None.
 
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-stat-backdrop-filter`: Complete optional filter behind the metric surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-stat-bg`: Raised surface of the metric card. Default: `var(--ki-surface-s1)`.
+- `--ki-stat-bg`: Raised surface of the metric card. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-stat-bg-image`: Optional image layered over the metric surface. Default: `var(--ki-surface-image-none)`.
 - `--ki-stat-border`: Subtle metric card outline. Default: `var(--ki-outline-low-em)`.
 - `--ki-stat-border-width`: Width of the metric card outline. Default: `var(--ki-size-border-hairline)`.
@@ -113,7 +113,7 @@ None.
 - `--ki-stat-label-line-height`: Line height of the metric label. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-stat-label-size`: Text size of the metric label. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-stat-padding`: Insets around the metric and chart. Default: `var(--ki-space-xl)`.
-- `--ki-stat-radius`: Corner radius of the metric card. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-md)`.
+- `--ki-stat-radius`: Corner radius of the metric card. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-md)`.
 - `--ki-stat-trend-gap`: Space between the trend glyph and comparison magnitude. Default: `var(--ki-space-xxs)`.
 - `--ki-stat-trend-size`: Size of the rising or falling trend glyph. Default: `var(--ki-glyph-size-sm)`.
 - `--ki-stat-value-fg`: Ink of the main reading. Default: `var(--ki-text-high-em)`.

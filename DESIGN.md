@@ -306,10 +306,11 @@ The review of 29 November 2026 applied these rules to 15 families: FAB, FabMenu,
 | More contrast: separators | 3:1 |
 
 - The component contrast sweep uses `ki-surface-s0` by default. Button,
-  icon button and FAB palettes also cover `ki-surface-s0` through
-  `ki-surface-s4`, with translucent fills and state layers composited in
-  paint order. Outline borders and focus rings are checked on that same
-  surface range.
+  icon button and FAB resting palettes cover `ki-surface-s0` through
+  `ki-surface-s2`. A pressed outline uses the resting edge and is covered
+  by the same boundary check. Hover paint, pressed labels and focus rings
+  cover through `ki-surface-s4`. The sweep composites translucent fills and
+  state layers in paint order.
 - Checkbox and radio indicators are measured at 3:1.
 - Disabled controls are exempt and stay faint on purpose.
 

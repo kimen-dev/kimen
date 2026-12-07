@@ -160,6 +160,7 @@ Feature: Kimen Animation explains a process in steps
     When the viewer sees the playback controls
     Then the icon buttons, seven step dots and timeline fit on one row
     And every control has a target of at least 24 by 24 CSS pixels
+    And the stage fits the viewport and captions use the body weight
 
   # S24
   Scenario: A process displays a poster before playback
@@ -167,3 +168,16 @@ Feature: Kimen Animation explains a process in steps
     When the process is first displayed
     Then the stage shows the completed first step and its caption
     And the playback position is at the beginning
+
+  # S25
+  Scenario: Reveal and cover text from the start of the line
+    Given a stage with text and a horizontal reveal or cover
+    When the reader views a partially revealed frame
+    Then the visible area starts at the line start in either writing direction
+
+  # S26
+  Scenario: Show hover and press on playback controls
+    Given a scene on the onmars light page
+    When the reader interacts with its playback controls
+    Then hover visibly changes the fill
+    And the button scales to 98 percent on press when motion is allowed

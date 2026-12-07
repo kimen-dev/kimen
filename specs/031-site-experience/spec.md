@@ -113,6 +113,18 @@ Feature: Kimen public site experience
     When a browser requests a published file
     Then the response refuses content-type sniffing and framing by other origins
     And a file whose name does not change with its contents stays revalidatable
+
+  # S11
+  Scenario Outline: Desktop specimens include the List card hairlines
+    Given the "<page>" page uses the onmars theme at 1440 CSS pixels
+    When the visitor views its component specimens
+    Then the List has a one CSS pixel border at each block edge
+    And the specimen layout includes both edges
+
+    Examples:
+      | page       |
+      | landing    |
+      | playground |
 ```
 
 ## Requirements
@@ -163,7 +175,7 @@ Feature: Kimen public site experience
 
 | Family | Coverage |
 | --- | --- |
-| Core behavior | S1, S5, S7, S8, S9, S10 |
+| Core behavior | S1, S5, S7, S8, S9, S10, S11 |
 | Keyboard path | S3 |
 | Assistive-tech outcome | S4, S5 |
 | Form participation | S4 |

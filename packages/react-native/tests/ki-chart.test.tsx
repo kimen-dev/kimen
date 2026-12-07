@@ -8,7 +8,8 @@ import { expect, it, jest } from '@jest/globals';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 
-import { first, hosts, paint, svgHost } from './support.js';
+import { first, hosts, paint, styles, svgHost } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 
 const april = { month: 'April', revenue: 52 };
 const props: KiChartProps = {
@@ -446,6 +447,19 @@ it('S17 S18 retains long ranking labels and opens destinations using host routin
   expect(onNavigate).toHaveBeenCalledWith('/may');
 });
 
+it.each([
+  ['onmars', '#a24120'],
+  ['material3', '#526074'],
+] as const)('S17 S21 uses the %s ranking ink without a highlight', async (theme, expected) => {
+  await renderData(<KiChart {...props} type="bar-list" />, themeGroups(theme, 'ki-chart'), {
+    theme: themeSelector(theme),
+    tokens: { 'ki-chart-1': '#a24120', 'ki-chart-neutral': '#526074' },
+  });
+  const marks = hosts('View').filter((view) => styles(view).opacity !== undefined);
+  const fills = marks.map((mark) => styles(mark).backgroundColor);
+  expect(fills.filter((fill) => fill === '#a24120' || fill === '#526074')).toEqual([expected]);
+});
+
 it('S19 presents tracker status words in the legend, inspection and data rows', async () => {
   await renderData(
     <KiChart
@@ -513,6 +527,26 @@ it('S24 S30 lists reference measurements and repaints histogram bins', async () 
   expect(rows[1]).toHaveAccessibleName('10–20, value 1');
   expect(rows[2]).toHaveAccessibleName('20–30, value 2');
   expect(screen.getByText('Range Reference, Count —, Reference value 15')).toBeOnTheScreen();
+});
+
+it('S32 restores the configured count when the histogram width is cleared', async () => {
+  const data = { rows: [0, 10, 20, 30].map((revenue) => ({ revenue })) };
+  const histogram = (
+    <KiChart
+      {...props}
+      type="histogram"
+      domain={[0, 30]}
+      bins={2}
+      x={{ field: 'revenue', type: 'quantitative' }}
+      data={data}
+    />
+  );
+  const view = await renderData(<KiChart {...histogram.props} binWidth={10} />, [nativeTokenGroup]);
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  const counts = () => screen.getAllByRole('button', { name: /^\d+–\d+, value \d+$/u });
+  expect(counts()).toHaveLength(3);
+  await view.rerender(dataView(histogram, [nativeTokenGroup]));
+  expect(counts()).toHaveLength(2);
 });
 
 it('S25 gives the bar and overlay value for one category', async () => {

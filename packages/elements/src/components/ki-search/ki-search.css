@@ -381,3 +381,18 @@ mark {
     outline-color: Highlight;
   }
 }
+
+.icon-action:focus-visible {
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-action:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  button.row:is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(0.997);
+  }
+}

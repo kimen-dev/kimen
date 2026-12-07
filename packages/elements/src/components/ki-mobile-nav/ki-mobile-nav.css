@@ -1,9 +1,18 @@
 :host {
+  --_mobile-nav-density-adjustment: var(--_ki-onmars, 1) var(--_ki-material3, 0);
   --_mobile-nav-padding-end: env(safe-area-inset-bottom, 0px);
   --_mobile-nav-inset-end: 0px;
   --_mobile-nav-border-height: var(--ki-mobile-nav-border-width);
+  --_mobile-nav-border-inset: 0px;
+  --_mobile-nav-margin-inline: var(--ki-mobile-nav-item-margin-inline);
+  --_mobile-nav-target-floor: calc(
+    var(--ki-density-target-min) *
+    var(--_mobile-nav-density-adjustment)
+  );
   --_mobile-nav-default-height: calc(
-    var(--ki-mobile-nav-height) +
+    var(--ki-mobile-nav-height) -
+    2 *
+    var(--_mobile-nav-border-inset) +
     var(--_mobile-nav-border-height) +
     var(--_mobile-nav-padding-end)
   );
@@ -25,6 +34,8 @@ nav[hidden] {
 
 :host([variant="floating"]) {
   --_mobile-nav-padding-end: 0px;
+  --_mobile-nav-border-inset: var(--_ki-onmars, var(--ki-mobile-nav-border-width))
+    var(--_ki-material3, 0px);
   --_mobile-nav-inset-end: calc(
     var(--ki-mobile-nav-floating-inset) +
     env(safe-area-inset-bottom, 0px)
@@ -40,12 +51,22 @@ nav {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(
-    calc(var(--ki-mobile-nav-item-target-min) + 2 * var(--ki-mobile-nav-item-margin-inline, 0px)),
+    calc(
+      max(
+        var(--_mobile-nav-target-floor),
+        var(--ki-mobile-nav-item-target-min) +
+        var(--ki-density-control-offset) *
+        var(--_mobile-nav-density-adjustment)
+      ) +
+      2 *
+      var(--_mobile-nav-margin-inline)
+    ),
     1fr
   );
   box-sizing: content-box;
-  min-block-size: var(--ki-mobile-nav-height);
+  min-block-size: calc(var(--ki-mobile-nav-height) - 2 * var(--_mobile-nav-border-inset));
   padding-block-end: var(--_mobile-nav-padding-end);
+  align-items: var(--_ki-onmars, center) var(--_ki-material3, stretch);
   border-block-start: var(--ki-mobile-nav-border-width) solid var(--ki-mobile-nav-border);
   background-color: var(--ki-mobile-nav-bg);
   background-image: var(--ki-mobile-nav-bg-image);
@@ -59,6 +80,16 @@ nav {
   border-radius: var(--ki-mobile-nav-floating-radius);
   background-color: var(--ki-mobile-nav-floating-bg);
   box-shadow: var(--ki-mobile-nav-floating-shadow);
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_mobile-nav-target-floor: max(
+      var(--ki-layout-touch-target),
+      var(--ki-density-target-min) *
+      var(--_mobile-nav-density-adjustment)
+    );
+  }
 }
 
 @media (forced-colors: active) {

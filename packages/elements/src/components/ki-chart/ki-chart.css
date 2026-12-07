@@ -34,6 +34,7 @@
   margin-block: var(--ki-chart-description-gap) 0;
   color: var(--ki-chart-label);
   font-size: var(--ki-typography-size-body-1);
+  font-weight: var(--ki-typography-weight-body-normal);
   line-height: var(--ki-typography-line-height-para);
 }
 
@@ -99,18 +100,16 @@
   border-radius: var(--ki-tooltip-radius);
 }
 
-[part="plot"]:focus-visible,
-[part="plot"]:has(.scroller:focus-visible) {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--ki-focus-primary);
-}
-
 .target-probe {
   position: absolute;
   inset-inline-start: 0;
   inline-size: var(--ki-density-target-min);
   visibility: hidden;
+}
+
+/* ResizeObserver tracks the logical direction even when a parent owns dir. */
+:host(:dir(rtl)) .target-probe {
+  block-size: 1px;
 }
 
 .scroller.overflowing {
@@ -127,6 +126,10 @@ svg {
 .direct {
   fill: var(--ki-chart-label);
   font-size: var(--ki-typography-size-caption-1);
+}
+
+.tick {
+  font-weight: var(--ki-typography-weight-body-normal);
 }
 
 .direct,
@@ -148,6 +151,10 @@ svg {
 
 .grid {
   stroke: var(--ki-chart-grid);
+}
+
+.horizontal-value-grid {
+  opacity: var(--_ki-onmars, 0) var(--_ki-material3, 1);
 }
 
 .axis,
@@ -284,10 +291,26 @@ svg {
 }
 
 .disclosure button {
-  min-block-size: max(var(--ki-button-xs-height), var(--ki-density-target-min));
-  min-inline-size: var(--ki-button-xs-min-target);
-  padding-block: var(--ki-button-padding-block);
-  padding-inline: var(--ki-button-xs-padding-inline);
+  --_style-scale: var(--_ki-onmars, 1) var(--_ki-material3, 0);
+  --_motion: calc(var(--ki-motion-duration-fast) * var(--_style-scale));
+
+  min-block-size: max(var(--ki-density-target-min), var(--ki-button-xs-height));
+  min-inline-size: max(var(--ki-button-xs-min-target), var(--ki-density-target-min));
+  padding-block: calc(
+    var(--ki-button-padding-block) -
+    var(--ki-button-border-width) *
+    var(--_style-scale)
+  );
+  padding-inline: calc(
+    var(--ki-button-xs-padding-inline) +
+    var(--_style-scale) *
+    (
+      var(--ki-button-xs-padding-inline) *
+      (var(--ki-density-space-scale) - 1) +
+      var(--ki-button-label-padding-inline) -
+      var(--ki-button-border-width)
+    )
+  );
   border: var(--ki-button-border-width) solid var(--ki-button-quaternary-neutral-rest-border);
   border-radius: var(--ki-button-xs-radius);
   background: var(--ki-button-quaternary-neutral-rest-bg);
@@ -300,26 +323,26 @@ svg {
 }
 
 @media (hover: hover) {
-  .disclosure button:hover {
+  .disclosure button:where(:enabled):hover {
     background: var(--ki-button-quaternary-neutral-hover-bg);
     color: var(--ki-button-quaternary-neutral-hover-fg);
   }
 }
 
-.disclosure button:active {
+.disclosure button:where(:enabled):is(:active, [data-ki-pressed]) {
   background: var(--ki-button-quaternary-neutral-active-bg);
-  color: var(--ki-button-quaternary-neutral-hover-fg);
-}
-
-.disclosure button:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--ki-focus-primary);
+  color: var(--ki-button-quaternary-neutral-active-fg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .disclosure button:active {
-    transform: scale(0.98);
+  .disclosure button {
+    transition-property: background-color, color, box-shadow, transform;
+    transition-duration: var(--_motion);
+    transition-timing-function: var(--ki-motion-easing-standard);
+  }
+
+  .disclosure button:where(:enabled):is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 }
 
@@ -372,6 +395,10 @@ th {
   svg,
   .swatch {
     forced-color-adjust: none;
+  }
+
+  .horizontal-value-grid {
+    display: none;
   }
 
   .grid,
@@ -573,17 +600,21 @@ th {
   border-radius: var(--ki-chart-ranked-radius);
   position: absolute;
   inset-block: 0;
+  background: var(--_ki-onmars, var(--ki-chart-1)) var(--_ki-material3, var(--ki-chart-neutral));
+}
+
+.has-highlight .ranked-fill {
   background: var(--ki-chart-neutral);
+}
+
+.highlighted .ranked-fill {
+  background: var(--ki-chart-1);
 }
 
 .ranked-track {
   position: relative;
   grid-column: 1 / -1;
   block-size: var(--ki-chart-line-width);
-}
-
-.highlighted .ranked-fill {
-  background: var(--ki-chart-1);
 }
 
 .ranked-label,
@@ -611,8 +642,16 @@ th {
   }
 }
 
+[part="plot"]:focus-visible,
 .ranked-row a:focus-visible,
-.ranked-row.active {
+.disclosure button:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+}
+
+.ranked-row.active,
+.scroller:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
 }

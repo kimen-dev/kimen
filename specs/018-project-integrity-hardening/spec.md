@@ -220,6 +220,7 @@ Feature: Project integrity is enforced from approval to publication
       When the compatibility gate evaluates the candidate
       Then it reports <release-class>
       And an undeclared breaking change is blocked
+      And a resolved published token keeps a value
 
       Examples:
         | change                         | release-class |

@@ -16,6 +16,10 @@
       "border-color": {
         "$value": "{ki.outline.low-em}",
         "$description": "Thin toolbar frame colour."
+      },
+      "radius": {
+        "$value": "{ki.corner.action-frame}",
+        "$description": "Logical outside radius of the Material 3 toolbar frame."
       }
     }
   }

@@ -21,6 +21,7 @@ import { useComponentTheme } from './theme-context.js';
 interface DatePickerCalendarProps {
   readonly active: string;
   readonly initialFocus: OverlayOpenerRef;
+  readonly columnGap: number;
   readonly gridRef: RefObject<ComponentRef<typeof ScrollView> | null>;
   readonly draft: string;
   readonly locale: string;
@@ -141,6 +142,7 @@ export function DatePickerCalendar({
   active,
   initialFocus,
   gridRef,
+  columnGap,
   draft,
   locale,
   localeSource,
@@ -206,9 +208,9 @@ export function DatePickerCalendar({
         <View
           accessibilityRole="grid"
           accessibilityLabel={title}
-          style={{ direction, flexGrow: 1, minWidth: 7 * daySize + 6 * gap, gap }}
+          style={{ direction, flexGrow: 1, minWidth: 7 * daySize + 6 * columnGap, gap }}
         >
-          <View role="row" style={{ flexDirection: 'row', gap }}>
+          <View role="row" style={{ flexDirection: 'row', gap: columnGap }}>
             {weekdayDates(first).map((weekday) => (
               <Text
                 key={weekday.getUTCDay()}
@@ -227,7 +229,11 @@ export function DatePickerCalendar({
             ))}
           </View>
           {rows.map((week) => (
-            <View role="row" key={week.find(Boolean)} style={{ flexDirection: 'row', gap }}>
+            <View
+              role="row"
+              key={week.find(Boolean)}
+              style={{ flexDirection: 'row', gap: columnGap }}
+            >
               {week.map((date, index) => {
                 if (!date) return <View key={index} style={{ flex: 1, minWidth: daySize }} />;
                 const value = fromIso(date);

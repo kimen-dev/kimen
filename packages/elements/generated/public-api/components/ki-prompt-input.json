@@ -323,6 +323,62 @@
         "required": false,
         "type": null
       },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a pressed quaternary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for quaternary neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral quaternary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -471,6 +527,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Icon size at size sm (18px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
         "replacement": null,
         "required": false,
         "type": null

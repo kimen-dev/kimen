@@ -2,7 +2,7 @@
   "ki": {
     "stat": {
       "bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$description": "Raised surface of the metric card."
       },
       "bg-image": {
@@ -22,7 +22,7 @@
         "$description": "Width of the metric card outline."
       },
       "radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$description": "Corner radius of the metric card."
       },
       "padding": {

@@ -1,3 +1,4 @@
+import { required } from './display-structure';
 // @spec:016-ki-list
 import { beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -505,4 +506,17 @@ describe('ki-list in a real browser', () => {
       text?.getBoundingClientRect().left ?? 0,
     );
   });
+});
+
+it('S14 uses the onmars card surface', async () => {
+  const host = await mountList('<ki-list><ki-list-item>Reviewer</ki-list-item></ki-list>');
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="list"]')).toBeTruthy();
+  const styles = getComputedStyle(required(host.shadowRoot?.querySelector('[part="list"]')));
+  const witness = document.createElement('span');
+  witness.style.cssText = 'background:var(--ki-card-bg);border-color:var(--ki-outline-low-em)';
+  host.append(witness);
+  const paint = getComputedStyle(witness);
+  expect(styles.backgroundColor).toBe(paint.backgroundColor);
+  expect(styles.borderTopColor).toBe(paint.borderTopColor);
+  expect(styles.borderTopWidth).toBe('1px');
 });

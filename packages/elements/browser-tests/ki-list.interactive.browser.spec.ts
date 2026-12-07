@@ -1,3 +1,5 @@
+import { required } from './display-structure';
+import { expectFocusRing } from './design-rules';
 import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:107-interactive-list
 import tokensCss from '@kimen/tokens/css?raw';
@@ -497,4 +499,15 @@ it('S2 applies a host write to the replacement row in the same update', async ()
   const incoming = await namedOption('Incoming');
   await expect.poll(() => incoming.getAttribute('aria-selected')).toBe('true');
   expect(events).toEqual([]);
+});
+
+it('S23 paints one inset focus ring on an option', async () => {
+  const list = await mount(`<ki-list label="Reviewers" selection="multiple">${options}</ki-list>`);
+  const item = required(list.querySelector<HTMLElement>('ki-list-item[value="ana"]'));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(item);
+  expect(getComputedStyle(item).outlineStyle).toBe('none');
+  const row = required(item.shadowRoot?.querySelector('[part="item"]'));
+  expectFocusRing(row, { inset: true });
+  expect(getComputedStyle(row).boxShadow).toBe('none');
 });

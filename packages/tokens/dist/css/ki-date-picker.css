@@ -6,7 +6,7 @@
 --ki-date-picker-backdrop-filter:var(--ki-effect-no-backdrop-filter);
 --ki-date-picker-border:var(--ki-outline-low-em);
 --ki-date-picker-shadow:var(--ki-elevation-e3);
---ki-date-picker-radius:var(--ki-corner-calendar-surface);
+--ki-date-picker-radius:var(--ki-popover-radius);
 --ki-date-picker-day-size:var(--ki-control-size-md);
 --ki-date-picker-day-radius:var(--ki-control-radius-item);
 --ki-date-picker-nav-disabled-fg:var(--ki-text-muted);
@@ -22,10 +22,13 @@
 --ki-date-picker-day-hover-bg:var(--ki-surface-s3);
 --ki-date-picker-day-hover-fg:var(--ki-text-high-em);
 --ki-date-picker-heading-family:var(--ki-typography-family-heading);
---ki-date-picker-field-bg:var(--ki-surface-s2);
+--ki-date-picker-field-bg:var(--ki-input-rest-bg);
 --ki-date-picker-field-fg:var(--ki-text-high-em);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-input-height:var(--ki-space-12xl);
+--ki-input-rest-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-popover-radius:var(--ki-anchored-surface-radius);
 }

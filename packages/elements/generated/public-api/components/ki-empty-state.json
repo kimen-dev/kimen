@@ -410,6 +410,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "description": "A short explanation and next step for an empty view.",

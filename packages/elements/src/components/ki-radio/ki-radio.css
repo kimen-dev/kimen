@@ -1,6 +1,10 @@
 /* Tokens only (Art. VI): every visual value resolves from a --ki-* token.
  * Logical properties only (Art. IV): direction-agnostic by construction. */
 :host {
+  --_ki-radio-hit-min: max(
+    var(--_ki-radio-min-target),
+    var(--_ki-radio-touch-target, var(--ki-density-target-min))
+  );
   --_ki-radio-control-size: var(--ki-radio-control-size);
   --_ki-radio-dot-size: var(--ki-radio-dot-size);
   --_ki-radio-min-target: var(--ki-radio-min-target);
@@ -71,7 +75,8 @@ label {
   inline-size: fit-content;
   align-items: center;
   gap: var(--_ki-radio-gap);
-  min-block-size: var(--_ki-radio-min-target);
+  min-inline-size: var(--_ki-radio-hit-min);
+  min-block-size: var(--_ki-radio-hit-min);
   cursor: pointer;
 }
 
@@ -80,12 +85,13 @@ label {
   cursor: default;
 }
 
+/* The native input supplies the full hit area beside an unlabelled mark. */
+label:has(> [part="label"][hidden]) {
+  min-inline-size: var(--_ki-radio-control-size);
+}
+
 input {
-  --_ki-radio-target: max(
-    var(--_ki-radio-control-size),
-    var(--_ki-radio-min-target),
-    var(--ki-density-target-min)
-  );
+  --_ki-radio-target: max(var(--_ki-radio-control-size), var(--_ki-radio-hit-min));
 
   position: absolute;
   inset-block-start: 50%;
@@ -238,5 +244,11 @@ input:active:checked:not([disabled], [data-ki-group-disabled]) ~ [part="control"
   :host([disabled]) [part="label"],
   :host([data-ki-group-disabled]) [part="label"] {
     color: GrayText;
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-radio-touch-target: max(var(--ki-density-target-min), var(--ki-control-size-touch));
   }
 }

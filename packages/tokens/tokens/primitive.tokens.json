@@ -2633,6 +2633,11 @@
         }
       },
       "onmars-v2": {
+        "scroller-focus-offset": {
+          "$type": "dimension",
+          "$value": "-2px",
+          "$description": "Places the viewport focus outline inside the scroll surface."
+        },
         "$description": "Onmars v2 (Calma) values selected by the onmars-only theme overlay.",
         "tooltip-arrow-fallback": {
           "$type": "other",

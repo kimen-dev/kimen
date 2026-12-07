@@ -1,18 +1,20 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-card-radius:var(--ki-radius-component-xl);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
 --ki-sidebar-width:var(--ki-side-navigation-width);
 --ki-sidebar-collapsed-width:var(--ki-side-navigation-rail-width);
---ki-sidebar-bg:var(--ki-surface-s1);
+--ki-sidebar-bg:var(--ki-card-bg);
 --ki-sidebar-fg:var(--ki-text-high-em);
 --ki-sidebar-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-sidebar-border:var(--ki-outline-low-em);
 --ki-sidebar-border-width:var(--ki-typography-underline-thickness);
---ki-sidebar-radius:var(--ki-corner-navigation-panel);
+--ki-sidebar-radius:var(--ki-card-radius);
 --ki-sidebar-padding:var(--ki-space-md);
 --ki-sidebar-gap:var(--ki-space-md);
 --ki-sidebar-font-family:var(--ki-typography-family-body);
@@ -25,7 +27,7 @@
 --ki-sidebar-item-padding:var(--ki-space-md);
 --ki-sidebar-item-gap:var(--ki-space-xxs);
 --ki-sidebar-item-weight:var(--ki-typography-weight-body-medium);
---ki-sidebar-item-bg:var(--ki-surface-s1);
+--ki-sidebar-item-bg:var(--ki-surface-transparent);
 --ki-sidebar-item-fg:var(--ki-text-supporting);
 --ki-sidebar-item-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-item-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -40,7 +42,7 @@
 --ki-sidebar-item-dot-bg:var(--ki-text-high-em);
 --ki-sidebar-item-dot-ring:var(--ki-surface-s1);
 --ki-sidebar-item-dot-offset:var(--ki-space-xxs);
---ki-sidebar-group-bg:var(--ki-surface-s1);
+--ki-sidebar-group-bg:var(--ki-surface-transparent);
 --ki-sidebar-group-fg:var(--ki-text-supporting);
 --ki-sidebar-group-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-group-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);

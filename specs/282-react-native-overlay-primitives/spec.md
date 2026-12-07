@@ -182,6 +182,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S37 | Applies | A slotted icon replaces the tone's glyph. |
 | S38 | Applies | An alert can stack its icon above its text. |
 | S39 | Applies | The icon leads the message when an alert has no heading. |
+| S40 | Applies | The alert message uses the active theme body weight. |
 
 ### ki-dialog
 
@@ -349,6 +350,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S43 | Applies | Touch density gives the toast's controls touch-sized targets. |
 | S47 | Applies | The onmars toast and alert share neutral dismiss ink. |
 | S48 | Adapted | With native pointer delivery enabled, dismiss and quaternary icon controls share rest and hover fill, border and shadow, with the toast retaining its themed glyph ink. |
+| S49 | Applies | The toast message uses the active theme body weight. |
 
 ### ki-toaster
 
@@ -402,6 +404,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S43 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S47 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S48 | Not applicable | The individual toast owns this behavior. See its matrix. |
+| S49 | Not applicable | The separately rendered toast owns message typography. |
 
 ### ki-tooltip
 

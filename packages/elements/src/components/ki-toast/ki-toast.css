@@ -90,6 +90,7 @@
 }
 
 [part="message"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   display: block;
   color: var(--ki-toast-message-fg);
 }

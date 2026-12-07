@@ -4,6 +4,8 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-list-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-list-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-menu-bg:var(--ki-surface-raised);
 --ki-menu-fg:var(--ki-text-high-em);
 --ki-menu-bg-image:var(--ki-surface-image-menu);
@@ -49,4 +51,6 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
+--ki-menu-item-selected-bg:var(--ki-list-item-selected-bg);
+--ki-menu-item-selected-fg:var(--ki-list-item-selected-fg);
 }

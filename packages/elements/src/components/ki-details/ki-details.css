@@ -27,16 +27,17 @@
 }
 
 .summary {
+  --_ki-disclosure-hover-bg: var(--ki-details-summary-hover-bg);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ki-details-padding);
-  min-block-size: var(--ki-density-target-min);
   box-sizing: border-box;
   padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
-  cursor: pointer;
-  list-style: none;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   font-weight: var(--ki-typography-weight-body-medium);
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
@@ -48,13 +49,13 @@
   font-size: inherit;
 }
 
-.summary::-webkit-details-marker {
-  display: none;
+.summary:is(:active, [data-ki-pressed]):not([aria-disabled="true"]) {
+  color: var(--ki-details-summary-hover-fg);
 }
 
-.summary:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+.panel:not([open]) .summary {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 
 .summary[aria-disabled="true"] {
@@ -64,7 +65,6 @@
 
 @media (hover: hover) {
   .summary:not([aria-disabled="true"]):hover {
-    background-color: var(--ki-details-summary-hover-bg);
     color: var(--ki-details-summary-hover-fg);
   }
 }
@@ -84,6 +84,9 @@
 }
 
 .body {
+  font-weight: var(--ki-typography-weight-body-normal);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
   padding-block: calc(var(--ki-details-body-padding-block-start) * var(--ki-density-space-scale))
     calc(var(--ki-details-padding) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
@@ -95,10 +98,6 @@
 @media (forced-colors: active) {
   .panel {
     border-color: CanvasText;
-  }
-
-  .summary:focus-visible {
-    outline-color: Highlight;
   }
 
   .summary[aria-disabled="true"] {

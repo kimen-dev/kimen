@@ -368,7 +368,8 @@ export class KiCalendar {
     const shown = compact ? events.slice(0, monthEventLimit) : events;
     const remaining = events.slice(shown.length);
     const id = `more-${day}`;
-    const more = this.moreLabel.replaceAll('{count}', number.format(remaining.length));
+    const count = number.format(remaining.length);
+    const more = this.moreLabel.replaceAll('{count}', count);
     return (
       <div
         role="gridcell"
@@ -387,7 +388,19 @@ export class KiCalendar {
         </span>
         {shown.map((event) => this.#eventButton(event, day, time, name, compact))}
         {remaining.length > 0 && [
-          calendarAction({ key: 'more', class: 'action more', 'data-action': '', id }, more),
+          calendarAction(
+            { key: 'more', class: 'action more', 'data-action': '', id, 'aria-label': more },
+            (
+              <span class="more-label" aria-hidden="true">
+                {more}
+              </span>
+            ) as VNode,
+            (
+              <span class="more-count" aria-hidden="true">
+                {count}
+              </span>
+            ) as VNode,
+          ),
           <ki-popover
             key="popover"
             for={id}

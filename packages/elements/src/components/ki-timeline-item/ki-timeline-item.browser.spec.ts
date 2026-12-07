@@ -1,8 +1,9 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:114-ki-timeline
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { paintContrast } from '../../../browser-tests/contracts';
 import { parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-timeline-item.js';
@@ -95,4 +96,21 @@ it('S14 double-clicking the event summary leaves it closed without selecting tex
   await doubleClickText(summary.element());
   expect(host.shadowRoot?.querySelector('details')?.open).toBe(false);
   expectNoTextSelection(host);
+});
+
+it('paints the details label with a chevron and the secondary focus treatment', async () => {
+  fixture.innerHTML =
+    '<ki-timeline-item>Job failed<span slot="details">Build log</span></ki-timeline-item>';
+  const item = fixture.querySelector('ki-timeline-item');
+  if (!item) throw new Error('Missing timeline item');
+  const summary = () => item.shadowRoot?.querySelector('summary');
+  await expect.poll(summary).toBeTruthy();
+  const control = summary();
+  if (!control) throw new Error('Missing timeline summary');
+  expect(getComputedStyle(control).listStyleType).toBe('none');
+  expect(control.querySelector('ki-icon')?.name).toBe('chevron-down');
+  expect(control.getBoundingClientRect().height).toBe(32);
+  await userEvent.keyboard('{Tab}');
+  control.focus();
+  expectFocusRing(control);
 });

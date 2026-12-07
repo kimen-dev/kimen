@@ -385,3 +385,20 @@ it('S4 rejects a chart whose filtered catalog provides no eligible plot type', (
   });
   expect(surface.childElementCount).toBe(0);
 });
+
+it('S33 passes the quantitative bubble size through the guarded renderer', () => {
+  const surface = document.createElement('div');
+  const size = { field: 'runs', type: 'quantitative' };
+  const scatter = {
+    ...props,
+    type: 'scatter',
+    data: { rows: [{ seconds: 5, runs: 12 }] },
+    x: { field: 'seconds', type: 'quantitative' },
+    size,
+  };
+  const result = renderUiSpec(spec(scatter), { surface });
+  expect(result.ok, JSON.stringify(result)).toBe(true);
+  expect(Reflect.get(surface.firstElementChild ?? {}, 'size')).toEqual(size);
+  expect(validateUiSpec(spec({ ...scatter, size: { ...size, type: 'nominal' } })).ok).toBe(false);
+  expect(validateUiSpec(spec({ ...scatter, size: { ...size, code: 'unsafe' } })).ok).toBe(false);
+});

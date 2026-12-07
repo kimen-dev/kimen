@@ -65,8 +65,8 @@ Feature: Mobile navigation keeps the main destinations visible
   Scenario: The onmars bar shares the sidebar's current destination treatment
     Given the onmars theme and Home current in both mobile navigation and the sidebar
     When the fixed or floating bar is displayed
-    Then the whole Home link has the same background, ink and corner radius as the current sidebar row
-    And the icon has no separate fill or outline
+    Then the whole Home link has the same background and ink as the current sidebar row
+    And the unfilled and unoutlined icon sits above an 11 CSS pixel label
     And the floating bar uses the card corner radius and level-three elevation
 
   # S9
@@ -74,7 +74,7 @@ Feature: Mobile navigation keeps the main destinations visible
     Given the onmars theme and an available destination other than the current page
     When the reader hovers over or presses that destination
     Then the whole destination uses the sidebar's hover background and ink
-    And the change uses a fast transition unless reduced motion is preferred
+    And colour, shadow and scale use a fast transition unless reduced motion is preferred
 
   # S10
   Scenario: Material 3 retains the current icon pill and floating bar shape
@@ -118,6 +118,12 @@ Feature: Mobile navigation keeps the main destinations visible
     Given a mobile navigation bar with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S16
+  Scenario: Floating destinations respond to density
+    Given an onmars floating navigation bar
+    When the user sets compact density
+    Then the destinations shrink by eight pixels and keep their targets separate
 ```
 
 ## Scenario families
@@ -165,3 +171,10 @@ The onmars control scale has 24, 32, 40, 48 and 56 px steps, so the 64 px bar is
 - **Agent's choice, pending founder confirmation.** A 56 px bar leaves 48 px for the link once the 4 px block insets are taken out. The 28 px current icon box made the onmars link 50 px tall and grew the bar to 58 px. Onmars `--ki-mobile-nav-indicator-block-size` therefore aliases `ki.space.7xl`, 24 px, the first step of the onmars scale. The icon, the caption-1 label and the gap between them keep their sizes, and the box is only painted in forced colours. Material 3 keeps its 28 px pill.
 - **Agent's choice, pending founder confirmation.** The bar keeps ignoring density, as before. Compact and touch keep the 56 px bar, while an extra-large button is 48 px in compact and 60 px in touch.
 - S11 adds the bar height to the theming family.
+
+## Derived from
+
+The onmars floating bar takes the Card corner and Menu elevation. Its 56 px
+height includes the edge. Destinations take the large Button corner and label
+size and the Sidebar item's current colours. Compact and touch adjust the
+minimum destination size. The bar grows if its destinations need more room.

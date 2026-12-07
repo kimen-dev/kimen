@@ -101,3 +101,10 @@ Feature: ki-calendar shows scheduled events
     When the calendar is rendered on the server
     Then the visible week starts on Sunday, November 15 and includes Release
     And the upgraded calendar shows the same week and event
+
+  # S15
+  Scenario: Very narrow month cells show event dots and a compact overflow count
+    Given a 320 pixel month view with three events on one day
+    When the calendar displays the events
+    Then each displayed event shows its dot and retains its full accessible name
+    And the remaining events are offered by a compact count with the full accessible name

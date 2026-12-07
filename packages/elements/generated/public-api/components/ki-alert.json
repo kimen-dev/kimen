@@ -634,6 +634,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "description": "A persistent inline status message with token-backed tone semantics.",

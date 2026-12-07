@@ -3,6 +3,7 @@
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
   font-size: var(--ki-typography-size-body-2);
+  font-weight: var(--ki-typography-weight-body-normal);
   line-height: var(--ki-typography-line-height-body-2);
 }
 
@@ -204,6 +205,7 @@ slot[name="avatar"]::slotted(*) {
 .branch-button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 .branch-button:first-child:dir(ltr) ki-icon,
@@ -218,4 +220,14 @@ slot[name="avatar"]::slotted(*) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.branch-button:not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-ghost-neutral-active-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .branch-button:not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
+    transform: scale(0.98);
+  }
 }

@@ -1,3 +1,4 @@
+import { expectFocusRing, expectCardSurface } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:129-ki-tool-call
 import tokensCss from '@kimen/tokens/css?raw';
@@ -657,4 +658,16 @@ it('S3 S4 removes the authored body action from keyboard traversal on collapse',
   await expect.element(authoredAction).not.toBeVisible();
   await userEvent.tab();
   expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
+});
+
+it('paints the interactive summary as a row inside the onmars card', async () => {
+  const host = await mount('name="search_docs" title="Search docs" status="done" duration="1200"');
+  const control = summary();
+  expectCardSurface(part(host, 'disclosure'));
+  expect(getComputedStyle(control).borderTopWidth).toBe('0px');
+  expect(getComputedStyle(control).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  expect(getComputedStyle(control).listStyleType).toBe('none');
+  await userEvent.keyboard('{Tab}');
+  control.focus();
+  expectFocusRing(control, { inset: true });
 });

@@ -46,6 +46,7 @@
 [part="field"]:has([part="input"]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="input"] {
@@ -118,6 +119,12 @@
   overflow-wrap: anywhere;
 }
 
+[part="option"][aria-selected="true"] {
+  background-color: var(--ki-combobox-option-selected-bg);
+  color: var(--ki-combobox-option-selected-fg);
+  border-inline-start: var(--ki-focus-ring-width) solid currentcolor;
+}
+
 [part="option"][data-active] {
   background-color: var(--ki-combobox-option-active-bg);
   color: var(--ki-combobox-option-active-fg);
@@ -165,10 +172,6 @@
   position: absolute;
 }
 
-[part="option"][aria-selected="true"] {
-  border-inline-start: var(--ki-focus-ring-width) solid currentcolor;
-}
-
 mark {
   background: none;
   color: var(--ki-combobox-match-fg);
@@ -207,7 +210,8 @@ mark {
 
 [part="remove"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="remove"]:disabled {

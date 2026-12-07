@@ -25,7 +25,7 @@ import type {
 import { chartPalette } from './generated/chart-palette.js';
 
 const STYLE =
-  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.axis{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit,.flow-route{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}.cell{stroke:#4d4d4d}.cell-pattern{stroke:#4d4d4d;stroke-width:2}.cell-step,.cell-status{fill:#4d4d4d;stroke:white;stroke-width:2;stroke-linejoin:round;paint-order:stroke fill;font-size:12px;font-weight:600}';
+  '.tick,.direct{fill:#4d4d4d;font-size:12px}.total{font-weight:bold;font-size:22px}.grid{stroke:#ddd}.horizontal-value-grid{display:none}.axis,.crosshair{stroke:#999}.line{fill:none;stroke-width:2}.area{opacity:.14}.marker,.slice{stroke:white;stroke-width:2}.forced-label,.hatch,.flow-hit,.flow-route{display:none}.radar-ring{fill:none}.flow{fill-opacity:.28}.flow-highlight{fill-opacity:.56}.chart-halo{paint-order:stroke;stroke:white;stroke-width:2}.reference{stroke:#4d4d4d;stroke-dasharray:4 3}.cell{stroke:#4d4d4d}.cell-pattern{stroke:#4d4d4d;stroke-width:2}.cell-step,.cell-status{fill:#4d4d4d;stroke:white;stroke-width:2;stroke-linejoin:round;paint-order:stroke fill;font-size:12px;font-weight:600}';
 
 const xmlEntities: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -115,7 +115,7 @@ function chartImage(props: ChartProps): string | undefined {
     conversionLabel: props['conversion-label'] as string | undefined,
     dropOffLabel: props['drop-off-label'] as string | undefined,
   };
-  const baseHeight = plotHeight(type, options.orientation, model.bands.length, model);
+  const baseHeight = plotHeight(type, model);
   const context = plotContext(model, 640, baseHeight, false, x, y, 'en');
   const donut = type === 'donut' ? donutParts(model.bands, other, x, y) : undefined;
   const plot =

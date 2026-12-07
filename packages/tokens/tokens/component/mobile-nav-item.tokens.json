@@ -31,7 +31,7 @@
         "$description": "Current destination ink."
       },
       "radius": {
-        "$value": "{ki.sidebar.item.radius}",
+        "$value": "{ki.radius.component.lg}",
         "$description": "Destination corner radius."
       },
       "margin-block": {
@@ -47,7 +47,7 @@
         "$description": "Duration of destination colour transitions."
       },
       "target-min": {
-        "$value": "{ki.navigation-bar.destination-target}",
+        "$value": "{ki.space.14xl}",
         "$description": "Minimum block and inline link target size."
       },
       "gap": {
@@ -59,7 +59,7 @@
         "$description": "Corner radius of the keyboard focus indication."
       },
       "icon-size": {
-        "$value": "{ki.glyph.size.md}",
+        "$value": "{ki.space.5xl}",
         "$description": "Destination glyph size."
       },
       "font-size": {

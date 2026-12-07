@@ -1,3 +1,4 @@
+import { expectFocusRing, expectTextWeight } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -133,6 +134,19 @@ async function expectFocus(element: Element): Promise<void> {
   const root = element.getRootNode();
   await expect.poll(() => root instanceof ShadowRoot && root.activeElement === element).toBe(true);
 }
+
+it('keeps the label transparent when an ancestor sets the row fill', async () => {
+  const { upload } = await mount({ attributes: 'label="Files"' });
+  fixture.style.setProperty('--ki-file-upload-row-bg', '#123456');
+  try {
+    drag(part(upload, 'drop-zone'), 'drop', [new File(['test'], 'notes.txt')]);
+    await expect.element(page.getByText('notes.txt')).toBeVisible();
+    expect(getComputedStyle(part(upload, 'row')).backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(getComputedStyle(part(upload, 'label')).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  } finally {
+    fixture.style.removeProperty('--ki-file-upload-row-bg');
+  }
+});
 
 it('S1 appends dropped files and emits their queued originals once', async () => {
   const { form, upload } = await mount({ attributes: 'multiple accept=".csv,.pdf"' });
@@ -513,4 +527,44 @@ it('S11 changes active paint and file progress without a transition under reduce
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+it('S14 emits one composed pair for adding or removing an original file', async () => {
+  const { form, upload } = await mount();
+  const native: string[] = [];
+  const record = (event: Event) => {
+    expect(event.composed).toBe(true);
+    native.push(`${event.type}:${String(new FormData(form).getAll('attachments').length)}`);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+  const input = fileInput(upload);
+  input.files = transfer([aFile('proof.csv')]).files;
+  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  await remove('proof.csv').click();
+  upload.files = [];
+  expect(native).toEqual(['input:1', 'change:1', 'input:0', 'change:0']);
+});
+
+it('S15 exposes an application error without discarding the original file', async () => {
+  const { form, upload } = await mount();
+  pick(upload, [aFile('proof.csv')]);
+  upload.setAttribute('custom-error', 'Rejected by server');
+  await expect.element(group()).toHaveAccessibleDescription('Rejected by server');
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).get('attachments')).toBeInstanceOf(File);
+  await remove('proof.csv').click();
+  expect(form.checkValidity()).toBe(true);
+});
+
+it('uses a card surface and the standalone Browse focus treatment', async () => {
+  const { upload } = await mount();
+  expect(getComputedStyle(part(upload, 'drop-zone')).backgroundColor).toBe('rgb(255, 255, 255)');
+  expect(getComputedStyle(part(upload, 'drop-zone')).borderBlockStartStyle).toBe('dashed');
+  expectTextWeight(part(upload, 'drop-zone'), 'body');
+  expectTextWeight(browse().element(), 'control');
+  await userEvent.tab();
+  await userEvent.tab();
+  expectFocusRing(browse().element());
 });

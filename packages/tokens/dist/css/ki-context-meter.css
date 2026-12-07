@@ -191,8 +191,17 @@
 --ki-button-tertiary-hover-overlay:var(--ki-surface-hover-overlay-inverse);
 --ki-button-tertiary-active-shadow:var(--ki-effect-component-secondary-default-shadow);
 --ki-button-tertiary-disabled-shadow:none;
+--ki-button-outline-rest-bg:var(--ki-surface-transparent);
+--ki-button-outline-rest-fg:var(--ki-text-high-em);
+--ki-button-outline-rest-border:var(--ki-outline-control);
+--ki-button-outline-hover-bg:var(--ki-surface-s1);
+--ki-button-outline-hover-fg:var(--ki-text-high-em);
+--ki-button-outline-hover-border:var(--ki-outline-control-hover);
+--ki-button-outline-selected-bg:var(--ki-surface-inverse-white);
+--ki-button-outline-selected-fg:var(--ki-text-inverse-black);
+--ki-button-outline-selected-border:var(--ki-outline-none);
 --ki-button-quaternary-neutral-rest-bg:var(--ki-transparent-inverse);
---ki-button-quaternary-neutral-rest-fg:light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80));
+--ki-button-quaternary-neutral-rest-fg:var(--ki-text-supporting);
 --ki-button-quaternary-neutral-rest-border:var(--ki-outline-none);
 --ki-button-quaternary-neutral-hover-bg:var(--ki-surface-hover-overlay-inverse);
 --ki-button-quaternary-neutral-hover-fg:light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80));
@@ -216,7 +225,7 @@
 --ki-button-quaternary-success-disabled-fg:var(--ki-button-quaternary-neutral-disabled-fg);
 --ki-button-quaternary-success-disabled-border:var(--ki-outline-none);
 --ki-button-quaternary-danger-rest-bg:var(--ki-transparent-inverse);
---ki-button-quaternary-danger-rest-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
+--ki-button-quaternary-danger-rest-fg:var(--ki-text-danger-high-em);
 --ki-button-quaternary-danger-rest-border:var(--ki-outline-none);
 --ki-button-quaternary-danger-hover-bg:light-dark(var(--ki-surface-danger-base-em-alpha),var(--ki-color-danger-500-alpha-1));
 --ki-button-quaternary-danger-hover-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
@@ -234,7 +243,7 @@
 --ki-button-quaternary-selected-bg:var(--ki-surface-primary-high-em);
 --ki-button-quaternary-selected-fg:var(--ki-text-primary-on-primary);
 --ki-button-ghost-neutral-rest-bg:var(--ki-transparent-inverse);
---ki-button-ghost-neutral-rest-fg:light-dark(var(--ki-text-primary-on-primary-light),var(--ki-text-primary-high-em));
+--ki-button-ghost-neutral-rest-fg:var(--ki-text-primary-high-em);
 --ki-button-ghost-neutral-rest-border:var(--ki-outline-none);
 --ki-button-ghost-neutral-hover-bg:var(--ki-surface-primary-base-em-alpha);
 --ki-button-ghost-neutral-hover-fg:var(--ki-text-primary-on-primary-light);
@@ -258,7 +267,7 @@
 --ki-button-ghost-success-disabled-fg:var(--ki-text-muted);
 --ki-button-ghost-success-disabled-border:var(--ki-outline-none);
 --ki-button-ghost-danger-rest-bg:var(--ki-transparent-inverse);
---ki-button-ghost-danger-rest-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
+--ki-button-ghost-danger-rest-fg:var(--ki-text-danger-high-em);
 --ki-button-ghost-danger-rest-border:var(--ki-outline-none);
 --ki-button-ghost-danger-hover-bg:light-dark(var(--ki-surface-danger-base-em-alpha),var(--ki-color-danger-500-alpha-1));
 --ki-button-ghost-danger-hover-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
@@ -266,6 +275,7 @@
 --ki-button-ghost-danger-active-bg:var(--ki-surface-danger-low-em);
 --ki-button-ghost-danger-active-fg:var(--ki-text-danger-high-em);
 --ki-button-ghost-danger-active-border:var(--ki-outline-none);
+--ki-button-border-width:var(--ki-size-border-hairline);
 --ki-button-ghost-danger-disabled-bg:var(--ki-transparent-inverse);
 --ki-button-ghost-danger-disabled-fg:var(--ki-text-muted);
 --ki-button-ghost-danger-disabled-border:var(--ki-outline-none);
@@ -275,16 +285,6 @@
 --ki-button-ghost-disabled-shadow:none;
 --ki-button-ghost-selected-bg:var(--ki-text-primary-high-em);
 --ki-button-ghost-selected-fg:var(--ki-text-primary-on-primary);
---ki-button-border-width:var(--ki-size-border-hairline);
---ki-button-outline-rest-bg:var(--ki-surface-transparent);
---ki-button-outline-rest-fg:var(--ki-text-high-em);
---ki-button-outline-rest-border:var(--ki-outline-control-hover);
---ki-button-outline-hover-bg:var(--ki-surface-s1);
---ki-button-outline-hover-fg:var(--ki-text-high-em);
---ki-button-outline-hover-border:var(--ki-outline-control-hover);
---ki-button-outline-selected-bg:var(--ki-surface-inverse-white);
---ki-button-outline-selected-fg:var(--ki-text-inverse-black);
---ki-button-outline-selected-border:var(--ki-outline-none);
 --ki-button-toggle-radius:var(--ki-radius-component-md);
 --ki-button-toggle-selected-radius:var(--ki-radius-round);
 --ki-button-toggle-unselected-bg:var(--ki-surface-s2);
@@ -325,34 +325,13 @@
 --ki-progress-indicator-color:var(--ki-surface-primary-med-em);
 --ki-progress-indeterminate-duration:1600ms;
 --ki-tooltip-radius:var(--ki-radius-component-sm);
---ki-tooltip-padding-inline:var(--ki-space-lg);
---ki-tooltip-padding-block:var(--ki-space-sm);
---ki-tooltip-max-inline-size:var(--ki-size-surface-xxs);
---ki-tooltip-offset:var(--ki-space-md);
---ki-tooltip-arrow-size:var(--ki-space-md);
---ki-tooltip-arrow-radius:var(--ki-radius-xxs);
---ki-tooltip-bg:var(--ki-surface-tooltip-inverse);
---ki-tooltip-border-width:var(--ki-size-border-hairline);
---ki-tooltip-border-color:var(--ki-outline-none);
---ki-tooltip-bg-image:var(--ki-surface-image-tooltip);
---ki-tooltip-bg-start:var(--ki-surface-tooltip-inverse); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-bg-image */
---ki-tooltip-bg-end:var(--ki-surface-tooltip-inverse); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-bg-image */
---ki-tooltip-backdrop-blur:var(--ki-effect-component-backdrop-blur); /* deprecated since 0.1.0, removed in 1.0.0: use --ki-tooltip-backdrop-filter */
---ki-tooltip-backdrop-filter:var(--ki-effect-component-backdrop-filter);
---ki-tooltip-fg:var(--ki-text-tooltip-inverse);
---ki-tooltip-font-size:var(--ki-typography-size-caption-2);
---ki-tooltip-font-weight:var(--ki-font-weight-body-medium);
---ki-tooltip-line-height:var(--ki-font-line-height-para);
---ki-tooltip-shadow:var(--ki-elevation-e3);
---ki-tooltip-show-delay:500ms;
---ki-tooltip-hide-delay:100ms;
 --ki-tooltip-rich-bg:var(--ki-surface-raised);
 --ki-tooltip-rich-bg-image:var(--ki-surface-image-none);
 --ki-tooltip-rich-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-tooltip-rich-fg:var(--ki-text-supporting);
 --ki-tooltip-rich-heading-fg:var(--ki-text-high-em);
---ki-tooltip-rich-radius:var(--ki-anchored-surface-radius);
---ki-tooltip-rich-shadow:var(--ki-elevation-e2);
+--ki-tooltip-rich-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-shadow:var(--ki-elevation-e3);
 --ki-tooltip-rich-max-width:var(--ki-anchored-surface-rich-max-width);
 --ki-tooltip-rich-border-width:var(--ki-anchored-surface-border-width);
 --ki-tooltip-rich-border-color:var(--ki-outline-low-em);
@@ -365,7 +344,6 @@
 --ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
---ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 
@@ -380,17 +358,4 @@
 :where([data-ki-theme]:is([data-ki-transparency='reduce'], [data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-transparency='reduce'], [data-ki-contrast='more']) [data-ki-theme]) {
 --ki-button-quaternary-neutral-active-bg:var(--ki-reduced-transparency-button-quaternary-neutral-active-bg) !important;
-}
-
-@media (prefers-contrast: more) {
-  :root,
-  :where([data-ki-theme]) {
---ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
-  }
-}
-
-:root:where([data-ki-contrast='more']),
-:where([data-ki-theme]:is([data-ki-contrast='more'])),
-:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
---ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
 }

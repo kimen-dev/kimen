@@ -289,6 +289,7 @@
 }
 
 [part="message"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   display: block;
 
   /* The 13px message uses a 20px line height. The heading uses the body scale. */
@@ -315,7 +316,7 @@
   }
 
   [part="dismiss"]:is(:active, [data-ki-pressed]) {
-    transform: scale(0.96);
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, scale(0.96));
   }
 }
 

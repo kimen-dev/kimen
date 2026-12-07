@@ -1298,6 +1298,8 @@ export interface NativeComponentTokens {
   readonly "ki-combobox-match-fg": string;
   readonly "ki-combobox-option-active-bg": string;
   readonly "ki-combobox-option-active-fg": string;
+  readonly "ki-combobox-option-selected-bg": string;
+  readonly "ki-combobox-option-selected-fg": string;
   readonly "ki-combobox-tag-bg": string;
   readonly "ki-combobox-tag-fg": string;
   readonly "ki-confirmation-bg": string;
@@ -1933,6 +1935,8 @@ export interface NativeComponentTokens {
   readonly "ki-menu-item-icon-size": number;
   readonly "ki-menu-item-padding": number;
   readonly "ki-menu-item-radius": number;
+  readonly "ki-menu-item-selected-bg": string;
+  readonly "ki-menu-item-selected-fg": string;
   readonly "ki-menu-line-height": number;
   readonly "ki-menu-max-block-size": number;
   readonly "ki-menu-max-inline-size": number;
@@ -2086,6 +2090,8 @@ export interface NativeComponentTokens {
   readonly "ki-page-header-section-gap": number;
   readonly "ki-page-header-stack-breakpoint": number;
   readonly "ki-pagination-arrow-fg": string;
+  readonly "ki-pagination-arrow-hover-bg": string;
+  readonly "ki-pagination-arrow-hover-fg": string;
   readonly "ki-pagination-compact-gap": number;
   readonly "ki-pagination-current-bg": string;
   readonly "ki-pagination-current-fg": string;

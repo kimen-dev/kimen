@@ -2,7 +2,7 @@
   "ki": {
     "code": {
       "bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.card.bg}",
         "$type": "color",
         "$description": "Solid backing for the header and source."
       },
@@ -27,7 +27,7 @@
         "$description": "Width of the frame and header divider."
       },
       "radius": {
-        "$value": "{ki.radius.component.lg}",
+        "$value": "{ki.card.radius}",
         "$type": "dimension",
         "$description": "Corner radius of the figure."
       },

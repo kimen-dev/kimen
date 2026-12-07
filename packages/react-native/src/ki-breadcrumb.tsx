@@ -37,7 +37,7 @@ function BreadcrumbAction({
   activate: () => void;
   children?: ReactNode;
 }) {
-  const { tokens } = useComponentTheme('ki-breadcrumb');
+  const { theme, tokens } = useComponentTheme('ki-breadcrumb');
   const [focused, setFocused] = useState(false);
   const target = tokens['ki-layout-touch-target'];
   return (
@@ -59,7 +59,11 @@ function BreadcrumbAction({
         minHeight: target,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: tokens['ki-breadcrumb-radius'],
+        borderRadius:
+          tokens['ki-breadcrumb-radius'] +
+          (expanded === undefined || theme === 'material3'
+            ? 0
+            : tokens['ki-corner-popup-tight'] - tokens['ki-corner-inline']),
         backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
         outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
         outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,

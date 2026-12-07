@@ -235,6 +235,8 @@ const pointerPaint = [
   /^ki-fab(?:-menu-trigger|-menu-item)?(?:-primary|-surface)?-hover-(?:bg|overlay|shadow)$/u,
   /^ki-(?:input|select)-hover-(?:bg|fg|border|label-fg|placeholder-fg)$/u,
   /^ki-(?:details-summary|search-bar)-hover-(?:bg|fg|border)$/u,
+  /^ki-pagination-arrow-hover-(?:bg|fg)$/u,
+
   /^ki-sources-summary-hover-(?:bg|overlay)$/u,
   /^ki-suggestion(?:-card)?-hover-(?:bg|fg|overlay|description-bg|description-fg)$/u,
   /^ki-(?:ai-label-hover-overlay|citation-hover-(?:bg|fg))$/u,

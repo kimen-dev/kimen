@@ -106,6 +106,7 @@ interface ChartProfiles {
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;
+  'chart-size': ChartField & { type?: 'quantitative' };
   'chart-quantity': NumberChannel;
   'chart-line': ChartLine;
   'chart-domain': ChartDomain;

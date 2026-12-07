@@ -61,7 +61,7 @@ number through the enclosing form.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S2, S5, S15 |
+| Core behavior | S1, S2, S5, S15, S16 |
 | Keyboard path | S3 |
 | Assistive-tech outcome | S4, S5 |
 | Form participation | S6, S7, S8, S9, S15 |
@@ -187,4 +187,10 @@ Feature: Number input edits a quantity and keeps its numeric form value
     When the person leaves the field
     Then the entry remains visible with a numeric validation message
     And the field cannot submit the invalid entry
+
+  # S16
+  Scenario: A narrow touch field shows the complete number
+    Given a 320 pixel touch column and a field with steppers and a long unit
+    When the user views the value 12500
+    Then the numeric editor has room for all five digits
 ```

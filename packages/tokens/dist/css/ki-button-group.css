@@ -8,11 +8,28 @@
 --ki-button-group-padding:var(--ki-spacing-action-inset);
 --ki-button-group-divider:var(--ki-outline-low-em);
 --ki-button-group-divider-size:var(--ki-glyph-size-md);
---ki-button-group-bg:var(--ki-surface-raised);
+--ki-button-group-bg:var(--ki-card-bg);
 --ki-button-group-bg-image:var(--ki-surface-image-none);
 --ki-button-group-fg:var(--ki-text-high-em);
 --ki-button-group-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-button-group-border-color:var(--ki-outline-low-em);
+--ki-button-group-border-color:var(--ki-card-border-color);
 --ki-button-group-border-width:var(--ki-spacing-action-hairline);
---ki-button-group-radius:var(--ki-corner-action-frame);
+--ki-button-group-radius:var(--ki-card-radius);
+--ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-card-border-color:var(--ki-outline-low-em);
+--ki-card-radius:var(--ki-radius-component-xl);
+--ki-contrast-more-card-border-color:var(--ki-outline-strong);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 }

@@ -1,3 +1,5 @@
+import { parseColor, settleAnimations } from '../../../browser-tests/modes';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:100-ki-pagination
 import tokensCss from '@kimen/tokens/css?raw';
@@ -246,7 +248,9 @@ it('S9 repaints the current page when the consumer overrides its background toke
   const host = mount();
   await expect.element(numbered(5)).toBeVisible();
   host.style.setProperty('--ki-pagination-current-bg', 'rgb(12, 22, 32)');
-  expect(getComputedStyle(numbered(5).element()).backgroundColor).toBe('rgb(12, 22, 32)');
+  await expect
+    .poll(() => getComputedStyle(numbered(5).element()).backgroundColor)
+    .toBe('rgb(12, 22, 32)');
   expect(getComputedStyle(numbered(6).element()).backgroundColor).not.toBe('rgb(12, 22, 32)');
 });
 
@@ -358,4 +362,41 @@ it('S21 returns generated navigation when the last authored link is removed', as
   authored.remove();
   await expect.element(page.getByRole('button', { name: 'Previous page' })).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Next page' })).toBeVisible();
+});
+
+it('S22 shares neutral ink and hover paint between arrows and page numbers', async () => {
+  mount();
+  const pageFour = numbered(4);
+  const previous = page.getByRole('button', { name: 'Previous page' });
+  await expect.element(pageFour).toBeVisible();
+  await expect.element(previous).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next page' });
+  for (const arrow of [previous, next]) {
+    const button = arrow.element();
+    const shadow = button.getRootNode();
+    if (!(shadow instanceof ShadowRoot)) throw new Error('Missing arrow shadow root');
+    expect(parseColor(getComputedStyle(shadow.host).backgroundColor).a).toBe(0);
+    expect(parseColor(getComputedStyle(button).backgroundColor).a).toBe(0);
+  }
+  const colors = (node: Element) => {
+    const { color, backgroundColor } = getComputedStyle(node);
+    return [color, backgroundColor];
+  };
+  expect(getComputedStyle(previous.element()).color).toBe(
+    getComputedStyle(pageFour.element()).color,
+  );
+  await userEvent.hover(pageFour);
+  await settleAnimations();
+  const hovered = colors(pageFour.element());
+  await userEvent.hover(previous);
+  await expect.poll(() => colors(previous.element())).toEqual(hovered);
+  await userEvent.tab();
+  for (let index = 0; index < 4 && !pageFour.element().matches(':focus-visible'); index += 1) {
+    await userEvent.tab();
+  }
+  await settleAnimations();
+  expectFocusRing(pageFour.element());
+  previous.element().focus();
+  await settleAnimations();
+  expectFocusRing(previous.element());
 });

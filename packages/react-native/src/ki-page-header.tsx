@@ -72,6 +72,10 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
             <Text
               style={{
                 ...detailText,
+                fontWeight:
+                  tokens[
+                    boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'
+                  ],
                 marginBlockStart: tokens['ki-layout-spacing-xxs'],
               }}
             >

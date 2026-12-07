@@ -1,3 +1,5 @@
+@import url("../ki-kbd/keycap.css");
+
 :host {
   font-family: var(--ki-typography-family-body);
 }
@@ -40,9 +42,14 @@ ki-dialog::part(body) {
   align-items: center;
   gap: var(--ki-layout-spacing-md);
   min-block-size: var(--ki-command-palette-search-height);
+  margin: var(--_ki-onmars, var(--ki-layout-spacing-md)) var(--_ki-material3, 0);
   padding-inline: var(--ki-layout-spacing-3xl);
   background: var(--ki-input-rest-bg);
   border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  border-radius: var(--_ki-onmars, max(0px, var(--ki-dialog-radius) - var(--ki-layout-spacing-md)))
+    var(--_ki-material3, 0);
+  position: relative;
+  z-index: 1;
 }
 
 [part="search"] ki-icon {
@@ -51,7 +58,8 @@ ki-dialog::part(body) {
 
 [part="search"]:focus-within {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset))
+    var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
   box-shadow: var(--ki-focus-primary);
 }
 
@@ -76,7 +84,11 @@ ki-dialog::part(body) {
   display: grid;
   place-items: center;
   min-inline-size: max(var(--ki-density-target-min), var(--ki-button-xs-height));
-  min-block-size: max(var(--ki-density-target-min), var(--ki-button-xs-height));
+  min-block-size: max(
+    var(--ki-density-target-min),
+    var(--ki-button-xs-height),
+    var(--ki-layout-spacing-5xl)
+  );
   padding: 0;
   border: 0;
   border-radius: var(--ki-button-xs-radius);
@@ -166,27 +178,21 @@ ki-dialog::part(body) {
   }
 }
 
-[part="key"] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-inline-size: var(--ki-button-xs-height);
-  min-block-size: var(--ki-layout-spacing-5xl);
-  padding-inline: var(--ki-layout-spacing-xs);
-  border: var(--ki-menu-border-width) solid var(--ki-menu-border);
-  border-radius: var(--ki-button-xs-radius);
-  background: var(--ki-command-palette-key-bg);
+.keycap,
+[part="footer"] ki-kbd::part(key) {
+  background-color: var(--ki-command-palette-key-bg);
   color: var(--ki-command-palette-key-fg);
-  font: inherit;
-  font-size: var(--ki-typography-size-caption-1);
-  font-weight: var(--ki-typography-weight-body-semibold);
-  line-height: 1;
 }
 
-ki-kbd {
-  --ki-kbd-cap-bg: var(--ki-command-palette-key-bg);
-  --ki-kbd-cap-fg: var(--ki-command-palette-key-fg);
+.keycap {
+  --_ki-keycap-min-size: var(--ki-kbd-cap-sm-min-size);
+  --_ki-keycap-padding: var(--ki-layout-spacing-xs);
+  --_ki-keycap-border: var(--ki-kbd-cap-border);
+  --_ki-keycap-radius: var(--ki-kbd-cap-radius);
+
+  font-family: var(--ki-badge-font-family);
+  font-size: var(--ki-typography-size-caption-1);
+  font-weight: var(--ki-typography-weight-body-semibold);
 }
 
 [part="footer"] span {

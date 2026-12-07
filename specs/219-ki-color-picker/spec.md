@@ -15,7 +15,7 @@
 | Core behavior | S1, S6 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
-| Form participation | S4 | |
+| Form participation | S4, S7, S8, S9 | |
 | Theming | S5 | |
 
 ## Behavior contract
@@ -69,4 +69,16 @@ Feature: Choose and submit a colour
     Given a form where Accent started as #bc4c26 and now reads #1a9a8a
     When the user resets the form
     Then Accent reads #bc4c26
+
+  # S8
+  Scenario: Choosing a new colour notifies native form listeners
+    Given an open accent picker with a teal swatch
+    When the user chooses the teal swatch
+    Then the form receives one input event followed by one change event
+
+  # S9
+  Scenario: An application error invalidates a chosen colour
+    Given a form with a valid accent colour
+    When the application marks the colour as rejected
+    Then the form is invalid and assistive technology can read the message
 ```

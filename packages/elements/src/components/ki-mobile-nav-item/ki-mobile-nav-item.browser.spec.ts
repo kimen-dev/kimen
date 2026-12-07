@@ -250,7 +250,7 @@ it.each(['light', 'dark'])(
       const paintedLink = getComputedStyle(home.element());
       expect(sidebarStyle.backgroundColor).not.toBe(transparent);
       expect(colorsOf(home.element())).toEqual(colorsOf(sidebarHome.element()));
-      expect(paintedLink.borderRadius).toBe(sidebarStyle.borderRadius);
+      expect(paintedLink.borderRadius).toBe('12px');
       expect(Number.parseFloat(paintedLink.borderRadius)).toBeGreaterThan(0);
       expect(paintedLink.marginBlock).toBe(treatment.marginBlock);
       expect(paintedLink.marginInline).toBe(treatment.marginInline);
@@ -290,10 +290,12 @@ it('S9 gives an onmars destination sidebar hover and press colours with optional
     const link = search.element();
     if (!(link instanceof HTMLAnchorElement)) throw new Error('Missing destination link');
     const rest = colorsOf(link);
-    expect(getComputedStyle(link).transitionProperty).toBe('background-color, color');
+    expect(getComputedStyle(link).transitionProperty).toBe(
+      'background-color, color, box-shadow, transform',
+    );
     expect(Number.parseFloat(fast.transitionDuration)).toBeGreaterThan(0);
     expect(getComputedStyle(link).transitionDuration).toBe(
-      `${fast.transitionDuration}, ${fast.transitionDuration}`,
+      Array(4).fill(fast.transitionDuration).join(', '),
     );
 
     await sidebarSearch.hover();

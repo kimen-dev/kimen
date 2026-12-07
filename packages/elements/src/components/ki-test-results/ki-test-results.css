@@ -134,3 +134,7 @@ ins {
     outline: var(--ki-focus-ring-width) solid CanvasText;
   }
 }
+
+.filters ki-button::part(button) {
+  padding-block: 0;
+}

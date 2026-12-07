@@ -554,3 +554,44 @@ it('S24 shows the first held frame before play and starts playback at zero', asy
   expect(time()).toBeLessThan(1.5);
   expect(opacity()).toBe('0');
 });
+
+it('S23 fits a 320px stage and uses 24px compact controls and 500-weight captions', async () => {
+  stylesheet(base);
+  const parent = document.createElement('div');
+  parent.style.inlineSize = '320px';
+  parent.dataset['kiDensity'] = 'compact';
+  document.body.append(parent);
+  const scene = await mount(input, parent);
+  const stage = scene.shadowRoot?.querySelector('.stage');
+  const narration = scene.shadowRoot?.querySelector('.caption');
+  if (!stage || !narration) throw new Error('Missing stage or narration');
+  expect(stage.getBoundingClientRect().width).toBeLessThanOrEqual(320);
+  expect(getComputedStyle(narration).fontWeight).toBe('500');
+  const controls = page.getByRole('group', { name: 'Playback controls' });
+  for (const control of [
+    ...controls.getByRole('button').elements(),
+    controls.getByRole('slider').element(),
+  ]) {
+    expect(control.getBoundingClientRect().height).toBe(24);
+  }
+});
+
+it('S26 gives Play a visible light-page hover and keyboard press', async () => {
+  stylesheet(base);
+  const scene = await mount();
+  scene.setAttribute('data-ki-color-scheme', 'light');
+  const play = page.getByRole('button', { name: 'Play', exact: true });
+  const button = play.element() as HTMLButtonElement;
+  const rest = getComputedStyle(button).backgroundColor;
+  await play.hover();
+  await expect.poll(() => getComputedStyle(button).backgroundColor).not.toBe(rest);
+  button.focus();
+  await userEvent.keyboard('{Space>}');
+  try {
+    await expect
+      .poll(() => getComputedStyle(button).transform)
+      .toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
+  } finally {
+    await userEvent.keyboard('{/Space}');
+  }
+});

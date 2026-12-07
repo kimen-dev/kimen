@@ -424,6 +424,40 @@ test('[S10] changing an effective CSS token value is MAJOR', async () => {
   );
 });
 
+test('[S10] a declared API change cannot unset a resolved public CSS token', async () => {
+  const { createPublicApiDeclaration, createPublicApiSnapshot, evaluatePublicApiChange } =
+    await loadSubject();
+  const baseline = createPublicApiSnapshot(
+    addStylesheetSurface(aSurface(), {
+      light: {
+        '--ki-text-base': '#111111',
+        '--ki-optional-start': 'initial',
+        '--ki-optional-end': 'initial',
+      },
+      dark: { '--ki-text-base': '#eeeeee' },
+    }),
+  );
+  for (const value of ['initial', 'unset', 'inherit', 'revert', 'revert-layer']) {
+    const candidateSurface = clone(baseline.surface);
+    candidateSurface.packages[tokensPackage].stylesheets['./css/onmars-light.css'].contexts.light[
+      '--ki-text-base'
+    ] = value;
+    const candidate = createPublicApiSnapshot(candidateSurface);
+    const declaration = createPublicApiDeclaration({
+      baseline,
+      candidate,
+      release: 'major',
+      reason: 'Remove the default text colour.',
+    });
+    const result = evaluatePublicApiChange({ baseline, candidate, declarations: [declaration] });
+    assert.equal(result.decision, 'blocked', value);
+    assert.deepEqual(result.reasons, [
+      'packages.@kimen/tokens.stylesheets../css/onmars-light.css.contexts.light.--ki-text-base must retain a resolved value',
+    ]);
+  }
+  assert.equal(evaluatePublicApiChange({ baseline, candidate: baseline }).decision, 'passed');
+});
+
 test('[S10] internal token type/default representation does not override published CSS', async () => {
   const { classifyPublicApiChange, createPublicApiSnapshot } = await loadSubject();
   const baselineSurface = addStylesheetSurface(aSurface(), {

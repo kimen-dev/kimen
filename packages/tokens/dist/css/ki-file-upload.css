@@ -1,12 +1,14 @@
 :where(:root),
 :where([data-ki-theme]) {
---ki-file-upload-bg:var(--ki-surface-s1);
+--ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-card-radius:var(--ki-radius-component-xl);
+--ki-file-upload-bg:var(--ki-card-bg);
 --ki-file-upload-fg:var(--ki-text-high-em);
 --ki-file-upload-bg-image:var(--ki-surface-image-none);
 --ki-file-upload-backdrop-filter:var(--ki-effect-no-backdrop-filter);
 --ki-file-upload-border:var(--ki-outline-control);
 --ki-file-upload-border-width:var(--ki-outline-hairline-width);
---ki-file-upload-radius:var(--ki-radius-component-lg);
+--ki-file-upload-radius:var(--ki-card-radius);
 --ki-file-upload-active-bg:var(--ki-surface-primary-tint);
 --ki-file-upload-active-fg:var(--ki-text-high-em);
 --ki-file-upload-active-border:var(--ki-focus-ring-color);

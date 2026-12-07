@@ -54,6 +54,20 @@ async function pickUp() {
 
 const destination = { id: 'plan', from: 'todo', to: 'doing', index: 1 };
 
+it('keeps the end insertion line inside the rounded lane', async () => {
+  board();
+  await pickUp();
+  const column = fixture.querySelector('#doing');
+  if (!column) throw new Error('Missing Doing column');
+  await expect.poll(() => column.getAttribute('data-board-drop')).toBe('end');
+  const lane = column.shadowRoot?.querySelector('[part="lane"]');
+  if (!lane) throw new Error('Missing lane');
+  const marker = getComputedStyle(lane, '::before');
+  const padding = getComputedStyle(lane).paddingInlineStart;
+  expect(marker.insetInlineStart).toBe(padding);
+  expect(marker.insetInlineEnd).toBe(padding);
+});
+
 function point(target: Element, y = 0.5): Point {
   const box = target.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height * y };

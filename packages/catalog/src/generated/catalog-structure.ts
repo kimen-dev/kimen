@@ -644,7 +644,7 @@ export const catalogStructure: Catalog = {
         "range-label": {"type":"string","description":"","default":"Range"},
         "reference-label": {"type":"string","description":"","default":"Reference value"},
         "share-label": {"type":"string","description":"","default":"Share"},
-        "size": {"type":"string","structured":"chart-field","description":""},
+        "size": {"type":"string","structured":"chart-size","description":""},
         "source-label": {"type":"string","description":"","default":"Source"},
         "stacked": {"type":"boolean","description":"","default":false},
         "statuses": {"type":"string","structured":"chart-statuses","description":""},
@@ -825,6 +825,8 @@ export const catalogStructure: Catalog = {
     "ki-code-input": {
       "description": "",
       "events": {
+        "change": "",
+        "input": "",
         "ki-complete": "",
         "ki-input": ""
       },
@@ -857,6 +859,7 @@ export const catalogStructure: Catalog = {
         "area-value-label": {"type":"string","description":"","default":"Saturation {saturation}%, brightness {brightness}%"},
         "brightness-label": {"type":"string","description":"","default":"Brightness"},
         "choose-label": {"type":"string","description":"","default":"Choose a colour"},
+        "custom-error": {"type":"string","description":""},
         "disabled": {"type":"boolean","description":"","default":false},
         "format": {"type":"enum","values":["hex","hsl","oklch","rgb"],"description":"","default":"hex"},
         "hue-label": {"type":"string","description":"","default":"Hue"},
@@ -882,6 +885,7 @@ export const catalogStructure: Catalog = {
       "activationEvent": "change",
       "events": {
         "change": "",
+        "input": "",
         "ki-input": ""
       },
       "props": {
@@ -1169,6 +1173,8 @@ export const catalogStructure: Catalog = {
     "ki-date-picker": {
       "description": "",
       "events": {
+        "change": "",
+        "input": "",
         "ki-change": ""
       },
       "props": {
@@ -1522,6 +1528,8 @@ export const catalogStructure: Catalog = {
     "ki-file-upload": {
       "description": "",
       "events": {
+        "change": "",
+        "input": "",
         "ki-file-cancel": "",
         "ki-file-remove": "",
         "ki-files-add": ""
@@ -1531,6 +1539,7 @@ export const catalogStructure: Catalog = {
         "browse-label": {"type":"string","description":"","default":"Browse files"},
         "cancel-label": {"type":"string","description":"","default":"Cancel upload of {file}"},
         "count-error": {"type":"string","description":"","default":"Too many files."},
+        "custom-error": {"type":"string","description":""},
         "disabled": {"type":"boolean","description":"","default":false},
         "done-label": {"type":"string","description":"","default":"Uploaded"},
         "drop-label": {"type":"string","description":"","default":"Drop files here or"},

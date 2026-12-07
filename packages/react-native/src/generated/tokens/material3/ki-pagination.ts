@@ -3,6 +3,8 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-pagination-arrow-fg": "#4f378b",
+  "ki-pagination-arrow-hover-bg": "#6750a414",
+  "ki-pagination-arrow-hover-fg": "#4f378b",
   "ki-pagination-compact-gap": 12,
   "ki-pagination-current-bg": "#6750a4",
   "ki-pagination-current-fg": "#ffffff",
@@ -13,7 +15,7 @@ const data = { base: [{
   "ki-pagination-item-size": 40,
   "ki-pagination-link-arrow-icon-size": 14,
   "ki-pagination-more-gap": 8,
-}, {}], dark: [{"ki-pagination-arrow-fg":"#eaddff","ki-pagination-current-bg":"#d0bcff","ki-pagination-current-fg":"#381e72","ki-pagination-item-fg":"#cac4d0"},{}], profiles: {
+}, {}], dark: [{"ki-pagination-arrow-fg":"#eaddff","ki-pagination-arrow-hover-bg":"#d0bcff1a","ki-pagination-arrow-hover-fg":"#eaddff","ki-pagination-current-bg":"#d0bcff","ki-pagination-current-fg":"#381e72","ki-pagination-item-fg":"#cac4d0"},{}], profiles: {
   "light/default/contrast-more": [{"ki-pagination-item-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-pagination-item-fg":"#ffffffb8"},{}],
 } } as const;

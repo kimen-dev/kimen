@@ -254,3 +254,14 @@ it('shows a visible inline-start marker only on the current cue across theme mod
     await emulation.emulateReducedMotion(null);
   }
 });
+
+it.each(['onmars', 'material3'])(
+  'keeps the small input text size in %s transcript search',
+  async (theme) => {
+    const { transcript } = mount();
+    transcript.setAttribute('data-ki-theme', theme);
+    const search = page.getByRole('searchbox');
+    await search.fill('Ready');
+    expect(getComputedStyle(search.element()).fontSize).toBe('12px');
+  },
+);

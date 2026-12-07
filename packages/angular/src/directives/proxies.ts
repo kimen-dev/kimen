@@ -896,14 +896,14 @@ export declare interface KiCodeInput extends Components.KiCodeInput {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiColorPicker,
-  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value']
+  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'customError', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value']
 })
 @Component({
   selector: 'ki-color-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value'],
+  inputs: ['areaLabel', 'areaValueLabel', 'brightnessLabel', 'chooseLabel', 'customError', 'disabled', 'format', 'hueLabel', 'inline', 'inputLabel', 'invalidLabel', 'label', 'name', 'required', 'requiredLabel', 'saturationLabel', 'swatches', 'swatchesLabel', 'value'],
 })
 export class KiColorPicker {
   protected el: HTMLKiColorPickerElement;
@@ -1555,14 +1555,14 @@ export declare interface KiFileTree extends Components.KiFileTree {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFileUpload,
-  inputs: ['accept', 'browseLabel', 'cancelLabel', 'countError', 'disabled', 'doneLabel', 'dropLabel', 'errorText', 'failedLabel', 'files', 'helpText', 'label', 'listLabel', 'maxFiles', 'maxSize', 'multiple', 'name', 'queuedLabel', 'removeLabel', 'required', 'requiredLabel', 'requiredMessage', 'sizeError', 'typeError', 'uploadingLabel']
+  inputs: ['accept', 'browseLabel', 'cancelLabel', 'countError', 'customError', 'disabled', 'doneLabel', 'dropLabel', 'errorText', 'failedLabel', 'files', 'helpText', 'label', 'listLabel', 'maxFiles', 'maxSize', 'multiple', 'name', 'queuedLabel', 'removeLabel', 'required', 'requiredLabel', 'requiredMessage', 'sizeError', 'typeError', 'uploadingLabel']
 })
 @Component({
   selector: 'ki-file-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['accept', 'browseLabel', 'cancelLabel', 'countError', 'disabled', 'doneLabel', 'dropLabel', 'errorText', 'failedLabel', 'files', 'helpText', 'label', 'listLabel', 'maxFiles', 'maxSize', 'multiple', 'name', 'queuedLabel', 'removeLabel', 'required', 'requiredLabel', 'requiredMessage', 'sizeError', 'typeError', 'uploadingLabel'],
+  inputs: ['accept', 'browseLabel', 'cancelLabel', 'countError', 'customError', 'disabled', 'doneLabel', 'dropLabel', 'errorText', 'failedLabel', 'files', 'helpText', 'label', 'listLabel', 'maxFiles', 'maxSize', 'multiple', 'name', 'queuedLabel', 'removeLabel', 'required', 'requiredLabel', 'requiredMessage', 'sizeError', 'typeError', 'uploadingLabel'],
 })
 export class KiFileUpload {
   protected el: HTMLKiFileUploadElement;

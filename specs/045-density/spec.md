@@ -147,6 +147,9 @@ token (S23). Kimen's default floor, 24px, is the AA minimum of WCAG 2.5.8.
   target minimum lifts them instead: rows in block size, as it does today,
   and tabs in both axes. Text fields reach 44px through the step; a field's
   target is its field box.
+- **2026-12-07 target separation.** Labelled checkbox and radio rows reserve
+  the full hit area in touch density and with a coarse pointer. Their painted
+  marks keep their size. Adjacent rows each receive their own target (S24).
 - **A1-D4 The floor stops a shrink, it never forces a growth.** D4 floors a
   scaled dimension at the target minimum. For the controls of A1-D3 that
   floor is capped at the control's own standard size:
@@ -409,11 +412,11 @@ Feature: A compact density for dense regions
     And every icon button inside the region measures the same as the same size outside it
 
   # S15
-  Scenario: Small controls keep their painted size and their place in touch
+  Scenario: Small controls keep their painted size in touch
     Given an onmars page with a checkbox "Accept", a radio "Basic", a switch "Alerts" and a dismissible alert "Saved" inside a region
     When the region declares the density "touch"
     Then each checkbox box, radio circle, switch track and dismiss control measures the same as outside the region
-    And each component takes the same space as outside the region
+    And each labelled checkbox and radio reserves room for its target
 
   # S16
   Scenario Outline: Every interactive target accepts a pointer across 44 by 44 pixels in touch
@@ -472,13 +475,19 @@ Feature: A compact density for dense regions
     When a region declares the density "touch"
     Then a pointer anywhere in the 48 by 48 square centred on an extra-small icon button reaches it
     And the icon button still measures 24px
+
+  # S24
+  Scenario: Adjacent checkboxes and radio choices have distinct touch targets
+    Given a compact stack of labelled checkboxes and radio choices
+    When the region declares the density "touch"
+    Then the interactive areas of neighbouring controls do not overlap
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S9, S10, S11, S13, S14, S15, S16, S17, S18, S19, S20, S21 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S9, S10, S11, S13, S14, S15, S16, S17, S18, S19, S20, S21, S24 | |
 | Keyboard path | — | No interaction changes: density changes dimensions and pointer targets only; every keyboard path and focus indicator is unchanged (Amendment A1 included) |
 | Assistive-tech outcome | — | No role, name, state or announcement changes; the accessibility obligation of this feature (WCAG 2.5.8 target size, and WCAG 2.5.5 in touch) is measured by S4, S5 and S16 |
 | Form participation | — | No form behavior changes |
@@ -514,10 +523,10 @@ Amendment A1 (decided 2026-11-19):
   default step (A1-D2, S13, S14, S17).
 - **FR-009** *(amends FR-003)*: Under touch, a pointer anywhere in the
   44 × 44 CSS px square centred on any interactive target MUST reach that
-  target (`--ki-density-target-min`). Checkbox, radio, switch, icon button,
-  the `ki-alert` dismiss control and buttons painted under the minimum MUST
-  reach it without painting more or taking more space; rows and tabs MAY
-  grow to it (A1-D3, S15, S16).
+  target (`--ki-density-target-min`). Checkbox and radio keep their painted
+  marks and reserve space for adjacent targets. Switch, icon button, the
+  `ki-alert` dismiss control and buttons painted under the minimum retain
+  their positions. Rows and tabs may grow to the target (A1-D3, S15, S16, S24).
 - **FR-010** *(amends D4)*: The target minimum MUST NOT lift a button or an
   icon button above its own standard size; it only stops a shrink (A1-D4,
   S10, S14).

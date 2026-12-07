@@ -100,6 +100,7 @@ function mountWrapper(config, prop, initial) {
   Object.defineProperty(host, Symbol.for('kimen.select.form-value.v1'), { get: () => live });
   const schedule = (effect) => effects.push(effect);
   const React = {
+    version: '19.0.0',
     createElement: (_tag, { ref }) => ref(host),
     forwardRef: (render) => render,
     useCallback: (callback) => callback,

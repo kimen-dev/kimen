@@ -134,7 +134,7 @@ export function Control({
   const basePalette = `${palette}-${fallbackPaint}` as const;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
-  const outlinePaint = showHover ? (`${prefix}-outline-hover` as const) : 'ki-button-outline-rest';
+  const outlinePaint = `${prefix}-outline-${showHover ? 'hover' : 'rest'}` as const;
   const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
   const selectedPaint = selected && !disabled;
   const groupedPaint = group?.paint?.(role, state, disabled);

@@ -217,6 +217,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
             fontFamily: tokens['ki-typography-family-body'],
             fontSize: tokens['ki-typography-size-body-1'],
             lineHeight: tokens['ki-typography-line-height-para'],
+            fontWeight: tokens['ki-typography-weight-body-normal'],
           })}
         </DisclosureGroup.Provider>
       </View>

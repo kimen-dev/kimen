@@ -37,8 +37,19 @@
   background: var(--ki-scroller-surface);
 }
 
-/* Focus-halo fade (ki-button focus pair language): only the box-shadow
- * transition is gated; the ring itself applies instantly either way. */
+/* An auto overflow axis turns clip into hidden on the other axis. Clip on
+ * a separate box so focusing a child cannot scroll the viewport sideways. */
+.content {
+  display: flow-root;
+  overflow-inline: clip;
+}
+
+:host([orientation="horizontal"]) .content {
+  block-size: 100%;
+  overflow-inline: visible;
+  overflow-block: clip;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [part="viewport"] {
     transition: box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
@@ -49,7 +60,7 @@
   outline: none;
 }
 
-/* The focused scroll viewport shows an opaque outline and a 3px glow. */
+/* Keep the focus indicator inside the scrollable region. */
 [part="viewport"]:focus-visible {
   outline: var(--ki-scroller-focus-ring-width) solid var(--ki-scroller-focus-ring-color);
   outline-offset: var(--ki-scroller-focus-ring-offset);

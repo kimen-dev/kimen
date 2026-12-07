@@ -52,3 +52,17 @@ it('S9 gives the completed link a 44-by-44 CSS pixel target at touch density', a
   expect(width).toBeGreaterThanOrEqual(44);
   expect(height).toBeGreaterThanOrEqual(44);
 });
+
+it('S9 honors an ancestor target minimum for the compact summary on a coarse pointer', async (context) => {
+  if (!(await browser.emulateHoverCapability('none'))) {
+    markBrowserNotApplicable(context, 'chromium-cdp-axis');
+  }
+  fixture.innerHTML = `<div style="width: 200px; --ki-density-target-min: 56px">
+    <ki-stepper label="Setup progress"><ki-step state="done">Account</ki-step></ki-stepper>
+  </div>`;
+  const stepper = fixture.querySelector('ki-stepper');
+  if (!stepper) throw new Error('Missing stepper');
+  const summary = page.elementLocator(stepper).getByRole('button');
+  await expect.element(summary).toBeVisible();
+  expect(summary.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
+});

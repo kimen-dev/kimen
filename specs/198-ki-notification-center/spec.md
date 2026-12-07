@@ -86,6 +86,12 @@ Feature: ki-notification-center groups and filters recent events
     Given the user reaches the All filter as the feed opens
     When the user selects Unread by keyboard
     Then Unread stays selected and holds focus
+
+  # S14
+  Scenario: Notification corners nest inside their panel
+    Given an onmars notification feed with an actionable row
+    When the user opens the feed
+    Then the row shows the smaller corner used by items inside floating menus
 ```
 
 ## Scenario Family Coverage
@@ -111,3 +117,7 @@ Feature: ki-notification-center groups and filters recent events
 Use a property-only `items` array or `ki-notification` children. `heading` is the alert title and `icon-name` names a glyph on declarative children. `group` and `mention` extend the item model for grouping and filtering. `ki-select` reports the row or action identifier, and reports bulk mark-read with the affected IDs. Pending local reads are retained for IDs still present in the feed. A removed item or a confirmed read clears its pending state. Each bulk action updates the live status independently of feed updates. The trigger is optional and its external ID is scoped to the same tree. Row actions are buttons, with application navigation handled by the selection event.
 
 Guarded feeds accept direct `ki-notification` declarations.
+
+## Design derivation
+
+Rows inside the anchored feed take the Menu Item corner and the List Item press. The feed keeps focus rings inset.

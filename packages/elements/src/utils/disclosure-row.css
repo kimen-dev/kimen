@@ -1,0 +1,37 @@
+summary:is([part="summary"], .summary) {
+  min-block-size: var(--_ki-disclosure-target, var(--ki-density-target-min));
+  list-style: none;
+  cursor: pointer;
+}
+
+summary:is([part="summary"], .summary)::-webkit-details-marker {
+  display: none;
+}
+
+summary:is([part="summary"], .summary):focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--_ki-disclosure-focus-offset, calc(-1 * var(--ki-focus-ring-width)));
+  box-shadow: var(--_ki-disclosure-focus-shadow, none);
+}
+
+@media (pointer: coarse) {
+  summary:is([part="summary"], .summary) {
+    min-block-size: max(var(--ki-density-target-min), var(--ki-layout-touch-target));
+  }
+}
+
+@media (hover: hover) {
+  summary:is([part="summary"], .summary):not([aria-disabled="true"]):hover {
+    background-color: var(--_ki-disclosure-hover-bg);
+  }
+}
+
+summary:is([part="summary"], .summary):not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
+  background-color: var(--_ki-disclosure-hover-bg);
+}
+
+@media (forced-colors: active) {
+  summary:is([part="summary"], .summary):focus-visible {
+    outline-color: Highlight;
+  }
+}

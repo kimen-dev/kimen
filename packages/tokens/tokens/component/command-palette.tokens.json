@@ -30,12 +30,12 @@
         "$description": "Active result text."
       },
       "key-bg": {
-        "$value": "{ki.surface.s2}",
-        "$description": "Keycap fill."
+        "$value": "{ki.kbd.cap-bg}",
+        "$description": "Fill of the keyboard legend and Escape keycap."
       },
       "key-fg": {
-        "$value": "{ki.text.supporting}",
-        "$description": "Keycap text."
+        "$value": "{ki.kbd.cap-fg}",
+        "$description": "Ink of the keyboard legend and Escape keycap."
       }
     }
   }

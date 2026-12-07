@@ -2958,7 +2958,7 @@
       },
       "neutral": {
         "$value": "{ki.color.chart.neutral}",
-        "$description": "Neutral series.",
+        "$description": "Neutral chart marks and combined categories.",
         "$extensions": {
           "dev.kimen.sheet-group": "chart-palette"
         }

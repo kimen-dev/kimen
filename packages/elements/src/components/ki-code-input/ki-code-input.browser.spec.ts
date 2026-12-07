@@ -1,7 +1,9 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import material3Css from '@kimen/tokens/css/material3?raw';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-code-input.js';
@@ -22,7 +24,7 @@ const browserCommands = commands as unknown as {
 
 beforeAll(() => {
   defineCustomElement();
-  styles.textContent = tokensCss;
+  styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
 });
@@ -31,6 +33,8 @@ afterEach(async () => {
   fixture.replaceChildren();
   fixture.removeAttribute('style');
   fixture.removeAttribute('dir');
+  fixture.removeAttribute('data-ki-theme');
+  fixture.removeAttribute('data-ki-color-scheme');
   document.documentElement.style.removeProperty('--ki-surface-s0');
   await parkPointer();
 });
@@ -441,4 +445,73 @@ it('filters programmatic values without dispatching edit events', async () => {
   await expect.element(textbox()).toHaveValue('042911');
   expect(element.value).toBe('042911');
   expect(events).toEqual([]);
+});
+
+it('S15 reports live edits and a composed change on commit only once', async () => {
+  const form = formFixture();
+  const element = await mount('name="otp" length="4"', form);
+  const changes: string[] = [];
+  const inputs: string[] = [];
+  form.addEventListener('change', (event) => {
+    expect(event.composed).toBe(true);
+    changes.push(element.value);
+  });
+  form.addEventListener('input', () => inputs.push(element.value));
+
+  await textbox().click();
+  await userEvent.keyboard('0142');
+  await userEvent.tab();
+  expect(inputs).toEqual(['0', '01', '014', '0142']);
+  expect(changes).toEqual(['0142']);
+
+  element.value = '9999';
+  await textbox().click();
+  await userEvent.tab();
+  expect(changes).toEqual(['0142']);
+  expect(inputs).toHaveLength(4);
+});
+
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])('paints active and selected cells in %s %s', async (theme, scheme) => {
+  fixture.setAttribute('data-ki-theme', theme);
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  const host = await mount('value="1234"');
+  const input = inputOf(host);
+  input.focus();
+  await expectFocused(textbox());
+
+  const assertFocusPaint = (cell: HTMLElement) => {
+    const inset = theme === 'material3';
+    const style = getComputedStyle(cell);
+    expectFocusRing(cell, { inset });
+    expect(style.zIndex).toBe(inset ? 'auto' : '1');
+    if (inset) {
+      expect(style.position).toBe('static');
+      expect(style.outlineOffset).toBe('-2px');
+      expect(style.boxShadow).toBe('none');
+    }
+  };
+
+  await expect.poll(() => cellAt(host, 0).dataset.active).toBe('true');
+  assertFocusPaint(cellAt(host, 0));
+  input.setSelectionRange(1, 3);
+  await expect.poll(() => cellAt(host, 2).dataset.selected).toBe('true');
+  assertFocusPaint(cellAt(host, 2));
+});
+
+it('S16 lets the native blur reach the application while committing one change', async () => {
+  const host = await mount();
+  const blur = vi.fn();
+  const change = vi.fn();
+  host.addEventListener('blur', blur);
+  host.addEventListener('change', change);
+  await userEvent.click(textbox());
+  await userEvent.keyboard('12');
+  await userEvent.tab();
+  expect(blur).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenCalledOnce();
 });

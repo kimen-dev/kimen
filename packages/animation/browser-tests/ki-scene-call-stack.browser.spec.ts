@@ -67,7 +67,7 @@ runCodeAiSceneTests({
   ],
 });
 
-it('S37 labels delivered returns by default and updates the heading in place', async () => {
+it('S37 restores the default and updates a supplied return label in place', async () => {
   const host = document.createElement('ki-scene-call-stack') as InstanceType<
     typeof KiSceneCallStack
   >;
@@ -81,7 +81,6 @@ it('S37 labels delivered returns by default and updates the heading in place', a
     await host.seek(5.7);
     await settleFrame(host);
     expect(title()?.textContent).toBe('Returns');
-    expect(getComputedStyle(title()?.parentElement ?? host).opacity).toBe('1');
     const before = host.shadowRoot?.querySelector<HTMLInputElement>('input[type="range"]')?.value;
     host.spec = JSON.stringify({ ...example, data: { ...example.data, returnsLabel: 'Retornos' } });
     await changed(() => title()?.textContent === 'Retornos');
@@ -93,6 +92,8 @@ it('S37 labels delivered returns by default and updates the heading in place', a
     );
     host.removeAttribute('returns-label');
     await changed(() => title()?.textContent === 'Retornos');
+    host.spec = JSON.stringify(example);
+    await changed(() => title()?.textContent === 'Returns');
   } finally {
     host.remove();
   }

@@ -205,6 +205,12 @@ Feature: Interactive list rows
     Given a non-selection list with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S23
+  Scenario: A focused option draws one ring
+    Given an onmars list of reviewers
+    When the user tabs to the selected reviewer
+    Then one inset focus ring appears around the option
 ```
 
 ## Amendment (2026-11-29)

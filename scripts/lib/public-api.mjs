@@ -670,6 +670,8 @@ function compareTagSheets(before, after, path, packageName, addChange) {
   changedUnknownKeys(before, after, new Set(['target', 'sheets']), path, addChange, packageName);
 }
 
+const UNSET_STYLESHEET_VALUES = /^(?:inherit|initial|revert|revert-layer|unset)$/iu;
+
 function compareStylesheets(before, after, path, packageName, addChange) {
   const beforeStylesheets = assertRecord(before ?? {}, `${path.join('.')} baseline`);
   const afterStylesheets = assertRecord(after ?? {}, `${path.join('.')} candidate`);
@@ -764,7 +766,15 @@ function compareStylesheets(before, after, path, packageName, addChange) {
         } else if (!Object.hasOwn(beforeTokens, token)) {
           addChange('minor', tokenPath, 'added', packageName);
         } else if (beforeTokens[token] !== afterTokens[token]) {
-          addChange('major', tokenPath, 'effective-value', packageName);
+          const becomesUnset =
+            !UNSET_STYLESHEET_VALUES.test(beforeTokens[token]) &&
+            UNSET_STYLESHEET_VALUES.test(afterTokens[token]);
+          addChange(
+            'major',
+            tokenPath,
+            becomesUnset ? 'unset-effective-value' : 'effective-value',
+            packageName,
+          );
         }
       }
     }
@@ -1552,6 +1562,9 @@ export function evaluatePublicApiChange({
     }
   }
   for (const change of classification.changes) {
+    if (change.kind === 'unset-effective-value') {
+      reasons.push(`${change.path} must retain a resolved value`);
+    }
     if (change.packageName === null) {
       reasons.push(`${change.path} is an unknown global or unowned public-surface change`);
     }

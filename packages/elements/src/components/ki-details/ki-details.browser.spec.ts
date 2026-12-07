@@ -1,3 +1,6 @@
+import { required } from '../../../browser-tests/display-structure';
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectCardSurface, expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:085-ki-details
 import tokensCss from '@kimen/tokens/css?raw';
 import type { CDPSession } from '@vitest/browser-playwright';
@@ -319,7 +322,7 @@ it('S11 reads the surface, backdrop and hover color from theme tokens', async ()
   expect(getComputedStyle(panel).backdropFilter).toBe('blur(2px)');
   if (matchMedia('(hover: hover)').matches) {
     await userEvent.hover(summary);
-    expect(getComputedStyle(summary).backgroundColor).toBe('rgb(200, 210, 220)');
+    await expect.poll(() => getComputedStyle(summary).backgroundColor).toBe('rgb(200, 210, 220)');
   }
 });
 
@@ -406,4 +409,23 @@ it('S20 sizes an unstyled slotted heading like plain summary text', async () => 
 
   const plain = await mount('<ki-details summary="Workspace"></ki-details>');
   expect(defaultHeight).toBeCloseTo(plain.summary.getBoundingClientRect().height);
+});
+
+it('S22 uses the onmars card surface', async () => {
+  const { host } = await mount(
+    '<ki-details summary="Workspace settings" open>Invitations</ki-details>',
+  );
+  await expect.poll(() => host.shadowRoot?.querySelector('details')).toBeTruthy();
+  expectCardSurface(required(host.shadowRoot?.querySelector('details')));
+});
+
+it('S23 styles and rings the standalone disclosure summary', async () => {
+  const { summary } = await mount(
+    '<ki-details summary="Workspace settings">Invitations</ki-details>',
+  );
+  await userEvent.tab();
+  expect(getComputedStyle(summary).borderTopWidth).toBe('0px');
+  expect(getComputedStyle(summary).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  await settleAnimations();
+  expectFocusRing(summary, { inset: true });
 });

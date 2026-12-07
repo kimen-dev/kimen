@@ -52,7 +52,7 @@ it('S1 keeps the role-specific typography for message bodies', async () => {
       <KiMessage messageRole="event">Searched</KiMessage>
     </KiConversation>,
     messageGroups,
-    { tokens: { 'ki-typography-size-body': 17, 'ki-typography-size-caption-2': 11 } },
+    { tokens: { 'ki-typography-size-body-2': 17, 'ki-typography-size-caption-2': 11 } },
   );
   expect(screen.getByText('Build status?')).toHaveStyle({ fontSize: 17 });
   expect(screen.getByText('Searched')).toHaveStyle({ fontSize: 11, textAlign: 'center' });

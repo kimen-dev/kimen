@@ -27,6 +27,7 @@
 ::slotted(a[href]:focus-visible)::after {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (forced-colors: active) {

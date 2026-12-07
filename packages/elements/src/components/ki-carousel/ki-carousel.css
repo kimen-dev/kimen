@@ -158,11 +158,16 @@ slot {
 }
 
 button {
+  --_ki-carousel-control-size: max(
+    calc(var(--ki-carousel-control-size) + var(--ki-density-control-offset)),
+    var(--ki-density-target-min)
+  );
+
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  min-block-size: max(var(--ki-carousel-control-size), var(--ki-density-target-min));
-  min-inline-size: max(var(--ki-carousel-control-size), var(--ki-density-target-min));
+  min-block-size: var(--_ki-carousel-control-size);
+  min-inline-size: var(--_ki-carousel-control-size);
   padding: 0;
   border: var(--ki-control-border-width) solid var(--ki-carousel-control-border);
   border-radius: var(--ki-carousel-control-radius);
@@ -194,7 +199,7 @@ button[aria-disabled="true"] {
 
   /* The arrows take the hover palette of a small outline control, and a
      press under the pointer returns them to their resting paint. */
-  .navigation button:not([aria-disabled="true"]):hover {
+  .navigation button:not([aria-disabled="true"]):hover:not(:active) {
     border-color: var(--ki-carousel-control-hover-border);
     color: var(--ki-carousel-control-hover-fg);
     background-color: var(--ki-carousel-control-hover-bg);
@@ -202,18 +207,16 @@ button[aria-disabled="true"] {
 
   .navigation button:not([aria-disabled="true"]):hover:active {
     border-color: var(--ki-carousel-control-active-border);
-    color: var(--ki-carousel-control-fg);
-    background-color: var(--ki-carousel-control-bg);
   }
 }
 
 /* The pressed dip of the arrow, with its glyph dipping further. */
 @media (prefers-reduced-motion: no-preference) {
-  .navigation button:not([aria-disabled="true"]):active {
+  .navigation button:not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
     transform: var(--ki-carousel-control-press-transform);
   }
 
-  .navigation button:not([aria-disabled="true"]):active ki-icon {
+  .navigation button:not([aria-disabled="true"]):is(:active, [data-ki-pressed]) ki-icon {
     transform: var(--ki-carousel-control-icon-press-transform);
   }
 }
@@ -258,4 +261,8 @@ ki-icon {
   :where(button, [part="viewport"]):focus-visible {
     outline-color: Highlight;
   }
+}
+
+button:focus-visible {
+  box-shadow: var(--ki-carousel-control-shadow), var(--ki-focus-primary);
 }

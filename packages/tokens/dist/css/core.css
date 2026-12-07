@@ -1018,3 +1018,8 @@
   --ki-outline-control-hover:var(--ki-contrast-more-outline-control-hover) !important;
   --ki-focus-ring-width:var(--ki-contrast-more-focus-ring-width) !important;
 }
+
+:where(:root, [data-ki-theme]) {
+  --_ki-onmars: initial;
+  --_ki-material3: ;
+}

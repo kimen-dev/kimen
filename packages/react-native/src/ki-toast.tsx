@@ -229,6 +229,7 @@ export function KiToast(props: KiToastProps) {
           <OverlayContent
             style={{
               color: tokens['ki-toast-message-fg'],
+              fontWeight: tokens['ki-typography-weight-body-normal'],
               fontSize: tokens['ki-typography-size-body'],
             }}
           >

@@ -33,6 +33,14 @@
         "required": false,
         "type": "string"
       },
+      "custom-error": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application validation message. A new user choice or form reset clears the error.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,
@@ -207,6 +215,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Opaque white for the colour area.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Touch target size for controls on a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null
@@ -542,6 +558,22 @@
     },
     "description": "A colour field with a palette, a two-dimensional area, and three sliders.",
     "events": {
+      "change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Composed change after that commit.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
+      "input": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Composed input when the user commits a changed colour.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
       "ki-change": {
         "default": null,
         "deprecatedSince": null,
@@ -610,6 +642,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "customError": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application validation message. A new user choice or form reset clears the error.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "disabled": {
         "default": "false",

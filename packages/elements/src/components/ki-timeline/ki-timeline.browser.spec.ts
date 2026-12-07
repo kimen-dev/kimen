@@ -381,3 +381,13 @@ it('S15 announces formatted activity once inside a modal dialog', async () => {
     await browser.resumeClock();
   }
 });
+
+it('keeps the plain event content in flow while styling the disclosure control', async () => {
+  const timeline = await mount(event('Reviewed') + disclosure());
+  const plain = item(timeline, 'Reviewed').shadowRoot?.querySelector('.event-summary');
+  if (!plain) throw new Error('Expected the plain event content');
+  expect(getComputedStyle(plain).display).toBe('block');
+  const expandable = timeline.querySelector('ki-timeline-item[details-label]');
+  if (!expandable) throw new Error('Expected the disclosure event');
+  expect(getComputedStyle(part(expandable, 'summary')).display).toBe('inline-flex');
+});

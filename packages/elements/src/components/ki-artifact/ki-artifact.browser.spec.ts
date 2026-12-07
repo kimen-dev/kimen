@@ -227,3 +227,42 @@ it('S9 copies the displayed revision while a request and a clipboard write are p
     else Reflect.deleteProperty(navigator, 'clipboard');
   }
 });
+
+it('S12 mirrors both revision chevrons in RTL', async () => {
+  const element = mount({ heading: 'Draft', version: 2, versions: 3 });
+  element.dir = 'rtl';
+  await expect.element(page.getByRole('button', { name: 'Previous version' })).toBeVisible();
+  for (const action of ['previous', 'next']) {
+    const icon = element.shadowRoot?.querySelector(`[data-artifact-action="${action}"] ki-icon`);
+    if (!icon) throw new Error(`Missing ${action} icon`);
+    expect(getComputedStyle(icon).scale).toBe('-1 1');
+  }
+});
+
+it('S13 reserves separate 44px touch targets for the revision controls', async () => {
+  const element = mount({ heading: 'Draft', version: 2, versions: 3 });
+  element.style.inlineSize = '320px';
+  element.setAttribute('data-ki-density', 'touch');
+  const requested = vi.fn<(event: Event) => void>();
+  element.addEventListener('ki-version-change', requested);
+  const previous = page.getByRole('button', { name: 'Previous version' });
+  const next = page.getByRole('button', { name: 'Next version' });
+  await expect.element(previous).toBeEnabled();
+  const a = previous.element().getBoundingClientRect();
+  const b = next.element().getBoundingClientRect();
+  expect(a.width).toBeGreaterThanOrEqual(44);
+  expect(a.right).toBeLessThanOrEqual(b.left);
+  const root = element.shadowRoot;
+  if (!root) throw new Error('Missing artifact shadow root');
+  expect(
+    root
+      .elementFromPoint(a.right - 0.5, a.top + a.height / 2)
+      ?.getAttribute('data-artifact-action'),
+  ).toBe('previous');
+  expect(
+    root.elementFromPoint(b.left + 0.5, b.top + b.height / 2)?.getAttribute('data-artifact-action'),
+  ).toBe('next');
+  await previous.click({ position: { x: 41, y: 22 } });
+  const event = requested.mock.calls[0]?.[0] as CustomEvent<{ version: number }> | undefined;
+  expect(event?.detail.version).toBe(1);
+});

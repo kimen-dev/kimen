@@ -65,6 +65,10 @@ export function YGrid({
   );
 }
 
+export function crosshair(x: number, top: number, bottom: number): SvgNode {
+  return svg('line', { class: 'crosshair', x1: x, x2: x, y1: top, y2: bottom });
+}
+
 export function XTicks({
   ticks,
   y,

@@ -1,3 +1,4 @@
+import { crosshair } from './chart-axes';
 import { drawBar } from './chart-bar';
 import { chartColor, type Datum } from './chart-data';
 import type { PlotContext } from './chart-layout';
@@ -11,6 +12,7 @@ export function drawCombo(
   active: number,
   stacked: boolean,
   missing: string,
+  minTargetSize?: number,
 ): ChartPlot {
   const { bands, series, rtl } = context;
   const last = series.at(-1);
@@ -22,6 +24,7 @@ export function drawCombo(
     stacked,
     undefined,
     [...overlay.values()].map(({ value }) => value),
+    minTargetSize,
   );
   const runs: Point[][] = [];
   let run: Point[] = [];
@@ -48,6 +51,8 @@ export function drawCombo(
   const currentLine = activeBand && overlay.get(activeBand.category);
   return {
     ...plot,
+    crosshair:
+      current?.box && crosshair(current.point[0], current.box[1], current.box[1] + current.box[3]),
     marks: [
       plot.marks,
       runs.map((points, key) => {

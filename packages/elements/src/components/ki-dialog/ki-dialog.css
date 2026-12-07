@@ -268,7 +268,8 @@ button[data-close]:active,
 
 button:focus-visible {
   outline: var(--ki-dialog-focus-ring-width) solid var(--ki-dialog-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-dialog-focus-ring-width));
+  outline-offset: var(--ki-dialog-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 [part="header"] [part="heading"] {

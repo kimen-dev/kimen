@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:071-ki-spinner
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -192,4 +194,10 @@ it('S9 places the dots before the label in RTL reading order', async () => {
   expect(part(host, 'dots').getBoundingClientRect().left).toBeGreaterThan(
     part(host, 'label').getBoundingClientRect().right,
   );
+});
+
+it('S12 uses the onmars body text weight', async () => {
+  const host = mount(saving, { 'show-label': 'true' });
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="label"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="label"]')), 'body');
 });

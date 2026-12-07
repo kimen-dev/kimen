@@ -89,6 +89,8 @@ None.
 ## CSS custom properties
 
 - `--ki-button-md-height`: dimension used by the button component for md height. Default: `var(--ki-space-12xl)`.
+- `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-filter-bar-bg`: Filter surface. Default: `var(--ki-card-bg)`.
 - `--ki-filter-bar-divider-color`: Row divider. Default: `var(--ki-card-border-color)`.
 - `--ki-filter-bar-fg`: Supporting text. Default: `var(--ki-text-med-em)`.
@@ -96,6 +98,8 @@ None.
 - `--ki-filter-bar-padding-block`: Block inset. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-xl)`.
 - `--ki-filter-bar-padding-inline`: Inline inset. Default: `var(--ki-space-3xl)`.
 - `--ki-filter-bar-radius`: Surface corner. Default: `var(--ki-card-radius)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.

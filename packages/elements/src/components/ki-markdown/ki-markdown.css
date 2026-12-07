@@ -17,6 +17,7 @@
   backdrop-filter: var(--ki-markdown-backdrop-filter);
   color: var(--ki-markdown-fg);
   font-size: var(--ki-typography-size-body-2);
+  font-weight: var(--ki-typography-weight-body-normal);
   line-height: var(--ki-typography-line-height-body-2);
   overflow-wrap: anywhere;
 }
@@ -134,6 +135,11 @@ li + li,
   stroke-linejoin: round;
   stroke-width: var(--ki-checkbox-border-width);
   pointer-events: none;
+}
+
+ki-code-block,
+code {
+  font-weight: normal;
 }
 
 code {

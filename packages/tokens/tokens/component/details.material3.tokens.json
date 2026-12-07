@@ -3,7 +3,7 @@
     "details": {
       "bg": {
         "$value": "{ki.surface.s0}",
-        "$description": "Material 3 disclosure surface color.",
+        "$description": "Color of the disclosure surface.",
         "$type": "color"
       },
       "border": {
@@ -13,8 +13,21 @@
       },
       "summary-hover-bg": {
         "$value": "{ki.surface.s1}",
-        "$description": "Material 3 hovered summary surface color.",
+        "$description": "Surface color of a hovered summary.",
         "$type": "color"
+      },
+      "radius": {
+        "$value": "{ki.corner.panel}",
+        "$description": "Corners of a standalone disclosure or the accordion frame."
+      },
+      "body-bg": {
+        "$value": "{ki.surface.s0}",
+        "$description": "Surface color of the disclosure body.",
+        "$type": "color"
+      },
+      "summary-padding-block": {
+        "$value": "{ki.spacing.compact-inset}",
+        "$description": "Block inset of the summary."
       }
     }
   }

@@ -26,13 +26,14 @@ it('S1 S3 S4 defaults to a non-hardware-focusable medium ring and honors all siz
   }
 });
 
-it('S2 S5 S6 dots show a label without duplicating the spoken activity update', async () => {
+it('S2 S5 S6 S12 dots show a label without duplicating the spoken activity update', async () => {
   const spoken = announce();
   const view = await renderThemed(<KiSpinner label={label} variant="dots" />);
   expect(spoken).toHaveBeenCalledTimes(1);
   expect(spoken).toHaveBeenCalledWith(label, { queue: true });
   await view.rerender(themed(<KiSpinner label={label} variant="dots" showLabel />));
   expect(screen.getByText(label)).toBeOnTheScreen();
+  expect(styles(screen.getByText(label)).fontWeight).toBe(500);
   expect(spoken).toHaveBeenCalledTimes(1);
 });
 

@@ -154,6 +154,7 @@ export function KiAlert(props: KiAlertProps) {
                 style={{
                   color: ink,
                   fontSize: tokens['ki-alert-font-size'],
+                  fontWeight: tokens['ki-typography-weight-body-normal'],
                   lineHeight: tokens['ki-alert-message-line-height'],
                 }}
               >

@@ -107,6 +107,14 @@
       }
     },
     "cssProperties": {
+      "--ki-badge-font-family": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "font family used by the badge component for font family.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-quaternary-neutral-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -142,7 +150,7 @@
       "--ki-command-palette-key-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Keycap fill.",
+        "description": "Fill of the keyboard legend and Escape keycap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -150,7 +158,7 @@
       "--ki-command-palette-key-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Keycap text.",
+        "description": "Ink of the keyboard legend and Escape keycap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -219,6 +227,14 @@
         "required": false,
         "type": null
       },
+      "--ki-dialog-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Dialog corner radius (20px). Increase it for larger dialogs.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-primary": {
         "default": null,
         "deprecatedSince": null,
@@ -271,6 +287,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Resting field fill. It separates the input area from the page.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Keycap corner.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-kbd-cap-sm-min-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Small keycap minimum size.",
         "replacement": null,
         "required": false,
         "type": null

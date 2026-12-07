@@ -1,3 +1,4 @@
+import { expectFocusRing } from './design-rules';
 import { markBrowserNotApplicable } from './suite-applicability';
 // @spec:079-card-variants
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -152,8 +153,7 @@ it('S4 tabs once to the title and each inner control, with a whole-card focus ri
   });
   focusBefore();
   await tabToTitle(card, 'link');
-  expect(getComputedStyle(surface(card)).outlineStyle).toBe('solid');
-  expect(parseFloat(getComputedStyle(surface(card)).outlineWidth)).toBeGreaterThan(0);
+  expectFocusRing(surface(card));
   await userEvent.tab();
   await expectFocused(page.getByRole('button', { name: 'Bookmark' }));
   expect(getComputedStyle(surface(card)).outlineStyle).toBe('none');
@@ -285,7 +285,7 @@ it('S10 shows clickable hover feedback without motion', async () => {
   expect(getComputedStyle(card).animationName).toBe('none');
   expect(styles.transitionDuration).toBe('0s');
   await userEvent.hover(page.getByText(copy, { exact: true }));
-  expect(styles.boxShadow).not.toBe(restingShadow);
+  expect(styles.boxShadow).toBe(restingShadow);
   expect(getComputedStyle(surface(card), '::before').backgroundColor).not.toBe(restingOverlay);
 });
 

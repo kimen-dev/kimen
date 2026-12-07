@@ -47,8 +47,7 @@
 }
 
 @media (hover: hover) {
-  /* Match the layer that paints the flat palettes. A press returns to the
-     resting paint, and loading keeps its existing palette. */
+  /* Pressing returns to the resting paint. Loading keeps its palette. */
   :host([variant="outline"]:hover)
     :is(button:enabled, a[href]):not(
       :active,
@@ -67,6 +66,11 @@
       var(--_ki-button-toggle-hover-overlay),
       var(--_ki-button-toggle-hover-overlay)
     );
+  }
+
+  :host([variant="quaternary"][toggle]:hover:not([selected]))
+    button:enabled:not(:active, [data-ki-pressed], [aria-disabled="true"]) {
+    --_ki-button-fg: var(--ki-button-quaternary-neutral-hover-fg);
   }
 }
 

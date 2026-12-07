@@ -1,6 +1,8 @@
 :where(:root),
 :where([data-ki-theme]) {
---ki-tree-bg:var(--ki-surface-s0);
+--ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-card-radius:var(--ki-radius-component-xl);
+--ki-tree-bg:var(--ki-card-bg);
 --ki-tree-fg:var(--ki-text-high-em);
 --ki-tree-bg-image:var(--ki-surface-image-none);
 --ki-tree-backdrop-filter:var(--ki-effect-no-backdrop-filter);
@@ -14,7 +16,7 @@
 --ki-tree-row-gap:var(--ki-space-xxs);
 --ki-tree-touch-row-min:var(--ki-tree-layout-touch-row-min);
 --ki-tree-padding:var(--ki-spacing-action-inset);
---ki-tree-radius:var(--ki-tree-layout-surface-radius);
+--ki-tree-radius:var(--ki-card-radius);
 --ki-tree-edge-width:var(--ki-menu-layout-edge-width);
 --ki-tree-edge:var(--ki-outline-low-em);
 --ki-tree-focus-ring-width:var(--ki-focus-ring-width);

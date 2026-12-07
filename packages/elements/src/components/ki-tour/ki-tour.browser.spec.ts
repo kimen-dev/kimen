@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:199-ki-tour
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -573,4 +575,22 @@ it('S12 S13: synchronous removal during entry focus releases every target observ
     vi.unstubAllGlobals();
     releases.mockRestore();
   }
+});
+
+it('S19 uses the onmars body text weight', async () => {
+  const host = mount();
+  host.open = true;
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  expectTextWeight(required(host.shadowRoot?.querySelector('[part="body"]')), 'body');
+});
+
+it('S3 keeps the step heading stronger than its reading text', async () => {
+  const tour = mount();
+  tour.open = true;
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  const heading = tour.shadowRoot?.querySelector('[part="heading"]');
+  const body = tour.shadowRoot?.querySelector('[part="body"]');
+  if (!heading || !body) throw new Error('Missing tour text');
+  expect(getComputedStyle(body).fontWeight).toBe('500');
+  expect(Number(getComputedStyle(heading).fontWeight)).toBeGreaterThan(500);
 });

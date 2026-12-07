@@ -3,6 +3,11 @@ import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@s
 import '../../../icons/chevron-right.js';
 import { isAnchorChild, observeAnchorChildren } from '../../utils/anchor-child';
 import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
+import {
   nonnegativeInteger,
   pageItems,
   paginationGap,
@@ -166,7 +171,14 @@ export class KiPagination {
     const Control = href === undefined ? 'button' : 'a';
     return (
       <Control
-        {...(href === undefined ? { type: 'button' } : { href })}
+        {...(href === undefined
+          ? {
+              type: 'button',
+              onKeyDown: startKeyboardPress,
+              onKeyUp: releaseKeyboardPress,
+              onBlur: endKeyboardPress,
+            }
+          : { href })}
         aria-current={current ? 'page' : undefined}
         aria-label={label}
         class="item"

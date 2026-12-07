@@ -6,6 +6,9 @@
         "$description": "Material 3 navigation panel corner."
       },
       "item": {
+        "bg": {
+          "$value": "{ki.surface.s1}"
+        },
         "radius": {
           "$value": "{ki.corner.navigation-row}",
           "$description": "Material 3 row corner."
@@ -16,10 +19,18 @@
         }
       },
       "group": {
+        "bg": {
+          "$value": "{ki.surface.s1}"
+        },
         "font-family": {
           "$value": "{ki.typography.family.heading}",
           "$description": "Material 3 group heading typeface."
         }
+      },
+      "bg": {
+        "$value": "{ki.surface.s1}",
+        "$description": "Navigation panel background.",
+        "$type": "color"
       }
     }
   }

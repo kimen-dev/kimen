@@ -5,6 +5,7 @@ Feature: Read and select chart values
     Given labelled values across categories and series
     When the reader opens a bar chart
     Then bars support single, grouped, stacked and horizontal comparisons
+    And long horizontal category labels wrap without vertical gridlines in onmars
 
   # S2
   Scenario: Show trends and relationships
@@ -23,12 +24,13 @@ Feature: Read and select chart values
     Given a comparison by category
     When the reader points to and activates a category band
     Then the chart displays its values and reports the selected datum
+    And the popup stays hoverable, clears the plot and closes on Escape
 
   # S5
   Scenario: Inspect and select from the keyboard
     Given a focused chart with multiple values
     When the reader navigates and activates values with the keyboard
-    Then the chart announces the current value and reports the selection
+    Then the single named plot stop announces the current value and reports the selection
 
   # S6
   Scenario: Read the chart as a table
@@ -50,9 +52,9 @@ Feature: Read and select chart values
 
   # S9
   Scenario: Follow the available space and reading direction
-    Given a chart in a right-to-left layout
-    When the containing region becomes narrower
-    Then the plot fits the container and the category order follows the reading direction
+    Given a narrow chart in a left-to-right layout
+    When the region switches to right-to-left
+    Then labels stay within the plot and category order follows the new direction
 
   # S10
   Scenario: Strengthen the plot grid in more contrast
@@ -74,9 +76,9 @@ Feature: Read and select chart values
 
   # S13
   Scenario: Reach categories in a dense comparison
-    Given a comparison with more categories than fit at 24 pixels per target
+    Given a comparison with more categories than fit at the active density’s minimum target width
     When the reader opens the comparison
-    Then the plot scrolls inside the chart and every value remains reachable
+    Then the named plot scrolls inside the chart and every value remains reachable
 
   # S14
   Scenario: See chart marks in a plain MCP host
@@ -101,6 +103,7 @@ Feature: Read and select chart values
     Given tools with long names and call counts in random order
     When the reader opens the bar list
     Then the list shows complete names and counts in descending order
+    And all fills use the series color in onmars when no row is highlighted
 
   # S18
   Scenario: Open a destination in the ranking
@@ -151,6 +154,7 @@ Feature: Read and select chart values
     Given daily totals and their moving average in runs
     When the reader inspects a day with both measurements
     Then the chart shows both values against one vertical scale
+    And the crosshair marks the inspected category
 
   # S26
   Scenario: Compare item scores by dimension
@@ -189,3 +193,15 @@ Feature: Read and select chart values
     Given two items without a complete set of five shared scores
     When the reader opens the radar chart
     Then the chart shows its description and an empty state
+
+  # S32
+  Scenario: Restore the bin count when the explicit width is removed
+    Given a histogram with a fixed domain, a bin count and an explicit bin width
+    When the author removes the explicit width
+    Then the chart groups the same measurements into the specified number of bins
+
+  # S33
+  Scenario: Accept a quantitative size channel in the guarded renderer
+    Given a scatter specification with a field and quantitative type for its bubble size
+    When the guarded renderer mounts the chart
+    Then the element receives the size channel

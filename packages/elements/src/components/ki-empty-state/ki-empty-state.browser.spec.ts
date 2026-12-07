@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:087-ki-empty-state
 import '../../../icons/folder-plus.js';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -324,4 +326,11 @@ it.each([
   expect(surface.paddingInlineStart).toBe(cardBody.paddingInlineStart);
   expect(surface.paddingInlineEnd).toBe(cardBody.paddingInlineEnd);
   expect(surface.paddingBlockStart).not.toBe('0px');
+});
+
+it('S16 uses the onmars body text weight', async () => {
+  fixture.innerHTML = `<ki-empty-state heading="${heading}">${advice}</ki-empty-state>`;
+  const host = fixture.querySelector('ki-empty-state');
+  await expect.poll(() => host?.shadowRoot?.querySelector('[part="description"]')).toBeTruthy();
+  expectTextWeight(required(host?.shadowRoot?.querySelector('[part="description"]')), 'body');
 });

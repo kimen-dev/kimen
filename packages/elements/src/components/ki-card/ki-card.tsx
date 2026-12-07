@@ -1,4 +1,9 @@
 import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
+import {
   Build,
   Component,
   Element,
@@ -314,7 +319,13 @@ export class KiCard {
             {title.text}
           </a>
         ) : (
-          <button part="trigger" type="button">
+          <button
+            part="trigger"
+            type="button"
+            onKeyDown={startKeyboardPress}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
+          >
             {title.text}
           </button>
         )}

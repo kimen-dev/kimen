@@ -61,6 +61,11 @@
   padding-inline: var(--ki-app-shell-header-padding);
 }
 
+.fallback-header,
+slot[name="header"]::slotted(ki-top-nav) {
+  --_ki-top-nav-divider-width: 0px;
+}
+
 .fallback-header {
   --ki-app-bar-height: var(--ki-app-shell-fallback-header-height);
 }

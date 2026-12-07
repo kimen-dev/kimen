@@ -25,8 +25,8 @@ button {
   padding-inline: var(--ki-menu-inline-padding);
   border: 0;
   border-radius: var(--ki-menu-item-radius);
-  background-color: var(--ki-menu-item-bg);
-  color: var(--ki-menu-item-fg);
+  background-color: var(--_ki-menu-item-bg, var(--ki-menu-item-bg));
+  color: var(--_ki-menu-item-fg, var(--ki-menu-item-fg));
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -136,5 +136,23 @@ button:focus-visible {
   :host([disabled]) .start,
   :host([disabled]) [part="shortcut"] {
     color: GrayText;
+  }
+}
+
+button[aria-checked="true"]:not(:disabled, [aria-disabled="true"]) {
+  --_ki-menu-item-bg: var(--ki-menu-item-selected-bg);
+  --_ki-menu-item-fg: var(--ki-menu-item-selected-fg);
+}
+
+@media (forced-colors: active) {
+  button[aria-checked="true"]:not(:disabled, [aria-disabled="true"], :focus-visible) {
+    outline: var(--ki-outline-hairline-width) solid Highlight;
+    outline-offset: calc(-1 * var(--ki-outline-hairline-width));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:is(:active, [data-ki-pressed]):not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.997);
   }
 }

@@ -96,3 +96,9 @@ Feature: ki-breadcrumb shows the path to the current page
     Given a breadcrumb with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S15
+  Scenario: Overflow uses the source menu and extra-small control
+    Given an onmars breadcrumb whose middle destinations collapse
+    When the user opens the overflow
+    Then the extra-small trigger opens a menu with the source menu corner and elevation

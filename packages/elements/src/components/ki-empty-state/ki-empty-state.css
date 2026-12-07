@@ -67,6 +67,7 @@
 }
 
 [part="description"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   background-color: var(--ki-empty-state-description-bg);
   color: var(--ki-empty-state-description-fg);
   font-size: var(--ki-empty-state-description-size);

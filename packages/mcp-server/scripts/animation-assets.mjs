@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 
 /** Package the already-built scene facades, shared engine and shipped theme assets. */
 export async function buildAnimationAssets(packageRoot, tsExtensionPlugin) {
@@ -77,7 +77,15 @@ export async function buildAnimationAssets(packageRoot, tsExtensionPlugin) {
         });
         return [file, result.outputFiles[0].contents];
       }),
-      ...staticAssets.map(async ([file, path]) => [file, await readFile(path)]),
+      ...staticAssets.map(async ([file, path]) => {
+        const bytes = await readFile(path);
+        if (!file.endsWith('.css')) return [file, bytes];
+        const { code } = await transform(bytes.toString('utf8'), {
+          loader: 'css',
+          minifyWhitespace: true,
+        });
+        return [file, Buffer.from(code)];
+      }),
     ]),
   );
 }

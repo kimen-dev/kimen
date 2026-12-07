@@ -1,5 +1,7 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-button-xs-radius:var(--ki-radius-component-xs);
+--ki-button-quaternary-neutral-hover-bg:var(--ki-surface-hover-overlay-inverse);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);

@@ -240,7 +240,8 @@ Feature: Code and AI scenes narrate authored examples
   Scenario: Delivered return values have a localizable heading
     Given a call stack explaining nested calls
     When the first returned value reaches the register
-    Then the register shows the standalone label, the authored scene label, or "Returns" in that order
+    Then the register uses the standalone label or the authored scene label
+    And the register uses the default "Returns" heading when neither label is supplied
 
   # S38
   Scenario: An explainer and storyboard use the authored return heading

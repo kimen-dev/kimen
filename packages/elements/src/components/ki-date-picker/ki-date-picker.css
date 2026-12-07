@@ -42,9 +42,23 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-inline-size: 0;
-  min-block-size: var(--_day-size);
+  box-sizing: border-box;
+  min-block-size: max(
+    var(--_control-size),
+    calc(
+      max(
+        var(--ki-date-picker-day-size),
+        var(--_ki-onmars, var(--ki-input-height))
+          var(
+            --_ki-material3,
+            calc(var(--ki-date-picker-day-size) + 2 * var(--ki-control-border-width))
+          )
+      ) +
+      var(--ki-density-control-offset)
+    )
+  );
   anchor-name: --ki-date-picker-field;
-  padding-inline-start: var(--ki-layout-spacing-lg);
+  padding-inline-start: calc(var(--ki-layout-spacing-lg) * var(--ki-density-space-scale));
   background-color: var(--ki-date-picker-field-bg);
   color: var(--ki-date-picker-field-fg);
   border: var(--ki-control-border-width) solid var(--ki-outline-control);
@@ -53,6 +67,10 @@
 
 [part="field"]:has([aria-invalid="true"]) {
   border-color: var(--ki-outline-danger-high-em);
+}
+
+[part="trigger"] {
+  margin-block: calc(-1 * var(--ki-control-border-width));
 }
 
 input,
@@ -80,6 +98,7 @@ button {
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 .icon-button,
@@ -98,6 +117,12 @@ ki-icon {
 }
 
 [part="popup"] {
+  --_calendar-inline-padding: clamp(
+    0px,
+    calc((100vi - 7 * var(--_day-size)) / 2 - var(--ki-control-border-width)),
+    var(--ki-layout-spacing-xl)
+  );
+
   position: fixed;
   inset: auto;
   box-sizing: border-box;
@@ -105,7 +130,7 @@ ki-icon {
     7 *
     var(--_day-size) +
     2 *
-    (var(--ki-layout-spacing-xl) + var(--ki-control-border-width))
+    (var(--_calendar-inline-padding) + var(--ki-control-border-width))
   );
   max-inline-size: 100vi;
 
@@ -115,7 +140,8 @@ ki-icon {
   overflow: auto;
   margin: 0;
   margin-block-start: var(--ki-layout-spacing-xs);
-  padding: var(--ki-layout-spacing-xl);
+  padding-block: var(--ki-layout-spacing-xl);
+  padding-inline: var(--_calendar-inline-padding);
   position-anchor: --ki-date-picker-field;
   position-area: block-end span-inline-end;
   position-try-fallbacks:
@@ -298,5 +324,11 @@ th {
   .day[aria-disabled="true"],
   .calendar-header [aria-disabled="true"] {
     color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:is(:active, [data-ki-pressed]):not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.98);
   }
 }

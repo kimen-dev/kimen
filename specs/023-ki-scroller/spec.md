@@ -321,6 +321,12 @@ Feature: Scroller
     When enough content is added to overflow the bounds
     Then a vertical scroll indicator is shown
     And the scroller becomes reachable via Tab
+
+  # S15
+  Scenario: Tab keeps the other axis clipped
+    Given a bounded scroller with a link beyond the edge on its cross axis
+    When the user tabs to the link
+    Then focus reaches the link without scrolling the cross axis
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -486,3 +492,7 @@ Feature: Scroller
 - Cross-axis overflow is an authoring mistake documented in catalog
   guidance; the scroller scrolls its declared axis only and never grows a
   second scrollbar.
+
+## Design derivation
+
+The viewport draws its onmars focus ring inside the edge. Native scrolling reveals focused content along the declared axis. A separate clipping box keeps the cross axis stationary.

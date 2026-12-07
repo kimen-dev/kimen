@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "json-viewer": {
+      "bg": {
+        "$value": "{ki.code.bg}"
+      }
+    }
+  }
+}
