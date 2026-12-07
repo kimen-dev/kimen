@@ -21,7 +21,10 @@ export function verifyBrowserDiscovery(
     if (!tests.length) failures.push(`${file} registered zero tests`);
     files.set(file, executed);
     const registered = registrations?.get(module.id ?? file);
-    projects.set(module.project, (projects.get(module.project) ?? 0) + executed.length);
+    // A shard can hold one project whose only test is a declared platform
+    // exclusion. Its callback started, so the project was not lost.
+    const started = tests.filter((test) => executed.includes(test) || test.attempts?.().length);
+    projects.set(module.project, (projects.get(module.project) ?? 0) + started.length);
     const strict = requireSsr || file.startsWith('browser-tests/ssr-');
     // Ordinary suites have engine-specific capability tests. A runtime skip
     // may count only once its callback starts. SSR scenarios require a result.

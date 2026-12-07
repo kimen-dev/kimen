@@ -509,12 +509,16 @@ label[data-ki-choice="checkbox"]:has(> input:enabled:is([aria-invalid="true"], :
     --_ki-native-choice-mark: CanvasText;
   }
 
-  label[data-ki-choice]:has(> input:checked) > [data-ki-indicator] {
-    background-color: Highlight;
-    border-color: Highlight;
+  label[data-ki-choice]:where(:not([data-ki-choice="switch"])):has(> input:checked)
+    > [data-ki-indicator] {
+    background-color: CanvasText;
+    border-color: CanvasText;
 
-    --_ki-native-choice-mark: HighlightText;
-    --_ki-native-choice-glyph: Highlight;
+    --_ki-native-choice-mark: Canvas;
+  }
+
+  label[data-ki-choice="switch"]:has(> input:checked) > [data-ki-indicator] {
+    --_ki-native-choice-glyph: Canvas;
   }
 
   label[data-ki-choice]:has(> input:disabled) > [data-ki-indicator] {

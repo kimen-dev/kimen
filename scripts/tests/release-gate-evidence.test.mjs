@@ -28,6 +28,7 @@ import {
   BROWSER_GATE_EVIDENCE_ID,
   composeReleaseGateEvidence,
   RELEASE_BROWSER_ENGINES,
+  RELEASE_BROWSER_SHARD_COUNT,
   runComposeCli,
 } from '../release/compose-gate-evidence.mjs';
 
@@ -39,7 +40,7 @@ import { countExecutedTests } from '../gates/check-browser-execution.mjs';
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const browserGate = join(repositoryRoot, 'scripts/gates/gates-browser.sh');
 const temporaryRoot = await realpath(tmpdir());
-const SHARDS = 4;
+const SHARDS = RELEASE_BROWSER_SHARD_COUNT;
 const candidateDigest = 'a'.repeat(64);
 const earlierDigest = 'b'.repeat(64);
 
@@ -52,12 +53,8 @@ function shardEvidence(engine, index, count = SHARDS) {
     ['browser', 'config-typecheck', 'green'],
     ['browser', `browser-executable:${engine}`, 'green'],
     ['browser', `test-browser:${engine}:${String(index)}/${String(count)}`, 'green'],
-    ...(index === count
-      ? [
-          ['browser', `test-browser-ssr:${engine}`, 'green'],
-          ['browser', `test-next-browser:${engine}`, 'green'],
-        ]
-      : []),
+    ...(index === count ? [['browser', `test-browser-ssr:${engine}`, 'green']] : []),
+    ...(index === count - 1 ? [['browser', `test-next-browser:${engine}`, 'green']] : []),
     ...(engine === 'chromium' && index === count
       ? [
           ['browser', 'consumer-contract-browser', 'green'],
@@ -255,11 +252,13 @@ test('S13 release checks each browser shard’s actual collection and execution 
     await writeFile(`${target}.expected.json`, JSON.stringify(manifest));
     return target;
   }
+  const elementsPaths = Array.from({ length: SHARDS }, (_, index) => `elements-${index + 1}.ts`);
   for (const engine of RELEASE_BROWSER_ENGINES) {
-    await fixture(engine, 1, `test-browser-${engine}-1-2`, 'elements-a.ts');
-    await fixture(engine, 2, `test-browser-${engine}-2-2`, 'elements-b.ts');
-    await fixture(engine, 2, `test-browser-animation-${engine}`, 'animation.ts');
-    await fixture(engine, 2, `test-browser-ssr-${engine}`, 'ssr.ts');
+    for (const [index, path] of elementsPaths.entries()) {
+      await fixture(engine, index + 1, `test-browser-${engine}-${index + 1}-${SHARDS}`, path);
+    }
+    await fixture(engine, SHARDS, `test-browser-animation-${engine}`, 'animation.ts');
+    await fixture(engine, SHARDS, `test-browser-ssr-${engine}`, 'ssr.ts');
   }
   for (const suite of [
     'wrapper-react',
@@ -268,7 +267,7 @@ test('S13 release checks each browser shard’s actual collection and execution 
     'adapter-mcp-apps',
     'mcp-server',
   ]) {
-    await fixture('chromium', 2, `test-browser-${suite}-chromium`, 'other.ts');
+    await fixture('chromium', SHARDS, `test-browser-${suite}-chromium`, 'other.ts');
   }
 
   const inventory = Object.fromEntries(
@@ -277,7 +276,7 @@ test('S13 release checks each browser shard’s actual collection and execution 
       return [
         engine,
         {
-          elements: projectFiles(['elements-a.ts', 'elements-b.ts']),
+          elements: projectFiles(elementsPaths),
           animation: projectFiles(['animation.ts']),
           ssr: projectFiles(['ssr.ts']),
           ...(engine === 'chromium'
@@ -293,17 +292,23 @@ test('S13 release checks each browser shard’s actual collection and execution 
   );
   const check = () => checkReleaseBrowserEvidence(directory, inventory);
   assert.ok(
-    (await check()).includes('webkit elements: verified 2 spec files and 2 executed tests'),
+    (await check()).includes(
+      `webkit elements: verified ${SHARDS} spec files and ${SHARDS} executed tests`,
+    ),
   );
+  const extra = join(directory, 'gate-evidence-browser-webkit-extra');
+  await mkdir(extra);
+  await assert.rejects(check(), /webkit expected browser evidence artifacts/u);
+  await rm(extra, { recursive: true });
   const missingAtDiscovery = JSON.parse(JSON.stringify(inventory));
   missingAtDiscovery.webkit.elements['webkit-light'].push('lost-at-discovery.ts');
   await assert.rejects(
     () => checkReleaseBrowserEvidence(directory, missingAtDiscovery),
     /webkit elements:.*missing browser file.*lost-at-discovery/u,
   );
-  await fixture('webkit', 2, 'test-browser-webkit-2-2', 'elements-a.ts');
+  await fixture('webkit', 2, `test-browser-webkit-2-${SHARDS}`, elementsPaths[0]);
   await assert.rejects(check(), /webkit elements:.*duplicate functional browser file/u);
-  const file = await fixture('webkit', 2, 'test-browser-webkit-2-2', 'elements-b.ts');
+  const file = await fixture('webkit', 2, `test-browser-webkit-2-${SHARDS}`, elementsPaths[1]);
   await rm(`${file}.expected.json`);
   await assert.rejects(check(), /webkit elements:.*expected.json/u);
 });
@@ -422,7 +427,7 @@ test('S13 release evidence refuses a missing or unexecuted mandatory core gate',
 
 test('S13 an all-skipped Vue wrapper cannot hide behind otherwise green Chromium evidence', async () => {
   const browser = everyShard();
-  const finalChromium = browser.find(({ label }) => label === 'chromium-4');
+  const finalChromium = browser.find(({ label }) => label === `chromium-${SHARDS}`);
   finalChromium.source = finalChromium.source.replace(
     'executed:test-browser-wrapper:vue:chromium:1',
     'executed:test-browser-wrapper:vue:chromium:0',
@@ -482,7 +487,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     { label: `${engine}-${String(index)}`, source },
   ];
   const cases = [
-    ['a missing shard', without('webkit', 3), /webkit shard 3\/4 has no evidence/u],
+    ['a complete set for the wrong shard count', everyShard(2), /expected 10 shards/u],
+    ['a missing shard', without('webkit', 3), /webkit shard 3\/10 has no evidence/u],
     [
       'a missing engine',
       everyShard().filter(({ label }) => !label.startsWith('firefox-')),
@@ -497,8 +503,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'a red row',
       replacing(
         'chromium',
-        4,
-        shardEvidence('chromium', 4).replace(
+        SHARDS,
+        shardEvidence('chromium', SHARDS).replace(
           'test-browser-catalog:chromium\tgreen',
           'test-browser-catalog:chromium\tred',
         ),
@@ -514,8 +520,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'no MCP browser evidence in the final Chromium shard',
       replacing(
         'chromium',
-        4,
-        shardEvidence('chromium', 4).replace(/^browser\ttest-browser-mcp-server.*\n/mu, ''),
+        SHARDS,
+        shardEvidence('chromium', SHARDS).replace(/^browser\ttest-browser-mcp-server.*\n/mu, ''),
       ),
       /must record one MCP server suite for Chromium/u,
     ],
@@ -523,8 +529,11 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'no consumer fixtures in the final Chromium shard',
       replacing(
         'chromium',
-        4,
-        shardEvidence('chromium', 4).replace(/^browser\tconsumer-contract-browser\tgreen\n/mu, ''),
+        SHARDS,
+        shardEvidence('chromium', SHARDS).replace(
+          /^browser\tconsumer-contract-browser\tgreen\n/mu,
+          '',
+        ),
       ),
       /must record exactly one Chromium consumer fixture suite/u,
     ],
@@ -532,8 +541,9 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'duplicate consumer fixture evidence',
       replacing(
         'chromium',
-        4,
-        shardEvidence('chromium', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+        SHARDS,
+        shardEvidence('chromium', SHARDS) +
+          tsv([['browser', 'consumer-contract-browser', 'green']]),
       ),
       /must record exactly one Chromium consumer fixture suite/u,
     ],
@@ -541,8 +551,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'consumer fixtures in a shard that does not own them',
       replacing(
         'firefox',
-        4,
-        shardEvidence('firefox', 4) + tsv([['browser', 'consumer-contract-browser', 'green']]),
+        SHARDS,
+        shardEvidence('firefox', SHARDS) + tsv([['browser', 'consumer-contract-browser', 'green']]),
       ),
       /records consumer fixtures outside the final Chromium shard/u,
     ],
@@ -550,21 +560,43 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       'MCP browser evidence in the wrong shard',
       replacing(
         'firefox',
-        4,
-        shardEvidence('firefox', 4) +
+        SHARDS,
+        shardEvidence('firefox', SHARDS) +
           tsv([['browser', 'test-browser-mcp-server:chromium', 'green']]),
       ),
       /records the MCP server suite outside the final Chromium shard/u,
     ],
     [
       'a skipped suite',
-      replacing('firefox', 1, shardEvidence('firefox', 1).replace('1/4\tgreen', '1/4\tskipped')),
+      replacing(
+        'firefox',
+        1,
+        shardEvidence('firefox', 1).replace(`1/${SHARDS}\tgreen`, `1/${SHARDS}\tskipped`),
+      ),
       /as skipped, not green/u,
     ],
     [
       'shards that disagree on their count',
       replacing('chromium', 1, shardEvidence('chromium', 1, 3)),
       /chromium shards disagree/u,
+    ],
+    [
+      'missing Next SSR in the penultimate shard',
+      replacing(
+        'firefox',
+        SHARDS - 1,
+        shardEvidence('firefox', SHARDS - 1).replace(/^browser\ttest-next-browser:.*\n/mu, ''),
+      ),
+      /must record one Next SSR suite for firefox/u,
+    ],
+    [
+      'Next SSR in the final shard',
+      replacing(
+        'webkit',
+        SHARDS,
+        shardEvidence('webkit', SHARDS) + tsv([['browser', 'test-next-browser:webkit', 'green']]),
+      ),
+      /records Next SSR outside the penultimate shard/u,
     ],
     [
       'an unsharded run',
@@ -585,8 +617,8 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
     ],
     [
       'a shard outside its count',
-      replacing('chromium', 1, shardEvidence('chromium', 5)),
-      /shard 5\/4, outside its count/u,
+      replacing('chromium', 1, shardEvidence('chromium', SHARDS + 1)),
+      /shard 11\/10, outside its count/u,
     ],
     [
       'no record of the executable',
@@ -602,11 +634,11 @@ test('@spec:018-project-integrity-hardening S6 no browser gate is green unless e
       replacing('webkit', 2, `${shardEvidence('webkit', 2)}core\tbuild\tgreen\n`),
       /has a core row/u,
     ],
-    ['an empty shard', replacing('webkit', 4, ''), /webkit-4 is empty/u],
+    ['an empty shard', replacing('webkit', SHARDS, ''), /webkit-10 is empty/u],
     [
       'a malformed shard',
-      replacing('webkit', 4, `${shardEvidence('webkit', 4)}browser\tgreen\n`),
-      /webkit-4 has a malformed row at line [0-9]+/u,
+      replacing('webkit', SHARDS, `${shardEvidence('webkit', SHARDS)}browser\tgreen\n`),
+      /webkit-10 has a malformed row at line [0-9]+/u,
     ],
     ['no browser evidence at all', [], /no browser evidence was given/u],
   ];
@@ -821,7 +853,7 @@ test('@spec:018-project-integrity-hardening S13 the composer CLI writes the comp
 
 test('release evidence rejects the last engine shard without Animation', async () => {
   const sources = everyShard();
-  const last = sources.find((record) => record.label === 'webkit-4');
+  const last = sources.find((record) => record.label === `webkit-${SHARDS}`);
   last.source = last.source.replace(/^browser\ttest-browser-animation:webkit\tgreen\n/mu, '');
   const core = await coreEvidence();
   assert.throws(

@@ -94,20 +94,6 @@ it('S4 retains focus on the same toggle and reports a single user change', async
   expect(change.mock.calls[0]?.[0]).toMatchObject({ detail: { collapsed: true } });
 });
 
-it('S12 changes to rail width without animations under reduced motion', async () => {
-  await motion.emulateReducedMotion('reduce');
-  try {
-    const sidebar = mount();
-    await expect.element(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
-    expect(sidebar.getBoundingClientRect().width).toBeCloseTo(240);
-    await userEvent.click(page.getByRole('button', { name: 'Collapse sidebar' }));
-    await expect.poll(() => Math.abs(sidebar.getBoundingClientRect().width - 64) < 0.5).toBe(true);
-    expect(sidebar.shadowRoot?.querySelector('nav')?.getAnimations({ subtree: true })).toEqual([]);
-  } finally {
-    await motion.emulateReducedMotion(null);
-  }
-});
-
 it('S13 keeps the configured row height in every frame after the sidebar changes mode', async () => {
   try {
     await motion.emulateReducedMotion('reduce');

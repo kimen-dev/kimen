@@ -549,7 +549,15 @@ describe('ki-toast core behavior', () => {
 });
 
 describe('ki-toast keyboard path', () => {
+  function focusBeforeToast(): void {
+    const before = document.createElement('input');
+    before.setAttribute('aria-label', 'Message');
+    document.body.append(before);
+    before.focus();
+  }
+
   it('S22 tabs to the action and dismiss button, with a painted focus ring on each', async () => {
+    focusBeforeToast();
     const el = await mountToast({
       message: 'Message archived',
       action: 'Undo',
@@ -574,6 +582,7 @@ describe('ki-toast keyboard path', () => {
 
   it('S23 holds a focused toast and resumes its remaining time when focus leaves', async () => {
     await useClock();
+    focusBeforeToast();
     const seen = recordDismissals();
     const el = await mountToast({ duration: 4000 });
     const save = document.createElement('button');

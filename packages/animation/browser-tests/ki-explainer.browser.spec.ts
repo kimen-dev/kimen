@@ -283,9 +283,13 @@ it('S7 clears every storyboard frame and exposes all errors for an unknown scene
 
 it('S8 shows the incoming step end alone when auto follows reduced motion', async () => {
   const host = await mount();
-  await commands.emulateReducedMotion('reduce');
+  await host.seek(6.3);
+  expect(stages(host)).toHaveLength(2);
   try {
-    await changed(() => marker(host) === 244);
+    await commands.emulateReducedMotion('reduce');
+    // The preference change reaches a connected player on a rendering update.
+    await expect.poll(() => stages(host).length).toBe(1);
+    await host.seek(0);
     await host.seek(6.3);
     expect(stages(host)).toHaveLength(1);
     expect(marker(host)).toBe(244);

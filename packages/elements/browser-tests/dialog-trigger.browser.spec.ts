@@ -156,11 +156,14 @@ describe('dialog invoker commands', () => {
     await browserCommands.emulateForcedColors('active');
     await requireForcedColorsQuery(context);
 
-    const fixture = await mount(trigger + dialog);
-    buttonPart(fixture).focus();
+    const fixture = await mount('<input aria-label="Project name">' + trigger + dialog);
+    fixture.querySelector('input')?.focus();
+    await userEvent.tab();
+    expect(buttonPart(fixture).matches(':focus-visible')).toBe(true);
     await userEvent.keyboard('{Enter}');
     await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
     const cancel = buttonPart(fixture, '[slot="footer"]');
+    await expect.poll(() => cancel.matches(':focus')).toBe(true);
     await expect.poll(() => cancel.matches(':focus-visible')).toBe(true);
     const outline = getComputedStyle(cancel);
     expect(outline.outlineStyle).toBe('solid');

@@ -94,29 +94,36 @@ it('S14 S25 finishes the outgoing transition before presenting the requested reo
     el.addEventListener('ki-open', (event) => {
       opened.push((event as CustomEvent<{ openingId: number }>).detail.openingId);
     });
-    let leaving: Animation[] = [];
-    modal.addEventListener(
-      'close',
-      () => {
-        leaving = modal.getAnimations();
-        for (const animation of leaving) animation.pause();
-      },
-      { once: true },
-    );
+    const nativeClosed = new Promise<Animation[]>((resolve) => {
+      modal.addEventListener(
+        'close',
+        () => {
+          const leaving = modal.getAnimations();
+          for (const animation of leaving) animation.pause();
+          el.open = true;
+          resolve(leaving);
+        },
+        { once: true },
+      );
+    });
     await el.show();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     await Promise.all(modal.getAnimations().map((animation) => animation.finished));
     const closed = el.close();
-    await expect.poll(() => modal.open).toBe(false);
-    await expect.poll(() => leaving.length).toBeGreaterThan(0);
-
-    el.open = true;
-    await Promise.resolve();
-    expect(modal.open).toBe(false);
-    expect(opened).toEqual([1]);
-    for (const animation of leaving) animation.finish();
+    const leaving = await nativeClosed;
+    // Without CSS overlay the UA removes the dialog from the top layer
+    // immediately. The close and reopen must still report in order.
+    if (CSS.supports('overlay', 'auto')) {
+      expect(leaving.length).toBeGreaterThan(0);
+      expect(modal.open).toBe(false);
+      expect(opened).toEqual([1]);
+      for (const animation of leaving) animation.finish();
+    } else {
+      expect(leaving).toHaveLength(0);
+    }
     await closed;
     expect(modal.matches(':modal')).toBe(true);
-    expect(opened).toEqual([1, 2]);
+    await expect.poll(() => opened).toEqual([1, 2]);
   } finally {
     await browserCommands.emulateReducedMotion('reduce');
   }

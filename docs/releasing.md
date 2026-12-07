@@ -213,7 +213,7 @@ tagging verifies them (`adapterVersionPaths`).
 
 | Mode | Entry point | Package state | Authority | Result |
 |---|---|---|---|---|
-| Dry run | Manual `release` workflow dispatch at the revision to validate | Current exact versions; `private: true` is accepted | Read-only repository token; no OIDC publisher runs | Core, candidate, independent verification, Chromium/Firefox/WebKit (four shards each) and the capability binding all execute; nothing is published |
+| Dry run | Manual `release` workflow dispatch at the revision to validate | Current exact versions; `private: true` is accepted | Read-only repository token; no OIDC publisher runs | Core, candidate, independent verification, Chromium/Firefox/WebKit (ten shards each) and the capability binding all execute; nothing is published |
 | Nightly dry run | The `release` schedule, 05:41 UTC, on the latest commit of `main` | As for a dry run | As for a dry run; `publish` also requires a tag ref, and GitHub runs a schedule on the default branch only | The same jobs as a dry run; nothing is published |
 | Release | The release App pushes an annotated `vX.Y.Z` tag after the release PR is merged | All release packages are version `X.Y.Z`, `private: false`, and carry exact repository metadata | Only `publish`, after every validation job, receives `id-token: write` in the protected `npm` environment | Missing versions publish; byte-identical existing versions are skipped |
 
@@ -235,7 +235,7 @@ night blocks no pull request and no merge group.
   it always does outside a tag.
 - When a run fails, GitHub notifies the user who last changed its `cron` line,
   according to that user's Actions notification settings.
-- The failing job names the failing part. `browser (webkit 3/4)` is the third
+- The failing job names the failing part. `browser (webkit 3/10)` is the third
   WebKit shard of the browser gate. `packed consumer (webkit)` covers the
   packed quickstart and loader in WebKit. `validate-core`
   covers the core gates, packaging, the candidate build and its
@@ -246,9 +246,8 @@ night blocks no pull request and no merge group.
   failed too, the regression is not specific to one engine.
 - A failure that passes on "Re-run failed jobs" is a flake. One that repeats
   is a regression; fix it in a pull request before the next release tag.
-- To reproduce a shard, run
-  `KIMEN_BROWSER_SHARD=3/4 bash scripts/gates/gates-browser.sh webkit`. Linux
-  matches the hosted runner; WebKit on macOS behaves differently.
+- To reproduce a release shard on Linux, run
+  `KIMEN_BROWSER_SHARD=3/10 KIMEN_REQUIRE_RELEASE_VISUALS=1 KIMEN_REQUIRE_ANIMATION_BASELINES=1 bash scripts/gates/gates-browser.sh webkit`.
 - GitHub disables the schedules of a public repository after 60 days without
   activity. Re-enable the workflow from its Actions page.
 
@@ -414,9 +413,10 @@ The job exports the artifact ID and digest and the SHA-256 of
 
 The `browser` matrix checks out the same workflow revision and runs
 `scripts/gates/gates-browser.sh <engine>` for Chromium, Firefox and WebKit.
-Each engine has four shards. The last shard runs Animation and the last
-Chromium shard also runs the Chromium-only suites. Each shard records its
-own evidence. The matrix continues after a shard failure.
+Each engine has ten shards. Vitest divides the Elements files among them.
+Shard nine also runs Next SSR. Shard ten also runs Animation and Elements
+SSR, plus the Chromium-only suites on Chromium. Each shard records its own
+evidence. The matrix continues after a shard failure.
 
 The `packed-browser` jobs use the artifact ID to download and verify
 the candidate. Each installs from that archive and runs the packed

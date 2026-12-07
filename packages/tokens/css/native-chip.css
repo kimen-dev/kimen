@@ -151,8 +151,10 @@ input:is([type="checkbox"], [type="radio"]):disabled + label[data-ki-chip="filte
   cursor: default;
 }
 
+/* Native radio arrow navigation can move focus without matching :focus-visible. */
 a[href][data-ki-chip]:focus-visible,
-input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="filter"] {
+input:is([type="checkbox"], [type="radio"]):is(:focus-visible, :where([type="radio"]):focus)
+  + label[data-ki-chip="filter"] {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -195,7 +197,8 @@ input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="
   }
 
   a[href][data-ki-chip]:focus-visible,
-  input:is([type="checkbox"], [type="radio"]):focus-visible + label[data-ki-chip="filter"] {
+  input:is([type="checkbox"], [type="radio"]):is(:focus-visible, :where([type="radio"]):focus)
+    + label[data-ki-chip="filter"] {
     outline-color: Highlight;
   }
 

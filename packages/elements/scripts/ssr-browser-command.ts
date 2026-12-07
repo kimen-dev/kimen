@@ -175,10 +175,14 @@ async function withSsrFixture<T>(
         });
         if (!response?.ok()) throw new Error(`SSR fixture returned HTTP ${response?.status()}`);
         if (mode === 'delayed') {
-          await fixture.waitForFunction(() =>
-            Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).every(
-              (link) => link.sheet !== null,
-            ),
+          await fixture.waitForFunction(
+            () =>
+              document.readyState !== 'loading' &&
+              Array.from(
+                document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+              ).every((link) => link.sheet !== null),
+            undefined,
+            { polling: 25, timeout: 5000 },
           );
         }
         const result = await run({ fixture, url, errors, release: () => finishScriptGate?.(true) });
@@ -489,19 +493,23 @@ export const ssrCssExperiment = defineBrowserCommand(
       const link = fixture.locator('ki-button').first().getByRole('link');
       if (mode === 'normal') await waitForUpgrade(fixture, ['ki-button']);
       const read = async () => {
-        await fixture.waitForFunction(() =>
-          [...document.querySelectorAll('ki-button')].every((host) => {
-            const root = host.shadowRoot;
-            return (
-              root &&
-              [...root.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
-                (link) => link.sheet,
-              )
-            );
-          }),
-        );
+        // Navigation waits for the authored stylesheets. Read their CSSOM
+        // from the automation world even with page scripts disabled.
         return link.evaluate((node) => {
           const root = node.getRootNode() as ShadowRoot;
+          const sheets = root.querySelectorAll('link[rel="stylesheet"]');
+          const styled = [...document.querySelectorAll('ki-button')].every((host) => {
+            const shadow = host.shadowRoot;
+            return (
+              shadow &&
+              [...shadow.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
+                (sheet) => sheet.sheet !== null,
+              )
+            );
+          });
+          if (!styled) {
+            throw new Error('A shadow stylesheet failed to load');
+          }
           const style = getComputedStyle(node);
           const navigation = performance.getEntriesByType(
             'navigation',
@@ -509,7 +517,7 @@ export const ssrCssExperiment = defineBrowserCommand(
           return {
             appearance: [style.backgroundColor, style.color, style.blockSize],
             inlineStyles: root.querySelectorAll('style').length,
-            links: root.querySelectorAll('link[rel="stylesheet"]').length,
+            links: sheets.length,
             parserMs: navigation.domInteractive - navigation.responseEnd,
             shadowRequests: performance
               .getEntriesByType('resource')
@@ -589,13 +597,13 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
           variantPaint.push((await bottomBorder('invalid')) !== (await bottomBorder('valid')));
         }
       }
-      const selectRing = async (id: string) => {
-        const native = fixture.locator(`#${id} .native-fallback`);
+      const selectIndicator = async (id: string) => {
+        const native = fixture.locator(`#${id} .native-fallback-frame`);
         if (await native.isVisible())
           return native.evaluate((node) => getComputedStyle(node).boxShadow);
         return ring(`#${id} [part="trigger"]`);
       };
-      const invalidSelectRing = await selectRing('country');
+      const invalidSelectIndicator = await selectIndicator('country');
       return {
         corrections,
         variantPaint,
@@ -607,7 +615,8 @@ export const ssrValidation = defineBrowserCommand(async ({ page }, mode: 'disabl
         textareaPaint:
           (await border('#notes [part="field"]')) !== (await border('#valid-notes [part="field"]')),
         selectPaint:
-          invalidSelectRing !== 'none' && invalidSelectRing !== (await selectRing('valid-country')),
+          invalidSelectIndicator !== 'none' &&
+          invalidSelectIndicator !== (await selectIndicator('valid-country')),
         groupPaint: await fixture
           .locator('#regions')
           .getByRole('group', { name: 'Regions', exact: true })

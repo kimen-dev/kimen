@@ -168,9 +168,15 @@ function styleDeclarations(style: CSSStyleDeclaration): Declaration[] {
 
 function declarations(rules: CSSRuleList): Declaration[] {
   return [...rules].flatMap((rule) => {
-    if (rule instanceof CSSGroupingRule) return declarations(rule.cssRules);
-    if (!(rule instanceof CSSStyleRule || rule instanceof CSSKeyframeRule)) return [];
-    return styleDeclarations(rule.style);
+    // A style rule can also be a grouping rule. Read its own declarations
+    // before visiting any nested rules.
+    const own =
+      rule instanceof CSSStyleRule || rule instanceof CSSKeyframeRule
+        ? styleDeclarations(rule.style)
+        : [];
+    return rule instanceof CSSStyleRule || rule instanceof CSSGroupingRule
+      ? [...own, ...declarations(rule.cssRules)]
+      : own;
   });
 }
 
@@ -799,18 +805,15 @@ it.each(THEMES)('%s keeps selected mention colours inherited from the app', asyn
   ancestor.innerHTML = '<ki-prompt-input label="Draft"></ki-prompt-input>';
   ancestor.style.setProperty('--ki-combobox-option-active-bg', 'rgb(25, 82, 166)');
   ancestor.style.setProperty('--ki-combobox-option-active-fg', 'rgb(245, 231, 205)');
-  ancestor.addEventListener(
-    'ki-suggest',
-    (event) => {
-      const { respond } = (event as CustomEvent<KiPromptSuggestDetail>).detail;
-      respond([{ id: 'report', kind: 'file', label: 'report.csv' }]);
-    },
-    { once: true },
-  );
   const editor = page.elementLocator(ancestor).getByRole('textbox');
   const mention = page.elementLocator(ancestor).getByRole('option', { selected: true });
+  ancestor.querySelector('ki-prompt-input')?.addEventListener('ki-suggest', (event) => {
+    const { respond } = (event as CustomEvent<KiPromptSuggestDetail>).detail;
+    respond([{ id: 'report', kind: 'file', label: 'report.csv' }]);
+  });
 
-  await userEvent.fill(editor, '@r');
+  await editor.click();
+  await userEvent.keyboard('@r');
   await expect.element(mention).toBeVisible();
   expect(getComputedStyle(mention.element()).backgroundColor).toBe('rgb(25, 82, 166)');
   expect(getComputedStyle(mention.element()).color).toBe('rgb(245, 231, 205)');

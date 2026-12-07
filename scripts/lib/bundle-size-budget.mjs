@@ -1296,6 +1296,12 @@ const RELEASE_VERSION_SHARED_DELTAS = {
   mcpServer: { brotli: 154 },
 };
 
+// Founder-approved increases for the engine fixes.
+const ENGINE_FIX_SHARED_DELTAS = {
+  mcpApps: { raw: 283, gzip: 103 },
+  mcpServer: { gzip: 101 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1429,6 +1435,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     TRAIN2_SHARED_DELTAS,
     BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
     DESIGN_TRAIN_SHARED_DELTAS,
+    ENGINE_FIX_SHARED_DELTAS,
     RELEASE_VERSION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

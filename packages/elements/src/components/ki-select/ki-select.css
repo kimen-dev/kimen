@@ -386,12 +386,15 @@
 .native-fallback {
   background: var(--_ki-select-bg);
   color: var(--_ki-select-fg);
+  display: block;
   font: inherit;
   inline-size: 100%;
   min-block-size: var(--_ki-select-height);
 }
 
-.native-fallback[aria-invalid="true"] {
+/* The surrounding box keeps the ring visible on native controls that
+ * suppress box shadows, with the original select appearance and focus. */
+.native-fallback-frame:has(> select[aria-invalid="true"]) {
   box-shadow: var(--ki-focus-danger);
 }
 

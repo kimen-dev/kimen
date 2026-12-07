@@ -769,8 +769,11 @@ it.each(themeCases)(
       </label>`);
     setContrastContext(region, theme, scheme, contrast);
     const surface = getComputedStyle(region).backgroundColor;
+    // Kimen's native sheets leave a plain button to the browser's own paint.
     for (const measurement of textMeasurements(region, {
-      exclude: [...region.querySelectorAll('label:has(> input:disabled), input:disabled + label')],
+      exclude: [
+        ...region.querySelectorAll('button, label:has(> input:disabled), input:disabled + label'),
+      ],
     })) {
       expect(measurement.ratio, measurement.text).toBeGreaterThanOrEqual(4.5);
     }
@@ -941,8 +944,14 @@ it('S9 preserves a forced-palette boundary, mark and visible focus', async (cont
     expect(invalidPaint.borderBlockStartStyle).toBe('dashed');
     expect(invalidPaint.borderBlockStartColor).toBe(getComputedStyle(systemInk).color);
     field.focus({ focusVisible: true });
-    expect(getComputedStyle(field).outlineStyle).toBe('solid');
-    expect(alphaOf(getComputedStyle(field).borderInlineStartColor)).toBe(1);
+    const fieldStyle = getComputedStyle(field);
+    systemInk.style.color = 'FieldText';
+    expect(fieldStyle.outlineStyle).toBe('solid');
+    expect(fieldStyle.borderInlineStartColor).toBe(getComputedStyle(systemInk).color);
+    expect(
+      paintContrast(fieldStyle.borderInlineStartColor, getComputedStyle(region).backgroundColor),
+    ).toBeGreaterThanOrEqual(3);
+    systemInk.style.color = 'CanvasText';
     expect(getComputedStyle(select(region, '#notes')).borderBlockStartStyle).toBe('dashed');
     expect(getComputedStyle(chip, '::before').content).toBe('""');
     const checkedFilter = selectInput(region, '#tag-news');

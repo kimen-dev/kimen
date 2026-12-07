@@ -55,37 +55,63 @@ function slotAppearance(keys: string[] | null) {
     const computed = getComputedStyle(element, selector);
     return Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]));
   }
-  function composedText(root: Element): string {
+  function composedText(root: Element): string[] {
     const range = document.createRange();
-    function text(node: Node): string {
+    function text(node: Node): string[] {
       if (node instanceof Text) {
+        const value = node.data.replace(/\s+/gu, ' ').trim();
+        if (!value) return [];
         range.selectNodeContents(node);
-        return range.getClientRects().length ? node.data : '';
+        return range.getClientRects().length ? [value] : [];
       }
-      if (!(node instanceof Element) || node.matches('script, style')) return '';
+      if (!(node instanceof Element) || node.matches('script, style')) return [];
+      // Range geometry can still include the UA-hidden content of a closed details.
+      if (node instanceof HTMLDetailsElement && !node.open) {
+        const summary = node.querySelector(':scope > summary');
+        return summary ? text(summary) : [];
+      }
       const children =
         node instanceof HTMLSlotElement
           ? node.assignedNodes({ flatten: true })
           : (node.shadowRoot ?? node).childNodes;
-      return [...children].map(text).join('');
+      return [...children].flatMap(text);
     }
-    return text(root).replace(/\s+/gu, ' ').trim();
+    return text(root);
   }
+
+  function isUnassigned(element: Element): boolean {
+    let node: Element | null = element;
+    while (node) {
+      if (node.matches('[data-ki-ssr-unassigned][hidden]')) return true;
+      if (node.assignedSlot) {
+        node = node.assignedSlot;
+      } else {
+        const parent: Element | null = node.parentElement;
+        if (parent?.shadowRoot) return true;
+        const root = node.getRootNode();
+        node = parent ?? (root instanceof ShadowRoot ? root.host : null);
+      }
+    }
+    return false;
+  }
+
   const results = [];
   for (const element of elements) {
     const key = element.getAttribute('data-ssr-source') ?? '';
     if (keys ? !keys.includes(key) : !assigned.has(element)) continue;
     const initial = styles(element, properties);
-    // A nested slot can have assignments inside a branch that is itself
-    // unassigned. DSD has no computed style there. Scoped HTML preserves the
-    // branch in the DOM for upgrade and must still suppress its rendering.
+    // A nested slot can have assignments inside an unassigned ancestor.
+    // Check composition directly because computed styles can exist there.
     const tag = element.localName;
-    if (
-      !initial['display'] ||
-      (element.closest('[data-ki-ssr-unassigned][hidden]') && element.getClientRects().length === 0)
-    ) {
-      results.push({ key, tag, unassigned: true, text: null });
+    if (isUnassigned(element)) {
+      results.push({ key, tag, unassigned: true, boxes: element.getClientRects().length });
       continue;
+    }
+    // Inside a closed popover or a clipped slot, engines can report display
+    // before blockification. Keep display:none distinct and compare box
+    // generation independently of how the unused display value serializes.
+    if (initial['display'] !== 'none' && element.getClientRects().length === 0) {
+      initial['display'] = 'unpainted';
     }
     const after = styles(element, pseudo, '::after');
     const before = styles(element, pseudo, '::before');

@@ -29,6 +29,7 @@ import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shad
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
   findStopInDirection,
+  hasImageMapLayoutBox,
   isNativePlayer,
   resolveDialogFocusTarget,
   resolveEntryFocusTarget,
@@ -656,6 +657,7 @@ export class KiDialog {
    * body is a stop right now.
    */
   private readonly syncBodyTabStop = (): boolean => {
+    if (!Build.isBrowser) return false;
     const body = this.body;
     if (!body) {
       return false;
@@ -670,6 +672,7 @@ export class KiDialog {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
       return;
@@ -697,9 +700,24 @@ export class KiDialog {
       (findStopInDirection(active, targets, backward) ?? opposite).focus();
       return;
     }
-    if (activeIndex !== (backward ? 0 : targets.length - 1)) return;
+    const player = isNativePlayer(active);
+    const adjacent = targets[activeIndex + (backward ? -1 : 1)];
+    if (adjacent) {
+      // Native Tab can stall at image-map boundaries across slots and shadow roots.
+      if (!hasImageMapLayoutBox(active) && !hasImageMapLayoutBox(adjacent)) return;
+      if (!player) {
+        event.preventDefault();
+        adjacent.focus();
+      } else if (backward && active.matches(':focus-visible')) {
+        // Let native Tab visit the player's controls before recovering a stall.
+        setTimeout(() => {
+          if (active.matches(':focus-visible')) adjacent.focus();
+        });
+      }
+      return;
+    }
 
-    if (isNativePlayer(active)) {
+    if (player) {
       // The browser retargets every private media control to the player. Keep
       // its default navigation and catch only the step out of the media scope.
       const boundary = dialog.querySelector<HTMLElement>(
@@ -724,7 +742,12 @@ export class KiDialog {
     if (backward && opposite.tabIndex === 0 && isNativePlayer(opposite)) {
       // Start the native reverse traversal after the player. A direct focus()
       // enters at the first internal control.
-      dialog.querySelector<HTMLElement>('[data-ki-edge="end"]')?.focus();
+      const end = dialog.querySelector<HTMLElement>('[data-ki-edge="end"]');
+      if (end) {
+        // Still armed, it would wrap forward instead.
+        end.tabIndex = -1;
+        end.focus();
+      }
       return;
     }
     event.preventDefault();
@@ -732,11 +755,17 @@ export class KiDialog {
   };
 
   private readonly handleMediaWrap = (event: FocusEvent): void => {
-    const boundary = event.currentTarget as HTMLElement;
-    if (boundary.tabIndex < 0 && boundary.dataset.kiEdge === 'end') return;
-    boundary.tabIndex = -1;
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (!dialog?.open) return;
+    // Native reverse traversal can land on the modal itself before reaching
+    // its armed start stop. Treat that landing as the same wrap.
+    const boundary =
+      event.target === dialog
+        ? dialog.querySelector<HTMLElement>('[data-ki-edge][tabindex="1"]')
+        : (event.currentTarget as HTMLElement);
+    if (!boundary || (boundary.tabIndex < 0 && boundary.dataset.kiEdge === 'end')) return;
+    boundary.tabIndex = -1;
     const opposite = resolveFocusableTargets(dialog).at(
       boundary.dataset.kiEdge === 'start' ? -1 : 0,
     );
@@ -764,6 +793,7 @@ export class KiDialog {
    * stays native.
    */
   private observeBody(): void {
+    if (!Build.isBrowser) return;
     const body = this.body;
     if (!body) {
       return;
@@ -1060,6 +1090,7 @@ export class KiDialog {
         onBeforeToggle={this.handleBeforeToggle}
         onCancel={this.handleCancel}
         onClose={this.handleNativeClose}
+        onFocus={this.handleMediaWrap}
         onPointerDown={this.handlePointerDown}
         onClick={this.handleClick}
       >
