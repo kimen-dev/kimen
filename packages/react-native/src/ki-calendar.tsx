@@ -581,7 +581,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         <View
           accessibilityRole="grid"
           accessibilityLabel={title}
-          onLayout={(event) => { setMeasuredGridWidth(event.nativeEvent.layout.width); }}
+          onLayout={(event) => {
+            setMeasuredGridWidth(event.nativeEvent.layout.width);
+          }}
           style={{ direction, minWidth: gridWidth, flexGrow: 1 }}
         >
           {mode !== 'day' && (
