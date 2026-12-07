@@ -99,11 +99,11 @@ Feature: A compact density for dense regions
     And every icon button inside the region measures the same as the same size outside it
 
   # S15
-  Scenario: Small controls keep their painted size and their place in touch
+  Scenario: Small controls keep their painted size in touch
     Given an onmars page with a checkbox "Accept", a radio "Basic", a switch "Alerts" and a dismissible alert "Saved" inside a region
     When the region declares the density "touch"
     Then each checkbox box, radio circle, switch track and dismiss control measures the same as outside the region
-    And each component takes the same space as outside the region
+    And each labelled checkbox and radio reserves room for its target
 
   # S16
   Scenario Outline: Every interactive target accepts a pointer across 44 by 44 pixels in touch
@@ -162,3 +162,9 @@ Feature: A compact density for dense regions
     When a region declares the density "touch"
     Then a pointer anywhere in the 48 by 48 square centred on an extra-small icon button reaches it
     And the icon button still measures 24px
+
+  # S24
+  Scenario: Adjacent checkboxes and radio choices have distinct touch targets
+    Given a compact stack of labelled checkboxes and radio choices
+    When the region declares the density "touch"
+    Then the interactive areas of neighbouring controls do not overlap

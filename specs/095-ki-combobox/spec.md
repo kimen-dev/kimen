@@ -29,10 +29,10 @@ an exact value can resolve the query when no label matches.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1–S4, S18, S19 |
+| Core behavior | S1–S4, S18, S19, S24 |
 | Keyboard path | S5–S7, S22 |
 | Assistive-tech outcome | S8–S9 |
-| Form participation | S10–S12, S20–S22 |
+| Form participation | S10–S12, S20–S23 |
 | Theming | S13–S17 |
 
 ## Gherkin scenarios
@@ -215,4 +215,16 @@ Feature: Searchable single and multiple choice
     When the person holds Enter to choose the suggestion
     Then the Combobox commits the highlighted option once
     And the form waits for a new press before submitting
+
+  # S23
+  Scenario: A committed choice notifies native form listeners
+    Given a person has entered a query but has not chosen an option
+    When the person chooses Ana Ruiz
+    Then the form receives one input event followed by one change event for Ana Ruiz
+
+  # S24
+  Scenario: A chosen option remains tinted while navigating
+    Given a multiple combobox with Ana Ruiz selected
+    When the user highlights Juan Antón
+    Then the chosen row for Ana Ruiz remains visibly selected
 ```

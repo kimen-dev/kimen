@@ -83,6 +83,8 @@ None.
 - `--ki-menu-item-icon-size`: Size of an action glyph and the check indicator. Default: `var(--ki-glyph-size-sm)`.
 - `--ki-menu-item-padding`: Vertical inset used when an action wraps. Default: `var(--ki-menu-layout-row-block-padding)`.
 - `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
+- `--ki-menu-item-selected-bg`: Checked menu row bg. Default: onmars `var(--ki-list-item-selected-bg)`, material3 `var(--ki-menu-item-bg)`.
+- `--ki-menu-item-selected-fg`: Checked menu row fg. Default: onmars `var(--ki-list-item-selected-fg)`, material3 `var(--ki-menu-item-fg)`.
 - `--ki-menu-meta-bg`: Background behind shortcut hints and the filter placeholder. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-meta-fg`: Foreground for shortcut hints and the filter placeholder. Default: `var(--ki-text-supporting)`.
 - `--ki-menu-meta-font-size`: Size of metadata and group labels. Default: `var(--ki-typography-size-caption-2)`.
@@ -90,3 +92,4 @@ None.
 - `--ki-menu-meta-hover-fg`: Foreground for shortcut hints on a hovered or focused action. Default: `var(--ki-text-supporting)`.
 - `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.
 - `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
+- `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.

@@ -98,6 +98,8 @@ export function ComboboxPicker({
             selected={selected.includes(choice.value)}
             surface={tokens['ki-combobox-listbox-bg']}
             pressedFill={tokens['ki-combobox-option-active-bg']}
+            selectedFill={tokens['ki-combobox-option-selected-bg']}
+            selectedInk={tokens['ki-combobox-option-selected-fg']}
             disabled={choice.disabled ?? false}
             onActivate={() => {
               choose(choice);

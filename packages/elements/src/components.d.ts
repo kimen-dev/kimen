@@ -1895,6 +1895,8 @@ export namespace Components {
      * A form-associated verification field with one native text input and a visual box per character.
      * @whenToUse Collect a one-time code of four to eight characters for sign-in or verification.
      * @whenNotToUse Use ki-input for passwords, long codes or free text.
+     * @event input - Native input after a live edit to the code.
+     * @event change - Composed change when the user commits an edited code.
      */
     interface KiCodeInput {
         /**
@@ -1955,6 +1957,8 @@ export namespace Components {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
+     * @event input - Composed input when the user commits a changed colour.
+     * @event change - Composed change after that commit.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -1978,6 +1982,10 @@ export namespace Components {
           * @default 'Choose a colour'
          */
         "chooseLabel": string;
+        /**
+          * Application validation message. A new user choice or form reset clears the error.
+         */
+        "customError"?: string;
         /**
           * Disable keyboard and pointer interaction.
           * @default false
@@ -2056,6 +2064,7 @@ export namespace Components {
      * source, or allow multiple selections that remain visible as tags.
      * @whenNotToUse use a select-only control for a short closed set or a plain
      * text field for unrestricted input with no choices.
+     * @event input - Composed input when the user changes the committed selection.
      * @event change - Composed event after a user changes the committed selection.
      * Read the committed value from the host.
      * @catalogAction change
@@ -2854,6 +2863,8 @@ export namespace Components {
      * @whenToUse Choose a nearby date or date range when the weekday matters, such as
      * a booking, a deadline or a schedule.
      * @whenNotToUse Enter a known distant date, such as a birth date, or choose a time.
+     * @event input - Native input on text edits and composed input on calendar selection.
+     * @event change - Composed change after that commit.
      */
     interface KiDatePicker {
         /**
@@ -3721,6 +3732,8 @@ export namespace Components {
      * application-managed upload progress and results.
      * @whenNotToUse transfer files without an application handler, collect a URL,
      * or use client-side type and size checks as upload authorization.
+     * @event input - Composed input when the user changes the accepted files.
+     * @event change - Composed change after that commit.
      */
     interface KiFileUpload {
         /**
@@ -3742,6 +3755,10 @@ export namespace Components {
           * @default 'Too many files.'
          */
         "countError": string;
+        /**
+          * Application error until the selection changes. The error takes precedence over `error-text`.
+         */
+        "customError"?: string;
         /**
           * Disables the picker and file actions and excludes the field from submission.
           * @default false
@@ -10234,6 +10251,8 @@ declare global {
      * A form-associated verification field with one native text input and a visual box per character.
      * @whenToUse Collect a one-time code of four to eight characters for sign-in or verification.
      * @whenNotToUse Use ki-input for passwords, long codes or free text.
+     * @event input - Native input after a live edit to the code.
+     * @event change - Composed change when the user commits an edited code.
      */
     interface HTMLKiCodeInputElement extends Components.KiCodeInput, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiCodeInputElementEventMap>(type: K, listener: (this: HTMLKiCodeInputElement, ev: KiCodeInputCustomEvent<HTMLKiCodeInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -10257,6 +10276,8 @@ declare global {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
+     * @event input - Composed input when the user commits a changed colour.
+     * @event change - Composed change after that commit.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface HTMLKiColorPickerElement extends Components.KiColorPicker, HTMLStencilElement {
@@ -10283,6 +10304,7 @@ declare global {
      * source, or allow multiple selections that remain visible as tags.
      * @whenNotToUse use a select-only control for a short closed set or a plain
      * text field for unrestricted input with no choices.
+     * @event input - Composed input when the user changes the committed selection.
      * @event change - Composed event after a user changes the committed selection.
      * Read the committed value from the host.
      * @catalogAction change
@@ -10502,6 +10524,8 @@ declare global {
      * @whenToUse Choose a nearby date or date range when the weekday matters, such as
      * a booking, a deadline or a schedule.
      * @whenNotToUse Enter a known distant date, such as a birth date, or choose a time.
+     * @event input - Native input on text edits and composed input on calendar selection.
+     * @event change - Composed change after that commit.
      */
     interface HTMLKiDatePickerElement extends Components.KiDatePicker, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiDatePickerElementEventMap>(type: K, listener: (this: HTMLKiDatePickerElement, ev: KiDatePickerCustomEvent<HTMLKiDatePickerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -10830,6 +10854,8 @@ declare global {
      * application-managed upload progress and results.
      * @whenNotToUse transfer files without an application handler, collect a URL,
      * or use client-side type and size checks as upload authorization.
+     * @event input - Composed input when the user changes the accepted files.
+     * @event change - Composed change after that commit.
      */
     interface HTMLKiFileUploadElement extends Components.KiFileUpload, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiFileUploadElementEventMap>(type: K, listener: (this: HTMLKiFileUploadElement, ev: KiFileUploadCustomEvent<HTMLKiFileUploadElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -14671,6 +14697,8 @@ declare namespace LocalJSX {
      * A form-associated verification field with one native text input and a visual box per character.
      * @whenToUse Collect a one-time code of four to eight characters for sign-in or verification.
      * @whenNotToUse Use ki-input for passwords, long codes or free text.
+     * @event input - Native input after a live edit to the code.
+     * @event change - Composed change when the user commits an edited code.
      */
     interface KiCodeInput {
         /**
@@ -14743,6 +14771,8 @@ declare namespace LocalJSX {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
+     * @event input - Composed input when the user commits a changed colour.
+     * @event change - Composed change after that commit.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -14766,6 +14796,10 @@ declare namespace LocalJSX {
           * @default 'Choose a colour'
          */
         "chooseLabel"?: string;
+        /**
+          * Application validation message. A new user choice or form reset clears the error.
+         */
+        "customError"?: string;
         /**
           * Disable keyboard and pointer interaction.
           * @default false
@@ -14852,6 +14886,7 @@ declare namespace LocalJSX {
      * source, or allow multiple selections that remain visible as tags.
      * @whenNotToUse use a select-only control for a short closed set or a plain
      * text field for unrestricted input with no choices.
+     * @event input - Composed input when the user changes the committed selection.
      * @event change - Composed event after a user changes the committed selection.
      * Read the committed value from the host.
      * @catalogAction change
@@ -15714,6 +15749,8 @@ declare namespace LocalJSX {
      * @whenToUse Choose a nearby date or date range when the weekday matters, such as
      * a booking, a deadline or a schedule.
      * @whenNotToUse Enter a known distant date, such as a birth date, or choose a time.
+     * @event input - Native input on text edits and composed input on calendar selection.
+     * @event change - Composed change after that commit.
      */
     interface KiDatePicker {
         /**
@@ -16625,6 +16662,8 @@ declare namespace LocalJSX {
      * application-managed upload progress and results.
      * @whenNotToUse transfer files without an application handler, collect a URL,
      * or use client-side type and size checks as upload authorization.
+     * @event input - Composed input when the user changes the accepted files.
+     * @event change - Composed change after that commit.
      */
     interface KiFileUpload {
         /**
@@ -16646,6 +16685,10 @@ declare namespace LocalJSX {
           * @default 'Too many files.'
          */
         "countError"?: string;
+        /**
+          * Application error until the selection changes. The error takes precedence over `error-text`.
+         */
+        "customError"?: string;
         /**
           * Disables the picker and file actions and excludes the field from submission.
           * @default false
@@ -22855,6 +22898,7 @@ declare namespace LocalJSX {
         "swatchesLabel": string;
         "invalidLabel": string;
         "requiredLabel": string;
+        "customError"?: string;
     }
     interface KiComboboxAttributes {
         "label": string;
@@ -23194,6 +23238,7 @@ declare namespace LocalJSX {
         "label": string;
         "helpText": string;
         "errorText": string;
+        "customError"?: string;
         "name": string;
         "required": boolean;
         "disabled": boolean;
@@ -24719,6 +24764,8 @@ declare module "@stencil/core" {
              * A form-associated verification field with one native text input and a visual box per character.
              * @whenToUse Collect a one-time code of four to eight characters for sign-in or verification.
              * @whenNotToUse Use ki-input for passwords, long codes or free text.
+             * @event input - Native input after a live edit to the code.
+             * @event change - Composed change when the user commits an edited code.
              */
             "ki-code-input": LocalJSX.IntrinsicElements["ki-code-input"] & JSXBase.HTMLAttributes<HTMLKiCodeInputElement>;
             /**
@@ -24726,6 +24773,8 @@ declare module "@stencil/core" {
              * @whenToUse Choose an accent or series colour with an optional preset palette.
              * @whenNotToUse Use a choice control for a list of named options.
              * @catalogAction ki-change
+             * @event input - Composed input when the user commits a changed colour.
+             * @event change - Composed change after that commit.
              * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
              */
             "ki-color-picker": LocalJSX.IntrinsicElements["ki-color-picker"] & JSXBase.HTMLAttributes<HTMLKiColorPickerElement>;
@@ -24736,6 +24785,7 @@ declare module "@stencil/core" {
              * source, or allow multiple selections that remain visible as tags.
              * @whenNotToUse use a select-only control for a short closed set or a plain
              * text field for unrestricted input with no choices.
+             * @event input - Composed input when the user changes the committed selection.
              * @event change - Composed event after a user changes the committed selection.
              * Read the committed value from the host.
              * @catalogAction change
@@ -24818,6 +24868,8 @@ declare module "@stencil/core" {
              * @whenToUse Choose a nearby date or date range when the weekday matters, such as
              * a booking, a deadline or a schedule.
              * @whenNotToUse Enter a known distant date, such as a birth date, or choose a time.
+             * @event input - Native input on text edits and composed input on calendar selection.
+             * @event change - Composed change after that commit.
              */
             "ki-date-picker": LocalJSX.IntrinsicElements["ki-date-picker"] & JSXBase.HTMLAttributes<HTMLKiDatePickerElement>;
             /**
@@ -24960,6 +25012,8 @@ declare module "@stencil/core" {
              * application-managed upload progress and results.
              * @whenNotToUse transfer files without an application handler, collect a URL,
              * or use client-side type and size checks as upload authorization.
+             * @event input - Composed input when the user changes the accepted files.
+             * @event change - Composed change after that commit.
              */
             "ki-file-upload": LocalJSX.IntrinsicElements["ki-file-upload"] & JSXBase.HTMLAttributes<HTMLKiFileUploadElement>;
             /**

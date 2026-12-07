@@ -396,6 +396,9 @@
   --ki-breadcrumb-menu-bg:var(--ki-surface-s2);
   --ki-breadcrumb-menu-radius:var(--ki-corner-inline);
   --ki-breadcrumb-menu-shadow:var(--ki-elevation-e2);
+  --ki-button-group-bg:var(--ki-surface-raised);
+  --ki-button-group-border-color:var(--ki-outline-low-em);
+  --ki-button-group-radius:var(--ki-corner-action-frame);
   --ki-button-xs-radius:var(--ki-radius-round);
   --ki-button-sm-radius:var(--ki-radius-round);
   --ki-button-md-radius:var(--ki-radius-round);
@@ -526,13 +529,17 @@
   --ki-chip-selected-radius:var(--ki-chip-radius);
   --ki-code-bg:var(--ki-surface-s1);
   --ki-code-radius:var(--ki-radius-component-lg);
+  --ki-combobox-field-bg:var(--ki-surface-raised);
   --ki-combobox-listbox-shadow:var(--ki-elevation-e2);
+  --ki-combobox-option-selected-bg:var(--ki-surface-transparent);
+  --ki-combobox-option-selected-fg:var(--ki-text-high-em);
   --ki-confirmation-bg:var(--ki-surface-s1);
   --ki-confirmation-border:var(--ki-outline-med-em);
   --ki-confirmation-radius:var(--ki-radius-big-component-xs);
   --ki-counter-ring:var(--ki-surface-s0);
   --ki-counter-ring-width:var(--ki-notification-marker-ring-width);
   --ki-date-picker-radius:var(--ki-menu-layout-surface-radius);
+  --ki-date-picker-field-bg:var(--ki-surface-s2);
   --ki-details-bg:var(--ki-surface-s0);
   --ki-details-radius:var(--ki-corner-panel);
   --ki-details-summary-padding-block:var(--ki-spacing-compact-inset);
@@ -608,6 +615,9 @@
   --ki-fab-padding-inline-end:var(--ki-layout-spacing-4xl);
   --ki-fab-padding-block:var(--ki-fab-gap);
   --ki-fab-state-easing:var(--ki-motion-easing-out);
+  --ki-file-upload-bg:var(--ki-surface-s1);
+  --ki-file-upload-border:var(--ki-outline-control);
+  --ki-file-upload-radius:var(--ki-radius-component-lg);
   --ki-filter-bar-padding-block:var(--ki-space-xl);
   --ki-icon-button-outline-hover-bg:var(--ki-surface-s2);
   --ki-icon-button-ghost-selected-bg:var(--ki-surface-primary-high-em);
@@ -677,6 +687,8 @@
   --ki-list-item-primary-font-weight:var(--ki-typography-weight-body-normal);
   --ki-list-item-secondary-font-size:var(--ki-typography-size-caption-1);
   --ki-list-item-secondary-line-height:var(--ki-typography-line-height-caption-1);
+  --ki-menu-item-selected-bg:var(--ki-menu-item-bg);
+  --ki-menu-item-selected-fg:var(--ki-menu-item-fg);
   --ki-mobile-nav-item-hover-bg:var(--ki-surface-transparent);
   --ki-mobile-nav-item-hover-fg:var(--ki-mobile-nav-item-fg);
   --ki-mobile-nav-item-active-bg:var(--ki-surface-transparent);
@@ -1017,6 +1029,8 @@
   --ki-tooltip-font-size:var(--ki-font-size-caption-2);
   --ki-tooltip-line-height:var(--ki-font-line-height-caption-2);
   --ki-tooltip-shadow:0 0 0 0 var(--ki-color-transparent-black);
+  --ki-tooltip-rich-radius:var(--ki-anchored-surface-radius);
+  --ki-tooltip-rich-shadow:var(--ki-elevation-e2);
   --ki-top-nav-height:var(--ki-layout-spacing-18xl);
   --ki-top-nav-height-compact:var(--ki-layout-spacing-16xl);
   --ki-top-nav-bg:var(--ki-surface-s0);

@@ -12,6 +12,12 @@
           "$value": "{ki.radius.component.md}",
           "$description": "File row corner radius on the Material 3 shape scale."
         }
+      },
+      "bg": {
+        "$value": "{ki.surface.s1}"
+      },
+      "border": {
+        "$value": "{ki.outline.control}"
       }
     }
   }

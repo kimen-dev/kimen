@@ -2,7 +2,10 @@
 // Vue wrapper behavior in a real browser: typed rendering (S3) and v-model
 // over the re-dispatched native input event on a form component (S5).
 import { createApp, defineComponent, h, nextTick, ref } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { KiCombobox } from '../src/ki-combobox';
+import { KiOption } from '../src/ki-option';
 import { KiBadge } from '../src/ki-badge';
 import { KiInput } from '../src/ki-input';
 
@@ -75,4 +78,35 @@ describe('vue wrapper', () => {
     await flush();
     expect(input.value).toBe('programmatic');
   });
+});
+
+it('updates a combobox model and calls onChange once per choice', async () => {
+  const change = vi.fn();
+  const update = vi.fn();
+  mount(
+    defineComponent({
+      setup() {
+        const value = ref('');
+        return () =>
+          h(
+            KiCombobox,
+            {
+              label: 'Assignee',
+              modelValue: value.value,
+              'onUpdate:modelValue': (next: string | string[]) => {
+                update(next);
+                value.value = String(next);
+              },
+              onChange: change,
+            },
+            () => h(KiOption, { value: 'ana' }, () => 'Ana Ruiz'),
+          );
+      },
+    }),
+  );
+
+  await page.getByRole('combobox', { name: 'Assignee' }).fill('Ana');
+  await page.getByRole('option', { name: 'Ana Ruiz' }).click();
+  expect(change).toHaveBeenCalledOnce();
+  expect(update.mock.calls).toEqual([['ana']]);
 });

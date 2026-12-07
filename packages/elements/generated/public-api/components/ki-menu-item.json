@@ -235,6 +235,22 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-item-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked menu row bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked menu row fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-meta-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -287,6 +303,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
         "replacement": null,
         "required": false,
         "type": null

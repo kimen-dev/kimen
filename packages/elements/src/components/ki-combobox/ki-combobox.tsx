@@ -1,3 +1,4 @@
+import { dispatchFormCommit } from '../../utils/native-form-events';
 import {
   Build,
   AttachInternals,
@@ -54,6 +55,7 @@ const OPTION_TAG = ['ki', 'option'].join('-');
  * @part remove - A native button that removes a selected tag.
  * @part help - Help below the field.
  * @part error - Polite error message shown after failed validation.
+ * @event input - Composed input when the user changes the committed selection.
  * @event change - Composed event after a user changes the committed selection.
  * Read the committed value from the host.
  * @catalogAction change
@@ -387,7 +389,7 @@ export class KiCombobox {
     }
     this.customErrorWithdrawn = true;
     this.syncForm();
-    this.host.dispatchEvent(new globalThis.Event('change', { bubbles: true, composed: true }));
+    dispatchFormCommit(this.host);
   }
 
   private choose(choice: Choice): void {

@@ -2447,6 +2447,9 @@
       }
     },
     "ki-file-upload": {
+      "props.custom-error": {
+        "1": "error-text"
+      },
       "description": {
         "0": "drop-label list-label max-files"
       },
@@ -8807,6 +8810,8 @@
       "events.ki-copy": [1]
     },
     "ki-code-input": {
+      "events.input": [0],
+      "events.change": [0],
       "description": [0],
       "whenToUse": [0],
       "whenNotToUse": [0],
@@ -8824,6 +8829,7 @@
       "events.ki-input": [0]
     },
     "ki-color-picker": {
+      "props.custom-error": [1],
       "description": [0],
       "whenNotToUse": [0],
       "props.area-value-label": [0],
@@ -8836,6 +8842,7 @@
       "props.saturation-label": [0]
     },
     "ki-combobox": {
+      "events.input": [0],
       "whenToUse": [0],
       "whenNotToUse": [0],
       "props.custom-error": [0, 1, 2],
@@ -8956,6 +8963,7 @@
       "events.ki-row-action": [0]
     },
     "ki-date-picker": {
+      "events.input": [0],
       "whenNotToUse": [0],
       "props.apply-label": [0],
       "props.cancel-label": [0],
@@ -9106,6 +9114,7 @@
       "events.ki-select": [0]
     },
     "ki-file-upload": {
+      "events.input": [0],
       "whenToUse": [0],
       "props.browse-label": [0],
       "props.cancel-label": [0],

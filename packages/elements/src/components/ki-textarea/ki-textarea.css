@@ -189,8 +189,8 @@
   display: block;
   inline-size: 100%;
   margin: 0;
-  padding-block: var(--_ki-textarea-padding-block);
-  padding-inline: var(--_ki-textarea-padding-inline);
+  padding-block: calc(var(--_ki-textarea-padding-block) * var(--ki-density-space-scale));
+  padding-inline: calc(var(--_ki-textarea-padding-inline) * var(--ki-density-space-scale));
   border: 0;
   outline: none;
   background: transparent;

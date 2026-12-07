@@ -3,6 +3,7 @@ import '../../../icons/chevron-down.js';
 import {
   AttachInternals,
   Component,
+  Element,
   Event,
   type EventEmitter,
   Listen,
@@ -14,6 +15,8 @@ import {
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { fieldText } from '../../utils/field-message';
+import { dispatchFormCommit } from '../../utils/native-form-events';
+
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -38,6 +41,8 @@ const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
  * @whenToUse Choose an accent or series colour with an optional preset palette.
  * @whenNotToUse Use a choice control for a list of named options.
  * @catalogAction ki-change
+ * @event input - Composed input when the user commits a changed colour.
+ * @event change - Composed change after that commit.
  * @part trigger - Button that opens the colour editor.
  * @part area - Pointer area for saturation and brightness.
  * @part swatch - One palette button.
@@ -51,6 +56,7 @@ const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
   formAssociated: true,
 })
 export class KiColorPicker {
+  @Element() private readonly host!: HTMLElement;
   @AttachInternals() private internals!: ElementInternals;
 
   /** Visible label and name of the editor.
@@ -91,6 +97,8 @@ export class KiColorPicker {
   @Prop() invalidLabel = 'Enter a colour such as #bc4c26 or oklch(0.6 0.16 38).';
   /** Message for a required colour left empty. */
   @Prop() requiredLabel = 'Choose a colour.';
+  /** Application validation message. A new user choice or form reset clears the error. */
+  @Prop() customError?: string;
 
   /** A user committed a new colour. */
   @Event({ eventName: 'ki-change', bubbles: true, composed: true, cancelable: false })
@@ -103,6 +111,7 @@ export class KiColorPicker {
 
   private original = '';
   private draft: string | undefined;
+  private customErrorWithdrawn = false;
   private area: HTMLDivElement | undefined;
   private trigger: HTMLButtonElement | undefined;
   private drag: { pointer: number; value: string } | undefined;
@@ -132,6 +141,16 @@ export class KiColorPicker {
     this.syncForm();
   }
 
+  @Watch('customError')
+  protected customErrorChanged(): void {
+    this.customErrorWithdrawn = false;
+    this.syncForm();
+  }
+
+  private get applicationError(): string {
+    return this.customErrorWithdrawn ? '' : fieldText(this.customError);
+  }
+
   @Watch('required')
   @Watch('format')
   @Watch('disabled')
@@ -145,16 +164,20 @@ export class KiColorPicker {
       value,
     );
     const anchor = this.inline ? this.saturationSlider : this.trigger;
-    if (this.unavailable || (!bad && !missing)) this.internals.setValidity({});
-    else
+    const customError = this.applicationError;
+    if (this.unavailable || (!bad && !missing && !customError)) {
+      this.internals.setValidity({});
+    } else {
       this.internals.setValidity(
-        bad ? { badInput: true } : { valueMissing: true },
-        bad ? this.invalidLabel : this.requiredLabel,
+        { badInput: bad, valueMissing: missing, customError: Boolean(customError) },
+        customError || (bad ? this.invalidLabel : this.requiredLabel),
         anchor,
       );
+    }
   }
 
   formResetCallback(): void {
+    this.customErrorWithdrawn = true;
     this.value = this.original;
     this.showError = false;
     this.syncValue();
@@ -190,7 +213,12 @@ export class KiColorPicker {
   }
 
   private emitIfChanged(before: string): void {
-    if (this.value !== before) this.kiChange.emit({ value: this.value });
+    const value = this.value;
+    if (this.unavailable || value === before) return;
+    this.customErrorWithdrawn = true;
+    this.syncForm();
+    dispatchFormCommit(this.host);
+    this.kiChange.emit({ value });
   }
 
   private choose(color: Hsv): void {
@@ -394,9 +422,9 @@ export class KiColorPicker {
 
   render() {
     const error =
-      !this.unavailable && this.showError && !this.internals.validity.valid
-        ? this.internals.validationMessage
-        : undefined;
+      (!this.unavailable &&
+        (this.applicationError || (this.showError ? this.internals.validationMessage : ''))) ||
+      undefined;
     if (this.inline) return this.renderPanel(error);
     const color = this.value && parseColor(this.value) ? formatColor(this.color, this.format) : '';
     return [

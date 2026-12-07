@@ -2018,6 +2018,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-code-input": {
       readonly description: "A form-associated verification field with one native text input and a visual box per character.";
       readonly events: {
+        readonly change: "Composed change when the user commits an edited code.";
+        readonly input: "Native input after a live edit to the code.";
         readonly "ki-complete": "Emitted after the input event when the edited code fills all the cells.";
         readonly "ki-input": "Emitted when a user edit changes the code.";
       };
@@ -2110,6 +2112,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Placeholder until a colour is selected.";
           readonly default: "Choose a colour";
         };
+        readonly "custom-error": {
+          readonly type: "string";
+          readonly description: "Application validation message. A new user choice or form reset clears the error.";
+        };
         readonly disabled: {
           readonly type: "boolean";
           readonly description: "Disable keyboard and pointer interaction.";
@@ -2192,6 +2198,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly activationEvent: "change";
       readonly events: {
         readonly change: "Composed event after a user changes the committed selection.\nRead the committed value from the host.";
+        readonly input: "Composed input when the user changes the committed selection.";
         readonly "ki-input": "Reports a raw text edit in `detail.value`. Listen to it to request remote results.";
       };
       readonly props: {
@@ -3092,6 +3099,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-date-picker": {
       readonly description: "A locale-aware date field with an anchored keyboard-operable calendar.";
       readonly events: {
+        readonly change: "Composed change after that commit.";
+        readonly input: "Native input on text edits and composed input on calendar selection.";
         readonly "ki-change": "Reports a changed, committed value in canonical ISO form. Use this for calendar and typed changes.";
       };
       readonly props: {
@@ -4011,6 +4020,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-file-upload": {
       readonly description: "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.";
       readonly events: {
+        readonly change: "Composed change after that commit.";
+        readonly input: "Composed input when the user changes the accepted files.";
         readonly "ki-file-cancel": "Requests that the application cancel the identified upload.";
         readonly "ki-file-remove": "Reports a row removed by the user, after updating the file list.";
         readonly "ki-files-add": "Reports the accepted rows in one picker or drop batch, each with its original File.";
@@ -4034,6 +4045,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Rejection text for a file beyond selection capacity.";
           readonly default: "Too many files.";
+        };
+        readonly "custom-error": {
+          readonly type: "string";
+          readonly description: "Application error until the selection changes. The error takes precedence over `error-text`.";
         };
         readonly disabled: {
           readonly type: "boolean";

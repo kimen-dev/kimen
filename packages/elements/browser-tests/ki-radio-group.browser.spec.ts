@@ -1193,3 +1193,11 @@ it('S33 dragging across an option label still selects its text', async () => {
   );
   cleanup();
 });
+
+it('S36 names a group with its required hint separated by a space', async () => {
+  cleanup();
+  await mount({ label: 'Plan', 'label-hint': '(required)', 'label-hidden': true });
+  await expect
+    .element(page.getByRole('radiogroup', { name: 'Plan (required)', exact: true }))
+    .toBeVisible();
+});

@@ -166,6 +166,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     const detail = pendingNotification.current;
     if (detail) {
       pendingNotification.current = null;
+      options.onInput?.(detail);
       options.onChange?.(detail);
     }
   });

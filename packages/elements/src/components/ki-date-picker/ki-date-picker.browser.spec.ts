@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:124-ki-date-picker
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -547,4 +548,48 @@ it('dismisses when the user clicks outside', async () => {
   const book = page.getByRole('button', { name: 'Book' });
   await book.click();
   await expectClosed();
+});
+
+it.each(['calendar', 'text'])('S30 reports one composed pair for a %s commit', async (editor) => {
+  const { picker, form } = mount();
+  const native: [string, FormDataEntryValue | null][] = [];
+  const record = (event: Event) => {
+    expect(event.composed).toBe(true);
+    native.push([event.type, new FormData(form).get('departure')]);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+  if (editor === 'calendar') {
+    await openCalendar();
+    await day('20 November 2026').click();
+  } else {
+    await field().fill('20/11/2026');
+    await userEvent.tab();
+  }
+  picker.value = '2026-11-22';
+  await expect.element(field()).toHaveValue('22/11/2026');
+  expect(native).toEqual([
+    ['input', '2026-11-20'],
+    ['change', '2026-11-20'],
+  ]);
+});
+
+it('matches Input field height, surface and focus across densities', async () => {
+  const { picker } = mount();
+  await expect.element(field()).toBeVisible();
+  const enclosure = picker.shadowRoot?.querySelector('[part="field"]');
+  if (!enclosure) throw new Error('Missing date field');
+  const probe = document.createElement('span');
+  probe.style.backgroundColor = 'var(--ki-input-rest-bg)';
+  fixture.append(probe);
+  expect(enclosure.getBoundingClientRect().height).toBe(40);
+  expect(getComputedStyle(enclosure).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
+  fixture.dataset.kiDensity = 'compact';
+  try {
+    expect(enclosure.getBoundingClientRect().height).toBe(32);
+    await userEvent.tab();
+    expectFocusRing(enclosure);
+  } finally {
+    delete fixture.dataset.kiDensity;
+  }
 });

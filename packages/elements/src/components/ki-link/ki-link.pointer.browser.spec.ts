@@ -31,7 +31,7 @@ afterAll(() => {
   styles.remove();
 });
 
-it('S9 keeps standalone links underlined and follows the selected density on coarse pointers', async (context) => {
+it('S9 keeps standalone links underlined with a full target on coarse pointers', async (context) => {
   const emulated = await media.emulateHoverCapability('none');
   if (!emulated && !matchMedia('(pointer: coarse)').matches) {
     expect(navigator.userAgent).not.toContain('Chrome/');
@@ -47,13 +47,12 @@ it('S9 keeps standalone links underlined and follows the selected density on coa
   if (!(part instanceof HTMLAnchorElement)) throw new Error('Missing native link part');
 
   expect(getComputedStyle(part).textDecorationLine).toBe('underline');
-  expect(part.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
-  expect(part.getBoundingClientRect().height).toBeLessThan(44);
-
-  fixture.dataset.kiDensity = 'touch';
   try {
-    expect(part.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
-    expect(part.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+    for (const density of ['default', 'compact', 'touch']) {
+      fixture.dataset.kiDensity = density;
+      expect(part.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      expect(part.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+    }
   } finally {
     delete fixture.dataset.kiDensity;
   }

@@ -144,6 +144,10 @@ export interface KiComboboxProps {
    */
   onChange?: (detail: { value: string | string[] }) => void;
   /**
+   * Immediately before onChange for a committed option or selection.
+   */
+  onInput?: (detail: { value: string | string[] }) => void;
+  /**
    * Initial and reset value for an uncontrolled native field.
    *
    * Seed an uncontrolled native field and restore that value on reset.

@@ -175,3 +175,15 @@ Feature: Searchable single and multiple choice
     When the person holds Enter to choose the suggestion
     Then the Combobox commits the highlighted option once
     And the form waits for a new press before submitting
+
+  # S23
+  Scenario: A committed choice notifies native form listeners
+    Given a person has entered a query but has not chosen an option
+    When the person chooses Ana Ruiz
+    Then the form receives one input event followed by one change event for Ana Ruiz
+
+  # S24
+  Scenario: A chosen option remains tinted while navigating
+    Given a multiple combobox with Ana Ruiz selected
+    When the user highlights Juan Antón
+    Then the chosen row for Ana Ruiz remains visibly selected

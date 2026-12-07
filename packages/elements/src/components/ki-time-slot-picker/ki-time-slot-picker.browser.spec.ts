@@ -224,3 +224,14 @@ it('keeps the selected slot surface under its hover overlay', async (test) => {
     await browserCommands.emulateReducedMotion(null);
   }
 });
+
+it('S8 reveals a fully booked day with day navigation', async () => {
+  const { picker } = mount();
+  picker.slots = [...(picker.slots ?? []), { start: '2026-12-02T11:45:00Z', available: false }];
+  const tuesday = page.getByRole('radio', { name: 'Tue 1' });
+  await expect.element(tuesday).toBeVisible();
+  (tuesday.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(slot('12:45')).toBeDisabled();
+  expect(picker.value).toBe('');
+});

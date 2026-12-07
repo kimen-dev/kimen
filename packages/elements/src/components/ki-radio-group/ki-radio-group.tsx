@@ -780,7 +780,7 @@ export class KiRadioGroup {
               this.labelElement = element;
             }}
           >
-            {this.label}
+            {hint ? `${labelText} ` : this.label}
             <LabelHint hint={hint} />
           </span>
         )}

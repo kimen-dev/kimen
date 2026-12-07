@@ -33,6 +33,14 @@
         "required": false,
         "type": "string"
       },
+      "custom-error": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application error until the selection changes. The error takes precedence over `error-text`.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "disabled": {
         "default": "false",
         "deprecatedSince": null,
@@ -195,6 +203,14 @@
       }
     },
     "cssProperties": {
+      "--ki-control-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Touch target size for controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-corner-inline": {
         "default": null,
         "deprecatedSince": null,
@@ -270,7 +286,7 @@
       "--ki-file-upload-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Dashed boundary of the drop zone.",
+        "description": "Outline colour of the drop zone.",
         "replacement": null,
         "required": false,
         "type": null
@@ -367,6 +383,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "File row corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -518,6 +542,22 @@
     },
     "description": "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.",
     "events": {
+      "change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Composed change after that commit.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
+      "input": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Composed input when the user changes the accepted files.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
       "ki-file-cancel": {
         "default": null,
         "deprecatedSince": null,
@@ -674,6 +714,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "customError": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application error until the selection changes. The error takes precedence over `error-text`.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "disabled": {
         "default": "false",

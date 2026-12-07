@@ -229,3 +229,9 @@ Feature: Radio group
     Given a labeled radio option on a page with an 18px font and 1.6 line height
     When the option is laid out as a block or as a flex item
     Then the option host measures exactly the height of its labeled control
+
+  # S36
+  Scenario: A hidden group label separates its hint in the accessible name
+    Given a group with the hidden label "Plan" and the hint "(required)"
+    When assistive technology reads the name
+    Then the group is named "Plan (required)"

@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:091-ki-number-input
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -325,4 +326,34 @@ it('S15 shows invalid text for correction and prevents submitting it', async () 
   await expect.element(input).toHaveAccessibleDescription('Enter a number.');
   expect(container.checkValidity()).toBe(false);
   expect(new FormData(container).has('seats')).toBe(false);
+});
+
+it('S16 reserves space for the number beside a long unit in a touch column', async () => {
+  const column = document.createElement('div');
+  column.dataset.kiDensity = 'touch';
+  column.style.inlineSize = '320px';
+  fixture.append(column);
+  await document.fonts.ready;
+  mount(
+    { ...seats, value: '12500', max: '50000', unit: 'milliseconds per calculation' },
+    column,
+  ).style.setProperty('inline-size', '100%');
+  await expect.element(spinbutton()).toBeVisible();
+  const input = spinbutton().element() as HTMLInputElement;
+  const css = getComputedStyle(input);
+  const measure = document.createElement('canvas').getContext('2d');
+  if (!measure) throw new Error('Missing canvas context');
+  measure.font = css.font;
+  const width =
+    input.clientWidth - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd);
+  expect(width).toBeGreaterThanOrEqual(measure.measureText(input.value).width);
+});
+
+it('paints the focus ring on the spinbutton enclosure', async () => {
+  const host = mount();
+  await expect.element(spinbutton()).toBeVisible();
+  await userEvent.tab();
+  const field = host.shadowRoot?.querySelector('[part="field"]');
+  if (!field) throw new Error('Missing number field');
+  expectFocusRing(field);
 });

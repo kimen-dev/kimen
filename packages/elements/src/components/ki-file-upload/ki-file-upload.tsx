@@ -1,5 +1,6 @@
 import '../../../icons/x.js';
 
+import { dispatchFormCommit } from '../../utils/native-form-events';
 import {
   AttachInternals,
   Component,
@@ -53,6 +54,8 @@ function withFilename(template: string, file: KiFile): string {
  * @whenNotToUse transfer files without an application handler, collect a URL,
  * or use client-side type and size checks as upload authorization.
  * @slot help - Plain-language guidance for the picker, in place of help-text.
+ * @event input - Composed input when the user changes the accepted files.
+ * @event change - Composed change after that commit.
  * @part label - Field label and optional required annotation.
  * @part drop-zone - Surface that receives files dragged from the operating system.
  * @part browse - Native button that opens the file picker.
@@ -84,6 +87,9 @@ export class KiFileUpload {
 
   /** Application validation error. Clear it to allow form submission again. */
   @Prop() errorText?: string;
+
+  /** Application error until the selection changes. The error takes precedence over `error-text`. */
+  @Prop() customError?: string;
 
   /** Form-data key repeated for each accepted original file. */
   @Prop({ reflect: true }) name?: string;
@@ -175,6 +181,7 @@ export class KiFileUpload {
   private browse: HTMLButtonElement | undefined;
   private input: HTMLInputElement | undefined;
   private dragDepth = 0;
+  private customErrorWithdrawn = false;
   private loaded = false;
   private rows = new Map<string, KiFile>();
   private announcement = '';
@@ -194,7 +201,13 @@ export class KiFileUpload {
 
   private get fieldError(): string {
     if (this.disabledForUser) return '';
-    return fieldText(this.errorText) || (this.showRequiredError ? this.requiredMessage : '');
+    return this.applicationError || (this.showRequiredError ? this.requiredMessage : '');
+  }
+
+  private get applicationError(): string {
+    return (
+      (this.customErrorWithdrawn ? '' : fieldText(this.customError)) || fieldText(this.errorText)
+    );
   }
 
   disconnectedCallback(): void {
@@ -240,11 +253,18 @@ export class KiFileUpload {
   }
 
   formResetCallback(): void {
+    this.customErrorWithdrawn = true;
     this.showRequiredError = false;
     this.announcement = '';
     this.clearDrag();
     if (this.input) this.input.value = '';
     this.files = [];
+  }
+
+  @Watch('customError')
+  protected customErrorChanged(): void {
+    this.customErrorWithdrawn = false;
+    this.syncForm();
   }
 
   @Watch('files')
@@ -256,7 +276,7 @@ export class KiFileUpload {
   protected syncForm(): void {
     const originals = this.originalFiles;
     const missing = this.required && originals.length === 0;
-    const error = fieldText(this.errorText);
+    const error = this.applicationError;
     if (this.disabledForUser) this.clearDrag();
     if (this.disabledForUser || !missing) this.showRequiredError = false;
 
@@ -319,15 +339,20 @@ export class KiFileUpload {
       accepted.push(row);
       return row;
     });
+    if (accepted.length) this.customErrorWithdrawn = true;
     this.files = [...this.fileRows, ...rows];
-    if (accepted.length) this.kiFilesAdd.emit({ files: accepted });
+    if (accepted.length) {
+      dispatchFormCommit(this.host);
+      this.kiFilesAdd.emit({ files: accepted });
+    }
   }
 
   private readonly openPicker = (): void => {
     if (!this.disabledForUser) this.input?.click();
   };
 
-  private readonly onSelection = (): void => {
+  private readonly onSelection = (event: Event): void => {
+    event.stopPropagation();
     const input = this.input;
     if (!input?.files) return;
     const files = Array.from(input.files);
@@ -375,7 +400,10 @@ export class KiFileUpload {
       return;
     }
     if (this.host.shadowRoot?.activeElement === button) this.browse?.focus();
+    const accepted = file.file instanceof File;
+    if (accepted) this.customErrorWithdrawn = true;
     this.files = this.fileRows.filter((_, rowIndex) => rowIndex !== index);
+    if (accepted) dispatchFormCommit(this.host);
     this.kiFileRemove.emit({ file });
   }
 
@@ -474,6 +502,9 @@ export class KiFileUpload {
             multiple={this.multiple}
             ref={(input) => {
               this.input = input;
+            }}
+            onInput={(event) => {
+              event.stopPropagation();
             }}
             onChange={this.onSelection}
           />

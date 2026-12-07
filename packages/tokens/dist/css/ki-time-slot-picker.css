@@ -480,8 +480,8 @@
 --ki-tooltip-rich-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-tooltip-rich-fg:var(--ki-text-supporting);
 --ki-tooltip-rich-heading-fg:var(--ki-text-high-em);
---ki-tooltip-rich-radius:var(--ki-anchored-surface-radius);
---ki-tooltip-rich-shadow:var(--ki-elevation-e2);
+--ki-tooltip-rich-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-shadow:var(--ki-elevation-e3);
 --ki-tooltip-rich-max-width:var(--ki-anchored-surface-rich-max-width);
 --ki-tooltip-rich-border-width:var(--ki-anchored-surface-border-width);
 --ki-tooltip-rich-border-color:var(--ki-outline-low-em);

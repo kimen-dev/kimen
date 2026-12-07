@@ -62,7 +62,7 @@ known distant dates. Use a time field for times.
 | Core behavior | S1, S2, S3, S4, S5, S20, S22, S23, S24, S29 |
 | Keyboard path | S6, S7, S8, S9, S16, S21 |
 | Assistive-tech outcome | S10, S11, S17, S20, S27, S28 |
-| Form participation | S12, S13, S14 |
+| Form participation | S12, S13, S14, S30 |
 | Theming | S15, S17, S18, S19, S25, S26, S27 |
 
 ## Gherkin scenarios
@@ -278,4 +278,15 @@ Feature: ki-date-picker selects a date or date range
     When the subdivision data arrives
     Then the pressed button keeps the same date through release
     And the selection reports that date once
+
+  # S30
+  Scenario Outline: A committed date notifies native form listeners
+    Given a date picker with an existing departure date
+    When the user commits a different date using the <editor>
+    Then the form receives input during editing or selection and one change event with the ISO date
+
+    Examples:
+      | editor   |
+      | calendar |
+      | text     |
 ```

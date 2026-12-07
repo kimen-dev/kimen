@@ -9640,6 +9640,11 @@
           "default": "var(--ki-space-zero)"
         },
         {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -10723,7 +10728,8 @@
         {
           "name": "--ki-button-group-bg",
           "description": "Toolbar surface colour.",
-          "default": "var(--ki-surface-raised)"
+          "default": "var(--ki-card-bg)",
+          "material3Default": "var(--ki-surface-raised)"
         },
         {
           "name": "--ki-button-group-bg-image",
@@ -10733,7 +10739,8 @@
         {
           "name": "--ki-button-group-border-color",
           "description": "Thin toolbar frame colour.",
-          "default": "var(--ki-outline-low-em)"
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-outline-low-em)"
         },
         {
           "name": "--ki-button-group-border-width",
@@ -10768,7 +10775,8 @@
         {
           "name": "--ki-button-group-radius",
           "description": "Logical outside radius of the toolbar frame.",
-          "default": "var(--ki-corner-action-frame)"
+          "default": "var(--ki-card-radius)",
+          "material3Default": "var(--ki-corner-action-frame)"
         },
         {
           "name": "--ki-button-group-seam-overlap",
@@ -10779,6 +10787,11 @@
           "name": "--ki-button-group-toolbar-gap",
           "description": "Gap between toolbar actions.",
           "default": "var(--ki-spacing-action-compact-gap)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -16280,6 +16293,11 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-control-size-touch",
+          "description": "Touch target size for controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -18035,9 +18053,24 @@
           "material3Default": "var(--ki-chip-radius)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -19350,6 +19383,14 @@
           "text": "input - Single native text input, responsible for editing and autofill."
         },
         {
+          "name": "event",
+          "text": "input - Native input after a live edit to the code."
+        },
+        {
+          "name": "event",
+          "text": "change - Composed change when the user commits an edited code."
+        },
+        {
           "name": "part",
           "text": "cell - Decorative box for one code character."
         },
@@ -19881,6 +19922,16 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
@@ -19997,6 +20048,14 @@
         {
           "name": "catalogAction",
           "text": "ki-change"
+        },
+        {
+          "name": "event",
+          "text": "input - Composed input when the user commits a changed colour."
+        },
+        {
+          "name": "event",
+          "text": "change - Composed change after that commit."
         },
         {
           "name": "part",
@@ -20131,6 +20190,32 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "customError",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "custom-error",
+          "reflectToAttr": false,
+          "docs": "Application validation message. A new user choice or form reset clears the error.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -20660,6 +20745,11 @@
           "default": "var(--ki-surface-white)"
         },
         {
+          "name": "--ki-control-size-touch",
+          "description": "Touch target size for controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-corner-control",
           "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md.",
           "default": "var(--ki-radius-md)"
@@ -20941,6 +21031,10 @@
         {
           "name": "part",
           "text": "error - Polite error message shown after failed validation."
+        },
+        {
+          "name": "event",
+          "text": "input - Composed input when the user changes the committed selection."
         },
         {
           "name": "event",
@@ -21595,9 +21689,16 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
           "name": "--ki-combobox-field-bg",
           "description": "Fill for the editable field.",
-          "default": "var(--ki-surface-raised)"
+          "default": "var(--ki-input-rest-bg)",
+          "material3Default": "var(--ki-surface-raised)"
         },
         {
           "name": "--ki-combobox-field-border",
@@ -21681,6 +21782,18 @@
           "default": "var(--ki-text-high-em)"
         },
         {
+          "name": "--ki-combobox-option-selected-bg",
+          "description": "Selected option bg while another option is active.",
+          "default": "var(--ki-list-item-selected-bg)",
+          "material3Default": "var(--ki-surface-transparent)"
+        },
+        {
+          "name": "--ki-combobox-option-selected-fg",
+          "description": "Selected option fg while another option is active.",
+          "default": "var(--ki-list-item-selected-fg)",
+          "material3Default": "var(--ki-text-high-em)"
+        },
+        {
           "name": "--ki-combobox-tag-bg",
           "description": "Fill for the selected tag.",
           "default": "var(--ki-surface-s2)"
@@ -21716,6 +21829,11 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
@@ -21745,6 +21863,11 @@
           "name": "--ki-layout-spacing-xxs",
           "description": "The xxs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-menu-radius",
+          "description": "Popup corner radius.",
+          "default": "var(--ki-menu-layout-surface-radius)"
         },
         {
           "name": "--ki-outline-danger-high-em",
@@ -27243,6 +27366,11 @@
           "default": "var(--ki-space-zero)"
         },
         {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -29483,6 +29611,14 @@
           "text": "Enter a known distant date, such as a birth date, or choose a time."
         },
         {
+          "name": "event",
+          "text": "input - Native input on text edits and composed input on calendar selection."
+        },
+        {
+          "name": "event",
+          "text": "change - Composed change after that commit."
+        },
+        {
           "name": "part",
           "text": "label - Visible label and accessible name of the text field."
         },
@@ -30300,7 +30436,8 @@
         {
           "name": "--ki-date-picker-field-bg",
           "description": "Fill of the text field.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-input-rest-bg)",
+          "material3Default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-date-picker-field-fg",
@@ -30330,7 +30467,7 @@
         {
           "name": "--ki-date-picker-radius",
           "description": "Calendar popup corner radius.",
-          "default": "var(--ki-corner-calendar-surface)",
+          "default": "var(--ki-popover-radius)",
           "material3Default": "var(--ki-menu-layout-surface-radius)"
         },
         {
@@ -30374,9 +30511,24 @@
           "default": "var(--ki-text-supporting)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -30398,6 +30550,18 @@
           "name": "--ki-glyph-size-md",
           "description": "Medium glyph for body content (20px at the default root size).",
           "default": "var(--ki-space-5xl)"
+        },
+        {
+          "name": "--ki-input-height",
+          "description": "Minimum height of the medium input (40px). The field can grow with the text.",
+          "default": "var(--ki-space-12xl)",
+          "material3Default": "var(--ki-space-14xl)"
+        },
+        {
+          "name": "--ki-input-padding-inline",
+          "description": "dimension used by the input component for padding inline.",
+          "default": "var(--ki-space-lg)",
+          "material3Default": "var(--ki-space-3xl)"
         },
         {
           "name": "--ki-layout-spacing-3xl",
@@ -34406,10 +34570,20 @@
           "default": "var(--ki-layout-sheet-size)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
           "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -35427,6 +35601,18 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-lg-radius",
+          "description": "Corner radius for lg buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-lg)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-button-xl-radius",
+          "description": "Corner radius for xl buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -35719,6 +35905,11 @@
           "description": "Minimum footprint of the large FAB.",
           "default": "var(--ki-space-16xl)",
           "material3Default": "var(--ki-layout-floating-action-xl)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -36160,6 +36351,18 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-lg-radius",
+          "description": "Corner radius for lg buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-lg)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-button-xl-radius",
+          "description": "Corner radius for xl buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -36384,6 +36587,11 @@
           "name": "--ki-fab-surface-hover-overlay",
           "description": "Layer when hovered.",
           "default": "var(--ki-button-secondary-hover-overlay)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -36874,6 +37082,11 @@
           "description": "Easing for hover and press transitions.",
           "default": "var(--ki-motion-easing-standard)",
           "material3Default": "var(--ki-motion-easing-out)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -38559,6 +38772,14 @@
           "text": "help - Plain-language guidance for the picker, in place of help-text."
         },
         {
+          "name": "event",
+          "text": "input - Composed input when the user changes the accepted files."
+        },
+        {
+          "name": "event",
+          "text": "change - Composed change after that commit."
+        },
+        {
           "name": "part",
           "text": "label - Field label and optional required annotation."
         },
@@ -38720,6 +38941,32 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "customError",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "custom-error",
+          "reflectToAttr": false,
+          "docs": "Application error until the selection changes. The error takes precedence over `error-text`.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -39465,6 +39712,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-control-size-touch",
+          "description": "Touch target size for controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-corner-inline",
           "description": "Small radius for an outline around inline content.",
           "default": "var(--ki-radius-xxs)"
@@ -39502,7 +39754,8 @@
         {
           "name": "--ki-file-upload-bg",
           "description": "Drop zone background at rest.",
-          "default": "var(--ki-surface-s1)"
+          "default": "var(--ki-card-bg)",
+          "material3Default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-file-upload-bg-image",
@@ -39511,8 +39764,9 @@
         },
         {
           "name": "--ki-file-upload-border",
-          "description": "Dashed boundary of the drop zone.",
-          "default": "var(--ki-outline-control)"
+          "description": "Outline colour of the drop zone.",
+          "default": "var(--ki-card-border-color)",
+          "material3Default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-file-upload-border-width",
@@ -39542,7 +39796,8 @@
         {
           "name": "--ki-file-upload-radius",
           "description": "Drop zone corner radius.",
-          "default": "var(--ki-radius-component-lg)"
+          "default": "var(--ki-card-radius)",
+          "material3Default": "var(--ki-radius-component-lg)"
         },
         {
           "name": "--ki-file-upload-row-backdrop-filter",
@@ -39573,6 +39828,11 @@
           "name": "--ki-file-upload-row-radius",
           "description": "File row corner radius.",
           "default": "var(--ki-radius-component-md)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -49753,9 +50013,19 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-control-size-touch",
+          "description": "Touch target size for controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -52383,6 +52653,18 @@
           "default": "var(--ki-menu-layout-row-radius)"
         },
         {
+          "name": "--ki-menu-item-selected-bg",
+          "description": "Checked menu row bg.",
+          "default": "var(--ki-list-item-selected-bg)",
+          "material3Default": "var(--ki-menu-item-bg)"
+        },
+        {
+          "name": "--ki-menu-item-selected-fg",
+          "description": "Checked menu row fg.",
+          "default": "var(--ki-list-item-selected-fg)",
+          "material3Default": "var(--ki-menu-item-fg)"
+        },
+        {
           "name": "--ki-menu-meta-bg",
           "description": "Background behind shortcut hints and the filter placeholder.",
           "default": "var(--ki-surface-raised)"
@@ -52417,6 +52699,11 @@
           "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
           "default": "light-dark(#86827b,#7f7c77)",
           "material3Default": "light-dark(#79747e,#938f99)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
         }
       ]
     },
@@ -56801,6 +57088,11 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
@@ -59846,12 +60138,14 @@
         {
           "name": "--ki-tooltip-rich-radius",
           "description": "Corner radius of the rich surface.",
-          "default": "var(--ki-anchored-surface-radius)"
+          "default": "var(--ki-tooltip-radius)",
+          "material3Default": "var(--ki-anchored-surface-radius)"
         },
         {
           "name": "--ki-tooltip-rich-shadow",
           "description": "Raised elevation of the rich surface.",
-          "default": "var(--ki-elevation-e2)"
+          "default": "var(--ki-elevation-e3)",
+          "material3Default": "var(--ki-elevation-e2)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -61912,6 +62206,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-control-size-touch",
+          "description": "Touch target size for controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -63380,10 +63679,20 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
           "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -66753,10 +67062,20 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
           "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -67455,10 +67774,20 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
           "material3Default": "var(--ki-outline-primary-high-em)"
+        },
+        {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -71493,6 +71822,11 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -81686,6 +82020,11 @@
           "default": "var(--ki-space-zero)"
         },
         {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -82994,6 +83333,18 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-md-radius",
+          "description": "Corner radius for md buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-md)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-density-control-offset",
           "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
           "default": "var(--ki-space-zero)"
@@ -83007,6 +83358,11 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -87792,12 +88148,14 @@
         {
           "name": "--ki-tooltip-rich-radius",
           "description": "Corner radius of the rich surface.",
-          "default": "var(--ki-anchored-surface-radius)"
+          "default": "var(--ki-tooltip-radius)",
+          "material3Default": "var(--ki-anchored-surface-radius)"
         },
         {
           "name": "--ki-tooltip-rich-shadow",
           "description": "Raised elevation of the rich surface.",
-          "default": "var(--ki-elevation-e2)"
+          "default": "var(--ki-elevation-e3)",
+          "material3Default": "var(--ki-elevation-e2)"
         },
         {
           "name": "--ki-tooltip-shadow",

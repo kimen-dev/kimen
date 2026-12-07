@@ -22,7 +22,7 @@
 .control,
 slot:not([name])::slotted(a[href]) {
   display: grid;
-  grid-template-columns: var(--ki-fab-icon-size) minmax(0, 0fr);
+  grid-template-columns: var(--_ki-fab-icon-size, var(--ki-fab-icon-size)) minmax(0, 0fr);
   place-content: center;
   align-items: center;
   box-sizing: border-box;
@@ -33,18 +33,19 @@ slot:not([name])::slotted(a[href]) {
   border: 0;
   cursor: pointer;
   font-family: inherit;
-  font-size: var(--ki-fab-font-size);
-  font-weight: var(--ki-fab-font-weight);
-  line-height: var(--ki-fab-line-height);
+  font-size: var(--_ki-fab-font-size, var(--ki-fab-font-size));
+  font-weight: var(--_ki-fab-font-weight, var(--ki-fab-font-weight));
+  line-height: var(--_ki-fab-line-height, var(--ki-fab-line-height));
   text-align: start;
   text-decoration: none;
 }
 
 .control[data-expanded] {
-  grid-template-columns: var(--ki-fab-icon-size) minmax(0, 1fr);
-  column-gap: var(--ki-fab-gap);
-  padding-block: var(--ki-fab-padding-block);
-  padding-inline: var(--ki-fab-padding-inline-start) var(--ki-fab-padding-inline-end);
+  grid-template-columns: var(--_ki-fab-icon-size, var(--ki-fab-icon-size)) minmax(0, 1fr);
+  column-gap: var(--_ki-fab-gap, var(--ki-fab-gap));
+  padding-block: var(--_ki-fab-padding-block, var(--ki-fab-padding-block));
+  padding-inline: var(--_ki-fab-padding-inline-start, var(--ki-fab-padding-inline-start))
+    var(--_ki-fab-padding-inline-end, var(--ki-fab-padding-inline-end));
 }
 
 .authored {
@@ -54,9 +55,9 @@ slot:not([name])::slotted(a[href]) {
 .icon {
   display: grid;
   place-items: center;
-  inline-size: var(--ki-fab-icon-size);
-  block-size: var(--ki-fab-icon-size);
-  font-size: var(--ki-fab-icon-size);
+  inline-size: var(--_ki-fab-icon-size, var(--ki-fab-icon-size));
+  block-size: var(--_ki-fab-icon-size, var(--ki-fab-icon-size));
+  font-size: var(--_ki-fab-icon-size, var(--ki-fab-icon-size));
   line-height: 1;
 }
 
@@ -70,7 +71,7 @@ slot:not([name])::slotted(a[href]) {
 }
 
 .authored[data-expanded] .icon {
-  inset-inline: var(--ki-fab-padding-inline-start) auto;
+  inset-inline: var(--_ki-fab-padding-inline-start, var(--ki-fab-padding-inline-start)) auto;
   margin-inline: 0;
 }
 
@@ -82,14 +83,14 @@ slot:not([name])::slotted(a[href]) {
 }
 
 .authored[data-expanded] ::slotted(a[href]) {
-  padding-block: var(--ki-fab-padding-block);
+  padding-block: var(--_ki-fab-padding-block, var(--ki-fab-padding-block));
   padding-inline: calc(
-      var(--ki-fab-padding-inline-start) +
-      var(--ki-fab-icon-size) +
-      var(--ki-fab-gap)
+      var(--_ki-fab-padding-inline-start, var(--ki-fab-padding-inline-start)) +
+      var(--_ki-fab-icon-size, var(--ki-fab-icon-size)) +
+      var(--_ki-fab-gap, var(--ki-fab-gap))
     )
-    var(--ki-fab-padding-inline-end);
-  font-size: var(--ki-fab-font-size);
+    var(--_ki-fab-padding-inline-end, var(--ki-fab-padding-inline-end));
+  font-size: var(--_ki-fab-font-size, var(--ki-fab-font-size));
 }
 
 .control:focus-visible,
@@ -99,25 +100,25 @@ slot:not([name])::slotted(a[href]:focus-visible) {
 }
 
 :host([size="lg"]) {
-  --ki-fab-size: var(--ki-fab-lg-size);
-  --ki-fab-radius: var(--ki-fab-lg-radius);
-  --ki-fab-icon-size: var(--ki-fab-lg-icon-size);
+  --_ki-fab-size: var(--ki-fab-lg-size);
+  --_ki-fab-radius: var(--ki-fab-lg-radius);
+  --_ki-fab-icon-size: var(--ki-fab-lg-icon-size);
 }
 
 :host([size="xl"]) {
-  --ki-fab-size: var(--ki-fab-xl-size);
-  --ki-fab-radius: var(--ki-fab-xl-radius);
-  --ki-fab-icon-size: var(--ki-fab-xl-icon-size);
+  --_ki-fab-size: var(--ki-fab-xl-size);
+  --_ki-fab-radius: var(--ki-fab-xl-radius);
+  --_ki-fab-icon-size: var(--ki-fab-xl-icon-size);
 }
 
 :host(:is([size="lg"], [size="xl"])) {
-  --ki-fab-font-size: var(--ki-fab-lg-font-size);
-  --ki-fab-font-weight: var(--ki-fab-lg-font-weight);
-  --ki-fab-line-height: var(--ki-fab-lg-line-height);
-  --ki-fab-gap: var(--ki-fab-lg-gap);
-  --ki-fab-padding-block: var(--ki-fab-lg-padding-block);
-  --ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
-  --ki-fab-padding-inline-end: var(--ki-fab-lg-padding-inline-end);
+  --_ki-fab-font-size: var(--ki-fab-lg-font-size);
+  --_ki-fab-font-weight: var(--ki-fab-lg-font-weight);
+  --_ki-fab-line-height: var(--ki-fab-lg-line-height);
+  --_ki-fab-gap: var(--ki-fab-lg-gap);
+  --_ki-fab-padding-block: var(--ki-fab-lg-padding-block);
+  --_ki-fab-padding-inline-start: var(--ki-fab-lg-padding-inline-start);
+  --_ki-fab-padding-inline-end: var(--ki-fab-lg-padding-inline-end);
 }
 
 slot[name="icon"]::slotted(*) {

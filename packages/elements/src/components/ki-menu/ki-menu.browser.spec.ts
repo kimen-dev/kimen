@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:081-ki-menu
 import tokensCss from '@kimen/tokens/css?raw';
@@ -608,4 +609,18 @@ it('S23: an explicit name wins when both names are present', async () => {
   mount('label="Row actions" aria-label="Legacy actions"');
   await trigger().click();
   await expect.element(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+});
+
+it('keeps checked menu rows visible and focuses inside the row', async () => {
+  mount();
+  await expect.element(trigger()).toBeVisible();
+  trigger().element().focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expectFocused(action('Rename'));
+  const checked = checkbox().element();
+  const rename = action('Rename').element();
+  expect(getComputedStyle(checked).backgroundColor).not.toBe(
+    getComputedStyle(rename).backgroundColor,
+  );
+  expectFocusRing(rename, { inset: true });
 });

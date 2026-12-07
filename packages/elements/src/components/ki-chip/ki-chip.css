@@ -34,9 +34,12 @@
   justify-content: center;
   gap: var(--ki-chip-gap);
   min-inline-size: 0;
-  min-block-size: var(--_ki-chip-height);
+  min-block-size: max(
+    min(var(--ki-density-target-min), var(--_ki-chip-height)),
+    calc(var(--_ki-chip-height) + min(0px, var(--ki-density-control-offset)))
+  );
   padding-block: 0;
-  padding-inline: var(--_ki-chip-inset);
+  padding-inline: calc(var(--_ki-chip-inset) * min(1, var(--ki-density-space-scale)));
   border: var(--ki-chip-border-width) solid var(--ki-chip-border);
   border-radius: var(--ki-chip-radius);
   background-color: var(--ki-chip-bg);
@@ -243,6 +246,7 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
 :where([part="chip"], [part="remove"], [part="drag-handle"]):focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -275,5 +279,14 @@ button[part="chip"]:not(:disabled):is(:active, [data-ki-pressed]),
 
   :where([part="chip"], [part="remove"], [part="drag-handle"]):focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button[part="chip"], [part="remove"], [part="drag-handle"]):not(:disabled):is(
+    :active,
+    [data-ki-pressed]
+  ) {
+    transform: scale(0.98);
   }
 }

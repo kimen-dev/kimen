@@ -248,6 +248,18 @@ describe('045 compact density', () => {
     expect(heightOf(controlOf(outsideField))).toBe(40);
   });
 
+  it('S1: a small action and its containing field fit in a compact form', async () => {
+    const fixture = await mount(`
+      <section data-ki-density="compact">
+        <ki-input label="Search">
+          <ki-button slot="action" size="sm" type="submit">Go</ki-button>
+        </ki-input>
+      </section>
+    `);
+    expect(heightOf(controlOf(host(fixture, 'ki-button')))).toBe(24);
+    expect(heightOf(controlOf(host(fixture, 'ki-input')))).toBe(32);
+  });
+
   it('S2: a compact region tightens container spacing', async () => {
     const card = '<ki-card>Invoice total</ki-card>';
     const fixture = await mount(`${card}<section data-ki-density="compact">${card}</section>`);
@@ -449,7 +461,7 @@ describe('045 touch density (Amendment A1)', () => {
     expect(squares(host(fixture, 'section'))).toEqual(squares(host(fixture, '#outside')));
   });
 
-  it('S15: small controls keep their painted size and their place in touch', async () => {
+  it('S15: small controls keep their painted size in touch', async () => {
     const small =
       '<ki-checkbox>Accept</ki-checkbox>' +
       '<ki-radio-group label="Plan"><ki-radio value="basic">Basic</ki-radio></ki-radio-group>' +
@@ -465,7 +477,7 @@ describe('045 touch density (Amendment A1)', () => {
         findDeep(host(root, 'ki-radio'), byPart('control')),
         findDeep(host(root, 'ki-switch'), byPart('track')),
         findDeep(host(root, 'ki-alert'), byPart('dismiss')),
-        ...root.querySelectorAll<HTMLElement>('ki-checkbox, ki-radio-group, ki-switch, ki-alert'),
+        ...root.querySelectorAll<HTMLElement>('ki-switch, ki-alert'),
       ].map((element) => {
         const box = element.getBoundingClientRect();
         return `${element.localName} ${box.width.toFixed(2)}x${box.height.toFixed(2)}`;
@@ -474,6 +486,27 @@ describe('045 touch density (Amendment A1)', () => {
     // The region is touch: its medium button took the step.
     expect(heightOf(controlOf(host(fixture, 'section ki-button')))).toBe(44);
     expect(painted(host(fixture, 'section'))).toEqual(painted(host(fixture, '#outside')));
+  });
+
+  it('S24: neighbouring checkbox and radio hit areas do not overlap in touch', async () => {
+    const fixture = await mount(`
+      <section data-ki-density="touch">
+        <div><ki-checkbox>First task</ki-checkbox></div>
+        <div><ki-checkbox>Second task</ki-checkbox></div>
+        <ki-radio-group label="Plan">
+          <ki-radio value="a">Plan A</ki-radio>
+          <ki-radio value="b">Plan B</ki-radio>
+        </ki-radio-group>
+      </section>
+    `);
+    for (const tag of ['ki-checkbox', 'ki-radio']) {
+      const [first, second] = pair(fixture, tag);
+      const upper = findDeep(first, (el) => el.localName === 'input').getBoundingClientRect();
+      const lower = findDeep(second, (el) => el.localName === 'input').getBoundingClientRect();
+      expect(upper.height).toBeGreaterThanOrEqual(44);
+      expect(lower.height).toBeGreaterThanOrEqual(44);
+      expect(upper.bottom).toBeLessThanOrEqual(lower.top);
+    }
   });
 
   describe.each(

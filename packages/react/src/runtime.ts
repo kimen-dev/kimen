@@ -1,5 +1,19 @@
-import { createElement, forwardRef, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import type { FunctionComponent, HTMLAttributes, RefAttributes } from 'react';
+import {
+  createElement,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  version,
+} from 'react';
+import type {
+  EventHandler,
+  SyntheticEvent,
+  FunctionComponent,
+  HTMLAttributes,
+  RefAttributes,
+} from 'react';
 
 export type EventName<T extends Event = Event> = string & { __eventType: T };
 type EventNames = Record<string, string>;
@@ -33,6 +47,13 @@ export type StencilReactComponent<
 
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reactOnly = new Set(['children', 'localName', 'style']);
+const legacyFormCommitTags = new Set([
+  'ki-code-input',
+  'ki-color-picker',
+  'ki-combobox',
+  'ki-date-picker',
+  'ki-file-upload',
+]);
 const classTokens = (value: string): string[] => value.match(/\S+/gu) ?? [];
 const selectFormValueKey = Symbol.for('kimen.select.form-value.v1');
 const selectValueSequence = Symbol.for('kimen.select.value-sequence.v1');
@@ -82,6 +103,37 @@ function trackSelectValueBeforeDefinition(host: ControlHost): boolean {
   return true;
 }
 
+// React 18 does not synthesize onChange on a custom element. The listener
+// below preserves the FormEvent shape of the wrapper's existing React prop.
+function callLegacyFormChange(listener: EventListener, event: Event, host: HTMLElement): void {
+  let stopped = false;
+  const change: SyntheticEvent<HTMLElement> = {
+    nativeEvent: event,
+    currentTarget: host,
+    target: event.target ?? host,
+    bubbles: event.bubbles,
+    cancelable: event.cancelable,
+    get defaultPrevented() {
+      return event.defaultPrevented;
+    },
+    eventPhase: event.eventPhase,
+    isTrusted: event.isTrusted,
+    timeStamp: event.timeStamp,
+    type: event.type,
+    preventDefault: () => {
+      event.preventDefault();
+    },
+    isDefaultPrevented: () => event.defaultPrevented,
+    stopPropagation() {
+      stopped = true;
+      event.stopPropagation();
+    },
+    isPropagationStopped: () => stopped,
+    persist: () => undefined,
+  };
+  (listener as unknown as EventHandler<SyntheticEvent<HTMLElement>>)(change);
+}
+
 export function createComponent<
   I extends HTMLElement,
   E extends EventNames = NoEvents,
@@ -107,7 +159,13 @@ export function createComponent<
   defineCustomElement();
   const presentation = Object.entries(initialAttributes);
   const eventNames: EventNames = events;
-  const eventName = (key: string) => (Object.hasOwn(events, key) ? eventNames[key] : undefined);
+  const legacyFormCommit = version.startsWith('18.') && legacyFormCommitTags.has(tagName);
+  const eventName = (key: string) =>
+    Object.hasOwn(events, key)
+      ? eventNames[key]
+      : legacyFormCommit && key === 'onChange'
+        ? 'change'
+        : undefined;
   let resets: PropResets | undefined;
 
   const Component = forwardRef<I, StencilProps<I, E, C, R>>((props, ref) => {
@@ -161,7 +219,11 @@ export function createComponent<
             const registration: Registration = {
               callback: value as EventListener,
               handleEvent(event) {
-                if (tagName !== 'ki-dialog' || event.target === node) this.callback(event);
+                if (legacyFormCommit && event.type === 'change') {
+                  if (event.target === node) callLegacyFormChange(this.callback, event, node);
+                } else if (tagName !== 'ki-dialog' || event.target === node) {
+                  this.callback(event);
+                }
               },
             };
             listeners.current.set(event, registration);

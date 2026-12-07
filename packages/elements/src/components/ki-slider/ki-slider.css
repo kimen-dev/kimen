@@ -199,6 +199,7 @@
 }
 
 [part="thumb"]:focus-visible::before {
+  box-shadow: var(--ki-slider-thumb-shadow), var(--ki-focus-primary);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
 }
@@ -274,5 +275,11 @@
 
   .disabled [part="thumb"]::before {
     border-color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field:not(.disabled) [part="thumb"]:is(:active, [data-ki-pressed])::before {
+    transform: scale(0.98);
   }
 }

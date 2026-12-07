@@ -13,6 +13,7 @@ export const KiFileUpload: StencilVueComponent<JSX.KiFileUpload> = /*@__PURE__*/
   'label',
   'helpText',
   'errorText',
+  'customError',
   'name',
   'required',
   'disabled',

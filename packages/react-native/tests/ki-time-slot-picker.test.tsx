@@ -131,3 +131,19 @@ it('S1 announces that no appointments remain through the summary announcement', 
   await mounted.rerender(view(false));
   expect(spoken).toHaveBeenCalledTimes(1);
 });
+
+it('S8 lets users browse a fully booked day without changing the selected value', async () => {
+  const onKiChange = jest.fn();
+  await renderData(
+    <KiTimeSlotPicker
+      slots={[...slots, { start: '2026-12-02T12:45:00+01:00', available: false }]}
+      locale="en-GB"
+      timeZone="Europe/Madrid"
+      onKiChange={onKiChange}
+    />,
+    groups,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Wednesday, 2 December 2026' }));
+  expect(screen.getByRole('button', { name: /12:45.*2 December/ })).toBeDisabled();
+  expect(onKiChange).not.toHaveBeenCalled();
+});

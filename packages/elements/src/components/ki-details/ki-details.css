@@ -29,6 +29,7 @@
 .summary {
   --_ki-summary-padding-inline: var(--ki-details-padding);
   --_ki-summary-padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
+  --_ki-summary-button-padding-block: var(--_ki-summary-padding-block);
   --_ki-summary-hover-bg: var(--ki-details-summary-hover-bg);
   --_ki-summary-weight: var(--ki-typography-weight-body-medium);
   --_ki-summary-focus-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));

@@ -1,3 +1,8 @@
+import {
+  expectCardSurface,
+  expectFocusRing,
+  expectTextWeight,
+} from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -513,4 +518,43 @@ it('S11 changes active paint and file progress without a transition under reduce
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+it('S14 emits one composed pair for adding or removing an original file', async () => {
+  const { form, upload } = await mount();
+  const native: string[] = [];
+  const record = (event: Event) => {
+    expect(event.composed).toBe(true);
+    native.push(`${event.type}:${String(new FormData(form).getAll('attachments').length)}`);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+  const input = fileInput(upload);
+  input.files = transfer([aFile('proof.csv')]).files;
+  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  await remove('proof.csv').click();
+  upload.files = [];
+  expect(native).toEqual(['input:1', 'change:1', 'input:0', 'change:0']);
+});
+
+it('S15 exposes an application error without discarding the original file', async () => {
+  const { form, upload } = await mount();
+  pick(upload, [aFile('proof.csv')]);
+  upload.setAttribute('custom-error', 'Rejected by server');
+  await expect.element(group()).toHaveAccessibleDescription('Rejected by server');
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).get('attachments')).toBeInstanceOf(File);
+  await remove('proof.csv').click();
+  expect(form.checkValidity()).toBe(true);
+});
+
+it('uses a card surface and the standalone Browse focus treatment', async () => {
+  const { upload } = await mount();
+  expectCardSurface(part(upload, 'drop-zone'));
+  expectTextWeight(part(upload, 'drop-zone'), 'body');
+  expectTextWeight(browse().element(), 'control');
+  await userEvent.tab();
+  await userEvent.tab();
+  expectFocusRing(browse().element());
 });

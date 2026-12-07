@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
 import tokensCss from '@kimen/tokens/css?raw';
@@ -441,4 +442,35 @@ it('filters programmatic values without dispatching edit events', async () => {
   await expect.element(textbox()).toHaveValue('042911');
   expect(element.value).toBe('042911');
   expect(events).toEqual([]);
+});
+
+it('S15 reports live edits and a composed change on commit only once', async () => {
+  const form = formFixture();
+  const element = await mount('name="otp" length="4"', form);
+  const changes: string[] = [];
+  const inputs: string[] = [];
+  form.addEventListener('change', (event) => {
+    expect(event.composed).toBe(true);
+    changes.push(element.value);
+  });
+  form.addEventListener('input', () => inputs.push(element.value));
+
+  await textbox().click();
+  await userEvent.keyboard('0142');
+  await userEvent.tab();
+  expect(inputs).toEqual(['0', '01', '014', '0142']);
+  expect(changes).toEqual(['0142']);
+
+  element.value = '9999';
+  await textbox().click();
+  await userEvent.tab();
+  expect(changes).toEqual(['0142']);
+  expect(inputs).toHaveLength(4);
+});
+
+it('shows the full focus ring around the active code cell', async () => {
+  const host = await mount('length="8"');
+  inputOf(host).focus();
+  await expectFocused(textbox());
+  expectFocusRing(cellAt(host, 0));
 });

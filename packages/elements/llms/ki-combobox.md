@@ -111,6 +111,7 @@ setting the same text again while it is still set shows nothing.
 ## Events
 
 - `ki-input` (CustomEvent<{ value: string }>): Reports a raw text edit in `detail.value`. Listen to it to request remote results.
+- `input` (Event): Composed input when the user changes the committed selection.
 - `change` (Event): Composed event after a user changes the committed selection. Read the committed value from the host.
 
 ## Methods
@@ -119,7 +120,8 @@ None.
 
 ## CSS custom properties
 
-- `--ki-combobox-field-bg`: Fill for the editable field. Default: `var(--ki-surface-raised)`.
+- `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
+- `--ki-combobox-field-bg`: Fill for the editable field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-raised)`.
 - `--ki-combobox-field-border`: Outline around the editable field. Default: `var(--ki-outline-control)`.
 - `--ki-combobox-field-fg`: Text on the editable field. Default: `var(--ki-text-high-em)`.
 - `--ki-combobox-field-height`: Resting minimum block size of the field. Default: `var(--ki-layout-spacing-12xl)`.
@@ -136,6 +138,8 @@ None.
 - `--ki-combobox-match-fg`: Foreground of the first bolded query match. Default: `var(--ki-text-high-em)`.
 - `--ki-combobox-option-active-bg`: Fill for the active option. Default: `var(--ki-surface-s2)`.
 - `--ki-combobox-option-active-fg`: Text on the active option. Default: `var(--ki-text-high-em)`.
+- `--ki-combobox-option-selected-bg`: Selected option bg while another option is active. Default: onmars `var(--ki-list-item-selected-bg)`, material3 `var(--ki-surface-transparent)`.
+- `--ki-combobox-option-selected-fg`: Selected option fg while another option is active. Default: onmars `var(--ki-list-item-selected-fg)`, material3 `var(--ki-text-high-em)`.
 - `--ki-combobox-tag-bg`: Fill for the selected tag. Default: `var(--ki-surface-s2)`.
 - `--ki-combobox-tag-fg`: Text on the selected tag. Default: `var(--ki-text-high-em)`.
 - `--ki-corner-field-item`: Corner radius for choices and tokens inside an editable field. Default: `var(--ki-radius-component-sm)`.
@@ -143,12 +147,14 @@ None.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
+- `--ki-menu-radius`: Popup corner radius. Default: `var(--ki-menu-layout-surface-radius)`.
 - `--ki-outline-danger-high-em`: semantic color for outline danger high em. Default: onmars `light-dark(var(--ki-color-danger-500),var(--ki-color-danger-300))`, material3 `light-dark(#b3261e,#f2b8b5)`.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.

@@ -17,9 +17,11 @@ const data = { base: [{
   "ki-combobox-match-fg": "#1d1b20",
   "ki-combobox-option-active-bg": "#f3edf7",
   "ki-combobox-option-active-fg": "#1d1b20",
+  "ki-combobox-option-selected-bg": "#00000000",
+  "ki-combobox-option-selected-fg": "#1d1b20",
   "ki-combobox-tag-bg": "#f3edf7",
   "ki-combobox-tag-fg": "#1d1b20",
-}, {}], dark: [{"ki-combobox-field-bg":"#1d1b20","ki-combobox-field-border":"#938f99","ki-combobox-field-fg":"#e6e0e9","ki-combobox-listbox-bg":"#1d1b20","ki-combobox-listbox-border":"#36343b","ki-combobox-listbox-fg":"#e6e0e9","ki-combobox-match-fg":"#e6e0e9","ki-combobox-option-active-bg":"#211f26","ki-combobox-option-active-fg":"#e6e0e9","ki-combobox-tag-bg":"#211f26","ki-combobox-tag-fg":"#e6e0e9"},{}], profiles: {
+}, {}], dark: [{"ki-combobox-field-bg":"#1d1b20","ki-combobox-field-border":"#938f99","ki-combobox-field-fg":"#e6e0e9","ki-combobox-listbox-bg":"#1d1b20","ki-combobox-listbox-border":"#36343b","ki-combobox-listbox-fg":"#e6e0e9","ki-combobox-match-fg":"#e6e0e9","ki-combobox-option-active-bg":"#211f26","ki-combobox-option-active-fg":"#e6e0e9","ki-combobox-option-selected-fg":"#e6e0e9","ki-combobox-tag-bg":"#211f26","ki-combobox-tag-fg":"#e6e0e9"},{}], profiles: {
   "light/default/contrast-more": [{"ki-combobox-field-border":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-combobox-field-border":"#ffffffa3"},{}],
 } } as const;

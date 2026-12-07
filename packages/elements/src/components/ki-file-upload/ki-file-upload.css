@@ -32,12 +32,14 @@
   gap: calc(var(--ki-layout-spacing-xs) * var(--ki-density-space-scale));
   min-inline-size: 0;
   padding: calc(var(--ki-layout-spacing-3xl) * var(--ki-density-space-scale));
-  border: var(--ki-file-upload-border-width) dashed var(--ki-file-upload-border);
+  border: var(--ki-file-upload-border-width) var(--_ki-onmars, solid) var(--_ki-material3, dashed)
+    var(--ki-file-upload-border);
   border-radius: var(--ki-file-upload-radius);
   background-color: var(--ki-file-upload-bg);
   background-image: var(--ki-file-upload-bg-image);
   backdrop-filter: var(--ki-file-upload-backdrop-filter);
   color: var(--ki-file-upload-fg);
+  font-weight: var(--ki-typography-weight-body-normal);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -51,8 +53,8 @@
 [part="browse"],
 [part="action"] {
   box-sizing: border-box;
-  min-inline-size: var(--ki-density-target-min);
-  min-block-size: var(--ki-density-target-min);
+  min-inline-size: var(--_ki-file-upload-target, var(--ki-density-target-min));
+  min-block-size: var(--_ki-file-upload-target, var(--ki-density-target-min));
   padding: 0;
   border: 0;
   border-radius: var(--ki-corner-inline);
@@ -92,6 +94,7 @@
 [part="action"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -172,6 +175,10 @@
 }
 
 @media (forced-colors: active) {
+  [part="drop-zone"] {
+    border-style: dashed;
+  }
+
   [part="drop-zone"],
   [part="row"] {
     border-color: CanvasText;
@@ -195,5 +202,17 @@
   [part="browse"]:focus-visible,
   [part="action"]:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-file-upload-target: max(var(--ki-density-target-min), var(--ki-control-size-touch));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([part="browse"], [part="action"]):is(:active, [data-ki-pressed]):not(:disabled) {
+    transform: scale(0.98);
   }
 }

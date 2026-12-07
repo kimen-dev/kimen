@@ -14,7 +14,7 @@ it.each([
   ['radio group', KiRadioGroup, radioGroup],
 ] as const)(
   'announces the authored required instruction when only required changes on %s',
-  async (_, Field, group) => {
+  async (kind, Field, group) => {
     const announcement = () => {
       const node = first(
         [...hosts('TextInput'), ...hosts('View')].filter((host) =>
@@ -25,7 +25,7 @@ it.each([
     };
     const options = { label: 'Destino', labelHint: '(obligatorio)', helpText: 'Elige un destino' };
     const view = await renderFields(<Field {...options} />, [group]);
-    expect(announcement().name).toBe('Destino');
+    expect(announcement().name).toBe(kind === 'radio group' ? 'Destino (obligatorio)' : 'Destino');
     await view.rerender(fields(<Field {...options} required />, [group]));
     expect(announcement()).toEqual({ name: 'Destino (obligatorio)', hint: 'Elige un destino' });
     await view.rerender(fields(<Field label="Destino" required />, [group]));

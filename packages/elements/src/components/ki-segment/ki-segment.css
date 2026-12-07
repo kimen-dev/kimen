@@ -119,11 +119,14 @@ button:disabled {
 
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(
-    0px -
-    var(--ki-focus-ring-width) -
-    var(--ki-segmented-selected-border-width)
-  );
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
+  position: relative;
+  z-index: 1;
+}
+
+button[aria-checked="true"]:focus-visible {
+  box-shadow: var(--ki-segmented-selected-shadow), var(--ki-focus-primary);
 }
 
 @media (forced-colors: active) {
@@ -140,5 +143,11 @@ button:focus-visible {
 
   button:focus-visible {
     outline-color: ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:is(:active, [data-ki-pressed]):not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.98);
   }
 }

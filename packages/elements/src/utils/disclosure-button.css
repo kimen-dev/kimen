@@ -10,7 +10,7 @@ summary:is([part="summary"], .summary) {
   );
   border: var(--_ki-onmars, var(--ki-button-border-width)) var(--_ki-material3, 0) solid var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-border)) var(--_ki-material3, transparent);
   border-radius: var(--_ki-onmars, var(--ki-button-sm-radius)) var(--_ki-material3, var(--_ki-summary-radius, 0));
-  padding-block: var(--_ki-summary-padding-block, 0);
+  padding-block: var(--_ki-onmars, var(--_ki-summary-button-padding-block, 0)) var(--_ki-material3, var(--_ki-summary-padding-block, 0));
   padding-inline: calc(
     var(--_ki-summary-padding-inline, var(--_ki-onmars, var(--ki-button-sm-padding-inline)) var(--_ki-material3, 0px)) *
     var(--ki-density-space-scale)

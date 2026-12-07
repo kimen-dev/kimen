@@ -85,9 +85,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const value = controlled ?? local;
   const selected = selectedAppointment(days, value);
   const selectedDay = selected && days.find(({ slots }) => slots.includes(selected));
-  const browsed = days.find(
-    ({ id, slots }) => id === browsing && appointmentFocus(slots, -1, 'first'),
-  );
+  const browsed = days.find(({ id }) => id === browsing);
   const day = browsed ?? appointmentDay(days, value, undefined);
   const slots = day?.slots ?? [];
   const labels = appointmentLabels(slots, formats);
@@ -182,7 +180,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
               label={item.shortName}
               name={item.name}
               selected={item === day}
-              disabled={options.disabled || !appointmentFocus(item.slots, -1, 'first')}
+              disabled={options.disabled}
               selectedFill={fill}
               selectedInk={ink}
               mark={mark(item === day)}
