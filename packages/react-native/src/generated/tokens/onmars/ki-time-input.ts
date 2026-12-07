@@ -15,6 +15,7 @@ const data = { base: [{
   "ki-time-input-option-radius": 8,
   "ki-time-input-selected-bg": "#ffebe5",
   "ki-time-input-selected-fg": "#9a3715",
+  "ki-time-input-trigger-radius": 6,
 }, {}], dark: [{"ki-time-input-list-bg":"#22201d","ki-time-input-list-border-color":"rgba(255, 250, 240, 0.10)","ki-time-input-list-fg":"#edebe7","ki-time-input-list-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}],"ki-time-input-selected-bg":"#452319","ki-time-input-selected-fg":"#dca594"},{}], profiles: {
 
 } } as const;

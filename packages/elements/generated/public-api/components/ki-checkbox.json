@@ -579,6 +579,14 @@
         "required": false,
         "type": null
       },
+      "--ki-control-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Touch target size for controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,

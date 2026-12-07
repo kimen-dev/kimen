@@ -15,6 +15,7 @@ const data = { base: [{
   "ki-time-input-option-radius": 8,
   "ki-time-input-selected-bg": "#eaddff",
   "ki-time-input-selected-fg": "#4f378b",
+  "ki-time-input-trigger-radius": 4,
 }, {}], dark: [{"ki-time-input-list-bg":"#211f26","ki-time-input-list-border-color":"#00000000","ki-time-input-list-fg":"#e6e0e9","ki-time-input-selected-bg":"#4f378b","ki-time-input-selected-fg":"#eaddff"},{}], profiles: {
 
 } } as const;

@@ -112,6 +112,8 @@ None.
 ## Events
 
 - `ki-change` (CustomEvent<DatePickerChangeDetail>): Reports a changed, committed value in canonical ISO form. Use this for calendar and typed changes.
+- `input` (Event): Native input on text edits and composed input on calendar selection.
+- `change` (Event): Composed change after that commit.
 
 ## Methods
 
@@ -134,10 +136,15 @@ None.
 - `--ki-date-picker-fg`: Default calendar text. Default: `var(--ki-text-high-em)`.
 - `--ki-date-picker-field-bg`: Fill of the text field. Default: `var(--ki-surface-s2)`.
 - `--ki-date-picker-field-fg`: Text, icon and caret of the field. Default: `var(--ki-text-high-em)`.
+- `--ki-date-picker-field-height`: Resting outer height of the date field. Default: onmars `var(--ki-input-height)`, material3 `var(--ki-date-picker-day-size)`.
+- `--ki-date-picker-field-min-height`: Minimum outer height of the date input in this theme. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-date-picker-size-material3-field)`.
+- `--ki-date-picker-field-radius`: Shape of the date field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-control-radius-track)`.
+- `--ki-date-picker-field-rest-bg`: Fill of the text field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-date-picker-heading-family`: Family of the calendar month heading. Default: `var(--ki-typography-family-heading)`.
 - `--ki-date-picker-nav-disabled-fg`: Ink of unavailable month arrows. Default: `var(--ki-text-muted)`.
 - `--ki-date-picker-outside-bg`: Fill behind dates in neighboring months. Default: `var(--ki-surface-raised)`.
 - `--ki-date-picker-outside-fg`: Ink of dates in neighboring months. Default: `var(--ki-text-supporting)`.
+- `--ki-date-picker-popup-radius`: Calendar popup corner radius. Default: onmars `var(--ki-popover-radius)`, material3 `var(--ki-menu-layout-surface-radius)`.
 - `--ki-date-picker-radius`: Calendar popup corner radius. Default: onmars `var(--ki-corner-calendar-surface)`, material3 `var(--ki-menu-layout-surface-radius)`.
 - `--ki-date-picker-range-bg`: Fill of the span between selected endpoints. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-date-picker-range-fg`: Text of dates within the span. Default: `var(--ki-text-primary-on-primary-light)`.
@@ -147,16 +154,21 @@ None.
 - `--ki-date-picker-today-border`: Outline of the current date. Default: `var(--ki-outline-primary-high-em)`.
 - `--ki-date-picker-weekday-bg`: Fill behind weekday names. Default: `var(--ki-surface-raised)`.
 - `--ki-date-picker-weekday-fg`: Ink of weekday names. Default: `var(--ki-text-supporting)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-glyph-size-md`: Medium glyph for body content (20px at the default root size). Default: `var(--ki-space-5xl)`.
+- `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-lg`: The lg spacing step for a stack or grid gap. Default: `var(--ki-space-lg)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xl`: The xl spacing step for a stack or grid gap. Default: `var(--ki-space-xl)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-motion-action-press-scale`: Pressed action scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-action)`, material3 `var(--ki-press-scale-none)`.
 - `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-outline-danger-high-em`: semantic color for outline danger high em. Default: onmars `light-dark(var(--ki-color-danger-500),var(--ki-color-danger-300))`, material3 `light-dark(#b3261e,#f2b8b5)`.
 - `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.

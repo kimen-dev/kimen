@@ -149,4 +149,5 @@
 --ki-time-input-option-hover-fg:var(--ki-text-high-em);
 --ki-time-input-selected-bg:var(--ki-surface-primary-low-em);
 --ki-time-input-selected-fg:var(--ki-text-primary-on-primary-light);
+--ki-time-input-trigger-radius:var(--ki-radius-component-xs);
 }

@@ -211,6 +211,22 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-item-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked menu row bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Checked menu row fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-menu-meta-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -255,6 +271,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum action and filter height for coarse pointers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-row-press-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed row scale for controls using the shared motion treatment.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-hairline-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of a hairline component surface edge.",
         "replacement": null,
         "required": false,
         "type": null

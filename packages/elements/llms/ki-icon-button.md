@@ -175,6 +175,8 @@ None.
 - `--ki-icon-button-md-icon-size`: 20px icon inside the medium icon button. Default: `var(--ki-space-5xl)`.
 - `--ki-icon-button-md-size`: Box at size md (40px). Default: `var(--ki-space-12xl)`.
 - `--ki-icon-button-md-spinner-size`: dimension used by the icon button component for the md loading spinner box (20px, the md icon size; spec 046 D5: the spinner takes the place of the icon). Default: `var(--ki-space-5xl)`.
+- `--ki-icon-button-sm-display-icon-size`: 16px glyph box for a small icon action. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-4xl)`.
+- `--ki-icon-button-sm-display-spinner-size`: 16px glyph box for a small icon action. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-space-4xl)`.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
 - `--ki-icon-button-sm-size`: dimension used by the icon button component for sm box (32px square). Default: `var(--ki-space-10xl)`.
 - `--ki-icon-button-sm-spinner-size`: dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon). Default: `var(--ki-space-4xl)`.

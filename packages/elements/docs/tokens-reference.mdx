@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3026
+The value tables list 617 semantic and 3052
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -455,6 +455,7 @@ every component at once.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-motion-action-press-scale` | `0.98` | Pressed action scale for controls using the shared motion treatment. |
 | `--ki-motion-distance-md` | `0.5rem` | Motion travel distance md (8px): entrance slide offsets (e.g. dialog rise). |
 | `--ki-motion-distance-sm` | `0.25rem` | Motion travel distance sm (4px): small slide/settle offsets. |
 | `--ki-motion-distance-xs` | `0.125rem` | Motion travel distance xs (2px): hover-lift offsets. |
@@ -493,6 +494,7 @@ every component at once.
 | `--ki-motion-narrative-rise` | `8` | Narrative rise. |
 | `--ki-motion-narrative-tempo` | `1` | Narrative tempo. |
 | `--ki-motion-narrative-transition` | `0.45s` | Narrative transition. |
+| `--ki-motion-row-press-scale` | `0.997` | Pressed row scale for controls using the shared motion treatment. |
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
 | `--ki-motion-scale-none` | `none` | No scaling on activation. |
 | `--ki-motion-scale-pressed` | `0.98` | Scale of a held action. |
@@ -1561,7 +1563,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-group-padding` | `0.25rem` | Toolbar frame inset and divider margin. |
 | `--ki-button-group-radius` | `10px` | Logical outside radius of the toolbar frame. |
 | `--ki-button-group-seam-overlap` | `1px` | Shared-edge overlap between adjacent attached actions. |
+| `--ki-button-group-toolbar-bg` | `#ffffff` | Toolbar surface colour. |
+| `--ki-button-group-toolbar-border-color` | `rgba(24, 22, 19, 0.1)` | Thin toolbar frame colour. |
 | `--ki-button-group-toolbar-gap` | `0.125rem` | Gap between toolbar actions. |
+| `--ki-button-group-toolbar-radius` | `14px` | Logical outside radius of the toolbar frame. |
 
 ### `ki-calendar`
 
@@ -1885,6 +1890,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-combobox-field-border` | `#86827b` | Outline around the editable field. |
 | `--ki-combobox-field-fg` | `#181613` | Text on the editable field. |
 | `--ki-combobox-field-height` | `2.5rem` | Resting minimum block size of the field. |
+| `--ki-combobox-field-resting-bg` | `#ffffff` | Fill for the editable field. |
 | `--ki-combobox-icon-size` | `1rem` | Size of search, selection and remove glyphs. |
 | `--ki-combobox-input-basis` | `3.5rem` | Preferred text-entry width before a row of tags wraps. |
 | `--ki-combobox-input-touch-font-size` | `1rem` | Minimum editable text size for coarse-pointer input. |
@@ -1894,10 +1900,13 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-combobox-listbox-border` | `rgba(24, 22, 19, 0.1)` | Outline around the floating listbox. |
 | `--ki-combobox-listbox-fg` | `#181613` | Text on the floating listbox. |
 | `--ki-combobox-listbox-max-block-size` | `20rem` | Maximum listbox block size before options scroll. |
+| `--ki-combobox-listbox-radius` | `12px` | Radius of the floating results panel. |
 | `--ki-combobox-listbox-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the floating listbox. |
 | `--ki-combobox-match-fg` | `#181613` | Foreground of the first bolded query match. |
 | `--ki-combobox-option-active-bg` | `#f3f0eb` | Fill for the active option. |
 | `--ki-combobox-option-active-fg` | `#181613` | Text on the active option. |
+| `--ki-combobox-option-selected-bg` | `#ffebe5` | Selected option bg while another option is active. |
+| `--ki-combobox-option-selected-fg` | `#9a3715` | Selected option fg while another option is active. |
 | `--ki-combobox-tag-bg` | `#f3f0eb` | Fill for the selected tag. |
 | `--ki-combobox-tag-fg` | `#181613` | Text on the selected tag. |
 
@@ -2043,10 +2052,15 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-date-picker-fg` | `#181613` | Default calendar text. |
 | `--ki-date-picker-field-bg` | `#f3f0eb` | Fill of the text field. |
 | `--ki-date-picker-field-fg` | `#181613` | Text, icon and caret of the field. |
+| `--ki-date-picker-field-height` | `2.5rem` | Resting outer height of the date field. |
+| `--ki-date-picker-field-min-height` | `0rem` | Minimum outer height of the date input in this theme. |
+| `--ki-date-picker-field-radius` | `10px` | Shape of the date field. |
+| `--ki-date-picker-field-rest-bg` | `#ffffff` | Fill of the text field. |
 | `--ki-date-picker-heading-family` | `'Instrument Sans', system-ui, sans-serif` | Family of the calendar month heading. |
 | `--ki-date-picker-nav-disabled-fg` | `#5e5953` | Ink of unavailable month arrows. |
 | `--ki-date-picker-outside-bg` | `#f9f7f4` | Fill behind dates in neighboring months. |
 | `--ki-date-picker-outside-fg` | `#5e5953` | Ink of dates in neighboring months. |
+| `--ki-date-picker-popup-radius` | `12px` | Calendar popup corner radius. |
 | `--ki-date-picker-radius` | `16px` | Calendar popup corner radius. |
 | `--ki-date-picker-range-bg` | `#ffebe5` | Fill of the span between selected endpoints. |
 | `--ki-date-picker-range-fg` | `#9a3715` | Text of dates within the span. |
@@ -2277,6 +2291,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-fab-bg` | `#ffebe5` | Tinted secondary FAB fill. |
 | `--ki-fab-bg-image` | `none` | Optional layer painted over the FAB fill. |
 | `--ki-fab-coarse-min-size` | `3.5rem` | Minimum FAB and action target with a coarse pointer. |
+| `--ki-fab-coarse-radius` | `14px` | Corner when a coarse pointer raises the floating action to the XL size. |
 | `--ki-fab-collapse-duration` | `150ms` | Duration of the extended FAB footprint change. |
 | `--ki-fab-collapse-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the extended FAB footprint change. |
 | `--ki-fab-fg` | `#9a3715` | Ink on the tinted secondary FAB. |
@@ -2444,7 +2459,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-bg` | `#f9f7f4` | Drop zone background at rest. |
 | `--ki-file-upload-bg-image` | `none` | Optional image over the drop zone background. |
 | `--ki-file-upload-border` | `#86827b` | Dashed boundary of the drop zone. |
+| `--ki-file-upload-border-style` | `solid` | Outline style of the drop zone. |
 | `--ki-file-upload-border-width` | `1px` | Outline stroke width for the drop zone and file rows. |
+| `--ki-file-upload-drop-zone-bg` | `#ffffff` | Drop zone background at rest. |
+| `--ki-file-upload-drop-zone-border` | `rgba(24, 22, 19, 0.1)` | Dashed boundary of the drop zone. |
+| `--ki-file-upload-drop-zone-radius` | `14px` | Drop zone corner radius. |
 | `--ki-file-upload-error-bg` | `#ffffff` | Background of a file row with an error. |
 | `--ki-file-upload-error-border` | `#f1989f` | Boundary of a file row with an error. |
 | `--ki-file-upload-error-fg` | `#c21a45` | Text of a file error or field error. |
@@ -2521,6 +2540,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-icon-button-quaternary-selected-fg` | `#ffffff` | Foreground of the selected quaternary icon button toggle. |
 | `--ki-icon-button-secondary-selected-bg` | `#1d1a16` | Background of the selected secondary icon button toggle. |
 | `--ki-icon-button-secondary-selected-fg` | `#ffffff` | Foreground of the selected secondary icon button toggle. |
+| `--ki-icon-button-sm-display-icon-size` | `1rem` | 16px glyph box for a small icon action. |
+| `--ki-icon-button-sm-display-spinner-size` | `1rem` | 16px glyph box for a small icon action. |
 | `--ki-icon-button-sm-icon-size` | `1.125rem` | Icon size at size sm (18px). |
 | `--ki-icon-button-sm-size` | `2rem` | dimension used by the icon button component for sm box (32px square). |
 | `--ki-icon-button-sm-spinner-size` | `1.125rem` | dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon). |
@@ -2881,6 +2902,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-menu-item-icon-size` | `1rem` | Size of an action glyph and the check indicator. |
 | `--ki-menu-item-padding` | `0.125rem` | Vertical inset used when an action wraps. |
 | `--ki-menu-item-radius` | `8px` | Action row corner radius. |
+| `--ki-menu-item-selected-bg` | `#ffebe5` | Checked menu row bg. |
+| `--ki-menu-item-selected-fg` | `#9a3715` | Checked menu row fg. |
 | `--ki-menu-line-height` | `1.5rem` | Line height for action labels and the filter. |
 | `--ki-menu-max-block-size` | `40rem` | Maximum popup height, bounded by the viewport. |
 | `--ki-menu-max-inline-size` | `20rem` | Maximum popup width, bounded by the viewport. |
@@ -3046,6 +3069,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-number-input-stepper-padding-inline` | `0.125rem` | Editor inline padding between the steppers. |
 | `--ki-number-input-unit-bg` | `rgba(0, 0, 0, 0)` | Backing of the unit suffix within the field. |
 | `--ki-number-input-unit-fg` | `#5e5953` | Unit suffix ink. Medium emphasis in the standard contrast setting. |
+| `--ki-number-input-unit-inline-share` | `0.3333333333` | Maximum share of the row a unit label can occupy. |
 
 ### `ki-option`
 
@@ -3134,6 +3158,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-popover-max-width` | `20rem` | Maximum inline size of a small anchored surface. |
 | `--ki-popover-padding` | `0.75rem` | Interior padding for a small anchored surface. |
 | `--ki-popover-radius` | `12px` | Corner radius for a small anchored surface. |
+| `--ki-popover-rich-radius` | `12px` | Rich popover corner radius. |
 | `--ki-popover-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Popover elevation. |
 
 ### `ki-progress`
@@ -4261,6 +4286,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-time-input-option-radius` | `8px` | Corner radius of a suggestion. |
 | `--ki-time-input-selected-bg` | `#ffebe5` | Background of the committed suggestion. |
 | `--ki-time-input-selected-fg` | `#9a3715` | Text and check mark of the committed suggestion. |
+| `--ki-time-input-trigger-radius` | `6px` | Shape of the extra small clock trigger. |
 
 ### `ki-time-slot-picker`
 
@@ -4423,6 +4449,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tooltip-rich-bg-image` | `none` | Optional image layer over the rich surface fill. |
 | `--ki-tooltip-rich-border-color` | `rgba(24, 22, 19, 0.1)` | Outline ink of the rich surface. |
 | `--ki-tooltip-rich-border-width` | `1px` | Outline thickness of the rich surface. |
+| `--ki-tooltip-rich-bubble-radius` | `8px` | Corner radius of the rich surface. |
+| `--ki-tooltip-rich-elevation-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Raised elevation of the rich surface. |
 | `--ki-tooltip-rich-fg` | `#5e5953` | Ink of the rich surface body text. |
 | `--ki-tooltip-rich-font-size` | `0.8125rem` | Body text size of the rich surface. |
 | `--ki-tooltip-rich-font-weight` | `500` | Body text weight of the rich surface. |

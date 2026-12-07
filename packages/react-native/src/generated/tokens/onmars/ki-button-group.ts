@@ -14,8 +14,12 @@ const data = { base: [{
   "ki-button-group-padding": 4,
   "ki-button-group-radius": 10,
   "ki-button-group-seam-overlap": 1,
+  "ki-button-group-toolbar-bg": "#ffffff",
+  "ki-button-group-toolbar-border-color": "rgba(24, 22, 19, 0.1)",
   "ki-button-group-toolbar-gap": 2,
-}, {}], dark: [{"ki-button-group-bg":"#22201d","ki-button-group-border-color":"rgba(255, 250, 240, 0.10)","ki-button-group-divider":"rgba(255, 250, 240, 0.10)","ki-button-group-fg":"#edebe7"},{}], profiles: {
-
+  "ki-button-group-toolbar-radius": 14,
+}, {}], dark: [{"ki-button-group-bg":"#22201d","ki-button-group-border-color":"rgba(255, 250, 240, 0.10)","ki-button-group-divider":"rgba(255, 250, 240, 0.10)","ki-button-group-fg":"#edebe7","ki-button-group-toolbar-bg":"#22201d","ki-button-group-toolbar-border-color":"rgba(255, 250, 240, 0.10)"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-button-group-toolbar-border-color":"#0000007a"},{}],
+  "dark/default/contrast-more": [{"ki-button-group-toolbar-border-color":"#ffffff7a"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-button-group", data);

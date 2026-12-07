@@ -88,6 +88,7 @@ None.
 - `--ki-fab-bg`: Tinted secondary FAB fill. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-fab-bg-image`: Optional layer painted over the FAB fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-fab-coarse-min-size`: Minimum FAB and action target with a coarse pointer. Default: `var(--ki-layout-floating-action-md)`.
+- `--ki-fab-coarse-radius`: Corner when a coarse pointer raises the floating action to the XL size. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-2xl)`.
 - `--ki-fab-fg`: Ink on the tinted secondary FAB. Default: `var(--ki-text-primary-on-primary-light)`.
 - `--ki-fab-font-family`: Typeface for FAB labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
@@ -116,6 +117,7 @@ None.
 - `--ki-fab-state-easing`: Easing for hover and press transitions. Default: onmars `var(--ki-motion-easing-standard)`, material3 `var(--ki-motion-easing-out)`.
 - `--ki-fab-surface-bg`: Raised surface FAB fill. Default: `var(--ki-surface-s1)`.
 - `--ki-fab-surface-fg`: Ink on the raised surface FAB. Default: `var(--ki-text-primary-high-em)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

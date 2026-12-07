@@ -117,6 +117,8 @@ None.
 - `--ki-tooltip-rich-bg-image`: Optional image layer over the rich surface fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-tooltip-rich-border-color`: Outline ink of the rich surface. Default: `var(--ki-outline-low-em)`.
 - `--ki-tooltip-rich-border-width`: Outline thickness of the rich surface. Default: `var(--ki-anchored-surface-border-width)`.
+- `--ki-tooltip-rich-bubble-radius`: Corner radius of the rich surface. Default: onmars `var(--ki-tooltip-radius)`, material3 `var(--ki-anchored-surface-radius)`.
+- `--ki-tooltip-rich-elevation-shadow`: Raised elevation of the rich surface. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-tooltip-rich-fg`: Ink of the rich surface body text. Default: `var(--ki-text-supporting)`.
 - `--ki-tooltip-rich-font-size`: Body text size of the rich surface. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-tooltip-rich-font-weight`: Body text weight of the rich surface. Default: `var(--ki-typography-weight-body-normal)`.

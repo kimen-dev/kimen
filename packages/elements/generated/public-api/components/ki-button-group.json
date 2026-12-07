@@ -147,10 +147,42 @@
         "required": false,
         "type": null
       },
+      "--ki-button-group-toolbar-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Toolbar surface colour.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-group-toolbar-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thin toolbar frame colour.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-group-toolbar-gap": {
         "default": null,
         "deprecatedSince": null,
         "description": "Gap between toolbar actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-group-toolbar-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Logical outside radius of the toolbar frame.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
         "replacement": null,
         "required": false,
         "type": null

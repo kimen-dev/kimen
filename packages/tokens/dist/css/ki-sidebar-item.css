@@ -110,6 +110,8 @@
 --ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
+--ki-tooltip-rich-bubble-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-elevation-shadow:var(--ki-elevation-e3);
 --ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 }
 

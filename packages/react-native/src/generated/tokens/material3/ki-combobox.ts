@@ -6,6 +6,7 @@ const data = { base: [{
   "ki-combobox-field-border": "#79747e",
   "ki-combobox-field-fg": "#1d1b20",
   "ki-combobox-field-height": 40,
+  "ki-combobox-field-resting-bg": "#f7f2fa",
   "ki-combobox-icon-size": 16,
   "ki-combobox-input-basis": 56,
   "ki-combobox-input-touch-font-size": 16,
@@ -13,13 +14,16 @@ const data = { base: [{
   "ki-combobox-listbox-border": "#e7e0ec",
   "ki-combobox-listbox-fg": "#1d1b20",
   "ki-combobox-listbox-max-block-size": 320,
+  "ki-combobox-listbox-radius": 8,
   "ki-combobox-listbox-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":2,"color":"#00000026","inset":false}],
   "ki-combobox-match-fg": "#1d1b20",
   "ki-combobox-option-active-bg": "#f3edf7",
   "ki-combobox-option-active-fg": "#1d1b20",
+  "ki-combobox-option-selected-bg": "#00000000",
+  "ki-combobox-option-selected-fg": "#1d1b20",
   "ki-combobox-tag-bg": "#f3edf7",
   "ki-combobox-tag-fg": "#1d1b20",
-}, {}], dark: [{"ki-combobox-field-bg":"#1d1b20","ki-combobox-field-border":"#938f99","ki-combobox-field-fg":"#e6e0e9","ki-combobox-listbox-bg":"#1d1b20","ki-combobox-listbox-border":"#36343b","ki-combobox-listbox-fg":"#e6e0e9","ki-combobox-match-fg":"#e6e0e9","ki-combobox-option-active-bg":"#211f26","ki-combobox-option-active-fg":"#e6e0e9","ki-combobox-tag-bg":"#211f26","ki-combobox-tag-fg":"#e6e0e9"},{}], profiles: {
+}, {}], dark: [{"ki-combobox-field-bg":"#1d1b20","ki-combobox-field-border":"#938f99","ki-combobox-field-fg":"#e6e0e9","ki-combobox-field-resting-bg":"#1d1b20","ki-combobox-listbox-bg":"#1d1b20","ki-combobox-listbox-border":"#36343b","ki-combobox-listbox-fg":"#e6e0e9","ki-combobox-match-fg":"#e6e0e9","ki-combobox-option-active-bg":"#211f26","ki-combobox-option-active-fg":"#e6e0e9","ki-combobox-option-selected-fg":"#e6e0e9","ki-combobox-tag-bg":"#211f26","ki-combobox-tag-fg":"#e6e0e9"},{}], profiles: {
   "light/default/contrast-more": [{"ki-combobox-field-border":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-combobox-field-border":"#ffffffa3"},{}],
 } } as const;

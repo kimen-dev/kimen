@@ -138,6 +138,10 @@ export interface KiDatePickerProps {
    */
   onKiChange?: (detail: DatePickerChangeDetail) => void;
   /**
+   * After a changed ISO date or range is committed.
+   */
+  onChange?: (detail: { value: string }) => void;
+  /**
    * Before reporting a different committed canonical value through the completion callbacks.
    */
   onInput?: (detail: { value: string }) => void;

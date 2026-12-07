@@ -380,6 +380,8 @@
 --ki-icon-button-sm-size:var(--ki-space-10xl);
 --ki-icon-button-sm-icon-size:var(--ki-space-4xl);
 --ki-icon-button-sm-spinner-size:var(--ki-space-4xl);
+--ki-icon-button-sm-display-icon-size:var(--ki-space-3xl);
+--ki-icon-button-sm-display-spinner-size:var(--ki-space-3xl);
 --ki-icon-button-md-size:var(--ki-space-12xl);
 --ki-icon-button-md-icon-size:var(--ki-space-5xl);
 --ki-icon-button-md-spinner-size:var(--ki-space-5xl);
@@ -519,6 +521,8 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
+--ki-menu-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-menu-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-spinner-size:var(--ki-activity-size-ring-md);
 --ki-spinner-size-sm:var(--ki-activity-size-ring-sm);
 --ki-spinner-size-lg:var(--ki-activity-size-ring-lg);
@@ -611,6 +615,8 @@
 --ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
+--ki-tooltip-rich-bubble-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-elevation-shadow:var(--ki-elevation-e3);
 --ki-workflow-node-bg:var(--ki-card-bg);
 --ki-workflow-node-fg:var(--ki-text-high-em);
 --ki-workflow-node-border:var(--ki-card-outlined-border);

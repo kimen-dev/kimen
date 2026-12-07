@@ -133,6 +133,7 @@ None.
 - `--ki-fab-bg`: Tinted secondary FAB fill. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-fab-bg-image`: Optional layer painted over the FAB fill. Default: `var(--ki-surface-image-none)`.
 - `--ki-fab-coarse-min-size`: Minimum FAB and action target with a coarse pointer. Default: `var(--ki-layout-floating-action-md)`.
+- `--ki-fab-coarse-radius`: Corner when a coarse pointer raises the floating action to the XL size. Default: onmars `var(--ki-button-xl-radius)`, material3 `var(--ki-radius-component-2xl)`.
 - `--ki-fab-collapse-duration`: Duration of the extended FAB footprint change. Default: `var(--ki-motion-duration-short-4)`.
 - `--ki-fab-collapse-easing`: Easing of the extended FAB footprint change. Default: `var(--ki-motion-easing-standard)`.
 - `--ki-fab-fg`: Ink on the tinted secondary FAB. Default: `var(--ki-text-primary-on-primary-light)`.
@@ -169,6 +170,7 @@ None.
 - `--ki-fab-xl-icon-size`: Glyph size of the large FAB. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-layout-floating-action-xl-icon)`.
 - `--ki-fab-xl-radius`: Corner radius of the large FAB. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-6xl)`.
 - `--ki-fab-xl-size`: Minimum footprint of the large FAB. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-layout-floating-action-xl)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

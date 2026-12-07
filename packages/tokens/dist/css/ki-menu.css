@@ -49,4 +49,6 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
+--ki-menu-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-menu-item-selected-fg:var(--ki-text-primary-on-primary-light);
 }

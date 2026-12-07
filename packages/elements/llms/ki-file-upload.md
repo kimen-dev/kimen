@@ -119,6 +119,7 @@ entries.
 - `browse-label` (string, default 'Browse files'): Visible text of the native file picker button.
 - `cancel-label` (string, default 'Cancel upload of {file}'): Accessible name template for cancellation. Use {file} for the displayed filename.
 - `count-error` (string, default 'Too many files.'): Rejection text for a file beyond selection capacity.
+- `custom-error` (string | undefined): Application error until the selection changes. The error takes precedence over `error-text`.
 - `disabled` (boolean, default false): Disables the picker and file actions and excludes the field from submission.
 - `done-label` (string, default 'Uploaded'): Status text for a completed upload.
 - `drop-label` (string, default 'Drop files here or'): Drop instruction shown just before the Browse button.
@@ -164,6 +165,8 @@ entries.
 - `ki-file-cancel` (CustomEvent<KiFileActionDetail>): Requests that the application cancel the identified upload.
 - `ki-file-remove` (CustomEvent<KiFileActionDetail>): Reports a row removed by the user, after updating the file list.
 - `ki-files-add` (CustomEvent<KiFilesAddDetail>): Reports the accepted rows in one picker or drop batch, each with its original File.
+- `input` (Event): Composed input when the user changes the accepted files.
+- `change` (Event): Composed change after that commit.
 
 ## Methods
 
@@ -171,6 +174,7 @@ None.
 
 ## Other CSS custom properties
 
+- `--ki-control-size-touch`: Touch target size for controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-corner-inline`: Small radius for an outline around inline content. Default: `var(--ki-radius-xxs)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
@@ -178,7 +182,11 @@ None.
 - `--ki-file-upload-bg`: Drop zone background at rest. Default: `var(--ki-surface-s1)`.
 - `--ki-file-upload-bg-image`: Optional image over the drop zone background. Default: `var(--ki-surface-image-none)`.
 - `--ki-file-upload-border`: Dashed boundary of the drop zone. Default: `var(--ki-outline-control)`.
+- `--ki-file-upload-border-style`: Outline style of the drop zone. Default: onmars `var(--ki-border-style-solid)`, material3 `var(--ki-border-style-dashed)`.
 - `--ki-file-upload-border-width`: Outline stroke width for the drop zone and file rows. Default: `var(--ki-outline-hairline-width)`.
+- `--ki-file-upload-drop-zone-bg`: Drop zone background at rest. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
+- `--ki-file-upload-drop-zone-border`: Dashed boundary of the drop zone. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-file-upload-drop-zone-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-radius`: Drop zone corner radius. Default: `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-row-backdrop-filter`: Complete backdrop filter applied behind a file row. Default: `var(--ki-effect-no-backdrop-filter)`.
@@ -187,12 +195,14 @@ None.
 - `--ki-file-upload-row-border`: Boundary of a file row without an error. Default: `var(--ki-outline-low-em)`.
 - `--ki-file-upload-row-fg`: File names, row action icons and the field label. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-row-radius`: File row corner radius. Default: `var(--ki-radius-component-md)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-motion-action-press-scale`: Pressed action scale for controls using the shared motion treatment. Default: onmars `var(--ki-press-scale-action)`, material3 `var(--ki-press-scale-none)`.
 - `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
 - `--ki-text-supporting`: Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted). Default: `var(--ki-text-med-em)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

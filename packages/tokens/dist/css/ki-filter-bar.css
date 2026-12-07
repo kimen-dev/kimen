@@ -544,6 +544,8 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
+--ki-menu-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-menu-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-option-min-target:var(--ki-space-11xl);
 --ki-option-padding-inline:var(--ki-space-md);
 --ki-option-radius:var(--ki-radius-component-lg);
@@ -716,6 +718,8 @@
 --ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
+--ki-tooltip-rich-bubble-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-elevation-shadow:var(--ki-elevation-e3);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-filter-bar-fg:var(--ki-text-high-em);

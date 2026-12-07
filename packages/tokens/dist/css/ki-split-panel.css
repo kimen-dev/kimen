@@ -303,6 +303,8 @@
 --ki-icon-button-sm-size:var(--ki-space-10xl);
 --ki-icon-button-sm-icon-size:var(--ki-space-4xl);
 --ki-icon-button-sm-spinner-size:var(--ki-space-4xl);
+--ki-icon-button-sm-display-icon-size:var(--ki-space-3xl);
+--ki-icon-button-sm-display-spinner-size:var(--ki-space-3xl);
 --ki-icon-button-md-size:var(--ki-space-12xl);
 --ki-icon-button-md-icon-size:var(--ki-space-5xl);
 --ki-icon-button-md-spinner-size:var(--ki-space-5xl);
@@ -381,6 +383,8 @@
 --ki-menu-item-danger-hover-bg:var(--ki-surface-s3);
 --ki-menu-item-danger-hover-fg:var(--ki-text-danger-high-em);
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
+--ki-menu-item-selected-bg:var(--ki-surface-primary-low-em);
+--ki-menu-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-split-panel-separator-size:var(--ki-layout-spacing-7xl);
 --ki-split-panel-divider-color:var(--ki-outline-control);
 --ki-split-panel-grip-color:var(--ki-surface-s3);

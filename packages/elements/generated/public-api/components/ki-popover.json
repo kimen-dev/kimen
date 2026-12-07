@@ -155,6 +155,14 @@
         "required": false,
         "type": null
       },
+      "--ki-popover-rich-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rich popover corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-popover-shadow": {
         "default": null,
         "deprecatedSince": null,
@@ -199,6 +207,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline thickness of the rich surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tooltip-rich-elevation-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Raised elevation of the rich surface.",
         "replacement": null,
         "required": false,
         "type": null

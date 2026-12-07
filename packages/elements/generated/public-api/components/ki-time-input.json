@@ -147,6 +147,14 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
@@ -507,6 +515,14 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-action-press-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed action scale for controls using the shared motion treatment.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
@@ -687,6 +703,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Text and check mark of the committed suggestion.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-time-input-trigger-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Shape of the extra small clock trigger.",
         "replacement": null,
         "required": false,
         "type": null

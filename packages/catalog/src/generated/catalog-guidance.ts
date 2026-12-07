@@ -643,6 +643,8 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-code-input": {
     "description": "A form-associated verification field with one native text input and a visual box per character.",
     "events": {
+      "change": "Composed change when the user commits an edited code.",
+      "input": "Native input after a live edit to the code.",
       "ki-complete": "Emitted after the input event when the edited code fills all the cells.",
       "ki-input": "Emitted when a user edit changes the code."
     },
@@ -673,6 +675,7 @@ export const catalogGuidance: CatalogGuidance = {
       "area-value-label": "Accessible description template for the saturation and brightness group.",
       "brightness-label": "Visible and accessible label of the brightness slider.",
       "choose-label": "Placeholder until a colour is selected.",
+      "custom-error": "Application validation message. A new user choice or form reset clears the error.",
       "disabled": "Disable keyboard and pointer interaction.",
       "format": "Representation used for changes and native form data.",
       "hue-label": "Visible and accessible label of the hue slider.",
@@ -696,6 +699,7 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "An editable, form-associated combobox with local or remote filtering,\nsingle or multiple selection, and optional free entry.",
     "events": {
       "change": "Composed event after a user changes the committed selection.\nRead the committed value from the host.",
+      "input": "Composed input when the user changes the committed selection.",
       "ki-input": "Reports a raw text edit in `detail.value`. Listen to it to request remote results."
     },
     "props": {
@@ -956,6 +960,8 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-date-picker": {
     "description": "A locale-aware date field with an anchored keyboard-operable calendar.",
     "events": {
+      "change": "Composed change after that commit.",
+      "input": "Native input on text edits and composed input on calendar selection.",
       "ki-change": "Reports a changed, committed value in canonical ISO form. Use this for calendar and typed changes."
     },
     "props": {
@@ -1292,6 +1298,8 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-file-upload": {
     "description": "A form-associated picker and drop zone with local selection validation and a\nlist of file upload outcomes.",
     "events": {
+      "change": "Composed change after that commit.",
+      "input": "Composed input when the user changes the accepted files.",
       "ki-file-cancel": "Requests that the application cancel the identified upload.",
       "ki-file-remove": "Reports a row removed by the user, after updating the file list.",
       "ki-files-add": "Reports the accepted rows in one picker or drop batch, each with its original File."
@@ -1301,6 +1309,7 @@ export const catalogGuidance: CatalogGuidance = {
       "browse-label": "Visible text of the native file picker button.",
       "cancel-label": "Accessible name template for cancellation. Use {file} for the displayed filename.",
       "count-error": "Rejection text for a file beyond selection capacity.",
+      "custom-error": "Application error until the selection changes. The error takes precedence over `error-text`.",
       "disabled": "Disables the picker and file actions and excludes the field from submission.",
       "done-label": "Status text for a completed upload.",
       "drop-label": "Drop instruction shown just before the Browse button.",

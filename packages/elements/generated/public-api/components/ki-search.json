@@ -147,10 +147,26 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
         "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
         "replacement": null,
         "required": false,
         "type": null
@@ -207,6 +223,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-action-press-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed action scale for controls using the shared motion treatment.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-row-press-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed row scale for controls using the shared motion treatment.",
         "replacement": null,
         "required": false,
         "type": null

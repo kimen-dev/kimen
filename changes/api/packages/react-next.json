@@ -272,7 +272,7 @@
   "KiColorPicker": {
     "signatures": [
       {
-        "effectiveProps": "4e54546ec9c51bf8883a582d59f3dd9dc2cce906444fcf722c79b407d89661df",
+        "effectiveProps": "b9f89c48772341956d975ca628ba2af4d895ad94abd096365d5f12fbacbbd394",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -515,7 +515,7 @@
   "KiFileUpload": {
     "signatures": [
       {
-        "effectiveProps": "275bfd9579ca5e5768c645f725cfc9f204c566e0d2dd00ba0d9fc52f740fe470",
+        "effectiveProps": "e4e5c672520350ad1e1b5e8bf2856753357dc90942199e27a2d977d0b76d09f1",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

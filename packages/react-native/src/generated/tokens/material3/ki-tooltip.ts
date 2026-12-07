@@ -23,6 +23,8 @@ const data = { base: [{
   "ki-tooltip-rich-bg": "#f7f2fa",
   "ki-tooltip-rich-border-color": "#e7e0ec",
   "ki-tooltip-rich-border-width": 1,
+  "ki-tooltip-rich-bubble-radius": 12,
+  "ki-tooltip-rich-elevation-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":2,"color":"#00000026","inset":false}],
   "ki-tooltip-rich-fg": "#49454f",
   "ki-tooltip-rich-font-size": 14,
   "ki-tooltip-rich-font-weight": 400,

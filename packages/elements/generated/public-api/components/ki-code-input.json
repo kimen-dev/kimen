@@ -251,6 +251,22 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-width": {
         "default": null,
         "deprecatedSince": null,
@@ -366,6 +382,22 @@
     },
     "description": "A form-associated verification field with one native text input and a visual box per character.",
     "events": {
+      "change": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Composed change when the user commits an edited code.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
+      "input": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Native input after a live edit to the code.",
+        "replacement": null,
+        "required": false,
+        "type": "Event"
+      },
       "ki-complete": {
         "default": null,
         "deprecatedSince": null,

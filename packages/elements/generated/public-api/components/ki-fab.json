@@ -123,6 +123,14 @@
         "required": false,
         "type": null
       },
+      "--ki-fab-coarse-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner when a coarse pointer raises the floating action to the XL size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-collapse-duration": {
         "default": null,
         "deprecatedSince": null,
@@ -495,6 +503,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum footprint of the large FAB.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null

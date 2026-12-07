@@ -482,6 +482,8 @@
 --ki-tooltip-rich-heading-size:var(--ki-typography-size-title-1);
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
+--ki-tooltip-rich-bubble-radius:var(--ki-tooltip-radius);
+--ki-tooltip-rich-elevation-shadow:var(--ki-elevation-e3);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-chart-grid:var(--ki-outline-strong);

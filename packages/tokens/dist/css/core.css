@@ -198,6 +198,7 @@
   --ki-space-25xl:9rem;
   --ki-space-26xl:10rem;
   --ki-space-minus-md:-0.5rem;
+  --ki-scale-third:0.3333333333;
   --ki-scale-unit:1;
   --ki-scale-zero:0;
   --ki-scale-icon-stroke:2;
@@ -313,6 +314,11 @@
   --ki-size-feature-tile-xl:var(--ki-space-18xl);
   --ki-border-hairline-base-em:var(--ki-size-border-hairline) solid light-dark(var(--ki-color-black-3),var(--ki-color-white-3));
   --ki-border-style-solid:solid;
+  --ki-border-style-dashed:dashed;
+  --ki-date-picker-size-material3-field:2.625rem;
+  --ki-press-scale-action:0.98;
+  --ki-press-scale-row:0.997;
+  --ki-press-scale-none:1;
   --ki-duration-fast:150ms;
   --ki-duration-moderate:260ms;
   --ki-duration-slow:380ms;
@@ -790,6 +796,8 @@
   --ki-motion-transform-none:var(--ki-transform-none);
   --ki-motion-transform-control-press:var(--ki-transform-control-press);
   --ki-motion-transform-control-icon-press:var(--ki-transform-control-icon-press);
+  --ki-motion-action-press-scale:var(--ki-press-scale-action);
+  --ki-motion-row-press-scale:var(--ki-press-scale-row);
   --ki-activity-size-ring-sm:var(--ki-space-3xl);
   --ki-activity-size-ring-md:var(--ki-space-5xl);
   --ki-activity-size-ring-lg:var(--ki-space-10xl);
