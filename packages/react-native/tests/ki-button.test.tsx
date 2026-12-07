@@ -584,6 +584,9 @@ it('S27 S28 S29 S30 S32 paints enabled hover, leaves selection fixed, and honors
   await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toMatchObject({ backgroundColor: '#223344', borderColor: '#445566' });
   expect(styles(screen.getByText(name)).color).toBe('#334455');
+  await fireEvent(button(), 'pressIn');
+  expect(painted().borderColor).toBe(rest.borderColor);
+  await fireEvent(button(), 'pressOut');
   await fireEvent(button(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toEqual(rest);
   for (const variant of [

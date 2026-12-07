@@ -698,10 +698,7 @@ function* paintedTextPairs(pairs, declarations) {
 }
 
 function sweepButtonEdges(profile, declarations, pairs) {
-  const outlines = [
-    ...pairs.filter((pair) => BUTTON_OUTLINE_BG.test(pair.surface)),
-    ...pressedOutlinePairs(pairs),
-  ];
+  const outlines = pairs.filter((pair) => BUTTON_OUTLINE_BG.test(pair.surface));
   const failures = [];
   for (const backdrop of BUTTON_PAGE_SURFACES) {
     const page = pageColor(declarations, backdrop);
@@ -717,20 +714,19 @@ function sweepButtonEdges(profile, declarations, pairs) {
     }
     // Outline makes the border part of the control's visible shape. Other
     // button hairlines and bevels are decorative; the text or glyph carries
-    // the action.
-    for (const { surface, pressed } of outlines) {
-      if (!pressed && BUTTON_REST_BG.test(surface) && !CONTROL_PAGE_SURFACES.includes(backdrop)) {
+    // the action. Pressed outlines reuse the entire resting paint, so this
+    // edge check covers both states. The pressed label still covers s0–s4.
+    for (const { surface } of outlines) {
+      if (BUTTON_REST_BG.test(surface) && !CONTROL_PAGE_SURFACES.includes(backdrop)) {
         continue;
       }
-      const border = pressed
-        ? surface.replace(/-rest-bg$/u, '-hover-border')
-        : surface.replace(/-bg$/u, '-border');
+      const border = surface.replace(/-bg$/u, '-border');
       const fill = compositeOver(resolveColour(surface, declarations), page);
       const edge = compositeOver(resolveColour(border, declarations), fill);
       const ratio = Math.min(contrastRatio(edge, page), contrastRatio(edge, fill));
       if (ratio < NON_TEXT_MIN_RATIO) {
         failures.push(
-          `${profile} ${border} on ${surface}${pressed ? ' while pressed' : ''} over ${backdrop}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
+          `${profile} ${border} on ${surface} over ${backdrop}: ${formatRatio(ratio)} (min ${NON_TEXT_MIN_RATIO})`,
         );
       }
     }
