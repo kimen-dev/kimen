@@ -134,6 +134,7 @@ None.
 - `--ki-alert-dismiss-hover-bg`: Hover overlay on the dismiss control's resting surface. Default: `var(--ki-surface-hover-overlay-inverse)`.
 - `--ki-alert-dismiss-hover-fg`: color used by the alert component for dismiss hover foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-dismiss-icon-size`: Dismiss glyph size (16px inside a 24px target). Default: `var(--ki-space-3xl)`.
+- `--ki-alert-dismiss-press`: Pressed transform of the alert dismiss action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-control-press)`.
 - `--ki-alert-dismiss-radius`: Corner radius of the dismiss control. The default makes it circular. Default: `var(--ki-radius-round)`.
 - `--ki-alert-dismiss-rest-fg`: color used by the alert component for dismiss rest foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-dismiss-size`: dimension used by the alert component for dismiss size. Default: `var(--ki-space-7xl)`.
@@ -193,3 +194,4 @@ None.
 - `--ki-outline-secondary-button-top`: semantic color for outline secondary button top. Default: onmars `light-dark(rgba(24,22,19,0.14),rgba(255,250,240,0.14))`, material3 `light-dark(var(--ki-color-black-5),var(--ki-color-white-8))`.
 - `--ki-surface-special-light-s0-dark-s2`: semantic color for surface special light s0 dark s2. Default: `light-dark(var(--ki-surface-s0),var(--ki-surface-s2))`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

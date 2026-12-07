@@ -15,12 +15,20 @@ const data = { base: [{
   "ki-details-motion-duration": 150,
   "ki-details-motion-easing": [0.25,0.1,0.25,1],
   "ki-details-padding": 12,
-  "ki-details-radius": 12,
-  "ki-details-summary-hover-bg": "#f9f7f4",
+  "ki-details-radius": 14,
+  "ki-details-summary-bg": "#ffffff",
+  "ki-details-summary-border-color": "rgba(24, 22, 19, 0.14)",
+  "ki-details-summary-border-width": 1,
+  "ki-details-summary-height": 32,
+  "ki-details-summary-hover-bg": "#f3f0eb",
   "ki-details-summary-hover-fg": "#181613",
-  "ki-details-summary-padding-block": 10,
-}, {}], dark: [{"ki-contrast-more-details-border":"#ffffff7a","ki-details-bg":"#1b1916","ki-details-body-bg":"#1b1916","ki-details-body-fg":"#bfbcb6","ki-details-border":"rgba(255, 250, 240, 0.10)","ki-details-disabled-fg":"#bfbcb6","ki-details-fg":"#edebe7","ki-details-summary-hover-bg":"#22201d","ki-details-summary-hover-fg":"#edebe7"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-details-body-fg":"#000000b8","ki-details-border":"#000000a3"},{}],
-  "dark/default/contrast-more": [{"ki-details-body-fg":"#ffffffb8","ki-details-border":"#ffffffa3"},{}],
+  "ki-details-summary-inset": 8,
+  "ki-details-summary-padding-block": 0,
+  "ki-details-summary-radius": 8,
+}, {}], dark: [{"ki-contrast-more-details-border":"#ffffff7a","ki-details-bg":"#22201d","ki-details-body-bg":"#22201d","ki-details-body-fg":"#bfbcb6","ki-details-border":"rgba(255, 250, 240, 0.10)","ki-details-disabled-fg":"#bfbcb6","ki-details-fg":"#edebe7","ki-details-summary-bg":"#282623","ki-details-summary-border-color":"rgba(255, 250, 240, 0.14)","ki-details-summary-hover-bg":"#312f2b","ki-details-summary-hover-fg":"#edebe7"},{}], profiles: {
+  "light/default/reduced-transparency": [{"ki-details-summary-bg":"#f3f0eb"},{}],
+  "light/default/contrast-more": [{"ki-details-body-fg":"#000000b8","ki-details-border":"#000000a3","ki-details-summary-bg":"#f3f0eb"},{}],
+  "dark/default/reduced-transparency": [{"ki-details-summary-bg":"#312f2b"},{}],
+  "dark/default/contrast-more": [{"ki-details-body-fg":"#ffffffb8","ki-details-border":"#ffffffa3","ki-details-summary-bg":"#312f2b"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-details", data);

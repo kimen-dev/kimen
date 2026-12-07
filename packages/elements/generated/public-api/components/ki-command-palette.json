@@ -211,10 +211,26 @@
         "required": false,
         "type": null
       },
+      "--ki-command-palette-search-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space around the search row for its focus indicator.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
         "replacement": null,
         "required": false,
         "type": null

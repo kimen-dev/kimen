@@ -342,9 +342,11 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-card-passive-hover-shadow:var(--ki-card-elevation);
+--ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-copy-button-success-bg:var(--ki-surface-success-low-em);
 --ki-copy-button-success-fg:var(--ki-text-success-high-em);
 --ki-copy-button-error-bg:var(--ki-surface-danger-low-em);
@@ -513,7 +515,7 @@
 --ki-link-font-weight:inherit;
 --ki-link-icon-size:var(--ki-typography-inline-icon-size);
 --ki-link-icon-gap:var(--ki-typography-inline-icon-gap);
---ki-list-bg:var(--ki-surface-s0);
+--ki-list-bg:var(--ki-card-bg);
 --ki-list-padding:var(--ki-space-xs);
 --ki-list-gap:var(--ki-space-xxs);
 --ki-list-radius:var(--ki-radius-component-lg);
@@ -574,6 +576,7 @@
 --ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
 --ki-list-item-checkbox-radius:var(--ki-corner-inline);
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
+--ki-list-border-width:var(--ki-card-border-width);
 --ki-status-size:var(--ki-space-md);
 --ki-status-radius:var(--ki-radius-round);
 --ki-status-shadow:var(--ki-effect-component-primary-default-shadow);

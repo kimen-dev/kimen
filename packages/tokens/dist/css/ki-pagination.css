@@ -368,6 +368,15 @@
 --ki-pagination-arrow-hover-bg:var(--ki-pagination-item-hover-bg);
 --ki-pagination-arrow-hover-fg:var(--ki-pagination-item-hover-fg);
 --ki-pagination-link-arrow-icon-size:var(--ki-space-5xl);
+--ki-pagination-arrow-active-bg:var(--ki-pagination-arrow-hover-bg);
+--ki-pagination-arrow-active-fg:var(--ki-pagination-arrow-hover-fg);
+--ki-pagination-arrow-compact-rest-bg:var(--ki-pagination-item-hover-bg);
+--ki-pagination-arrow-compact-rest-fg:var(--ki-pagination-item-hover-fg);
+--ki-pagination-arrow-compact-hover-bg:var(--ki-pagination-item-hover-bg);
+--ki-pagination-arrow-compact-hover-fg:var(--ki-pagination-item-hover-fg);
+--ki-pagination-arrow-compact-active-bg:var(--ki-pagination-item-hover-bg);
+--ki-pagination-arrow-compact-active-fg:var(--ki-pagination-item-hover-fg);
+--ki-pagination-arrow-bg:var(--ki-pagination-item-bg);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

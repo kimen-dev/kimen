@@ -123,10 +123,26 @@
       }
     },
     "cssProperties": {
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -151,6 +167,110 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed fill of the numbered-layout arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed ink of the numbered-layout arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the numbered-layout arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed fill of the compact arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed ink of the compact arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered fill of the compact arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hovered ink of the compact arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the compact arrows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-pagination-arrow-compact-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting ink of the compact arrows.",
         "replacement": null,
         "required": false,
         "type": null

@@ -109,6 +109,8 @@ export interface NativeSemanticTokens {
   readonly "ki-empty-layout-tile-regular": number;
   readonly "ki-floating-list-compact-max-block-size": number;
   readonly "ki-floating-list-option-min-block-size": number;
+  readonly "ki-focus-action-inset": number;
+  readonly "ki-focus-action-shadow": readonly NativeBoxShadow[];
   readonly "ki-focus-danger": readonly NativeBoxShadow[];
   readonly "ki-focus-gray": readonly NativeBoxShadow[];
   readonly "ki-focus-primary": readonly NativeBoxShadow[];
@@ -252,9 +254,11 @@ export interface NativeSemanticTokens {
   readonly "ki-motion-easing-standard-decelerate": NativeBezier;
   readonly "ki-motion-scale-activity-pulse-min": number;
   readonly "ki-motion-scale-pressed": number;
+  readonly "ki-motion-transform-action-feedback": readonly NativeTransform[];
   readonly "ki-motion-transform-control-icon-press": readonly NativeTransform[];
   readonly "ki-motion-transform-control-press": readonly NativeTransform[];
   readonly "ki-motion-transform-none": readonly NativeTransform[];
+  readonly "ki-motion-transform-row-press": readonly NativeTransform[];
   readonly "ki-navigation-bar-bar-height": number;
   readonly "ki-navigation-bar-bar-inset": number;
   readonly "ki-navigation-bar-bar-padding": number;
@@ -564,6 +568,7 @@ export interface NativeSemanticTokens {
   readonly "ki-typography-weight-display-semibold": NativeFontWeight;
 }
 export interface NativeComponentTokens {
+  readonly "ki-accordion-bg": string;
   readonly "ki-accordion-divider-width": number;
   readonly "ki-ai-label-active-overlay": string;
   readonly "ki-ai-label-active-transform": readonly NativeTransform[];
@@ -737,7 +742,9 @@ export interface NativeComponentTokens {
   readonly "ki-breadcrumb-gap": number;
   readonly "ki-breadcrumb-glyph-size": number;
   readonly "ki-breadcrumb-menu-bg": string;
+  readonly "ki-breadcrumb-menu-border-width": number;
   readonly "ki-breadcrumb-menu-fg": string;
+  readonly "ki-breadcrumb-menu-item-radius": number;
   readonly "ki-breadcrumb-menu-max-block-size": number;
   readonly "ki-breadcrumb-menu-padding": number;
   readonly "ki-breadcrumb-menu-radius": number;
@@ -748,6 +755,7 @@ export interface NativeComponentTokens {
   readonly "ki-breadcrumb-separator": string;
   readonly "ki-breadcrumb-separator-size": number;
   readonly "ki-breadcrumb-separator-stroke": number;
+  readonly "ki-breadcrumb-trigger-radius": number;
   readonly "ki-button-border-width": number;
   readonly "ki-button-focus-ring-color": string;
   readonly "ki-button-focus-ring-offset": number;
@@ -1419,9 +1427,15 @@ export interface NativeComponentTokens {
   readonly "ki-details-motion-easing": NativeBezier;
   readonly "ki-details-padding": number;
   readonly "ki-details-radius": number;
+  readonly "ki-details-summary-bg": string;
+  readonly "ki-details-summary-border-color": string;
+  readonly "ki-details-summary-border-width": number;
+  readonly "ki-details-summary-height": number;
   readonly "ki-details-summary-hover-bg": string;
   readonly "ki-details-summary-hover-fg": string;
+  readonly "ki-details-summary-inset": number;
   readonly "ki-details-summary-padding-block": number;
+  readonly "ki-details-summary-radius": number;
   readonly "ki-dialog-bg": string;
   readonly "ki-dialog-bg-end": string;
   readonly "ki-dialog-bg-start": string;
@@ -1842,6 +1856,7 @@ export interface NativeComponentTokens {
   readonly "ki-link-underline-offset": Readonly<{ em: number }>;
   readonly "ki-link-underline-thickness": number;
   readonly "ki-list-bg": string;
+  readonly "ki-list-border-width": number;
   readonly "ki-list-gap": number;
   readonly "ki-list-item-checkbox-radius": number;
   readonly "ki-list-item-checkbox-selected-bg": string;
@@ -1968,10 +1983,12 @@ export interface NativeComponentTokens {
   readonly "ki-meter-track-color": string;
   readonly "ki-meter-track-size": number;
   readonly "ki-meter-warning-color": string;
+  readonly "ki-mobile-nav-bar-align-items": string;
   readonly "ki-mobile-nav-bg": string;
   readonly "ki-mobile-nav-border": string;
   readonly "ki-mobile-nav-border-width": number;
   readonly "ki-mobile-nav-floating-bg": string;
+  readonly "ki-mobile-nav-floating-border-inset": number;
   readonly "ki-mobile-nav-floating-inset": number;
   readonly "ki-mobile-nav-floating-padding": number;
   readonly "ki-mobile-nav-floating-radius": number;
@@ -1987,6 +2004,7 @@ export interface NativeComponentTokens {
   readonly "ki-mobile-nav-item-active-bg": string;
   readonly "ki-mobile-nav-item-current-bg": string;
   readonly "ki-mobile-nav-item-current-fg": string;
+  readonly "ki-mobile-nav-item-density-adjustment": number;
   readonly "ki-mobile-nav-item-fg": string;
   readonly "ki-mobile-nav-item-focus-radius": number;
   readonly "ki-mobile-nav-item-font-size": number;
@@ -1997,8 +2015,10 @@ export interface NativeComponentTokens {
   readonly "ki-mobile-nav-item-margin-block": number;
   readonly "ki-mobile-nav-item-margin-inline": number;
   readonly "ki-mobile-nav-item-motion-duration": number;
+  readonly "ki-mobile-nav-item-padding-block": number;
   readonly "ki-mobile-nav-item-radius": number;
   readonly "ki-mobile-nav-item-target-min": number;
+  readonly "ki-mobile-nav-item-touch-target": number;
   readonly "ki-note-bg": string;
   readonly "ki-note-danger-bg": string;
   readonly "ki-note-danger-fg": string;
@@ -2035,6 +2055,7 @@ export interface NativeComponentTokens {
   readonly "ki-notification-center-panel-bg": string;
   readonly "ki-notification-center-panel-fg": string;
   readonly "ki-notification-center-panel-width": number;
+  readonly "ki-notification-center-row-radius": number;
   readonly "ki-notification-center-unread-mark": string;
   readonly "ki-number-input-border-block-end-width": number;
   readonly "ki-number-input-border-block-start-width": number;
@@ -2085,6 +2106,13 @@ export interface NativeComponentTokens {
   readonly "ki-page-header-heading-weight": NativeFontWeight;
   readonly "ki-page-header-section-gap": number;
   readonly "ki-page-header-stack-breakpoint": number;
+  readonly "ki-pagination-arrow-active-bg": string;
+  readonly "ki-pagination-arrow-active-fg": string;
+  readonly "ki-pagination-arrow-bg": string;
+  readonly "ki-pagination-arrow-compact-active-bg": string;
+  readonly "ki-pagination-arrow-compact-active-fg": string;
+  readonly "ki-pagination-arrow-compact-rest-bg": string;
+  readonly "ki-pagination-arrow-compact-rest-fg": string;
   readonly "ki-pagination-arrow-fg": string;
   readonly "ki-pagination-compact-gap": number;
   readonly "ki-pagination-current-bg": string;
@@ -2528,6 +2556,11 @@ export interface NativeComponentTokens {
   readonly "ki-stepper-stroke": number;
   readonly "ki-stepper-summary-bg": string;
   readonly "ki-stepper-summary-fg": string;
+  readonly "ki-stepper-summary-font-size": number | null;
+  readonly "ki-stepper-summary-font-weight": NativeFontWeight;
+  readonly "ki-stepper-summary-height": number;
+  readonly "ki-stepper-summary-padding-inline": number;
+  readonly "ki-stepper-summary-radius": number;
   readonly "ki-stepper-upcoming-bg": string;
   readonly "ki-stepper-upcoming-border": string;
   readonly "ki-stepper-upcoming-fg": string;

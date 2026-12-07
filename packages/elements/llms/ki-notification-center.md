@@ -109,6 +109,8 @@ None.
 - `--ki-notification-center-panel-bg`: Feed panel fill. Default: `var(--ki-popover-bg)`.
 - `--ki-notification-center-panel-fg`: Feed panel text. Default: `var(--ki-popover-fg)`.
 - `--ki-notification-center-panel-width`: Feed panel width. Default: `var(--ki-size-surface-sm)`.
+- `--ki-notification-center-row-press`: Pressed transform of a notification inside the feed. Default: onmars `var(--ki-motion-transform-row-press)`, material3 `var(--ki-transform-action-press)`.
+- `--ki-notification-center-row-radius`: Corner of a notification inside the feed. Default: onmars `var(--ki-menu-layout-row-radius)`, material3 `var(--ki-list-item-interactive-radius)`.
 - `--ki-notification-center-unread-mark`: Unread mark ink. Default: `var(--ki-text-primary-high-em)`.
 - `--ki-popover-border`: Popover outline colour. Default: `var(--ki-outline-low-em)`.
 - `--ki-popover-border-width`: Outline thickness for a small anchored surface. Default: `var(--ki-anchored-surface-border-width)`.

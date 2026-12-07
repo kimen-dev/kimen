@@ -43,10 +43,58 @@
       }
     },
     "cssProperties": {
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-target-min": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
         "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
         "replacement": null,
         "required": false,
         "type": null
@@ -147,6 +195,14 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-item-density-adjustment": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Whether destinations respond to regional control density.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-mobile-nav-item-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -243,6 +299,14 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-item-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Vertical padding inside the destination.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-mobile-nav-item-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -259,10 +323,26 @@
         "required": false,
         "type": null
       },
+      "--ki-mobile-nav-item-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum link size on touch or coarse pointers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-motion-easing-standard": {
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null

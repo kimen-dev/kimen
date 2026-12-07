@@ -395,6 +395,22 @@
         "required": false,
         "type": null
       },
+      "--ki-notification-center-row-press": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform of a notification inside the feed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-notification-center-row-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a notification inside the feed.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-notification-center-unread-mark": {
         "default": null,
         "deprecatedSince": null,

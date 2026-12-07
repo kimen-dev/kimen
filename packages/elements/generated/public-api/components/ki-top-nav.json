@@ -187,6 +187,14 @@
         "required": false,
         "type": null
       },
+      "--ki-app-bar-single-row-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Allows an in-flow bar to grow when its heading wraps.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-app-bar-subtitle-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -223,6 +231,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "One-row app-bar title size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-app-bar-title-white-space": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Wrapping of a single-row app-bar title.",
         "replacement": null,
         "required": false,
         "type": null
@@ -271,6 +287,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Elevation e3 shadow for floating surfaces such as menus.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -379,6 +411,14 @@
         "required": false,
         "type": null
       },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-text-low-em": {
         "default": null,
         "deprecatedSince": null,
@@ -423,6 +463,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Application header brand and control ink.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-top-nav-frame-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of an in-flow navigation bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-top-nav-frame-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of an in-flow navigation bar.",
         "replacement": null,
         "required": false,
         "type": null

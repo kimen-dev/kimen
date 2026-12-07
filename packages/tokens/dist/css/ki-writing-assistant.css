@@ -343,9 +343,11 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-card-passive-hover-shadow:var(--ki-card-elevation);
+--ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-counter-size:var(--ki-notification-marker-count-size);
 --ki-counter-dot-size:var(--ki-notification-marker-dot-size);
 --ki-counter-bg:var(--ki-surface-danger-high-em);
@@ -404,7 +406,7 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
---ki-list-bg:var(--ki-surface-s0);
+--ki-list-bg:var(--ki-card-bg);
 --ki-list-padding:var(--ki-space-xs);
 --ki-list-gap:var(--ki-space-xxs);
 --ki-list-radius:var(--ki-radius-component-lg);
@@ -465,6 +467,7 @@
 --ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
 --ki-list-item-checkbox-radius:var(--ki-corner-inline);
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
+--ki-list-border-width:var(--ki-card-border-width);
 --ki-menu-bg:var(--ki-surface-raised);
 --ki-menu-fg:var(--ki-text-high-em);
 --ki-menu-bg-image:var(--ki-surface-image-menu);

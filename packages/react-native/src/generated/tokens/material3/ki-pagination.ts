@@ -2,6 +2,13 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-pagination-arrow-active-bg": "#eaddff",
+  "ki-pagination-arrow-active-fg": "#4f378b",
+  "ki-pagination-arrow-bg": "#ffffff00",
+  "ki-pagination-arrow-compact-active-bg": "#f3edf7cc",
+  "ki-pagination-arrow-compact-active-fg": "#1d1b20",
+  "ki-pagination-arrow-compact-rest-bg": "#f3edf7cc",
+  "ki-pagination-arrow-compact-rest-fg": "#1d1b20",
   "ki-pagination-arrow-fg": "#4f378b",
   "ki-pagination-compact-gap": 12,
   "ki-pagination-current-bg": "#6750a4",
@@ -13,8 +20,10 @@ const data = { base: [{
   "ki-pagination-item-size": 40,
   "ki-pagination-link-arrow-icon-size": 14,
   "ki-pagination-more-gap": 8,
-}, {}], dark: [{"ki-pagination-arrow-fg":"#eaddff","ki-pagination-current-bg":"#d0bcff","ki-pagination-current-fg":"#381e72","ki-pagination-item-fg":"#cac4d0"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-pagination-item-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-pagination-item-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-pagination-arrow-active-bg":"#4f378b","ki-pagination-arrow-active-fg":"#eaddff","ki-pagination-arrow-bg":"#00000000","ki-pagination-arrow-compact-active-bg":"#211f26cc","ki-pagination-arrow-compact-active-fg":"#e6e0e9","ki-pagination-arrow-compact-rest-bg":"#211f26cc","ki-pagination-arrow-compact-rest-fg":"#e6e0e9","ki-pagination-arrow-fg":"#eaddff","ki-pagination-current-bg":"#d0bcff","ki-pagination-current-fg":"#381e72","ki-pagination-item-fg":"#cac4d0"},{}], profiles: {
+  "light/default/reduced-transparency": [{"ki-pagination-arrow-compact-active-bg":"#f3edf7","ki-pagination-arrow-compact-rest-bg":"#f3edf7"},{}],
+  "light/default/contrast-more": [{"ki-pagination-arrow-compact-active-bg":"#f3edf7","ki-pagination-arrow-compact-rest-bg":"#f3edf7","ki-pagination-item-fg":"#000000b8"},{}],
+  "dark/default/reduced-transparency": [{"ki-pagination-arrow-compact-active-bg":"#2b2930","ki-pagination-arrow-compact-rest-bg":"#2b2930"},{}],
+  "dark/default/contrast-more": [{"ki-pagination-arrow-compact-active-bg":"#2b2930","ki-pagination-arrow-compact-rest-bg":"#2b2930","ki-pagination-item-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-pagination", data);

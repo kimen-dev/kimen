@@ -115,10 +115,26 @@
         "required": false,
         "type": null
       },
+      "--ki-breadcrumb-menu-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline around the overflow menu.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-breadcrumb-menu-fg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Text of overflow menu entries.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-breadcrumb-menu-item-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of a destination inside the overflow menu.",
         "replacement": null,
         "required": false,
         "type": null
@@ -203,10 +219,26 @@
         "required": false,
         "type": null
       },
+      "--ki-breadcrumb-trigger-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of the overflow trigger.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -231,6 +263,46 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Popup edge and the filter divider.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null

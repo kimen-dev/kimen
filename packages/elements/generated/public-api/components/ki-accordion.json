@@ -11,6 +11,14 @@
       }
     },
     "cssProperties": {
+      "--ki-accordion-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface behind grouped disclosures.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-accordion-divider-width": {
         "default": null,
         "deprecatedSince": null,

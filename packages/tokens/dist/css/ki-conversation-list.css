@@ -317,9 +317,11 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-card-passive-hover-shadow:var(--ki-card-elevation);
+--ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-checkbox-control-size:var(--ki-space-5xl);
 --ki-checkbox-min-target:var(--ki-space-7xl);
 --ki-checkbox-gap:var(--ki-space-xl);
@@ -628,7 +630,7 @@
 --ki-input-xl-icon-size:var(--ki-space-7xl);
 --ki-input-xl-label-font-size:var(--ki-typography-size-body-2);
 --ki-input-xl-label-line-height:var(--ki-typography-line-height-body-2);
---ki-list-bg:var(--ki-surface-s0);
+--ki-list-bg:var(--ki-card-bg);
 --ki-list-padding:var(--ki-space-xs);
 --ki-list-gap:var(--ki-space-xxs);
 --ki-list-radius:var(--ki-radius-component-lg);
@@ -689,6 +691,7 @@
 --ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
 --ki-list-item-checkbox-radius:var(--ki-corner-inline);
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
+--ki-list-border-width:var(--ki-card-border-width);
 --ki-markdown-inline-code-bg:var(--ki-surface-s2);
 --ki-markdown-inline-code-bg-image:var(--ki-surface-image-none);
 --ki-markdown-inline-code-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -775,13 +778,13 @@
 --ki-note-danger-icon:var(--ki-text-danger-high-em);
 --ki-sidebar-width:var(--ki-side-navigation-width);
 --ki-sidebar-collapsed-width:var(--ki-side-navigation-rail-width);
---ki-sidebar-bg:var(--ki-surface-s1);
+--ki-sidebar-bg:var(--ki-card-bg);
 --ki-sidebar-fg:var(--ki-text-high-em);
 --ki-sidebar-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-sidebar-border:var(--ki-outline-low-em);
 --ki-sidebar-border-width:var(--ki-typography-underline-thickness);
---ki-sidebar-radius:var(--ki-corner-navigation-panel);
+--ki-sidebar-radius:var(--ki-card-radius);
 --ki-sidebar-padding:var(--ki-space-md);
 --ki-sidebar-gap:var(--ki-space-md);
 --ki-sidebar-font-family:var(--ki-typography-family-body);

@@ -4,6 +4,7 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-contrast-more-list-item-divider-color": "#0000007a",
   "ki-list-bg": "#ffffff",
+  "ki-list-border-width": 1,
   "ki-list-gap": 2,
   "ki-list-item-checkbox-radius": 2,
   "ki-list-item-checkbox-selected-bg": "#1d1a16",
@@ -60,7 +61,7 @@ const data = { base: [{
   "ki-list-item-xl-secondary-line-height": 20,
   "ki-list-padding": 4,
   "ki-list-radius": 12,
-}, {}], dark: [{"ki-contrast-more-list-item-divider-color":"#ffffff7a","ki-list-bg":"#1b1916","ki-list-item-checkbox-selected-bg":"#edebe7","ki-list-item-checkbox-selected-fg":"#1b1916","ki-list-item-divider-color":"rgba(255, 250, 240, 0.10)","ki-list-item-primary-fg":"#edebe7","ki-list-item-secondary-fg":"#bfbcb6","ki-list-item-selected-bg":"#452319","ki-list-item-selected-fg":"#dca594"},{}], profiles: {
+}, {}], dark: [{"ki-contrast-more-list-item-divider-color":"#ffffff7a","ki-list-bg":"#22201d","ki-list-item-checkbox-selected-bg":"#edebe7","ki-list-item-checkbox-selected-fg":"#1b1916","ki-list-item-divider-color":"rgba(255, 250, 240, 0.10)","ki-list-item-primary-fg":"#edebe7","ki-list-item-secondary-fg":"#bfbcb6","ki-list-item-selected-bg":"#452319","ki-list-item-selected-fg":"#dca594"},{}], profiles: {
   "light/default/contrast-more": [{"ki-list-item-divider-color":"#0000007a","ki-list-item-secondary-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-list-item-divider-color":"#ffffff7a","ki-list-item-secondary-fg":"#ffffffb8"},{}],
 } } as const;

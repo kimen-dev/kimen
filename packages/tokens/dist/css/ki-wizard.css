@@ -317,9 +317,11 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-card-passive-hover-shadow:var(--ki-card-elevation);
+--ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
@@ -344,6 +346,12 @@
 --ki-stepper-summary-fg:var(--ki-text-high-em);
 --ki-stepper-connector:var(--ki-outline-low-em);
 --ki-stepper-connector-done:var(--ki-surface-primary-med-em);
+--ki-stepper-summary-height:var(--ki-button-xs-height);
+--ki-stepper-summary-radius:var(--ki-button-xs-radius);
+--ki-stepper-summary-padding-inline:var(--ki-button-xs-padding-inline);
+--ki-stepper-summary-hover-bg:var(--ki-button-secondary-neutral-hover-bg);
+--ki-stepper-summary-font-size:var(--ki-button-xs-font-size);
+--ki-stepper-summary-font-weight:var(--ki-typography-weight-body-medium);
 --ki-step-description-bg:var(--ki-surface-transparent);
 --ki-step-description-fg:var(--ki-text-supporting);
 --ki-wizard-step-gap:var(--ki-layout-spacing-3xl);

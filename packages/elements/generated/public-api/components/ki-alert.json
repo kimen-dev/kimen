@@ -163,6 +163,14 @@
         "required": false,
         "type": null
       },
+      "--ki-alert-dismiss-press": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform of the alert dismiss action.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-alert-dismiss-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -631,6 +639,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

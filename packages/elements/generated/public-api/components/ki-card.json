@@ -91,6 +91,14 @@
         "required": false,
         "type": null
       },
+      "--ki-card-elevated-hover-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover shadow of a raised primary-action card.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-elevated-shadow": {
         "default": null,
         "deprecatedSince": null,
@@ -227,6 +235,14 @@
         "required": false,
         "type": null
       },
+      "--ki-card-passive-hover-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Shadow of a passive card when hovered.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-card-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -271,6 +287,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Flat surfaces carry no resting shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -335,6 +359,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null

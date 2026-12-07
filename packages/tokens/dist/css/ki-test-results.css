@@ -63,6 +63,7 @@
 --ki-alert-inline-icon-size:var(--ki-space-7xl);
 --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
 --ki-alert-actions-gap:var(--ki-space-xl);
+--ki-alert-dismiss-press:var(--ki-transform-action-press);
 --ki-button-xs-height:var(--ki-space-7xl);
 --ki-button-xs-padding-inline:var(--ki-space-sm);
 --ki-button-xs-gap:var(--ki-space-xs);
@@ -380,9 +381,11 @@
 --ki-card-outlined-fg:var(--ki-text-high-em);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-elevation-e2);
+--ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-card-passive-hover-shadow:var(--ki-card-elevation);
+--ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-copy-button-success-bg:var(--ki-surface-success-low-em);
 --ki-copy-button-success-fg:var(--ki-text-success-high-em);
 --ki-copy-button-error-bg:var(--ki-surface-danger-low-em);

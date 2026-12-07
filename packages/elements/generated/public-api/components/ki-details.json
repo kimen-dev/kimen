@@ -35,6 +35,14 @@
       }
     },
     "cssProperties": {
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-space-scale": {
         "default": null,
         "deprecatedSince": null,
@@ -163,6 +171,38 @@
         "required": false,
         "type": null
       },
+      "--ki-details-summary-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-summary-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting stroke of the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-summary-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-summary-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Base height of the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-details-summary-hover-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -179,10 +219,42 @@
         "required": false,
         "type": null
       },
+      "--ki-details-summary-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space around the disclosure control and its focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-details-summary-padding-block": {
         "default": null,
         "deprecatedSince": null,
         "description": "Block inset of the summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-summary-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of the disclosure control.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-action-shadow": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Glow added to the focus ring of an onmars action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -195,10 +267,50 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-transform-action-feedback": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -239,6 +351,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

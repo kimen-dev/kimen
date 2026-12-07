@@ -35,6 +35,14 @@
       }
     },
     "cssProperties": {
+      "--ki-card-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card border color. Set the border width to show an edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-space-scale": {
         "default": null,
         "deprecatedSince": null,
@@ -47,6 +55,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "color used by the list component for background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-list-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline width of the list frame.",
         "replacement": null,
         "required": false,
         "type": null

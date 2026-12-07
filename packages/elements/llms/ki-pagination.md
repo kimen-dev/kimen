@@ -165,10 +165,25 @@ None.
 
 ## CSS custom properties
 
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-focus-action-shadow`: Glow added to the focus ring of an onmars action. Default: onmars `var(--ki-focus-primary)`, material3 `var(--ki-elevation-none)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
+- `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
+- `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-transform-action-feedback`: Pressed transform for an onmars standalone action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-none)`.
+- `--ki-pagination-arrow-active-bg`: Pressed fill of the numbered-layout arrows. Default: onmars `var(--ki-pagination-arrow-hover-bg)`, material3 `var(--ki-button-ghost-neutral-active-bg)`.
+- `--ki-pagination-arrow-active-fg`: Pressed ink of the numbered-layout arrows. Default: onmars `var(--ki-pagination-arrow-hover-fg)`, material3 `var(--ki-button-ghost-neutral-active-fg)`.
+- `--ki-pagination-arrow-bg`: Resting fill of the numbered-layout arrows. Default: onmars `var(--ki-pagination-item-bg)`, material3 `var(--ki-button-ghost-neutral-rest-bg)`.
+- `--ki-pagination-arrow-compact-active-bg`: Pressed fill of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-bg)`, material3 `var(--ki-button-secondary-neutral-active-bg)`.
+- `--ki-pagination-arrow-compact-active-fg`: Pressed ink of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-fg)`, material3 `var(--ki-button-secondary-neutral-active-fg)`.
+- `--ki-pagination-arrow-compact-hover-bg`: Hovered fill of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-bg)`, material3 `var(--ki-button-secondary-neutral-hover-bg)`.
+- `--ki-pagination-arrow-compact-hover-fg`: Hovered ink of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-fg)`, material3 `var(--ki-button-secondary-neutral-hover-fg)`.
+- `--ki-pagination-arrow-compact-rest-bg`: Resting fill of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-bg)`, material3 `var(--ki-button-secondary-neutral-rest-bg)`.
+- `--ki-pagination-arrow-compact-rest-fg`: Resting ink of the compact arrows. Default: onmars `var(--ki-pagination-item-hover-fg)`, material3 `var(--ki-button-secondary-neutral-rest-fg)`.
 - `--ki-pagination-arrow-fg`: Resting ink of the numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-pagination-arrow-hover-bg`: Background of hovered numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-hover-bg)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-pagination-arrow-hover-fg`: Ink of hovered numbered-layout arrow buttons. Default: onmars `var(--ki-pagination-item-hover-fg)`, material3 `var(--ki-text-primary-high-em)`.

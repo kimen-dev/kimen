@@ -43,6 +43,14 @@
         "required": false,
         "type": null
       },
+      "--ki-scroller-focus-ring-inset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Distance to move the viewport focus ring inside the clipping edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-scroller-focus-ring-offset": {
         "default": null,
         "deprecatedSince": null,

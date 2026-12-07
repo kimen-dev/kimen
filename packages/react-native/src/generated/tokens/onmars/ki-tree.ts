@@ -20,13 +20,13 @@ const data = { base: [{
   "ki-tree-item-radius": 8,
   "ki-tree-item-target": 24,
   "ki-tree-padding": 4,
-  "ki-tree-radius": 12,
+  "ki-tree-radius": 14,
   "ki-tree-row-gap": 2,
   "ki-tree-row-height": 32,
   "ki-tree-selected-bg": "#ffebe5",
   "ki-tree-selected-fg": "#9a3715",
   "ki-tree-touch-row-min": 44,
-}, {}], dark: [{"ki-tree-bg":"#1b1916","ki-tree-edge":"rgba(255, 250, 240, 0.10)","ki-tree-fg":"#edebe7","ki-tree-focus-ring-color":"#c5735a","ki-tree-icon-fg":"#bfbcb6","ki-tree-selected-bg":"#452319","ki-tree-selected-fg":"#dca594"},{}], profiles: {
+}, {}], dark: [{"ki-tree-bg":"#22201d","ki-tree-edge":"rgba(255, 250, 240, 0.10)","ki-tree-fg":"#edebe7","ki-tree-focus-ring-color":"#c5735a","ki-tree-icon-fg":"#bfbcb6","ki-tree-selected-bg":"#452319","ki-tree-selected-fg":"#dca594"},{}], profiles: {
   "light/default/contrast-more": [{"ki-tree-focus-ring-width":3},{}],
   "dark/default/contrast-more": [{"ki-tree-focus-ring-width":3},{}],
 } } as const;

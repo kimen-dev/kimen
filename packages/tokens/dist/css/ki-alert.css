@@ -63,6 +63,7 @@
 --ki-alert-inline-icon-size:var(--ki-space-7xl);
 --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
 --ki-alert-actions-gap:var(--ki-space-xl);
+--ki-alert-dismiss-press:var(--ki-transform-action-press);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
