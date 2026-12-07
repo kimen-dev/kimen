@@ -1390,7 +1390,8 @@ it.each(['light', 'dark'] as const)(
     fixture.style.setProperty('--ki-chart-neutral', neutralInk);
     fixture.style.setProperty('--ki-chart-1', seriesInk);
     try {
-      const chart = mount('bar-list', { highlight: undefined });
+      const chart = mount('bar-list');
+      Object.assign(chart, { highlight: undefined });
       const fills = () =>
         [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
           (mark) => getComputedStyle(mark).backgroundColor,
