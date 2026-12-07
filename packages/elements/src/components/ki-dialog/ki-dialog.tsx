@@ -657,6 +657,7 @@ export class KiDialog {
    * body is a stop right now.
    */
   private readonly syncBodyTabStop = (): boolean => {
+    if (!Build.isBrowser) return false;
     const body = this.body;
     if (!body) {
       return false;
@@ -671,6 +672,7 @@ export class KiDialog {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (event.key !== 'Tab' || event.defaultPrevented || !dialog?.open) {
       return;
@@ -750,6 +752,7 @@ export class KiDialog {
   };
 
   private readonly handleMediaWrap = (event: FocusEvent): void => {
+    if (!Build.isBrowser) return;
     const dialog = this.dialog;
     if (!dialog?.open) return;
     // Native reverse traversal can land on the modal itself before reaching
@@ -787,6 +790,7 @@ export class KiDialog {
    * stays native.
    */
   private observeBody(): void {
+    if (!Build.isBrowser) return;
     const body = this.body;
     if (!body) {
       return;
