@@ -5,6 +5,8 @@ import { parseShortcut } from './shortcut';
 it('accepts single keys, chords and a literal plus key', () => {
   expect(parseShortcut(' Mod + K ')).toEqual(['Mod', 'K']);
   expect(parseShortcut('Ctrl++')).toEqual(['Ctrl', '+']);
+  expect(parseShortcut('⌘D')).toEqual(['⌘', 'D']);
+  expect(parseShortcut('⌘+')).toEqual(['⌘', '+']);
   expect(parseShortcut('+')).toEqual(['+']);
   expect(parseShortcut('  ')).toEqual([]);
 });

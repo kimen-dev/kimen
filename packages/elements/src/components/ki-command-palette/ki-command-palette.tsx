@@ -1,4 +1,3 @@
-import '../../../icons/corner-down-left.js';
 import '../../../icons/search.js';
 import {
   Component,
@@ -312,10 +311,7 @@ export class KiCommandPalette {
     }
   }
 
-  private keys(shortcut: string) {
-    const keys = shortcut
-      .replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+')
-      .replaceAll(/([⌘⌃⌥⇧])\s*\+\s*$/gu, '$1++');
+  private keys(keys: string) {
     return <ki-kbd keys={keys} size="sm" exportparts="key" aria-hidden="true" />;
   }
 
@@ -381,7 +377,7 @@ export class KiCommandPalette {
               this.open = false;
             }}
           >
-            <kbd part="key">{this.escapeLabel}</kbd>
+            {this.keys(this.escapeLabel)}
           </button>
         </div>
         <div
@@ -442,13 +438,11 @@ export class KiCommandPalette {
             {this.moveLabel}
           </span>
           <span>
-            <kbd part="key">
-              <ki-icon name="corner-down-left" />
-            </kbd>
+            {this.keys('↵')}
             {this.runLabel}
           </span>
           <span>
-            <kbd part="key">{this.escapeLabel}</kbd>
+            {this.keys(this.escapeLabel)}
             {this.closeLabel}
           </span>
         </div>

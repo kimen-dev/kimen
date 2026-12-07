@@ -1,0 +1,12 @@
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--_ki-keycap-min-size);
+  min-inline-size: var(--_ki-keycap-min-size);
+  padding-inline: var(--_ki-keycap-padding);
+  border: var(--ki-outline-hairline-width) solid var(--_ki-keycap-border);
+  border-block-end-width: var(--ki-focus-ring-width);
+  border-radius: var(--_ki-keycap-radius);
+  line-height: 1;
+}

@@ -49,12 +49,12 @@ export class KiKbd {
   render() {
     const apple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
     return (
-      <kbd part="shortcut" dir="ltr">
+      <kbd part="shortcut" class="shortcut" dir="ltr">
         {parseShortcut(this.keys).map((key, index) => {
           const [text, label] = shortcutKeycap(key, apple);
           const name = label && this[label];
           return (
-            <kbd part="key" key={index}>
+            <kbd part="key" class="keycap" key={index}>
               {name && name !== text ? <span aria-hidden="true">{text}</span> : text}
               {name && name !== text && <span class="spoken">{name}</span>}
             </kbd>

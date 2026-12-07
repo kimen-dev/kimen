@@ -9344,8 +9344,11 @@ Events: none
 Methods: none
 
 CSS custom properties:
+- `--ki-corner-popup-tight`: Extra-small corner radius for a tightly shaped popup. Default: `var(--ki-radius-component-xs)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-layout-spacing-4xl`: The 4xl spacing step for a stack or grid gap. Default: `var(--ki-space-4xl)`.
+- `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-menu-focus-color`: Color of a visible keyboard focus outline. Default: `var(--ki-focus-ring-color)`.
 - `--ki-menu-focus-width`: Width of a visible keyboard focus outline. Default: `var(--ki-focus-ring-width)`.
 - `--ki-menu-font-family`: Family for action labels and the filter. Default: `var(--ki-typography-family-body)`.
@@ -9370,6 +9373,7 @@ CSS custom properties:
 - `--ki-menu-meta-hover-bg`: Background behind shortcut hints on a hovered or focused action. Default: `var(--ki-surface-s3)`.
 - `--ki-menu-meta-hover-fg`: Foreground for shortcut hints on a hovered or focused action. Default: `var(--ki-text-supporting)`.
 - `--ki-menu-touch-target`: Minimum action and filter height for coarse pointers. Default: `var(--ki-menu-layout-touch-row-min)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 
 ### ki-message
 

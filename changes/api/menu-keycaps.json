@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "210c1471153ac2df01f61eac7984e1bfa28d049556e6e566552520bb2ec4cb3e",
+  "baselineVersions": {
+    "@kimen/elements": "0.9.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-menu-item/cssProperties/--ki-corner-popup-tight": {
+      "after": "2247ca289214ffbc0c0beffad7fb57547b7bad2c38cfa80d5df9a9c714923658",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu-item/cssProperties/--ki-layout-spacing-4xl": {
+      "after": "bba9733bf972d52106c1dfbc972e8c16c8c2556e1696e3920db41cdf9c89841c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu-item/cssProperties/--ki-layout-spacing-xs": {
+      "after": "0b8e9ce1a0098f98ec5ec3ba7f1d85d945e81f96f5e1ed3410ca1b4ab566325a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu-item/cssProperties/--ki-outline-control": {
+      "after": "f30fc77a1a2891370744b3a275d89b1df85ebd62e796ab62139633e545757f0e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Expose the shared keycap geometry and border through existing semantic tokens.",
+  "release": "minor",
+  "schemaVersion": 3
+}
