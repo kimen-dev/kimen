@@ -13,6 +13,7 @@ import {
   sharedSchemaEntry,
   workspace,
 } from './shared-logic.mjs';
+import { publishDeclarations } from './published-declarations.mjs';
 import { toPosixPath } from './tokens/paths.mjs';
 
 const read = async (name) => JSON.parse(await readFile(join(nativeRoot, name), 'utf8'));
@@ -110,6 +111,9 @@ const buildOptions = {
   alias: sharedAliases,
 };
 
+const isSharedOutput = (file, outdir) =>
+  resolve(nativeRoot, file).startsWith(join(resolve(outdir), 'shared') + sep);
+
 export async function bundleNativePackage({ outdir = dist, plugins = [] } = {}) {
   const loaderImport = './idna-loader.cjs';
   const loader = resolve(outdir, 'chunks', loaderImport);
@@ -152,6 +156,11 @@ export async function bundleNativePackage({ outdir = dist, plugins = [] } = {}) 
       resolve(nativeRoot, dirname(file), loaderImport) !== loader
     ) {
       throw new Error(`The native IDNA loader is unreachable from ${file}`);
+    }
+    // The package leaves dist/shared out: only this repository's tests read it.
+    const shared = imports.find(({ path, external }) => !external && isSharedOutput(path, outdir));
+    if (shared && !isSharedOutput(file, outdir)) {
+      throw new Error(`${file} imports ${shared.path}, which the package does not publish`);
     }
   }
   return result;
@@ -225,4 +234,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     join(dist, 'native-theme-builder.d.mts'),
   );
   await writeFile(join(dist, 'icons/_glyph.d.ts'), 'export {};\n');
+  await publishDeclarations(nativeRoot, pkg);
 }

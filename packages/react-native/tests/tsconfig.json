@@ -4,8 +4,6 @@
     "noEmit": true,
     "emitDeclarationOnly": false,
     "declaration": false,
-    "incremental": false,
-    "tsBuildInfoFile": null,
     "noPropertyAccessFromIndexSignature": false,
     "typeRoots": ["../node_modules/@types", "../../react/node_modules/@types"],
     "types": ["node"]

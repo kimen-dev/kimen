@@ -444,7 +444,7 @@ export const createKimenSurfaceResource = (name) => ({ uri: 'ui://kimen/' + name
 test('S7 each wrapper consumer installs its framework at the wrapper development versions', async () => {
   assert.deepEqual(
     WRAPPER_CONSUMERS.map(({ name }) => name),
-    ['@kimen/react', '@kimen/vue', '@kimen/angular'],
+    ['@kimen/react', '@kimen/vue', '@kimen/angular', '@kimen/react-native'],
   );
   for (const consumer of WRAPPER_CONSUMERS) {
     const manifest = JSON.parse(
@@ -468,6 +468,10 @@ test('S7 each wrapper consumer installs its framework at the wrapper development
   // @kimen/react ships its output target's runtime instead of depending on it.
   const react = WRAPPER_CONSUMERS.find(({ name }) => name === '@kimen/react');
   assert.deepEqual(react.absent, ['@stencil/react-output-target', 'ts-morph']);
+  // @kimen/react-native stands alone, and Metro compiles React Native.
+  const native = WRAPPER_CONSUMERS.find(({ name }) => name === '@kimen/react-native');
+  assert.deepEqual(native.siblings, []);
+  assert.deepEqual(native.external, ['react-native', 'react-native-svg']);
 });
 
 // Offline: stub packages, the real workspace compiler, bundler and Node.

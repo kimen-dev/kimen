@@ -21,6 +21,7 @@ export const PACKAGE_DIRECTORIES = Object.freeze({
   '@kimen/react': 'packages/react',
   '@kimen/vue': 'packages/vue',
   '@kimen/angular': 'packages/angular',
+  '@kimen/react-native': 'packages/react-native',
 });
 
 export async function writePackageLegalFiles({ repositoryRoot }) {

@@ -21,13 +21,15 @@ order, which is also the order the candidate records them in:
 9. `@kimen/react`
 10. `@kimen/vue`
 11. `@kimen/angular`
+12. `@kimen/react-native`
 
 `scripts/release/release-plan.mjs` (`releasePackages`) and `nx.json`
 (`release.projects`) declare the set. A package comes after every release
 package it needs at runtime, so a publication that stops partway never
 leaves a published package pointing at a missing one. Elements, Tokens and
 MCP Server first reached npm at `0.1.1`. The generative UI packages (catalog, emitter
-and both adapters) and the framework wrappers joined at `0.2.1`. A scope
+and both adapters) and the framework wrappers joined at `0.2.1`, Animation at
+`0.9.0` and React Native at `0.10.0`. A scope
 change updates the release-candidate contract, workflow tests and this
 document together. Every workspace package outside the set is
 `private: true`. That includes the unscoped `kimen` placeholder, because
@@ -56,9 +58,9 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   name, version, `private`, licence, repository and runtime dependency
   fields must equal the source manifest's, so a stale build stops the
   release. The `workspace:*` range is rewritten as above.
-- A package without such a range (elements, tokens, the catalog) is packed
-  straight from its directory, so its bytes are what `npm pack` produces
-  there. The MCP server keeps its own staging.
+- A package without such a range (elements, tokens, the catalog, React
+  Native) is packed straight from its directory, so its bytes are what
+  `npm pack` produces there. The MCP server keeps its own staging.
 - After packing, the builder and every independent verifier re-read each
   packed manifest: no runtime field may hold a `workspace:` string, and
   every `@kimen/*` runtime dependency must be a package of the candidate at
@@ -107,6 +109,11 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   `packages/elements/scripts/prune-package-outputs.mjs` removes the
   declarations of internal helpers, which no public declaration imports, and
   the source maps that map no source.
+- The build of `@kimen/react-native` does the same with its declarations
+  (`packages/react-native/scripts/published-declarations.mjs`). It also
+  bundles the shared logic on its own in `dist/shared`, which the tests of
+  this repository import and the package leaves out. The build stops if a
+  published module imports from there.
 
 `scripts/tests/publishable-workspace-protocol.test.mjs` fails closed when a
 release package carries any other `workspace:` runtime range, or a package
@@ -132,7 +139,12 @@ one-component consumer that passes a typed prop and must reject a wrong
 one, and the workspace esbuild bundles it through the installed packages.
 The React and Vue wrappers are also imported in Node; Angular's partially
 compiled output needs the Angular compiler there, so it stops at the type
-check and the bundle. Run the smoke locally on a built candidate with:
+check and the bundle.
+
+`@kimen/react-native` gets the same type check and bundle in a consumer with
+React, React Native and `react-native-svg`, and without elements. The bundle
+leaves React Native and `react-native-svg` out, because an application
+compiles them with Metro. Run the smoke locally on a built candidate with:
 
 ```sh
 node scripts/release/candidate-cli.mjs smoke --archive <candidate.tar> --sha256 <digest>
@@ -380,6 +392,14 @@ answer. Record the browser version and the matched text for each run. Both
 runs should show `open` and `reflected` as true and `toggles` as `[true]`.
 Only the marked answer should record a trusted `beforematch` event.
 [HTML Find-in-page processing](https://html.spec.whatwg.org/multipage/interaction.html#interaction-with-details-and-hidden=until-found).
+
+Before the first release that includes `@kimen/react-native`, open the
+[component gallery](../tools/react-native-gallery/README.md) in Expo Go and
+go through its **Device checklist**. The automated native tests run in Jest,
+without a device.
+
+- [ ] iOS: VoiceOver, hardware keyboard, 200% text and rotation.
+- [ ] Android: TalkBack, hardware keyboard, 200% text and rotation.
 
 ## Immutable handoff and authority boundaries
 

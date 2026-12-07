@@ -102,7 +102,7 @@ test('S2 the dated entry folds in Unreleased notes and keeps previous versions',
   const proposal = releaseProposal(result, '0.2.0');
   assert.ok(
     proposal.body.startsWith(
-      'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/animation`, `@kimen/catalog`, `@kimen/mcp-server`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue` and `@kimen/angular` at `0.2.0`.',
+      'Release `@kimen/elements`, `@kimen/tokens`, `@kimen/animation`, `@kimen/catalog`, `@kimen/mcp-server`, `@kimen/emitter`, `@kimen/adapter-a2ui`, `@kimen/adapter-mcp-apps`, `@kimen/react`, `@kimen/vue`, `@kimen/angular` and `@kimen/react-native` at `0.2.0`.',
     ),
   );
   assert.equal(proposal.title, 'chore(release): v0.2.0');
@@ -265,6 +265,7 @@ test('S6 only the release manifests can be prepared and their runtime ranges sta
       '@kimen/react',
       '@kimen/vue',
       '@kimen/angular',
+      '@kimen/react-native',
     ],
   );
   assert.throws(() => prepareManifest(named('nx-plugin'), '0.2.0'), /scope/u);

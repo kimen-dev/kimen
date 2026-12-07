@@ -70,7 +70,7 @@ for (const [file, scope] of [
     const selected = args.find((argument) => argument.startsWith('--projects='));
     assert.ok(selected);
     const projects = selected.slice('--projects='.length).split(',');
-    for (const project of [...releasePackages.keys(), '@kimen/react-native']) {
+    for (const project of releasePackages.keys()) {
       assert.ok(projects.includes(project), `${scope} build omitted ${project}`);
     }
   });

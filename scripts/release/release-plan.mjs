@@ -15,6 +15,7 @@ export const releasePackages = new Map([
   ['@kimen/react', 'packages/react/package.json'],
   ['@kimen/vue', 'packages/vue/package.json'],
   ['@kimen/angular', 'packages/angular/package.json'],
+  ['@kimen/react-native', 'packages/react-native/package.json'],
 ]);
 // The manifest fields npm installs for a consumer of the package.
 export const runtimeDependencyFields = Object.freeze([

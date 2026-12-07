@@ -263,6 +263,7 @@ describe('package content rules', () => {
       '@kimen/react',
       '@kimen/vue',
       '@kimen/angular',
+      '@kimen/react-native',
     ]);
     for (const { budget } of Object.values(packageContentRules)) {
       expect(budget.packed).toBeGreaterThan(0);
