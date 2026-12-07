@@ -104,6 +104,18 @@ function usePreference(
   return value;
 }
 
+// Preserve explicit provider overrides when a component adopts a new visual role.
+const componentTokenAliases = [
+  ['ki-button-group-bg', 'ki-button-group-toolbar-bg'],
+  ['ki-button-group-border-color', 'ki-button-group-toolbar-border-color'],
+  ['ki-button-group-radius', 'ki-button-group-toolbar-radius'],
+  ['ki-combobox-field-bg', 'ki-combobox-field-resting-bg'],
+  ['ki-icon-button-sm-icon-size', 'ki-icon-button-sm-display-icon-size'],
+  ['ki-icon-button-sm-spinner-size', 'ki-icon-button-sm-display-spinner-size'],
+  ['ki-tooltip-rich-radius', 'ki-tooltip-rich-bubble-radius'],
+  ['ki-tooltip-rich-shadow', 'ki-tooltip-rich-elevation-shadow'],
+] as const satisfies readonly (readonly [keyof NativeTokens, keyof NativeTokens])[];
+
 const preferences = {
   motion: () => AccessibilityInfo.isReduceMotionEnabled(),
   transparency: () => AccessibilityInfo.isReduceTransparencyEnabled(),
@@ -191,10 +203,16 @@ export function KimenThemeProvider({
         }),
       );
     }
+    const mergedTokens = { ...resolved.tokens, ...groupTokens, ...tokens };
+    for (const [legacy, role] of componentTokenAliases) {
+      if (tokens?.[legacy] !== undefined && tokens[role] === undefined) {
+        Object.assign(mergedTokens, { [role]: tokens[legacy] });
+      }
+    }
     const value: KimenTheme = {
       ...resolved,
       direction,
-      tokens: Object.freeze({ ...resolved.tokens, ...groupTokens, ...tokens }),
+      tokens: Object.freeze(mergedTokens),
       typography: typography
         ? Object.freeze({ ...resolved.typography, ...typography })
         : resolved.typography,
