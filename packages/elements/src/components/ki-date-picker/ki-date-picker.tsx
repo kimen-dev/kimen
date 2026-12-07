@@ -1,3 +1,4 @@
+import { dispatchFormChange, dispatchFormCommit } from '../../utils/native-form-events';
 import {
   AttachInternals,
   Build,
@@ -56,6 +57,8 @@ function languageOf(element: Element): string | undefined {
  * @whenToUse Choose a nearby date or date range when the weekday matters, such as
  * a booking, a deadline or a schedule.
  * @whenNotToUse Enter a known distant date, such as a birth date, or choose a time.
+ * @event input - Native input on text edits and composed input on calendar selection.
+ * @event change - Composed change after that commit.
  * @part label - Visible label and accessible name of the text field.
  * @part field - Enclosure of the text field and calendar button.
  * @part input - Native text entry for a localized date or range.
@@ -305,12 +308,14 @@ export class KiDatePicker {
     return saved === undefined ? this.value : formatValue(saved, locale);
   }
 
-  #commit(value: string): void {
+  #commit(value: string, fromEditor = false): void {
     this.entry = undefined;
     if (this.#input) this.#input.value = formatValue(value, this.#resolvedLocale);
     if (this.value !== value) {
       this.#customErrorWithdrawn = true;
       this.value = value;
+      if (fromEditor) dispatchFormChange(this.host);
+      else dispatchFormCommit(this.host);
       this.kiChange.emit({ value });
     } else {
       this.syncForm();
@@ -330,7 +335,7 @@ export class KiDatePicker {
       this.showError = true;
       return;
     }
-    this.#commit(value);
+    this.#commit(value, true);
     this.showError = !this.internals.validity.valid;
   };
 
@@ -599,6 +604,9 @@ export class KiDatePicker {
           aria-describedby={error ? 'error' : help ? 'help' : undefined}
           aria-invalid={error ? 'true' : 'false'}
           onInput={onInput}
+          onChange={(event) => {
+            event.stopPropagation();
+          }}
           onBlur={commitTyped}
         />
         <button

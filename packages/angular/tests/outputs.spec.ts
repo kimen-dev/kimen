@@ -18,10 +18,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 // test transform emits no DI metadata for the raw sources, so the runtime
 // scenario exercises exactly what ships. `nx test` depends on `build`.
 
-const { KiAlert } = (await import(
+const { KiAlert, KiCombobox } = (await import(
   // @ts-expect-error -- built artifact, no bundled types at this path
   '../dist/fesm2022/kimen-angular.mjs'
-)) as { KiAlert: Type<unknown> };
+)) as { KiAlert: Type<unknown>; KiCombobox: Type<unknown> };
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
@@ -53,4 +53,35 @@ describe('angular event outputs', () => {
     alert?.dispatchEvent(new CustomEvent('ki-dismiss', { detail: null }));
     expect(received).toHaveLength(1);
   });
+});
+
+it('delivers the composed commit once through the native Angular change binding', () => {
+  const received: Event[] = [];
+  if (typeof HTMLElement.prototype.attachInternals !== 'function') {
+    // The Angular binding is the subject of this fixture. The real FACE
+    // element is exercised separately in Chromium.
+    customElements.define('ki-combobox', class extends HTMLElement {});
+  }
+
+  @Component({
+    imports: [KiCombobox],
+    template: `<ki-combobox label="Assignee" (change)="onChange($event)"></ki-combobox>`,
+  })
+  class HostComponent {
+    onChange(event: Event): void {
+      received.push(event);
+    }
+  }
+
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    imports: [HostComponent],
+    providers: [provideZonelessChangeDetection()],
+  });
+  const fixture = TestBed.createComponent(HostComponent);
+  fixture.detectChanges();
+  const combo = (fixture.nativeElement as HTMLElement).querySelector('ki-combobox');
+  const event = new Event('change', { bubbles: true, composed: true });
+  combo?.dispatchEvent(event);
+  expect(received).toEqual([event]);
 });

@@ -12,7 +12,7 @@
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S6 | |
+| Core behavior | S1, S6, S7, S8 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | S4 | |
@@ -64,4 +64,10 @@ Feature: Choose an available appointment
     Given an available appointment selected at 10:00
     When the user activates Confirm
     Then the confirmed choice identifies the selected appointment
+
+  # S8
+  Scenario: A day with only booked appointments remains browsable
+    Given Wednesday contains only a booked 12:45 appointment
+    When the user moves from Tuesday to Wednesday
+    Then Wednesday shows the booked 12:45 appointment as unavailable
 ```

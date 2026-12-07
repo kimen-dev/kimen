@@ -186,6 +186,7 @@ Feature: Native form controls participate in mobile accessibility
 | S32 | Applies | Activating the same option label twice preserves that option as the only selection. |
 | S33 | Applies | An option can expose a separate Copy action without changing group selection. |
 | S35 | Not applicable | Native labels use platform touch and focus conventions. |
+| S36 | Applies | The hidden label and its hint form one spaced group name. |
 
 ### ki-switch
 
@@ -332,6 +333,7 @@ Feature: Native form controls participate in mobile accessibility
 | S13 | Adapted | Increased contrast and focus tokens distinguish the editor boundary. |
 | S14 | Adapted | The editor and steppers stay still under reduced motion. |
 | S15 | Applies | Invalid text remains available for correction. |
+| S16 | Adapted | A long unit wraps and leaves space for the editor in a narrow layout. |
 
 ## Constitution impact
 

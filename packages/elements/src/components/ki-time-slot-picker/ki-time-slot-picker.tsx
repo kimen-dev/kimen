@@ -305,12 +305,8 @@ export class KiTimeSlotPicker {
             fullWidth
             onKi-change={this.selectDay}
           >
-            {this.days.map(({ id, shortName, slots }) => (
-              <ki-segment
-                key={id}
-                value={id}
-                disabled={this.unavailable || !slots.some(({ available }) => available)}
-              >
+            {this.days.map(({ id, shortName }) => (
+              <ki-segment key={id} value={id} disabled={this.unavailable}>
                 {shortName}
               </ki-segment>
             ))}

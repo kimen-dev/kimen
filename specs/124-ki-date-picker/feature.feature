@@ -206,3 +206,14 @@ Feature: ki-date-picker selects a date or date range
     When the subdivision data arrives
     Then the pressed button keeps the same date through release
     And the selection reports that date once
+
+  # S30
+  Scenario Outline: A committed date notifies native form listeners
+    Given a date picker with an existing departure date
+    When the user commits a different date using the <editor>
+    Then the form receives input during editing or selection and one change event with the ISO date
+
+    Examples:
+      | editor   |
+      | calendar |
+      | text     |

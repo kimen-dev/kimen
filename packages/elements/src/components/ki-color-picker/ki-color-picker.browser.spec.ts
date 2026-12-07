@@ -239,3 +239,36 @@ it('recommitting the same serialized OKLCH colour is silent and idempotent', asy
   expect(picker.value).toBe(serialized);
   expect(changes).not.toHaveBeenCalled();
 });
+
+it('S8 emits one composed input and change for a user choice only', async () => {
+  const { picker, form } = mount();
+  const events: [string, FormDataEntryValue | null][] = [];
+  const record = (event: Event) => {
+    expect(event.composed).toBe(true);
+    events.push([event.type, new FormData(form).get('accent')]);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+
+  await page.getByRole('button', { name: '#1a9a8a' }).click();
+  await page.getByRole('button', { name: '#1a9a8a' }).click();
+  picker.value = '#4a63c7';
+  await expect
+    .element(page.getByRole('button', { name: '#4a63c7' }))
+    .toHaveAttribute('aria-pressed', 'true');
+  expect(events).toEqual([
+    ['input', '#1a9a8a'],
+    ['change', '#1a9a8a'],
+  ]);
+});
+
+it('S9 presents a custom error until the person chooses another colour', async () => {
+  const { picker, form } = mount();
+  picker.setAttribute('custom-error', 'Colour unavailable');
+  await expect
+    .element(page.getByRole('textbox', { name: 'Hex or OKLCH' }))
+    .toHaveAccessibleDescription('Colour unavailable');
+  expect(form.checkValidity()).toBe(false);
+  await page.getByRole('button', { name: '#1a9a8a' }).click();
+  expect(form.checkValidity()).toBe(true);
+});

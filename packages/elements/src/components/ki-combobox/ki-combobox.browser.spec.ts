@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:095-ki-combobox
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -421,4 +422,54 @@ it('keeps selected labels when remote results replace the authored options', asy
   await expect.element(page.getByRole('button', { name: 'Remove Ana Ruiz' })).toBeVisible();
   await expect.element(page.getByRole('option', { name: 'Juan Ant\u00f3n' })).toBeVisible();
   expect(host.value).toEqual(['ana']);
+});
+
+it('S23 reports native events only when a choice commits', async () => {
+  const { form, host, combo } = await mount('name="assignee"');
+  const native: [string, FormDataEntryValue | null][] = [];
+  const record = (event: Event) => {
+    expect(event.composed).toBe(true);
+    native.push([event.type, new FormData(form).get('assignee')]);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+  await combo.fill('Ana');
+  expect(native).toEqual([]);
+  await page.getByRole('option', { name: /Ana Ruiz/u }).click();
+  host.value = 'juan';
+  await expect.element(combo).toHaveValue('Juan Antón');
+  expect(native).toEqual([
+    ['input', 'ana'],
+    ['change', 'ana'],
+  ]);
+});
+
+it('S24 retains the selected tint while a different option is active', async () => {
+  const { combo } = await mount(`multiple value='["ana"]'`);
+  await combo.click();
+  const selected = page.getByRole('option', { name: /Ana Ruiz/u });
+  const unselected = page.getByRole('option', { name: 'Anabel Soto' });
+  await expect.element(selected).toHaveAttribute('aria-selected', 'true');
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+  await expect
+    .element(combo)
+    .toHaveAttribute(
+      'aria-activedescendant',
+      page.getByRole('option', { name: 'Juan Antón' }).element().id,
+    );
+  expect(getComputedStyle(selected.element()).backgroundColor).not.toBe(
+    getComputedStyle(unselected.element()).backgroundColor,
+  );
+});
+
+it('uses the Input surface and focus treatment for the editable field', async () => {
+  const { host } = await mount();
+  const field = host.shadowRoot?.querySelector('[part="field"]');
+  if (!field) throw new Error('Missing combobox field');
+  const witness = document.createElement('span');
+  witness.style.backgroundColor = 'var(--ki-input-rest-bg)';
+  fixture.append(witness);
+  expect(getComputedStyle(field).backgroundColor).toBe(getComputedStyle(witness).backgroundColor);
+  await userEvent.tab();
+  expectFocusRing(field);
 });

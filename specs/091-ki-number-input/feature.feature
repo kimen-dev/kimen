@@ -115,3 +115,9 @@ Feature: Number input edits a quantity and keeps its numeric form value
     When the person leaves the field
     Then the entry remains visible with a numeric validation message
     And the field cannot submit the invalid entry
+
+  # S16
+  Scenario: A narrow touch field shows the complete number
+    Given a 320 pixel touch column and a field with steppers and a long unit
+    When the user views the value 12500
+    Then the numeric editor has room for all five digits

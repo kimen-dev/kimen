@@ -263,12 +263,13 @@ it.each([
   expect(within(row).getByText('lob')).toHaveStyle({ color: matchInk });
 });
 
-it('[095 S1] [095 S2] [095 S5] [095 S6] [095 S8] filters, announces count, and commits a result once', async () => {
+it('[095 S1] [095 S2] [095 S5] [095 S6] [095 S8] [095 S23] filters, announces count, and commits a result once', async () => {
   const spoken = announce();
   const change = jest.fn();
   const input = jest.fn();
+  const commitInput = jest.fn();
   await renderThemed(
-    <KiCombobox label="City" onKiInput={input} onChange={change}>
+    <KiCombobox label="City" onKiInput={input} onInput={commitInput} onChange={change}>
       {options}
     </KiCombobox>,
     { groups },
@@ -278,6 +279,7 @@ it('[095 S1] [095 S2] [095 S5] [095 S6] [095 S8] filters, announces count, and c
   expect(screen.queryByRole('option', { name: 'Paris' })).toBeNull();
   expect(spoken).toHaveBeenCalledWith('1 result', { queue: true });
   await fireEvent(screen.getByRole('option', { name: 'Rome' }), 'accessibilityTap');
+  expect(commitInput.mock.calls).toEqual([[{ value: 'ro' }]]);
   expect(change).toHaveBeenCalledTimes(1);
   expect(change).toHaveBeenCalledWith({ value: 'ro' });
   expect(screen.getByRole('combobox').props.value).toBe('Rome');

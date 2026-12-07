@@ -12,6 +12,7 @@ import {
   h,
 } from '@stencil/core';
 
+import { dispatchFormChange } from '../../utils/native-form-events';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   FieldMessage,
@@ -37,6 +38,8 @@ export interface KiCodeInputDetail {
  * @part label - Visible label supplying the native input's accessible name.
  * @part field - Enclosure of the native input and its visual boxes.
  * @part input - Single native text input, responsible for editing and autofill.
+ * @event input - Native input after a live edit to the code.
+ * @event change - Composed change when the user commits an edited code.
  * @part cell - Decorative box for one code character.
  * @part help - Delivery and validity instructions read with the field.
  * @part error - Polite validation message that replaces the instructions.
@@ -60,6 +63,8 @@ export class KiCodeInput {
 
   private input: HTMLInputElement | undefined;
   private composing = false;
+  private committedCode = '';
+  private applyingUserCode = false;
   private userInvalid = false;
   private customValidity = '';
   // Whether the person's edit or a form reset withdrew `custom-error`.
@@ -178,6 +183,7 @@ export class KiCodeInput {
       this.value = code;
       return;
     }
+    if (!this.applyingUserCode) this.committedCode = code;
     // An accepted native edit keeps its existing value and undo history.
     if (this.input && this.input.value !== code) {
       this.input.value = code;
@@ -246,6 +252,7 @@ export class KiCodeInput {
     this.clearError();
     this.value = this.host.getAttribute('value') ?? '';
     this.syncValue();
+    this.committedCode = this.value;
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -327,7 +334,9 @@ export class KiCodeInput {
       return;
     }
     this.customErrorWithdrawn = true;
+    this.applyingUserCode = true;
     this.value = code;
+    this.applyingUserCode = false;
     const complete = code.length === this.codeLength;
     this.kiInput.emit({ value: code });
     if (complete) {
@@ -364,8 +373,14 @@ export class KiCodeInput {
     this.acceptInput();
   };
 
-  private readonly handleChange = (): void => {
+  private readonly handleChange = (event?: globalThis.Event): void => {
+    event?.stopPropagation();
+    if (this.effectiveDisabled || this.composing) return;
+    this.acceptInput();
+    if (this.committedCode === this.value) return;
     this.handleInvalid();
+    this.committedCode = this.value;
+    dispatchFormChange(this.host);
   };
 
   private readonly handlePaste = (event: ClipboardEvent): void => {
@@ -401,7 +416,6 @@ export class KiCodeInput {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     const form = this.internals.form;
     if (
-      !form ||
       event.key !== 'Enter' ||
       event.defaultPrevented ||
       this.composing ||
@@ -413,8 +427,8 @@ export class KiCodeInput {
     )
       return;
 
-    this.acceptInput();
-    submitImplicitly(form, event);
+    this.handleChange();
+    if (form) submitImplicitly(form, event);
   };
 
   render() {
@@ -462,6 +476,7 @@ export class KiCodeInput {
             onCompositionstart={this.handleCompositionStart}
             onCompositionend={this.handleCompositionEnd}
             onChange={this.handleChange}
+            onBlur={this.handleChange}
             onPaste={this.handlePaste}
             onFocus={this.syncSelection}
             onClick={this.syncSelection}

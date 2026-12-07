@@ -97,17 +97,25 @@ const todayProfiles = themeProfiles.flatMap((profile) =>
   ].map((range) => ({ ...profile, ...range })),
 );
 
-it('S1 S8 activates a date once and closes after an accessibility tap', async () => {
+it('S1 S8 S30 activates a date once and closes after an accessibility tap', async () => {
   const change = jest.fn();
   const input = jest.fn();
+  const nativeChange = jest.fn();
   await renderData(
-    <KiDatePicker label="Departure" {...november} onInput={input} onKiChange={change} />,
+    <KiDatePicker
+      label="Departure"
+      {...november}
+      onInput={input}
+      onChange={nativeChange}
+      onKiChange={change}
+    />,
     groups,
   );
   await fireEvent.press(trigger());
   await fireEvent(day(20), 'accessibilityTap');
   expect(change.mock.calls).toEqual([[{ value: '2026-11-20' }]]);
   expect(input.mock.calls).toEqual(change.mock.calls);
+  expect(nativeChange.mock.calls).toEqual(change.mock.calls);
   expect(state(trigger()).expanded).toBe(false);
   expect(editor()).toHaveDisplayValue('20/11/2026');
 });
@@ -654,5 +662,29 @@ it.each([
     expect(heading.props.accessibilityLabel).toBe(firstWeekday);
   } finally {
     if (descriptor) Object.defineProperty(Intl, 'Locale', descriptor);
+  }
+});
+
+it('S19 fits seven native touch targets in a 320 dp wide calendar', async () => {
+  const window = Dimensions.get('window');
+  const viewport = jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, width: 320 });
+  try {
+    await renderData(<KiDatePicker label="Departure" {...november} />, groups, {
+      tokens: { 'ki-surface-raised': '#221144' },
+    });
+    await fireEvent.press(trigger());
+    const grid = first(hosts('View').filter((view) => view.props.accessibilityRole === 'grid'));
+    const panel = first(hosts('View').filter((view) => styles(view).backgroundColor === '#221144'));
+    const { marginStart, marginEnd, paddingStart, paddingEnd } = styles(panel);
+    expect(
+      Number(styles(grid).minWidth) +
+        Number(marginStart) +
+        Number(marginEnd) +
+        Number(paddingStart) +
+        Number(paddingEnd),
+    ).toBeLessThanOrEqual(320);
+    expect(styles(day(20)).minWidth).toBeGreaterThanOrEqual(44);
+  } finally {
+    viewport.mockRestore();
   }
 });

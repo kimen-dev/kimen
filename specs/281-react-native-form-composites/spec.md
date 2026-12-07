@@ -376,6 +376,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S20 | Not applicable | The scenario resolves the editor for implicit HTML form submission. Native forms are owned by the host. |
 | S21 | Not applicable | This scenario requires Enter during pending HTML form submission. |
 | S22 | Not applicable | This scenario covers browser keydown repetition across suggestion selection and HTML form submission. |
+| S23 | Adapted | The native callbacks receive one notification each for the committed selection, with no notification for a query. |
+| S24 | Adapted | The selected option remains tinted while another row has focus. |
 
 ### ki-search
 

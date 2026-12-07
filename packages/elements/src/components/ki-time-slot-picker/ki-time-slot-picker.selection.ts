@@ -23,7 +23,7 @@ export function appointmentDay(
   );
   return (
     selected ??
-    days.find(({ id, slots }) => id === previous && slots.some(isAvailable)) ??
+    days.find(({ id }) => id === previous) ??
     days.find(({ slots }) => slots.some(isAvailable)) ??
     days[0]
   );

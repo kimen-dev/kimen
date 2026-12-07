@@ -15,7 +15,7 @@ The application owns all file transfers and handles cancellation requests.
 | Core behavior | S1, S2, S3, S13 |
 | Keyboard path | S4, S5 |
 | Assistive-tech outcome | S6 |
-| Form participation | S7, S8, S9 |
+| Form participation | S7, S8, S9, S14, S15 |
 | Theming | S10, S11, S12 |
 
 ## Interpretations pending founder confirmation
@@ -148,4 +148,16 @@ Feature: ki-file-upload collects files for an application
       | set to exactly "false"   | after the first render | false        |
       | set to an empty value    | after the first render | true         |
       | set to "true"            | after the first render | true         |
+
+  # S14
+  Scenario: Changing the accepted files notifies native form listeners
+    Given a file upload with no attachments
+    When the user chooses an accepted file
+    Then the form receives one input event followed by one change event
+
+  # S15
+  Scenario: An application error invalidates an accepted attachment
+    Given a form with an accepted attachment
+    When the application marks the files as rejected
+    Then the form is invalid and the message describes the upload group
 ```

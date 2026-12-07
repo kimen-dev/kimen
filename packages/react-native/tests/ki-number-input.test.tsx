@@ -271,3 +271,10 @@ it('S3 paints shared focus independently on either enabled stepper', async () =>
     expect(styles(stepper()).outlineWidth).toBeUndefined();
   }
 });
+
+it('S16 leaves the number editor room beside a long unit', async () => {
+  const unit = 'milliseconds per calculation';
+  await renderFields(<KiNumberInput label="Seats" value={12500} unit={unit} steppers />, [tokens]);
+  expect(styles(editor()).flex).toBe(1);
+  expect(Number.parseFloat(String(styles(screen.getByText(unit)).maxWidth))).toBeCloseTo(100 / 3);
+});

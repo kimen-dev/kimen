@@ -22,6 +22,8 @@ interface ChoiceRowProps {
   readonly disabled?: boolean;
   readonly surface?: string | undefined;
   readonly pressedFill?: string | undefined;
+  readonly selectedFill?: string | undefined;
+  readonly selectedInk?: string | undefined;
   readonly target?: Ref<OverlayFocusTarget> | undefined;
   readonly onActivate: () => void;
 }
@@ -38,6 +40,8 @@ export function ChoiceRow({
   disabled = false,
   surface,
   pressedFill,
+  selectedFill,
+  selectedInk,
   target,
   onActivate,
 }: ChoiceRowProps): ReactElement {
@@ -46,7 +50,9 @@ export function ChoiceRow({
   const panel = surface ?? tokens['ki-surface-raised'];
   const rest = tokens['ki-surface-transparent'];
   const active = tokens['ki-surface-s2'];
-  const resting = highlighted ? active : rest;
+  const resting = highlighted
+    ? active
+    : ((selected && !disabled ? selectedFill : undefined) ?? rest);
   const press = formPressed(tokens, resting, pressedFill ?? active, panel);
   const marks = formInk(tokens, tokens['ki-text-high-em'], [panel, active, press]);
   const indicator = formInk(tokens, tokens['ki-focus-ring-color'], [panel, active, press]);
@@ -62,7 +68,9 @@ export function ChoiceRow({
       fontWeight: boldText
         ? tokens['ki-typography-weight-body-bold']
         : typography['body-1'].fontWeight,
-      color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+      color: disabled
+        ? tokens['ki-text-base-em']
+        : ((selected ? selectedInk : undefined) ?? tokens['ki-text-high-em']),
     },
     children: children ?? label,
   };
