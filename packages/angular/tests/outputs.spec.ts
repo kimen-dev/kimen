@@ -18,6 +18,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 // test transform emits no DI metadata for the raw sources, so the runtime
 // scenario exercises exactly what ships. `nx test` depends on `build`.
 
+if (typeof HTMLElement.prototype.attachInternals !== 'function') {
+  // The Angular binding is the subject of this fixture. The real FACE
+  // element is exercised separately in Chromium.
+  customElements.define('ki-combobox', class extends HTMLElement {});
+}
+
 const { KiAlert, KiCombobox } = (await import(
   // @ts-expect-error -- built artifact, no bundled types at this path
   '../dist/fesm2022/kimen-angular.mjs'
@@ -57,11 +63,6 @@ describe('angular event outputs', () => {
 
 it('delivers the composed commit once through the native Angular change binding', () => {
   const received: Event[] = [];
-  if (typeof HTMLElement.prototype.attachInternals !== 'function') {
-    // The Angular binding is the subject of this fixture. The real FACE
-    // element is exercised separately in Chromium.
-    customElements.define('ki-combobox', class extends HTMLElement {});
-  }
 
   @Component({
     imports: [KiCombobox],
