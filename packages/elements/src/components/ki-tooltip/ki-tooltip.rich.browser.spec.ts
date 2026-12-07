@@ -13,6 +13,9 @@ const fixture = document.createElement('main');
 const style = document.createElement('style');
 const body = 'Deleted projects stay restorable for 30 days.';
 const tooltipDescription = `Grace period ${body}`;
+const ax = commands as unknown as {
+  accessibilityTree: () => Promise<{ role: string; name: string; description: string }[] | null>;
+};
 const clock = commands as unknown as {
   installClock: () => Promise<void>;
   fastForwardClock: (ms: number) => Promise<void>;
@@ -224,6 +227,13 @@ it('S9 describes the shadow button inside a Kimen trigger', async () => {
     .poll(() => trigger.ariaDescribedByElements?.map((element) => element.textContent).join(' '))
     .toBe(tooltipDescription);
 
+  expect(trigger).toHaveAccessibleDescription(tooltipDescription);
+  const tree = await ax.accessibilityTree();
+  if (tree)
+    expect(
+      tree.find(({ role, name }) => role === 'button' && name === 'Retention')?.description,
+    ).toBe(tooltipDescription);
+  await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument();
   trigger.focus();
 
   await expect.element(page.getByRole('tooltip')).toBeVisible();
@@ -242,6 +252,7 @@ it('S11 styles both rich surfaces from the same tokens', async () => {
   fixture.style.setProperty('--ki-tooltip-rich-fg', 'rgb(25, 35, 45)');
   fixture.style.setProperty('--ki-tooltip-rich-heading-fg', 'rgb(15, 20, 25)');
   fixture.style.setProperty('--ki-tooltip-rich-radius', '12px');
+  fixture.style.setProperty('--ki-popover-rich-radius', '12px');
   fixture.style.setProperty('--ki-tooltip-rich-max-width', '180px');
   await expect.element(trigger).toHaveAccessibleDescription(tooltipDescription);
 

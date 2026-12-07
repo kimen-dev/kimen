@@ -55,10 +55,10 @@ Feature: Rich tooltip and toggletip
   # Family: assistive-tech outcome
   # S9
   Scenario: A rich tooltip describes the trigger
-    Given a "Retention" button with a rich tooltip headed "Grace period"
-    When the trigger receives focus
-    Then the accessibility tree exposes a tooltip and a button named "Retention"
-    And the button's description includes the heading and the explanatory text
+    Given a "Retention" button with a closed rich tooltip headed "Grace period"
+    When assistive technology reads the trigger before opening
+    Then the button retains the name "Retention"
+    And its description includes the heading and the explanatory text
 
   # S10
   Scenario: A rich toggletip exposes a named non-modal dialog
@@ -73,7 +73,8 @@ Feature: Rich tooltip and toggletip
   Scenario: The two rich surfaces share their theme
     Given a theme with custom rich surface tokens
     When the rich tooltip and rich toggletip are shown
-    Then both surfaces use the configured fill, ink, radius and width
+    Then both surfaces use the configured fill, ink and width
+    And each uses its configured corner radius
 
   # S12
   Scenario: A rich tooltip honors forced colours and reduced motion

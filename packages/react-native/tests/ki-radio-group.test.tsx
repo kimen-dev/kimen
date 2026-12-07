@@ -303,3 +303,14 @@ it('[007 S32] activating the same option label twice keeps it selected and nonse
   expect(change.mock.calls).toEqual([[{ value: 'south' }]]);
   expect(label().props.selectable).not.toBe(true);
 });
+
+it('[007 S36] includes the hint in the hidden group label', async () => {
+  await renderFields(
+    <KiRadioGroup label="Plan" labelHint="(required)" labelHidden>
+      <KiRadio value="basic">Basic</KiRadio>
+    </KiRadioGroup>,
+    groups,
+  );
+  expect(screen.getByRole('radiogroup', { name: 'Plan (required)' })).toBeOnTheScreen();
+  expect(screen.queryByText('(required)')).toBeNull();
+});

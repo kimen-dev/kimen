@@ -71,7 +71,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
         label={options.label}
         accessibilityLabel={fieldName(
           options.label,
-          options.requiredInstruction,
+          options.requiredInstruction ?? labelHint,
           options.questionLabel,
         )}
         hidden={options.labelHidden}
@@ -88,10 +88,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
             </Text>
           ) : undefined
         }
-        hint={fieldHint(
-          options.requiredInstruction ? undefined : labelHint,
-          error ?? options.helpText,
-        )}
+        hint={fieldHint(error ?? options.helpText)}
         style={{
           fontFamily: tokens['ki-typography-family-base'],
           fontSize: tokens['ki-radio-group-label-font-size'],
