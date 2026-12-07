@@ -99,6 +99,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chip-radius": {
         "default": null,
         "deprecatedSince": null,

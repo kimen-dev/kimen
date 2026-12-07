@@ -350,7 +350,7 @@
       "--ki-file-upload-row-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Background of a file row and the field label.",
+        "description": "Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent.",
         "replacement": null,
         "required": false,
         "type": null
@@ -439,6 +439,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s0.",
         "replacement": null,
         "required": false,
         "type": null

@@ -186,7 +186,7 @@ None.
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-row-backdrop-filter`: Complete backdrop filter applied behind a file row. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-file-upload-row-bg`: Background of a file row and the field label. Default: `var(--ki-surface-s0)`.
+- `--ki-file-upload-row-bg`: Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent. Default: `initial`.
 - `--ki-file-upload-row-bg-image`: Optional image over the file row background. Default: `var(--ki-surface-image-none)`.
 - `--ki-file-upload-row-border`: Boundary of a file row without an error. Default: `var(--ki-outline-low-em)`.
 - `--ki-file-upload-row-fg`: File names, row action icons and the field label. Default: `var(--ki-text-high-em)`.
@@ -198,6 +198,7 @@ None.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
+- `--ki-surface-s0`: semantic color for surface s0. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(#fef7ff,#141218)`.
 - `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
 - `--ki-text-supporting`: Supporting text of an enabled control: field labels, placeholders, list secondary lines, quiet button labels and unselected tabs. A role, distinct from the med-em emphasis step it resolves to, so a mode can strengthen enabled supporting text without touching the disabled ink that also draws from med-em (directly, or through text.muted). Default: `var(--ki-text-med-em)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

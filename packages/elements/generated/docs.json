@@ -39737,8 +39737,8 @@
         },
         {
           "name": "--ki-file-upload-row-bg",
-          "description": "Background of a file row and the field label.",
-          "default": "var(--ki-surface-s0)"
+          "description": "Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent.",
+          "default": "initial"
         },
         {
           "name": "--ki-file-upload-row-bg-image",
@@ -39795,6 +39795,12 @@
           "name": "--ki-layout-spacing-xs",
           "description": "The xs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-surface-s0",
+          "description": "semantic color for surface s0.",
+          "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+          "material3Default": "light-dark(#fef7ff,#141218)"
         },
         {
           "name": "--ki-text-primary-high-em",
@@ -40390,6 +40396,12 @@
           "name": "--ki-button-md-height",
           "description": "dimension used by the button component for md height.",
           "default": "var(--ki-space-12xl)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
         },
         {
           "name": "--ki-chip-radius",
@@ -72085,6 +72097,11 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+        },
+        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
@@ -75778,6 +75795,16 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -90268,6 +90295,11 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-input-font-size",
+          "description": "dimension used by the input component for font size.",
+          "default": "var(--ki-typography-size-body-1)"
         },
         {
           "name": "--ki-layout-rule-width",

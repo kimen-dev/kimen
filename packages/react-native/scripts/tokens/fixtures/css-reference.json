@@ -442,7 +442,7 @@
     "ki-fab.css": "7a439fa0588994be595bed2f3eebf715eb255549ac631dbffd269805071cf7c6",
     "ki-file-card.css": "90059d032dbe232f3cc0bae6397e428e7df7c00f48fd4af238e1ca7176e6054c",
     "ki-file-tree.css": "fea05779355f0ac68de69371704f93d94000f3a01f93324ba965b45a8a2a6eb4",
-    "ki-file-upload.css": "5904668a5e9d3cac37f073f74dbf10ba662d98e1ef47d8f7d5c4e83e0e749dc7",
+    "ki-file-upload.css": "216f19f0b1eb887058e82c876cc1c0c8f96f744245e4b3608f8cda5d5dc1c199",
     "ki-filter-bar.css": "9fca7fd4264fbd88415a719b0da8870e4ffe3f14ba7e30da1f6ba60a4c9dfa4b",
     "ki-form.css": "a4d7d7163324708c6605e204debdcff68d86cd911bbd8d62c65f5587f7a5543a",
     "ki-format-date.css": "5bea0cbea3b92dc89fd066bc1004d9dedea86c98bd59b6a424fe82430480318d",
@@ -517,7 +517,7 @@
     "ki-workflow-node.css": "fa34bdc984fbb3abe971ce4d9d6693eb26c604285b914528c128dc09ba4f48c1",
     "ki-workflow.css": "071b2d55be690250c9ee620dccda219ffa848a9aaad924f9c67680be5512ccb4",
     "ki-writing-assistant.css": "c3743ddf327dc378597b7c386d39cabcc2968985f83b47e1542edde61a74bde3",
-    "tokens.css": "caa36f407b0d463f45661264c663f9b7e1187e15a9d5f7114655a23afec65b50",
+    "tokens.css": "9a4596425b892364b12bc4c6865275c7901bb99ceec94620282b2c8903c4cf91",
     "tokens.material3.css": "92c84ab91e0cbb537f43e9d0fc3fd1e525e3c76bdd5a011765f07bb68b010439"
   }
 }

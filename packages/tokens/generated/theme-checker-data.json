@@ -1615,7 +1615,7 @@
     ["file-upload-fg",9],
     ["file-upload-radius",10,"px"],
     ["file-upload-row-backdrop-filter",8],
-    ["file-upload-row-bg",9],
+    ["file-upload-row-bg",8],
     ["file-upload-row-bg-image",8],
     ["file-upload-row-border",9],
     ["file-upload-row-fg",9],
