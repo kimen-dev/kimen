@@ -1283,7 +1283,7 @@ const DESIGN_TRAIN_SHARED_DELTAS = {
   tokenSheets: { tenComponentPage: 215 },
   pages: { tenComponents: 350 },
   fullSheetPages: { button: 146, tenComponents: 436 },
-  mcpApps: { raw: 40_242, gzip: 6_554, brotli: 3_681 },
+  mcpApps: { raw: 40_242, gzip: 6_554, brotli: 3_827 },
   mcpAppsData: { raw: 1_563, gzip: 181 },
   mcpAppsForm: { gzip: 400, brotli: 394 },
   mcpServer: { gzip: 7_328, brotli: 2_715 },
