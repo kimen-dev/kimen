@@ -165,6 +165,8 @@ it.each(matrix)(
 
     host.disabled = true;
     await expect.poll(() => control.disabled).toBe(true);
+    // Engines drop the focus of a control that becomes disabled a frame later.
+    await expect.poll(() => control.matches(':focus-visible')).toBe(false);
     assertPaint(control, probe, item, 'disabled');
 
     host.disabled = false;

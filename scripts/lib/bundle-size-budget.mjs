@@ -1290,10 +1290,11 @@ const DESIGN_TRAIN_SHARED_DELTAS = {
   genuiHost: { raw: 237 },
 };
 
-// With the release version embedded, 0.10.0 startup measures 782,700 B
-// Brotli under Node 26.5.0. Raise only that cap and keep 64 B of headroom.
+// The v0.10.0 release branch measures 382,110 B for the full MCP Apps surface
+// and 782,783 B for the server startup, both Brotli. Keep 64 B of headroom.
 const RELEASE_VERSION_SHARED_DELTAS = {
-  mcpServer: { brotli: 154 },
+  mcpApps: { brotli: 90 },
+  mcpServer: { brotli: 237 },
 };
 
 // Founder-approved increases for the engine fixes.
